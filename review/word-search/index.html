@@ -28,41 +28,24 @@
 <main class="wide">
   <p class="hint">Use the definitions to work out which terms are hidden in the grid. Drag across a word, or tap its first and last letter. On a keyboard, use the arrow keys and press Enter at each end (Esc cancels).</p>
 
-  <section class="card settings" aria-label="Puzzle settings">
-    <div class="setting-row">
-      <div class="diff-setting">
-        <span class="legend" id="diffLabel">Difficulty</span>
-        <div class="segmented diff" id="diff" role="group" aria-labelledby="diffLabel">
-          <button type="button" data-diff="easy" aria-pressed="true">Easy</button>
-          <button type="button" data-diff="medium" aria-pressed="false">Medium</button>
-          <button type="button" data-diff="hard" aria-pressed="false">Hard</button>
-        </div>
-      </div>
-      <div class="topic-setting">
-        <span class="legend">Topics</span>
-        <div class="topic-line">
-          <span id="topicSummary">All topics</span>
-          <button class="btn alt" id="topicsBtn" type="button" aria-haspopup="dialog">Choose topics</button>
-        </div>
-      </div>
+  <div class="summary">
+    <div class="summary-text">
+      <h2 class="summary-title" id="sumTitle" hidden></h2>
+      <span class="summary-setup" id="sumSetup"></span>
     </div>
     <div class="row">
-      <button class="btn" id="newBtn" type="button">New Puzzle</button>
+      <button class="btn alt" id="newBtn" type="button" aria-haspopup="dialog">New puzzle…</button>
     </div>
-    <div class="row" id="debugRow" hidden>
-      <button class="btn ghost" id="debug3Btn" type="button">Debug: 3-word overlap</button>
-      <button class="btn ghost" id="debug4Btn" type="button">Debug: 4-word overlap</button>
-    </div>
-    <p class="note" id="note" aria-live="polite"></p>
-  </section>
+  </div>
+  <p class="note" id="note" aria-live="polite"></p>
 
-  <div class="split">
+  <div class="split" id="split">
     <section class="card board" id="board" aria-label="Word search">
       <div class="board-fit" id="boardFit">
         <div class="grid" id="grid" role="grid" tabindex="0" aria-label="Letter grid. Use arrow keys to move, Enter or Space to mark the first and last letter, Escape to cancel."></div>
         <div class="stats" id="stats" aria-label="Progress">
           <div class="stat"><span>Found</span><strong id="foundV">0 / 0</strong></div>
-          <div class="stat"><span>Level</span><strong id="levelV">Easy</strong></div>
+          <div class="stat"><span>Level</span><strong id="levelV">Medium</strong></div>
         </div>
         <div class="done" id="done" hidden>
           <h2>Puzzle complete!</h2>
@@ -74,13 +57,141 @@
       </div>
     </section>
 
-    <aside class="card" aria-labelledby="cluesHead">
+    <aside class="card side clues-card" aria-labelledby="cluesHead">
       <h2 id="cluesHead">Definitions</h2>
       <p class="hint">Each term you find is revealed here, colored to match its spot in the grid.</p>
       <ol class="clues" id="clues"></ol>
     </aside>
   </div>
 
+  <!-- ?dev only: test tools (script.js, "Developer tools") -->
+  <section class="card dev" id="devCard" aria-labelledby="devHead" hidden>
+    <h2 id="devHead">Developer tools</h2>
+    <p class="hint">Shown with ?dev only. Nothing here is saved or written to the address.</p>
+    <div class="ctl">
+      <span class="ctl-label" id="pvBigL">Definitions</span>
+      <div class="segmented" role="group" aria-labelledby="pvBigL" data-pv="big">
+        <button type="button" data-v="auto" aria-pressed="true">Beside, below when letters get small</button>
+        <button type="button" data-v="beside" aria-pressed="false">Always beside</button>
+        <button type="button" data-v="below25" aria-pressed="false">Below for boards 25+ wide</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="pvMinL">Smallest letters</span>
+      <div class="segmented" role="group" aria-labelledby="pvMinL" data-pv="minFont">
+        <button type="button" data-v="14" aria-pressed="true">14px</button>
+        <button type="button" data-v="16" aria-pressed="false">16px</button>
+        <button type="button" data-v="18" aria-pressed="false">18px</button>
+        <button type="button" data-v="20" aria-pressed="false">20px</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="pvHlL">Found words in dark mode</span>
+      <div class="segmented" role="group" aria-labelledby="pvHlL" data-pv="darkHl">
+        <button type="button" data-v="pastel" aria-pressed="true">Soft pastels</button>
+        <button type="button" data-v="deep" aria-pressed="false">Deep colors (v1, v2)</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="pvSizesL">Size readout</span>
+      <div class="segmented" role="group" aria-labelledby="pvSizesL" data-pv="sizes">
+        <button type="button" data-v="on" aria-pressed="true">Show</button>
+        <button type="button" data-v="off" aria-pressed="false">Hide</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="pvDirsL">Hidden words</span>
+      <div class="segmented" role="group" aria-labelledby="pvDirsL" data-pv="dirs">
+        <button type="button" data-v="off" aria-pressed="true">Hide</button>
+        <button type="button" data-v="on" aria-pressed="false">Outline with directions</button>
+      </div>
+    </div>
+
+    <p class="ctl-label">Quick boards (skip the dialog; same difficulty and topics)</p>
+    <div class="row" id="quick"></div>
+    <div class="row">
+      <button class="btn ghost" type="button" id="findOne">Find one word</button>
+      <button class="btn ghost" type="button" id="findAllButOne">Find all but one</button>
+      <button class="btn ghost" type="button" id="overlap3">Overlap test: 3 words</button>
+      <button class="btn ghost" type="button" id="overlap4">Overlap test: 4 words</button>
+    </div>
+    <div class="ctl">
+      <label class="ctl-label" for="codeIn">Deal a board code</label>
+      <input class="text-input code-input" id="codeIn" inputmode="numeric" autocomplete="off">
+      <button class="btn alt" type="button" id="codeGo">Deal</button>
+    </div>
+    <p class="ctl-label">The link this board writes</p>
+    <p class="readout" id="linkOut"></p>
+    <p class="ctl-label">Last deal</p>
+    <p class="readout" id="dealOut"></p>
+  </section>
 </main>
+
+<!-- Setup dialog: "New puzzle…" -->
+<dialog class="modal" id="setup" aria-labelledby="setupTitle">
+  <div class="modal-head">
+    <h2 id="setupTitle">New puzzle</h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"></button>
+  </div>
+  <div class="modal-body">
+    <div class="field">
+      <label class="field-label" for="titleIn">Title <span class="hint">(optional)</span></label>
+      <input class="text-input" id="titleIn" maxlength="60" autocomplete="off" aria-describedby="titleNote titleErr">
+      <p class="field-note" id="titleNote">Shown above the puzzle. Up to 60 characters.</p>
+      <p class="field-error" id="titleErr" hidden>Choose a different title.</p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="levelL">Difficulty</span>
+      <div class="segmented seg-fit" role="group" aria-labelledby="levelL" id="levelSeg">
+        <button type="button" data-level="easy" aria-pressed="false">Easy</button>
+        <button type="button" data-level="medium" aria-pressed="true">Medium</button>
+        <button type="button" data-level="hard" aria-pressed="false">Hard</button>
+      </div>
+      <p class="field-note" id="levelNote"></p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="sizeL">Size</span>
+      <div class="presets" role="group" aria-labelledby="sizeL" id="presets"></div>
+      <div class="custom-row" id="customRow" hidden>
+        <span class="stepper-field">Width
+          <span class="stepper"><button type="button" data-step="w:-1" aria-label="Narrower">−</button><input id="wIn" type="number" inputmode="numeric" aria-label="Width in letters"><button type="button" data-step="w:1" aria-label="Wider">+</button></span>
+        </span>
+        <span class="times" aria-hidden="true">×</span>
+        <span class="stepper-field">Height
+          <span class="stepper"><button type="button" data-step="h:-1" aria-label="Shorter">−</button><input id="hIn" type="number" inputmode="numeric" aria-label="Height in letters"><button type="button" data-step="h:1" aria-label="Taller">+</button></span>
+        </span>
+      </div>
+      <p class="field-note" id="sizeNote"></p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="countL">Number of terms</span>
+      <span class="stepper" role="group" aria-labelledby="countL"><button type="button" data-step="count:-1" aria-label="Fewer terms">−</button><input id="countIn" type="number" inputmode="numeric" aria-label="Number of terms" aria-describedby="countNote"><button type="button" data-step="count:1" aria-label="More terms">+</button></span>
+      <p class="field-note" id="countNote"></p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="hintsL">Hints</span>
+      <div class="segmented seg-fit" role="group" aria-labelledby="hintsL" id="hintsSeg">
+        <button type="button" data-hints="on" aria-pressed="true">On</button>
+        <button type="button" data-hints="off" aria-pressed="false">Off</button>
+      </div>
+      <p class="field-note">With hints on, each definition will have a hint button: show the term, or show the area it's in. (Coming soon.)</p>
+    </div>
+    <div class="field">
+      <span class="field-label">Terms come from</span>
+      <div class="source-box">
+        <p id="srcLabel"></p>
+        <div class="row">
+          <button class="btn alt" type="button" id="srcTopicsBtn" aria-haspopup="dialog">Choose topics</button>
+        </div>
+      </div>
+    </div>
+    <div class="row modal-actions">
+      <button class="btn" type="button" id="startBtn">Start puzzle</button>
+      <button class="btn ghost" type="button" data-ui="close">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="size-readout" id="sizes" aria-hidden="true" hidden></div>
 </body>
 </html>

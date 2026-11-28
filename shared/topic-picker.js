@@ -19,12 +19,15 @@
  *     summary: spanElement,          // optional: shows "All topics · 824 terms"
  *     intro: "Terms are drawn from the topics you check.",
  *     onChange: function (pool) {},  // after the player presses Done, and after the course changes
- *     confirmChange: function (proceed) {}   // optional: ask before new topics clear progress
+ *     confirmChange: function (proceed, preview) {},  // optional: ask before new topics clear progress
+ *     useSaved: true                 // optional: false reads topics from the address only (below)
  *   });
  *   picker.pool()      // items in the selected topics (and the course; Unit Exam Terms if chosen)
  *   picker.label()     // "All topics", "Memory, Thinking", or "5 topics"
  *   picker.codes()     // the content codes of the checked topics, e.g. ["0.1", "2.3"]
  *   picker.unitExam()  // true when the pool is limited to Unit Exam Terms
+ *   picker.open(start) // opens the dialog; start (optional) is a selection to begin from instead
+ *                      // of the applied one, e.g. preview.sel from an earlier confirmChange
  *
  * Course: APPSYCH_UI.course (AP on pages without ui.js). Only the course's items are used,
  *   the class units are the course's, and the CED view is offered in AP only. When the course
@@ -36,6 +39,9 @@
  * Saving (pages with ui.js): Done saves the selection as "topics" (APPSYCH_UI.store); with no
  *   ?groups=, ?ced= or ?all in the address, the saved one is restored (topics the course or
  *   this game doesn't have are dropped) and written to the address. Shared by every game.
+ *   useSaved: false skips the saved selection: with none of those options in the address the
+ *   picker starts on All topics (e.g. a shared Word Search board, where "none" means All topics
+ *   to whoever made the link). Done still saves.
  * Topics with no items show a count of 0 and can't be checked.
  * Asking first (confirmChange): new topics clear the progress made from the old ones, so an
  *   activity that saves progress passes confirmChange. On Done the dialog closes and, if the
@@ -49,6 +55,13 @@
  *       ok: "Change topics", onAnswer: function (yes) { if (yes) proceed(); } });
  *   A course change doesn't pass through it (it can come from another tab). Without
  *   confirmChange, Done applies at once.
+ *   preview (second argument): the new selection before it's applied, so an activity can show
+ *   it, e.g. in its own setup dialog, and call proceed later (once, the same course):
+ *     { pool: [items], label: "Memory, Thinking", unitExam: true, sel: <selection> }
+ *   Pass preview.sel to open() to reopen the dialog on that pending selection; Done then compares
+ *   against it. Setup-dialog pattern (Word Search): open the picker on top of the activity's
+ *   dialog, keep proceed and preview while it's open, and call proceed on the dialog's start
+ *   button; its Cancel drops them, so nothing is applied.
  */
 window.APPSYCH_TOPIC_PICKER = (function () {
   "use strict";
@@ -171,6 +184,7 @@ window.APPSYCH_TOPIC_PICKER = (function () {
 
     function readSelection() {
       var groups = param("groups"), ced = param("ced"), all = param("all");
+      var useSaved = opts.useSaved !== false;
       if (groups !== null || ced !== null || all !== null) {
         // The address wins over anything saved
         var exam = all === null;
@@ -178,7 +192,7 @@ window.APPSYCH_TOPIC_PICKER = (function () {
         if (!sel && ced !== null) sel = keep("ced", list(ced), exam);
         return { sel: sel || allSel(exam), restored: false };
       }
-      var saved = UI && UI.store ? UI.store.get("topics", null) : null;
+      var saved = useSaved && UI && UI.store ? UI.store.get("topics", null) : null;
       if (saved && typeof saved === "object") {
         var ex = saved.unitExam !== false;
         var s = Array.isArray(saved.groups) ? keep("mine", saved.groups, ex)
@@ -211,6 +225,16 @@ window.APPSYCH_TOPIC_PICKER = (function () {
     var selection = first.sel;
     var result = null;
     var draft = null;
+
+    // The label of any selection (label() is the applied one's)
+    function labelOf(sel) {
+      if (isAll(sel)) return "All topics";
+      var names = [];
+      UNITS[sel.mode].forEach(function (u) {
+        u.items.forEach(function (i) { if (sel.ids.has(i.id)) names.push(i.title); });
+      });
+      return names.length <= 2 ? names.join(", ") : names.length + " topics";
+    }
 
     function label() {
       if (isAll(selection)) return "All topics";
@@ -344,8 +368,10 @@ window.APPSYCH_TOPIC_PICKER = (function () {
 
     var keepFocus = false;  // closing to focus the course menu instead of the open button
     var pending = null;     // with confirmChange: the selection waiting for proceed()
-    function open() {
-      draft = { mode: selection.mode, ids: new Set(selection.ids), exam: selection.exam };
+    var openedFrom = null;  // the selection the dialog opened on (Done compares against it)
+    function open(start) {
+      openedFrom = start && start.ids instanceof Set ? start : selection;
+      draft = { mode: openedFrom.mode, ids: new Set(openedFrom.ids), exam: openedFrom.exam };
       renderHead();
       renderTree();
       if (typeof dialog.showModal === "function") dialog.showModal();
@@ -378,14 +404,14 @@ window.APPSYCH_TOPIC_PICKER = (function () {
     }
     function ask(sel) {
       pending = null;
-      var forCourse = course, used = false;
+      var forCourse = course, used = false, prev = resolve(sel);
       opts.confirmChange(function proceed() {
         // Once only, and not for a course that has changed since Done
         if (used || course !== forCourse) return;
         used = true;
         apply(sel);
         if (opts.onChange) opts.onChange(result.pool);
-      });
+      }, { pool: prev.pool, label: labelOf(sel), unitExam: prev.examUsed, sel: sel });
     }
 
     dialog.addEventListener("close", afterClose);
@@ -407,7 +433,7 @@ window.APPSYCH_TOPIC_PICKER = (function () {
       else if (act === "done") {
         if (opts.confirmChange) {
           // Asked once the dialog has closed (afterClose); an unchanged selection just closes
-          pending = sameSelection(draft, selection) ? null : draft;
+          pending = sameSelection(draft, openedFrom) ? null : draft;
           close();
           return;
         }

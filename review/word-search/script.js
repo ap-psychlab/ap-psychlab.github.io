@@ -1,16 +1,36 @@
 // Psych Vocab Word Search — game logic
 // Terms come from ../../shared/data/terms.js through APPSYCH_TOPICS.terms() (active terms); the
-// shared topic picker keeps only the chosen course's terms and topics, and calls newPuzzle when
-// the topics or the course change. Title bar and ⓘ come from ../../shared/ui.js.
-// URL options: ?groups=memory,thinking (class topic groups), ?ced=2.3,2.4 (CED topics, AP),
-// ?all (Unit Exam Terms Only unchecked), ?dev (shows the overlap debug buttons and blocklist
-// stats; also lists every course in the site bar's menu).
+// shared topic picker keeps only the chosen course's terms and topics. Title bar and ⓘ come from
+// ../../shared/ui.js. "New puzzle…" opens the setup dialog (#setup); the topic picker opens on top
+// of it, and its choices apply only on Start puzzle.
+//
+// Address options (setup options are written only when they differ from DEFAULTS; ?board= and
+// ?course= are always written; a link with ?board= or any setup option takes its whole setup
+// from the address, missing options meaning the defaults):
+//   ?level=easy|medium|hard   ?size=WxH (e.g. 26x18)   ?count=<terms>   ?hints=off
+//   ?title=<text, URL-encoded>   ?board=<6-digit board code>   ?course= (read by ui.js)
+//   ?groups=, ?ced=, ?all (written by the topic picker; with ?board= in the address, no topic
+//   options means All topics, not the saved topics)
+// Test options: ?dev (the "Developer tools" card under the board, the size readout, every course
+// in the course menu), ?seed=<number> (board codes come from a seeded stream, so a whole run of
+// boards repeats). Neither is saved or written by this page.
+// Saved on the device: "word-search.setup", the last setup started (the address wins).
 (function () {
   "use strict";
 
   const TOPICS = window.APPSYCH_TOPICS;
   const UI = window.APPSYCH_UI;
-  const BANK = TOPICS ? TOPICS.terms() : [];
+  const PICKER = window.APPSYCH_TOPIC_PICKER;
+  const $ = (id) => document.getElementById(id);
+  if (!TOPICS || !UI || !PICKER || !window.APPSYCH_TERMS) {
+    $("note").textContent = "The term bank didn't load. Check that shared/data/terms.js and topics.js exist.";
+    $("newBtn").disabled = true;
+    return;
+  }
+  const BANK = TOPICS.terms();
+  const Q = new URLSearchParams(location.search);
+  const DEV = Q.has("dev");
+  document.querySelectorAll('.icon-btn[data-ui="close"]').forEach((b) => { if (!b.innerHTML.trim()) b.innerHTML = UI.icons.close; });
 
   // ---------- Blocklist (one-way hashed) ----------
   // Words are stored only as 32-bit FNV-1a hashes (base 36) of their uppercase letters,
@@ -207,48 +227,82 @@
     "1,1ytjow2,1yu091d,1yu5ebl,1yu87u7,1yzh05i";
   const BLOCK = new Set(BLOCK_HASHES.split(",").map((s) => parseInt(s, 36)));
   const BLOCK_MIN = 3, BLOCK_MAX = 18;
+  function fnv(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h;
+  }
+  // The title check: each whole word, letters only (not every substring, which would refuse "class")
+  function titleBlocked(title) {
+    return title.split(/\s+/).map((w) => w.toUpperCase().replace(/[^A-Z]/g, ""))
+      .some((w) => w.length >= BLOCK_MIN && w.length <= BLOCK_MAX && BLOCK.has(fnv(w)));
+  }
 
-  // ---------- Levels ----------
+  // ---------- Levels, sizes, limits ----------
   const ALL8 = [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
   const LEVELS = {
-    // Easy: left-to-right, top-down, and left-to-right diagonals (down or up)
-    easy:   { label: "Easy",   size: 12, count: 6,  dirs: [[0,1],[1,0],[1,1],[-1,1]] },
-    medium: { label: "Medium", size: 14, count: 8,  dirs: ALL8 },
-    hard:   { label: "Hard",   size: 18, count: 10, dirs: ALL8 }
+    easy:   { label: "Easy",   dirs: [[0,1],[1,0]],              types: ["H","V"],     note: "Words run left to right and top to bottom only." },
+    medium: { label: "Medium", dirs: [[0,1],[1,0],[1,1],[-1,1]], types: ["H","V","D"], note: "Adds diagonals that run left to right (down or up)." },
+    hard:   { label: "Hard",   dirs: ALL8,                       types: ["H","V","D"], note: "Words run in all eight directions, including backward." }
   };
-  // The four lines that pass through any cell
-  const LINE_DIRS = [[0,1],[1,0],[1,1],[-1,1]];
-  // Direction category: H = horizontal, V = vertical, D = diagonal
+  const PRESETS = [
+    { id: "small",  label: "Small",       w: 14, h: 14, def: 7 },
+    { id: "medium", label: "Medium",      w: 17, h: 17, def: 10 },
+    { id: "large",  label: "Large",       w: 21, h: 21, def: 15 },
+    { id: "wide",   label: "Wide",        w: 26, h: 18, def: 16 },
+    { id: "xl",     label: "Extra large", w: 33, h: 22, def: 24 },
+    { id: "jumbo",  label: "Jumbo",       w: 45, h: 30, def: 40 }
+  ];
+  const SIDE_MIN = 10, SIDE_MAX = 45, RATIO = 1.5, COUNT_MIN = 3, COUNT_CAP = 60, TITLE_MAX = 60;
+  const maxTerms = (w, h) => Math.min(COUNT_CAP, Math.floor(w * h / 20));
+  // Part of the link format: links leave out options at these values, so changing one changes
+  // what older links deal
+  const DEFAULTS = { level: "medium", w: 17, h: 17, count: 10, hints: true, title: "" };
+  const SETUP_VERSION = 1;  // format of the saved "word-search.setup"
+  const COLORS = 10;
   const dirType = ([dr, dc]) => (dr === 0 ? "H" : dc === 0 ? "V" : "D");
   const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const PASTELS = 10;
-  const DEBUG = /[?&]dev(=|&|$)/.test(location.search);
+  const LINE_DIRS = [[0,1],[1,0],[1,1],[-1,1]];
 
-  // ---------- Elements ----------
-  const $ = (id) => document.getElementById(id);
-  const gridEl = $("grid"), cluesEl = $("clues");
-  const boardEl = $("board"), fitEl = $("boardFit"), statsEl = $("stats");
-  const noteEl = $("note"), foundV = $("foundV"), levelV = $("levelV");
-  const doneEl = $("done"), doneText = $("doneText");
+  // ?dev settings (the Developer tools card); these values are the activity's own
+  const PV = { big: "auto", minFont: 14, darkHl: "pastel", sizes: DEV ? "on" : "off", dirs: "off" };
+  const BELOW_FROM = 25;   // PV.big "below25" only: boards this wide put the definitions under the board
 
   // ---------- Helpers ----------
   const clean = (t) => t.toUpperCase().replace(/[^A-Z]/g, "");
   const same = (a, b) => !!(a && b && a.r === b.r && a.c === b.c);
   const key = (p) => p.r + "," + p.c;
-  const rand = (n) => Math.floor(Math.random() * n);
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
-    return a;
-  }
-  function say(msg) { if (UI) UI.announce(msg); }
+  const rev = (s) => s.split("").reverse().join("");
+  const clashes = (a, b) => a.includes(b) || b.includes(a) || a.includes(rev(b)) || b.includes(rev(a));
+  const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const say = (msg) => UI.announce(msg);
+  const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
   function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text != null) e.textContent = text;
     return e;
   }
-  const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Seeded random numbers: every draw that shapes a board comes from the board code
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function shuffleR(arr, rnd) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  // Board codes: random, or from ?seed= so a test run repeats
+  const SEED = /^\d+$/.test(Q.get("seed") || "") ? Number(Q.get("seed")) : null;
+  const codeRnd = SEED !== null ? mulberry32(SEED) : Math.random;
+  const newCode = () => 100000 + Math.floor(codeRnd() * 900000);
 
   // Hide the term (and its aliases) if a definition happens to contain it
   function maskDefinition(t) {
@@ -258,168 +312,151 @@
       .forEach((name) => { def = def.replace(new RegExp("\\b" + escapeRe(name) + "\\b", "gi"), "_____"); });
     return def;
   }
-
-  // Playable terms: at least 3 letters once spaces and punctuation are removed.
-  // Terms with digits (e.g. "NREM Stage 1") are skipped, since "NREMSTAGE" would be ambiguous.
+  // Playable terms: at least 3 letters once spaces and punctuation are removed, and no digits
+  // (e.g. "NREM Stage 1" is skipped, since "NREMSTAGE" would be ambiguous)
   const TERMS = BANK
     .filter((t) => !/[0-9]/.test(t.term) && clean(t.term).length >= 3)
-    .map((t) => ({ id: t.id, term: t.term, w: clean(t.term), ced: t.ced, definition: t.definition, clue: maskDefinition(t) }));
+    .map((t) => ({ id: t.id, term: t.term, w: clean(t.term), ced: t.ced, aliases: t.aliases || [], definition: t.definition, clue: maskDefinition(t) }));
+  const fitsBoard = (t, w, h) => t.w.length <= Math.max(w, h);
 
-  // ---------- Topic selection (shared dialog: ../../shared/topic-picker.js) ----------
-  const picker = window.APPSYCH_TOPIC_PICKER.create({
+  // ---------- Setup: defaults, the address, the saved setup ----------
+  const sizeOk = (w, h) => w >= SIDE_MIN && h >= SIDE_MIN && w <= SIDE_MAX && h <= SIDE_MAX && Math.max(w, h) <= RATIO * Math.min(w, h);
+  const presetFor = (w, h) => { const p = PRESETS.find((x) => x.w === w && x.h === h); return p ? p.id : "custom"; };
+  const cleanTitle = (t) => String(t).replace(/[\u0000-\u001F\u007F]/g, " ").trim().replace(/\s+/g, " ").slice(0, TITLE_MAX).trim();
+  // Any setup from anywhere, made valid: unknown or out-of-range values fall back to the defaults;
+  // a title with a blocked word is dropped without a message
+  function normSetup(raw) {
+    const s = Object.assign({}, DEFAULTS);
+    raw = raw || {};
+    if (Object.prototype.hasOwnProperty.call(LEVELS, raw.level)) s.level = raw.level;
+    if (Number.isInteger(raw.w) && Number.isInteger(raw.h) && sizeOk(raw.w, raw.h)) { s.w = raw.w; s.h = raw.h; }
+    s.preset = presetFor(s.w, s.h);
+    s.count = clamp(Number.isInteger(raw.count) ? raw.count : DEFAULTS.count, COUNT_MIN, maxTerms(s.w, s.h));
+    s.hints = raw.hints !== false;
+    const t = typeof raw.title === "string" ? cleanTitle(raw.title) : "";
+    s.title = t && !titleBlocked(t) ? t : "";
+    return s;
+  }
+  const SETUP_KEYS = ["level", "size", "count", "hints", "title", "board"];
+  const FROM_LINK = SETUP_KEYS.some((k) => Q.has(k));
+  function readSetup() {
+    if (FROM_LINK) {
+      const raw = { level: Q.get("level"), hints: Q.get("hints") !== "off", title: Q.get("title") || "" };
+      const m = /^(\d{1,2})x(\d{1,2})$/i.exec(Q.get("size") || "");
+      if (m) { raw.w = Number(m[1]); raw.h = Number(m[2]); }
+      if (/^\d{1,3}$/.test(Q.get("count") || "")) raw.count = Number(Q.get("count"));
+      return normSetup(raw);
+    }
+    const saved = UI.store.get("word-search.setup", null);
+    return normSetup(saved && saved.version === SETUP_VERSION ? saved : null);
+  }
+  function saveSetup() {
+    UI.store.set("word-search.setup", { version: SETUP_VERSION, level: setup.level, w: setup.w, h: setup.h,
+      count: setup.count, hints: setup.hints, title: setup.title });
+  }
+  const LINK_CODE = /^[1-9]\d{5}$/.test(Q.get("board") || "") ? Number(Q.get("board")) : null;
+
+  // ---------- State ----------
+  let setup = readSetup();
+  let board = null;        // the puzzle on screen
+  let draft = null;        // the setup dialog's choices until Start puzzle
+  let setupOpen = false, startPressed = false, applyingFromSetup = false;
+  let cellEls = [], pending = null, cursor = { r: 0, c: 0 }, drag = null, lastDeal = null;
+
+  // ---------- Topic picker ----------
+  // Inside the setup dialog, confirmChange only records the new topics (proceed and the preview);
+  // they apply on Start puzzle. Outside it, the picker asks before new topics clear progress.
+  const picker = PICKER.create({
     items: TERMS,
     noun: ["term", "terms"],
-    openButton: $("topicsBtn"),
-    summary: $("topicSummary"),
     intro: "Terms are drawn from the topics you check.",
-    onChange: () => newPuzzle()
+    useSaved: LINK_CODE === null,   // a shared board means the link's topics (none: All topics)
+    onChange: () => { if (!applyingFromSetup) newBoard(); },
+    confirmChange: (proceed, preview) => {
+      if (setupOpen) { draft.topics = { proceed, preview }; renderSetup(); return; }
+      if (!hasProgress()) { proceed(); return; }
+      UI.confirm({ title: "Change topics?", text: "This puzzle's found words will be lost.", ok: "Change topics",
+        onAnswer: (yes) => { if (yes) proceed(); } });
+    }
   });
+  const poolFor = (preview) => (preview ? preview.pool : picker.pool());
+  const sourceLabel = (preview) => (preview ? preview.label : picker.label());
 
-  // ---------- Game state ----------
-  let size = 12, letters = [], words = [], cellEls = [], cellColor = [];
-  let foundCount = 0, pending = null, cursor = { r: 0, c: 0 }, drag = null;
-
-  const diffBtns = Array.from(document.querySelectorAll("#diff button"));
-  let diff = "easy";
-  diffBtns.forEach((b) => b.addEventListener("click", () => {
-    if (b.dataset.diff === diff) return;
-    diff = b.dataset.diff;
-    diffBtns.forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-    newPuzzle();
-  }));
-  $("newBtn").addEventListener("click", () => newPuzzle());
-  $("againBtn").addEventListener("click", () => { newPuzzle(); gridEl.focus(); });
-  if (DEBUG) {
-    $("debugRow").hidden = false;
-    $("debug3Btn").addEventListener("click", () => newPuzzle(3));
-    $("debug4Btn").addEventListener("click", () => newPuzzle(4));
-  }
-
-  // ---------- Placement ----------
-  function placeAt(grid, w, r0, c0, dr, dc) {
-    const rEnd = r0 + dr * (w.length - 1), cEnd = c0 + dc * (w.length - 1);
-    if (r0 < 0 || c0 < 0 || r0 >= size || c0 >= size) return null;
-    if (rEnd < 0 || rEnd >= size || cEnd < 0 || cEnd >= size) return null;
-    for (let i = 0; i < w.length; i++) {
-      const ch = grid[r0 + dr * i][c0 + dc * i];
-      if (ch && ch !== w[i]) return null;
-    }
-    const cells = [];
-    for (let i = 0; i < w.length; i++) {
-      const r = r0 + dr * i, c = c0 + dc * i;
-      grid[r][c] = w[i];
-      cells.push({ r, c });
-    }
-    return { cells, type: dirType([dr, dc]) };
-  }
-
-  function tryPlace(grid, w, dirs) {
-    for (let t = 0; t < 400; t++) {
-      const [dr, dc] = dirs[rand(dirs.length)];
-      const res = placeAt(grid, w, rand(size), rand(size), dr, dc);
-      if (res) return res;
-    }
-    return null;
-  }
-
-  const entry = (t, res, seed) => ({
-    term: t.term, w: t.w, clue: t.clue,
-    cells: res.cells, keys: new Set(res.cells.map(key)), type: res.type, found: false, seed: !!seed
-  });
-
-  // Two terms can't share a puzzle if one spells part of the other (forward or backward),
-  // or a find could match the wrong spot.
-  const rev = (s) => s.split("").reverse().join("");
-  const clashes = (a, b) => a.includes(b) || b.includes(a) || a.includes(rev(b)) || b.includes(rev(a));
-  function pickTerms(candidates, n, chosen) {
-    const out = [];
-    for (const t of shuffle(candidates)) {
-      if (out.length >= n) break;
-      if (chosen.concat(out).some((o) => clashes(o.w, t.w))) continue;
-      out.push(t);
-    }
-    return out;
-  }
-
-  // DEBUG: place k words (k = 3 or 4) crossing at the center cell, one per line through it.
-  function seedOverlap(k) {
-    const mid = Math.floor(size / 2);
-    const terms = TERMS.filter((t) => t.w.length <= size - 2);
-    for (let t = 0; t < 2000; t++) {
-      // k = 3 uses horizontal, vertical, and one diagonal; k = 4 uses all four lines
-      const dirs = k === 4 ? shuffle(LINE_DIRS) : shuffle([[0,1],[1,0], LINE_DIRS[2 + rand(2)]]);
-      const pick = terms[rand(terms.length)].w;
-      const ch = pick[rand(pick.length)];
-      const cands = pickTerms(terms.filter((x) => x.w.includes(ch)), k, []);
-      if (cands.length < k) continue;
-      const grid = Array.from({ length: size }, () => Array(size).fill(null));
-      const placed = [];
-      for (let i = 0; i < k; i++) {
-        const w = cands[i].w;
-        const spots = [];
-        for (let j = 0; j < w.length; j++) if (w[j] === ch) spots.push(j);
-        const j = spots[rand(spots.length)];
-        const [dr, dc] = dirs[i];
-        const res = placeAt(grid, w, mid - dr * j, mid - dc * j, dr, dc);
-        if (!res) break;
-        placed.push(entry(cands[i], res, true));
+  // ---------- Building a board ----------
+  // Every place the word fits, scored: random, plus a bonus for the direction type used least
+  // (mixes across, down and diagonal) and for crossing other words
+  function placements(grid, w, dirs, typeCount, types, rnd, rows, cols) {
+    const n = w.length, out = [];
+    const least = Math.min.apply(null, types.map((t) => typeCount[t]));
+    for (const [dr, dc] of dirs) {
+      const type = dirType([dr, dc]);
+      const bonus = typeCount[type] === least ? 3 : 0;
+      const rMin = dr < 0 ? n - 1 : 0, rMax = dr > 0 ? rows - n : rows - 1;
+      const cMin = dc < 0 ? n - 1 : 0, cMax = dc > 0 ? cols - n : cols - 1;
+      if (rMin > rMax || cMin > cMax) continue;
+      for (let r = rMin; r <= rMax; r++) {
+        for (let c = cMin; c <= cMax; c++) {
+          let ov = 0, ok = true;
+          for (let i = 0; i < n; i++) {
+            const ch = grid[r + dr * i][c + dc * i];
+            if (ch) { if (ch !== w[i]) { ok = false; break; } ov++; }
+          }
+          if (!ok || ov === n) continue;
+          out.push({ r, c, dr, dc, type, score: rnd() + bonus + 0.5 * Math.min(ov, 2) });
+        }
       }
-      if (placed.length === k) return { grid, placed };
     }
-    return null;
+    return out.sort((a, b) => b.score - a.score);
   }
 
-  function buildLayout(lvl, fitting, target, debugK) {
-    const needTypes = ["H", "V", "D"].slice(0, Math.min(3, target));
-    const byLength = (a, b) => b.w.length - a.w.length;
-    const score = (p) => p.placed.length * 10 + new Set(p.placed.map((x) => x.type)).size;
-    let best = null;
-
-    for (let attempt = 0; attempt < 60; attempt++) {
-      let grid, placed, picks, forced;
-      const seed = debugK ? seedOverlap(debugK) : null;
-      if (seed) {
-        grid = seed.grid; placed = seed.placed;
-        const rest = TERMS.filter((t) => t.w.length <= size);
-        picks = pickTerms(rest, target - placed.length, placed).sort(byLength);
-        forced = []; // the seeded words already include H, V, and D
-      } else {
-        grid = Array.from({ length: size }, () => Array(size).fill(null));
-        placed = [];
-        picks = pickTerms(fitting, target, []).sort(byLength); // longest first places more reliably
-        forced = shuffle(needTypes); // first few words each get one required direction type
+  // Would this placement spell a blocked word out of letters from two or more terms? (Filler
+  // letters can be rerolled later; term letters can't, so it's checked as each word goes in.)
+  function createsBlocked(grid, placed, w, pl, rows, cols) {
+    const newKeys = new Set(), old = [];
+    for (let i = 0; i < w.length; i++) {
+      const r = pl.r + pl.dr * i, c = pl.c + pl.dc * i;
+      old.push(grid[r][c]); grid[r][c] = w[i]; newKeys.add(r + "," + c);
+    }
+    const inside = (p) => p.r >= 0 && p.c >= 0 && p.r < rows && p.c < cols;
+    const inOneTerm = (seg) => seg.every((p) => newKeys.has(key(p))) || placed.some((x) => seg.every((p) => x.keys.has(key(p))));
+    let bad = false;
+    outer:
+    for (let i = 0; i < w.length; i++) {
+      const p = { r: pl.r + pl.dr * i, c: pl.c + pl.dc * i };
+      for (const [dr, dc] of LINE_DIRS) {
+        let q = { r: p.r, c: p.c };
+        while (inside({ r: q.r - dr, c: q.c - dc }) && grid[q.r - dr][q.c - dc]) q = { r: q.r - dr, c: q.c - dc };
+        const run = [];
+        for (let rr = q.r, cc = q.c; inside({ r: rr, c: cc }) && grid[rr][cc]; rr += dr, cc += dc) run.push({ r: rr, c: cc });
+        if (run.length < BLOCK_MIN) continue;
+        const at = run.findIndex((x) => x.r === p.r && x.c === p.c);
+        for (let a = Math.max(0, at - BLOCK_MAX + 1); a <= at; a++) {
+          for (let z = Math.max(at, a + BLOCK_MIN - 1); z < run.length && z - a < BLOCK_MAX; z++) {
+            const seg = run.slice(a, z + 1), str = seg.map((x) => grid[x.r][x.c]).join("");
+            if ((BLOCK.has(fnv(str)) || BLOCK.has(fnv(rev(str)))) && !inOneTerm(seg)) { bad = true; break outer; }
+          }
+        }
       }
-      picks.forEach((t, i) => {
-        const dirs = i < forced.length ? lvl.dirs.filter((d) => dirType(d) === forced[i]) : lvl.dirs;
-        const res = tryPlace(grid, t.w, dirs);
-        if (res) placed.push(entry(t, res));
-      });
-      const cand = { grid, placed };
-      if (!best || score(cand) > score(best)) best = cand;
-      const types = new Set(placed.map((x) => x.type));
-      if (placed.length === target && needTypes.every((t) => types.has(t))) break;
     }
-    return best;
+    for (let i = 0; i < w.length; i++) grid[pl.r + pl.dr * i][pl.c + pl.dc * i] = old[i];
+    return bad;
   }
+  const BLOCK_TRIES = 40;   // best-scored placements checked before a word is skipped
 
-  // ---------- Blocklist scan ----------
-  function gridLines() {
+  function gridLines(rows, cols) {
     const out = [];
     LINE_DIRS.forEach(([dr, dc]) => {
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const pr = r - dr, pc = c - dc;
-          if (pr >= 0 && pr < size && pc >= 0 && pc < size) continue; // not a line start
-          const line = [];
-          for (let rr = r, cc = c; rr >= 0 && rr < size && cc >= 0 && cc < size; rr += dr, cc += dc) line.push({ r: rr, c: cc });
-          if (line.length >= BLOCK_MIN) out.push(line);
-        }
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const pr = r - dr, pc = c - dc;
+        if (pr >= 0 && pr < rows && pc >= 0 && pc < cols) continue;   // not a line start
+        const line = [];
+        for (let rr = r, cc = c; rr >= 0 && rr < rows && cc >= 0 && cc < cols; rr += dr, cc += dc) line.push({ r: rr, c: cc });
+        if (line.length >= BLOCK_MIN) out.push(line);
       }
     });
     return out;
   }
-
-  // Returns every run of cells (any of 8 directions) whose letters hash to a blocked word
+  // Every run of cells (any of 8 directions) whose letters hash to a blocked word
   function scanBlocked(L, lines) {
     const hits = [];
     lines.forEach((line) => {
@@ -436,91 +473,298 @@
     });
     return hits;
   }
-
   // Fill empty cells with random letters, then reroll filler letters until no blocked word remains.
   // A match lying entirely inside one real term is allowed (e.g. inside "Meta-Analysis").
   // Returns null if a blocked word is made only of term letters across different terms.
-  function fillAndFilter(layout) {
-    const L = layout.grid.map((row) => row.map((ch) => ch || LETTERS[rand(26)]));
-    const lines = gridLines();
-    const isFiller = (p) => !layout.grid[p.r][p.c];
-    const insideOneTerm = (cells) => layout.placed.some((w) => cells.every((p) => w.keys.has(key(p))));
+  let fillFails = [];   // ?dev readout: lengths of blocked words made only of term letters
+  function fillAndFilter(grid, words, rnd, rows, cols) {
+    const L = grid.map((row) => row.map((ch) => ch || LETTERS[Math.floor(rnd() * 26)]));
+    const lines = gridLines(rows, cols);
+    const isFiller = (p) => !grid[p.r][p.c];
+    const insideOneTerm = (cells) => words.some((w) => cells.every((p) => w.keys.has(key(p))));
     let rerolls = 0;
     for (let pass = 0; pass < 300; pass++) {
       const bad = scanBlocked(L, lines).filter((cells) => cells.some(isFiller) || !insideOneTerm(cells));
       if (!bad.length) return { letters: L, rerolls };
       for (const cells of bad) {
         const filler = cells.filter(isFiller);
-        if (!filler.length) return null;
-        filler.forEach((p) => { L[p.r][p.c] = LETTERS[rand(26)]; rerolls++; });
+        if (!filler.length) { fillFails.push(cells.length); return null; }
+        filler.forEach((p) => { L[p.r][p.c] = LETTERS[Math.floor(rnd() * 26)]; rerolls++; });
       }
     }
     return null;
   }
 
-  // ---------- New puzzle ----------
-  function newPuzzle(debugK) {
-    debugK = debugK === 3 || debugK === 4 ? debugK : 0;
-    const lvl = LEVELS[diff];
-    size = lvl.size;
-    const fitting = picker.pool().filter((t) => t.w.length <= size);
-    const target = debugK ? lvl.count : Math.min(lvl.count, fitting.length);
-
-    let layout = null, filled = null;
-    for (let tries = 0; tries < 20 && !filled; tries++) {
-      layout = buildLayout(lvl, fitting, target, debugK);
-      filled = fillAndFilter(layout);
-    }
-    if (!filled) filled = { letters: layout.grid.map((row) => row.map((ch) => ch || "E")), rerolls: 0 };
-
-    letters = filled.letters;
-    words = shuffle(layout.placed);
-    foundCount = 0;
-    pending = null; drag = null;
-    cursor = { r: 0, c: 0 };
-    // Each cell holds the list of colors of found words passing through it
-    cellColor = Array.from({ length: size }, () => Array.from({ length: size }, () => []));
-
-    let note = "";
-    if (!debugK && words.length < lvl.count) {
-      note = words.length === 0
-        ? "None of the selected topics' terms fit this grid. Choose more topics."
-        : "Only " + words.length + " terms fit the selected topics, so this puzzle has " + words.length +
-          " words. Choose more topics for a full puzzle.";
-    }
-    levelV.textContent = lvl.label;
-    doneEl.hidden = true;
-    renderGrid();
-    renderClues();
-    updateProgress();
-
-    if (debugK) {
-      // Auto-find the crossing words so the shared center cell shows every color
-      words.filter((w) => w.seed).forEach((w) => submit(w.cells[0], w.cells[w.cells.length - 1], true));
-      note = "Debug: " + debugK + " words cross at the center cell and are already found. The topic filter is ignored.";
-    }
-    if (DEBUG) note += (note ? " " : "") + "Blocklist rerolled " + filled.rerolls + " filler letter(s).";
-    noteEl.textContent = note;
+  // A word's color is set at the deal: each clue, in order, gets the least-used color that no
+  // earlier word crossing or touching it has, so neighbors never share a color.
+  function assignColors(words, rows, cols) {
+    const owner = Array.from({ length: rows }, () => Array.from({ length: cols }, () => []));
+    words.forEach((w, i) => w.cells.forEach((p) => owner[p.r][p.c].push(i)));
+    const used = Array(COLORS + 1).fill(0);
+    words.forEach((w, i) => {
+      const near = new Set();
+      w.cells.forEach((p) => {
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          const r = p.r + dr, c = p.c + dc;
+          if (r < 0 || c < 0 || r >= rows || c >= cols) continue;
+          owner[r][c].forEach((j) => { if (j < i) near.add(words[j].color); });
+        }
+      });
+      let pick = 0;
+      for (let k = 0; k < COLORS; k++) {
+        const col = (i + k) % COLORS + 1;
+        if (near.has(col)) continue;
+        if (!pick || used[col] < used[pick]) pick = col;
+      }
+      w.color = pick || (i % COLORS + 1);
+      used[w.color]++;
+    });
   }
 
+  const wordEntry = (t, cells, dr, dc, seed) => ({ id: t.id, term: t.term, w: t.w, clue: t.clue, cells,
+    keys: new Set(cells.map(key)), dir: [dr, dc], type: dirType([dr, dc]), seed: !!seed });
+
+  // ?dev overlap test: k words (3 or 4) crossing at the center cell, one per line through it.
+  // Drawn from every playable term (the topics are ignored).
+  function seedOverlap(k, rnd, rows, cols) {
+    const mr = Math.floor(rows / 2), mc = Math.floor(cols / 2);
+    const terms = TERMS.filter((t) => t.w.length <= Math.min(rows, cols) - 2).sort(byId);
+    for (let t = 0; t < 2000; t++) {
+      // k = 3 uses across, down and one diagonal; k = 4 uses all four lines
+      const dirs = k === 4 ? shuffleR(LINE_DIRS, rnd) : shuffleR([[0,1],[1,0], LINE_DIRS[2 + Math.floor(rnd() * 2)]], rnd);
+      const pick = terms[Math.floor(rnd() * terms.length)].w;
+      const ch = pick[Math.floor(rnd() * pick.length)];
+      const cands = [];
+      for (const x of shuffleR(terms.filter((x) => x.w.includes(ch)), rnd)) {
+        if (cands.length >= k) break;
+        if (!cands.some((o) => clashes(o.w, x.w))) cands.push(x);
+      }
+      if (cands.length < k) continue;
+      const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
+      const placed = [], typeCount = { H: 0, V: 0, D: 0 };
+      for (let i = 0; i < k; i++) {
+        const w = cands[i].w, spots = [];
+        for (let j = 0; j < w.length; j++) if (w[j] === ch) spots.push(j);
+        const j = spots[Math.floor(rnd() * spots.length)];
+        const [dr, dc] = dirs[i], r0 = mr - dr * j, c0 = mc - dc * j;
+        const cells = [];
+        for (let n = 0; n < w.length; n++) cells.push({ r: r0 + dr * n, c: c0 + dc * n });
+        if (cells.some((p) => p.r < 0 || p.c < 0 || p.r >= rows || p.c >= cols || (grid[p.r][p.c] && grid[p.r][p.c] !== w[cells.indexOf(p)]))) break;
+        cells.forEach((p, n) => { grid[p.r][p.c] = w[n]; });
+        typeCount[dirType([dr, dc])]++;
+        placed.push(wordEntry(cands[i], cells, dr, dc, true));
+      }
+      if (placed.length === k) return { grid, placed, typeCount };
+    }
+    return null;
+  }
+
+  // One board from a setup, a pool of terms and a board code. seedK (?dev) starts from the
+  // overlap test. Returns { empty: true, fit } when fewer than COUNT_MIN terms fit.
+  function generate(s, pool, code, seedK) {
+    const t0 = performance.now();
+    fillFails = [];
+    const rnd = mulberry32(code);
+    const rows = s.h, cols = s.w, lvl = LEVELS[s.level];
+    // Sorted by id before any draw, so terms added elsewhere in the bank don't change the board
+    const fitting = pool.filter((t) => fitsBoard(t, cols, rows)).slice().sort(byId);
+    const target = Math.min(s.count, maxTerms(cols, rows), seedK ? Infinity : fitting.length);
+    if (fitting.length < COUNT_MIN && !seedK) return { empty: true, fit: fitting.length, code, rows, cols };
+    let best = null, attempts = 0;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      attempts++;
+      const seeded = seedK ? seedOverlap(seedK, rnd, rows, cols) : null;
+      const order = shuffleR(fitting, rnd);
+      // Terms longer than the short side can only run across, so a puzzle takes at most a third of
+      // them (half on Easy); otherwise wide boards end up almost all across
+      const short = Math.min(rows, cols), longCap = Math.ceil(target / lvl.types.length);
+      const longOnly = (t) => t.w.length > short;
+      const grid = seeded ? seeded.grid : Array.from({ length: rows }, () => Array(cols).fill(null));
+      const placed = seeded ? seeded.placed : [], typeCount = seeded ? seeded.typeCount : { H: 0, V: 0, D: 0 };
+      const picks = [], rest = [];
+      let longPicked = 0;
+      for (const t of order) {
+        const ok = placed.length + picks.length < target && !placed.concat(picks).some((p) => clashes(p.w, t.w)) &&
+          !(longOnly(t) && longPicked >= longCap);
+        if (ok) { picks.push(t); if (longOnly(t)) longPicked++; } else rest.push(t);
+      }
+      // Longest first places more reliably, but terms that can only run across go after the rest:
+      // placed first, they fill the rows that long down and diagonal words need to cross
+      picks.sort((a, b) => (longOnly(a) - longOnly(b)) || (b.w.length - a.w.length));
+      let longPlaced = 0;
+      for (const t of picks.concat(rest)) {                    // the rest stand in for any that don't fit
+        if (placed.length >= target) break;
+        if (placed.some((p) => clashes(p.w, t.w))) continue;
+        if (longOnly(t) && longPlaced >= longCap) continue;
+        const cands = placements(grid, t.w, lvl.dirs, typeCount, lvl.types, rnd, rows, cols);
+        let pl = null;
+        for (let k = 0; k < cands.length && k < BLOCK_TRIES && !pl; k++) {
+          if (!createsBlocked(grid, placed, t.w, cands[k], rows, cols)) pl = cands[k];
+        }
+        if (!pl) continue;
+        const cells = [];
+        for (let i = 0; i < t.w.length; i++) {
+          const r = pl.r + pl.dr * i, c = pl.c + pl.dc * i;
+          grid[r][c] = t.w[i]; cells.push({ r, c });
+        }
+        typeCount[pl.type]++;
+        if (longOnly(t)) longPlaced++;
+        placed.push(wordEntry(t, cells, pl.dr, pl.dc));
+      }
+      const types = lvl.types.filter((ty) => typeCount[ty] > 0).length;
+      // Filler letters; a blocked word made only of letters from different terms can't be fixed
+      // by rerolling filler, so that layout is dropped and another is tried
+      const filled = fillAndFilter(grid, placed, rnd, rows, cols);
+      const score = (filled ? 1000 : 0) + placed.length * 10 + types;
+      if (!best || score > best.score) best = { grid, placed, typeCount, score, filled };
+      if (filled && placed.length === target && (types === lvl.types.length || target < lvl.types.length)) break;
+    }
+    const filled = best.filled || { letters: best.grid.map((row) => row.map((ch) => ch || LETTERS[Math.floor(rnd() * 26)])), rerolls: -1 };
+    const words = shuffleR(best.placed, rnd);                 // the clue order
+    assignColors(words, rows, cols);
+    words.forEach((w) => { w.found = false; });
+    return {
+      code, rows, cols, letters: filled.letters, words, requested: s.count, fit: fitting.length, status: "playing",
+      cellColor: Array.from({ length: rows }, () => Array.from({ length: cols }, () => [])),
+      stats: { ms: Math.round(performance.now() - t0), attempts, rerolls: filled.rerolls, types: best.typeCount, fails: fillFails.slice() }
+    };
+  }
+
+  // ---------- New board ----------
+  function newBoard(code, seedK) {
+    const b = generate(setup, poolFor(), code || newCode(), seedK);
+    pending = null; drag = null; cursor = { r: 0, c: 0 };
+    lastDeal = b;
+    let note = "";
+    if (b.empty) {
+      // Step 7 replaces this with the empty-state card
+      board = null;
+      $("split").hidden = true;
+      $("clues").innerHTML = "";
+      note = "A puzzle needs at least 3 terms that fit the grid. These topics have " + b.fit +
+        ". Use New puzzle… to choose more topics or a bigger size.";
+    } else {
+      board = b;
+      $("split").hidden = false;
+      renderGrid();
+      renderClues();
+      const n = b.words.length;
+      if (!seedK && n < Math.min(setup.count, maxTerms(setup.w, setup.h))) {
+        note = "Only " + n + " terms fit the selected topics, so this puzzle has " + n + " words.";
+      }
+    }
+    $("done").hidden = true;
+    renderSummary();
+    updateProgress();
+    if (seedK && board) {
+      // Find the crossing words so the shared center cell shows every color
+      board.words.forEach((w, i) => { if (w.seed) foundWord(i, true); });
+      note = "Overlap test: " + seedK + " words cross at the center cell and are already found. The topics are ignored for them.";
+    }
+    $("note").textContent = note;
+    writeAddress();
+    renderDev();
+  }
+
+  // ---------- The address ----------
+  function linkParams() {
+    const keep = location.search.replace(/^\?/, "").split("&")
+      .filter((p) => p && !/^(level|size|count|hints|title|board|course)(=|$)/.test(p));
+    const s = setup, add = [];
+    if (s.level !== DEFAULTS.level) add.push("level=" + s.level);
+    if (s.w !== DEFAULTS.w || s.h !== DEFAULTS.h) add.push("size=" + s.w + "x" + s.h);
+    if (s.count !== DEFAULTS.count) add.push("count=" + s.count);
+    if (!s.hints) add.push("hints=off");
+    if (s.title) add.push("title=" + encodeURIComponent(s.title));
+    if (board) add.push("board=" + board.code);
+    add.push("course=" + encodeURIComponent(UI.course.get()));
+    return keep.concat(add);
+  }
+  function writeAddress() {
+    try {
+      history.replaceState(null, "", location.pathname + "?" + linkParams().join("&") + location.hash);
+    } catch (err) { /* some browsers block this on file:// pages */ }
+  }
+
+  // ---------- Summary line ----------
+  function renderSummary() {
+    $("sumTitle").hidden = !setup.title;
+    $("sumTitle").textContent = setup.title;   // plain text, never HTML
+    const n = board ? board.words.length : setup.count;
+    $("sumSetup").textContent = [LEVELS[setup.level].label, setup.w + "×" + setup.h, plural(n, "term", "terms"), sourceLabel()].join(" · ");
+  }
+
+  // ---------- Board size ----------
+  // Squares are as big as the space allows, up to CAP. Letters start at R_MIN of the square; as
+  // space runs out the squares shrink first while the letters keep their size (up to R_MAX of the
+  // square), and only then do the letters shrink. The definitions move below the board when the
+  // width beside them would make the letters smaller than the floor (PV.minFont). The window's
+  // height shrinks the board only down to that same letter size; past it the page scrolls.
+  const CAP = 56, R_MIN = 0.55, R_MAX = 0.75, GAP = 2;   // GAP must match .grid's gap
+  const FONT_TOP = Math.round(CAP * R_MIN);      // 31px: the letters' size until the squares reach FONT_TOP / R_MAX
+  const FONT_MIN = 11, FIT_SLACK = 16, SPLIT_GAP = 16;
+  // 11px letters at the least, but never wider than 90% of a phone's tiny squares
+  const fontFor = (tile) => Math.max(Math.min(FONT_MIN, Math.floor(tile * 0.9)), Math.min(FONT_TOP, Math.floor(tile * R_MAX)));
+  let sizeInfo = null;
+  function sizeBoard() {
+    if (!board || !cellEls.length) return;
+    const boardEl = $("board"), fitEl = $("boardFit"), statsEl = $("stats"), split = $("split");
+    const cs = getComputedStyle(boardEl);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    const { rows, cols } = board;
+    const fitWFor = (cardW) => Math.floor((cardW - padX - (cols - 1) * GAP) / cols);
+    // Beside or below: decided from the width each layout would give (measuring both made the
+    // ResizeObserver flip the layout back and forth)
+    const twoCols = window.matchMedia("(min-width: 1000px)").matches;
+    const besideW = (split.clientWidth - SPLIT_GAP) * 2 / 3;
+    let below;
+    if (PV.big === "beside") below = false;
+    else if (PV.big === "below25") below = cols >= BELOW_FROM;
+    else below = fontFor(Math.min(CAP, fitWFor(besideW))) < PV.minFont;
+    below = below && twoCols;
+    if (split.classList.contains("below") !== below) split.classList.toggle("below", below);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const borderY = boardEl.offsetHeight - boardEl.clientHeight;
+    // Only the stats are reserved under the grid; anything else that should fit the window with
+    // the grid must be added here
+    const statsH = statsEl.offsetHeight + parseFloat(getComputedStyle(statsEl).marginTop);
+    const availH = window.innerHeight - padY - borderY - statsH - FIT_SLACK;
+    const fitW = fitWFor(boardEl.getBoundingClientRect().width);
+    const fitH = Math.floor((availH - (rows - 1) * GAP) / rows);
+    const floor = Math.ceil(PV.minFont / R_MAX);   // the smallest square the height may force
+    const tile = Math.max(1, Math.min(CAP, fitW, Math.max(fitH, floor)));
+    const font = fontFor(tile);
+    const limit = tile === CAP ? "the 56px cap" : tile === fitW ? "width" : tile === fitH ? "window height" : "letter floor (the page scrolls)";
+    fitEl.style.setProperty("--cols", cols);
+    fitEl.style.setProperty("--cell", tile + "px");
+    fitEl.style.setProperty("--gap", GAP + "px");
+    fitEl.style.setProperty("--cell-r", (tile < 20 ? 2 : 4) + "px");
+    fitEl.style.setProperty("--grid-w", (tile * cols + GAP * (cols - 1)) + "px");
+    $("grid").style.fontSize = font + "px";
+    board.cell = tile;
+    sizeInfo = { tile, font, limit, below, twoCols, besideFont: fontFor(Math.min(CAP, fitWFor(besideW))) };
+    renderSizes();
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(sizeBoard).observe($("board"));
+  window.addEventListener("resize", sizeBoard);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeBoard);
+
   // ---------- Rendering ----------
+  const gridEl = $("grid");
   function renderGrid() {
     gridEl.innerHTML = "";
     cellEls = [];
-    for (let r = 0; r < size; r++) {
-      const row = document.createElement("div");
+    for (let r = 0; r < board.rows; r++) {
+      const row = el("div");
       row.setAttribute("role", "row");
       const rowEls = [];
-      for (let c = 0; c < size; c++) {
-        const d = document.createElement("div");
-        d.className = "cell";
+      for (let c = 0; c < board.cols; c++) {
+        const d = el("div", "cell", board.letters[r][c]);
         d.id = "cell-" + r + "-" + c;
         d.setAttribute("role", "gridcell");
         d.dataset.r = r; d.dataset.c = c;
-        d.textContent = letters[r][c];
-        d.setAttribute("aria-label", "Row " + (r + 1) + ", column " + (c + 1) + ", " + letters[r][c]);
-        row.appendChild(d);
-        rowEls.push(d);
+        d.setAttribute("aria-label", "Row " + (r + 1) + ", column " + (c + 1) + ", " + board.letters[r][c]);
+        row.appendChild(d); rowEls.push(d);
       }
       gridEl.appendChild(row);
       cellEls.push(rowEls);
@@ -530,50 +774,30 @@
   }
 
   function renderClues() {
-    cluesEl.innerHTML = "";
-    words.forEach((w, i) => {
+    const ul = $("clues");
+    ul.innerHTML = "";
+    board.words.forEach((w, i) => {
       const li = el("li", "clue");
       li.id = "clue-" + i;
       const num = el("span", "num", String(i + 1));
       num.setAttribute("aria-hidden", "true");
-      const body = el("div");
+      const body = el("div", "clue-body");
       body.append(el("span", "term"), el("p", "def", w.clue));
       li.append(num, body);
-      cluesEl.appendChild(li);
+      ul.appendChild(li);
+      updateClue(i);
     });
   }
-
-  // Board size: cells as big as the card's width allows, and small enough that the whole board
-  // card (grid + stats) fits the window height, but never below MIN_CELL for the height (past
-  // that the page scrolls). On narrow screens the width wins, so phones can get smaller cells.
-  const GAP = 2;            // must match .grid gap in style.css
-  const MIN_CELL = 24;      // px; step 3 tunes this for boards larger than 20
-  const FONT_SHARE = 0.65, FONT_MIN = 11, FONT_MAX = 44;
-  const FIT_SLACK = 16;     // px of window left free around the card
-  let lastCell = 0;
-  function sizeBoard() {
-    if (!cellEls.length) return;
-    const cs = getComputedStyle(boardEl);
-    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    const borderY = boardEl.offsetHeight - boardEl.clientHeight;
-    const statsH = statsEl.offsetHeight + parseFloat(getComputedStyle(statsEl).marginTop);
-    const availW = boardEl.clientWidth - padX;
-    const availH = window.innerHeight - padY - borderY - statsH - FIT_SLACK;
-    const fit = (space) => Math.floor((space - (size - 1) * GAP) / size);
-    const cell = Math.max(1, Math.min(fit(availW), Math.max(fit(availH), MIN_CELL)));
-    if (cell === lastCell && fitEl.style.getPropertyValue("--n") === String(size)) return;
-    lastCell = cell;
-    fitEl.style.setProperty("--n", size);
-    fitEl.style.setProperty("--cell", cell + "px");
-    fitEl.style.setProperty("--grid-w", (cell * size + GAP * (size - 1)) + "px");
-    gridEl.style.fontSize = Math.max(FONT_MIN, Math.min(FONT_MAX, Math.round(cell * FONT_SHARE))) + "px";
+  function updateClue(i) {
+    const w = board.words[i], li = $("clue-" + i);
+    if (!li) return;
+    li.classList.toggle("found", w.found);
+    li.style.background = w.found ? "var(--hl-" + w.color + ")" : "";
+    li.querySelector(".num").textContent = w.found ? "✓" : String(i + 1);
+    li.querySelector(".term").textContent = w.found ? w.term : "";
   }
-  if ("ResizeObserver" in window) new ResizeObserver(sizeBoard).observe(boardEl);
-  window.addEventListener("resize", sizeBoard);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeBoard);
 
-  // 1 word: solid. 2: split diagonally. 3: three diagonal bands. 4+: quadrants (last 4 words).
+  // 1 word: solid. 2: split diagonally. 3: three bands. 4+: quadrants (last 4 words).
   function cellBackground(list) {
     const v = (k) => "var(--hl-" + k + ")";
     if (!list.length) return "";
@@ -584,10 +808,8 @@
       return "linear-gradient(135deg, " + v(a) + " 33.3%, " + v(b) + " 33.3%, " + v(b) + " 66.6%, " + v(c) + " 66.6%)";
     }
     const [a, b, c, d] = list.slice(-4);
-    return "conic-gradient(" + v(a) + " 0deg 90deg, " + v(b) + " 90deg 180deg, " +
-      v(c) + " 180deg 270deg, " + v(d) + " 270deg 360deg)";
+    return "conic-gradient(" + v(a) + " 0deg 90deg, " + v(b) + " 90deg 180deg, " + v(c) + " 180deg 270deg, " + v(d) + " 270deg 360deg)";
   }
-
   function lineCells(a, b) {
     const dr = b.r - a.r, dc = b.c - a.c;
     if (!(dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc))) return null;
@@ -597,88 +819,89 @@
     for (let i = 0; i <= len; i++) out.push({ r: a.r + sr * i, c: a.c + sc * i });
     return out;
   }
-
+  // ?dev "Hidden words": each word outlined, with its direction on its first letter
+  const ARROWS = { "0,1": "→", "1,0": "↓", "1,1": "↘", "-1,1": "↗", "0,-1": "←", "-1,0": "↑", "-1,-1": "↖", "1,-1": "↙" };
   // Redraw highlights. `preview` = cells currently being selected.
   function paint(preview) {
+    if (!board) return;
     const sel = new Set((preview || []).map(key));
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const e = cellEls[r][c];
-        const isSel = sel.has(r + "," + c);
-        e.className = "cell";
-        e.style.background = isSel ? "" : cellBackground(cellColor[r][c]);
-        if (isSel) e.classList.add("sel");
-        if (same(pending, { r, c })) e.classList.add("start");
-        if (cursor.r === r && cursor.c === c) e.classList.add("cursor");
-      }
+    const dev = PV.dirs === "on" ? new Map() : null;
+    if (dev) board.words.forEach((w) => w.cells.forEach((p, i) => { if (i === 0) dev.set(key(p), ARROWS[w.dir.join(",")]); else if (!dev.has(key(p))) dev.set(key(p), ""); }));
+    gridEl.classList.toggle("dev-dirs", !!dev);
+    for (let r = 0; r < board.rows; r++) for (let c = 0; c < board.cols; c++) {
+      const e = cellEls[r][c], isSel = sel.has(r + "," + c);
+      e.className = "cell";
+      e.style.background = isSel ? "" : cellBackground(board.cellColor[r][c]);
+      e.style.color = !isSel && board.cellColor[r][c].length ? "var(--hl-ink)" : "";
+      if (isSel) e.classList.add("sel");
+      if (same(pending, { r, c })) e.classList.add("start");
+      if (cursor.r === r && cursor.c === c) e.classList.add("cursor");
+      const mark = dev && dev.get(r + "," + c);
+      if (dev && dev.has(r + "," + c)) e.classList.add("dev-word");
+      if (mark) e.dataset.arrow = mark; else delete e.dataset.arrow;
     }
     gridEl.setAttribute("aria-activedescendant", "cell-" + cursor.r + "-" + cursor.c);
   }
 
-  function previewTo(end) {
-    if (!pending) { paint(); return; }
-    paint(lineCells(pending, end) || [pending]);
+  function updateProgress() {
+    const n = board ? board.words.length : 0;
+    const found = board ? board.words.filter((w) => w.found).length : 0;
+    $("foundV").textContent = found + " / " + n;
+    $("levelV").textContent = LEVELS[setup.level].label;
   }
+  // Work in hand: at least one word found and the puzzle not finished (step 4 adds hints used)
+  const hasProgress = () => !!board && board.status === "playing" && board.words.some((w) => w.found);
 
   // ---------- Checking ----------
-  function submit(a, b, quiet) {
+  function submit(a, b) {
+    if (!board || board.status !== "playing") return;
     const cells = lineCells(a, b);
     if (!cells) { flashWrong([a, b]); return; }
-    const str = cells.map((p) => letters[p.r][p.c]).join("");
-    const idx = words.findIndex((w) => !w.found && (w.w === str || w.w === rev(str)));
+    const str = cells.map((p) => board.letters[p.r][p.c]).join("");
+    const idx = board.words.findIndex((w) => !w.found && (w.w === str || w.w === rev(str)));
     if (idx === -1) { flashWrong(cells); return; }
-
-    const w = words[idx];
+    foundWord(idx);
+  }
+  function foundWord(idx, quiet) {
+    const w = board.words[idx];
     w.found = true;
-    foundCount++;
-    const color = (foundCount - 1) % PASTELS + 1;
-    cells.forEach((p) => { cellColor[p.r][p.c].push(color); });
+    w.cells.forEach((p) => board.cellColor[p.r][p.c].push(w.color));
     paint();
-
-    const li = $("clue-" + idx);
-    li.classList.add("found");
-    li.style.background = "var(--hl-" + color + ")";
-    li.querySelector(".num").textContent = "✓";
-    li.querySelector(".term").textContent = w.term;
-
+    updateClue(idx);
     updateProgress();
     if (!quiet) say("Found " + w.term + ".");
-    if (foundCount === words.length) finish();
+    if (board.words.every((x) => x.found)) finish();
   }
-
   function flashWrong(cells) {
     paint();
     cells.forEach((p) => { const e = cellEls[p.r][p.c]; e.style.background = ""; e.classList.add("wrong"); });
     say("Not a hidden word. Try again.");
     setTimeout(() => paint(), 450);
   }
-
-  function updateProgress() { foundV.textContent = foundCount + " / " + words.length; }
-
   function finish() {
-    doneText.textContent = "You found all " + words.length + " terms. Review the definitions, then try another puzzle.";
-    doneEl.hidden = false;
-    say("Puzzle complete! You found all " + words.length + " terms.");
+    board.status = "done";
+    const n = board.words.length;
+    $("doneText").textContent = "You found all " + n + " terms. Review the definitions, then try another puzzle.";
+    $("done").hidden = false;
+    say("Puzzle complete! You found all " + n + " terms.");
+    renderDev();
   }
 
-  // ---------- Tap / click selection ----------
+  // ---------- Selection: tap, drag, keyboard ----------
   function tap(cell) {
     if (!pending) { pending = cell; paint(); return; }
     if (same(pending, cell)) { pending = null; paint(); return; }
-    const p = pending;
-    pending = null;
+    const p = pending; pending = null;
     submit(p, cell);
   }
-
-  // ---------- Pointer (mouse, touch, pen) ----------
   function cellFromPoint(x, y) {
     const e = document.elementFromPoint(x, y);
     const cell = e && e.closest ? e.closest(".cell") : null;
     if (!cell || !gridEl.contains(cell)) return null;
     return { r: Number(cell.dataset.r), c: Number(cell.dataset.c) };
   }
-
   gridEl.addEventListener("pointerdown", (e) => {
+    if (!board || board.status !== "playing") return;
     const cell = cellFromPoint(e.clientX, e.clientY);
     if (!cell) return;
     e.preventDefault();
@@ -688,59 +911,229 @@
     drag = { start: cell, end: cell, moved: false };
     paint(pending ? (lineCells(pending, cell) || [pending]) : [cell]);
   });
-
   gridEl.addEventListener("pointermove", (e) => {
     if (!drag) return;
     const cell = cellFromPoint(e.clientX, e.clientY);
     if (!cell || same(cell, drag.end)) return;
-    drag.end = cell;
-    drag.moved = true;
-    cursor = cell;
+    drag.end = cell; drag.moved = true; cursor = cell;
     paint(lineCells(drag.start, cell) || [drag.start]);
   });
-
   gridEl.addEventListener("pointerup", () => {
     if (!drag) return;
-    const d = drag;
-    drag = null;
-    if (d.moved) {
-      pending = null;
-      if (same(d.start, d.end)) paint();
-      else submit(d.start, d.end);
-    } else {
-      tap(d.start);
-    }
+    const d = drag; drag = null;
+    if (d.moved) { pending = null; if (same(d.start, d.end)) paint(); else submit(d.start, d.end); }
+    else tap(d.start);
   });
-
   gridEl.addEventListener("pointercancel", () => { drag = null; paint(); });
-
-  // ---------- Keyboard ----------
   gridEl.addEventListener("keydown", (e) => {
+    if (!board) return;
     const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
     if (moves[e.key]) {
       e.preventDefault();
       const [dr, dc] = moves[e.key];
-      cursor = {
-        r: Math.min(size - 1, Math.max(0, cursor.r + dr)),
-        c: Math.min(size - 1, Math.max(0, cursor.c + dc))
-      };
-      previewTo(cursor);
+      cursor = { r: clamp(cursor.r + dr, 0, board.rows - 1), c: clamp(cursor.c + dc, 0, board.cols - 1) };
+      if (pending) paint(lineCells(pending, cursor) || [pending]); else paint();
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
+      if (board.status !== "playing") return;
       tap({ r: cursor.r, c: cursor.c });
       if (pending) say("Start letter set. Move to the last letter and press Enter.");
-    } else if (e.key === "Escape") {
-      pending = null;
-      paint();
-    }
+    } else if (e.key === "Escape") { pending = null; paint(); }
+  });
+  $("againBtn").addEventListener("click", () => { newBoard(); gridEl.focus(); });
+
+  // ---------- Setup dialog ----------
+  const presetsEl = $("presets");
+  PRESETS.concat([{ id: "custom", label: "Custom" }]).forEach((p) => {
+    const b = el("button", "preset");
+    b.type = "button"; b.dataset.preset = p.id;
+    b.setAttribute("aria-pressed", "false");
+    b.append(document.createTextNode(p.label), el("small", null, p.w ? p.w + "×" + p.h : "Your size"));
+    presetsEl.appendChild(b);
   });
 
-  // ---------- Start ----------
-  if (!TERMS.length || !TOPICS) {
-    noteEl.textContent = "The term bank didn't load. Check that shared/data/terms.js and topics.js exist.";
-    $("newBtn").disabled = true;
-    $("topicsBtn").disabled = true;
-    return;
+  const draftPreview = () => draft.topics && draft.topics.preview;
+  // A side's range: 10 to 45, within 1.5:1 of the other side
+  const sideLimits = (other) => [Math.max(SIDE_MIN, Math.ceil(other / RATIO)), Math.min(SIDE_MAX, Math.floor(other * RATIO))];
+  function countRange() {
+    const all = poolFor(draftPreview());
+    const fit = all.filter((t) => fitsBoard(t, draft.w, draft.h)).length;
+    return { lo: COUNT_MIN, hi: Math.max(COUNT_MIN, Math.min(maxTerms(draft.w, draft.h), fit)), fit, all: all.length };
   }
-  newPuzzle();
+  function clampCount() { const r = countRange(); draft.count = clamp(draft.count, r.lo, r.hi); }
+
+  function renderSetup() {
+    $("levelSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.level === draft.level)));
+    $("levelNote").textContent = LEVELS[draft.level].note;
+    presetsEl.querySelectorAll(".preset").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === draft.preset)));
+    $("customRow").hidden = draft.preset !== "custom";
+    $("wIn").value = draft.w; $("hIn").value = draft.h;
+    const wl = sideLimits(draft.h), hl = sideLimits(draft.w);
+    const stepBtn = (k, d) => $("setup").querySelector('[data-step="' + k + ":" + d + '"]');
+    stepBtn("w", -1).disabled = draft.w <= wl[0]; stepBtn("w", 1).disabled = draft.w >= wl[1];
+    stepBtn("h", -1).disabled = draft.h <= hl[0]; stepBtn("h", 1).disabled = draft.h >= hl[1];
+    const narrow = window.innerWidth < 600 && Math.max(draft.w, draft.h) > 20;
+    $("sizeNote").textContent = [
+      draft.preset === "custom" ? "Each side runs from 10 to 45, and the long side is at most 1.5 times the short side." : "",
+      narrow ? "Boards this big are hard to play on a phone; they're meant for big screens and printing." : ""
+    ].filter(Boolean).join(" ");
+    const r = countRange();
+    $("countIn").value = draft.count;
+    stepBtn("count", -1).disabled = draft.count <= r.lo;
+    stepBtn("count", 1).disabled = draft.count >= r.hi;
+    $("countNote").textContent = r.fit < COUNT_MIN
+      ? "Only " + r.fit + " of these terms fit a " + draft.w + "×" + draft.h + " board. A puzzle needs at least 3."
+      : "From 3 to " + r.hi + " for this board. Your topics have " + plural(r.fit, "term", "terms") + " that fit" +
+        (r.fit < r.all ? " (" + r.all + " in all)" : "") + ".";
+    $("hintsSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.hints === "on") === draft.hints)));
+    $("srcLabel").textContent = "Topics: " + sourceLabel(draftPreview()) + " · " + plural(r.all, "term", "terms");
+    $("startBtn").disabled = r.fit < COUNT_MIN;
+  }
+
+  function openSetup() {
+    draft = Object.assign({}, setup, { topics: null });
+    setupOpen = true; startPressed = false;
+    $("titleIn").value = draft.title;
+    $("titleErr").hidden = true; $("titleIn").removeAttribute("aria-invalid");
+    clampCount();
+    renderSetup();
+    UI.openModal("setup", { onClose: afterSetup });
+  }
+  // Start puzzle asks (if there's progress) only after the dialog has closed; Cancel, Esc, ✕ and
+  // the backdrop change nothing, including topics picked in the dialog
+  function afterSetup() {
+    setupOpen = false;
+    if (!startPressed) { draft = null; return; }
+    const d = draft; draft = null;
+    const go = () => {
+      if (d.topics) { applyingFromSetup = true; d.topics.proceed(); applyingFromSetup = false; }
+      setup = normSetup(d);
+      saveSetup();
+      newBoard();
+      gridEl.focus({ preventScroll: true });
+    };
+    if (hasProgress()) {
+      UI.confirm({ title: "Start a new puzzle?", text: "This puzzle's found words will be lost.", ok: "New puzzle",
+        onAnswer: (yes) => { if (yes) go(); } });
+    } else go();
+  }
+  $("newBtn").addEventListener("click", openSetup);
+  $("setup").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || !draft) return;
+    if (b.dataset.level) { draft.level = b.dataset.level; renderSetup(); }
+    else if (b.dataset.hints) { draft.hints = b.dataset.hints === "on"; renderSetup(); }
+    else if (b.dataset.preset) {
+      draft.preset = b.dataset.preset;
+      const p = PRESETS.find((x) => x.id === b.dataset.preset);
+      if (p) { draft.w = p.w; draft.h = p.h; draft.count = p.def; }   // a preset sets its default count
+      clampCount(); renderSetup();
+    } else if (b.dataset.step) {
+      const [k, d] = b.dataset.step.split(":");
+      setField(k, draft[k] + Number(d));
+    }
+  });
+  function setField(k, v) {
+    if (isNaN(v)) { renderSetup(); return; }
+    if (k === "w") { const l = sideLimits(draft.h); draft.w = clamp(v, l[0], l[1]); }
+    if (k === "h") { const l = sideLimits(draft.w); draft.h = clamp(v, l[0], l[1]); }
+    if (k === "count") draft.count = v;
+    clampCount();
+    renderSetup();
+  }
+  ["wIn", "hIn", "countIn"].forEach((id) => $(id).addEventListener("change", () => {
+    if (!draft) return;
+    setField(id === "wIn" ? "w" : id === "hIn" ? "h" : "count", parseInt($(id).value, 10));
+  }));
+  $("titleIn").addEventListener("input", () => {
+    if (!draft) return;
+    $("titleErr").hidden = true; $("titleIn").removeAttribute("aria-invalid");
+  });
+  $("startBtn").addEventListener("click", () => {
+    draft.title = cleanTitle($("titleIn").value);
+    if (titleBlocked(draft.title)) {
+      $("titleErr").hidden = false; $("titleIn").setAttribute("aria-invalid", "true"); $("titleIn").focus();
+      return;
+    }
+    startPressed = true;
+    UI.closeModal("setup");
+  });
+  // The picker opens on top of the setup dialog, from the topics picked there so far
+  $("srcTopicsBtn").addEventListener("click", () => picker.open(draftPreview() && draftPreview().sel));
+  // A course change while the dialog is open drops the topics picked in it (proceed would refuse them)
+  UI.course.onChange(() => { if (setupOpen && draft) { draft.topics = null; clampCount(); renderSetup(); } else renderDev(); });
+
+  // ---------- Developer tools (?dev) ----------
+  function renderSizes() {
+    const out = $("sizes");
+    out.hidden = PV.sizes !== "on" || !sizeInfo;
+    if (out.hidden) return;
+    const z = sizeInfo;
+    const layout = !z.twoCols ? "stacked (under 1000px)" : z.below ? "definitions below" : "definitions beside";
+    out.innerHTML = "";
+    [["Window", window.innerWidth + " × " + window.innerHeight],
+     ["Board", board.cols + " × " + board.rows],
+     ["Square", z.tile + "px"],
+     ["Letters", z.font + "px (" + Math.round(z.font / z.tile * 100) + "%)"],
+     ["Layout", layout],
+     ["Limited by", z.limit]].concat(z.twoCols && z.below ? [["Beside would be", z.besideFont + "px letters"]] : [])
+      .forEach(([k, v]) => { const p = el("p"); p.append(el("span", null, k), el("b", null, v)); out.appendChild(p); });
+  }
+  function renderDev() {
+    if (!DEV) return;
+    $("linkOut").textContent = location.pathname.replace(/^.*\/review\//, ".../review/") + "?" + linkParams().join("&");
+    const b = lastDeal;
+    if (!b) { $("dealOut").textContent = ""; return; }
+    if (b.empty) { $("dealOut").textContent = "code " + b.code + " · empty: " + b.fit + " terms fit."; return; }
+    const longest = b.words.reduce((m, w) => Math.max(m, w.w.length), 0);
+    $("dealOut").textContent = "code " + b.code + " · " + b.cols + "×" + b.rows + " · placed " + b.words.length + " of " +
+      Math.min(b.requested, maxTerms(b.cols, b.rows)) + " (" + b.fit + " fit) · across " + b.stats.types.H + ", down " +
+      b.stats.types.V + ", diagonal " + b.stats.types.D + " · longest " + longest + " letters · " + b.stats.ms + " ms, " +
+      b.stats.attempts + " attempt(s) · filler rerolled " + b.stats.rerolls +
+      (b.stats.fails.length ? " · layouts dropped for blocked words across terms: " + b.stats.fails.length : "");
+  }
+  if (DEV) {
+    $("devCard").hidden = false;
+    document.querySelectorAll("[data-pv]").forEach((g) => {
+      const k = g.dataset.pv;
+      g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(String(PV[k]) === x.dataset.v)));
+      g.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const v = btn.dataset.v;
+        PV[k] = isNaN(Number(v)) ? v : Number(v);
+        g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === btn)));
+        if (k === "darkHl") document.documentElement.setAttribute("data-hl", PV.darkHl);
+        if (k === "dirs") paint();
+        sizeBoard();
+        renderSizes();
+      });
+    });
+    const quick = $("quick");
+    PRESETS.concat([{ id: "jumbo", label: "Jumbo, 60 terms", w: 45, h: 30, def: 60, extra: true }]).forEach((p) => {
+      const b = el("button", "btn ghost", p.extra ? p.label : p.label + " " + p.w + "×" + p.h + ", " + p.def);
+      b.type = "button";
+      b.addEventListener("click", () => { setup = normSetup(Object.assign({}, setup, { w: p.w, h: p.h, count: p.def })); newBoard(); });
+      quick.appendChild(b);
+    });
+    $("findOne").addEventListener("click", () => {
+      if (!board || board.status !== "playing") return;
+      const i = board.words.findIndex((w) => !w.found);
+      if (i >= 0) foundWord(i, true);
+    });
+    $("findAllButOne").addEventListener("click", () => {
+      if (!board || board.status !== "playing") return;
+      const left = board.words.map((w, i) => (w.found ? -1 : i)).filter((i) => i >= 0);
+      left.slice(0, -1).forEach((i) => foundWord(i, true));
+    });
+    $("overlap3").addEventListener("click", () => newBoard(null, 3));
+    $("overlap4").addEventListener("click", () => newBoard(null, 4));
+    $("codeGo").addEventListener("click", () => {
+      const c = parseInt($("codeIn").value, 10);
+      if (c >= 100000 && c <= 999999) newBoard(c);
+    });
+  }
+
+  // ---------- Start ----------
+  newBoard(LINK_CODE);
 })();

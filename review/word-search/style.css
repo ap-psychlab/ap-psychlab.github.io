@@ -1,58 +1,54 @@
 /* Psych Vocab Word Search — styles for this interactive (theme comes from ../../shared/theme.css)
-   Page uses <main class="wide"> with .split: grid on the left, definitions on the right (1000px+). */
+   Page uses <main class="wide"> with .split: grid on the left, definitions on the right (1000px+),
+   or the definitions under the board when letters beside them would be too small (.split.below). */
 
 :root {
-  /* Highlights, one per found word: pastels with --heading text in light mode, deeper tones
-     with the light --heading text in dark mode (block below) */
-  --hl-1: #F4C2C2;
-  --hl-2: #F8D8B0;
-  --hl-3: #F2E8A0;
-  --hl-4: #C8E6C0;
-  --hl-5: #B8E0D8;
-  --hl-6: #BFD6F0;
-  --hl-7: #CCCBF2;
-  --hl-8: #E0C8EE;
-  --hl-9: #F5C6DE;
-  --hl-10: #DDEBB0;
+  /* Found-word fills: pastels; letters and clue text on them are --hl-ink */
+  --hl-1: #F4C2C2; --hl-2: #F8D8B0; --hl-3: #F2E8A0; --hl-4: #C8E6C0; --hl-5: #B8E0D8;
+  --hl-6: #BFD6F0; --hl-7: #CCCBF2; --hl-8: #E0C8EE; --hl-9: #F5C6DE; --hl-10: #DDEBB0;
+  --hl-ink: #3B2A20;
+  /* Outlines for hint boxes and revealed answers (step 4): a darker shade of each fill
+     (5:1 or better on --bg); clue numbers on them are --hle-ink (5.4:1 or better) */
+  --hle-1: #A84444; --hle-2: #9A5A1E; --hle-3: #76680E; --hle-4: #3A7430; --hle-5: #28706A;
+  --hle-6: #35629E; --hle-7: #5650A8; --hle-8: #7E479C; --hle-9: #A0407A; --hle-10: #5A721A;
+  --hle-ink: #FFFFFF;
 }
 [data-theme="dark"] {
-  --hl-1: #7A3B3B;
-  --hl-2: #7A5130;
-  --hl-3: #6B5F1F;
-  --hl-4: #3F6B3A;
-  --hl-5: #2F6660;
-  --hl-6: #33557F;
-  --hl-7: #4E4A85;
-  --hl-8: #64447D;
-  --hl-9: #7D3D62;
-  --hl-10: #57692A;
+  /* The light-mode pastels, softened (lightness x 0.88, saturation x 0.8), dark letters (6.6:1+) */
+  --hl-1: #E39E9E; --hl-2: #E8C08D; --hl-3: #E0D581; --hl-4: #ACD2A2; --hl-5: #9CCBC2;
+  --hl-6: #9DBCDE; --hl-7: #A9A7E0; --hl-8: #C8A6DB; --hl-9: #E5A1C4; --hl-10: #C7D891;
+  --hl-ink: #2B2724;
+  /* Lighter outlines, so they show on the dark squares (8:1 or better) */
+  --hle-1: #F2A3A3; --hle-2: #F2BF8A; --hle-3: #E8D77A; --hle-4: #A8DCA0; --hle-5: #8FD6CC;
+  --hle-6: #9EC2F0; --hle-7: #B8B4F5; --hle-8: #D6AEF0; --hle-9: #F2A8CF; --hle-10: #C8DE8A;
+  --hle-ink: #1D2027;
+}
+/* ?dev comparison only: the earlier deep dark-mode colors, with light letters */
+[data-theme="dark"][data-hl="deep"] {
+  --hl-1: #7A3B3B; --hl-2: #7A5130; --hl-3: #6B5F1F; --hl-4: #3F6B3A; --hl-5: #2F6660;
+  --hl-6: #33557F; --hl-7: #4E4A85; --hl-8: #64447D; --hl-9: #7D3D62; --hl-10: #57692A;
+  --hl-ink: #F0F1F4;
 }
 
-/* ---------- Settings ---------- */
-.settings { display: grid; gap: 16px; margin-bottom: 16px; }
-.settings .row { margin-bottom: 0; }
-.setting-row { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: center; align-items: flex-start; }
-.legend { display: block; font-weight: 700; color: var(--heading); margin-bottom: 8px; padding: 0; }
-.topic-line { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-#topicSummary { color: var(--heading); }
-
-.diff { margin: 0; }
-.diff button { flex: 0 0 auto; padding: 0 20px; }
-
-.note { color: var(--muted); font-size: .9rem; margin: 0; text-align: center; }
+/* ---------- Summary line ---------- */
+.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; }
+.summary-text { flex: 1 1 320px; margin: 0; }
+.summary-title { display: block; margin: 0 0 2px; font-size: 1.25rem; }
+.summary-setup { color: var(--heading); font-weight: 700; }
+.summary .row { margin: 0; }
+.note { color: var(--muted); font-size: .9rem; margin: -8px 0 16px; }
 .note:empty { display: none; }
 
 /* ---------- Board ---------- */
-/* script.js (sizeBoard) sets --cell from the card's width and the window's height, and
-   .board-fit's width to the grid's, so the stats and the done panel line up with the grid. */
+/* script.js (sizeBoard) sets --cols, --cell, --gap, --cell-r and --grid-w on .board-fit, so the
+   stats and the done panel line up with the grid. */
 .board { padding: 12px; }
 .board-fit { width: var(--grid-w, 100%); max-width: 100%; margin: 0 auto; }
 .board .stats { margin: 12px 0 0; }
-
 .grid {
   display: grid;
-  grid-template-columns: repeat(var(--n), var(--cell, 1fr));
-  gap: 2px;
+  grid-template-columns: repeat(var(--cols), var(--cell, 1fr));
+  gap: var(--gap, 2px);   /* GAP in script.js */
   width: 100%;
   touch-action: pinch-zoom; /* one-finger drags select; two fingers still zoom on phones */
   user-select: none;
@@ -64,7 +60,7 @@
   aspect-ratio: 1 / 1;
   display: flex; align-items: center; justify-content: center;
   background: var(--bg);
-  border-radius: 4px;
+  border-radius: var(--cell-r, 4px);
   color: var(--heading);
   font-weight: 700;
   line-height: 1;
@@ -75,8 +71,25 @@
 .cell.wrong { background: var(--error); color: var(--bg); }
 .grid:focus-visible .cell.cursor { outline: 3px solid var(--heading); position: relative; z-index: 1; }
 
+.done {
+  margin-top: 16px; text-align: center;
+  background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px;
+}
+.done p { margin: 0 0 12px; }
+.done .row { margin-bottom: 0; }
+
 /* ---------- Definitions ---------- */
-.clues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.clues-card { display: flex; flex-direction: column; }
+@media (min-width: 1000px) {
+  .clues-card { max-height: calc(100vh - 32px); }
+  .clues-card .clues { overflow-y: auto; padding-right: 4px; margin-right: -4px; }
+  /* Big boards: the board takes the page's width and the definitions sit under it, in columns */
+  .split.below { grid-template-columns: minmax(0, 1fr); }
+  .split.below > .side { position: static; }
+  .split.below .clues-card { max-height: none; }
+  .split.below .clues { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); overflow: visible; }
+}
+.clues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; }
 .clue {
   display: flex; gap: 12px; align-items: flex-start;
   background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn);
@@ -86,19 +99,92 @@
   flex: none; width: 28px; height: 28px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: var(--bg-alt); color: var(--heading); font-weight: 700; font-size: .9rem;
+  font-variant-numeric: lining-nums tabular-nums;
 }
+.clue-body { flex: 1; min-width: 0; }
 .clue .term { display: none; font-weight: 700; color: var(--heading); letter-spacing: .03em; }
 .clue .def { margin: 0; font-size: .95rem; }
 .clue.found .term { display: block; }
-.clue.found .def { color: var(--heading); }
+.clue.found .def, .clue.found .term { color: var(--hl-ink); }
 .clue.found .num { background: var(--bg); }
 
-.done {
-  margin-top: 16px; text-align: center;
-  background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px;
+/* ---------- Setup dialog ---------- */
+#setup { width: min(720px, calc(100vw - 32px)); }
+.field { margin: 0 0 20px; }
+.field-label { display: block; margin: 0 0 8px; font-weight: 700; color: var(--heading); }
+.field-note { margin: 6px 0 0; font-size: .9rem; color: var(--muted); }
+.field-error { margin: 6px 0 0; font-weight: 700; color: var(--error); }
+.text-input {
+  width: 100%; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--btn); border-radius: var(--radius-btn);
+  background: var(--bg); color: var(--heading); font: 1rem var(--font-body);
 }
-.done p { margin: 0 0 12px; }
-.done .row { margin-bottom: 0; }
+.text-input[aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+/* Content-sized segmented controls: the shared rule stretches the buttons */
+.seg-fit { display: inline-flex; margin: 0; }
+.seg-fit button { flex: 0 0 auto; padding: 0 20px; }
+.presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.preset {
+  min-height: 56px; padding: 6px 8px;
+  border: 1px solid var(--btn); border-radius: var(--radius-btn);
+  background: transparent; color: var(--heading);
+  font: 700 1rem/1.2 var(--font-body); cursor: pointer;
+  display: grid; place-content: center; gap: 2px; text-align: center;
+}
+.preset small { font-weight: 400; font-size: .85rem; font-variant-numeric: lining-nums tabular-nums; }
+.preset:hover { background: var(--bg-alt); }
+.preset[aria-pressed="true"] { background: var(--btn); color: var(--bg); }
+.preset:disabled { opacity: .4; cursor: default; background: transparent; }
+.custom-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+.stepper-field { display: inline-flex; align-items: center; gap: 8px; color: var(--heading); font-weight: 700; }
+.stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--btn); border-radius: var(--radius-btn); overflow: hidden; }
+.stepper button {
+  width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--heading);
+  font: 700 1.25rem var(--font-body); cursor: pointer;
+}
+.stepper button:hover { background: var(--bg-alt); }
+.stepper button:disabled { opacity: .35; cursor: default; background: transparent; }
+.stepper input {
+  width: 3.6em; border: 0; border-left: 1px solid var(--btn); border-right: 1px solid var(--btn);
+  background: var(--bg); color: var(--heading); text-align: center;
+  font: 700 1rem var(--font-body); font-variant-numeric: lining-nums tabular-nums;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.times { color: var(--muted); font-weight: 700; }
+.source-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-btn); padding: 12px; }
+.source-box p { margin: 0 0 8px; color: var(--heading); }
+.source-box .row { justify-content: flex-start; margin: 0; }
+
+/* ---------- ?dev only ---------- */
+.dev { border-style: dashed; margin-top: 16px; }
+.dev h2 { margin-bottom: 4px; }
+.dev .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
+.dev .ctl-label { min-width: 13em; font-weight: 700; color: var(--heading); }
+.dev .segmented { margin: 0; }
+.dev .segmented button { flex: 0 0 auto; padding: 0 14px; }
+.dev .row { justify-content: flex-start; margin: 0 0 12px; }
+.readout {
+  margin: 0 0 8px; padding: 8px 12px; border-radius: var(--radius-btn); background: var(--bg);
+  font: .85rem/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--heading); overflow-wrap: anywhere;
+}
+.code-input { width: 9em; }
+/* Live size readout */
+.size-readout {
+  position: fixed; right: 12px; bottom: 12px; z-index: 40; pointer-events: none;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .2); padding: 8px 12px; min-width: 230px;
+  font-size: .8rem; color: var(--text); font-variant-numeric: lining-nums tabular-nums;
+}
+.size-readout p { display: flex; justify-content: space-between; gap: 12px; margin: 0; }
+.size-readout b { color: var(--heading); }
+/* Hidden words outlined, with an arrow on each first letter */
+.grid.dev-dirs .cell { position: relative; }
+.grid.dev-dirs .cell.dev-word { box-shadow: inset 0 0 0 2px var(--muted); }
+.grid.dev-dirs .cell[data-arrow]::after {
+  content: attr(data-arrow); position: absolute; top: 0; left: 1px;
+  font-size: 9px; line-height: 1; color: var(--error);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .clue { transition: none; }

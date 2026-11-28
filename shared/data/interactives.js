@@ -144,9 +144,9 @@ window.APPSYCH_INTERACTIVES = [
     status: "listed",
     image: "", alt: "",
     howTo: [
-      "Choose your topics, then read each definition and find its term in the grid.",
-      "Drag across a word, or tap its first and last letter. On a keyboard, use the arrow keys and press Enter at each end.",
-      "On Easy, words run left to right, down, or diagonally. On Medium and Hard they can run in any direction, even backward."
+      "Read each definition and find its term in the grid: drag across it, or tap its first and last letter (arrow keys and Enter on a keyboard).",
+      "New puzzle\u2026 sets the difficulty (Easy: across and down; Medium adds diagonals; Hard adds every direction, even backward), the size, the number of terms and the topics.",
+      "To share a puzzle, copy the address: everyone who opens it gets the same board. Site updates can change a shared board."
     ]
   },
   {
