@@ -27,9 +27,7 @@
   width: 75px;
   height: 90px;
   color: var(--psi);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 11;
+  fill: currentColor;
 }
 .banner-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .banner h1 {

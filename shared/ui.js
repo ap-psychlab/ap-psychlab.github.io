@@ -146,7 +146,7 @@ window.APPSYCH_UI = (function () {
     restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>',
     // Ψ: Google's fonts have no Greek letters, so it's drawn. Color it with CSS color (--psi).
-    psi: '<svg viewBox="0 0 100 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="11"><path d="M50 0V120M14 16V44C14 68 30 82 50 82C70 82 86 68 86 44V16"/></svg>',
+    psi: '<svg viewBox="0 0 100 120" aria-hidden="true" fill="currentColor"><path d="M2 10C13 11 25 17 25 32V46C25 65 36 77 50 77V84C27 84 13 68 13 46V32C13 21 9 14 2 10Z"/><path d="M98 10C87 11 75 17 75 32V46C75 65 64 77 50 77V84C73 84 87 68 87 46V32C87 21 91 14 98 10Z"/><path d="M43.5 12L56.5 3V104C56.5 110.5 61 113 68 113V116H32V113C39 113 43.5 110.5 43.5 104Z"/></svg>',
     moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
     sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     fullscreen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>',
