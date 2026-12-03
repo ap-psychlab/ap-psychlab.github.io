@@ -158,3 +158,6 @@ code {
 .sg-sitebar-example { border-radius: var(--radius-card); margin-bottom: 24px; }
 .sg-sitebar-example .sb-psi svg { width: 17px; height: 20px; display: block; }
 .sg-sitebar-example .icon-btn { display: inline-flex; align-items: center; justify-content: center; }
+
+/* Pause example: one clock tile */
+.sg-pause { max-width: 200px; }

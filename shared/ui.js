@@ -97,6 +97,29 @@
  *   Act after a modal closes in onClose (focus is back on the opener by then), not in a button's
  *   click handler: set a flag in the button and read it in onClose.
  *
+ * PAUSE — whether something covers the activity, so clocks, animations and game loops can stop.
+ *   APPSYCH_UI.pause.active()           true while a popover is open, a dialog opened through
+ *                                       openModal or confirm (or watched, below) is open, or the
+ *                                       page is hidden (another tab, a minimized window)
+ *   APPSYCH_UI.pause.why()              what covers it now, e.g. ["popover:appsych-info",
+ *                                       "dialog:appsych-confirm", "hidden"]: "popover:<id>",
+ *                                       "dialog:<id>" (opening order) and "hidden"; [] when nothing
+ *   APPSYCH_UI.pause.onChange(fn)       fn(active, why) after each change of either. One call per
+ *                                       change: a popover handing over to a dialog (or one popover
+ *                                       to another) is a single call, not a false-then-true pair.
+ *                                       Calls come a moment later (a task; at once when the page is
+ *                                       hidden); active() and why() are always up to date, so read
+ *                                       them when the activity starts too.
+ *   APPSYCH_UI.pause.watch(dialog)      also count a <dialog> the page opens with showModal() itself
+ *                                       (the topic picker's is watched). An activity's dialog that
+ *                                       is part of play (Quiz Board's question view) isn't counted
+ *                                       unless it's opened through openModal or watched.
+ *   Usual use:
+ *     APPSYCH_UI.pause.onChange(function (on) { if (on) stopClock(); else if (playing) startClock(); });
+ *   To ignore a dialog of its own that's part of play, an activity filters why():
+ *     why.filter(function (w) { return w !== "dialog:terminal"; }).length > 0
+ *   The pause doesn't decide anything else: a confirm still pauses first and resumes in onAnswer.
+ *
  * CONFIRM — the one dialog for "this will lose progress" (built on first use; no markup needed).
  *   APPSYCH_UI.confirm({
  *     title: "Start a new puzzle?",
@@ -474,6 +497,7 @@ window.APPSYCH_UI = (function () {
     if (dx) pop.style.transform = 'translateX(' + Math.round(dx) + 'px)';
     if (btn) btn.setAttribute('aria-expanded', 'true');
     openPop = { pop: pop, btn: btn };
+    pauseSoon();
     var first = pop.querySelector('[aria-pressed="true"], button, a[href], input, select, [tabindex]');
     if (first) first.focus(); else { pop.setAttribute('tabindex', '-1'); pop.focus(); }
   }
@@ -485,6 +509,7 @@ window.APPSYCH_UI = (function () {
       if (returnFocus) openPop.btn.focus();
     }
     openPop = null;
+    pauseSoon();
   }
   function wirePopoverButton(btn) {
     var pop = document.getElementById(btn.getAttribute('aria-controls'));
@@ -514,11 +539,14 @@ window.APPSYCH_UI = (function () {
     var opener = document.activeElement;
     if (d.open) return;
     d.showModal();
+    pauseAdd(d, false);
     function onClose() {
       d.removeEventListener('close', onClose);
       d.removeEventListener('click', onBackdrop);
+      pauseRemove(d);
       if (opener && opener.focus && document.contains(opener)) opener.focus();
-      if (opts.onClose) opts.onClose();
+      pauseSoon();
+      if (opts.onClose) opts.onClose();  // may open the next dialog: still one pause call
     }
     // A click on the dialog element itself (not its contents) is a click on the backdrop.
     function onBackdrop(e) { if (opts.backdropClose !== false && e.target === d) d.close(); }
@@ -535,6 +563,72 @@ window.APPSYCH_UI = (function () {
     if (t.hasAttribute('data-modal')) openModal(t.getAttribute('data-modal'));
     else { var d = t.closest('dialog'); if (d) d.close(); }
   });
+
+  /* ---------- Pause (something covers the activity) ---------- */
+  // Worked out live from openPop, the counted dialogs and document.hidden. Listeners hear about
+  // it a task later (setTimeout 0), so changes made together come out as one call: openModal's
+  // closePopovers then showModal, a click outside a popover that also opens a modal (two
+  // separate click listeners), a modal's onClose opening the confirm. Becoming hidden is told
+  // at once (a microtask), since timers in a hidden tab are slowed.
+  var pauseFns = [], pauseDialogs = [], pauseLast = null, pauseQueued = false;
+  function pauseWhy() {
+    var w = [];
+    if (openPop) w.push('popover:' + openPop.pop.id);
+    pauseDialogs.forEach(function (p) { if (p.d.open) w.push('dialog:' + (p.d.id || '')); });
+    if (document.hidden) w.push('hidden');
+    return w;
+  }
+  function pauseCheck() {
+    pauseQueued = false;
+    var w = pauseWhy(), key = w.join(' ');
+    if (pauseLast === null) pauseLast = '';
+    if (key === pauseLast) return;
+    pauseLast = key;
+    pauseFns.forEach(function (fn) { fn(w.length > 0, w.slice()); });
+  }
+  var microtask = window.queueMicrotask || function (f) { Promise.resolve().then(f); };
+  function pauseSoon() {
+    if (pauseQueued) return;
+    pauseQueued = true;
+    setTimeout(pauseCheck, 0);
+  }
+  function pauseFind(d) {
+    for (var i = 0; i < pauseDialogs.length; i++) if (pauseDialogs[i].d === d) return i;
+    return -1;
+  }
+  function pauseAdd(d, watched) {
+    var i = pauseFind(d), was = i >= 0 && pauseDialogs[i].watched;
+    if (i >= 0) pauseDialogs.splice(i, 1);  // now last, so why() lists dialogs in opening order
+    pauseDialogs.push({ d: d, watched: watched || was });
+    pauseSoon();
+  }
+  function pauseRemove(d) {
+    var i = pauseFind(d);
+    if (i >= 0 && !pauseDialogs[i].watched) pauseDialogs.splice(i, 1);
+  }
+  function pauseWatch(d) {
+    if (!d || d.dataset.uiPause) return;
+    d.dataset.uiPause = '1';
+    pauseDialogs.push({ d: d, watched: true });
+    // Opening: seen through the open attribute (dialogs have no open event in every browser).
+    // Closing: told from the close event, after which the page's own close listeners may open
+    // the confirm (the picker's Done) in the same task, so the handover is one call. The
+    // attribute only backs it up (a dialog closed without a close event).
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        if (d.open) pauseAdd(d, true); else setTimeout(pauseCheck, 50);
+      }).observe(d, { attributes: true, attributeFilter: ['open'] });
+    }
+    d.addEventListener('close', pauseSoon);
+    if (d.open) pauseSoon();
+  }
+  document.addEventListener('visibilitychange', function () { microtask(pauseCheck); });
+  var pause = {
+    active: function () { return pauseWhy().length > 0; },
+    why: pauseWhy,
+    onChange: function (fn) { pauseFns.push(fn); },
+    watch: pauseWatch
+  };
 
   /* ---------- Confirm (before losing progress) ---------- */
   var confirmBox = null, confirmOk = false;
@@ -666,6 +760,7 @@ window.APPSYCH_UI = (function () {
     closeModal: closeModal,
     confirm: confirmDialog,
     print: print,
+    pause: pause,
     announce: announce,
     icons: ICONS,
     homeUrl: homeUrl,
@@ -688,6 +783,7 @@ window.APPSYCH_UI = (function () {
     });
     wireAll();
     themeChanged();  // switch icon and label, the browser bar color, and any onChange listeners
+    if (pauseLast === null) pauseLast = pauseWhy().join(' ');  // listeners hear only changes
   }
   // Deferred scripts run after parsing, so the page is ready; this also covers a plain <script>.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

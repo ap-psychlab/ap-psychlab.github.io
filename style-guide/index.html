@@ -401,6 +401,17 @@
       <li>The activity pauses before asking and carries on unchanged after Keep playing. Topic changes ask through the topic picker's <code>confirmChange</code> option.</li>
     </ul>
 
+    <h3>Pause</h3>
+    <div class="stats sg-pause">
+      <div class="stat"><span>Time</span><strong id="sgPauseClock">0:00</strong></div>
+    </div>
+    <p class="hint" id="sgPauseWhy" aria-live="off">Running.</p>
+    <ul class="notes">
+      <li>This clock stops while anything covers the page: open the ⓘ or settings popover in the examples above, the example modal, the confirm example, or switch to another tab. It carries on when they close.</li>
+      <li><code>APPSYCH_UI.pause.active()</code>, <code>.why()</code> (e.g. <code>["popover:sgSettings"]</code>, <code>["dialog:appsych-confirm"]</code>, <code>["hidden"]</code>) and <code>.onChange(fn)</code>, called once per change. Counts popovers, dialogs opened through <code>openModal</code> or <code>confirm</code>, the topic picker, and the page being hidden.</li>
+      <li>A dialog the activity opens with <code>showModal()</code> itself isn't counted; open it through <code>openModal</code>, or pass it to <code>APPSYCH_UI.pause.watch(dialog)</code>.</li>
+    </ul>
+
     <h3>Print</h3>
     <p class="hint">Printable activities only (word search, crossword). The print icon in the Lights Off example above shows how it works on this page.</p>
     <ul class="notes">

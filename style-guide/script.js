@@ -97,6 +97,20 @@
     });
   });
 
+  // Pause example: a clock that stops while anything covers the page
+  var pClock = document.getElementById('sgPauseClock'), pWhy = document.getElementById('sgPauseWhy');
+  if (pClock && UI && UI.pause) {
+    var secs = 0, tick = null;
+    var show = function () { pClock.textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'); };
+    var run = function (on, why) {
+      clearInterval(tick); tick = null;
+      if (!on) tick = setInterval(function () { secs++; show(); }, 1000);
+      pWhy.textContent = on ? 'Paused: ' + why.join(', ') : 'Running.';
+    };
+    UI.pause.onChange(run);
+    run(UI.pause.active(), UI.pause.why());
+  }
+
   // Print example: the icon opens example options; onBefore notes that it ran, and in which mode
   var pOut = document.getElementById('sgPrintResult');
   if (UI && UI.print) {

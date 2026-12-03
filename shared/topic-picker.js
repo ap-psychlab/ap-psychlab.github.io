@@ -43,6 +43,7 @@
  *   picker starts on All topics (e.g. a shared Word Search board, where "none" means All topics
  *   to whoever made the link). Done still saves.
  * Topics with no items show a count of 0 and can't be checked.
+ * Pause (pages with ui.js): the open dialog counts in APPSYCH_UI.pause ("dialog:tp-dialog-<n>").
  * Asking first (confirmChange): new topics clear the progress made from the old ones, so an
  *   activity that saves progress passes confirmChange. On Done the dialog closes and, if the
  *   selection changed, calls confirmChange(proceed) once focus is back on the open button; the
@@ -255,6 +256,7 @@ window.APPSYCH_TOPIC_PICKER = (function () {
 
     // ---------- Dialog ----------
     var dialog = el("dialog", "tp-dialog");
+    dialog.id = "tp-dialog-" + n;
     dialog.setAttribute("aria-labelledby", "tp-title-" + n);
     dialog.innerHTML =
       '<div class="tp-head">' +
@@ -415,6 +417,8 @@ window.APPSYCH_TOPIC_PICKER = (function () {
     }
 
     dialog.addEventListener("close", afterClose);
+    // Clocks stop while it's open (APPSYCH_UI.pause); after afterClose, so Done → confirm is one change
+    if (UI && UI.pause) UI.pause.watch(dialog);
     examBox.addEventListener("change", function () { draft.exam = examBox.checked; renderTree(); });
     dialog.addEventListener("click", function (e) {
       if (e.target === dialog) { close(); return; }   // clicking the dimmed area cancels
