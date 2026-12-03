@@ -4,7 +4,9 @@
  *
  * Loads topics.js, terms.js, questions.js and interactives.js the way a page does (with a stub
  * window), then reports:
- *   errors    (exit code 1): problems a page could trip over
+ *   errors    (exit code 1): problems a page could trip over, including an item's groups list (known
+ *             group ids, at least one except on review activities, and for now equal to what its
+ *             ced codes match)
  *   warnings  (exit code 0): things to review, e.g. terms marked for a course but in none of its units
  * Not loaded by any page. Add new checks at the end of the matching section.
  */
@@ -27,6 +29,19 @@ var T = W.APPSYCH_TOPICS, TERMS = W.APPSYCH_TERMS, QS = W.APPSYCH_QUESTIONS, ITE
 var errors = [], warnings = [];
 function err(msg) { errors.push(msg); }
 function warn(group, msg) { (warnings[group] = warnings[group] || []).push(msg); }
+// An item's groups list: a list of known group ids, no repeats, at least one unless empty is
+// allowed (review activities). Step 3 of the Site plan only: it must also equal the groups its ced
+// codes match (APPSYCH_TOPICS.groupsOf), so nothing drifts before pages read groups (step 3b).
+function checkGroups(where, item, allowEmpty) {
+  var g = item.groups;
+  if (!Array.isArray(g)) { err(where + "groups must be a list"); return; }
+  g.forEach(function (id) { if (!T.getGroup(id)) err(where + "unknown group " + id); });
+  dupes(g).forEach(function (id) { err(where + "group " + id + " listed twice"); });
+  if (!g.length && !allowEmpty) err(where + "groups is empty");
+  var fromCed = T.groupsOf(item);
+  if (g.join(",") !== fromCed.join(","))
+    err(where + "groups [" + g.join(", ") + "] differ from the groups its ced matches [" + fromCed.join(", ") + "]");
+}
 function dupes(list) {
   var seen = {}, out = [];
   list.forEach(function (x) { if (seen[x] && out.indexOf(x) < 0) out.push(x); seen[x] = true; });
@@ -116,6 +131,7 @@ TERMS.forEach(function (t) {
     if (!groupsOfTerm.some(function (g) { return ids.indexOf(g) >= 0; }))
       warn("Terms in a course but in none of its units", t.id + " (" + c + ")");
   });
+  checkGroups(where, t, false);
 });
 
 /* ---------- questions.js ---------- */
@@ -134,6 +150,7 @@ QS.forEach(function (q) {
     if (!Array.isArray(q.courses) || !q.courses.length) err(where + "courses must be a non-empty list");
     else q.courses.forEach(function (c) { if (COURSE_IDS.indexOf(c) < 0) err(where + "unknown course " + c); });
   }
+  checkGroups(where, q, false);
   if (q.status === "omitted") return;
   COURSE_IDS.forEach(function (c) {
     if (!T.questionInCourse(q, c)) return;
@@ -165,6 +182,7 @@ ITEMS.forEach(function (it) {
     if (!Array.isArray(it.courses) || !it.courses.length) err(where + "courses must be a non-empty list");
     else it.courses.forEach(function (c) { if (COURSE_IDS.indexOf(c) < 0) err(where + "unknown course " + c); });
   }
+  checkGroups(where, it, !!it.review);
 });
 
 finish();

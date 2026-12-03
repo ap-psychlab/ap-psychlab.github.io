@@ -10,6 +10,9 @@
  *   path         folder from the site root, ending in "/" (never changes once live)
  *   ced          CED codes; the home page places the interactive under every class unit whose
  *                topic groups match (APPSYCH_TOPICS). Empty for review games.
+ *   groups       the topic groups it is in (group ids from topics.js), right after ced; [] for review
+ *                games. Filled from ced for now and checked to match it; pages still place
+ *                interactives by ced until groups take over (Site plan, step 3b).
  *   review       true for games that work with any unit (shown in the Review section)
  *   template     "column" (900px), "split" (1400px, 2/3 + side panel) or "stage" (1400px, one area)
  *   type         the home-page card badge, by what the student mainly does (one per interactive):
@@ -35,7 +38,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Memory Span Test",
     description: "Repeat a growing sequence of colors and tones to find the limit of your short-term memory.",
     path: "unit-2/memory-span/",
-    ced: ["2.5.A.1", "2.3.A.3"],
+    ced: ["2.5.A.1", "2.3.A.3"], groups: ["memory"],
     review: false,
     template: "split",
     type: "experiment",
@@ -52,7 +55,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Outguess the Robot",
     description: "Guess which color a robot will pick when it favors red 70% of the time, and see how the gambler's fallacy sneaks into your strategy.",
     path: "unit-2/gamblers-fallacy/",
-    ced: ["2.2.A.6"],
+    ced: ["2.2.A.6"], groups: ["thinking"],
     review: false,
     template: "split",
     type: "experiment",
@@ -69,7 +72,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Lights Off",
     description: "Turn every light off, first with hunches, then with an algorithm that always works, and see when each approach is the better tool.",
     path: "unit-2/lights-off/",
-    ced: ["2.2.A.3", "2.2.A.4", "2.2.A.5"],
+    ced: ["2.2.A.3", "2.2.A.4", "2.2.A.5"], groups: ["thinking"],
     review: false,
     template: "split",
     type: "puzzle",
@@ -86,7 +89,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Condition the Cat",
     description: "Train a cat to run a machine using only rewards and punishments, and see operant conditioning and shaping at work.",
     path: "unit-3/condition-the-cat/",
-    ced: ["3.8.A.1", "3.8.A.2", "3.8.A.3"],
+    ced: ["3.8.A.1", "3.8.A.2", "3.8.A.3"], groups: ["operant-conditioning"],
     review: false,
     template: "stage",
     type: "game",
@@ -103,7 +106,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Big Five Reunion",
     description: "Meet the guests at a 20-year class reunion and rate each one's Big Five personality traits from what you learn about them.",
     path: "unit-4/big-five-reunion/",
-    ced: ["4.5.B.1", "4.5.B.2"],
+    ced: ["4.5.B.1", "4.5.B.2"], groups: ["personality-trait"],
     review: false,
     template: "stage",
     type: "game",
@@ -120,7 +123,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Term Browser",
     description: "Browse every course term by unit and topic, with definitions and CED codes.",
     path: "review/term-browser/",
-    ced: [],
+    ced: [], groups: [],
     review: true,
     template: "stage",
     type: "reference",
@@ -137,7 +140,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Psych Vocab Word Search",
     description: "Find hidden course terms using only their definitions, from the topics you choose.",
     path: "review/word-search/",
-    ced: [],
+    ced: [], groups: [],
     review: true,
     template: "split",
     type: "puzzle",
@@ -154,7 +157,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Practice Questions",
     description: "Multiple-choice practice from the topics you choose, as a quiz scored at the end or an endless set with instant feedback.",
     path: "review/practice-questions/",
-    ced: [],
+    ced: [], groups: [],
     review: true,
     template: "column",
     type: "quiz",
@@ -171,7 +174,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Sky Climb",
     description: "Climb floating islands to a treasure at 500 ft, answering a practice question at each lantern on the way up.",
     path: "review/sky-climb/",
-    ced: [],
+    ced: [], groups: [],
     review: true,
     template: "column",
     type: "game",
@@ -188,7 +191,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Classroom Quiz Board",
     description: "A projector-friendly team game: pick a topic and a point value, answer the question, and keep score for up to 12 teams.",
     path: "review/quiz-board/",
-    ced: [],
+    ced: [], groups: [],
     review: true,
     template: "stage",
     type: "class-game",
@@ -205,7 +208,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Event Horizon",
     description: "Answer psychology questions to earn credits from a rogue AI, then repair the ship before it falls into a black hole.",
     path: "review/event-horizon/",
-    ced: [],
+    ced: [], groups: [],
     review: true,
     template: "stage",
     type: "game",
