@@ -61,7 +61,7 @@
 .th-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .th-item { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn); }
 .th-item summary {
-  min-height: 44px; padding: 10px 12px; cursor: pointer;
+  min-height: 40px; padding: 8px 12px; cursor: pointer;
 }
 .th-term { font-weight: 700; color: var(--heading); }
 .th-where { color: var(--text); }

@@ -157,7 +157,7 @@
   /* Page widths: main, the site bar, the title bar and the footer all read these */
   --w-column: 900px;
   --w-wide: 1400px;
-  --h-sitebar: 48px;
+  --h-sitebar: 44px;
   --radius-card: 12px;
   --radius-btn: 8px;
   --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
@@ -216,7 +216,7 @@ a { color: var(--link); }
 /* ---------- Buttons ---------- */
 /* .btn = primary, .btn.alt = secondary, .btn.ghost = outline */
 .btn {
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 20px;
   border-radius: var(--radius-btn);
   border: 1px solid transparent;
@@ -319,7 +319,7 @@ a { color: var(--link); }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 36px;
   color: var(--sitebar-text);
   text-decoration: none;
 }
@@ -344,7 +344,12 @@ a { color: var(--link); }
 @media (max-width: 759px) {
   .sb-course-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-.sitebar .icon-btn { width: 40px; height: 40px; border-color: var(--sitebar-line); color: var(--sitebar-text); }
+/* Fit the home link, course menu and switch on the narrowest phones (320px) */
+@media (max-width: 359px) {
+  .sitebar-inner, .sb-tools { gap: 6px; }
+  .sb-name { font-size: 15px; }
+}
+.sitebar .icon-btn { width: 36px; height: 36px; border-color: var(--sitebar-line); color: var(--sitebar-text); }
 .sitebar .icon-btn:hover { background: var(--sitebar-line); }
 .sitebar :focus-visible { outline-color: var(--sitebar-text); }
 /* "Skip to activity": hidden until it has keyboard focus */
@@ -421,10 +426,10 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
 
 /* ---------- Icon buttons ---------- */
 /* <button class="icon-btn" aria-label="Restart this puzzle" title="Restart this puzzle"><svg …></button>
-   44px square; pressed (aria-pressed) and open (aria-expanded) states are filled. */
+   40px square (36px in the site bar and for the ⓘ); pressed (aria-pressed) and open (aria-expanded) states are filled. */
 .icon-btn {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -441,8 +446,8 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
 .icon-btn:active { transform: scale(.97); }
 .icon-btn[aria-expanded="true"] { background: var(--btn); color: var(--bg); }
 .icon-btn svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -450,7 +455,7 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
   stroke-linejoin: round;
 }
 /* A small round ⓘ next to the page title */
-.icon-btn.info { width: 32px; height: 32px; border-radius: 50%; border-color: var(--border); }
+.icon-btn.info { width: 36px; height: 36px; border-radius: 50%; border-color: var(--border); }
 .icon-btn.info svg { width: 20px; height: 20px; }
 /* The sound icon shows waves when on and an X when off */
 .icon-btn .snd-off { display: none; }
@@ -469,7 +474,7 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
 }
 .segmented button {
   flex: 1 1 0;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 8px;
   border: 0;
   border-left: 1px solid var(--btn);
@@ -563,6 +568,8 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
 /* Printing always uses the light colors (ui.js switches to light for the print); no site bar. */
 @media print {
   .sitebar, .fs-exit { display: none !important; }
+  /* Buttons mean nothing on paper: the title bar prints its title only */
+  .topbar .tools, .topbar .modes, .topbar .icon-btn.info, .topbar .popover { display: none !important; }
   /* No fades: the page switches to light just before printing */
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

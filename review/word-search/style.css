@@ -115,7 +115,7 @@
 .field-note { margin: 6px 0 0; font-size: .9rem; color: var(--muted); }
 .field-error { margin: 6px 0 0; font-weight: 700; color: var(--error); }
 .text-input {
-  width: 100%; min-height: 44px; padding: 0 12px;
+  width: 100%; min-height: 40px; padding: 0 12px;
   border: 1px solid var(--btn); border-radius: var(--radius-btn);
   background: var(--bg); color: var(--heading); font: 1rem var(--font-body);
 }
@@ -139,7 +139,7 @@
 .stepper-field { display: inline-flex; align-items: center; gap: 8px; color: var(--heading); font-weight: 700; }
 .stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--btn); border-radius: var(--radius-btn); overflow: hidden; }
 .stepper button {
-  width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--heading);
+  width: 40px; min-height: 40px; border: 0; background: transparent; color: var(--heading);
   font: 700 1.25rem var(--font-body); cursor: pointer;
 }
 .stepper button:hover { background: var(--bg-alt); }

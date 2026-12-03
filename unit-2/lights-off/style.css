@@ -61,7 +61,7 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 12px;
   border: 1px solid var(--btn);
   border-radius: 8px;
@@ -179,7 +179,7 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
 .linkish:hover { color: var(--btn-hover); }
 
 /* Stats with a restart icon beside them */
-.stat-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; margin-bottom: 16px; }
+.stat-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; margin-bottom: 16px; }
 .stat-row .stats { margin-bottom: 0; }
 .stat-row .icon-btn { height: auto; border-radius: var(--radius-card); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
@@ -206,7 +206,7 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
 .compare-table tbody th { white-space: nowrap; }
 .algo-pick { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; max-width: 100%; font-weight: 700; color: var(--heading); }
 .algo-pick select {
-  min-height: 44px;
+  min-height: 40px;
   max-width: 100%;
   padding: 0 8px;
   border: 1px solid var(--border);
@@ -235,7 +235,7 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
   cursor: pointer;
   font-weight: 700;
   color: var(--heading);
-  min-height: 44px;
+  min-height: 40px;
   display: flex;
   align-items: center;
 }

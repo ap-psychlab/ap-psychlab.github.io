@@ -66,7 +66,7 @@
 .pads-hint { max-width: 480px; margin: 0 auto; text-align: center; }
 
 /* ---------- Stats + restart (↺ beside the stats it resets) ---------- */
-.stat-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; margin-bottom: 16px; }
+.stat-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; margin-bottom: 16px; }
 .stat-row .stats { margin-bottom: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stat-row .icon-btn { height: auto; border-radius: var(--radius-card); }
 .stat-row .icon-btn:disabled { opacity: .5; cursor: default; }

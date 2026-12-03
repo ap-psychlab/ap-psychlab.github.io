@@ -8,7 +8,7 @@
 /* Search box (right of the unit buttons; wraps below on narrow screens) */
 .search { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
 .search input[type="search"] {
-  min-height: 44px;
+  min-height: 40px;
   width: 240px;
   max-width: 100%;
   padding: 0 12px;
@@ -19,7 +19,7 @@
   border-radius: var(--radius-btn);
 }
 .search input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
-.opt { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--heading); font-size: .95rem; }
+.opt { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; color: var(--heading); font-size: .95rem; }
 .opt input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--btn); }
 
 /* Terms card header: heading on the left, display toggles on the right */
@@ -78,7 +78,7 @@ mark { background: var(--honey); color: var(--on-accent); border-radius: 2px; pa
 .pick { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .pick button {
   width: 100%;
-  min-height: 44px;
+  min-height: 40px;
   display: flex;
   align-items: center;
   gap: 8px;
