@@ -41,11 +41,11 @@ window.APPSYCH_TOPICS = (function () {
     { id: "research-methods", name: "Research Methods", codes: ["0.2"] },
     { id: "experimental-design", name: "Experimental Design", codes: ["0.3"] },
     { id: "research-bias", name: "Biases in Research", codes: ["0.4"] },
-    { id: "statistics", name: "Data Analysis & Statistics", codes: ["0.5"] },
+    { id: "statistics", name: "Statistics", codes: ["0.5"] },
     { id: "sampling", name: "Sampling Methods", codes: ["0.6"] },
-    { id: "ethics", name: "Ethical Considerations", codes: ["0.7"] },
+    { id: "ethics", name: "Research Ethics", codes: ["0.7"] },
     // Neuroscience
-    { id: "heredity", name: "Heredity & Evolution", codes: ["1.1"] },
+    { id: "heredity", name: "Heredity & Environment", codes: ["1.1"] },
     { id: "neurons", name: "Nervous System & Neurons", codes: ["1.2", "1.3.A", "1.3.B.1"] },
     { id: "neurotransmitters", name: "Neurotransmitters & Hormones", codes: ["1.3.B.2", "1.3.B.3"] },
     { id: "drugs", name: "Psychoactive Drugs", codes: ["1.3.C"] },
@@ -56,9 +56,9 @@ window.APPSYCH_TOPICS = (function () {
     { id: "sensation", name: "Sensation Basics", codes: ["1.6.A"] },
     { id: "vision", name: "Vision", codes: ["1.6.B"] },
     { id: "hearing", name: "Hearing", codes: ["1.6.C"] },
-    { id: "other-senses", name: "Chemical & Body Senses", codes: ["1.6.D", "1.6.E", "1.6.F", "1.6.G"] },
-    { id: "perception", name: "Perceptual Organization & Attention", codes: ["2.1.A"] },
-    { id: "depth-perception", name: "Depth & Visual Perception", codes: ["2.1.B"] },
+    { id: "other-senses", name: "Skin, Chemical & Body Senses", codes: ["1.6.D", "1.6.E", "1.6.F", "1.6.G"] },
+    { id: "perception", name: "Perception & Attention", codes: ["2.1.A"] },
+    { id: "depth-perception", name: "Depth Perception & Constancy", codes: ["2.1.B"] },
     // Cognition
     { id: "thinking", name: "Thinking & Problem Solving", codes: ["2.2"] },
     { id: "memory", name: "Memory", codes: ["2.3", "2.4", "2.5", "2.6", "2.7"] },
@@ -66,39 +66,40 @@ window.APPSYCH_TOPICS = (function () {
     // Learning
     { id: "classical-conditioning", name: "Classical Conditioning", codes: ["3.7"] },
     { id: "operant-conditioning", name: "Operant Conditioning", codes: ["3.8"] },
-    { id: "social-cognitive-learning", name: "Social & Cognitive Learning", codes: ["3.9"] },
+    { id: "social-cognitive-learning", name: "Observational & Cognitive Learning", codes: ["3.9"] },
     // Development
-    { id: "physical-development", name: "Physical Development", codes: ["3.1", "3.2"] },
-    { id: "cognitive-development", name: "Piaget & Cognitive Development", codes: ["3.4"] },
-    { id: "language", name: "Language", codes: ["3.5"] },
+    { id: "development-themes", name: "Themes of Development", codes: ["3.1"] },
+    { id: "physical-development", name: "Physical Development", codes: ["3.2"] },
+    { id: "cognitive-development", name: "Cognitive Development", codes: ["3.4"] },
+    { id: "language", name: "Language Development", codes: ["3.5"] },
     { id: "attachment", name: "Attachment & Parenting", codes: ["3.6.A.2", "3.6.A.3"] },
-    { id: "identity", name: "Erikson & Identity", codes: ["3.3", "3.6.A.6", "3.6.A.8"] },
-    { id: "social-contexts", name: "Social Contexts & Relationships", codes: ["3.6.A.1", "3.6.A.4", "3.6.A.5", "3.6.A.7"] },
+    { id: "identity", name: "Psychosocial Stages & Identity", codes: ["3.3", "3.6.A.6", "3.6.A.8"] },
+    { id: "social-contexts", name: "Social Contexts of Development", codes: ["3.6.A.1", "3.6.A.4", "3.6.A.5", "3.6.A.7"] },
     // Social Psychology
     { id: "attribution", name: "Attribution & Person Perception", codes: ["4.1"] },
     { id: "attitudes", name: "Attitudes & Prejudice", codes: ["4.2"] },
-    { id: "social-influence", name: "Social Influence & Persuasion", codes: ["4.3.A"] },
-    { id: "groups", name: "Groups & Helping", codes: ["4.3.B", "4.3.C"] },
+    { id: "social-influence", name: "Conformity, Obedience & Persuasion", codes: ["4.3.A"] },
+    { id: "groups", name: "Group Behavior & Helping", codes: ["4.3.B", "4.3.C"] },
     // Personality
     { id: "personality-psychodynamic", name: "Psychodynamic & Humanistic Personality", codes: ["4.4"] },
-    { id: "personality-trait", name: "Social-Cognitive & Trait Personality", codes: ["4.5"] },
+    { id: "personality-trait", name: "Trait & Social-Cognitive Personality", codes: ["4.5"] },
     // Positive Psychology (MES)
     { id: "motivation", name: "Motivation", codes: ["4.6"] },
     { id: "emotion", name: "Emotion", codes: ["4.7"] },
     { id: "stress", name: "Stress & Coping", codes: ["5.1"] },
     { id: "positive-psychology", name: "Positive Psychology", codes: ["5.2"] },
     // Clinical Psychology
-    { id: "defining-disorders", name: "Defining Disorders", codes: ["5.3"] },
-    { id: "schizophrenia", name: "Neurodevelopmental & Schizophrenia", codes: ["5.4.A", "5.4.B"] },
-    { id: "mood-disorders", name: "Mood Disorders", codes: ["5.4.C", "5.4.D"] },
+    { id: "defining-disorders", name: "Explaining & Classifying Disorders", codes: ["5.3"] },
+    { id: "schizophrenia", name: "Schizophrenia & Neurodevelopmental", codes: ["5.4.A", "5.4.B"] },
+    { id: "mood-disorders", name: "Depressive & Bipolar Disorders", codes: ["5.4.C", "5.4.D"] },
     { id: "anxiety", name: "Anxiety & OCD", codes: ["5.4.E", "5.4.F"] },
-    { id: "dissociative-trauma-eating", name: "Dissociative, Trauma & Eating", codes: ["5.4.G", "5.4.H", "5.4.I"] },
+    { id: "dissociative-trauma-eating", name: "Dissociative, Trauma & Eating Disorders", codes: ["5.4.G", "5.4.H", "5.4.I"] },
     { id: "personality-disorders", name: "Personality Disorders", codes: ["5.4.J"] },
     { id: "therapies", name: "Psychotherapies", codes: ["5.5.A", "5.5.B", "5.5.C", "5.5.D", "5.5.E"] },
-    { id: "biological-treatments", name: "Hypnosis & Biological Treatments", codes: ["5.5.F", "5.5.G"] }
+    { id: "biological-treatments", name: "Biomedical Therapies", codes: ["5.5.F", "5.5.G"] }
   ];
 
-  var DEV = ["physical-development", "cognitive-development", "language", "attachment", "identity", "social-contexts"];
+  var DEV = ["development-themes", "physical-development", "cognitive-development", "language", "attachment", "identity", "social-contexts"];
   var SOCIAL = ["attribution", "attitudes", "social-influence", "groups"];
   var PERSONALITY = ["personality-psychodynamic", "personality-trait"];
   var LEARNING = ["classical-conditioning", "operant-conditioning", "social-cognitive-learning"];
