@@ -309,7 +309,8 @@
     let def = t.definition;
     [t.term].concat(t.aliases || []).filter((n) => n && n.length > 2)
       .sort((a, b) => b.length - a.length)
-      .forEach((name) => { def = def.replace(new RegExp("\\b" + escapeRe(name) + "\\b", "gi"), "_____"); });
+      // also hide the plural ("neurons" for Neuron)
+      .forEach((name) => { def = def.replace(new RegExp("\\b" + escapeRe(name) + "(s|es)?\\b", "gi"), "_____"); });
     return def;
   }
   // Playable terms: at least 3 letters once spaces and punctuation are removed, and no digits

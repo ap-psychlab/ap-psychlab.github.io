@@ -209,7 +209,7 @@ window.APPSYCH_QUESTIONS = [
   {
     id: "q-cultural-norms-1",
     status: "draft",
-    term: "cultural-norms",
+    term: "cultural-norm",
     ced: ["0.1", "5.3.A.1", "5.3.A.2"], groups: ["perspectives", "defining-disorders"],
     skills: ["1.B"],
     style: "explain",
@@ -222,7 +222,7 @@ window.APPSYCH_QUESTIONS = [
       "A behavior that seems unusual in one culture may be expected and healthy in another."
     ],
     answer: 3,
-    choiceRefs: [null, null, null, "cultural-norms"],
+    choiceRefs: [null, null, null, "cultural-norm"],
     hint: "Deviation from social norms is one factor used to identify disorders, but whose norms?",
     explanation: "Cultural norms set expectations for behavior, so a behavior that seems strange in one culture may be normal in another. Checking the client's culture helps avoid mistaking normal behavior for a disorder.",
     feedback: [
@@ -323,7 +323,7 @@ window.APPSYCH_QUESTIONS = [
       "a replication and a hypothesis, respectively"
     ],
     answer: 0,
-    choiceRefs: ["theory", "hypothesis", "operational-definitions", "replication"],
+    choiceRefs: ["theory", "hypothesis", "operational-definition", "replication"],
     hint: "Which statement is broader, and which one could be tested in a single study?",
     explanation: "A theory organizes many observations into a broad explanation and produces hypotheses. Dr. Lin's prediction about weekly quizzes is a specific, testable hypothesis drawn from her theory.",
     feedback: [
@@ -362,7 +362,7 @@ window.APPSYCH_QUESTIONS = [
   {
     id: "q-operational-definitions-1",
     status: "draft",
-    term: "operational-definitions",
+    term: "operational-definition",
     ced: ["0.2"], groups: ["research-methods"],
     skills: ["2.B"],
     style: "research",
@@ -375,7 +375,7 @@ window.APPSYCH_QUESTIONS = [
       "Whether participants report exercising at least three times per week"
     ],
     answer: 1,
-    choiceRefs: [null, "operational-definitions", null, null],
+    choiceRefs: [null, "operational-definition", null, null],
     hint: "Which option tells another researcher exactly how to measure stress?",
     explanation: "An operational definition states precisely how a variable is measured. A specific questionnaire score after a specific task lets other researchers replicate the study.",
     feedback: [
@@ -427,7 +427,7 @@ window.APPSYCH_QUESTIONS = [
       "It can collect only numerical data, not descriptions."
     ],
     answer: 0,
-    choiceRefs: ["generalization", null, "random-assignment", "quantitative-measures"],
+    choiceRefs: ["generalization", null, "random-assignment", "quantitative-measure"],
     hint: "First identify the method, then think about how many people it studies.",
     explanation: "Studying one person in great depth is a case study. Because the girl's condition is rare, what is learned about her may not generalize to other people.",
     feedback: [
@@ -534,7 +534,7 @@ window.APPSYCH_QUESTIONS = [
   {
     id: "q-structured-interviews-1",
     status: "draft",
-    term: "structured-interviews",
+    term: "structured-interview",
     ced: ["0.2"], groups: ["research-methods"],
     skills: ["2.B", "2.C"],
     style: "research",
@@ -547,7 +547,7 @@ window.APPSYCH_QUESTIONS = [
       "Watching teachers in their classrooms without speaking to them"
     ],
     answer: 2,
-    choiceRefs: [null, "likert-scale", "structured-interviews", "naturalistic-observation"],
+    choiceRefs: [null, "likert-scale", "structured-interview", "naturalistic-observation"],
     hint: "One goal calls for qualitative answers; the other calls for consistency.",
     explanation: "In a structured interview, every participant gets the same questions in the same order, so answers can be compared. Open-ended questions still yield qualitative descriptions.",
     feedback: [
@@ -560,7 +560,7 @@ window.APPSYCH_QUESTIONS = [
   {
     id: "q-qualitative-measures-1",
     status: "draft",
-    term: "qualitative-measures",
+    term: "qualitative-measure",
     ced: ["0.2"], groups: ["research-methods"],
     skills: ["2.B", "2.C"],
     style: "research",
@@ -573,7 +573,7 @@ window.APPSYCH_QUESTIONS = [
       "Students' written descriptions of their first week at school"
     ],
     answer: 3,
-    choiceRefs: ["quantitative-measures", "likert-scale", "quantitative-measures", "qualitative-measures"],
+    choiceRefs: ["quantitative-measure", "likert-scale", "quantitative-measure", "qualitative-measure"],
     hint: "Look for data that would be words rather than numbers.",
     explanation: "Qualitative data are words, descriptions, or observations rather than numbers. Students' written descriptions of their first week fit; the other options are counts or ratings.",
     feedback: [
@@ -586,7 +586,7 @@ window.APPSYCH_QUESTIONS = [
   {
     id: "q-quantitative-measures-1",
     status: "draft",
-    term: "quantitative-measures",
+    term: "quantitative-measure",
     ced: ["0.2"], groups: ["research-methods"],
     skills: ["2.B", "2.C"],
     style: "research",
@@ -599,7 +599,7 @@ window.APPSYCH_QUESTIONS = [
       "Interviewing the players about leadership instead of the coaches"
     ],
     answer: 1,
-    choiceRefs: ["qualitative-measures", "quantitative-measures", "qualitative-measures", "qualitative-measures"],
+    choiceRefs: ["qualitative-measure", "quantitative-measure", "qualitative-measure", "qualitative-measure"],
     hint: "Which option would produce numbers instead of words?",
     explanation: "Quantitative measures produce numbers. Counting how often each player directs teammates turns leadership into data that can be analyzed statistically.",
     feedback: [
@@ -625,7 +625,7 @@ window.APPSYCH_QUESTIONS = [
       "Do you usually complete homework before or after dinner?"
     ],
     answer: 0,
-    choiceRefs: ["likert-scale", "quantitative-measures", "qualitative-measures", null],
+    choiceRefs: ["likert-scale", "quantitative-measure", "qualitative-measure", null],
     hint: "Look for an item that asks how much the student agrees.",
     explanation: "A Likert scale asks people to rate how much they agree or disagree with a statement. Only the first item does this.",
     feedback: [
@@ -640,7 +640,7 @@ window.APPSYCH_QUESTIONS = [
   {
     id: "q-independent-variables-1",
     status: "draft",
-    term: "independent-variables",
+    term: "independent-variable",
     ced: ["0.3"], groups: ["experimental-design"],
     skills: ["2.B"],
     style: "research",
@@ -653,7 +653,7 @@ window.APPSYCH_QUESTIONS = [
       "the number of participants"
     ],
     answer: 2,
-    choiceRefs: ["dependent-variables", null, "independent-variables", "sample"],
+    choiceRefs: ["dependent-variable", null, "independent-variable", "sample"],
     hint: "Which factor does Dr. Bell deliberately make different between the groups?",
     explanation: "The independent variable is what the researcher manipulates. Dr. Bell varies whether the drink contains caffeine and then measures reaction time.",
     feedback: [
@@ -666,7 +666,7 @@ window.APPSYCH_QUESTIONS = [
   {
     id: "q-dependent-variables-1",
     status: "draft",
-    term: "dependent-variables",
+    term: "dependent-variable",
     ced: ["0.3"], groups: ["experimental-design"],
     skills: ["2.B"],
     style: "research",
@@ -674,7 +674,7 @@ window.APPSYCH_QUESTIONS = [
     stem: "Dr. Soto randomly assigns students to study a list of vocabulary words for 30 minutes, either with flashcards or by rereading their notes. A week later, every student takes the same 20-question quiz, and she records their scores. What is the dependent variable?",
     choices: ["Study method", "Length of the study session", "Random assignment to groups", "Quiz scores"],
     answer: 3,
-    choiceRefs: ["independent-variables", null, "random-assignment", "dependent-variables"],
+    choiceRefs: ["independent-variable", null, "random-assignment", "dependent-variable"],
     hint: "What does Dr. Soto measure at the end of the study?",
     explanation: "The dependent variable is the outcome that is measured. Dr. Soto records quiz scores to see whether they differ by study method.",
     feedback: [
@@ -687,7 +687,7 @@ window.APPSYCH_QUESTIONS = [
   {
     id: "q-confounding-variables-1",
     status: "draft",
-    term: "confounding-variables",
+    term: "confounding-variable",
     ced: ["0.3"], groups: ["experimental-design"],
     skills: ["2.B"],
     style: "research",
@@ -700,7 +700,7 @@ window.APPSYCH_QUESTIONS = [
       "Neither class knew which curriculum the researchers expected to work."
     ],
     answer: 1,
-    choiceRefs: [null, "confounding-variables", "placebo", "single-blind-study"],
+    choiceRefs: [null, "confounding-variable", "placebo", "single-blind-study"],
     hint: "List everything that was different between the two classes, not just the curriculum.",
     explanation: "The classes differed in teacher experience and time of day as well as curriculum. These confounding variables make it impossible to tell which factor caused the higher scores.",
     feedback: [
@@ -721,7 +721,7 @@ window.APPSYCH_QUESTIONS = [
     stem: "Dr. Moreno studies whether a 10-minute daily meditation app reduces anxiety in nurses. Half of the nurses, chosen at random, use the app for a month, while the other half continue their normal routines. All the nurses then complete an anxiety survey. The nurses who used the app make up the",
     choices: ["experimental group", "control group", "placebo group", "dependent variable"],
     answer: 0,
-    choiceRefs: ["experimental-group", "control-group", "placebo", "dependent-variables"],
+    choiceRefs: ["experimental-group", "control-group", "placebo", "dependent-variable"],
     hint: "Which nurses received the treatment being tested?",
     explanation: "The experimental group receives the manipulation of the independent variable. Here, that is the nurses who used the meditation app.",
     feedback: [
@@ -810,7 +810,7 @@ window.APPSYCH_QUESTIONS = [
       "Drawing names from a hat to decide which students get standing desks"
     ],
     answer: 3,
-    choiceRefs: [null, "confounding-variables", null, "random-assignment"],
+    choiceRefs: [null, "confounding-variable", null, "random-assignment"],
     hint: "Which method makes the two groups most alike before the study begins?",
     explanation: "Drawing names randomly assigns students to conditions, so pre-existing differences such as motivation are spread evenly across the groups.",
     feedback: [
@@ -960,7 +960,7 @@ window.APPSYCH_QUESTIONS = [
   {
     id: "q-research-confederates-1",
     status: "draft",
-    term: "research-confederates",
+    term: "research-confederate",
     ced: ["0.3", "0.7"], groups: ["experimental-design", "ethics"],
     skills: ["2.B", "2.D"],
     style: "scenario",
@@ -968,7 +968,7 @@ window.APPSYCH_QUESTIONS = [
     stem: "In a study on helping behavior, a man who appears to be another participant drops a stack of papers in the hallway, and researchers record whether the real participant stops to help. The man actually works for the researchers. He is best described as",
     choices: ["a member of the control group", "a research confederate", "the dependent variable", "a placebo"],
     answer: 1,
-    choiceRefs: ["control-group", "research-confederates", "dependent-variables", "placebo"],
+    choiceRefs: ["control-group", "research-confederate", "dependent-variable", "placebo"],
     hint: "Notice that the man is pretending to be something he isn't.",
     explanation: "The man poses as a participant but secretly works for the researchers. That makes him a research confederate, and his role involves deception.",
     feedback: [
@@ -1471,7 +1471,7 @@ window.APPSYCH_QUESTIONS = [
   {
     id: "q-effect-sizes-1",
     status: "draft",
-    term: "effect-sizes",
+    term: "effect-size",
     ced: ["0.5"], groups: ["statistics"],
     skills: ["3.C"],
     style: "research",
@@ -1484,7 +1484,7 @@ window.APPSYCH_QUESTIONS = [
       "Study Y found a medium effect, so its result is probably due to chance."
     ],
     answer: 1,
-    choiceRefs: [null, "effect-sizes", null, "statistical-significance"],
+    choiceRefs: [null, "effect-size", null, "statistical-significance"],
     hint: "Compare each value with the usual cutoffs for small, medium, and large effects.",
     explanation: "Effect sizes of about 0.2 or below are small, 0.3 to 0.7 are medium, and 0.8 or above are large. Study Z (0.85) found a large effect, and Study X (0.15) found a small one.",
     feedback: [
@@ -1510,7 +1510,7 @@ window.APPSYCH_QUESTIONS = [
       "The difference is probably not due to chance, but the app's effect was small."
     ],
     answer: 3,
-    choiceRefs: ["effect-sizes", "statistical-significance", "effect-sizes", "statistical-significance"],
+    choiceRefs: ["effect-size", "statistical-significance", "effect-size", "statistical-significance"],
     hint: "Statistical significance and effect size answer two different questions about a result.",
     explanation: "Statistical significance means the difference is unlikely to be due to chance. The effect size of 0.15 shows the difference was small. Both can be true at once.",
     feedback: [
@@ -1755,7 +1755,7 @@ window.APPSYCH_QUESTIONS = [
     stem: "Dr. Ferreira wants to learn how much homework Ohio high school students do each night. She surveys 500 students from 25 Ohio high schools. In this study, the 500 students are the",
     choices: ["sample", "population", "control group", "independent variable"],
     answer: 0,
-    choiceRefs: ["sample", "population", "control-group", "independent-variables"],
+    choiceRefs: ["sample", "population", "control-group", "independent-variable"],
     hint: "Ask whether the 500 students are everyone Dr. Ferreira wants to learn about or only the ones she studied.",
     explanation: "Dr. Ferreira wants to learn about all Ohio high school students, the population. The 500 students she actually surveys are the sample drawn from that population.",
     feedback: [

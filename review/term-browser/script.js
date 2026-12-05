@@ -177,6 +177,9 @@
   // What the term list shows: { items, scope } or null when nothing is chosen or typed.
   function shownTerms(unit, topic) {
     var q = norm(state.q.trim());
+    // Term names are singular ("Neuron"), so a plural search ("neurons") matches on its stem.
+    var stem = q.replace(/(es|s)$/, "");
+    if (stem.length >= 3) q = stem;
     if (!q) return topic ? { items: termsFor(topic.codes, topic.groupIds), scope: null, groupIds: topic.groupIds } : null;
     var scope = topic && topic.key !== "all" ? topic : unit ? { title: unit.title + " (" + unit.sub + ")", codes: unit.codes, groupIds: unit.groupIds } : null;
     var pool = scope ? termsFor(scope.codes, scope.groupIds) : termsFor(null, null);
