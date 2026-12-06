@@ -9,11 +9,12 @@
  * replaced). The script copies the repo there (without .git), then, in the copy only:
  *   topics.js  every course gets offered: true
  *   terms.js   a snippet is appended that gives made-up courses and unitTest entries:
- *                courses   Sensation & Perception and MES terms (CED 1.6, 2.1, 4.6, 4.7, 5.1, 5.2)
- *                          get "reg"; every other term gets "reg" and "dc"
- *                unitTest  memory (2.3–2.7) and operant (3.8) terms: AP and Regular;
- *                          statistics (0.5) and research methods (0.2): Regular;
+ *                courses   terms in a Sensation & Perception or MES group get "reg"; every
+ *                          other term gets "reg" and "dc"
+ *                unitTest  terms in Memory or Operant Conditioning: AP and Regular;
+ *                          in Statistics or Research Methods: Regular;
  *                          case-study: "ap:research-methods" (tests a group-limited entry)
+ *              It reads each term's plain groups entries.
  *              A course that already has terms (or unitTest entries) in the real terms.js is left
  *              as it is, so the copy stays useful once real term lists are imported.
  * Then it runs tools/check-data.js in the copy (it must report no errors; warnings such as terms
@@ -88,24 +89,23 @@ topics = topics.replace(/offered:\s*false/g, "offered: true");
 fs.writeFileSync(topicsFile, topics);
 
 /* ---------- terms.js: made-up courses and unitTest ---------- */
-// Runs in the page after the bank is set. It matches CED codes itself rather than calling
-// APPSYCH_TOPICS, so it doesn't depend on the order the page loads the banks in.
+// Runs in the page after the bank is set. It reads each term's groups list itself rather than
+// calling APPSYCH_TOPICS, so it doesn't depend on the order the page loads the banks in.
 var snippet = [
   "",
   "/* ===== COURSE TEST COPY (tools/make-test-copy.js): made-up course lists. Not the real data. ===== */",
   "(function () {",
   "  var terms = window.APPSYCH_TERMS || [];",
-  "  function has(t, codes) {",
-  "    return (t.ced || []).some(function (c) {",
-  "      return codes.some(function (k) { return c === k || c.indexOf(k + \".\") === 0; });",
-  "    });",
+  "  function has(t, ids) {",
+  "    return (t.groups || []).some(function (g) { return ids.indexOf(g) >= 0; });",
   "  }",
   "  function used(field, id) {",
   "    return terms.some(function (t) {",
   "      return (t[field] || []).some(function (e) { return String(e).split(\":\")[0] === id; });",
   "    });",
   "  }",
-  "  var NOT_DC = [\"1.6\", \"2.1\", \"4.6\", \"4.7\", \"5.1\", \"5.2\"];  // Sensation & Perception, MES",
+  "  var NOT_DC = [\"sensation\", \"vision\", \"hearing\", \"other-senses\", \"perception\", \"depth-perception\",",
+  "    \"motivation\", \"emotion\", \"stress\", \"positive-psychology\"];  // Sensation & Perception, MES",
   "  var addReg = !used(\"courses\", \"reg\"), addDc = !used(\"courses\", \"dc\");",
   "  var testAp = !used(\"unitTest\", \"ap\"), testReg = !used(\"unitTest\", \"reg\");",
   "  terms.forEach(function (t) {",
@@ -114,8 +114,8 @@ var snippet = [
   "    if (addDc && !has(t, NOT_DC) && c.indexOf(\"dc\") < 0) c.push(\"dc\");",
   "    var u = (t.unitTest || []).slice();",
   "    function add(e) { if (u.indexOf(e) < 0 && c.indexOf(e.split(\":\")[0]) >= 0) u.push(e); }",
-  "    if (has(t, [\"2.3\", \"2.4\", \"2.5\", \"2.6\", \"2.7\", \"3.8\"])) { if (testAp) add(\"ap\"); if (testReg) add(\"reg\"); }",
-  "    if (has(t, [\"0.2\", \"0.5\"]) && testReg) add(\"reg\");",
+  "    if (has(t, [\"memory\", \"operant-conditioning\"])) { if (testAp) add(\"ap\"); if (testReg) add(\"reg\"); }",
+  "    if (has(t, [\"research-methods\", \"statistics\"]) && testReg) add(\"reg\");",
   "    if (t.id === \"case-study\" && testAp) add(\"ap:research-methods\");",
   "    if (u.length) t.unitTest = u;",
   "  });",

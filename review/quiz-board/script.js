@@ -101,8 +101,13 @@
 
   // ---------- Building a board ----------
   // Returns { cols: [{ id, name, cells: [tile|null x ROWS] }], tiles, eligible, skipped }
-  function buildBoard(pool, codes, seen) {
-    const inSel = (c) => !codes || codes.some((s) => c === s || c.indexOf(s + ".") === 0);
+  function buildBoard(pool, topics, seen) {
+    // Class topics: a question counts only for its groups that are also checked. CED topics
+    // (no groups to check): it counts for each of its groups in the course, but a group is a
+    // column only if some chosen question is in that group alone, so a question that is also
+    // tagged elsewhere (e.g. a perspective also under disorders) doesn't add that other column.
+    const checked = topics && topics.view === "groups" ? new Set(topics.ids) : null;
+    const ced = topics && topics.view === "ced";
     const groups = [];
     let skipped = 0;
     const course = UI ? UI.course.get() : TOPICS.defaultCourse;
@@ -110,8 +115,9 @@
     TOPICS.unitsFor(course).forEach((u) => u.groups.forEach((g) => {
       if (done.has(g.id)) return;
       done.add(g.id);
-      // A question counts for a group only through a code that is also in the selection
-      const qs = pool.filter((q) => (q.ced || []).some((c) => inSel(c) && TOPICS.matchesCodes({ ced: [c] }, g.codes)));
+      if (checked && !checked.has(g.id)) return;
+      const qs = pool.filter((q) => TOPICS.inGroups(q, [g.id], course));
+      if (ced && !qs.some((q) => TOPICS.groupsOf(q, course).length === 1)) return;
       if (qs.length >= MIN_Q) groups.push({ g: g, order: groups.length, qs: qs, own: [] });
       else if (qs.length) skipped++;
     }));
@@ -187,7 +193,7 @@
     intro: "Each topic with at least 3 questions can become a column of the board.",
     onChange: updateSetup
   });
-  const newBoard = () => buildBoard(picker.pool(), picker.codes ? picker.codes() : null, seen);
+  const newBoard = () => buildBoard(picker.pool(), picker.topics(), seen);
 
   function renderNames() {
     $("teamCount").textContent = plural(teamCount, "team", "teams");

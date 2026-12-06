@@ -4,8 +4,9 @@
  * Unticked "Include definitions" matches term names and aliases only.
  *
  * Courses: terms come from APPSYCH_TOPICS.terms(course), units from unitsFor(course), and the
- * page re-renders on APPSYCH_UI.course.onChange. Class units is the default view; the CED units
- * view and the Codes toggle are AP only (hidden in Regular and Dual Credit). "Unit Exam Terms
+ * page re-renders on APPSYCH_UI.course.onChange. Class units is the default view (a topic lists
+ * the terms whose groups for the course name it); the CED units view (terms by ced) and the
+ * Codes toggle (each term's CED and skill chips) are AP only (hidden in Regular and Dual Credit). "Unit Exam Terms
  * Only" (off by default) and the Unit Exam badge show only when the course has Unit Exam Terms
  * marked; a group-limited entry counts in its own topic (or a unit holding it), and anywhere when
  * no class topic or unit is chosen (CED view, search across all units).
@@ -60,7 +61,9 @@
 
   // Build a common shape for both unit systems:
   // { key, title, sub, codes, groupIds, topics: [{ key, title, sub, codes, groupIds }] }
-  // groupIds (class units only) decide group-limited Unit Exam Terms; null = anywhere.
+  // Class units list groupIds (terms are placed by their groups for the course, and the ids
+  // decide group-limited Unit Exam Terms); CED units list codes (terms by their ced) and
+  // groupIds null (group-limited entries count anywhere).
   function units() {
     if (state.view === "ced") {
       return TOPICS.cedUnits.map(function (u) {
@@ -72,23 +75,22 @@
       });
     }
     return TOPICS.unitsFor(course).map(function (u) {
-      var codes = [];
       var topics = u.groups.map(function (g) {
-        codes = codes.concat(g.codes);
-        return { key: g.id, title: g.name, sub: g.codes.join(", "), codes: g.codes, groupIds: [g.id] };
+        return { key: g.id, title: g.name, sub: "", codes: null, groupIds: [g.id] };
       });
-      return { key: "mine-" + u.id, title: "Unit " + u.letter, sub: u.name, codes: codes,
+      return { key: "mine-" + u.id, title: "Unit " + u.letter, sub: u.name, codes: null,
                groupIds: u.groups.map(function (g) { return g.id; }), topics: topics };
     });
   }
 
   function isExam(t, groupIds) { return TOPICS.isUnitTestTerm(t, course, groupIds || null); }
 
-  // The course's terms in these codes (all of them when codes is null), only Unit Exam Terms
-  // when that box is ticked.
+  // The course's terms in these groups (class units) or CED codes (CED units); all of them when
+  // both are null. Only Unit Exam Terms when that box is ticked.
   function termsFor(codes, groupIds) {
     return TERMS.filter(function (t) {
-      return (!codes || TOPICS.matchesCodes(t, codes)) && (!examOn() || isExam(t, groupIds));
+      var inScope = groupIds ? TOPICS.inGroups(t, groupIds, course) : !codes || TOPICS.matchesCodes(t, codes);
+      return inScope && (!examOn() || isExam(t, groupIds));
     });
   }
 
@@ -233,9 +235,9 @@
       li.appendChild(highlight(el("p", "def"), t.definition, state.qDefs ? hq : ""));
       if (t.aliases && t.aliases.length) li.appendChild(highlight(el("p", "aka"), "Also: " + t.aliases.join(", "), hq));
       var codes = el("div", "codes");
-      t.ced.forEach(function (c) { codes.appendChild(el("span", "chip", "CED " + c)); });
+      (t.ced || []).forEach(function (c) { codes.appendChild(el("span", "chip", "CED " + c)); });
       (t.skills || []).forEach(function (s) { codes.appendChild(el("span", "chip skill", "Skill " + s)); });
-      li.appendChild(codes);
+      if (codes.firstChild) li.appendChild(codes);
       frag.appendChild(li);
     });
     list.appendChild(frag);

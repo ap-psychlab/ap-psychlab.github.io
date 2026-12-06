@@ -5,8 +5,8 @@
  * Loads topics.js, terms.js, questions.js and interactives.js the way a page does (with a stub
  * window), then reports:
  *   errors    (exit code 1): problems a page could trip over, including an item's groups list (known
- *             group ids, at least one except on review activities, and for now equal to what its
- *             ced codes match)
+ *             group ids, at least one plain entry except on review activities, and "course:group"
+ *             overrides whose course is known and whose group is in that course's units)
  *   warnings  (exit code 0): things to review, e.g. terms marked for a course but in none of its units
  * Not loaded by any page. Add new checks at the end of the matching section.
  */
@@ -29,18 +29,27 @@ var T = W.APPSYCH_TOPICS, TERMS = W.APPSYCH_TERMS, QS = W.APPSYCH_QUESTIONS, ITE
 var errors = [], warnings = [];
 function err(msg) { errors.push(msg); }
 function warn(group, msg) { (warnings[group] = warnings[group] || []).push(msg); }
-// An item's groups list: a list of known group ids, no repeats, at least one unless empty is
-// allowed (review activities). Step 3 of the Site plan only: it must also equal the groups its ced
-// codes match (APPSYCH_TOPICS.groupsOf), so nothing drifts before pages read groups (step 3b).
-function checkGroups(where, item, allowEmpty) {
+// An item's groups list (APPSYCH_TOPICS header, Group rule): known group ids, no repeats, at least
+// one plain entry unless empty is allowed (review activities); a "course:group" entry needs a known
+// course, a group in that course's units, and (warning) the item in that course. Nothing compares
+// groups with ced: they may differ on purpose (Site plan, Decisions).
+function checkGroups(where, item, allowEmpty, inCourse) {
   var g = item.groups;
   if (!Array.isArray(g)) { err(where + "groups must be a list"); return; }
-  g.forEach(function (id) { if (!T.getGroup(id)) err(where + "unknown group " + id); });
   dupes(g).forEach(function (id) { err(where + "group " + id + " listed twice"); });
-  if (!g.length && !allowEmpty) err(where + "groups is empty");
-  var fromCed = T.groupsOf(item);
-  if (g.join(",") !== fromCed.join(","))
-    err(where + "groups [" + g.join(", ") + "] differ from the groups its ced matches [" + fromCed.join(", ") + "]");
+  var plain = 0;
+  g.forEach(function (e) {
+    var parts = String(e).split(":");
+    if (parts.length > 2) { err(where + "group " + e + ": use course:group"); return; }
+    var id = parts[parts.length - 1];
+    if (!T.getGroup(id)) { err(where + "unknown group " + e); return; }
+    if (parts.length === 1) { plain++; return; }
+    var c = parts[0];
+    if (COURSE_IDS.indexOf(c) < 0) err(where + "group " + e + ": unknown course " + c);
+    else if (!T.courseHasGroup(c, id)) err(where + "group " + e + ": " + id + " is not in " + c + "'s units");
+    else if (inCourse && !inCourse(c)) warn("Group overrides for a course the item isn't in", where.replace(/: $/, "") + ": " + e);
+  });
+  if (!plain && !allowEmpty) err(where + "groups has no plain entry (the groups for courses without an override)");
 }
 function dupes(list) {
   var seen = {}, out = [];
@@ -89,7 +98,8 @@ TERMS.forEach(function (t) {
   if (t.status !== undefined && !retired) err(where + "status must be \"omitted\" or left out");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(t.id)) err(where + "id is not lowercase-hyphenated");
   if (!t.term || !t.definition) err(where + "missing term or definition");
-  if (!Array.isArray(t.ced) || !t.ced.length) err(where + "missing ced codes");
+  if ((t.courses || []).indexOf("ap") >= 0 && (!Array.isArray(t.ced) || !t.ced.length)) err(where + "missing ced codes (required on AP terms)");
+  if (t.ced !== undefined && !Array.isArray(t.ced)) err(where + "ced must be a list");
   ["aliases", "examples", "confusedWith"].forEach(function (f) {
     if (!Array.isArray(t[f])) err(where + f + " must be a list");
   });
@@ -104,8 +114,6 @@ TERMS.forEach(function (t) {
   courses.forEach(function (c) { if (COURSE_IDS.indexOf(c) < 0) err(where + "unknown course " + c); });
   dupes(courses).forEach(function (c) { err(where + "course " + c + " listed twice"); });
 
-  var groupsOfTerm = T.groupsOf(t);
-  if (!groupsOfTerm.length) err(where + "ced codes match no topic group");
   (t.unitTest || []).forEach(function (e) {
     var parts = String(e).split(":");
     if (COURSE_IDS.indexOf(parts[0]) < 0) err(where + "unitTest " + e + ": unknown course");
@@ -113,7 +121,7 @@ TERMS.forEach(function (t) {
     if (parts.length > 2) err(where + "unitTest " + e + ": use course:group");
     if (parts.length === 2) {
       if (!T.getGroup(parts[1])) err(where + "unitTest " + e + ": unknown group " + parts[1]);
-      else if (groupsOfTerm.indexOf(parts[1]) < 0) err(where + "unitTest " + e + ": the term is not in group " + parts[1]);
+      else if (T.groupsOf(t, parts[0]).indexOf(parts[1]) < 0) err(where + "unitTest " + e + ": the term is not in group " + parts[1] + " in " + parts[0]);
     }
   });
   if (t.unitTest !== undefined && !Array.isArray(t.unitTest)) err(where + "unitTest must be a list");
@@ -127,11 +135,10 @@ TERMS.forEach(function (t) {
 
   if (!retired) courses.forEach(function (c) {
     if (COURSE_IDS.indexOf(c) < 0) return;
-    var ids = T.groupIdsFor(c);
-    if (!groupsOfTerm.some(function (g) { return ids.indexOf(g) >= 0; }))
+    if (!T.inGroups(t, T.groupIdsFor(c), c))
       warn("Terms in a course but in none of its units", t.id + " (" + c + ")");
   });
-  checkGroups(where, t, false);
+  checkGroups(where, t, false, function (c) { return courses.indexOf(c) >= 0; });
 });
 
 /* ---------- questions.js ---------- */
@@ -150,7 +157,8 @@ QS.forEach(function (q) {
     if (!Array.isArray(q.courses) || !q.courses.length) err(where + "courses must be a non-empty list");
     else q.courses.forEach(function (c) { if (COURSE_IDS.indexOf(c) < 0) err(where + "unknown course " + c); });
   }
-  checkGroups(where, q, false);
+  if (!Array.isArray(q.ced) || (!q.ced.length && T.questionInCourse(q, "ap"))) err(where + "missing ced codes (required on AP questions)");
+  checkGroups(where, q, false, function (c) { return T.questionInCourse(q, c); });
   if (q.status === "omitted") return;
   COURSE_IDS.forEach(function (c) {
     if (!T.questionInCourse(q, c)) return;
@@ -177,12 +185,12 @@ ITEMS.forEach(function (it) {
     if (!it.alt) err(where + "image needs alt text");
   }
   if (!fs.existsSync(path.join(root, it.path || "", "index.html"))) warn("Interactives whose folder isn't in the repo", it.id + " (" + it.path + ")");
-  if (!it.review && !T.groupsOf(it).length) err(where + "ced codes match no topic group");
   if (it.courses !== undefined) {
     if (!Array.isArray(it.courses) || !it.courses.length) err(where + "courses must be a non-empty list");
     else it.courses.forEach(function (c) { if (COURSE_IDS.indexOf(c) < 0) err(where + "unknown course " + c); });
   }
-  checkGroups(where, it, !!it.review);
+  if (!it.review && T.interactiveInCourse(it, "ap") && (!Array.isArray(it.ced) || !it.ced.length)) err(where + "missing ced codes (required on AP activities)");
+  checkGroups(where, it, !!it.review, function (c) { return T.interactiveInCourse(it, c); });
 });
 
 finish();

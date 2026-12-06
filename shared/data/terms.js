@@ -3,10 +3,14 @@
  *   id            unique, lowercase-hyphenated; a term with two meanings gets two suffixed entries
  *   term          the name shown to players
  *   definition    one or two plain sentences
- *   ced           CED essential knowledge or learning objective codes; 0.1-0.7 are our Science Practices codes
+ *   ced           CED essential knowledge or learning objective codes; 0.1-0.7 are our Science Practices codes.
+ *                 The CED reference (CED view, ?ced= links, Term Browser's codes); required on AP terms,
+ *                 and it needn't agree with groups.
  *   groups        the topic groups the term is in (group ids from topics.js), on the line right after ced.
- *                 Filled from ced for now and checked to match it; pages still place terms by ced until
- *                 groups take over (Site plan, step 3b).
+ *                 This places the term (topic picker, Term Browser's class units, Unit Exam Terms). Tag
+ *                 a group only where the term is taught. An entry written "course:group" applies only in
+ *                 that course and replaces the plain entries there (e.g. ["memory", "dc-intro:learning-skills"]);
+ *                 the rule is in topics.js's header.
  *   courses       required: the courses that teach the term, from "ap", "dc", "reg" (e.g. ["ap", "reg"])
  *   unitTest      optional: the courses whose unit exam includes the term as fair game, e.g. ["ap", "reg"];
  *                 "reg:group-id" limits an entry to where the term falls in that topic group. Each course

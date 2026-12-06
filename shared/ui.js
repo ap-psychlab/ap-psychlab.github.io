@@ -695,11 +695,11 @@ window.APPSYCH_UI = (function () {
   function topicLines(item) {
     var lines = [];
     if (item.review) return ['Review activity: works with any unit. Choose topics in the activity.'];
-    if (!T || !item.ced || !item.ced.length) return lines;
+    if (!T) return lines;
     var units = T.unitsOf(item, currentCourse).map(function (u) { return 'Unit ' + u.letter + ': ' + u.name; });
     if (units.length) lines.push('Class ' + (units.length > 1 ? 'units: ' : 'unit: ') + units.join('; '));
     else lines.push('Not part of a ' + courseName(currentCourse) + ' unit.');
-    if (currentCourse !== 'ap') return lines;  // the CED belongs to AP
+    if (currentCourse !== 'ap' || !item.ced || !item.ced.length) return lines;  // the CED belongs to AP
     var topics = [];
     T.cedUnits.forEach(function (u) {
       u.topics.forEach(function (t) {

@@ -5,8 +5,11 @@
  * status: "draft" (not yet reviewed) or "live" (reviewed); games use both. "omitted" questions are skipped by every game.
  * choiceRefs: the term id each choice names or illustrates (null if none), in choice order; games list
  *   these under "Terms used in this question" after the answer is shown (shared/term-help.js).
- * groups: the topic groups the question is in (group ids from topics.js), right after ced. Filled from ced
- *   for now and checked to match it; pages still place questions by ced until groups take over (Site plan, step 3b).
+ * ced: CED codes (the CED view and ?ced= links); required on AP questions; needn't agree with groups.
+ * groups: the topic groups the question is in (group ids from topics.js), right after ced; this places it
+ *   (topic picker, Quiz Board's columns, unit exam questions). May be fewer than its term's groups. A
+ *   "course:group" entry applies only in that course; a question with none for a course follows its
+ *   term's "course:group" entries there, so most questions need none (rule: topics.js's header).
  * figure (optional): data for a scatterplot, bar graph or line graph drawn by shared/figures.js;
  *   the format is described at the top of that file.
  * courses (optional): the course ids ("ap", "dc", "reg") the question is in, for exceptions only.

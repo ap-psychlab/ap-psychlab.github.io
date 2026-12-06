@@ -8,11 +8,12 @@
  *   title        as on the page's h1
  *   description  one line: the home-page card and the ⓘ popover. Written only here.
  *   path         folder from the site root, ending in "/" (never changes once live)
- *   ced          CED codes; the home page places the interactive under every class unit whose
- *                topic groups match (APPSYCH_TOPICS). Empty for review games.
+ *   ced          CED codes, for the ⓘ's CED topic (AP only); required on AP interactives, empty
+ *                for review games; needn't agree with groups.
  *   groups       the topic groups it is in (group ids from topics.js), right after ced; [] for review
- *                games. Filled from ced for now and checked to match it; pages still place
- *                interactives by ced until groups take over (Site plan, step 3b).
+ *                games. The home page places the interactive under every class unit in the chosen
+ *                course that holds one of them (APPSYCH_TOPICS.unitsOf). A "course:group" entry
+ *                applies only in that course (rule: topics.js's header).
  *   review       true for games that work with any unit (shown in the Review section)
  *   template     "column" (900px), "split" (1400px, 2/3 + side panel) or "stage" (1400px, one area)
  *   type         the home-page card badge, by what the student mainly does (one per interactive):
@@ -26,8 +27,8 @@
  *                "" until made (the card shows a placeholder)
  *   howTo        2–3 short lines for the ⓘ popover
  *   courses      optional: course ids ("ap", "dc", "reg") to show it in, for exceptions only.
- *                Without it, an interactive shows in a course when any topic group it matches is
- *                in one of that course's units; review games show in every course
+ *                Without it, an interactive shows in a course when any of its groups for that
+ *                course is in one of the course's units; review games show in every course
  *                (APPSYCH_TOPICS.interactiveInCourse).
  *
  * howTo is checked against each interactive when it moves to the shared title bar.

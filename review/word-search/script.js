@@ -317,7 +317,7 @@
   // (e.g. "NREM Stage 1" is skipped, since "NREMSTAGE" would be ambiguous)
   const TERMS = BANK
     .filter((t) => !/[0-9]/.test(t.term) && clean(t.term).length >= 3)
-    .map((t) => ({ id: t.id, term: t.term, w: clean(t.term), ced: t.ced, aliases: t.aliases || [], definition: t.definition, clue: maskDefinition(t) }));
+    .map((t) => ({ id: t.id, term: t.term, w: clean(t.term), aliases: t.aliases || [], definition: t.definition, clue: maskDefinition(t) }));
   const fitsBoard = (t, w, h) => t.w.length <= Math.max(w, h);
 
   // ---------- Setup: defaults, the address, the saved setup ----------

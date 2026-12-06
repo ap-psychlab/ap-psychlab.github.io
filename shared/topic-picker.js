@@ -10,8 +10,9 @@
  *
  * Usage:
  *   var picker = APPSYCH_TOPIC_PICKER.create({
- *     items: bank,                    // terms or questions (anything with ced: [...]); items
- *                                    // built from terms must keep the term's id
+ *     items: bank,                    // terms or questions (with groups and ced); items built
+ *                                    // from terms must keep the term's id (its groups and ced
+ *                                    // are read from the term)
  *     kind: "terms",                 // optional: "terms" or "questions" (else worked out:
  *                                    // items with choiceRefs are questions)
  *     noun: ["term", "terms"],       // used in counts: "1 term", "12 terms"
@@ -24,7 +25,9 @@
  *   });
  *   picker.pool()      // items in the selected topics (and the course; Unit Exam Terms if chosen)
  *   picker.label()     // "All topics", "Memory, Thinking", or "5 topics"
- *   picker.codes()     // the content codes of the checked topics, e.g. ["0.1", "2.3"]
+ *   picker.topics()    // the checked topics: { view: "groups", ids: [group ids] } or, in the
+ *                      // CED view, { view: "ced", ids: [CED topic codes] }; every enabled one
+ *                      // for All topics
  *   picker.unitExam()  // true when the pool is limited to Unit Exam Terms
  *   picker.open(start) // opens the dialog; start (optional) is a selection to begin from instead
  *                      // of the applied one, e.g. preview.sel from an earlier confirmChange
@@ -32,8 +35,12 @@
  * Course: APPSYCH_UI.course (AP on pages without ui.js). Only the course's items are used,
  *   the class units are the course's, and the CED view is offered in AP only. When the course
  *   changes, the selection keeps the topics the new course has and onChange runs.
+ * Placement: a class-unit topic holds the items whose groups for the course name it
+ *   (APPSYCH_TOPICS.groupsOf); a CED topic holds the items whose ced codes fall under it.
  * Unit Exam Terms Only: a checkbox, on by default, shown when the course has Unit Exam Terms
  *   marked. If the chosen topics have none, the pool uses every item and the dialog says so.
+ *   A group-limited entry ("ap:group-id") counts when that group is checked; in the CED view,
+ *   which has no groups, it counts wherever the term is chosen.
  * Address: reads ?groups=<group ids> or ?ced=<CED topic codes> (AP only) and ?all (Unit Exam
  *   Terms Only unchecked), and writes them back on Done so a teacher can copy a link.
  * Saving (pages with ui.js): Done saves the selection as "topics" (APPSYCH_UI.store); with no
@@ -82,9 +89,6 @@ window.APPSYCH_TOPIC_PICKER = (function () {
   function list(text) {
     return String(text).split(",").map(function (s) { return s.trim(); }).filter(Boolean);
   }
-  function codeOverlap(a, b) {
-    return a === b || a.indexOf(b + ".") === 0 || b.indexOf(a + ".") === 0;
-  }
 
   function create(opts) {
     var TOPICS = window.APPSYCH_TOPICS;
@@ -99,6 +103,8 @@ window.APPSYCH_TOPIC_PICKER = (function () {
       return opts.kind ? opts.kind === "questions" : Array.isArray(x.choiceRefs);
     };
     var termOf = function (x) { return TOPICS.getTerm(x.id) || x; };
+    // Where an item's groups and ced are read: the question itself, or the term a copy came from
+    var source = function (x) { return isQuestion(x) ? x : termOf(x); };
 
     var course = UI && UI.course ? UI.course.get() : TOPICS.defaultCourse;
     var hasCed = function () { return course === "ap"; };
@@ -112,26 +118,28 @@ window.APPSYCH_TOPIC_PICKER = (function () {
     }
 
     var courseItems = [], examAvailable = false, UNITS = {};
-    var matching = function (codes) {
-      return courseItems.filter(function (t) { return TOPICS.matchesCodes(t, codes); });
+    // The course's items in any of the given topics: group ids ("mine") or CED codes ("ced")
+    var matching = function (mode, ids) {
+      return courseItems.filter(function (x) {
+        return mode === "ced" ? TOPICS.matchesCodes(source(x), ids) : TOPICS.inGroups(source(x), ids, course);
+      });
     };
 
     // Both unit systems in one shape, with item counts worked out once:
-    // [{ title, name, count, items: [{ id, title, codes, count }] }]
+    // [{ title, name, count, items: [{ id, title, count }] }]; an item's id is its group id or CED code
     function build(mode) {
       var src = mode === "ced"
         ? TOPICS.cedUnits.map(function (u) {
             return { title: "Unit " + u.number, name: u.name,
-              items: u.topics.map(function (t) { return { id: t.code, title: t.code + " " + t.name, codes: [t.code] }; }) };
+              items: u.topics.map(function (t) { return { id: t.code, title: t.code + " " + t.name }; }) };
           })
         : TOPICS.unitsFor(course).map(function (u) {
             return { title: "Unit " + u.letter, name: u.name,
-              items: u.groups.map(function (g) { return { id: g.id, title: g.name, codes: g.codes }; }) };
+              items: u.groups.map(function (g) { return { id: g.id, title: g.name }; }) };
           });
       src.forEach(function (u) {
-        var codes = [];
-        u.items.forEach(function (i) { i.count = matching(i.codes).length; codes = codes.concat(i.codes); });
-        u.count = matching(codes).length;
+        u.items.forEach(function (i) { i.count = matching(mode, [i.id]).length; });
+        u.count = matching(mode, u.items.map(function (i) { return i.id; })).length;
       });
       return src;
     }
@@ -147,27 +155,25 @@ window.APPSYCH_TOPIC_PICKER = (function () {
       UNITS[mode].forEach(function (u) { u.items.forEach(function (i) { if (i.count > 0) out.push(i.id); }); });
       return out;
     }
-    function codesFor(sel) {
+    // The checked topic ids, in the order the dialog lists them
+    function idsOf(sel) {
       var out = [];
       UNITS[sel.mode].forEach(function (u) {
-        u.items.forEach(function (i) { if (sel.ids.has(i.id)) out = out.concat(i.codes); });
+        u.items.forEach(function (i) { if (sel.ids.has(i.id) && out.indexOf(i.id) < 0) out.push(i.id); });
       });
       return out;
     }
-    // The group ids a selection covers (for group-limited Unit Exam Terms)
+    // The group ids a selection covers (for group-limited Unit Exam Terms); null in the CED view,
+    // which has no groups, so a group-limited entry counts wherever its term is chosen
     function groupIdsFor(sel) {
-      if (sel.mode === "mine") return Array.from(sel.ids);
-      var codes = codesFor(sel);
-      return TOPICS.allGroups().filter(function (g) {
-        return g.codes.some(function (gc) { return codes.some(function (c) { return codeOverlap(gc, c); }); });
-      }).map(function (g) { return g.id; });
+      return sel.mode === "mine" ? Array.from(sel.ids) : null;
     }
     function isAll(sel) { return sel.ids.size === enabledIds(sel.mode).length; }
     function allSel(exam) { return { mode: "mine", ids: new Set(enabledIds("mine")), exam: exam }; }
 
     // What the selection gives: { base: items in the topics, pool, examUsed, examEmpty }
     function resolve(sel) {
-      var base = matching(codesFor(sel));
+      var base = matching(sel.mode, idsOf(sel));
       if (!sel.exam || !examAvailable) return { base: base, pool: base, examUsed: false, examEmpty: false };
       var ids = groupIdsFor(sel);
       var ex = base.filter(function (x) { return isUnitExam(x, ids); });
@@ -471,7 +477,7 @@ window.APPSYCH_TOPIC_PICKER = (function () {
     return {
       pool: function () { return result.pool; },
       label: label,
-      codes: function () { return codesFor(selection); },
+      topics: function () { return { view: selection.mode === "ced" ? "ced" : "groups", ids: idsOf(selection) }; },
       unitExam: function () { return result.examUsed; },
       open: open
     };

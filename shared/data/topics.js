@@ -1,8 +1,8 @@
 /* AP Psych Lab topic structure, courses and shared filtering helpers: window.APPSYCH_TOPICS
  *
- * groups         Topic groups, the building blocks: { id, name, codes }. Group ids are stable
- *                (used in ?groups= links and saved topics); never rename one once used.
- *                Defined once and shared by every course.
+ * groups         Topic groups, the building blocks: { id, name }. Group ids are stable
+ *                (used in ?groups= links, saved topics and items' groups lists); never rename one
+ *                once used. Defined once and shared by every course.
  * units          The unit catalog: { id, name, groups: [group ids, in display order] }. A unit with
  *                the same topics has the same id and name in every course; a different set of
  *                groups is a different unit (a new id). Unit ids are stable (home-page #unit links).
@@ -16,19 +16,26 @@
  * cedUnits       The CED's units and topics. Unit 0 (Science Practices) uses our own codes
  *                0.1–0.7 because the CED has no Unit 0. Only AP uses the CED view.
  *
- * Matching rule: an item belongs to a group or topic if any of its ced codes equals one of the
- * listed codes or starts with that code followed by ".".
+ * Group rule: an item (term, question, interactive) is in a group only if its groups list names it.
+ *   An entry written "course:group" applies only in that course, and a course's prefixed entries
+ *   replace the item's plain entries there; plain entries apply in every course that has none.
+ *   A question with no prefixed entry for a course follows its term's prefixed entries there,
+ *   then its own plain ones. groupsOf(item, course) gives the list; inGroups / filterByGroups
+ *   filter by it; unitsOf places an item in a course's units.
+ * CED rule (the CED view, ?ced= links and the ⓘ CED topic only): an item falls under a CED topic
+ *   if any of its ced codes equals the topic's code or starts with it followed by "."
+ *   (matchesCodes). ced is the CED reference and needn't agree with groups.
  *
  * Course rules (helpers below; every course argument falls back to AP when missing or unknown):
  *   term         in a course if its courses list has the course id.
  *   question     its own courses list if it has one; otherwise in a course if its term and its
  *                correct answer's term (choiceRefs[answer], when not null) are both in the course.
  *   interactive  its own courses list if it has one; review games are in every course; otherwise
- *                in a course if any group it matches is in one of the course's units.
+ *                in a course if any of its groups for that course is in one of the course's units.
  *   Unit Exam Terms: a term's unitTest lists "ap" (every group the term is in) or "ap:group-id"
  *   (only where it falls in that group). A question is a unit exam question if its term and its
  *   answer's term are both Unit Exam Terms for the course (for group-limited entries, the
- *   question's own ced must fall in that group).
+ *   question's own groups for the course must include that group).
  * Term and question lookups go through terms() / questions() / getTerm(), which skip retired
  * items (status "omitted"), so games never read the banks directly. The term helpers read
  * window.APPSYCH_TERMS (and questions() reads window.APPSYCH_QUESTIONS) when first called,
@@ -37,66 +44,66 @@
 window.APPSYCH_TOPICS = (function () {
   var groups = [
     // Perspectives & Research Methods
-    { id: "perspectives", name: "Perspectives in Psychology", codes: ["0.1"] },
-    { id: "research-methods", name: "Research Methods", codes: ["0.2"] },
-    { id: "experimental-design", name: "Experimental Design", codes: ["0.3"] },
-    { id: "research-bias", name: "Biases in Research", codes: ["0.4"] },
-    { id: "statistics", name: "Statistics", codes: ["0.5"] },
-    { id: "sampling", name: "Sampling Methods", codes: ["0.6"] },
-    { id: "ethics", name: "Research Ethics", codes: ["0.7"] },
+    { id: "perspectives", name: "Perspectives in Psychology" },
+    { id: "research-methods", name: "Research Methods" },
+    { id: "experimental-design", name: "Experimental Design" },
+    { id: "research-bias", name: "Biases in Research" },
+    { id: "statistics", name: "Statistics" },
+    { id: "sampling", name: "Sampling Methods" },
+    { id: "ethics", name: "Research Ethics" },
     // Neuroscience
-    { id: "heredity", name: "Heredity & Environment", codes: ["1.1"] },
-    { id: "neurons", name: "Nervous System & Neurons", codes: ["1.2", "1.3.A", "1.3.B.1"] },
-    { id: "neurotransmitters", name: "Neurotransmitters & Hormones", codes: ["1.3.B.2", "1.3.B.3"] },
-    { id: "drugs", name: "Psychoactive Drugs", codes: ["1.3.C"] },
-    { id: "brain-structures", name: "Brain Structures", codes: ["1.4.A.1", "1.4.A.2", "1.4.A.3", "1.4.A.4"] },
-    { id: "brain-research", name: "Hemispheres & Brain Research", codes: ["1.4.A.5", "1.4.A.6", "1.4.A.7"] },
-    { id: "sleep", name: "Sleep & Dreams", codes: ["1.5"] },
+    { id: "heredity", name: "Heredity & Environment" },
+    { id: "neurons", name: "Nervous System & Neurons" },
+    { id: "neurotransmitters", name: "Neurotransmitters & Hormones" },
+    { id: "drugs", name: "Psychoactive Drugs" },
+    { id: "brain-structures", name: "Brain Structures" },
+    { id: "brain-research", name: "Hemispheres & Brain Research" },
+    { id: "sleep", name: "Sleep & Dreams" },
     // Sensation & Perception
-    { id: "sensation", name: "Sensation Basics", codes: ["1.6.A"] },
-    { id: "vision", name: "Vision", codes: ["1.6.B"] },
-    { id: "hearing", name: "Hearing", codes: ["1.6.C"] },
-    { id: "other-senses", name: "Skin, Chemical & Body Senses", codes: ["1.6.D", "1.6.E", "1.6.F", "1.6.G"] },
-    { id: "perception", name: "Perception & Attention", codes: ["2.1.A"] },
-    { id: "depth-perception", name: "Depth Perception & Constancy", codes: ["2.1.B"] },
+    { id: "sensation", name: "Sensation Basics" },
+    { id: "vision", name: "Vision" },
+    { id: "hearing", name: "Hearing" },
+    { id: "other-senses", name: "Skin, Chemical & Body Senses" },
+    { id: "perception", name: "Perception & Attention" },
+    { id: "depth-perception", name: "Depth Perception & Constancy" },
     // Cognition
-    { id: "thinking", name: "Thinking & Problem Solving", codes: ["2.2"] },
-    { id: "memory", name: "Memory", codes: ["2.3", "2.4", "2.5", "2.6", "2.7"] },
-    { id: "intelligence", name: "Intelligence & Testing", codes: ["2.8"] },
+    { id: "thinking", name: "Thinking & Problem Solving" },
+    { id: "memory", name: "Memory" },
+    { id: "intelligence", name: "Intelligence & Testing" },
     // Learning
-    { id: "classical-conditioning", name: "Classical Conditioning", codes: ["3.7"] },
-    { id: "operant-conditioning", name: "Operant Conditioning", codes: ["3.8"] },
-    { id: "social-cognitive-learning", name: "Observational & Cognitive Learning", codes: ["3.9"] },
+    { id: "classical-conditioning", name: "Classical Conditioning" },
+    { id: "operant-conditioning", name: "Operant Conditioning" },
+    { id: "social-cognitive-learning", name: "Observational & Cognitive Learning" },
     // Development
-    { id: "development-themes", name: "Themes of Development", codes: ["3.1"] },
-    { id: "physical-development", name: "Physical Development", codes: ["3.2"] },
-    { id: "cognitive-development", name: "Cognitive Development", codes: ["3.4"] },
-    { id: "language", name: "Language Development", codes: ["3.5"] },
-    { id: "attachment", name: "Attachment & Parenting", codes: ["3.6.A.2", "3.6.A.3"] },
-    { id: "identity", name: "Psychosocial Stages & Identity", codes: ["3.3", "3.6.A.6", "3.6.A.8"] },
-    { id: "social-contexts", name: "Social Contexts of Development", codes: ["3.6.A.1", "3.6.A.4", "3.6.A.5", "3.6.A.7"] },
+    { id: "development-themes", name: "Themes of Development" },
+    { id: "physical-development", name: "Physical Development" },
+    { id: "cognitive-development", name: "Cognitive Development" },
+    { id: "language", name: "Language Development" },
+    { id: "attachment", name: "Attachment & Parenting" },
+    { id: "identity", name: "Psychosocial Stages & Identity" },
+    { id: "social-contexts", name: "Social Contexts of Development" },
     // Social Psychology
-    { id: "attribution", name: "Attribution & Person Perception", codes: ["4.1"] },
-    { id: "attitudes", name: "Attitudes & Prejudice", codes: ["4.2"] },
-    { id: "social-influence", name: "Conformity, Obedience & Persuasion", codes: ["4.3.A"] },
-    { id: "groups", name: "Group Behavior & Helping", codes: ["4.3.B", "4.3.C"] },
+    { id: "attribution", name: "Attribution & Person Perception" },
+    { id: "attitudes", name: "Attitudes & Prejudice" },
+    { id: "social-influence", name: "Conformity, Obedience & Persuasion" },
+    { id: "groups", name: "Group Behavior & Helping" },
     // Personality
-    { id: "personality-psychodynamic", name: "Psychodynamic & Humanistic Personality", codes: ["4.4"] },
-    { id: "personality-trait", name: "Trait & Social-Cognitive Personality", codes: ["4.5"] },
+    { id: "personality-psychodynamic", name: "Psychodynamic & Humanistic Personality" },
+    { id: "personality-trait", name: "Trait & Social-Cognitive Personality" },
     // Positive Psychology (MES)
-    { id: "motivation", name: "Motivation", codes: ["4.6"] },
-    { id: "emotion", name: "Emotion", codes: ["4.7"] },
-    { id: "stress", name: "Stress & Coping", codes: ["5.1"] },
-    { id: "positive-psychology", name: "Positive Psychology", codes: ["5.2"] },
+    { id: "motivation", name: "Motivation" },
+    { id: "emotion", name: "Emotion" },
+    { id: "stress", name: "Stress & Coping" },
+    { id: "positive-psychology", name: "Positive Psychology" },
     // Clinical Psychology
-    { id: "defining-disorders", name: "Explaining & Classifying Disorders", codes: ["5.3"] },
-    { id: "schizophrenia", name: "Schizophrenia & Neurodevelopmental", codes: ["5.4.A", "5.4.B"] },
-    { id: "mood-disorders", name: "Depressive & Bipolar Disorders", codes: ["5.4.C", "5.4.D"] },
-    { id: "anxiety", name: "Anxiety & OCD", codes: ["5.4.E", "5.4.F"] },
-    { id: "dissociative-trauma-eating", name: "Dissociative, Trauma & Eating Disorders", codes: ["5.4.G", "5.4.H", "5.4.I"] },
-    { id: "personality-disorders", name: "Personality Disorders", codes: ["5.4.J"] },
-    { id: "therapies", name: "Psychotherapies", codes: ["5.5.A", "5.5.B", "5.5.C", "5.5.D", "5.5.E"] },
-    { id: "biological-treatments", name: "Biomedical Therapies", codes: ["5.5.F", "5.5.G"] }
+    { id: "defining-disorders", name: "Explaining & Classifying Disorders" },
+    { id: "schizophrenia", name: "Schizophrenia & Neurodevelopmental" },
+    { id: "mood-disorders", name: "Depressive & Bipolar Disorders" },
+    { id: "anxiety", name: "Anxiety & OCD" },
+    { id: "dissociative-trauma-eating", name: "Dissociative, Trauma & Eating Disorders" },
+    { id: "personality-disorders", name: "Personality Disorders" },
+    { id: "therapies", name: "Psychotherapies" },
+    { id: "biological-treatments", name: "Biomedical Therapies" }
   ];
 
   var DEV = ["development-themes", "physical-development", "cognitive-development", "language", "attachment", "identity", "social-contexts"];
@@ -214,7 +221,7 @@ window.APPSYCH_TOPICS = (function () {
 
   function letter(i) { return String.fromCharCode(65 + i); }
 
-  // A course's units in order: [{ id, letter, name, groups: [{ id, name, codes }] }]
+  // A course's units in order: [{ id, letter, name, groups: [{ id, name }] }]
   function unitsFor(courseId) {
     return course(courseId).units.map(function (uid, i) {
       var u = unitById[uid];
@@ -237,12 +244,56 @@ window.APPSYCH_TOPICS = (function () {
   }
   function courseHasGroup(courseId, groupId) { return groupIdsFor(courseId).indexOf(groupId) >= 0; }
 
-  /* ---------- Matching ---------- */
+  /* ---------- Groups ---------- */
+  // The term a question is about (any status), or null.
+  function termOfQuestion(item) {
+    return Array.isArray(item.choiceRefs) && item.term ? termMap()[item.term] || null : null;
+  }
+  // An item's groups list split for one course: { own: [prefixed entries' groups], plain: [...] }
+  function split(item, c) {
+    var own = [], plain = [];
+    (item.groups || []).forEach(function (e) {
+      var parts = String(e).split(":");
+      if (parts.length === 1) plain.push(parts[0]);
+      else if (parts[0] === c) own.push(parts[1]);
+    });
+    return { own: own, plain: plain };
+  }
+  // Ids of the groups an item (term, question, interactive) is in for a course, in list order:
+  // its "course:group" entries if it has any for the course; for a question with none, its
+  // term's entries for the course; else its plain entries (Group rule, above).
+  function groupsOf(item, courseId) {
+    var c = course(courseId).id, mine = split(item, c), out = mine.plain;
+    if (mine.own.length) out = mine.own;
+    else {
+      var t = termOfQuestion(item), theirs = t ? split(t, c) : null;
+      if (theirs && theirs.own.length) out = theirs.own;
+    }
+    return out.filter(function (g, i) { return out.indexOf(g) === i; });
+  }
+  // True if the item is in at least one of the given groups in the course.
+  function inGroups(item, groupIds, courseId) {
+    return groupsOf(item, courseId).some(function (g) { return groupIds.indexOf(g) >= 0; });
+  }
+  // Items in at least one of the given group ids in the course (unknown ids are ignored).
+  function filterByGroups(items, groupIds, courseId) {
+    return items.filter(function (item) { return inGroups(item, groupIds, courseId); });
+  }
+
+  // The course's units an item is in (same shape as unitsFor).
+  function unitsOf(item, courseId) {
+    var mine = groupsOf(item, courseId);
+    return unitsFor(courseId).filter(function (u) {
+      return u.groups.some(function (g) { return mine.indexOf(g.id) >= 0; });
+    });
+  }
+
+  /* ---------- CED topics ---------- */
   function codeMatches(code, target) {
     return code === target || code.indexOf(target + ".") === 0;
   }
 
-  // True if any of the item's ced codes falls under any of the given codes.
+  // True if any of the item's ced codes falls under any of the given CED codes (CED view only).
   function matchesCodes(item, codes) {
     var ced = item.ced || [];
     for (var i = 0; i < ced.length; i++) {
@@ -251,26 +302,6 @@ window.APPSYCH_TOPICS = (function () {
       }
     }
     return false;
-  }
-
-  // Ids of the groups an item (term, question, interactive) belongs to, in group order.
-  function groupsOf(item) {
-    return groups.filter(function (g) { return matchesCodes(item, g.codes); })
-      .map(function (g) { return g.id; });
-  }
-
-  // The course's units an item belongs to (same shape as unitsFor).
-  function unitsOf(item, courseId) {
-    return unitsFor(courseId).filter(function (u) {
-      return u.groups.some(function (g) { return matchesCodes(item, g.codes); });
-    });
-  }
-
-  // Items that belong to at least one of the given group ids (unknown ids are ignored).
-  function filterByGroups(items, groupIds) {
-    var codes = [];
-    groupIds.forEach(function (id) { var g = getGroup(id); if (g) codes = codes.concat(g.codes); });
-    return items.filter(function (item) { return matchesCodes(item, codes); });
   }
 
   // Group ids from the page URL, e.g. ?groups=memory,thinking -> ["memory", "thinking"].
@@ -355,7 +386,8 @@ window.APPSYCH_TOPICS = (function () {
       var g = unitTestGroups(termMap()[id], courseId);
       if (!g) return false;
       if (g === "all") return true;
-      return g.some(function (gid) { var grp = getGroup(gid); return grp && matchesCodes(q, grp.codes); });
+      var mine = groupsOf(q, courseId);
+      return g.some(function (gid) { return mine.indexOf(gid) >= 0; });
     });
   }
 
@@ -379,8 +411,7 @@ window.APPSYCH_TOPICS = (function () {
     var c = course(courseId).id;
     if (item.courses) return item.courses.indexOf(c) >= 0;
     if (item.review) return true;
-    var ids = groupIdsFor(c);
-    return groupsOf(item).some(function (g) { return ids.indexOf(g) >= 0; });
+    return inGroups(item, groupIdsFor(c), c);
   }
 
   return {
@@ -400,11 +431,13 @@ window.APPSYCH_TOPICS = (function () {
     unitIn: unitIn,
     groupIdsFor: groupIdsFor,
     courseHasGroup: courseHasGroup,
-    // matching
-    matchesCodes: matchesCodes,
+    // groups (placement)
     groupsOf: groupsOf,
-    unitsOf: unitsOf,
+    inGroups: inGroups,
     filterByGroups: filterByGroups,
+    unitsOf: unitsOf,
+    // CED topics
+    matchesCodes: matchesCodes,
     groupsFromUrl: groupsFromUrl,
     // terms and questions
     getTerm: getTerm,
