@@ -41,7 +41,8 @@
  *   answer's term are both Unit Exam Terms for the course (for group-limited entries, the
  *   question's own groups for the course must include that group).
  * Term and question lookups go through terms() / questions() / getTerm(), which skip retired
- * items (status "omitted"), so games never read the banks directly. The term helpers read
+ * items (status "omitted") and return draft and active items alike, so games never read the
+ * banks directly. The term helpers read
  * window.APPSYCH_TERMS (and questions() reads window.APPSYCH_QUESTIONS) when first called,
  * so load those banks before calling them.
  */
@@ -369,8 +370,8 @@ window.APPSYCH_TOPICS = (function () {
   }
 
   /* ---------- Terms and questions ---------- */
-  // A missing status means active; only a retired term or question carries "omitted".
-  function active(x) { return x.status !== "omitted"; }
+  // In use: status "draft" or "active" (both are shown); only "omitted" (retired) is skipped.
+  function inUse(x) { return x.status !== "omitted"; }
 
   var termIndex = null, confusedIndex = null;
   function termMap() {
@@ -379,15 +380,15 @@ window.APPSYCH_TOPICS = (function () {
   }
   function getTerm(id) {
     var t = termMap()[id];
-    return t && active(t) ? t : null;
+    return t && inUse(t) ? t : null;
   }
   function termInCourse(term, courseId) {
-    return !!term && active(term) && (term.courses || []).indexOf(course(courseId).id) >= 0;
+    return !!term && inUse(term) && (term.courses || []).indexOf(course(courseId).id) >= 0;
   }
-  // Active terms, in bank order; with a course id, only that course's terms.
+  // Terms in use (draft and active), in bank order; with a course id, only that course's terms.
   function terms(courseId) {
     return (window.APPSYCH_TERMS || []).filter(function (t) {
-      return courseId ? termInCourse(t, courseId) : active(t);
+      return courseId ? termInCourse(t, courseId) : inUse(t);
     });
   }
   function courseHasTerms(courseId) {
@@ -400,16 +401,16 @@ window.APPSYCH_TOPICS = (function () {
     return r || null;
   }
   function questionInCourse(q, courseId) {
-    if (!active(q)) return false;
+    if (!inUse(q)) return false;
     var c = course(courseId).id;
     if (q.courses) return q.courses.indexOf(c) >= 0;
     var a = answerTerm(q);
     return termInCourse(termMap()[q.term], c) && (!a || termInCourse(termMap()[a], c));
   }
-  // Questions games may use (not "omitted"); with a course id, only that course's.
+  // Questions in use (draft and active, not "omitted"); with a course id, only that course's.
   function questions(courseId) {
     return (window.APPSYCH_QUESTIONS || []).filter(function (q) {
-      return courseId ? questionInCourse(q, courseId) : active(q);
+      return courseId ? questionInCourse(q, courseId) : inUse(q);
     });
   }
 

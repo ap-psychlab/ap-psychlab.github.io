@@ -7,7 +7,8 @@
  *   errors    (exit code 1): problems a page could trip over, including an item's groups list (known
  *             group ids, at least one plain entry except on review activities, and "course:group"
  *             overrides whose course is known and whose group is in that course's units)
- *             and every activity's courses list (required, known course ids)
+ *             every activity's courses list (required, known course ids) and every term's and
+ *             question's status (required: draft, active or omitted)
  *   warnings  (exit code 0): things to review, e.g. terms marked for a course but in none of its
  *             units, or an activity in a course but with no group in its units (no card there)
  * Not loaded by any page. Add new checks at the end of the matching section.
@@ -93,11 +94,12 @@ T.groups.forEach(function (g) {
 });
 
 /* ---------- terms.js ---------- */
+var STATUS = ["draft", "active", "omitted"];   // terms and questions share one status vocabulary
 dupes(TERMS.map(function (t) { return t.id; })).forEach(function (id) { err("terms: duplicate id " + id); });
 TERMS.forEach(function (t) {
   var where = "terms: " + t.id + ": ";
   var retired = t.status === "omitted";
-  if (t.status !== undefined && !retired) err(where + "status must be \"omitted\" or left out");
+  if (STATUS.indexOf(t.status) < 0) err(where + "status must be draft, active or omitted");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(t.id)) err(where + "id is not lowercase-hyphenated");
   if (!t.term || !t.definition) err(where + "missing term or definition");
   if ((t.courses || []).indexOf("ap") >= 0 && (!Array.isArray(t.ced) || !t.ced.length)) err(where + "missing ced codes (required on AP terms)");
@@ -144,11 +146,10 @@ TERMS.forEach(function (t) {
 });
 
 /* ---------- questions.js ---------- */
-var QSTATUS = ["draft", "live", "omitted"];
 dupes(QS.map(function (q) { return q.id; })).forEach(function (id) { err("questions: duplicate id " + id); });
 QS.forEach(function (q) {
   var where = "questions: " + q.id + ": ";
-  if (QSTATUS.indexOf(q.status) < 0) err(where + "status must be draft, live or omitted");
+  if (STATUS.indexOf(q.status) < 0) err(where + "status must be draft, active or omitted");
   if (!termById[q.term]) err(where + "unknown term " + q.term);
   var refs = q.choiceRefs || [];
   if (!Array.isArray(q.choices) || q.choices.length !== 4) err(where + "needs exactly 4 choices");

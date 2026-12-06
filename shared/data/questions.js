@@ -2,7 +2,9 @@
  * At least one question per term in terms.js (linked by `term`). Written for this site; no copied exam or textbook items.
  * difficulty: 1 (one clear cue) to 5 (multi-step reasoning with subtle, partly true distractors).
  * Games shuffle `choices` (keeping `answer` and `feedback` aligned) unless `shuffle` is false.
- * status: "draft" (not yet reviewed) or "live" (reviewed); games use both. "omitted" questions are skipped by every game.
+ * status: required: "draft" (not yet reviewed), "active" (reviewed; only the teacher makes a question active)
+ *   or "omitted" (retired; never delete a question, so its id stays reserved). Games use draft and active
+ *   alike and skip omitted.
  * choiceRefs: the term id each choice names or illustrates (null if none), in choice order; games list
  *   these under "Terms used in this question" after the answer is shown (shared/term-help.js).
  * ced: CED codes (the CED view and ?ced= links); required on AP questions; needn't agree with groups.
