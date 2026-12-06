@@ -8,6 +8,12 @@
  *   title        as on the page's h1
  *   description  one line: the home-page card and the ⓘ popover. Written only here.
  *   path         folder from the site root, ending in "/" (never changes once live)
+ *   courses      required: the course ids it shows in, in menu order ("ap", "dc-intro", "dc-life",
+ *                "reg"). Review activities list every course. An activity is in a course only if this
+ *                list names it (APPSYCH_TOPICS.interactiveInCourse); its groups then choose the unit
+ *                cards, and one with no group in that course's units gets no card (it still opens
+ *                by link, and its ⓘ leaves out the class unit). A new course never adds activities
+ *                by itself: add its id here.
  *   ced          CED codes, for the ⓘ's CED topic (AP only); required on AP interactives, empty
  *                for review games; needn't agree with groups.
  *   groups       the topic groups it is in (group ids from topics.js), right after ced; [] for review
@@ -26,10 +32,6 @@
  *   image, alt   card image, relative to path ("assets/card.webp", 1200×750), and its alt text;
  *                "" until made (the card shows a placeholder)
  *   howTo        2–3 short lines for the ⓘ popover
- *   courses      optional: course ids ("ap", "dc", "reg") to show it in, for exceptions only.
- *                Without it, an interactive shows in a course when any of its groups for that
- *                course is in one of the course's units; review games show in every course
- *                (APPSYCH_TOPICS.interactiveInCourse).
  *
  * howTo is checked against each interactive when it moves to the shared title bar.
  */
@@ -39,6 +41,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Memory Span Test",
     description: "Repeat a growing sequence of colors and tones to find the limit of your short-term memory.",
     path: "unit-2/memory-span/",
+    courses: ["ap", "dc-intro", "reg"],
     ced: ["2.5.A.1", "2.3.A.3"], groups: ["memory"],
     review: false,
     template: "split",
@@ -56,6 +59,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Outguess the Robot",
     description: "Guess which color a robot will pick when it favors red 70% of the time, and see how the gambler's fallacy sneaks into your strategy.",
     path: "unit-2/gamblers-fallacy/",
+    courses: ["ap", "dc-intro", "reg"],
     ced: ["2.2.A.6"], groups: ["thinking"],
     review: false,
     template: "split",
@@ -73,6 +77,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Lights Off",
     description: "Turn every light off, first with hunches, then with an algorithm that always works, and see when each approach is the better tool.",
     path: "unit-2/lights-off/",
+    courses: ["ap", "dc-intro", "reg"],
     ced: ["2.2.A.3", "2.2.A.4", "2.2.A.5"], groups: ["thinking"],
     review: false,
     template: "split",
@@ -90,6 +95,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Condition the Cat",
     description: "Train a cat to run a machine using only rewards and punishments, and see operant conditioning and shaping at work.",
     path: "unit-3/condition-the-cat/",
+    courses: ["ap", "dc-intro", "reg"],
     ced: ["3.8.A.1", "3.8.A.2", "3.8.A.3"], groups: ["operant-conditioning"],
     review: false,
     template: "stage",
@@ -107,6 +113,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Big Five Reunion",
     description: "Meet the guests at a 20-year class reunion and rate each one's Big Five personality traits from what you learn about them.",
     path: "unit-4/big-five-reunion/",
+    courses: ["ap", "dc-intro", "reg"],
     ced: ["4.5.B.1", "4.5.B.2"], groups: ["personality-trait"],
     review: false,
     template: "stage",
@@ -124,6 +131,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Term Browser",
     description: "Browse every course term by unit and topic, with definitions and CED codes.",
     path: "review/term-browser/",
+    courses: ["ap", "dc-intro", "dc-life", "reg"],
     ced: [], groups: [],
     review: true,
     template: "stage",
@@ -141,6 +149,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Psych Vocab Word Search",
     description: "Find hidden course terms using only their definitions, from the topics you choose.",
     path: "review/word-search/",
+    courses: ["ap", "dc-intro", "dc-life", "reg"],
     ced: [], groups: [],
     review: true,
     template: "split",
@@ -158,6 +167,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Practice Questions",
     description: "Multiple-choice practice from the topics you choose, as a quiz scored at the end or an endless set with instant feedback.",
     path: "review/practice-questions/",
+    courses: ["ap", "dc-intro", "dc-life", "reg"],
     ced: [], groups: [],
     review: true,
     template: "column",
@@ -175,6 +185,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Sky Climb",
     description: "Climb floating islands to a treasure at 500 ft, answering a practice question at each lantern on the way up.",
     path: "review/sky-climb/",
+    courses: ["ap", "dc-intro", "dc-life", "reg"],
     ced: [], groups: [],
     review: true,
     template: "column",
@@ -192,6 +203,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Classroom Quiz Board",
     description: "A projector-friendly team game: pick a topic and a point value, answer the question, and keep score for up to 12 teams.",
     path: "review/quiz-board/",
+    courses: ["ap", "dc-intro", "dc-life", "reg"],
     ced: [], groups: [],
     review: true,
     template: "stage",
@@ -209,6 +221,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Event Horizon",
     description: "Answer psychology questions to earn credits from a rogue AI, then repair the ship before it falls into a black hole.",
     path: "review/event-horizon/",
+    courses: ["ap", "dc-intro", "dc-life", "reg"],
     ced: [], groups: [],
     review: true,
     template: "stage",

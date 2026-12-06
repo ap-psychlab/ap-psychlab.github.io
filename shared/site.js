@@ -6,7 +6,8 @@
  * and "Review this unit"), or "Review Activities". The chosen view is the address hash (#cognition,
  * #review; none for All), so a link can open a unit. A hash the course doesn't have shows All.
  * An activity shows when it is listed (?dev: unlisted too, with an "Unlisted" badge) and is in
- * the chosen course (APPSYCH_TOPICS.interactiveInCourse), under each unit it matches (unitsOf).
+ * the chosen course (its courses list: APPSYCH_TOPICS.interactiveInCourse), under each unit it
+ * matches (unitsOf). One in the course but in none of its units gets no card there.
  *
  * Loaded by index.html after topics.js, interactives.js and ui.js (all defer).
  */
@@ -60,8 +61,9 @@
       if (!shown(it) || !T.interactiveInCourse(it, c)) return;
       if (it.review) { review.push(it); return; }
       var ids = T.unitsOf(it, c).map(function (u) { return u.id; });
+      if (!ids.length) return;  // in the course but in none of its units: no card
       units.forEach(function (u) { if (ids.indexOf(u.id) >= 0) u.items.push(it); });
-      all.push({ it: it, first: ids.length ? units.map(function (u) { return u.id; }).indexOf(ids[0]) : units.length });
+      all.push({ it: it, first: units.map(function (u) { return u.id; }).indexOf(ids[0]) });
     });
     // All: in unit order (then interactives.js order), review games last
     all.sort(function (a, b) { return a.first - b.first; });

@@ -6,7 +6,7 @@
  * Courses: terms come from APPSYCH_TOPICS.terms(course), units from unitsFor(course), and the
  * page re-renders on APPSYCH_UI.course.onChange. Class units is the default view (a topic lists
  * the terms whose groups for the course name it); the CED units view (terms by ced) and the
- * Codes toggle (each term's CED and skill chips) are AP only (hidden in Regular and Dual Credit). "Unit Exam Terms
+ * Codes toggle (each term's CED and skill chips) are AP only (hidden in the other courses). "Unit Exam Terms
  * Only" (off by default) and the Unit Exam badge show only when the course has Unit Exam Terms
  * marked; a group-limited entry counts in its own topic (or a unit holding it), and anywhere when
  * no class topic or unit is chosen (CED view, search across all units).

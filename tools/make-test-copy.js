@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Course test copy: a throwaway copy of the site with every course offered and made-up term lists,
- * for seeing Regular and Dual Credit (course menu, home-page units, topic picker, Unit Exam Terms)
+ * for seeing DC Intro, DC Lifespan and On-Level (course menu, home-page units, topic picker, Unit Exam Terms)
  * before their real term lists exist. Run from anywhere:
  *
  *   node tools/make-test-copy.js <folder outside the repo>
@@ -9,10 +9,13 @@
  * replaced). The script copies the repo there (without .git), then, in the copy only:
  *   topics.js  every course gets offered: true
  *   terms.js   a snippet is appended that gives made-up courses and unitTest entries:
- *                courses   terms in a Sensation & Perception or MES group get "reg"; every
- *                          other term gets "reg" and "dc"
- *                unitTest  terms in Memory or Operant Conditioning: AP and Regular;
- *                          in Statistics or Research Methods: Regular;
+ *                courses   every term gets "reg"; terms outside Sensation & Perception and MES
+ *                          also get "dc-intro"; terms in a Development group or Research Methods
+ *                          also get "dc-life", with a "dc-life:<life- group>" entry for each
+ *                          (LIFE in the snippet, e.g. Attachment & Parenting → Infancy &
+ *                          Toddlerhood: Psychosocial)
+ *                unitTest  terms in Memory or Operant Conditioning: AP and On-Level;
+ *                          in Statistics or Research Methods: On-Level;
  *                          case-study: "ap:research-methods" (tests a group-limited entry)
  *              It reads each term's plain groups entries.
  *              A course that already has terms (or unitTest entries) in the real terms.js is left
@@ -106,12 +109,26 @@ var snippet = [
   "  }",
   "  var NOT_DC = [\"sensation\", \"vision\", \"hearing\", \"other-senses\", \"perception\", \"depth-perception\",",
   "    \"motivation\", \"emotion\", \"stress\", \"positive-psychology\"];  // Sensation & Perception, MES",
-  "  var addReg = !used(\"courses\", \"reg\"), addDc = !used(\"courses\", \"dc\");",
+  "  var LIFE = {  // AP group -> made-up DC Lifespan groups",
+  "    \"development-themes\": [\"life-perspective\"], \"research-methods\": [\"life-research-methods\"],",
+  "    \"physical-development\": [\"life-infancy-physical\", \"life-adolescence-physical\", \"life-late-adulthood-physical\"],",
+  "    \"cognitive-development\": [\"life-infancy-cognitive\", \"life-early-childhood-cognitive\", \"life-late-adulthood-cognitive\"],",
+  "    \"language\": [\"life-infancy-cognitive\"], \"attachment\": [\"life-infancy-psychosocial\"],",
+  "    \"identity\": [\"life-adolescence-psychosocial\", \"life-emerging-adulthood-psychosocial\"],",
+  "    \"social-contexts\": [\"life-middle-childhood-psychosocial\"]",
+  "  };",
+  "  var addReg = !used(\"courses\", \"reg\"), addDc = !used(\"courses\", \"dc-intro\"), addLife = !used(\"courses\", \"dc-life\");",
   "  var testAp = !used(\"unitTest\", \"ap\"), testReg = !used(\"unitTest\", \"reg\");",
   "  terms.forEach(function (t) {",
   "    var c = t.courses = (t.courses || []).slice();",
   "    if (addReg && c.indexOf(\"reg\") < 0) c.push(\"reg\");",
-  "    if (addDc && !has(t, NOT_DC) && c.indexOf(\"dc\") < 0) c.push(\"dc\");",
+  "    if (addDc && !has(t, NOT_DC) && c.indexOf(\"dc-intro\") < 0) c.push(\"dc-intro\");",
+  "    var life = [];",
+  "    (t.groups || []).forEach(function (g) { (LIFE[g] || []).forEach(function (l) { if (life.indexOf(l) < 0) life.push(l); }); });",
+  "    if (addLife && life.length && c.indexOf(\"dc-life\") < 0) {",
+  "      c.push(\"dc-life\");",
+  "      t.groups = t.groups.concat(life.map(function (l) { return \"dc-life:\" + l; }));",
+  "    }",
   "    var u = (t.unitTest || []).slice();",
   "    function add(e) { if (u.indexOf(e) < 0 && c.indexOf(e.split(\":\")[0]) >= 0) u.push(e); }",
   "    if (has(t, [\"memory\", \"operant-conditioning\"])) { if (testAp) add(\"ap\"); if (testReg) add(\"reg\"); }",
@@ -135,6 +152,6 @@ var check = childProcess.spawnSync(process.execPath, [path.join(dest, "tools", "
 process.stdout.write((check.stdout || "").replace(/^/gm, "  "));
 process.stderr.write(check.stderr || "");
 console.log("\nServe it:  cd \"" + dest + "\" && python3 -m http.server 8000");
-console.log("Then open http://localhost:8000/ (the course menu lists Regular, Dual Credit and AP).");
+console.log("Then open http://localhost:8000/ (the course menu lists AP, DC Intro, DC Lifespan and On-Level).");
 console.log("Delete the folder when you're done; it's never pushed.");
 process.exit(check.status === 0 ? 0 : 1);

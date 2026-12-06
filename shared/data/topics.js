@@ -2,13 +2,16 @@
  *
  * groups         Topic groups, the building blocks: { id, name }. Group ids are stable
  *                (used in ?groups= links, saved topics and items' groups lists); never rename one
- *                once used. Defined once and shared by every course.
+ *                once used. Defined once; AP, DC Intro and On-Level share AP's groups, and DC
+ *                Lifespan has its own (ids start with "life-"; it's taught by age period).
  * units          The unit catalog: { id, name, groups: [group ids, in display order] }. A unit with
  *                the same topics has the same id and name in every course; a different set of
  *                groups is a different unit (a new id). Unit ids are stable (home-page #unit links).
  * courses        { id, name, offered, units: [unit ids, in the course's order] }, in menu order. A
- *                unit's letter (A, B, …) is its position in its course. Ids: "reg" Regular,
- *                "dc" Dual Credit, "ap" AP. defaultCourse is "ap".
+ *                unit's letter (A, B, …) is its position in its course. Ids and menu names:
+ *                "ap" AP, "dc-intro" DC Intro (dual credit Introduction to Psychology), "dc-life"
+ *                DC Lifespan (dual credit Lifespan Development), "reg" On-Level. Menu names stay
+ *                short so the site bar fits at 320px. defaultCourse is "ap".
  *                offered: true puts the course in the site bar's course menu. Set it once the
  *                course has terms (tools/check-data.js reports an offered course with no terms,
  *                and a course with terms that isn't offered). It's a flag here, not worked out
@@ -30,8 +33,9 @@
  *   term         in a course if its courses list has the course id.
  *   question     its own courses list if it has one; otherwise in a course if its term and its
  *                correct answer's term (choiceRefs[answer], when not null) are both in the course.
- *   interactive  its own courses list if it has one; review games are in every course; otherwise
- *                in a course if any of its groups for that course is in one of the course's units.
+ *   interactive  its courses list (required; review activities list every course). Its groups
+ *                only choose the unit cards (unitsOf): one in a course but in none of its units
+ *                gets no card there.
  *   Unit Exam Terms: a term's unitTest lists "ap" (every group the term is in) or "ap:group-id"
  *   (only where it falls in that group). A question is a unit exam question if its term and its
  *   answer's term are both Unit Exam Terms for the course (for group-limited entries, the
@@ -103,7 +107,42 @@ window.APPSYCH_TOPICS = (function () {
     { id: "dissociative-trauma-eating", name: "Dissociative, Trauma & Eating Disorders" },
     { id: "personality-disorders", name: "Personality Disorders" },
     { id: "therapies", name: "Psychotherapies" },
-    { id: "biological-treatments", name: "Biomedical Therapies" }
+    { id: "biological-treatments", name: "Biomedical Therapies" },
+
+    // DC Lifespan only (textbook sections; names carry the age period, not "Development")
+    // Unit A: Foundations & Prenatal (Ch. 1–2)
+    { id: "life-perspective", name: "Lifespan Perspective" },
+    { id: "life-research-methods", name: "Research Methods" },
+    { id: "life-heredity", name: "Heredity" },
+    { id: "life-prenatal", name: "Prenatal Development" },
+    { id: "life-birth", name: "Birth" },
+    // Unit B: Childhood (Ch. 3–5)
+    { id: "life-infancy-physical", name: "Infancy & Toddlerhood: Physical" },
+    { id: "life-infancy-cognitive", name: "Infancy & Toddlerhood: Cognitive" },
+    { id: "life-infancy-psychosocial", name: "Infancy & Toddlerhood: Psychosocial" },
+    { id: "life-early-childhood-physical", name: "Early Childhood: Physical" },
+    { id: "life-early-childhood-cognitive", name: "Early Childhood: Cognitive" },
+    { id: "life-early-childhood-psychosocial", name: "Early Childhood: Psychosocial" },
+    { id: "life-middle-childhood-physical", name: "Middle & Late Childhood: Physical" },
+    { id: "life-middle-childhood-cognitive", name: "Middle & Late Childhood: Cognitive" },
+    { id: "life-middle-childhood-psychosocial", name: "Middle & Late Childhood: Psychosocial" },
+    // Unit C: Adolescence & Emerging Adulthood (Ch. 6–7)
+    { id: "life-adolescence-physical", name: "Adolescence: Physical" },
+    { id: "life-adolescence-cognitive", name: "Adolescence: Cognitive" },
+    { id: "life-adolescence-psychosocial", name: "Adolescence: Psychosocial" },
+    { id: "life-emerging-adulthood-overview", name: "Emerging & Established Adulthood: Overview" },
+    { id: "life-emerging-adulthood-physical", name: "Emerging & Established Adulthood: Physical" },
+    { id: "life-emerging-adulthood-cognitive", name: "Emerging & Established Adulthood: Cognitive" },
+    { id: "life-emerging-adulthood-psychosocial", name: "Emerging & Established Adulthood: Psychosocial" },
+    // Unit D: Adulthood, Aging & Death (Ch. 8–10)
+    { id: "life-middle-adulthood-physical", name: "Middle Adulthood: Physical" },
+    { id: "life-middle-adulthood-cognitive", name: "Middle Adulthood: Cognitive" },
+    { id: "life-middle-adulthood-psychosocial", name: "Middle Adulthood: Psychosocial" },
+    { id: "life-late-adulthood-demographics", name: "Late Adulthood: Demographics" },
+    { id: "life-late-adulthood-physical", name: "Late Adulthood: Physical" },
+    { id: "life-late-adulthood-cognitive", name: "Late Adulthood: Cognitive" },
+    { id: "life-late-adulthood-psychosocial", name: "Late Adulthood: Psychosocial" },
+    { id: "life-death-dying", name: "Death & Dying" }
   ];
 
   var DEV = ["development-themes", "physical-development", "cognitive-development", "language", "attachment", "identity", "social-contexts"];
@@ -130,16 +169,33 @@ window.APPSYCH_TOPICS = (function () {
     { id: "mes", name: "Positive Psychology (MES)", groups: ["motivation", "emotion", "stress", "positive-psychology"] },
     { id: "clinical", name: "Clinical Psychology",
       groups: ["defining-disorders", "schizophrenia", "mood-disorders", "anxiety", "dissociative-trauma-eating",
-               "personality-disorders", "therapies", "biological-treatments"] }
+               "personality-disorders", "therapies", "biological-treatments"] },
+    // DC Lifespan
+    { id: "life-foundations", name: "Foundations & Prenatal",
+      groups: ["life-perspective", "life-research-methods", "life-heredity", "life-prenatal", "life-birth"] },
+    { id: "life-childhood", name: "Childhood",
+      groups: ["life-infancy-physical", "life-infancy-cognitive", "life-infancy-psychosocial",
+               "life-early-childhood-physical", "life-early-childhood-cognitive", "life-early-childhood-psychosocial",
+               "life-middle-childhood-physical", "life-middle-childhood-cognitive", "life-middle-childhood-psychosocial"] },
+    { id: "life-adolescence-emerging", name: "Adolescence & Emerging Adulthood",
+      groups: ["life-adolescence-physical", "life-adolescence-cognitive", "life-adolescence-psychosocial",
+               "life-emerging-adulthood-overview", "life-emerging-adulthood-physical",
+               "life-emerging-adulthood-cognitive", "life-emerging-adulthood-psychosocial"] },
+    { id: "life-adulthood-aging", name: "Adulthood, Aging & Death",
+      groups: ["life-middle-adulthood-physical", "life-middle-adulthood-cognitive", "life-middle-adulthood-psychosocial",
+               "life-late-adulthood-demographics", "life-late-adulthood-physical", "life-late-adulthood-cognitive",
+               "life-late-adulthood-psychosocial", "life-death-dying"] }
   ];
 
   var courses = [
-    { id: "reg", name: "Regular", offered: false, units: ["personality", "perspectives-methods", "development", "neuroscience",
-      "sensation-perception", "cognition", "learning", "social", "clinical", "mes"] },
-    { id: "dc", name: "Dual Credit", offered: false, units: ["perspectives-methods", "neuroscience", "learning-cognition",
-      "intelligence-development", "personality-social", "clinical"] },
     { id: "ap", name: "AP", offered: true, units: ["perspectives-methods", "neuroscience", "sensation-perception", "cognition",
-      "learning", "development", "social-personality", "mes", "clinical"] }
+      "learning", "development", "social-personality", "mes", "clinical"] },
+    { id: "dc-intro", name: "DC Intro", offered: false, units: ["perspectives-methods", "neuroscience", "learning-cognition",
+      "intelligence-development", "personality-social", "clinical"] },
+    { id: "dc-life", name: "DC Lifespan", offered: false, units: ["life-foundations", "life-childhood",
+      "life-adolescence-emerging", "life-adulthood-aging"] },
+    { id: "reg", name: "On-Level", offered: false, units: ["personality", "perspectives-methods", "development", "neuroscience",
+      "sensation-perception", "cognition", "learning", "social", "clinical", "mes"] }
   ];
   var defaultCourse = "ap";
 
@@ -407,11 +463,9 @@ window.APPSYCH_TOPICS = (function () {
   }
 
   /* ---------- Interactives ---------- */
+  // Its courses list only (required); groups choose the unit cards (unitsOf).
   function interactiveInCourse(item, courseId) {
-    var c = course(courseId).id;
-    if (item.courses) return item.courses.indexOf(c) >= 0;
-    if (item.review) return true;
-    return inGroups(item, groupIdsFor(c), c);
+    return (item.courses || []).indexOf(course(courseId).id) >= 0;
   }
 
   return {

@@ -11,7 +11,7 @@
  *                 a group only where the term is taught. An entry written "course:group" applies only in
  *                 that course and replaces the plain entries there (e.g. ["memory", "dc-intro:learning-skills"]);
  *                 the rule is in topics.js's header.
- *   courses       required: the courses that teach the term, from "ap", "dc", "reg" (e.g. ["ap", "reg"])
+ *   courses       required: the courses that teach the term, from "ap", "dc-intro", "dc-life", "reg" (e.g. ["ap", "reg"])
  *   unitTest      optional: the courses whose unit exam includes the term as fair game, e.g. ["ap", "reg"];
  *                 "reg:group-id" limits an entry to where the term falls in that topic group. Each course
  *                 listed must also be in courses.

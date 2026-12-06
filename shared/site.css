@@ -319,8 +319,8 @@
 .course-ask .icon-btn:hover { background: var(--card); }
 .course-ask .icon-btn svg { width: 20px; height: 20px; }
 .course-ask :focus-visible { outline-color: var(--heading); }
-.course-ask-choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.course-ask-choices .btn { flex: 1 1 auto; padding: 0 12px; }
+.course-ask-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }  /* two per row, so four courses make a 2×2 */
+.course-ask-choices .btn { padding: 0 12px; }
 
 /* ---------- Footer (home page and 404) ---------- */
 .site-footer { background: var(--card); border-top: 1px solid var(--border); }

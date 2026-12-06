@@ -60,7 +60,8 @@
  *                                       tab, the device or printing; redraw canvases here
  *   Printing always uses light (the page switches for the print and back afterward).
  *
- * COURSE — Regular ("reg"), Dual Credit ("dc") or AP ("ap"); chosen in the site bar's menu.
+ * COURSE — AP ("ap"), DC Intro ("dc-intro"), DC Lifespan ("dc-life") or On-Level ("reg"), in
+ *   menu order (topics.js); chosen in the site bar's menu.
  *   A ?course= link (an offered course, or any course with ?dev) wins and is saved; then the
  *   saved choice; then AP. An unknown or not-offered ?course= is ignored.
  *   APPSYCH_UI.course.get()             the course id now
@@ -691,14 +692,14 @@ window.APPSYCH_UI = (function () {
   }
 
   /* ---------- The ⓘ popover ---------- */
-  // Class unit(s) in the chosen course; CED topic(s) in AP only.
+  // Class unit(s) in the chosen course (none when no group of the item is in its units);
+  // CED topic(s) in AP only.
   function topicLines(item) {
     var lines = [];
     if (item.review) return ['Review activity: works with any unit. Choose topics in the activity.'];
     if (!T) return lines;
     var units = T.unitsOf(item, currentCourse).map(function (u) { return 'Unit ' + u.letter + ': ' + u.name; });
     if (units.length) lines.push('Class ' + (units.length > 1 ? 'units: ' : 'unit: ') + units.join('; '));
-    else lines.push('Not part of a ' + courseName(currentCourse) + ' unit.');
     if (currentCourse !== 'ap' || !item.ced || !item.ced.length) return lines;  // the CED belongs to AP
     var topics = [];
     T.cedUnits.forEach(function (u) {

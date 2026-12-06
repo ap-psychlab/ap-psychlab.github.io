@@ -7,7 +7,9 @@
  *   errors    (exit code 1): problems a page could trip over, including an item's groups list (known
  *             group ids, at least one plain entry except on review activities, and "course:group"
  *             overrides whose course is known and whose group is in that course's units)
- *   warnings  (exit code 0): things to review, e.g. terms marked for a course but in none of its units
+ *             and every activity's courses list (required, known course ids)
+ *   warnings  (exit code 0): things to review, e.g. terms marked for a course but in none of its
+ *             units, or an activity in a course but with no group in its units (no card there)
  * Not loaded by any page. Add new checks at the end of the matching section.
  */
 "use strict";
@@ -185,9 +187,14 @@ ITEMS.forEach(function (it) {
     if (!it.alt) err(where + "image needs alt text");
   }
   if (!fs.existsSync(path.join(root, it.path || "", "index.html"))) warn("Interactives whose folder isn't in the repo", it.id + " (" + it.path + ")");
-  if (it.courses !== undefined) {
-    if (!Array.isArray(it.courses) || !it.courses.length) err(where + "courses must be a non-empty list");
-    else it.courses.forEach(function (c) { if (COURSE_IDS.indexOf(c) < 0) err(where + "unknown course " + c); });
+  if (!Array.isArray(it.courses) || !it.courses.length) err(where + "courses is missing or empty (required)");
+  else {
+    it.courses.forEach(function (c) { if (COURSE_IDS.indexOf(c) < 0) err(where + "unknown course " + c); });
+    dupes(it.courses).forEach(function (c) { err(where + "course " + c + " listed twice"); });
+    if (!it.review) it.courses.forEach(function (c) {
+      if (COURSE_IDS.indexOf(c) >= 0 && !T.unitsOf(it, c).length)
+        warn("Activities in a course but with no group in its units (no card there)", it.id + " (" + c + ")");
+    });
   }
   if (!it.review && T.interactiveInCourse(it, "ap") && (!Array.isArray(it.ced) || !it.ced.length)) err(where + "missing ced codes (required on AP activities)");
   checkGroups(where, it, !!it.review, function (c) { return T.interactiveInCourse(it, c); });
