@@ -10,7 +10,9 @@
  *             every activity's courses list (required, known course ids) and every term's and
  *             question's status (required: draft, active or omitted)
  *   warnings  (exit code 0): things to review, e.g. terms marked for a course but in none of its
- *             units, or an activity in a course but with no group in its units (no card there)
+ *             units, an activity in a course but with no group in its units (no card there), or a
+ *             term's clue over 12 words or giving the answer (its name, an alias or a distinctive word)
+ *   notes     counts only, not listed: terms with no clue yet
  * Not loaded by any page. Add new checks at the end of the matching section.
  */
 "use strict";
@@ -29,7 +31,7 @@ vm.createContext(ctx);
 var W = ctx.window;
 var T = W.APPSYCH_TOPICS, TERMS = W.APPSYCH_TERMS, QS = W.APPSYCH_QUESTIONS, ITEMS = W.APPSYCH_INTERACTIVES;
 
-var errors = [], warnings = [];
+var errors = [], warnings = [], notes = [];
 function err(msg) { errors.push(msg); }
 function warn(group, msg) { (warnings[group] = warnings[group] || []).push(msg); }
 // An item's groups list (APPSYCH_TOPICS header, Group rule): known group ids, no repeats, at least
@@ -95,6 +97,18 @@ T.groups.forEach(function (g) {
 
 /* ---------- terms.js ---------- */
 var STATUS = ["draft", "active", "omitted"];   // terms and questions share one status vocabulary
+var CLUE_SKIP = {};
+["the", "and", "for", "with", "from", "into", "that", "this", "your", "their", "over", "under", "vs",
+ "of", "or", "to", "in", "on", "a", "an", "as", "by", "at", "its", "one", "two"].forEach(function (w) { CLUE_SKIP[w] = true; });
+function clueWords(s) { return String(s).toLowerCase().replace(/['\u2019]s\b/g, "").split(/[^a-z0-9]+/).filter(Boolean); }
+function clueRoot(w) { return w.length >= 5 ? w.slice(0, 5) : w; }
+var genusRoots = {}, noClue = 0, inUseTerms = 0;
+TERMS.forEach(function (t) {
+  if (t.status === "omitted") return;
+  inUseTerms++;
+  var seen = {};
+  clueWords(t.term).forEach(function (w) { var r = clueRoot(w); if (!seen[r]) { seen[r] = true; genusRoots[r] = (genusRoots[r] || 0) + 1; } });
+});
 dupes(TERMS.map(function (t) { return t.id; })).forEach(function (id) { err("terms: duplicate id " + id); });
 TERMS.forEach(function (t) {
   var where = "terms: " + t.id + ": ";
@@ -109,6 +123,8 @@ TERMS.forEach(function (t) {
   });
   if (typeof t.mnemonic !== "string") err(where + "mnemonic must be a string");
   ["example", "hint"].forEach(function (f) { if (f in t) err(where + "old field " + f + " (use examples / mnemonic)"); });
+  if (typeof t.clue !== "string") err(where + "clue must be a string (\"\" until written)");
+  else if (!retired) checkClue(t);
 
   var courses = t.courses;
   if (!Array.isArray(courses) || !courses.length) {
@@ -144,6 +160,36 @@ TERMS.forEach(function (t) {
   });
   checkGroups(where, t, false, function (c) { return courses.indexOf(c) >= 0; });
 });
+// Missing clues are counted, not listed, until every term has one; the commit that writes the last
+// one makes a missing clue an error here (Site plan, Design: Clues, figures and images).
+if (noClue) notes.push("Terms with no clue yet: " + noClue + " of " + inUseTerms + " (not listed)");
+
+// Clue checks (recipe Term Definitions, Clue). A clue mustn't give the answer: the term's name or an
+// alias as a phrase, or a distinctive word from them, matched by its root (the first 5 letters of a
+// word of 5 or more, or the whole word if shorter; abbreviations as whole words). A root found in
+// the names of 3 or more terms in use is a genus word ("disorder", "therapy", "bias") and is allowed,
+// as are short common words (CLUE_SKIP).
+function checkClue(t) {
+  var clue = t.clue.trim();
+  if (!clue) { noClue++; return; }
+  var name = t.term + " (" + t.id + ")";
+  var n = clue.split(/\s+/).length;
+  if (n > 12) warn("Clues over 12 words", name + ": " + n + " words");
+  var low = " " + clueWords(clue).join(" ") + " ";
+  var names = [t.term].concat(t.aliases || []);
+  var hit = names.filter(function (x) { var w = clueWords(x).join(" "); return w && low.indexOf(" " + w + " ") >= 0; })[0];
+  if (hit) { warn("Clues that give the answer", name + ": contains \"" + hit + "\""); return; }
+  var clueRoots = clueWords(clue).map(clueRoot);
+  var giveaway = [];
+  names.forEach(function (x) {
+    clueWords(x).forEach(function (w) {
+      var r = clueRoot(w);
+      if (CLUE_SKIP[w] || (w.length < 4 && !/^[A-Z0-9]{2,}$/.test(x)) || (genusRoots[r] || 0) >= 3) return;
+      if (clueRoots.indexOf(r) >= 0 && giveaway.indexOf(w) < 0) giveaway.push(w);
+    });
+  });
+  if (giveaway.length) warn("Clues that give the answer", name + ": shares \"" + giveaway.join("\", \"") + "\"");
+}
 
 /* ---------- questions.js ---------- */
 dupes(QS.map(function (q) { return q.id; })).forEach(function (id) { err("questions: duplicate id " + id); });
@@ -215,6 +261,7 @@ function finish() {
         count(ITEMS.filter(function (it) { return T.interactiveInCourse(it, c.id); }).length, "interactive"));
     });
   }
+  notes.forEach(function (m) { console.log("\nNote: " + m); });
   Object.keys(warnings).forEach(function (k) {
     console.log("\nWarning: " + k + " (" + warnings[k].length + ")");
     if (!quiet) warnings[k].forEach(function (m) { console.log("  " + m); });
