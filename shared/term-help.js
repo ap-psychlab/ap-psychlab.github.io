@@ -37,11 +37,15 @@ window.APPSYCH_TERM_HELP = (function () {
     return parts.join(", ");
   }
 
+  // Curly and straight apostrophes count as the same (Broca’s Area matches "Broca's area")
+  function apos(s) { return String(s).replace(/[‘’]/g, "'"); }
+
   // Does the stem name this term (its name or an alias, with or without a plural s)?
   function named(t, text) {
     var names = [t.term].concat(t.aliases || []);
+    text = apos(text);
     return names.some(function (n) {
-      var bare = n.replace(/\s*\(.*?\)\s*/g, " ").trim().replace(/(es|s)$/i, "");
+      var bare = apos(n).replace(/\s*\(.*?\)\s*/g, " ").trim().replace(/(es|s)$/i, "");
       if (bare.length < 3) return false;
       var re = new RegExp("\\b" + bare.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(s|es)?\\b", "i");
       return re.test(text);
