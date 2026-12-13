@@ -6,7 +6,8 @@
    in the beam, the light shafts and (at Low quality) the sun pools.
    The hole decides where the sun shines from: build() aims the sun through it (ctx.aimSun).
    Each arch and door leads to a room; until that room is registered its opening is closed by
-   a slab, so a new section only has to register itself (Design, Extending).
+   a slab, so a new section only has to register itself (Design, Extending). The ground outside
+   has holes where a room reaches below it (ROOM below).
    The moon circle at the centre is named here (moon) and built by script.js; the broken square
    south-east of the start is its own exhibit (exhibits/broken-square.js). */
 (function () {
@@ -65,7 +66,19 @@
       var o3 = new THREE.Object3D();
 
       /* ---------- Ground outside, and the floor ---------- */
-      var ground = new THREE.Mesh(new THREE.CircleGeometry(220, 64), new THREE.MeshLambertMaterial({ color: pal.grassDeep.clone().lerp(pal.haze, 0.35) }));
+      // the ground has holes where a room reaches below it (ROOM below: the twisting hall, the
+      // upside-down wing), or it would show inside them. The shape is drawn in (x, −z)
+      var gShape = new THREE.Shape();
+      for (var gi = 0; gi < 64; gi++) { var ga = gi / 64 * Math.PI * 2; if (gi) gShape.lineTo(Math.cos(ga) * 220, Math.sin(ga) * 220); else gShape.moveTo(220, 0); }
+      APPSYCH_MUSEUM.rooms().forEach(function (r) {
+        if (r.kind === 'hub' || !r.below || !ctx.hasRoom(r.id)) return;
+        r.below.forEach(function (poly) {
+          var h = new THREE.Path();
+          poly.forEach(function (q, j) { if (j) h.lineTo(q[0], -q[1]); else h.moveTo(q[0], -q[1]); });
+          gShape.holes.push(h);
+        });
+      });
+      var ground = new THREE.Mesh(new THREE.ShapeGeometry(gShape), new THREE.MeshLambertMaterial({ color: pal.grassDeep.clone().lerp(pal.haze, 0.35) }));
       ground.rotation.x = -Math.PI / 2; ground.position.y = -0.03; ground.receiveShadow = true;
       k.object(ground);
       var floor = new THREE.CircleGeometry(R + DRUM_T + 0.05, 96);
@@ -99,6 +112,7 @@
           f.wbox(R, R + DRUM_T, w / 2, HW, 0, WALL_H, null);
           f.wbox(R, R + DRUM_T, -w / 2, w / 2, spring + w / 2, WALL_H, null);
           if (!op.to || !ctx.hasRoom(op.to)) seal(f, w, spring);
+          else for (var sk = 0; sk < 20; sk++) rnd();   // what seal() would draw, so the ruins don't move when a room opens
         } else {
           f.wbox(R, R + DRUM_T, -HW, HW, 0, WALL_H, null);
           // the niche's back: thick, so the sun's shadow map doesn't leak round a thin slab's edge
@@ -107,6 +121,7 @@
       }
       function seal(f, w, spring) {
         // a slab set into the opening, a little back from the hall, and some fallen stone at its foot
+        // (20 draws from rnd: an open arch skips as many, above)
         f.panel({ across: 'v', at: R + 0.75, depth: 0.3, outline: k.archOutline(w + 0.04, spring), mat: mat.stoneDark });
         f.wbox(R + 0.6, R + DRUM_T, -w / 2, w / 2, 0, spring + w / 2, null);
         for (var j = 0; j < 4; j++) {

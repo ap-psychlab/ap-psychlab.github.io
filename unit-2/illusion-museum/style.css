@@ -23,6 +23,11 @@
   /* The hollow mask (exhibits/hollow-mask.js): matte plaster on a dark rod, and its gallery's lights */
   --art-plaster: #EDE6DA; --art-mask-stand: #2E2925;
   --art-mask-key: #FFF1E0; --art-mask-fill: #DDE6FF; --art-mask-ground: #5A4E44;
+  /* The twisting hall (rooms/twisting-hall.js): a tint for each face, so the roll is plain to see */
+  --art-tube-floor: #E2CFAE; --art-tube-a: #E9D2C6; --art-tube-ceil: #BFC8D6; --art-tube-b: #CFDCC4;
+  /* The Ames room (exhibits/ames-room.js): an evenly lit painted room with a checkered floor */
+  --art-ames-wall: #E6D8BD; --art-ames-trim: #7E5E45; --art-ames-ceil: #F1E9DA;
+  --art-ames-tile-a: #EFE5D0; --art-ames-tile-b: #6F4034; --art-ames-window: #A7C6DE; --art-ames-statue: #D8CDB9;
   /* The Traveler (traveler.js; Prototype v13): dark green and gold */
   --art-robe: #2F4A40; --art-robe-cape: #28403A; --art-robe-gold: #D9A85B;
   --art-robe-key: #2A3B33; --art-robe-line: #1A1F1C;            /* the key pattern; the outline either side of the gold */
@@ -277,6 +282,7 @@ main > .hint { margin-bottom: 0; }
 .dir-floor { fill: var(--card); stroke: var(--border); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .dir-floor.here { fill: var(--accent); }
 .dir-floor.upper { fill: none; stroke: var(--muted); stroke-dasharray: 4 3; }
+.dir-floor.pass { fill: var(--bg-alt); }
 .dir-label { fill: var(--heading); font-family: var(--font-body); font-weight: 700; pointer-events: none; }
 .dir-label.here { fill: var(--on-accent); }
 .dir-hit { fill: transparent; }

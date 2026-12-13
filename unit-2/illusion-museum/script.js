@@ -6,7 +6,9 @@
    locked camera of a full-size one, See it / Reveal it views, the placard), puzzles (pieces
    picked by pointer and Tab, find-the-spot, solving), moon shards (rising, taking them, the
    counter) and the moon circle (moon.js), talking to the fox (its speech bubble, the directory
-   in directory.js, warping), the draw loop, and ?dev.
+   in directory.js, warping), passages that carry you (ROOM carry: the twisting hall) and the
+   reduced-motion skips through them (ROOM skips), the sun's shadow box (following the camera
+   once the rooms outgrow it), the draw loop, and ?dev.
 
    Test options (listed here and in the plan):
      ?dev   readout (frame time, draw calls, triangles, size, quality, camera, where you are,
@@ -44,7 +46,7 @@
   var HEMI = { high: 0.95, low: 1.15 };      // Low has no sun, so the sky light makes up for it
   var SUN = 3.4;
   var LAMP_SLOTS = 4;         // real lights for the lamps nearest the camera (a fixed number: no shader recompiles)
-  var SHADOW_MAX = 90;        // the sun's shadow box grows to fit the rooms, up to this size (m)
+  var SHADOW_MAX = 90;        // the sun's shadow box grows to fit the rooms, up to this size (m); past it, it follows the camera
   var SCENERY_SEED = 7;
   var QUALITY_KEY = 'illusion-museum.quality';
   // the character and the camera (your playtest of Prototype v5; plan, Character, camera and controls)
@@ -103,7 +105,8 @@
     'sky-top', 'sky-horizon', 'sky-light', 'sun', 'haze', 'bounce', 'shaft', 'glow', 'lamp', 'warp',
     'robe', 'robe-cape', 'robe-gold', 'robe-key', 'robe-line', 'robe-fold-dark', 'robe-fold-light', 'robe-motif',
     'legs', 'hood-shade', 'eyes', 'fox-core', 'fox-rim', 'fox-eye', 'fox-glow', 'ring', 'gallery', 'moon', 'moon-glow', 'beam',
-    'plaster', 'mask-stand', 'mask-key', 'mask-fill', 'mask-ground'];
+    'plaster', 'mask-stand', 'mask-key', 'mask-fill', 'mask-ground', 'tube-floor', 'tube-a', 'tube-ceil', 'tube-b',
+    'ames-wall', 'ames-trim', 'ames-ceil', 'ames-tile-a', 'ames-tile-b', 'ames-window', 'ames-statue'];
   var pal = {};
   (function () {
     var cs = getComputedStyle(document.documentElement);
@@ -147,6 +150,7 @@
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.04;
   scene.add(hemi, sun, sun.target);
+  hemi.layers.enable(1); sun.layers.enable(1);   // they light an exhibit's own view too (alone views: layer 1)
   function aimSun(dir, target) {
     sunDir.copy(dir).normalize();
     sun.target.position.copy(target);
@@ -158,6 +162,7 @@
   var lamps = [], lampLights = [], lampsLit = 0;
   for (var li = 0; li < LAMP_SLOTS; li++) {
     var pl = new THREE.PointLight(pal.lamp, 0, 10, 1.6);
+    pl.layers.enable(1);
     lampLights.push(pl); scene.add(pl);
   }
   var _lp = new V3();
@@ -200,7 +205,7 @@
     var rs = M.rooms();
     for (var i = 0; i < rs.length; i++) {
       var r = rs[i];
-      if (r._bad || !r.outline) continue;
+      if (r._bad || !r.outline || r.kind === 'passage') continue;
       for (var k = 0; k < r.outline.length; k++) if (inPoly(p.x, p.z, r.outline[k])) return r;
     }
     return null;
@@ -276,6 +281,27 @@
     return { x: x, y: y, m: m, run: run };
   }
 
+  /* Passages that move you as you walk (registry.js, ROOM carry): the first that answers wins.
+     "you" moves the character (its position and velocity); "all" moves the fox, its trail and
+     the character's frame (so the camera) too, a jump that can't be seen. */
+  var carryRooms = [], _prev = new V3(), _cm = new THREE.Matrix4(), _cq = new Q();
+  function carry(prev) {
+    for (var i = 0; i < carryRooms.length; i++) {
+      var how = carryRooms[i].carry(prev, ctl.pos, _cm);
+      if (!how) continue;
+      _cq.setFromRotationMatrix(_cm);
+      ctl.pos.applyMatrix4(_cm); ctl.vel.applyQuaternion(_cq);
+      if (how === 'all') {
+        fox.pos.applyMatrix4(_cm); fox.vel.applyQuaternion(_cq);
+        if (fox.blinkTo) fox.blinkTo.applyMatrix4(_cm);
+        for (var j = 0; j < trail.length; j++) trail[j].applyMatrix4(_cm);
+        ctl.frameQ.premultiply(_cq); ctl.upS.applyQuaternion(_cq); ctl.up.applyQuaternion(_cq);
+      }
+      return how;
+    }
+    return false;
+  }
+
   /* One physics step: "up" (exact for the physics, eased for the camera and the model, with the
      frame carried along so turning never jumps), the wish to move, then move, push out of walls
      (sideways only) and find the floor. */
@@ -302,7 +328,9 @@
       ctl.heading += d * Math.min(1, dt * 11);
     }
     if (!ctl.grounded) ctl.vUp = Math.max(-30, ctl.vUp - BODY.gravity * dt);
+    _prev.copy(ctl.pos);
     ctl.pos.addScaledVector(ctl.vel, dt).addScaledVector(up, ctl.vUp * dt);
+    carry(_prev);   // a passage that moves you as you go (the twisting hall turns you round with it)
     for (var it = 0; it < 4; it++) {
       _push.set(0, 0, 0);
       var any = false;
@@ -489,10 +517,13 @@
     out.look.fromArray(v.look);
     if (v.orbit && v === curView()) {
       var cp = Math.cos(orbit.pitch);
-      out.eye.set(Math.sin(orbit.yaw) * cp, Math.sin(orbit.pitch), Math.cos(orbit.yaw) * cp).multiplyScalar(orbit.dist).add(out.look);
+      out.eye.set(Math.sin(orbit.yaw) * cp, Math.sin(orbit.pitch), Math.cos(orbit.yaw) * cp).multiplyScalar(orbit.dist);
+      if (open.roll) out.eye.applyQuaternion(open.roll);   // an inverted room's orbit turns in the room's terms
+      out.eye.add(out.look);
     } else out.eye.fromArray(v.eye);
     out.fov = v.fov || 50;
-    if (open && open.kind === 'full') upAt(out.eye, out.up); else out.up.set(0, 1, 0);
+    if (open && open.kind === 'full') { if (open.roomUp) out.up.copy(open.roomUp); else upAt(out.eye, out.up); }
+    else out.up.set(0, 1, 0);
     return out;
   }
 
@@ -566,6 +597,7 @@
     viewI = i;
     if (v.orbit) {
       var d = new V3().fromArray(v.eye).sub(new V3().fromArray(v.look)), pr = (v.orbit.pitch || [5, 80]);
+      if (open.rollInv) d.applyQuaternion(open.rollInv);
       orbit.dist = orbit.d0 = d.length() || 1;
       orbit.yaw = Math.atan2(d.x, d.z); orbit.pitch = Math.asin(Math.max(-1, Math.min(1, d.y / orbit.dist)));
       orbit.min = pr[0] * D2R; orbit.max = pr[1] * D2R;
@@ -747,6 +779,10 @@
       _rd.addScaledVector(ctl.up, -dy);
       if (_rd.lengthSq() < RING.r * RING.r && Math.abs(dy) < RING.dy) return { kind: 'exhibit', show: s };
     }
+    if (skips.length && reducedMotion()) for (var q = 0; q < skips.length; q++) {
+      var sy = flat(skips[q].at, _rd);
+      if (_rd.lengthSq() < RING.r * RING.r && Math.abs(sy) < RING.dy) return { kind: 'skip', skip: skips[q] };
+    }
     if (fox.blink === 0 && foxVis > 0.5) {
       _rd.subVectors(fox.pos, ctl.pos);
       var d = _rd.length();
@@ -760,7 +796,7 @@
   }
   function setPrompt(t) {
     target = t;
-    var text = !t ? '' : t.kind === 'fox' ? 'Talk to the fox' : t.kind === 'shard' ? 'Take the moon shard' : t.kind === 'moon' ? 'Place shards' :
+    var text = !t ? '' : t.kind === 'fox' ? 'Talk to the fox' : t.kind === 'shard' ? 'Take the moon shard' : t.kind === 'moon' ? 'Place shards' : t.kind === 'skip' ? t.skip.label :
       (t.show.kind === 'pedestal' ? 'Jump in: ' : 'Look: ') + t.show.def.title;
     if (text === promptKey) return;
     promptKey = text;
@@ -772,6 +808,7 @@
     if (target.kind === 'fox') { openBubble(); return true; }
     if (target.kind === 'shard') { takeShard(target.shard); return true; }
     if (target.kind === 'moon') { placeShards(); return true; }
+    if (target.kind === 'skip') return skipThrough(target.skip);
     return enterExhibit(target.show);
   }
   $('prompt').addEventListener('click', function () { act(); });
@@ -825,6 +862,7 @@
     M.directory.render($('dirMap'), $('dirList'), {
       you: [ctl.pos.x, ctl.pos.z],
       go: function (id) { chosen = id; UI.closeModal('directory'); },
+      passages: M.rooms().filter(function (r) { return !r._bad && r.kind === 'passage' && r.outline; }).map(function (r) { return { outline: r.outline }; }),
       rooms: M.rooms().filter(function (r) { return !r._bad && r.kind !== 'passage'; }).map(function (r) {
         return {
           id: r.id, name: r.name, sub: r.sub, kind: r.kind, outline: r.outline, warps: r.warps || [],
@@ -1120,6 +1158,7 @@
     sun.intensity = SUN * Math.max(0, ctl.upS.y);
     // the rings pulse gently (still under reduced motion); E's prompt; the rooms you've been in
     kit.mat.ring.opacity = reduced ? 0.8 : 0.68 + 0.2 * Math.sin(clock * 2.4);
+    if (skipMesh) skipMesh.visible = reduced;
     setPrompt(findTarget());
     $('foxBtn').hidden = !ready || free || mode !== 'walk' || bubbleOpen;
     if (mode === 'walk' && clock - visitAt > 0.25) { visitAt = clock; var vr = roomAt(ctl.pos); if (vr) visited.add(vr.id); }
@@ -1133,24 +1172,45 @@
   function draw(now) {
     var sc = scene, v = viewing ? curView() : null;
     if (inside && open && open.space) sc = open.space.scene;
-    else { sky.position.set(camera.position.x, 0, camera.position.z); updateLamps(camera.position); }
+    else { sky.position.set(camera.position.x, 0, camera.position.z); updateLamps(camera.position); followShadow(camera.position); }
     var w = stage.clientWidth, h = stage.clientHeight;
     // in a view, the picture is centred in the part of the stage above the view bar
     var barH = mode === 'view' && !$('viewBar').hidden ? $('viewBar').offsetHeight : 0;
     var t0 = performance.now();
-    if (v && v.split) drawSplit(sc, w, h - barH, barH);
+    if (v && v.split) drawSplit(sc, w, h - barH, barH, viewOf(v.split[0]), viewOf(v.split[1]));
     else {
       if (Math.abs(camera.aspect - w / h) > 1e-4) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
       if (barH) camera.setViewOffset(w, h, 0, barH / 2, w, h);
       else if (camera.view && camera.view.enabled) camera.clearViewOffset();
+      alone(camera, v);
+      var f0 = camera.fov;
+      fitWidth(camera, v);
       renderer.render(sc, camera);
+      alone(camera, null);
+      if (camera.fov !== f0) { camera.fov = f0; camera.updateProjectionMatrix(); }
     }
     frameMs = performance.now() - t0;
     if (bubbleOpen) placeBubble();
     if (DEV && (now - readoutAt > 250 || STILL)) { readoutAt = now; readout(); }
   }
   // two views side by side (stacked when the area is taller than wide), with a thin seam
-  function drawSplit(sc, w, h, barH) {
+  // a full-size exhibit's view with alone: true shows only the exhibit's own group (layer 1),
+  // against the dark gallery; everything else in the museum (layer 0) is left out
+  var skyBg = scene.background, galleryBg = pal.gallery.clone();
+  function alone(c, v) {
+    var on = !!(v && v.alone && open && open.kind === 'full' && open.group && !inside);
+    if (on && !open.layered) { open.group.traverse(function (o) { if (!o.userData.notAlone && !(o.parent && o.parent.userData.notAlone)) o.layers.enable(1); }); open.layered = true; }
+    c.layers.set(on ? 1 : 0);
+    scene.background = on ? galleryBg : skyBg;
+  }
+  // a view's hfov: the least horizontal field of view it needs, so a narrow stage (a phone held
+  // upright) widens the camera instead of cutting off the sides
+  function fitWidth(c, v) {
+    if (!v || !v.hfov) return;
+    var need = 2 * Math.atan(Math.tan(v.hfov * D2R / 2) / c.aspect) / D2R;
+    if (need > c.fov + 0.01) { c.fov = need; c.updateProjectionMatrix(); }
+  }
+  function drawSplit(sc, w, h, barH, va, vb) {
     var wide = w >= h, gap = 2;
     var a = wide ? [0, barH, Math.floor(w / 2) - gap, h] : [0, barH + Math.ceil(h / 2) + gap, w, Math.floor(h / 2) - gap];
     var b = wide ? [Math.ceil(w / 2) + gap, barH, Math.floor(w / 2) - gap, h] : [0, barH, w, Math.floor(h / 2) - gap];
@@ -1159,11 +1219,14 @@
     renderer.setViewport(0, 0, w, stage.clientHeight);
     renderer.clear();
     renderer.setScissorTest(true);
-    [[camera, a], [camera2, b]].forEach(function (cv) {
+    [[camera, a, va], [camera2, b, vb]].forEach(function (cv) {
       var c = cv[0], r = cv[1];
       c.aspect = r[2] / r[3]; c.updateProjectionMatrix();
       renderer.setViewport(r[0], r[1], r[2], r[3]); renderer.setScissor(r[0], r[1], r[2], r[3]);
+      alone(c, cv[2]);
+      fitWidth(c, cv[2]);
       renderer.render(sc, c);
+      alone(c, null);
     });
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, w, stage.clientHeight);
@@ -1434,7 +1497,8 @@
     var ctx = {
       THREE: THREE, group: group, pal: pal, room: room, dev: DEV, quality: quality,
       frame: M.frame(room.bearing || 0, room.mirrored),
-      nook: job.nook || null, matrix: job.nook ? job.nook.matrix : null,
+      // a pedestal builds in its nook frame; anything in an inverted room in the room's rolled frame
+      nook: job.nook || null, matrix: job.nook ? job.nook.matrix : (typeof room.inverted === 'number' ? M.kit.roomMatrix(room) : null),
       rng: M.rng(SCENERY_SEED + i),
       collide: function (s) { shapes.push(s); return s; },
       lamp: function (o) {
@@ -1470,11 +1534,7 @@
     group.name = 'exhibit-rings';
     scene.add(group);
     var b = kit.builder({ THREE: THREE, group: group, frame: M.frame(0), collide: function () {} });
-    function ringGeo(s) {
-      var g = new THREE.PlaneGeometry(RING.r * 2.3, RING.r * 2.3); g.rotateX(-Math.PI / 2);
-      g.translate(s.ring.x, s.ring.y + 0.025, s.ring.z);
-      return g;
-    }
+    function ringGeo(s) { return floorDisc(s.ring, RING.r * 2.3, 0.025); }
     shows.forEach(function (s) {
       if (s.ringHidden) {
         s.ringMesh = new THREE.Mesh(ringGeo(s), kit.mat.ring);
@@ -1484,6 +1544,44 @@
       } else b.addWorld(ringGeo(s), kit.mat.ring);
     });
     b.flush();
+  }
+
+  // a square plane lying on the floor at p (along "up" there), raised by lift
+  var _fq2 = new Q(), _fu2 = new V3();
+  function floorDisc(p, size, lift) {
+    var g = new THREE.PlaneGeometry(size, size); g.rotateX(-Math.PI / 2);
+    upAt(p, _fu2);
+    g.applyQuaternion(_fq2.setFromUnitVectors(WORLD_UP, _fu2));
+    g.translate(p.x + _fu2.x * lift, p.y + _fu2.y * lift, p.z + _fu2.z * lift);
+    return g;
+  }
+
+  // Skips (ROOM skips): rings at a passage's ends, shown only under reduced motion; E fades you
+  // through. One mesh for them all, its own material (kit.mat.ring's pulse is copied in step())
+  var skips = [], skipMesh = null;
+  function buildSkips() {
+    var b = null;
+    M.rooms().forEach(function (r) {
+      if (r._bad) return;
+      (r.skips || []).forEach(function (sk) {
+        var it = { at: new V3().fromArray(sk.at), to: new V3().fromArray(sk.to), facing: sk.facing || 0, label: sk.label };
+        skips.push(it);
+        if (!b) b = [];
+        b.push(floorDisc(it.at, RING.r * 2.3, 0.025));
+      });
+    });
+    if (!b) return;
+    skipMesh = new THREE.Mesh(b.length === 1 ? b[0] : THREE.mergeGeometries(b, false), kit.mat.ring);
+    skipMesh.name = 'skip-rings'; skipMesh.renderOrder = 2; skipMesh.visible = reducedMotion();
+    scene.add(skipMesh);
+  }
+  function skipThrough(sk) {
+    if (seq || mode !== 'walk') return false;
+    closeBubble(false);
+    setPrompt(null);
+    runSeq([fades(TIME.fadeOut, 0, 1), once(function () { placeAt(sk.to, sk.facing); }), fades(TIME.fadeIn, 1, 0)]);
+    canvas.focus({ preventScroll: true });
+    return true;
   }
 
   // The moon circle, where the hub says (ROOM, moon)
@@ -1509,10 +1607,11 @@
       (r.warps || []).forEach(function (w) {
         var f = (w.facing || 0) * Math.PI / 180;
         var at = w.stone || [w.at[0] - Math.cos(f) * 1.1, w.at[1], w.at[2] - Math.sin(f) * 1.1];
-        var g = new THREE.CylinderGeometry(0.3, 0.38, 0.12, 6); g.translate(at[0], at[1] + 0.06, at[2]);
+        var p = new V3().fromArray(at), u = upAt(p, new V3());   // on the floor, wherever "down" points
+        var g = new THREE.CylinderGeometry(0.3, 0.38, 0.12, 6);
+        g.applyQuaternion(_fq2.setFromUnitVectors(WORLD_UP, u)); g.translate(p.x + u.x * 0.06, p.y + u.y * 0.06, p.z + u.z * 0.06);
         b.addWorld(g, kit.mat.warp, { shadow: false });
-        var gl = new THREE.PlaneGeometry(1.5, 1.5); gl.rotateX(-Math.PI / 2); gl.translate(at[0], at[1] + 0.13, at[2]);
-        b.addWorld(gl, kit.mat.warpGlow);
+        b.addWorld(floorDisc(p, 1.5, 0.13), kit.mat.warpGlow);
       });
     });
     b.flush();
@@ -1539,7 +1638,22 @@
     sc.left = cx - w / 2; sc.right = cx + w / 2; sc.bottom = cy - h / 2; sc.top = cy + h / 2;
     sc.near = Math.max(1, -hi.z - 5); sc.far = -lo.z + 5;
     sc.updateProjectionMatrix();
-    if (DEV && (hi.x - lo.x > SHADOW_MAX || hi.y - lo.y > SHADOW_MAX)) console.warn('[museum] the rooms are wider than the sun’s shadow box (' + SHADOW_MAX + ' m): the shadow box needs to follow the player now');
+    // wider than the cap: the box keeps its size and follows the camera, in whole texels (so the
+    // shadows' edges don't crawl as it moves); the sun stays where it is
+    var fx = hi.x - lo.x > SHADOW_MAX, fy = hi.y - lo.y > SHADOW_MAX;
+    shadowFollow = fx || fy ? { lv: lv, w: w, h: h, fx: fx, fy: fy, x0: cx, y0: cy, tx: w / sun.shadow.mapSize.x, ty: h / sun.shadow.mapSize.y, cx: NaN, cy: NaN } : null;
+  }
+  var shadowFollow = null, _sv = new V3();
+  function followShadow(eye) {
+    var f = shadowFollow;
+    if (!f) return;
+    _sv.copy(eye).applyMatrix4(f.lv);
+    var cx = f.fx ? Math.round(_sv.x / f.tx) * f.tx : f.x0, cy = f.fy ? Math.round(_sv.y / f.ty) * f.ty : f.y0;
+    if (cx === f.cx && cy === f.cy) return;
+    f.cx = cx; f.cy = cy;
+    var sc = sun.shadow.camera;
+    sc.left = cx - f.w / 2; sc.right = cx + f.w / 2; sc.bottom = cy - f.h / 2; sc.top = cy + f.h / 2;
+    sc.updateProjectionMatrix();
   }
 
   // a built exhibit: where its ring is, which way it faces, and (a pedestal) the lean toward its model
@@ -1550,7 +1664,11 @@
       s.lean = newPose();
       s.lean.eye.set(0, 0.45, 1.35).applyMatrix4(job.nook.matrix);
       s.lean.look.set(0, 0.25, 0).applyMatrix4(job.nook.matrix);
+      s.lean.up.set(0, 1, 0).transformDirection(job.nook.matrix);   // the nook's up (an inverted room's points down the world)
     } else { s.ring = new V3().fromArray(d.ring.at); s.facing = d.ring.facing || 0; }
+    // in an inverted room the views' "up" is the room's, and orbit views turn in its terms
+    var roll = M.kit.rollOf(job.room);
+    if (roll) { s.roll = new Q().setFromRotationMatrix(roll); s.rollInv = s.roll.clone().invert(); s.roomUp = new V3(0, 1, 0).applyQuaternion(s.roll); }
     if (d.puzzle && d.spot && d.kind === 'full') {
       s.ringHidden = true;
       s.spot = { eye: new V3().fromArray(d.spot.eye), look: new V3().fromArray(d.spot.look), within: d.spot.within || 0.6, cos: Math.cos((d.spot.angle || 25) * D2R) };
@@ -1568,7 +1686,8 @@
     var jobs = rooms.map(function (r) { return { label: r.name, def: r, room: r, type: 'room' }; })
       .concat(exhibits.map(function (x) {
         var room = M.getRoom(x.room), job = { label: x.title, def: x, room: room, type: 'exhibit' };
-        if (x.kind === 'pedestal') job.nook = M.kit.nook(M.frame(room.bearing || 0, room.mirrored), room.bays[x.slot.bay - 1], x.slot.side);
+        // an inverted room's nook is worked out before the roll (its frame not mirrored), then rolled with it
+        if (x.kind === 'pedestal') job.nook = M.kit.nook(M.frame(room.bearing || 0, typeof room.inverted === 'number' ? false : room.mirrored), room.bays[x.slot.bay - 1], x.slot.side, M.kit.rollOf(room));
         return job;
       }));
     var i = 0;
@@ -1588,7 +1707,7 @@
           var hooks = job.def.build(ctx);
           ctx.kit.flush();
           shapes.forEach(function (s) { world.add(s); });
-          if (job.type === 'exhibit') shows.push(showFor(job, hooks));
+          if (job.type === 'exhibit') { var sh = showFor(job, hooks); sh.group = group; shows.push(sh); }
         } catch (err) {
           scene.remove(group);
           lamps.length = nLamps; animations.length = nAnims;
@@ -1601,12 +1720,15 @@
       });
     }
     return next().then(function () {
+      // "up" first: the warp stones, rings and skips lie on the floor wherever "down" points
+      upRooms = M.rooms().filter(function (r) { return !r._bad && typeof r.up === 'function'; });
+      carryRooms = M.rooms().filter(function (r) { return !r._bad && typeof r.carry === 'function'; });
       buildWarpStones();
       buildRings();
+      buildSkips();
       buildMoonCircle();
       world.build();
       fitShadow();
-      upRooms = M.rooms().filter(function (r) { return !r._bad && typeof r.up === 'function'; });
     });
   }
 

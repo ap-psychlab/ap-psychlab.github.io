@@ -25,11 +25,26 @@
  *             "upper" (the balcony) or "passage" (the twisting hall, the stair: not in the
  *             directory and no warp point)
  *   bearing   sections: the compass bearing their u runs along; mirrored: true to swap sides
+ *   inverted  optional, a number: the room is built upside down (the Expectations wing). Its
+ *             build works as in any room (ctx.kit in its frame, y up from its floor), and the
+ *             whole room is then rolled half a turn about its outward axis with its floor at
+ *             this height (world y; 4 for Expectations). Needs mirrored: true, so that v + is
+ *             still the player's right once upside down. roomFrame(id) gives its world points
  *   parent    annexes: the section whose sealed doorway (and future-hallway strip) it opens
  *   bays      wings and annexes with nooks: [{ u: 17, left: "nook", right: "wall" }, …], one per
- *             6 m bay from the hub outward; each side is "nook", "wall" or "door" (a side room).
+ *             6 m bay from the hub outward; each side is "nook", "wall" or "door" (a wall with
+ *             openings into a side room that an exhibit builds behind it). A "door" side lists
+ *             its openings in the bay's openings: { right: [{ at, w, h, y, arch }, …] }: at is the
+ *             opening's centre in metres from the bay's start (along u), w its width, y its sill
+ *             (default 0, a doorway; above 0, a window or a peephole) and h its top; arch: true
+ *             gives it a round top (its spring is then h − w / 2). Doorways get gaps in the
+ *             wall's collision; windows don't.
  *             Pedestal exhibits take a "nook" by { bay, side }; bays count from 1.
- *   outline   required except passages: floor outline polygons for the directory's map,
+ *   hall      wings, optional: { length, width }: an open hall after the last bay (the zoetrope's,
+ *             the impossible triangle's), length m from the last bay's end (its entry wall
+ *             included) and width m across; the apse follows it
+ *   outline   required except passages (optional there: drawn on the map, under the rooms,
+ *             but never listed or used for "you're in"): floor outline polygons for the directory's map,
  *             [[[x, z], [x, z], …], …]; the map draws whatever rooms are registered
  *   warps     [{ id, name, at: [x, y, z], facing, stone }], facing in compass degrees; stone: where
  *             its glowing marker stands, [x, y, z] (default: 1.1 m to the left of at). script.js
@@ -42,6 +57,21 @@
  *             (walls, floors, columns, anything to walk on or bump into) through ctx.kit's
  *             box()/wbox() or ctx.collide (ctx: below). Colliders are made in build(), not listed
  *             in a field, so a wall's mesh and its shape come from the same numbers.
+ *   below     optional: [[[x, z], …], …], polygons where the room reaches below the ground
+ *             (the twisting hall's corners as it rolls, the upside-down wing hanging from its
+ *             floor). The hub cuts them out of the ground outside, which would otherwise show
+ *             inside the room. They mustn't overlap each other
+ *   skips     optional: [{ at: [x, y, z], to: [x, y, z], facing, label }]: rings shown only under
+ *             reduced motion, at the ends of a passage whose motion could be uncomfortable (the
+ *             twisting hall): E fades you to `to`, facing `facing` (compass degrees); label is
+ *             the prompt ("Fade to the far end of the hall")
+ *   carry     optional: function (prev, next, m) for a passage that moves you as you walk (the
+ *             twisting hall carries you round with its twist; the spiral stair's loop). prev and
+ *             next are the character's position before and after a move (THREE.Vector3s). If
+ *             the move is in this place and it moves you, set m (a THREE.Matrix4, rigid) and
+ *             return "you" (script.js applies it to the character's position and velocity) or
+ *             "all" (also the fox, its trail, the character's frame and so the camera: a jump
+ *             that mustn't be seen); otherwise return false. Runs every physics step: keep it cheap
  *   up        optional: function (p, out) for a place where "down" isn't straight down (the
  *             twisting hall, the upside-down Expectations wing). p is a world point (a
  *             THREE.Vector3); if p is in this place, set out to the unit vector pointing "up"
@@ -53,7 +83,9 @@
  *   Room ids so far (the hub's arches and doors name them; a door stays sealed until its room is
  *   registered): hub, balcony, depth, expectations, light-and-color, motion, gestalt-garden,
  *   attention; passages twisting-hall and spiral-stair. Directory order: hub 0, balcony 10,
- *   depth 20, expectations 30, light-and-color 40, motion 50, gestalt-garden 60, attention 70.
+ *   depth 20, twisting-hall 25, expectations 30, light-and-color 40, motion 50,
+ *   gestalt-garden 60, attention 70 (passages aren't listed, but their up() and carry() are
+ *   asked in this order too).
  *
  * EXHIBIT — APPSYCH_MUSEUM.exhibit({ … }). Every exhibit is seen the same way: step into its
  *   ring and press E; See it (the view where the illusion works), Reveal it (other views), Explain
@@ -85,13 +117,21 @@
  *                          a full-size exhibit (See it's eye is the ring's spot at eye height),
  *                          the space's own for a pedestal
  *               fov        vertical field of view in degrees (default 50)
+ *               hfov       optional: the least horizontal field of view in degrees; a narrow
+ *                          stage (a phone held upright) widens the camera to keep it
  *               orbit      optional, { pitch: [min, max] } in degrees (default [5, 80]): the player
  *                          turns the camera round look (drag, ← → ↑ ↓) and the wheel moves it in
  *                          and out; it opens at eye
  *               split      optional, [idA, idB]: two other views (neither a split) drawn side by
  *                          side, or stacked on a tall stage, each with its own camera; no eye or look
+ *               alone      full size, optional: true draws only the exhibit's own pieces (its
+ *                          build's group) against the dark gallery, the rest of the museum left
+ *                          out (a cutaway, such as the Ames room From above); a piece of its
+ *                          group marked userData.notAlone = true stays out too (a frame on the
+ *                          hall's wall)
  *             Moving between views glides the camera (a cut under reduced motion). A full-size
- *             exhibit's camera takes "up" from the room at its eye (ROOM, up).
+ *             exhibit's camera takes "up" from the room at its eye (ROOM, up); in an inverted
+ *             room it's that room's up, and orbit views turn in the room's own terms.
  *   placard   required: { saw, why, tryThis, goal, goalOnly }: plain text for "What you saw",
  *             "Why it happens" and "Try this" (tryThis optional); a blank line starts a new
  *             paragraph. The terms follow, each opening to its definition (term help). Puzzles:
@@ -164,8 +204,12 @@
  *   ctx.pal     the art palette as THREE.Color values (style.css's --art-* names without the
  *               prefix, in camelCase: ctx.pal.stoneDark)
  *   ctx.frame   the room's frame (COORDINATES), or frame(0) for the hub (a pedestal's build
- *               gets its room's frame too, but ctx.kit builds in the nook frame)
+ *               gets its room's frame too, but ctx.kit builds in the nook frame). In an inverted
+ *               room ctx.kit still builds as if upright (x = v, y up from its floor, z = −u) and
+ *               the roll is applied for you; world points for fields come from roomFrame(id)
  *   ctx.nook    pedestals: kit.nook()'s answer (matrix, pedestal, ring, facing, top)
+ *   ctx.matrix  the frame-local to world matrix ctx.kit builds with when it isn't the frame's
+ *               plain turn: a pedestal's nook frame, or anything in an inverted room (its roll)
  *   ctx.room    the room's entry (for an exhibit, the room it stands in)
  *   ctx.quality "high" or "low" when it was built. The setting can change later without a
  *               rebuild, so anything that differs by quality is tagged instead:
@@ -194,6 +238,10 @@
  *   APPSYCH_MUSEUM.rooms(), .exhibits()       registered entries, in directory order
  *   APPSYCH_MUSEUM.getRoom(id), .getExhibit(id)
  *   APPSYCH_MUSEUM.frame(bearing, mirrored)   (COORDINATES)
+ *   APPSYCH_MUSEUM.roomFrame(id)              a registered room's frame with .point(u, v, y) → world
+ *                                               [x, y, z] (y up from its floor, allowing for an
+ *                                               inverted room) and .up, its "up" ([0, ±1, 0]):
+ *                                               for exhibits' rings and views in that room
  *   APPSYCH_MUSEUM.check()                    → list of problems; script.js calls it before
  *                                               building and skips any entry with an error
  *   APPSYCH_MUSEUM.rng(seed)                  a seeded random number function
@@ -237,6 +285,17 @@ window.APPSYCH_MUSEUM = (function () {
     };
   }
 
+  // a room's frame with its world points (an inverted room's y counts down from its floor)
+  function roomFrame(id) {
+    var r = getRoom(id);
+    if (!r) return null;
+    var f = frame(r.bearing || 0, r.mirrored), inv = typeof r.inverted === 'number';
+    f.point = function (u, v, y) { var a = f.at(u, v); return [a[0], inv ? r.inverted - (y || 0) : (y || 0), a[1]]; };
+    f.up = [0, inv ? -1 : 1, 0];
+    f.inverted = inv ? r.inverted : null;
+    return f;
+  }
+
   function room(def) { rooms.push(def); }
   function exhibit(def) { exhibits.push(def); }
 
@@ -264,6 +323,14 @@ window.APPSYCH_MUSEUM = (function () {
       if (ROOM_KINDS.indexOf(r.kind) < 0) p('error', w, 'kind must be one of ' + ROOM_KINDS.join(', '), r);
       if (typeof r.build !== 'function') p('error', w, 'missing build()', r);
       if (r.up != null && typeof r.up !== 'function') p('error', w, 'up must be a function (p, out)', r);
+      if (r.carry != null && typeof r.carry !== 'function') p('error', w, 'carry must be a function (prev, next, m)', r);
+      if (r.inverted != null && (typeof r.inverted !== 'number' || !r.mirrored)) p('error', w, 'inverted must be the floor\'s height, with mirrored: true', r);
+      if (r.hall != null && !(r.hall && r.hall.length > 0 && r.hall.width > 0)) p('error', w, 'hall must be { length, width } in metres', r);
+      if (r.below != null && !(Array.isArray(r.below) && r.below.every(function (poly) { return Array.isArray(poly) && poly.length >= 3 && poly.every(function (q) { return isPoint(q, 2); }); })))
+        p('error', w, 'below must be a list of polygons of [x, z] points', r);
+      (r.skips || []).forEach(function (sk, si) {
+        if (!sk || !isPoint(sk.at, 3) || !isPoint(sk.to, 3) || typeof sk.label !== 'string') p('error', w + ', skip ' + (si + 1), 'a skip needs at and to [x, y, z] and a label', r);
+      });
       if (r.kind === 'hub') hubs++;
       if (['wing', 'space', 'annex'].indexOf(r.kind) >= 0 && typeof r.bearing !== 'number') p('error', w, 'sections need a bearing', r);
       if (r.kind === 'annex' && !r.parent) p('error', w, 'an annex needs a parent section', r);
@@ -286,6 +353,10 @@ window.APPSYCH_MUSEUM = (function () {
       (r.bays || []).forEach(function (b, bi) {
         ['left', 'right'].forEach(function (side) {
           if (SLOTS.indexOf(b[side]) < 0) p('error', w + ', bay ' + (bi + 1), side + ' must be one of ' + SLOTS.join(', '), r);
+          var ops = (b.openings || {})[side];
+          if (ops != null && b[side] !== 'door') p('warn', w + ', bay ' + (bi + 1), side + ' has openings but isn\'t a door (ignored)');
+          if (ops != null && !(Array.isArray(ops) && ops.every(function (o) { return o && o.at > 0 && o.at < 6 && o.w > 0 && o.h > (o.y || 0); })))
+            p('error', w + ', bay ' + (bi + 1), side + ' openings must be [{ at, w, h, y }] within the bay', r);
         });
       });
     });
@@ -379,6 +450,7 @@ window.APPSYCH_MUSEUM = (function () {
     getRoom: getRoom,
     getExhibit: getExhibit,
     frame: frame,
+    roomFrame: roomFrame,
     rng: rng,
     check: check
   };

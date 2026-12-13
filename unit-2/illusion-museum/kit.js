@@ -39,24 +39,38 @@
  *   .pedestal()                a pedestal exhibit's stone pedestal with its collision shape, in
  *                              the nook frame (the exhibit's own builder: script.js calls it)
  *   .metreUVs(geo)             UVs in metres from a geometry's positions, by each face's main axis
+ *   .rectOutline(w, y0, y1, x0?)   a flat-topped opening w wide centred on x0, from y0 to y1
  *   .archOutline(w, spring, r?, x0?, base?)   an opening w wide centred on x0, straight up from
  *                              base (default 2 cm below the floor) to spring, then a round top
  *                              of radius r (default w / 2): [shape points] for .panel()
  *   .naveOutline(halfW, wallH, vaultR)   a nave's cross-section: walls, then a barrel vault
  *
- * NOOK FRAME — kit.nook(frame, bay, side) (no builder needed): where a pedestal exhibit stands in
+ * ROLLED ROOMS — kit.rollOf(room): an inverted room's roll (a THREE.Matrix4: half a turn about its
+ *   outward axis, its floor raised to room.inverted; null for other rooms); kit.roomMatrix(room):
+ *   the room's whole frame-local to world matrix (script.js gives it to the room's and its
+ *   exhibits' builds as ctx.matrix, so ctx.kit builds as in any room and everything comes out
+ *   upside down, collision shapes and lamps included).
+ *
+ * NOOK FRAME — kit.nook(frame, bay, side, roll) (no builder needed): where a pedestal exhibit stands in
  *   a wing's nook. frame is the room's registry frame, bay its room entry's bay ({ u }), side
  *   "left" or "right". Returns { matrix, pedestal, ring, facing, top }: matrix (a THREE.Matrix4)
  *   turns nook-frame points into world points; pedestal and ring are world [x, y, z] on the
  *   floor (the pedestal near the back of the nook, the ring just inside its mouth); facing is
- *   the compass bearing from the ring to the pedestal; top is the pedestal's height (m).
+ *   the compass bearing from the ring to the pedestal; top is the pedestal's height (m). In an
+ *   inverted room, frame is its frame before the roll (not mirrored) and roll is rollOf(room).
  *   Nook frame: the origin is the centre of the pedestal's top, y up, +z out of the nook toward
  *   the viewer (so a model facing +z faces the player in the ring), +x to the viewer's right.
  *
  * WING KIT — ctx.kit.wing(o) builds a wing or an annex from its room entry's bays, along its
- *   frame from o.start (default 16.2, the drum's outer face) and returns { end, apseEnd }.
- *   Bays: "nook" (an arched recess 4 × 3 m, 4.5 m high, for a pedestal), "wall" (plain);
- *   "door" (a side room) and open halls come with the first exhibits that need them.
+ *   frame from o.start (default 16.2, the drum's outer face) and returns { end, hallEnd, apseEnd }.
+ *   The entry is an arch (o.entryW, o.entrySpring; 4.8 m and 5.6 m) or, with o.entryH, a
+ *   flat-topped opening o.entryW wide (the twisting hall's 4 × 4 m mouth).
+ *   Bays: "nook" (an arched recess 4 × 3 m, 4.5 m high, for a pedestal), "wall" (plain), "door"
+ *   (the wall with the bay's openings: doorways, windows, a peephole; registry.js, ROOM bays);
+ *   the side room behind a door is its exhibit's to build. room.hall adds an open hall after
+ *   the bays: walls 9 m high, a flat coffered ceiling, a sconce pair a third and two thirds along
+ *   and a hanging lamp; its entry wall is cut to the nave's cross-section. Deep nooks come with
+ *   the first exhibit that needs one.
  *   The apse ends in a sealed doorway, closed by a slab unless an annex names this room as its
  *   parent. Wall sconces stand on the piers between bays, and their light is registered with
  *   ctx.lamp (script.js lights the nearest few: Implementation notes in the plan).
@@ -78,15 +92,31 @@
   var WING = { NAVE: 3, BAY: 6, NOOK_D: 3, NOOK_W: 4, NOOK_H: 4.5 };
   var PEDESTAL = { top: 1.05, back: 0.95, ring: 0.35 };   // top height; centre this far from the nook's back wall; ring this far inside the mouth
 
-  /* A pedestal's place in a nook (NOOK FRAME, header) */
-  function nook(frame, bay, side) {
+  /* A pedestal's place in a nook (NOOK FRAME, header). In an inverted room, frame is the room's
+     frame before the roll (not mirrored) and roll is rollOf(room): the nook is worked out as in
+     any wing and then rolled with the room. */
+  function nook(frame, bay, side, roll) {
     var s = side === 'left' ? -1 : 1, uc = bay.u + WING.BAY / 2;
     var p = frame.at(uc, s * (WING.NAVE + WING.NOOK_D - PEDESTAL.back)), r = frame.at(uc, s * (WING.NAVE + PEDESTAL.ring));
     var t = frame.at(0, -s);   // out of the nook, toward the viewer (unit, on the floor)
     var T = window.THREE, m = new T.Matrix4().makeBasis(new T.Vector3(t[1], 0, -t[0]), new T.Vector3(0, 1, 0), new T.Vector3(t[0], 0, t[1]));
     m.setPosition(p[0], PEDESTAL.top, p[1]);
-    var f = Math.atan2(-t[0], t[1]) * 180 / Math.PI;
-    return { matrix: m, pedestal: [p[0], 0, p[1]], ring: [r[0], 0, r[1]], facing: (f + 360) % 360, top: PEDESTAL.top };
+    var ped = new T.Vector3(p[0], 0, p[1]), ring = new T.Vector3(r[0], 0, r[1]);
+    if (roll) { m.premultiply(roll); ped.applyMatrix4(roll); ring.applyMatrix4(roll); }
+    var f = Math.atan2(ped.x - ring.x, -(ped.z - ring.z)) * 180 / Math.PI;
+    return { matrix: m, pedestal: ped.toArray(), ring: ring.toArray(), facing: (f + 360) % 360, top: PEDESTAL.top };
+  }
+  /* An inverted room's roll (registry.js, ROOM inverted): half a turn about its outward axis,
+     its floor raised to the room's inverted height; null for any other room. roomMatrix(room) is
+     the whole frame-local to world matrix a build's ctx.kit uses (the roll times the frame's turn). */
+  function rollOf(room) {
+    if (!room || typeof room.inverted !== 'number') return null;
+    var T = window.THREE, b = (room.bearing || 0) * Math.PI / 180;
+    return new T.Matrix4().makeTranslation(0, room.inverted, 0).multiply(new T.Matrix4().makeRotationAxis(new T.Vector3(Math.sin(b), 0, -Math.cos(b)), Math.PI));
+  }
+  function roomMatrix(room) {
+    var T = window.THREE, m = new T.Matrix4().makeRotationY(-(room.bearing || 0) * Math.PI / 180), r = rollOf(room);
+    return r ? m.premultiply(r) : m;
   }
 
   /* ---------- Shapes for openings ---------- */
@@ -103,6 +133,11 @@
     }
     pts.push([x0 - w / 2, spring]);
     return pts;
+  }
+  // a flat-topped opening (a doorway, a window, a peephole) w wide centred on x0, from y0 to y1
+  function rectOutline(w, y0, y1, x0) {
+    x0 = x0 || 0;
+    return [[x0 - w / 2, y0], [x0 + w / 2, y0], [x0 + w / 2, y1], [x0 - w / 2, y1]];
   }
   function naveOutline(halfW, wallH, vaultR) {
     var pts = [[-halfW, -0.05], [halfW, -0.05], [halfW, wallH]], n = 24;
@@ -282,7 +317,7 @@
       function make(F) {
         var b = {
           tex: tex, mat: mat, F: F,
-          metreUVs: metreUVs, archOutline: archOutline, naveOutline: naveOutline,
+          metreUVs: metreUVs, archOutline: archOutline, rectOutline: rectOutline, naveOutline: naveOutline,
           wing: function (o) { return wing(ctx, o); },
           pedestal: function () {
             // plinth, shaft and cap, the cap's top at y = 0 (the nook frame's origin)
@@ -356,7 +391,7 @@
       return root;
     }
 
-    return { tex: tex, mat: mat, builder: builder, archOutline: archOutline, naveOutline: naveOutline, metreUVs: metreUVs, wing: wing, nook: nook };
+    return { tex: tex, mat: mat, builder: builder, archOutline: archOutline, rectOutline: rectOutline, naveOutline: naveOutline, metreUVs: metreUVs, wing: wing, nook: nook, rollOf: rollOf, roomMatrix: roomMatrix };
 
     /* ---------- The wing kit ---------- */
     function wing(ctx, o) {
@@ -365,19 +400,29 @@
       var NAVE = WING.NAVE, BAY = WING.BAY, NOOK_D = WING.NOOK_D, NOOK_H = WING.NOOK_H, NOOK_SPRING = 2.5, WALL_H = 5, VAULT_R = 3, T = 0.5;
       var APSE = 3, APSE_HW = 2.5, APSE_H = 4, DOOR_W = 3, DOOR_SPRING = 2.5;
       var ENTRY_W = o.entryW || 4.8, ENTRY_SPRING = o.entrySpring || 5.6;
+      // o.entryH: a flat-topped entry ENTRY_W wide and entryH high (the twisting hall's square mouth) instead of the arch
+      var ENTRY_TOP = o.entryH ? o.entryH : ENTRY_SPRING + ENTRY_W / 2;
       var start = o.start == null ? 16.2 : o.start, inner = start + 0.8;
       var bays = room.bays || [];
       var end = bays.length ? bays[bays.length - 1].u + BAY : inner;
-      var apseEnd = end + T + APSE;
-      var outer = naveOutline(NAVE + T, WALL_H, VAULT_R + T);
+      // an open hall after the bays (room.hall): its entry wall at end, its far wall at hallEnd
+      var hall = room.hall || null, HALL_HW = hall ? hall.width / 2 : 0, HALL_H = 9;
+      var hallEnd = hall ? end + hall.length : end;
+      var apseEnd = hallEnd + T + APSE;
+      var outer = naveOutline(NAVE + T, WALL_H, VAULT_R + T), TOP = WALL_H + VAULT_R + T;
 
-      // Floors: the nave (long joints), nooks and apse
-      k.wbox(start, apseEnd, -NAVE, NAVE, -0.3, 0, mat.nave);
+      // Floors: the nave (long joints), nooks and apse (and the hall's slabs)
+      if (!hall) k.wbox(start, apseEnd, -NAVE, NAVE, -0.3, 0, mat.nave);
+      else {
+        k.wbox(start, end, -NAVE, NAVE, -0.3, 0, mat.nave);
+        k.wbox(end, hallEnd, -HALL_HW, HALL_HW, -0.3, 0, mat.floor);
+        k.wbox(hallEnd, apseEnd, -NAVE, NAVE, -0.3, 0, mat.nave);
+      }
       // Entry wall: the arch into the nave (its passage runs from the drum's outer face)
-      k.panel({ across: 'v', at: start, depth: inner - start, outline: outer, holes: [archOutline(ENTRY_W, ENTRY_SPRING)] });
-      k.wbox(start, inner, -NAVE - T, -ENTRY_W / 2, 0, WALL_H + VAULT_R + T, null);
-      k.wbox(start, inner, ENTRY_W / 2, NAVE + T, 0, WALL_H + VAULT_R + T, null);
-      k.wbox(start, inner, -ENTRY_W / 2, ENTRY_W / 2, ENTRY_SPRING + ENTRY_W / 2, WALL_H + VAULT_R + T, null);
+      k.panel({ across: 'v', at: start, depth: inner - start, outline: outer, holes: [o.entryH ? rectOutline(ENTRY_W, -0.02, ENTRY_TOP) : archOutline(ENTRY_W, ENTRY_SPRING)] });
+      k.wbox(start, inner, -NAVE - T, -ENTRY_W / 2, 0, TOP, null);
+      k.wbox(start, inner, ENTRY_W / 2, NAVE + T, 0, TOP, null);
+      k.wbox(start, inner, -ENTRY_W / 2, ENTRY_W / 2, ENTRY_TOP, TOP, null);
 
       // Bays
       var lampsAt = [];
@@ -385,8 +430,12 @@
         var u0 = bay.u;
         [['left', -1], ['right', 1]].forEach(function (sd) {
           var side = bay[sd[0]], s = sd[1], vi = s * NAVE, vo = s * (NAVE + T);
-          var holes = [];
+          var holes = [], ops = side === 'door' ? ((bay.openings || {})[sd[0]] || []) : [];
           if (side === 'nook') holes.push(archOutline(4, NOOK_SPRING, 2, u0 + 3));
+          ops.forEach(function (op) {
+            var y0 = op.y ? op.y : -0.02;
+            holes.push(op.arch ? archOutline(op.w, op.h - op.w / 2, op.w / 2, u0 + op.at, y0) : rectOutline(op.w, y0, op.h, u0 + op.at));
+          });
           k.panel({ across: 'u', at: Math.min(vi, vo), depth: T, outline: [[u0, -0.05], [u0 + BAY, -0.05], [u0 + BAY, WALL_H], [u0, WALL_H]], holes: holes });
           // collision: the piers and the wall over the nook (or the whole wall)
           if (side === 'nook') {
@@ -399,7 +448,15 @@
             k.wbox(u0 + 5, u0 + 5 + T, vo, vb + s * T, 0, WALL_H, mat.wall);
             k.wbox(u0 + 1, u0 + 5, vo, vb, NOOK_H, WALL_H, mat.stone);                               // ceiling
           } else {
-            k.wbox(u0, u0 + BAY, vi, vo, 0, WALL_H, null);
+            // a door side: solid except its doorways (windows and peepholes are too small to matter)
+            var gaps = ops.filter(function (op) { return !op.y; }).map(function (op) { return [u0 + op.at - op.w / 2, u0 + op.at + op.w / 2, op.h]; }).sort(function (x, y) { return x[0] - y[0]; });
+            var from = u0;
+            gaps.forEach(function (g) {
+              if (g[0] > from) k.wbox(from, g[0], vi, vo, 0, WALL_H, null);
+              k.wbox(g[0], g[1], vi, vo, g[2], WALL_H, null);
+              from = g[1];
+            });
+            if (from < u0 + BAY) k.wbox(from, u0 + BAY, vi, vo, 0, WALL_H, null);
           }
         });
         // a pilaster pair and a sconce on each pier between bays (and at the first bay's start)
@@ -420,19 +477,21 @@
       // Barrel vault with transverse ribs on the piers (collision: rough boxes keep the camera inside)
       vault(inner, end, VAULT_R, WALL_H, 6);
       lampsAt.forEach(function (u) { rib(u, VAULT_R, WALL_H); });
-      k.wbox(inner, end, NAVE - 0.6, NAVE + T, WALL_H, WALL_H + VAULT_R + T, null);
-      k.wbox(inner, end, -NAVE - T, -NAVE + 0.6, WALL_H, WALL_H + VAULT_R + T, null);
-      k.wbox(inner, end, -NAVE - T, NAVE + T, WALL_H + VAULT_R - 0.6, WALL_H + VAULT_R + T, null);
+      k.wbox(inner, end, NAVE - 0.6, NAVE + T, WALL_H, TOP, null);
+      k.wbox(inner, end, -NAVE - T, -NAVE + 0.6, WALL_H, TOP, null);
+      k.wbox(inner, end, -NAVE - T, NAVE + T, WALL_H + VAULT_R - 0.6, TOP, null);
 
-      // End wall with the apse opening
-      k.panel({ across: 'v', at: end, depth: T, outline: outer, holes: [archOutline(APSE_HW * 2, APSE_H)] });
-      k.wbox(end, end + T, -NAVE - T, -APSE_HW, 0, WALL_H + VAULT_R + T, null);
-      k.wbox(end, end + T, APSE_HW, NAVE + T, 0, WALL_H + VAULT_R + T, null);
-      k.wbox(end, end + T, -APSE_HW, APSE_HW, APSE_H + APSE_HW, WALL_H + VAULT_R + T, null);
+      if (hall) openHall();
+      // End wall with the apse opening (the nave's, or the hall's far wall)
+      var endOuter = hall ? rectOutline(2 * (HALL_HW + T), -0.05, HALL_H + T) : outer, endHW = hall ? HALL_HW + T : NAVE + T, endTop = hall ? HALL_H + T : TOP;
+      k.panel({ across: 'v', at: hallEnd, depth: T, outline: endOuter, holes: [archOutline(APSE_HW * 2, APSE_H)] });
+      k.wbox(hallEnd, hallEnd + T, -endHW, -APSE_HW, 0, endTop, null);
+      k.wbox(hallEnd, hallEnd + T, APSE_HW, endHW, 0, endTop, null);
+      k.wbox(hallEnd, hallEnd + T, -APSE_HW, APSE_HW, APSE_H + APSE_HW, endTop, null);
       // Apse: side walls, a small vault, the back wall with the doorway
-      [-1, 1].forEach(function (s) { k.wbox(end + T, apseEnd, s * APSE_HW, s * (APSE_HW + T), 0, APSE_H, mat.wall); });
-      vault(end + T, apseEnd, APSE_HW, APSE_H, 3);
-      k.wbox(end + T, apseEnd, -APSE_HW - T, APSE_HW + T, APSE_H + APSE_HW - 0.4, APSE_H + APSE_HW + T, null);
+      [-1, 1].forEach(function (s) { k.wbox(hallEnd + T, apseEnd, s * APSE_HW, s * (APSE_HW + T), 0, APSE_H, mat.wall); });
+      vault(hallEnd + T, apseEnd, APSE_HW, APSE_H, 3);
+      k.wbox(hallEnd + T, apseEnd, -APSE_HW - T, APSE_HW + T, APSE_H + APSE_HW - 0.4, APSE_H + APSE_HW + T, null);
       var backOuter = naveOutline(APSE_HW + T, APSE_H, APSE_HW + T);
       k.panel({ across: 'v', at: apseEnd, depth: T, outline: backOuter, holes: [archOutline(DOOR_W, DOOR_SPRING)] });
       k.wbox(apseEnd, apseEnd + T, -APSE_HW - T, -DOOR_W / 2, 0, APSE_H + APSE_HW + T, null);
@@ -441,9 +500,36 @@
       var opened = (ctx.annexes || []).length > 0;
       if (!opened) sealed(apseEnd, DOOR_W, DOOR_SPRING);
       // The apse's hanging lamp: the warm light at the far end that beckons from the hub
-      hangingLamp((end + T + apseEnd) / 2, APSE_H + APSE_HW - 0.1, 2.6);
+      hangingLamp((hallEnd + T + apseEnd) / 2, APSE_H + APSE_HW - 0.1, 2.6);
 
-      return { end: end, apseEnd: apseEnd, inner: inner };
+      return { end: end, hallEnd: hallEnd, apseEnd: apseEnd, inner: inner };
+
+      /* the open hall: an entry wall round the nave's cross-section, side walls, a flat coffered
+         ceiling, sconces on its side walls and a hanging lamp in the middle */
+      function openHall() {
+        var h0 = end + T, h1 = hallEnd, hw = HALL_HW, top = HALL_H + T;
+        var naveHole = naveOutline(NAVE, WALL_H, VAULT_R);
+        naveHole[0][1] = naveHole[1][1] = -0.02;
+        k.panel({ across: 'v', at: end, depth: T, outline: rectOutline(2 * (hw + T), -0.05, top), holes: [naveHole] });
+        k.wbox(end, h0, -hw - T, -NAVE, 0, top, null);
+        k.wbox(end, h0, NAVE, hw + T, 0, top, null);
+        k.wbox(end, h0, -NAVE, NAVE, WALL_H + VAULT_R - 0.15, top, null);
+        [-1, 1].forEach(function (s) {
+          k.wbox(end, h0, s * (NAVE - 0.6), s * NAVE, WALL_H, top, null);
+          k.wbox(h0, h1, s * hw, s * (hw + T), 0, HALL_H, mat.wall);                                              // side wall
+          k.wbox(h0, h1, s * (hw - 0.14), s * hw, HALL_H - 0.5, HALL_H - 0.26, mat.stoneDark, { collide: false });   // cornice
+          k.wbox(h0, h1, s * (hw - 0.08), s * hw, 0, 0.3, mat.stoneDark, { collide: false });                       // plinth course
+        });
+        // the ceiling: coffers 2 m across, facing down into the hall
+        var c = new THREE.PlaneGeometry(2 * hw, h1 - h0), uv = c.attributes.uv;
+        for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * hw, uv.getY(i) * (h1 - h0) / 2);
+        c.rotateX(Math.PI / 2); c.translate(0, HALL_H, -(h0 + h1) / 2);
+        k.add(c, mat.coffer);
+        k.wbox(h0, h1, -hw - T, hw + T, HALL_H, top, null);
+        // light: a sconce pair a third and two thirds along, and a lamp hanging in the middle
+        [h0 + (h1 - h0) / 3, h0 + 2 * (h1 - h0) / 3].forEach(function (u) { sconcePair(u, hw); });
+        hangingLamp((h0 + h1) / 2, HALL_H, 5.2);
+      }
 
       /* pieces */
       function vault(u0, u1, r, y, coffersAcross) {
@@ -468,17 +554,18 @@
           k.box(-w / 2 + 0.3 + r() * (w - 0.6), sz * 0.3, -(u - 0.25 - r() * 0.6), sz, sz * 0.6, sz * (0.7 + r() * 0.5), mat.stoneDark, { ry: r() * 3 });
         }
       }
-      function sconcePair(u) {
+      function sconcePair(u, wallV) {
+        var W = wallV || NAVE, P = wallV ? 0 : 0.12;   // the wall's face (the nave's, or the open hall's) and the pilaster's depth on it
         [-1, 1].forEach(function (s) {
-          var y = 3.1, vb = s * (NAVE - 0.3);
+          var y = 3.1, vb = s * (W - 0.3);
           // a bracket out from the pilaster, a shallow bowl on it and the flame
-          k.wbox(u - 0.05, u + 0.05, s * (NAVE - 0.12), s * (NAVE - 0.32), y - 0.32, y - 0.24, mat.stoneDark, { collide: false });
-          k.wbox(u - 0.05, u + 0.05, s * (NAVE - 0.12), s * (NAVE - 0.16), y - 0.5, y - 0.24, mat.stoneDark, { collide: false });
+          k.wbox(u - 0.05, u + 0.05, s * (W - P), s * (W - 0.32), y - 0.32, y - 0.24, mat.stoneDark, { collide: false });
+          k.wbox(u - 0.05, u + 0.05, s * (W - P), s * (W - P - 0.04), y - 0.5, y - 0.24, mat.stoneDark, { collide: false });
           var bowl = new THREE.CylinderGeometry(0.15, 0.07, 0.1, 10); bowl.translate(vb, y - 0.19, -u);
           k.add(bowl, mat.stoneDark, { shadow: false });
           var f = new THREE.SphereGeometry(0.05, 8, 6); f.scale(1, 1.9, 1); f.translate(vb, y - 0.06, -u);
           k.add(f, mat.flame);
-          var halo = new THREE.PlaneGeometry(1.5, 1.5); halo.rotateY(-s * Math.PI / 2); halo.translate(s * (NAVE - 0.135), y + 0.05, -u);
+          var halo = new THREE.PlaneGeometry(1.5, 1.5); halo.rotateY(-s * Math.PI / 2); halo.translate(s * (W - (wallV ? 0.02 : 0.135)), y + 0.05, -u);
           k.add(halo, mat.glow);
         });
         ctx.lamp({ at: k.toWorld(0, 3.6, -u).toArray(), power: 9, range: 9 });
@@ -497,5 +584,5 @@
     }
   }
 
-  M.kit = { create: create, archOutline: archOutline, naveOutline: naveOutline, nook: nook, WING: WING, PEDESTAL: PEDESTAL };
+  M.kit = { create: create, archOutline: archOutline, rectOutline: rectOutline, naveOutline: naveOutline, nook: nook, rollOf: rollOf, roomMatrix: roomMatrix, WING: WING, PEDESTAL: PEDESTAL };
 })();

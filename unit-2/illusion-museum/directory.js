@@ -7,6 +7,8 @@
  *     rooms: [{ id, name, sub, outline, kind, here, visited,
  *               warps: [{ id, name, at }], exhibits: [{ id, title, seen, puzzle, solved }] }]
  *            in directory order, passages already left out
+ *     passages: [{ outline }], optional: passages (the twisting hall), drawn on the map only,
+ *            under the rooms, so the rooms they join look joined
  *     you:   [x, z], where the character stands
  *     go:    function (warpId), called when a warp point is chosen
  *   }
@@ -48,12 +50,17 @@
   function renderMap(mapEl, data) {
     mapEl.textContent = '';
     var xs = [], zs = [];
-    data.rooms.forEach(function (r) { (r.outline || []).forEach(function (p) { p.forEach(function (q) { xs.push(q[0]); zs.push(q[1]); }); }); });
+    data.rooms.concat(data.passages || []).forEach(function (r) { (r.outline || []).forEach(function (p) { p.forEach(function (q) { xs.push(q[0]); zs.push(q[1]); }); }); });
     if (!xs.length) return;
     var pad = 3, x0 = Math.min.apply(null, xs) - pad, x1 = Math.max.apply(null, xs) + pad, z0 = Math.min.apply(null, zs) - pad, z1 = Math.max.apply(null, zs) + pad;
     var w = x1 - x0, h = z1 - z0, fs = Math.max(w, h) / 24;
     var root = svg('svg', { viewBox: [x0, z0, w, h].map(function (n) { return n.toFixed(2); }).join(' '), class: 'dir-svg', 'aria-hidden': 'true', focusable: 'false' });
-    // floors, then names, then the warp dots and you on top
+    // passages, floors, then names, then the warp dots and you on top
+    (data.passages || []).forEach(function (r) {
+      (r.outline || []).forEach(function (poly) {
+        root.appendChild(svg('polygon', { points: poly.map(function (q) { return q[0] + ',' + q[1]; }).join(' '), class: 'dir-floor pass' }));
+      });
+    });
     var upper = [];
     data.rooms.forEach(function (r) {
       if (r.kind === 'upper') { upper.push(r); return; }
