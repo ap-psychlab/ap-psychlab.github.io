@@ -5,7 +5,7 @@
  *   APPSYCH_MUSEUM.directory.render(mapEl, listEl, data)
  *   data = {
  *     rooms: [{ id, name, sub, outline, kind, here, visited,
- *               warps: [{ id, name, at }], exhibits: [{ id, title, seen }] }]
+ *               warps: [{ id, name, at }], exhibits: [{ id, title, seen, puzzle, solved }] }]
  *            in directory order, passages already left out
  *     you:   [x, z], where the character stands
  *     go:    function (warpId), called when a warp point is chosen
@@ -16,7 +16,8 @@
  * dots answer the mouse and touch only and aren't focusable: the list's Go buttons are the
  * keyboard's way to every warp point. An "upper" room (the balcony) is drawn dashed, above.
  * The list: each room with a Go button per warp point ("You're here" for the room you're in), a
- * check once visited, and its exhibits beneath, checked once seen.
+ * check once visited, and its exhibits beneath, checked once seen; a puzzle is labelled "puzzle"
+ * and marked with a crescent (a moon shard) once solved.
  */
 (function () {
   'use strict';
@@ -24,6 +25,7 @@
   if (!M) return;
   var NS = 'http://www.w3.org/2000/svg';
   var CHECK = '<svg class="dir-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+  var CRESCENT = '<svg class="dir-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 3.6a8.6 8.6 0 1 0 5 14.6 7 7 0 1 1-5-14.6z"/></svg>';
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -36,9 +38,9 @@
     Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
     return e;
   }
-  function check(label) {
+  function check(label, icon) {
     var s = el('span', 'dir-done');
-    s.innerHTML = CHECK;
+    s.innerHTML = icon || CHECK;
     s.appendChild(el('span', 'sr-only', label));
     return s;
   }
@@ -115,7 +117,9 @@
         var ex = el('ul', 'dir-exhibits');
         r.exhibits.forEach(function (x) {
           var xi = el('li', x.seen ? 'seen' : '', x.title);
-          if (x.seen) xi.appendChild(check('seen'));
+          if (x.puzzle) { xi.appendChild(document.createTextNode(' ')); xi.appendChild(el('span', 'dir-sub', 'puzzle')); }
+          if (x.solved) xi.appendChild(check('solved', CRESCENT));
+          else if (x.seen) xi.appendChild(check('seen'));
           ex.appendChild(xi);
         });
         li.appendChild(ex);

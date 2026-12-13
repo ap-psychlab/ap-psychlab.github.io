@@ -18,6 +18,8 @@
   --art-ring: #FFE2A6;   /* the exhibits' glowing floor rings */
   --art-gallery: #2B2621; /* a pedestal exhibit's own space: the dark gallery behind the illusion */
   --art-fade: #17130F;   /* the fade when you jump into an exhibit or warp */
+  --art-moon: #EEF3FF; --art-moon-glow: #A9C4F5;   /* moon shards and the moon circle's lit notches (moon.js) */
+  --art-beam: #9A5B3E;   /* the broken square's beams: painted, plainly made by hand */
   /* The Traveler (traveler.js; Prototype v13): dark green and gold */
   --art-robe: #2F4A40; --art-robe-cape: #28403A; --art-robe-gold: #D9A85B;
   --art-robe-key: #2A3B33; --art-robe-line: #1A1F1C;            /* the key pattern; the outline either side of the gold */
@@ -160,12 +162,35 @@ main > .hint { margin-bottom: 0; }
 @media (hover: none) and (pointer: coarse) {   /* no keys on a touch screen */
   .key-chip { display: none; }
 }
-.fox-btn {
+/* top right of the stage: the moon shard counter and the Fox button */
+.stage-top {
   position: absolute;
   top: 8px;
   right: 8px;
-  box-shadow: var(--shadow-pop);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
 }
+.stage-top > * { pointer-events: auto; }
+.fox-btn { box-shadow: var(--shadow-pop); }
+.shard-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--bg);
+  color: var(--heading);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-pop);
+  white-space: nowrap;
+}
+.shard-count[hidden] { display: none; }
+.shard-count svg { width: 20px; height: 20px; fill: var(--accent); stroke: var(--heading); stroke-width: 1.2; stroke-linejoin: round; }
 .prompt {
   position: absolute;
   left: 50%;
@@ -232,6 +257,8 @@ main > .hint { margin-bottom: 0; }
 .view-acts { display: flex; gap: 8px; margin-left: auto; }
 .view-controls { margin: 8px 0 0; gap: 8px; justify-content: flex-start; }
 .view-controls[hidden] { display: none; }
+.view-note { margin: 8px 0 0; color: var(--heading); font-weight: 700; }
+.view-note[hidden] { display: none; }
 
 /* The fox's directory */
 .dir-intro { margin-top: 0; }
@@ -260,12 +287,17 @@ main > .hint { margin-bottom: 0; }
 .dir-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
 .dir-sub, .dir-here { color: var(--muted); }
 .dir-check { width: 16px; height: 16px; margin-left: 6px; vertical-align: -2px; fill: none; stroke: var(--heading); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dir-moon { width: 16px; height: 16px; margin-left: 6px; vertical-align: -3px; fill: var(--accent); stroke: var(--heading); stroke-width: 1.4; stroke-linejoin: round; }
 .dir-exhibits { list-style: none; margin: 4px 0 0; padding: 0 0 0 16px; font-size: .95rem; }
 .dir-exhibits li { padding: 2px 0; }
 
 /* The placard */
 .placard h3 { margin: 16px 0 4px; font-size: 1.05rem; }
-.placard .modal-body > h3:first-child { margin-top: 0; }
+.placard-sec > h3:first-child { margin-top: 0; }
+.placard-sec[hidden] { display: none; }
+.placard-sec + .placard-sec > h3:first-child { margin-top: 16px; }
+.placard #placardLocked { margin: 8px 0 0; }
+.placard #placardLocked[hidden] { display: none; }
 .placard p { margin: 0 0 8px; }
 .placard .term-help { margin-top: 16px; }
 .placard .modal-actions { margin-top: 16px; }

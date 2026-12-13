@@ -3,8 +3,10 @@
    (kit.js) and their collision shapes (collision.js), the warp stones, the character (its model
    in traveler.js) and its controller, the follow camera, the fox (its model in fox.js) following
    your footsteps, the exhibits (rings, the prompt, the jump into a pedestal's own space, the
-   locked camera of a full-size one, See it / Reveal it views, the placard), talking to the fox
-   (its speech bubble, the directory in directory.js, warping), the draw loop, and ?dev.
+   locked camera of a full-size one, See it / Reveal it views, the placard), puzzles (pieces
+   picked by pointer and Tab, find-the-spot, solving), moon shards (rising, taking them, the
+   counter) and the moon circle (moon.js), talking to the fox (its speech bubble, the directory
+   in directory.js, warping), the draw loop, and ?dev.
 
    Test options (listed here and in the plan):
      ?dev   readout (frame time, draw calls, triangles, size, quality, camera, where you are,
@@ -19,7 +21,9 @@
             .state(), .problems(), .quality("low"), .shapes(on), .probe(x, y, z),
             .map(x0, z0, x1, z1, step, y); exhibits and the fox: .act() (what E does now),
             .enter(exhibitId) (from its ring), .leave(), .show(viewId), .placard(), .fox() (the
-            speech bubble), .directory(), .go(warpId) (warp with the fade)
+            speech bubble), .directory(), .go(warpId) (warp with the fade); puzzles and shards:
+            .solve(exhibitId) (as if the player solved it), .piece(i) (the keyboard on piece i of
+            the open exhibit, -1 none), state().puzzles and state().shards
             The test exhibits (exhibits/test.js) register only with ?dev.
      ?still (with ?dev) no draw loop: nothing moves until a script calls .tick() and .render()
      ?tails=<n> (with ?dev) the fox with n tails, 1 to 9, to compare (fox.js's TAILS is the default)
@@ -50,6 +54,10 @@
   var FOX = { gap: 1.8, side: 0.75, blinkAfter: 9, talk: 1.4, faceCos: 0.34, stay: 2.6 };   // talk: within 1.4 m and facing it (within 70°); a seated fox stays while you're within stay m
   var RING = { r: 0.75, dy: 1.2 };   // in a ring: within r of its centre on the floor (and dy of its height)
   var TIME = { lean: 0.65, fadeOut: 0.3, fadeIn: 0.35, glide: 0.9, view: 0.8, cut: 0.2 };   // seconds: the jump in, fades, glides
+  // moon shards: hover this high (m), taken within take m on the floor (E within prompt m); rise and fly-to-you seconds
+  var SHARD = { hover: 1.25, pedestalHover: 1.4, take: 0.55, prompt: 1.5, rise: 2.4, fly: 0.35 };
+  var SHARDS_NEEDED = 9;      // the moon circle's notches (moon.js, MOON.NOTCHES); placing fills one every fillGap s
+  var FILL_GAP = 0.3;
   var D2R = Math.PI / 180;
 
   function $(id) { return document.getElementById(id); }
@@ -71,7 +79,7 @@
   $('reloadBtn').addEventListener('click', function () { location.reload(); });
 
   /* ---------- Can this device draw it? ---------- */
-  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.directory) {
+  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
     return;
   }
@@ -94,7 +102,7 @@
   var PAL_NAMES = ['stone', 'stone-dark', 'column', 'floor-a', 'floor-b', 'grout', 'moss', 'grass', 'grass-deep',
     'sky-top', 'sky-horizon', 'sky-light', 'sun', 'haze', 'bounce', 'shaft', 'glow', 'lamp', 'warp',
     'robe', 'robe-cape', 'robe-gold', 'robe-key', 'robe-line', 'robe-fold-dark', 'robe-fold-light', 'robe-motif',
-    'legs', 'hood-shade', 'eyes', 'fox-core', 'fox-rim', 'fox-eye', 'fox-glow', 'ring', 'gallery'];
+    'legs', 'hood-shade', 'eyes', 'fox-core', 'fox-rim', 'fox-eye', 'fox-glow', 'ring', 'gallery', 'moon', 'moon-glow', 'beam'];
   var pal = {};
   (function () {
     var cs = getComputedStyle(document.documentElement);
@@ -441,7 +449,7 @@
   var orbit = { yaw: 0, pitch: 0, dist: 5, d0: 5, min: 0, max: 0 };
   var camera2 = new THREE.PerspectiveCamera(50, 1, 0.05, 600);   // a split view's second camera
   var seen = new Set(), visited = new Set();
-  var target = null, promptKey = '';   // what E does now: { kind: "exhibit", show } or { kind: "fox" }
+  var target = null, promptKey = '';   // what E does now: { kind: "shard" | "moon" | "exhibit" | "fox", … }
   var bubbleOpen = false;
 
   function walking() { return mode === 'walk' && !seq && !bubbleOpen; }
@@ -540,10 +548,13 @@
   // the views take over: See it, the view bar, the exhibit's own controls
   function beginView() {
     viewing = true;
+    pieceI = -1; pieceDrag = null;
     fillViewBar(open);
     openView(0, true);
+    // a puzzle with pieces starts on the 3D view (Tab steps through the pieces); others on See it
     var first = $('viewBtns').querySelector('button');
-    if (first) first.focus({ preventScroll: true });
+    if (piecesOf(open).length) canvas.focus({ preventScroll: true });
+    else if (first) first.focus({ preventScroll: true });
   }
   function openView(i, instant) {
     var vs = open.def.views;
@@ -610,6 +621,8 @@
     return true;
   }
   function endView() {
+    if (pieceI >= 0) setPieceFocus(-1);
+    pieceDrag = null;
     mode = 'walk'; open = null; viewing = false; inside = false; glide = null; foxVis = 1;
     camera.clearViewOffset();
     hideViewBar();
@@ -623,7 +636,8 @@
     sc.background = pal.gallery.clone();
     var sctx = {
       THREE: THREE, pal: pal, scene: sc, group: sc, dev: DEV, quality: quality, reduced: reducedMotion,
-      rng: M.rng(SCENERY_SEED + 1000 + shows.indexOf(s)), frame: M.frame(0), collide: function () {}
+      rng: M.rng(SCENERY_SEED + 1000 + shows.indexOf(s)), frame: M.frame(0), collide: function () {},
+      solve: function () { solvePuzzle(s); }, isSolved: function () { return solved.has(s.def.id); }
     };
     sctx.kit = kit.builder(sctx);
     try {
@@ -653,6 +667,8 @@
       btns.appendChild(b);
     });
     btns.hidden = s.def.views.length < 2;
+    $('viewNote').hidden = true;
+    explainLabel();
     var ctrl = $('viewControls');
     ctrl.textContent = '';
     callHook(s, 'controls', ctrl);
@@ -672,16 +688,25 @@
       var p = document.createElement('p'); p.textContent = t.trim(); el.appendChild(p);
     });
   }
+  // a puzzle whose explanation waits until it's solved (placard.goalOnly) shows only its goal
+  function locked(s) { return !!(s && s.def.puzzle && s.def.placard && s.def.placard.goalOnly && !solved.has(s.def.id)); }
+  function explainLabel() { $('explainBtn').textContent = open && locked(open) ? 'What’s the goal?' : 'What’s going on?'; }
   function openPlacard() {
     if (!open || !UI || !UI.openModal) return;
-    var d = open.def, pl = d.placard || {};
+    var d = open.def, pl = d.placard || {}, lock = locked(open);
     $('placardTitle').textContent = d.title;
+    var goal = !!(d.puzzle && pl.goal && !solved.has(d.id));
+    $('placardGoalWrap').hidden = !goal;
+    $('placardLocked').hidden = !lock;
+    paras($('placardGoal'), goal ? pl.goal : '');
+    $('placardMain').hidden = lock;
     paras($('placardSaw'), pl.saw); paras($('placardWhy'), pl.why);
     $('placardTryWrap').hidden = !pl.tryThis;
     paras($('placardTry'), pl.tryThis);
     var th = $('placardTerms'), T = window.APPSYCH_TOPICS, TH = window.APPSYCH_TERM_HELP;
     var ids = (d.terms || []).filter(function (id) { return T && T.getTerm && T.getTerm(id); });
-    if (TH && ids.length) {
+    if (lock) th.hidden = true;
+    else if (TH && ids.length) {
       // term-help.js lists a question's terms; a placard has no question, so its heading is
       // changed and the "(Choice …)" labels are dropped
       TH.mount(th, { id: 'exhibit:' + d.id, term: null, stem: '', choiceRefs: ids }, ids.map(function (id, i) { return { label: 'placard', orig: i }; }));
@@ -694,10 +719,28 @@
 
   /* What E does now, and the prompt that shows it */
   var _rd = new V3();
+  function flat(p, out) {   // p's offset from the character along the floor; returns its height above the feet
+    out.subVectors(p, ctl.pos);
+    var dy = out.dot(ctl.up);
+    out.addScaledVector(ctl.up, -dy);
+    return dy;
+  }
   function findTarget() {
     if (!walking() || free || !ready) return null;
+    // a moon shard you can reach, then the moon circle (with shards to place), then a ring, then the fox
+    for (var j = 0; j < shardList.length; j++) {
+      var sh = shardList[j];
+      if (sh.state !== 'hover' && sh.state !== 'rise') continue;
+      var hy = flat(sh.pos, _rd);
+      if (_rd.lengthSq() < SHARD.prompt * SHARD.prompt && hy > -0.5 && hy < 2.6) return { kind: 'shard', shard: sh };
+    }
+    if (moonCircle && shardsCarried > 0 && shardsPlaced < SHARDS_NEEDED && !filling) {
+      var my = flat(moonCircle.at, _rd);
+      if (_rd.lengthSq() < M.moon.MOON.R * M.moon.MOON.R && Math.abs(my) < RING.dy) return { kind: 'moon' };
+    }
     for (var i = 0; i < shows.length; i++) {
       var s = shows[i];
+      if (s.ringHidden && !solved.has(s.def.id)) continue;   // a find-the-spot puzzle's ring: only once found
       _rd.subVectors(ctl.pos, s.ring);
       var dy = _rd.dot(ctl.up);
       _rd.addScaledVector(ctl.up, -dy);
@@ -716,7 +759,8 @@
   }
   function setPrompt(t) {
     target = t;
-    var text = !t ? '' : t.kind === 'fox' ? 'Talk to the fox' : (t.show.kind === 'pedestal' ? 'Jump in: ' : 'Look: ') + t.show.def.title;
+    var text = !t ? '' : t.kind === 'fox' ? 'Talk to the fox' : t.kind === 'shard' ? 'Take the moon shard' : t.kind === 'moon' ? 'Place shards' :
+      (t.show.kind === 'pedestal' ? 'Jump in: ' : 'Look: ') + t.show.def.title;
     if (text === promptKey) return;
     promptKey = text;
     $('promptText').textContent = text;
@@ -725,6 +769,8 @@
   function act() {
     if (!target || !walking()) return false;
     if (target.kind === 'fox') { openBubble(); return true; }
+    if (target.kind === 'shard') { takeShard(target.shard); return true; }
+    if (target.kind === 'moon') { placeShards(); return true; }
     return enterExhibit(target.show);
   }
   $('prompt').addEventListener('click', function () { act(); });
@@ -782,7 +828,7 @@
         return {
           id: r.id, name: r.name, sub: r.sub, kind: r.kind, outline: r.outline, warps: r.warps || [],
           here: !!here && here.id === r.id, visited: visited.has(r.id),
-          exhibits: shows.filter(function (s) { return s.def.room === r.id; }).map(function (s) { return { id: s.def.id, title: s.def.title, seen: seen.has(s.def.id) }; })
+          exhibits: shows.filter(function (s) { return s.def.room === r.id; }).map(function (s) { return { id: s.def.id, title: s.def.title, seen: seen.has(s.def.id), puzzle: !!s.def.puzzle, solved: solved.has(s.def.id) }; })
         };
       })
     });
@@ -805,10 +851,191 @@
   /* The hint under the stage: the walking keys, or how to leave (and turn an orbit view) */
   var walkHint = $('stageHint').innerHTML;
   function setHint() {
-    var v = mode === 'view' ? curView() : null, orb = !!(v && v.orbit);
+    var v = mode === 'view' ? curView() : null, orb = !!(v && v.orbit), pcs = !!(v && !v.split && piecesOf(open).length);
     $('stageHint').innerHTML = mode !== 'view' ? walkHint :
-      '<span class="keys-hint"><b>Leave:</b> Esc or Back.' + (orb ? ' <b>Camera:</b> drag, or the arrow keys; scroll to zoom.' : '') + '</span>' +
-      '<span class="touch-hint"><b>Leave:</b> Back.' + (orb ? ' <b>Camera:</b> drag.' : '') + '</span>';
+      '<span class="keys-hint"><b>Leave:</b> Esc or Back.' + (pcs ? ' <b>Pieces:</b> drag one, or Tab to one and use the arrow keys.' : '') + (orb ? ' <b>Camera:</b> drag, or the arrow keys; scroll to zoom.' : '') + '</span>' +
+      '<span class="touch-hint"><b>Leave:</b> Back.' + (pcs ? ' <b>Pieces:</b> drag one.' : '') + (orb ? ' <b>Camera:</b> drag.' : '') + '</span>';
+  }
+
+  /* ---------- Puzzles: pieces (pointer and Tab), solving, find-the-spot ---------- */
+  var solved = new Set();
+  var raycaster = new THREE.Raycaster(), _ndc = new THREE.Vector2();
+  var pieceI = -1;            // the piece that has the keyboard (an index into the open exhibit's pieces)
+  var pieceDrag = null;       // { id (pointer), piece, x, y }
+  function piecesOf(s) {
+    if (!s) return [];
+    var p = hooksOf(s).pieces;
+    if (typeof p === 'function') { try { p = p(); } catch (err) { p = null; } }
+    return Array.isArray(p) ? p.filter(Boolean) : [];
+  }
+  function setPieceFocus(i) {
+    var list = piecesOf(open);
+    pieceI = i >= 0 && i < list.length ? i : -1;
+    if (open) callHook(open, 'focus', pieceI >= 0 ? list[pieceI] : null);
+  }
+  // Tab and Shift+Tab on the 3D view: the next piece, or (past either end) on to the page
+  function tabPiece(back) {
+    var list = piecesOf(open);
+    if (!list.length) return false;
+    var n = pieceI < 0 ? (back ? list.length - 1 : 0) : pieceI + (back ? -1 : 1);
+    if (n < 0 || n >= list.length) { setPieceFocus(-1); return false; }
+    setPieceFocus(n);
+    return true;
+  }
+  function pointerNdc(e) {
+    var r = canvas.getBoundingClientRect();
+    _ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(_ndc, camera);
+    return raycaster.ray;
+  }
+  // the piece under the pointer (a split view has none), and where it was hit
+  function pickPiece(e) {
+    if (!open || !viewing || seq) return null;
+    var v = curView(), list = piecesOf(open);
+    if (!list.length || v.split) return null;
+    pointerNdc(e);
+    var hits = raycaster.intersectObjects(list, true);
+    for (var i = 0; i < hits.length; i++) {
+      for (var o = hits[i].object; o; o = o.parent) if (list.indexOf(o) >= 0) return { piece: o, point: hits[i].point.clone() };
+    }
+    return null;
+  }
+  function byId(id) { return shows.filter(function (x) { return x.def.id === id; })[0] || null; }
+  function solvePuzzle(s) {
+    if (!s || !s.def.puzzle || solved.has(s.def.id)) return false;
+    solved.add(s.def.id);
+    if (s.ringMesh) s.ringMesh.visible = true;
+    spawnShard(s);
+    callHook(s, 'solved');
+    if (open === s) {
+      $('viewNote').textContent = s.kind === 'pedestal' ? 'Solved! A moon shard is waiting for you by the pedestal.' : 'Solved! A moon shard is waiting for you.';
+      $('viewNote').hidden = false;
+      explainLabel();
+    }
+    return true;
+  }
+  // find the spot: the walking camera near a spot's eye, with its look point near the middle of the view
+  var _sd = new V3();
+  function checkSpots() {
+    for (var i = 0; i < shows.length; i++) {
+      var s = shows[i];
+      if (!s.spot || solved.has(s.def.id)) continue;
+      if (camera.position.distanceTo(s.spot.eye) > s.spot.within) continue;
+      _sd.subVectors(s.spot.look, camera.position).normalize();
+      if (camera.getWorldDirection(_t).dot(_sd) >= s.spot.cos) solvePuzzle(s);
+    }
+  }
+
+  /* ---------- Moon shards and the moon circle (moon.js) ---------- */
+  var moon = M.moon.create(THREE, pal, kit.tex.glow);
+  var shardList = [];         // { id, model, from, at, up, pos, t, state: wait | rise | hover | take }
+  var shardsFound = 0, shardsCarried = 0, shardsPlaced = 0;
+  var moonCircle = null;      // { root, fill, at (V3) }
+  var filling = null;         // { left, t }: placing shards, one notch every FILL_GAP s
+  function spawnShard(s) {
+    var from = new V3(), at = new V3(), up = new V3();
+    if (s.kind === 'pedestal') {
+      // out of the model, then hovering in the nook a little in front of the pedestal
+      from.set(0, 0.3, 0).applyMatrix4(s.nook.matrix);
+      var ped = new V3().fromArray(s.nook.pedestal);
+      at.copy(s.ring).lerp(ped, Math.min(1, 0.9 / Math.max(0.01, ped.distanceTo(s.ring))));
+      upAt(at, up); at.addScaledVector(up, SHARD.pedestalHover);
+    } else {
+      at.fromArray(s.def.shard.at); upAt(at, up);
+      if (s.def.shard.from) from.fromArray(s.def.shard.from); else from.copy(at).addScaledVector(up, 0.1);
+      at.addScaledVector(up, SHARD.hover);
+    }
+    var model = moon.shard();
+    scene.add(model.root);
+    var sh = { id: s.def.id, model: model, from: from, at: at, up: up, pos: from.clone(), t: 0, state: 'wait' };
+    model.alpha(0);
+    shardList.push(sh);
+    startShard(sh);
+    return sh;
+  }
+  // a pedestal's shard waits until the player is back in the hall; under reduced motion it's simply there
+  function startShard(sh) {
+    if (inside && open && open.def.id === sh.id) return;
+    sh.t = 0;
+    if (reducedMotion()) { sh.state = 'hover'; sh.pos.copy(sh.at); sh.model.alpha(1); }
+    else sh.state = 'rise';
+  }
+  function takeShard(sh) {
+    if (!sh || (sh.state !== 'hover' && sh.state !== 'rise')) return false;
+    shardsFound++; shardsCarried++;
+    updateCounter();
+    if (reducedMotion()) { dropShard(sh); return true; }
+    sh.state = 'take'; sh.t = 0; sh.from = sh.pos.clone();
+    return true;
+  }
+  function dropShard(sh) {
+    scene.remove(sh.model.root);
+    shardList.splice(shardList.indexOf(sh), 1);
+  }
+  var _sp2 = new V3();
+  function stepShards(dt) {
+    var reduced = reducedMotion();
+    for (var i = shardList.length - 1; i >= 0; i--) {
+      var sh = shardList[i];
+      if (sh.state === 'wait') { startShard(sh); if (sh.state === 'wait') continue; }
+      if (sh.state === 'rise') {
+        sh.t += dt;
+        var k = Math.min(1, sh.t / SHARD.rise), e = 1 - Math.pow(1 - k, 3);
+        sh.pos.lerpVectors(sh.from, sh.at, e);
+        sh.model.alpha(Math.min(1, k * 2.5));
+        if (k >= 1) { sh.state = 'hover'; sh.t = 0; }
+      } else if (sh.state === 'hover') {
+        sh.t += dt;
+        sh.pos.copy(sh.at);
+        if (!reduced) sh.pos.addScaledVector(sh.up, Math.sin(sh.t * 1.6) * 0.05);
+      } else if (sh.state === 'take') {
+        sh.t += dt;
+        var kt = Math.min(1, sh.t / SHARD.fly);
+        _sp2.copy(ctl.vis).addScaledVector(ctl.upS, 1.0);
+        sh.pos.lerpVectors(sh.from, _sp2, ease(kt));
+        sh.model.alpha(1 - kt);
+        sh.model.root.scale.setScalar(1 - kt * 0.6);
+        if (kt >= 1) { dropShard(sh); continue; }
+      }
+      sh.model.root.position.copy(sh.pos);
+      sh.model.update(dt, camera, reduced);
+      // walking into it takes it
+      if (walking() && !free && (sh.state === 'hover' || (sh.state === 'rise' && sh.t > SHARD.rise * 0.6))) {
+        var hy = flat(sh.pos, _rd);
+        if (_rd.lengthSq() < SHARD.take * SHARD.take && hy > 0 && hy < 2.2) takeShard(sh);
+      }
+    }
+    if (filling) {
+      filling.t -= dt;
+      while (filling && filling.t <= 0) {
+        shardsCarried--; shardsPlaced++;
+        moonCircle.fill(shardsPlaced);
+        filling.left--;
+        if (filling.left > 0) filling.t += FILL_GAP; else filling = null;
+      }
+      updateCounter();
+    }
+  }
+  function placeShards() {
+    if (!moonCircle || filling) return false;
+    var n = Math.min(shardsCarried, SHARDS_NEEDED - shardsPlaced);
+    if (n <= 0) return false;
+    if (reducedMotion()) {
+      shardsCarried -= n; shardsPlaced += n;
+      moonCircle.fill(shardsPlaced);
+      updateCounter();
+    } else filling = { left: n, t: 0 };
+    return true;
+  }
+  // the counter beside the Fox button: shards found, of the nine the circle needs
+  var counterKey = '';
+  function updateCounter() {
+    var el = $('shardCount'), key = ready + ':' + shardsFound;
+    if (key === counterKey) return;
+    counterKey = key;
+    el.hidden = !ready || shardsFound < 1;
+    $('shardNum').textContent = shardsFound > SHARDS_NEEDED ? String(shardsFound) : shardsFound + ' / ' + SHARDS_NEEDED;
+    $('shardSr').textContent = 'Moon shards found: ' + shardsFound + ' of ' + SHARDS_NEEDED;
   }
 
   /* ---------- ?dev free camera: V switches; fly with W A S D / ↑ ↓, ← → turn, Q / E down and up ---------- */
@@ -879,6 +1106,8 @@
       traveler.root.visible = camera.position.distanceTo(_t) > (seq ? 1.4 : 0.9);
     }
     if (viewing && !seq) callHook(open, 'update', dt, curView().id);
+    if (mode === 'walk' && !seq && !free && ready) checkSpots();
+    stepShards(dt);
     // the sky light follows the player's "up"; the sun fades as that "up" tilts away from the sky
     hemi.position.copy(ctl.upS);
     sun.intensity = SUN * Math.max(0, ctl.upS.y);
@@ -1019,11 +1248,13 @@
       else if (mode === 'view') { leaveExhibit(); e.preventDefault(); }
       return;
     }
-    if (mode === 'view') {   // an exhibit: an orbit view's camera keys, else the exhibit's own keys
-      if (!viewing || seq || onButton(e)) return;
-      var v = curView();
-      if (v.orbit && e.code.indexOf('Arrow') === 0) { keys.add(e.code); e.preventDefault(); return; }
-      if (callHook(open, 'key', e.code, v.id) === true) e.preventDefault();
+    if (mode === 'view') {   // an exhibit: Tab through its pieces, an orbit view's camera keys, else the exhibit's own keys
+      if (!viewing || seq) return;
+      if (e.code === 'Tab' && e.target === canvas) { if (tabPiece(e.shiftKey)) e.preventDefault(); return; }
+      if (onButton(e)) return;
+      var v = curView(), piece = pieceI >= 0 ? piecesOf(open)[pieceI] || null : null;
+      if (v.orbit && !piece && e.code.indexOf('Arrow') === 0) { keys.add(e.code); e.preventDefault(); return; }
+      if (callHook(open, 'key', e.code, v.id, piece) === true) e.preventDefault();
       return;
     }
     if (bubbleOpen || seq) return;
@@ -1051,6 +1282,15 @@
     canvas.focus({ preventScroll: true });
     if (bubbleOpen) closeBubble(false);
     var r = canvas.getBoundingClientRect();
+    if (mode === 'view' && !pieceDrag) {   // a puzzle's piece under the pointer: drag it
+      var hit = pickPiece(e);
+      if (hit && callHook(open, 'grab', hit.piece, hit.point) !== false) {
+        pieceDrag = { id: e.pointerId, piece: hit.piece, x: e.clientX, y: e.clientY };
+        canvas.setPointerCapture(e.pointerId);
+        canvas.classList.add('dragging');
+        return;
+      }
+    }
     if (e.pointerType === 'touch' && !free && mode === 'walk' && e.clientX - r.left < r.width * 0.45 && joy.id == null) {
       joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0; joy.active = true;
       var jd = $('joy');
@@ -1061,6 +1301,12 @@
     if (looks.size) canvas.classList.add('dragging');
   });
   canvas.addEventListener('pointermove', function (e) {
+    if (pieceDrag && e.pointerId === pieceDrag.id) {
+      var px = e.clientX - pieceDrag.x, py = e.clientY - pieceDrag.y;
+      pieceDrag.x = e.clientX; pieceDrag.y = e.clientY;
+      if (open && viewing && !seq) callHook(open, 'drag', px, py, curView().id, pieceDrag.piece, pointerNdc(e).clone());
+      return;
+    }
     if (e.pointerId === joy.id) {
       var dx = e.clientX - joy.ox, dy = e.clientY - joy.oy, m = Math.hypot(dx, dy), k = m > JOY_R ? JOY_R / m : 1;
       joy.x = dx * k / JOY_R; joy.y = -dy * k / JOY_R;
@@ -1080,13 +1326,20 @@
       if (!viewing || seq) return;
       var v = curView();
       if (v.orbit) { orbit.yaw -= ddx * s; orbit.pitch = Math.max(orbit.min, Math.min(orbit.max, orbit.pitch + ddy * s)); glide = null; }
-      else callHook(open, 'drag', ddx, ddy, v.id);
+      else callHook(open, 'drag', ddx, ddy, v.id, null, null);
       return;
     }
     if (mode !== 'walk') return;
     cam.yaw -= ddx * s; cam.pitch = Math.max(-0.35, Math.min(1.2, cam.pitch + ddy * s)); cam.lastManual = clock;
   });
   function endPointer(e) {
+    if (pieceDrag && e.pointerId === pieceDrag.id) {
+      var pd = pieceDrag;
+      pieceDrag = null;
+      canvas.classList.remove('dragging');
+      if (open) callHook(open, 'drop', pd.piece);
+      return;
+    }
     if (e.pointerId === joy.id) { joy.id = null; joy.active = false; joy.x = joy.y = 0; $('joy').hidden = true; }
     looks.delete(e.pointerId);
     if (!looks.size) canvas.classList.remove('dragging');
@@ -1094,6 +1347,7 @@
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('lostpointercapture', endPointer);
+  canvas.addEventListener('blur', function () { if (pieceI >= 0) setPieceFocus(-1); });
   canvas.addEventListener('wheel', function (e) {
     if (!ready) return;
     e.preventDefault();
@@ -1154,6 +1408,7 @@
       'you: ' + (room ? room.name : 'outside the rooms') + ' · ' + f1(ctl.pos.x) + ', ' + ctl.pos.y.toFixed(2) + ', ' + f1(ctl.pos.z) + ' · up ' + ctl.up.toArray().map(function (v) { return v.toFixed(2); }).join(', ') + '\n' +
       ctl.speed.toFixed(1) + ' m/s' + (ctl.grounded ? '' : ' · in the air') + ' · fox (' + foxModel.root.userData.fox.tails + ' tails) ' + fox.pos.distanceTo(ctl.pos).toFixed(1) + ' m away' + (fox.sit > 0.5 ? ', sitting' : '') + '\n' +
       lampsLit + ' of ' + lamps.length + ' lamps lit · ' + world.shapes.length + ' collision shapes' + (shapesShown ? ' (shown)' : ' (C shows)') + '\n' +
+      'puzzles ' + solved.size + ' solved · shards: ' + shardsFound + ' found, ' + shardsCarried + ' carried, ' + shardsPlaced + ' placed, ' + shardList.length + ' out\n' +
       (mode === 'view' && open ? 'viewing ' + open.def.id + ' · ' + curView().id + (inside ? ' (its own space)' : '') : 'E: ' + (promptKey || '—')) + (seq ? ' · moving' : '') + (bubbleOpen ? ' · bubble open' : '') + '\n' +
       M.rooms().length + ' rooms · ' + M.exhibits().length + ' exhibits · ' +
       (problems.length ? errs + ' errors, ' + (problems.length - errs) + ' warnings (console)' : 'registry OK');
@@ -1180,7 +1435,9 @@
       animate: function (fn) { animations.push(fn); },
       hasRoom: function (id) { var r = M.getRoom(id); return !!(r && !r._bad); },
       annexes: M.rooms().filter(function (r) { return r.kind === 'annex' && r.parent === room.id && !r._bad; }),
-      aimSun: function (dir, target) { if (room.kind === 'hub') aimSun(dir, target); }
+      aimSun: function (dir, target) { if (room.kind === 'hub') aimSun(dir, target); },
+      solve: function () { solvePuzzle(byId(job.def.id)); },
+      isSolved: function () { return solved.has(job.def.id); }
     };
     ctx.kit = kit.builder(ctx);
     return ctx;
@@ -1197,19 +1454,39 @@
     k.add(floorPool, kit.mat.pool);
     ctx.lamp({ at: k.toWorld(0, 2.9, 0.35).toArray(), power: 6, range: 5 });
   }
-  // The exhibits' rings: one mesh for them all (kit.mat.ring pulses in step())
+  // The exhibits' rings: one mesh for them all (kit.mat.ring pulses in step()), except a
+  // find-the-spot puzzle's, its own mesh, hidden until the spot is found
   function buildRings() {
     if (!shows.length) return;
     var group = new THREE.Group();
     group.name = 'exhibit-rings';
     scene.add(group);
     var b = kit.builder({ THREE: THREE, group: group, frame: M.frame(0), collide: function () {} });
-    shows.forEach(function (s) {
+    function ringGeo(s) {
       var g = new THREE.PlaneGeometry(RING.r * 2.3, RING.r * 2.3); g.rotateX(-Math.PI / 2);
       g.translate(s.ring.x, s.ring.y + 0.025, s.ring.z);
-      b.addWorld(g, kit.mat.ring);
+      return g;
+    }
+    shows.forEach(function (s) {
+      if (s.ringHidden) {
+        s.ringMesh = new THREE.Mesh(ringGeo(s), kit.mat.ring);
+        s.ringMesh.renderOrder = 2;
+        s.ringMesh.visible = solved.has(s.def.id);
+        group.add(s.ringMesh);
+      } else b.addWorld(ringGeo(s), kit.mat.ring);
     });
     b.flush();
+  }
+
+  // The moon circle, where the hub says (ROOM, moon)
+  function buildMoonCircle() {
+    var hub = M.rooms().filter(function (r) { return r.kind === 'hub' && !r._bad; })[0];
+    if (!hub || !Array.isArray(hub.moon)) return;
+    var c = moon.circle(hub.moon[0], hub.moon[1]);
+    c.at = new V3(hub.moon[0], 0, hub.moon[1]);
+    c.fill(shardsPlaced);
+    scene.add(c.root);
+    moonCircle = c;
   }
 
   // The warp stones: a low glowing stone beside each warp point, to the left of where you arrive
@@ -1266,6 +1543,10 @@
       s.lean.eye.set(0, 0.45, 1.35).applyMatrix4(job.nook.matrix);
       s.lean.look.set(0, 0.25, 0).applyMatrix4(job.nook.matrix);
     } else { s.ring = new V3().fromArray(d.ring.at); s.facing = d.ring.facing || 0; }
+    if (d.puzzle && d.spot && d.kind === 'full') {
+      s.ringHidden = true;
+      s.spot = { eye: new V3().fromArray(d.spot.eye), look: new V3().fromArray(d.spot.look), within: d.spot.within || 0.6, cos: Math.cos((d.spot.angle || 25) * D2R) };
+    }
     return s;
   }
 
@@ -1314,6 +1595,7 @@
     return next().then(function () {
       buildWarpStones();
       buildRings();
+      buildMoonCircle();
       world.build();
       fitShadow();
       upRooms = M.rooms().filter(function (r) { return !r._bad && typeof r.up === 'function'; });
@@ -1331,8 +1613,9 @@
     resize();
     draw(performance.now());   // draw once before the loading screen goes, so nothing flashes
     show(null);
+    updateCounter();
     canvas.setAttribute('role', 'application');
-    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold Shift to walk); the left and right arrow keys turn the camera. E steps into an exhibit when you stand in its ring; F talks to the fox, who can warp you to any room.' +
+    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold Shift to walk); the left and right arrow keys turn the camera. E steps into an exhibit when you stand in its ring, takes a moon shard and, on the moon circle in the middle of the rotunda, places your shards; F talks to the fox, who can warp you to any room.' +
       (DEV ? ' Dev: V switches to a free camera, C shows the collision shapes, Home goes back to the start.' : ''));
     if (DEV) {
       $('readout').hidden = false;
@@ -1393,7 +1676,11 @@
           mode: mode, exhibit: open ? open.def.id : null, exhibitView: open ? curView().id : null, viewing: viewing, inside: inside,
           moving: !!seq, fade: +fadeA.toFixed(2), prompt: promptKey, bubble: bubbleOpen, foxVis: +foxVis.toFixed(2),
           exhibits: shows.map(function (s) { return { id: s.def.id, kind: s.kind, ring: r3(s.ring), facing: +s.facing.toFixed(1) }; }),
-          seen: Array.from(seen), visited: Array.from(visited)
+          seen: Array.from(seen), visited: Array.from(visited),
+          puzzles: { solved: Array.from(solved), piece: pieceI, dragging: !!pieceDrag },
+          shards: { found: shardsFound, carried: shardsCarried, placed: shardsPlaced, filling: !!filling,
+            out: shardList.map(function (sh) { return { id: sh.id, state: sh.state, pos: r3(sh.pos), alpha: +sh.model.root.children[0].material.opacity.toFixed(2) }; }) },
+          counter: $('shardCount').hidden ? null : $('shardNum').textContent
         };
       },
       problems: function () { return problems.slice(); },
@@ -1416,6 +1703,8 @@
       fox: function () { return openBubble(); },
       directory: function () { return openDirectory(); },
       go: function (id) { return warpTo(id); },
+      solve: function (id) { return solvePuzzle(byId(id)); },
+      piece: function (i) { setPieceFocus(i); return pieceI; },
       quality: setQuality,
       shapes: function (on) { showShapes(on !== false); },
       probe: function (x, y, z) {

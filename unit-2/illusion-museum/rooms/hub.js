@@ -6,7 +6,9 @@
    in the beam, the light shafts and (at Low quality) the sun pools.
    The hole decides where the sun shines from: build() aims the sun through it (ctx.aimSun).
    Each arch and door leads to a room; until that room is registered its opening is closed by
-   a slab, so a new section only has to register itself (Design, Extending). */
+   a slab, so a new section only has to register itself (Design, Extending).
+   The moon circle at the centre is named here (moon) and built by script.js; the broken square
+   south-east of the start is its own exhibit (exhibits/broken-square.js). */
 (function () {
   'use strict';
   var R = 15;              // rotunda radius to the inside of the drum
@@ -54,6 +56,7 @@
     outline: [circle(R, 48)],
     warps: [{ id: 'rotunda', name: 'Rotunda', at: [1.2, 0, 0], facing: 0, stone: [2.3, 0, 0.9] }],
     start: 'rotunda',
+    moon: [0, 0],   // the moon circle, set in the floor at the centre (moon.js; script.js builds it)
 
     build: function (ctx) {
       var THREE = ctx.THREE, pal = ctx.pal, k = ctx.kit, mat = k.mat, rnd = ctx.rng;

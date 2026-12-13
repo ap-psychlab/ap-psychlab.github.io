@@ -4,7 +4,7 @@
  * file that registers itself here, and script.js builds whatever is registered. A new one is a
  * new file plus one <script> line in index.html, in this order:
  *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, traveler.js, fox.js,
- *   directory.js, rooms/<id>.js…, exhibits/<id>.js…, script.js
+ *   moon.js, directory.js, rooms/<id>.js…, exhibits/<id>.js…, script.js
  * (topics.js, terms.js, ui.js and term-help.js come first: the placards' term help.)
  * (Classic scripts, not ES modules, because pages must work from file://.)
  *
@@ -36,6 +36,8 @@
  *             builds the stones. Every room but a passage has at least one. Warp ids are unique
  *             across the museum.
  *   start     the hub only: the id of the warp point where a visit starts
+ *   moon      the hub only: [x, z], where the moon circle is set in the floor (moon.js; script.js
+ *             builds it and places the shards)
  *   build     required: function (ctx) that adds the room to ctx.group and its collision shapes
  *             (walls, floors, columns, anything to walk on or bump into) through ctx.kit's
  *             box()/wbox() or ctx.collide (ctx: below). Colliders are made in build(), not listed
@@ -55,7 +57,8 @@
  *
  * EXHIBIT — APPSYCH_MUSEUM.exhibit({ … }). Every exhibit is seen the same way: step into its
  *   ring and press E; See it (the view where the illusion works), Reveal it (other views), Explain
- *   it (the placard); Back or Esc returns to the character. Fields:
+ *   it (the placard); Back or Esc returns to the character. A puzzle is an exhibit with pieces to
+ *   move (PUZZLES, below). Fields:
  *   id        required; lowercase-hyphenated, never changed once live (?exhibit= links use it)
  *   title     required; as on its placard and in the directory ("Hollow mask")
  *   room      required; a room id
@@ -89,20 +92,58 @@
  *                          side, or stacked on a tall stage, each with its own camera; no eye or look
  *             Moving between views glides the camera (a cut under reduced motion). A full-size
  *             exhibit's camera takes "up" from the room at its eye (ROOM, up).
- *   placard   required: { saw, why, tryThis }: plain text for "What you saw", "Why it happens"
- *             and "Try this" (tryThis optional); a blank line starts a new paragraph. The terms
- *             follow, each opening to its definition (term help).
+ *   placard   required: { saw, why, tryThis, goal, goalOnly }: plain text for "What you saw",
+ *             "Why it happens" and "Try this" (tryThis optional); a blank line starts a new
+ *             paragraph. The terms follow, each opening to its definition (term help). Puzzles:
+ *             goal, "Your goal" (one or two lines on what to do and what can be moved), shown first
+ *             until the puzzle is solved; goalOnly: true keeps the rest hidden until then (a puzzle
+ *             whose solving is the discovery)
  *   terms     term ids from terms.js (the placard's terms); ced: CED codes
+ *   puzzle, spot, shard   puzzles only (PUZZLES, below)
  *   HOOKS     the object build (full size) or space (pedestal) returns; every field optional:
  *     update(dt, view)   each frame while the exhibit is open (view: the current view's id).
  *                        Under reduced motion nothing moves unless the player asks
  *     view(id)           the view changed (also on opening, with the first view's id)
  *     controls(el)       on opening: add the exhibit's own controls to el (an empty .row under the
  *                        views; theme classes, short sentence-case labels); el is shown if filled
- *     drag(dx, dy, view) a drag on the stage in pixels, in a view that doesn't orbit
- *     key(code, view)    a key pressed in the exhibit (e.code); return true if it was used
+ *     drag(dx, dy, view, piece, ray)   a drag on the stage in pixels: on a piece (below; ray is
+ *                        a THREE.Ray from the camera through the pointer, in the scene's
+ *                        coordinates, for sliding a piece along a rail), or elsewhere in a view
+ *                        that doesn't orbit (piece and ray null)
+ *     key(code, view, piece)   a key pressed in the exhibit (e.code), with the piece that has the
+ *                        keyboard (or null); return true if it was used. With a piece, the arrow
+ *                        keys come here even in an orbit view
  *     leave()            the player left the exhibit
- *   Test exhibits (exhibits/test.js) register only with ?dev: one of each kind.
+ *     Puzzles also:
+ *     pieces             THREE.Object3D list (or a function returning it): what the pointer can
+ *                        pick (a hit on any part of one picks it) and Tab steps through, in order
+ *     grab(piece, point) a pointer went down on a piece (point: the hit, a THREE.Vector3); return
+ *                        false to refuse the drag
+ *     drop(piece)        the drag on a piece ended (snap it into place here)
+ *     focus(piece)       the keyboard moved to a piece (null: to none). Show which one has it
+ *                        (a visible highlight): script.js draws nothing for it
+ *     solved()           the puzzle was just solved (by ctx.solve() or, for a spot, by
+ *                        script.js); not called again on later visits
+ *   Test exhibits (exhibits/test.js) register only with ?dev: a pedestal exhibit and a puzzle.
+ *
+ * PUZZLES — optional, each gives one moon shard when solved (plan, Design, Puzzles; no hints, no
+ *   "show solution"). Fields, beside an exhibit's:
+ *   puzzle    true
+ *   spot      full size, optional (a find-the-spot puzzle): { eye: [x, y, z], look: [x, y, z],
+ *             within, angle }. Solved by script.js when the walking camera comes within `within`
+ *             metres of eye (default 0.6) with look within `angle` degrees of the middle of the
+ *             view (default 25). The camera is what lines up, so eye is where the camera must be,
+ *             not the character. Its ring stays hidden until it's solved
+ *   shard     full size: { at: [x, y, z], from: [x, y, z] }: the floor point the shard hovers
+ *             over (1.25 m up, along "up" there) and where it rises from (default: at, just above
+ *             the floor). A pedestal's shard rises from its model and hovers in the nook, between
+ *             the ring and the pedestal (script.js)
+ *   The exhibit calls ctx.solve() (sctx.solve() in a pedestal's space) when the player solves it;
+ *   the shard rises (a pedestal's once the player is back in the hall; at once under reduced
+ *   motion), the view bar says so, the placard shows the rest and the directory marks it with a
+ *   crescent. Puzzles are mouse and touch first: pieces are picked with a ray from the pointer;
+ *   the keyboard's Tab steps through them from the 3D view and the arrow keys move the one that
+ *   has it (key hook), where that works (plan, Decisions).
  *
  * SPACE CONTEXT — what space(sctx) gets:
  *   sctx.THREE, sctx.pal, sctx.rng, sctx.dev   as in BUILD CONTEXT
@@ -112,6 +153,7 @@
  *                  materials and boxes (no collision: the player doesn't walk here)
  *   sctx.quality   "high" or "low" when built; tag pieces with userData.quality, as in rooms
  *   sctx.reduced() whether to keep still (reduced motion), asked each time
+ *   sctx.solve(), sctx.isSolved()   puzzles: as in BUILD CONTEXT
  *
  * BUILD CONTEXT — what build(ctx) gets:
  *   ctx.THREE   the Three.js namespace
@@ -142,6 +184,8 @@
  *               when it has one)
  *   ctx.aimSun(dir, target)   the hub only: the sun shines along −dir (a THREE.Vector3 pointing
  *               toward the sun) and lands on target, through the hole in the dome
+ *   ctx.solve()      puzzles: the player has solved it (a second call does nothing)
+ *   ctx.isSolved()   puzzles: whether it's solved (for a piece of the hall that shows it)
  *
  * OTHER
  *   APPSYCH_MUSEUM.rooms(), .exhibits()       registered entries, in directory order
@@ -151,8 +195,9 @@
  *                                               building and skips any entry with an error
  *   APPSYCH_MUSEUM.rng(seed)                  a seeded random number function
  *   Added by the other files: .collision (collision.js), .kit (kit.js), .traveler (traveler.js,
- *   the character's model), .fox (fox.js, the fox's model) and .directory (directory.js, the
- *   fox's directory: map and list); each documents itself at its top.
+ *   the character's model), .fox (fox.js, the fox's model), .moon (moon.js, the moon shards and
+ *   the moon circle) and .directory (directory.js, the fox's directory: map and list); each
+ *   documents itself at its top.
  */
 window.APPSYCH_MUSEUM = (function () {
   'use strict';
@@ -234,6 +279,7 @@ window.APPSYCH_MUSEUM = (function () {
         if (wp.stone != null && !isPoint(wp.stone, 3)) p('warn', ww, 'stone must be [x, y, z] (default used)');
       });
       if (r.kind === 'hub' && !(r.warps || []).some(function (wp) { return wp.id === r.start; })) p('error', w, 'start must name one of its warp points', r);
+      if (r.kind === 'hub' && !isPoint(r.moon, 2)) p('warn', w, 'moon should be [x, z] (the moon circle; none built)');
       (r.bays || []).forEach(function (b, bi) {
         ['left', 'right'].forEach(function (side) {
           if (SLOTS.indexOf(b[side]) < 0) p('error', w + ', bay ' + (bi + 1), side + ' must be one of ' + SLOTS.join(', '), r);
@@ -297,6 +343,21 @@ window.APPSYCH_MUSEUM = (function () {
       if (!Array.isArray(e.terms)) p('warn', w, 'missing terms');
       else if (T) e.terms.forEach(function (t) { if (!T.getTerm(t)) p('warn', w, 'unknown term ' + t); });
       if (!Array.isArray(e.ced) || !e.ced.length) p('warn', w, 'missing ced codes');
+      if (e.puzzle != null && e.puzzle !== true) p('error', w, 'puzzle must be true or left out', e);
+      if (e.puzzle) {
+        if (typeof pl.goal !== 'string' || !pl.goal) {
+          if (pl.goalOnly) p('error', w, 'goalOnly needs placard.goal', e);
+          else if (!e.spot) p('warn', w, 'a puzzle\'s placard should have a goal');
+        }
+        if (e.kind === 'full') {
+          if (!e.shard || !isPoint(e.shard.at, 3)) p('error', w, 'a full-size puzzle needs shard.at [x, y, z]', e);
+          else if (e.shard.from != null && !isPoint(e.shard.from, 3)) p('error', w, 'shard.from must be [x, y, z]', e);
+        }
+        if (e.spot != null) {
+          if (e.kind !== 'full') p('error', w, 'only a full-size puzzle can have a spot', e);
+          else if (!isPoint(e.spot.eye, 3) || !isPoint(e.spot.look, 3)) p('error', w, 'spot needs eye and look [x, y, z]', e);
+        }
+      } else if (e.spot != null || e.shard != null || pl.goalOnly) p('warn', w, 'spot, shard and goalOnly need puzzle: true (ignored)');
     });
     return problems.slice();
   }

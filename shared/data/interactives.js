@@ -95,8 +95,8 @@ window.APPSYCH_INTERACTIVES = [
     title: "Digital Hall of Illusions",
     description: "Explore a sunlit, half-ruined temple of visual illusions: see each one from the spot where it works, then find out what's really going on.",
     path: "unit-2/illusion-museum/",
-    courses: ["ap", "dc-life", "reg"],
-    ced: ["2.1.A.1", "2.1.A.2", "2.1.A.3", "2.1.A.4", "2.1.A.5.ii", "2.1.B.1", "2.1.B.2", "2.1.B.3", "2.1.B.4", "1.6.B.1", "1.6.B.4.ii"], groups: ["perception", "depth-perception", "vision", "dc-life:life-infancy-physical"],
+    courses: ["ap", "dc-intro", "dc-life", "reg"],
+    ced: ["2.1.A.1", "2.1.A.2", "2.1.A.3", "2.1.A.4", "2.1.A.5.ii", "2.1.B.1", "2.1.B.2", "2.1.B.3", "2.1.B.4", "1.6.B.1", "1.6.B.4.ii"], groups: ["perception", "depth-perception", "vision", "dc-intro:thinking", "dc-life:life-infancy-physical"],
     review: false,
     template: "stage",
     type: "experiment",
@@ -105,7 +105,8 @@ window.APPSYCH_INTERACTIVES = [
     howTo: [
       "Walk with W A S D or the arrow keys (on a touch screen, drag on the left half). Drag to turn the camera.",
       "Step into a glowing ring and press E (or tap the prompt) to see an illusion from the spot where it works, then Reveal it to see what's really going on.",
-      "Talk to the fox (F) to warp to any room."
+      "Talk to the fox (F) to warp to any room.",
+      "Some spots hide puzzles. Solve one to earn a moon shard, then place your shards in the moon circle in the middle of the rotunda."
     ]
   },
   {

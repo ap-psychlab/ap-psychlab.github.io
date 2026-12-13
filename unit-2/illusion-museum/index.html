@@ -21,9 +21,11 @@
 <script src="kit.js" defer></script>
 <script src="traveler.js" defer></script>
 <script src="fox.js" defer></script>
+<script src="moon.js" defer></script>
 <script src="directory.js" defer></script>
 <script src="rooms/hub.js" defer></script>
 <script src="rooms/depth.js" defer></script>
+<script src="exhibits/broken-square.js" defer></script>
 <script src="exhibits/test.js" defer></script>
 <script src="script.js" defer></script>
 </head>
@@ -82,7 +84,13 @@
 
     <div class="fade" id="fade" aria-hidden="true"></div>
 
-    <button class="btn alt fox-btn" type="button" id="foxBtn" title="Talk to the fox (F)" hidden>Fox<kbd class="key-chip" aria-hidden="true">F</kbd></button>
+    <div class="stage-top">
+      <div class="shard-count" id="shardCount" role="status" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 3.6a8.6 8.6 0 1 0 5 14.6 7 7 0 1 1-5-14.6z"/></svg>
+        <span id="shardNum" aria-hidden="true"></span><span class="sr-only" id="shardSr"></span>
+      </div>
+      <button class="btn alt fox-btn" type="button" id="foxBtn" title="Talk to the fox (F)" hidden>Fox<kbd class="key-chip" aria-hidden="true">F</kbd></button>
+    </div>
     <button class="btn prompt" type="button" id="prompt" hidden><kbd class="key-chip" aria-hidden="true">E</kbd><span id="promptText"></span></button>
 
     <div class="bubble" id="bubble" role="dialog" aria-labelledby="bubbleText" hidden>
@@ -103,6 +111,7 @@
         </div>
       </div>
       <div class="row view-controls" id="viewControls" hidden></div>
+      <p class="view-note" id="viewNote" role="status" hidden></p>
     </div>
 
     <div class="dev-readout" id="readout" aria-hidden="true" hidden></div>
@@ -130,13 +139,20 @@
     <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
   </div>
   <div class="modal-body">
-    <h3>What you saw</h3>
-    <div id="placardSaw"></div>
-    <h3>Why it happens</h3>
-    <div id="placardWhy"></div>
-    <div id="placardTryWrap">
-      <h3>Try this</h3>
-      <div id="placardTry"></div>
+    <div class="placard-sec" id="placardGoalWrap" hidden>
+      <h3>Your goal</h3>
+      <div id="placardGoal"></div>
+      <p class="hint" id="placardLocked" hidden>Solve the puzzle to find out what’s going on.</p>
+    </div>
+    <div class="placard-sec" id="placardMain">
+      <h3>What you saw</h3>
+      <div id="placardSaw"></div>
+      <h3>Why it happens</h3>
+      <div id="placardWhy"></div>
+      <div id="placardTryWrap">
+        <h3>Try this</h3>
+        <div id="placardTry"></div>
+      </div>
     </div>
     <div class="term-help" id="placardTerms" hidden></div>
     <div class="row modal-actions">

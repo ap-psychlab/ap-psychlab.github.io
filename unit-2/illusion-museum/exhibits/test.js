@@ -1,12 +1,15 @@
-/* Test exhibits: one of each kind, registered only with ?dev (format: registry.js, EXHIBIT).
+/* Test exhibits, registered only with ?dev (format: registry.js, EXHIBIT and PUZZLES).
    They prove the exhibit system (step 8) and stay as fixtures for later checks; they aren't part
    of the museum, so players never see them.
    - test-cube (pedestal, Depth bay 3 east, the spare nook): a wire cube turning in its own
      space. Seen straight on through a narrow lens it can be seen turning either way (a Necker
      cube); From above (a wide lens, so perspective shows the near edges) and Walk around settle
      it. Its controls: Pause / Turn; drag or ← → turns it by hand; Space starts and stops it.
-   - test-anamorph (full size, in the rotunda, south-east of the start): four beams at different
-     distances that line up into a square from the ring's eye point only. */
+   - test-dials (a pedestal puzzle, Depth bay 2 west, until the spinning silhouette needs it):
+     three dials to turn until every arrow points up. It checks pieces picked by the pointer, Tab
+     and the arrow keys (the focused dial gets a bright ring), the goal-only placard and the shard.
+   The broken square, the step 8 test of a full-size exhibit, is now a real puzzle
+   (exhibits/broken-square.js). */
 (function () {
   'use strict';
   if (!/[?&]dev(?:[=&]|$)/.test(location.search)) return;
@@ -90,49 +93,79 @@
     }
   });
 
-  // The anamorphic square: four beams, each at its own distance, scaled to fill the same place in
-  // the view from the eye point
-  var RING_AT = [5, 0, 3], FACING = 135, EYE = 1.6, D0 = 5, SIDE = 1.2;
-  var f = [Math.sin(FACING * D2R), 0, -Math.cos(FACING * D2R)], r = [-f[2], 0, f[0]];
-  var E = [RING_AT[0], EYE, RING_AT[2]];
-  function along(p, d, k) { return [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k]; }
-  var C0 = along(E, f, D0), UP = [0, 1, 0];
+  // A puzzle with pieces: three dials to turn until every arrow points up. It checks picking
+  // pieces with the pointer, Tab and the arrow keys, the goal-only placard and ctx.solve().
   M.exhibit({
-    id: 'test-anamorph',
-    title: 'Test: broken square',
-    room: 'hub',
-    kind: 'full',
-    ring: { at: RING_AT, facing: FACING },
-    terms: ['linear-perspective', 'relative-size', 'top-down-processing'],
-    ced: ['2.1.B.2', '2.1.A.1'],
+    id: 'test-dials',
+    title: 'Test: three dials',
+    room: 'depth',
+    kind: 'pedestal',
+    slot: { bay: 2, side: 'left' },
+    puzzle: true,
+    terms: ['top-down-processing'],
+    ced: ['2.1.A.1'],
     placard: {
-      saw: 'From the ring, four beams make a neat square. From anywhere else they fall apart.\n\nThis is a test exhibit: it checks a full-size exhibit’s locked camera, its views and this placard.',
-      why: 'Each beam is at a different distance, and the farther ones are bigger, so all four fill the same place in your view from one spot. Your brain assumes the corners touch, because a square is the simplest shape that fits.'
+      goal: 'Turn all three arrows so they point straight up.',
+      goalOnly: true,
+      saw: 'Three dials, each with an arrow, now all pointing up.\n\nThis is a test puzzle: it checks picking pieces by mouse, touch and keyboard, this placard and the moon shard.',
+      why: 'Nothing to explain: it’s a test.'
     },
     views: [
-      { id: 'see', label: 'See it', eye: E, look: C0, fov: 50 },
-      { id: 'side', label: 'From the side', eye: along(along(C0, r, 7), UP, 1), look: C0, fov: 50 },
-      { id: 'around', label: 'Walk around', eye: along(along(C0, r, 7), UP, 1), look: C0, fov: 50, orbit: { pitch: [5, 70] } },
-      { id: 'both', label: 'Side by side', split: ['see', 'side'] }
+      { id: 'see', label: 'See it', eye: [0, 0.4, 7.5], look: [0, 0, 0], fov: 40 },
+      { id: 'around', label: 'Walk around', eye: [3, 2, 6.5], look: [0, 0, 0], fov: 40, orbit: { pitch: [5, 60] } }
     ],
     build: function (ctx) {
-      var THREE = ctx.THREE, k = ctx.kit, C = M.collision;
-      var beam = new THREE.MeshLambertMaterial({ color: ctx.pal.robe });
-      var ry = Math.atan2(-r[2], r[0]);   // turns the box's x onto r
-      // [edge centre at D0 (offset from C0 along r and up), vertical?, distance]
-      [[[0, SIDE / 2], false, 3.5], [[SIDE / 2, 0], true, 6], [[0, -SIDE / 2], false, 4.5], [[-SIDE / 2, 0], true, 5.5]].forEach(function (e) {
-        var c0 = along(along(C0, r, e[0][0]), UP, e[0][1]), s = e[2] / D0;
-        var c = [E[0] + (c0[0] - E[0]) * s, E[1] + (c0[1] - E[1]) * s, E[2] + (c0[2] - E[2]) * s];
-        var len = (SIDE + 0.08) * s, th = 0.08 * s;
-        if (e[1]) k.box(c[0], c[1], c[2], th, len, th, beam, { ry: ry });
-        else k.box(c[0], c[1], c[2], len, th, th, beam, { ry: ry });
-        // a post from the floor to the beam's lower end
-        var top = c[1] - (e[1] ? len / 2 : th / 2);
-        var post = new THREE.CylinderGeometry(0.035, 0.05, top, 8); post.translate(c[0], top / 2, c[2]);
-        k.add(post, k.mat.stoneDark);
-        k.collide(new C.Cyl(c[0], c[2], 0.08, 0, top));
+      // the small model: three discs on a slab
+      var THREE = ctx.THREE, k = ctx.kit;
+      k.box(0, 0.16, -0.05, 0.62, 0.3, 0.05, k.mat.stoneDark, { collide: false });
+      [-0.2, 0, 0.2].forEach(function (x) {
+        var d = new THREE.CylinderGeometry(0.08, 0.08, 0.03, 16); d.rotateX(Math.PI / 2); d.translate(x, 0.16, -0.01);
+        k.add(d, k.mat.stone);
       });
-      return {};
+    },
+    space: function (sctx) {
+      var THREE = sctx.THREE, sc = sctx.scene, pal = sctx.pal;
+      sc.add(new THREE.HemisphereLight(pal.skyLight, pal.bounce, 1.2));
+      var key = new THREE.DirectionalLight(pal.sun, 1.4); key.position.set(2, 4, 6); sc.add(key);
+      var board = new THREE.Mesh(new THREE.BoxGeometry(5.4, 2, 0.2), new THREE.MeshLambertMaterial({ color: pal.stoneDark }));
+      board.position.z = -0.25; sc.add(board);
+      var START = [2, 5, 3], dials = [], turns = START.slice();   // in eighths of a turn
+      var arrowShape = new THREE.Shape([[-0.08, -0.5], [0.08, -0.5], [0.08, 0.15], [0.22, 0.15], [0, 0.48], [-0.22, 0.15], [-0.08, 0.15]].map(function (p) { return new THREE.Vector2(p[0], p[1]); }));
+      [-1.6, 0, 1.6].forEach(function (x, i) {
+        var g = new THREE.Group();
+        g.position.set(x, 0, 0);
+        var mat = new THREE.MeshLambertMaterial({ color: pal.stone, emissive: pal.ring.clone(), emissiveIntensity: 0 });
+        var disc = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.18, 40), mat);
+        disc.rotation.x = Math.PI / 2;
+        var arrow = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), new THREE.MeshLambertMaterial({ color: pal.robe }));
+        arrow.position.z = 0.1;
+        var ring = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.8, 40), new THREE.MeshBasicMaterial({ color: pal.ring, toneMapped: false }));
+        ring.position.z = 0.02; ring.visible = false;
+        g.add(disc, arrow, ring);
+        g.userData = { mat: mat, ring: ring, i: i };
+        g.rotation.z = -turns[i] * Math.PI / 4;
+        sc.add(g); dials.push(g);
+      });
+      function done() { return turns.every(function (t) { return ((t % 8) + 8) % 8 === 0; }); }
+      function snap(g) {
+        var i = g.userData.i;
+        turns[i] = Math.round(-g.rotation.z / (Math.PI / 4));
+        g.rotation.z = -turns[i] * Math.PI / 4;
+        if (done()) { sctx.solve(); dials.forEach(function (d) { d.userData.mat.emissiveIntensity = 0.25; }); }
+      }
+      return {
+        pieces: dials,
+        grab: function () { return !sctx.isSolved(); },
+        drag: function (dx, dy, view, piece) { if (piece) piece.rotation.z -= dx * 0.012; },
+        drop: function (piece) { snap(piece); },
+        focus: function (piece) { dials.forEach(function (d) { d.userData.ring.visible = d === piece; }); },
+        key: function (code, view, piece) {
+          if (!piece || sctx.isSolved()) return false;
+          if (code === 'ArrowRight' || code === 'ArrowUp') { piece.rotation.z -= Math.PI / 4; snap(piece); return true; }
+          if (code === 'ArrowLeft' || code === 'ArrowDown') { piece.rotation.z += Math.PI / 4; snap(piece); return true; }
+          return false;
+        }
+      };
     }
   });
 })();
