@@ -20,6 +20,9 @@
   --art-fade: #17130F;   /* the fade when you jump into an exhibit or warp */
   --art-moon: #EEF3FF; --art-moon-glow: #A9C4F5;   /* moon shards and the moon circle's lit notches (moon.js) */
   --art-beam: #9A5B3E;   /* the broken square's beams: painted, plainly made by hand */
+  /* The hollow mask (exhibits/hollow-mask.js): matte plaster on a dark rod, and its gallery's lights */
+  --art-plaster: #EDE6DA; --art-mask-stand: #2E2925;
+  --art-mask-key: #FFF1E0; --art-mask-fill: #DDE6FF; --art-mask-ground: #5A4E44;
   /* The Traveler (traveler.js; Prototype v13): dark green and gold */
   --art-robe: #2F4A40; --art-robe-cape: #28403A; --art-robe-gold: #D9A85B;
   --art-robe-key: #2A3B33; --art-robe-line: #1A1F1C;            /* the key pattern; the outline either side of the gold */
@@ -257,6 +260,8 @@ main > .hint { margin-bottom: 0; }
 .view-acts { display: flex; gap: 8px; margin-left: auto; }
 .view-controls { margin: 8px 0 0; gap: 8px; justify-content: flex-start; }
 .view-controls[hidden] { display: none; }
+.view-range { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--text); }
+.view-range input { width: 120px; height: 40px; accent-color: var(--btn); }
 .view-note { margin: 8px 0 0; color: var(--heading); font-weight: 700; }
 .view-note[hidden] { display: none; }
 

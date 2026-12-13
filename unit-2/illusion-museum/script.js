@@ -102,7 +102,8 @@
   var PAL_NAMES = ['stone', 'stone-dark', 'column', 'floor-a', 'floor-b', 'grout', 'moss', 'grass', 'grass-deep',
     'sky-top', 'sky-horizon', 'sky-light', 'sun', 'haze', 'bounce', 'shaft', 'glow', 'lamp', 'warp',
     'robe', 'robe-cape', 'robe-gold', 'robe-key', 'robe-line', 'robe-fold-dark', 'robe-fold-light', 'robe-motif',
-    'legs', 'hood-shade', 'eyes', 'fox-core', 'fox-rim', 'fox-eye', 'fox-glow', 'ring', 'gallery', 'moon', 'moon-glow', 'beam'];
+    'legs', 'hood-shade', 'eyes', 'fox-core', 'fox-rim', 'fox-eye', 'fox-glow', 'ring', 'gallery', 'moon', 'moon-glow', 'beam',
+    'plaster', 'mask-stand', 'mask-key', 'mask-fill', 'mask-ground'];
   var pal = {};
   (function () {
     var cs = getComputedStyle(document.documentElement);
@@ -852,9 +853,15 @@
   var walkHint = $('stageHint').innerHTML;
   function setHint() {
     var v = mode === 'view' ? curView() : null, orb = !!(v && v.orbit), pcs = !!(v && !v.split && piecesOf(open).length);
+    var own = (open && open.def.hint) || {};   // the exhibit's own line (EXHIBIT, hint), as plain text
     $('stageHint').innerHTML = mode !== 'view' ? walkHint :
-      '<span class="keys-hint"><b>Leave:</b> Esc or Back.' + (pcs ? ' <b>Pieces:</b> drag one, or Tab to one and use the arrow keys.' : '') + (orb ? ' <b>Camera:</b> drag, or the arrow keys; scroll to zoom.' : '') + '</span>' +
-      '<span class="touch-hint"><b>Leave:</b> Back.' + (pcs ? ' <b>Pieces:</b> drag one.' : '') + (orb ? ' <b>Camera:</b> drag.' : '') + '</span>';
+      '<span class="keys-hint"><b>Leave:</b> Esc or Back.' + (pcs ? ' <b>Pieces:</b> drag one, or Tab to one and use the arrow keys.' : '') + (orb ? ' <b>Camera:</b> drag, or the arrow keys; scroll to zoom.' : '') + plainHint(own.keys) + '</span>' +
+      '<span class="touch-hint"><b>Leave:</b> Back.' + (pcs ? ' <b>Pieces:</b> drag one.' : '') + (orb ? ' <b>Camera:</b> drag.' : '') + plainHint(own.touch) + '</span>';
+  }
+  function plainHint(t) {
+    if (typeof t !== 'string' || !t) return '';
+    var d = document.createElement('span'); d.textContent = t;
+    return ' ' + d.innerHTML;
   }
 
   /* ---------- Puzzles: pieces (pointer and Tab), solving, find-the-spot ---------- */
@@ -1242,7 +1249,8 @@
   }
   function onButton(e) { return (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && e.target.closest && e.target.closest('button, a, summary, [role="button"]'); }
   window.addEventListener('keydown', function (e) {
-    if (!ready || paused() || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!ready || paused() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (typing(e.target) && !(e.code === 'Escape' && e.target.type === 'range')) return;   // Esc still leaves from a slider
     if (e.code === 'Escape') {   // closes the bubble, or leaves an exhibit
       if (bubbleOpen) { closeBubble(true); e.preventDefault(); }
       else if (mode === 'view') { leaveExhibit(); e.preventDefault(); }

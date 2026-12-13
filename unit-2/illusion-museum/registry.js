@@ -99,6 +99,9 @@
  *             until the puzzle is solved; goalOnly: true keeps the rest hidden until then (a puzzle
  *             whose solving is the discovery)
  *   terms     term ids from terms.js (the placard's terms); ced: CED codes
+ *   hint      optional, { keys, touch }: plain text added to the hint under the stage while the
+ *             exhibit is open, for its own controls ("Mask: drag it, or ← →, to turn it by
+ *             hand."); keys for a keyboard and mouse, touch for touch screens
  *   puzzle, spot, shard   puzzles only (PUZZLES, below)
  *   HOOKS     the object build (full size) or space (pedestal) returns; every field optional:
  *     update(dt, view)   each frame while the exhibit is open (view: the current view's id).
@@ -343,6 +346,8 @@ window.APPSYCH_MUSEUM = (function () {
       if (!Array.isArray(e.terms)) p('warn', w, 'missing terms');
       else if (T) e.terms.forEach(function (t) { if (!T.getTerm(t)) p('warn', w, 'unknown term ' + t); });
       if (!Array.isArray(e.ced) || !e.ced.length) p('warn', w, 'missing ced codes');
+      if (e.hint != null && (typeof e.hint !== 'object' || ['keys', 'touch'].some(function (k) { return e.hint[k] != null && typeof e.hint[k] !== 'string'; })))
+        p('warn', w, 'hint must be { keys, touch } (plain text; ignored)');
       if (e.puzzle != null && e.puzzle !== true) p('error', w, 'puzzle must be true or left out', e);
       if (e.puzzle) {
         if (typeof pl.goal !== 'string' || !pl.goal) {
