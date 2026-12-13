@@ -16,8 +16,9 @@
  * Colours: the --art-fox-* group in style.css (pal.foxCore, foxRim, foxEye, foxGlow).
  *
  * The white fox (step 7b). Its body is ONE surface with no joins: the shape is written as
- * smoothly blended round cones (SHAPE: a spine from rump to snout, ears, legs, the tails, each
- * piece a list of points with radii) and turned into a mesh at load by surface nets on a CELL
+ * smoothly blended round cones (SHAPE: a spine from rump to neck, the skull, cheeks and snout, the
+ * chest, ears, legs and haunches, the tails, each piece a list of points with radii) and turned
+ * into a mesh at load by surface nets on a CELL
  * grid (polygonize()), the points pulled onto the exact surface and the normals taken from it.
  * The mesh is skinned to a small skeleton (pelvis, chest, head, three bones a leg, a tail base and four bones a tail),
  * each vertex weighted to the bones of the pieces nearest it, so the blends bend smoothly.
@@ -38,8 +39,9 @@
   var CELL = 0.012;       // the surface-nets grid (m): fine enough for the ears' edges and the tail tips
   var STRIDE = 0.75;      // metres a full trot cycle
   // sitting (worked out so the rump and hocks reach the floor and the front legs stay upright):
-  // the pelvis turns up this far and drops, the hind legs fold
-  var SIT = { pitch: 0.85, drop: 0.23, back: 0.02, hip: 0.4, stifle: -1.6, hock: 1.6 };
+  // the pelvis turns up this far and drops, the hind legs fold; the chest turns back a little
+  // (chest), so it stands upright over the front legs instead of jutting forward
+  var SIT = { pitch: 0.85, drop: 0.23, back: 0.02, hip: 0.4, stifle: -1.6, hock: 1.6, chest: -0.2 };
 
   /* ---------- The shape (metres; facing −z, paws at y = 0; x is the fox's left/right) ----------
      A piece: { k: blend within the piece, join: blend into the body, s: [sx, sy, sz] squash
@@ -48,19 +50,29 @@
      into what's built so far. */
   function shape(n) {
     var P = [];
-    // spine: rump → hips → waist → chest → neck → skull → snout
+    // spine: rump → hips → waist → chest → neck (the rump sits low, so the back curves down
+    // into the haunches rather than running on level to the tails)
     P.push({ name: 'body', k: 0.045, s: [1.12, 1, 1], pts: [
-      [0, 0.365, 0.245, 0.04, { pelvis: 1 }],
-      [0, 0.34, 0.165, 0.074, { pelvis: 1 }],
+      [0, 0.345, 0.225, 0.048, { pelvis: 1 }],
+      [0, 0.34, 0.16, 0.074, { pelvis: 1 }],
       [0, 0.33, 0.02, 0.064, { pelvis: 0.55, chest: 0.45 }],
-      [0, 0.325, -0.125, 0.084, { chest: 1 }],
-      [0, 0.42, -0.215, 0.054, { chest: 0.35, head: 0.65 }],
-      [0, 0.49, -0.27, 0.066, { head: 1 }],
-      [0, 0.455, -0.395, 0.012, { head: 1 }]
+      [0, 0.325, -0.125, 0.08, { chest: 1 }],
+      [0, 0.42, -0.215, 0.054, { chest: 0.35, head: 0.65 }]
     ] });
-    // deep chest (the fox's ruff), blended in softly
-    P.push({ name: 'ruff', k: 0.03, join: 0.06, s: [1.15, 1, 1], pts: [
-      [0, 0.3, -0.15, 0.06, { chest: 1 }], [0, 0.27, -0.185, 0.045, { chest: 0.7, head: 0.3 }]
+    // the head (step 8c): a skull wider than it is deep, so the face round the eyes is flat;
+    // a bar of cheeks under the eyes; then the snout, a slim cone set into the face
+    P.push({ name: 'skull', k: 0.03, join: 0.045, s: [0.9, 1.06, 1.2], pts: [
+      [0, 0.497, -0.252, 0.06, { head: 1 }], [0, 0.49, -0.282, 0.055, { head: 1 }]
+    ] });
+    P.push({ name: 'cheeks', k: 0.02, join: 0.03, s: [1, 1.3, 1.25], pts: [
+      [-0.036, 0.468, -0.29, 0.03, { head: 1 }], [0.036, 0.468, -0.29, 0.03, { head: 1 }]
+    ] });
+    P.push({ name: 'snout', k: 0.01, join: 0.026, s: [1, 1, 1], pts: [
+      [0, 0.465, -0.315, 0.033, { head: 1 }], [0, 0.455, -0.393, 0.013, { head: 1 }]
+    ] });
+    // the chest (the fox's ruff), blended in softly; small, so it doesn't jut out (most of all sitting)
+    P.push({ name: 'ruff', k: 0.03, join: 0.05, s: [1.15, 1, 1], pts: [
+      [0, 0.3, -0.13, 0.046, { chest: 1 }], [0, 0.285, -0.155, 0.028, { chest: 0.7, head: 0.3 }]
     ] });
     // ears: thin front to back (squashed in z), pointed
     [-1, 1].forEach(function (s) {
@@ -88,6 +100,12 @@
         [s * 0.05, 0.085, 0.175, 0.018, hk],
         [s * 0.049, 0.022, 0.158, 0.02, hk]
       ] });
+      // the haunch: the back of the thigh, so the rump curves down into the hind leg
+      var hm = {}; hm['hip' + L] = 0.6; hm['stifle' + L] = 0.4;
+      P.push({ name: 'haunch' + L, k: 0.03, join: 0.045, s: [1.15, 1, 1], pts: [
+        [s * 0.036, 0.3, 0.185, 0.044, hp],
+        [s * 0.045, 0.215, 0.145, 0.03, hm]
+      ] });
     });
     // tails: rising from one root and fanning out behind, each thick past its middle with a
     // pointed tip; with more tails each is a little slimmer so they stay apart
@@ -111,10 +129,11 @@
     return { pieces: P, tails: tails };
   }
 
-  var TAIL_ROOT = [0, 0.37, 0.25];
+  var TAIL_ROOT = [0, 0.37, 0.235];
   // one tail in its own plane: f up along its fan direction, b straight back, and its radius:
   // slim at the root, fullest past the middle, a long point that curls forward at the tip
-  var TAIL_PTS = [[0, 0, 0.024], [0.08, 0.09, 0.034], [0.15, 0.2, 0.048], [0.2, 0.325, 0.06],
+  // (step 8c: the first stretch rises more steeply, so the tails don't run on behind the rump)
+  var TAIL_PTS = [[0, 0, 0.024], [0.055, 0.1, 0.034], [0.125, 0.21, 0.048], [0.185, 0.33, 0.06],
     [0.22, 0.45, 0.056], [0.2, 0.56, 0.034], [0.15, 0.64, 0.003]];
   // which of a tail's four bones each point follows (the bones sit at points 0, 2, 3 and 4)
   var TAIL_BONE_OF = [{ 0: 1 }, { 0: 0.5, 1: 0.5 }, { 1: 1 }, { 2: 1 }, { 3: 1 }, { 3: 1 }, { 3: 1 }];
@@ -200,7 +219,7 @@
     }
     return sh;
   }
-  var TAIL_K = 0.014, TAIL_JOIN = 0.06;
+  var TAIL_K = 0.014, TAIL_JOIN = 0.035;   // a wide join into the body puffs the rump out behind
   function pieceDist(pc, px, py, pz) {
     var d = 1e9, segs = pc.segs, k = pc.k;
     for (var i = 0; i < segs.length; i++) {
@@ -469,15 +488,24 @@
     prepass.bind(skeleton);
     skin1.bind(skeleton, prepass.bindMatrix);
 
-    // eyes: small and dark, on the head, found by moving in from in front of the face to its surface
-    var eyeM = new THREE.MeshBasicMaterial({ color: pal.foxEye, transparent: true, depthWrite: false });
+    // eyes: small, dark and flat on the face (step 8c: spheres bulged), found by moving in from in
+    // front of the face to its surface, then laid along the surface there, a hair above it, tilted
+    // up a little at the outer corner. Drawn after the glow with a polygon offset, so they never
+    // flicker into the face.
+    var eyeM = new THREE.MeshBasicMaterial({ color: pal.foxEye, transparent: true, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     var eyeGeos = [];
     [-1, 1].forEach(function (s) {
-      var p = new V3(s * 0.05, 0.505, -0.37), dir = new V3(-s * 0.6, 0, 1).normalize();   // toward the skull
-      for (var i = 0; i < 40; i++) { var d = dist(sh, p.x, p.y, p.z); if (d < 0.0005) break; p.addScaledVector(dir, Math.max(0.0005, d)); }
-      var g = new THREE.SphereGeometry(0.012, 10, 8);
-      g.scale(1.25, 0.8, 0.9);
-      var local = bones.head.worldToLocal(p.clone().addScaledVector(dir, 0.003));
+      var p = new V3(s * 0.085, 0.503, -0.37), dir = new V3(-s * 0.75, 0, 1).normalize();   // toward the skull
+      for (var i = 0; i < 60; i++) { var d = dist(sh, p.x, p.y, p.z); if (d < 0.0003) break; p.addScaledVector(dir, Math.max(0.0003, d)); }
+      var e = 0.001, d0 = dist(sh, p.x, p.y, p.z);
+      var nrm = new V3(dist(sh, p.x + e, p.y, p.z) - d0, dist(sh, p.x, p.y + e, p.z) - d0, dist(sh, p.x, p.y, p.z + e) - d0).normalize();
+      var tx = new V3().crossVectors(new V3(0, 1, 0), nrm).normalize(), ty = new V3().crossVectors(nrm, tx);
+      var g = new THREE.CircleGeometry(0.0115, 16);
+      g.scale(1.4, 0.72, 1);
+      g.rotateZ(-s * 0.28);   // the outer corner a little higher (the eye's x runs outward on the left, inward on the right)
+      g.applyMatrix4(new THREE.Matrix4().makeBasis(tx, ty, nrm));
+      var local = bones.head.worldToLocal(p.clone().addScaledVector(nrm, 0.0012));
       g.translate(local.x, local.y, local.z);
       eyeGeos.push(g);
     });
@@ -523,12 +551,14 @@
       var pitch = SIT.pitch * sitK;
       P.position.y += bob - SIT.drop * sitK; P.position.z += SIT.back * sitK;
       P.rotation.x = pitch + 0.03 * run;
-      bones.head.rotation.x = -0.8 * pitch - 0.12 * run + Math.sin(phase * 2) * 0.03 * mv;
+      var chestX = SIT.chest * sitK;   // the chest's own turn; the head and front legs take it back out
+      bones.chest.rotation.x = chestX;
+      bones.head.rotation.x = -0.8 * pitch - chestX - 0.12 * run + Math.sin(phase * 2) * 0.03 * mv;
       // legs in diagonal pairs (front left with hind right)
       ['L', 'R'].forEach(function (side, k) {
         var ph = phase + (k ? Math.PI : 0), sw = Math.sin(ph) * 0.55 * mv, lift = Math.max(0, Math.cos(ph)) * mv;
         // front: swing about the shoulder; the forearm folds back as it lifts; upright when sitting
-        bones['shoulder' + side].rotation.x = sw - pitch;
+        bones['shoulder' + side].rotation.x = sw - pitch - chestX;
         bones['elbow' + side].rotation.x = -0.8 * lift;
         // hind (the other phase): swing about the hip; the hock lifts; folded under when sitting
         var hs = -Math.sin(ph) * 0.5 * mv, hl = Math.max(0, -Math.cos(ph)) * mv;

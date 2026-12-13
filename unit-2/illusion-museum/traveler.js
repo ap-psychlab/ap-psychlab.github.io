@@ -18,7 +18,8 @@
  * How it's built (plan, Implementation notes, The Traveler): every piece is rings of points
  * (row 0 is the piece's edge) on one robe shape (PROF); v is metres from each piece's edge, so
  * the gold band at the texture's top edges every piece. The skirt, sleeves and back cape move
- * each frame from stored copies of their vertices.
+ * each frame from stored copies of their vertices; the skirt tents out over the legs (legSpan())
+ * and the back cape lifts out over the sleeves (overSleeves()), so nothing comes through the cloth.
  */
 (function () {
   'use strict';
@@ -152,13 +153,37 @@
     function surf(a, y, off) { var r = prof(y); return new V3(Math.sin(a) * (r[0] + off), y, r[2] - Math.cos(a) * (r[1] + off)); }
     function ringAt(y, off, n) { var pts = []; for (var i = 0; i <= n; i++) pts.push(surf(Math.PI + i / n * Math.PI * 2, y, off)); return pts; }   // the seam at the back
 
-    // the skirt swings back and ripples with the stride (shared by the skirt panels and their edging)
-    var anim = { mv: 0, run: 0, phase: 0 };
+    // the skirt swings back and ripples with the stride (shared by the skirt panels and their edging),
+    // and tents out over each leg as it swings forward or back, so the thighs never come through it
+    // (step 8c). Every panel at a place moves by the same amount, so the panels keep their layering.
+    var anim = { mv: 0, run: 0, phase: 0, legs: [] };
+    var LEG = { hip: 0.80, thigh: 0.38, shin: 0.38, rThigh: 0.045, rShin: 0.037, gap: 0.016, near: 0.035, far: 0.16 };
+    function skirtZ(bz, by) { var k = Math.pow(Math.max(0, (0.95 - by) / 0.51), 2); return bz * (1 + 0.04 * anim.run * k) + k * (0.08 * anim.mv + 0.06 * anim.run); }
+    // the front- and backmost points of a leg at height y (in the body's frame), or null if it doesn't reach y
+    function legSpan(L, y) {
+      var th = L.th, kn = L.kn, yk = LEG.hip - LEG.thigh * Math.cos(th), zk = -LEG.thigh * Math.sin(th);
+      var ya = yk - LEG.shin * Math.cos(th + kn), za = zk - LEG.shin * Math.sin(th + kn), lo = 1e9, hi = -1e9, t, z;
+      if (y <= LEG.hip && y >= yk) { t = (LEG.hip - y) / (LEG.hip - yk || 1); z = t * zk; lo = Math.min(lo, z - LEG.rThigh); hi = Math.max(hi, z + LEG.rThigh); }
+      if (y <= Math.max(yk, ya) && y >= Math.min(yk, ya)) { t = (yk - y) / (yk - ya || 1); z = zk + t * (za - zk); lo = Math.min(lo, z - LEG.rShin); hi = Math.max(hi, z + LEG.rShin); }
+      return lo < 1e8 ? [lo, hi] : null;
+    }
     function deform(bx, by, bz, out, i) {
       var k = Math.pow(Math.max(0, (0.95 - by) / 0.51), 2), ang = Math.atan2(bx, -bz);
       out[i] = bx * (1 + 0.08 * anim.run * k);
       out[i + 1] = by + k * 0.025 * anim.mv * Math.sin(ang * 2 + anim.phase * 2);
-      out[i + 2] = bz * (1 + 0.04 * anim.run * k) + k * (0.08 * anim.mv + 0.06 * anim.run);
+      var z = skirtZ(bz, by), r = prof(by), front = bz < r[2], push = 0;
+      for (var q = 0; q < anim.legs.length; q++) {
+        var L = anim.legs[q], dx = Math.abs(bx - L.x);
+        if (dx >= LEG.far) continue;
+        var span = legSpan(L, by);
+        if (!span) continue;
+        var f = Math.min(1, (LEG.far - dx) / (LEG.far - LEG.near)), w = f * f * (3 - 2 * f);
+        // the robe's own surface (no panel offset) in front of or behind this leg, as the skirt has moved it
+        var a = Math.asin(Math.max(-1, Math.min(1, L.x / r[0]))), surfZ = skirtZ(r[2] + (front ? -1 : 1) * Math.cos(a) * r[1], by);
+        var d = front ? surfZ - (span[0] - LEG.gap) : (span[1] + LEG.gap) - surfZ;
+        if (d > 0) push = Math.max(push, w * d);
+      }
+      out[i + 2] = z + (front ? -push : push);
     }
     var morphing = [];   // meshes whose vertices are moved each frame from a stored copy
     function addMesh(geo, mat) { var m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; body.add(m); return m; }
@@ -226,7 +251,7 @@
 
     /* ---------- Sleeves: slim from the shoulder, flaring into open cuffs at mid-thigh (no hands).
        Each vertex keeps t (0 at the shoulder, 1 at the cuff) so the sleeve swings from the shoulder and the cuff trails ---------- */
-    var sleeves = [];
+    var sleeves = [], SLEEVE_OUT = 0.15;   // how far a sleeve turns outward for each radian it swings back
     [-1, 1].forEach(function (sd) {
       var S = new V3(sd * 0.04, 1.30, 0.0), E = new V3(sd * 0.15, 1.17, 0.0), C = new V3(sd * 0.175, 0.72, -0.03);
       function pathAt(t) { return new V3().copy(S).multiplyScalar((1 - t) * (1 - t)).addScaledVector(E, 2 * t * (1 - t)).addScaledVector(C, t * t); }
@@ -347,20 +372,59 @@
       });
     })();
 
+    /* ---------- The cape over the sleeves ----------
+       Each frame, each sleeve as a line of rings (centre and how far it reaches across, level), from
+       its moved vertices; then any cape vertex that a sleeve would come through is moved straight out
+       from the body's axis until it clears the sleeve by CAPE_GAP. */
+    var CAPE_GAP = 0.02, CUFF_BELOW = 0.1, ROWS_S = 17, RING_S = 19;
+    sleeves.forEach(function (sl) { sl.line = { x: new Float32Array(ROWS_S), y: new Float32Array(ROWS_S), z: new Float32Array(ROWS_S), r: new Float32Array(ROWS_S) }; });
+    function sleeveLine(sl) {
+      var p = sl.geo.attributes.position.array, L = sl.line;
+      for (var j = 0; j < ROWS_S; j++) {
+        var cx = 0, cy = 0, cz = 0, n = RING_S - 1, q, o;
+        for (q = 0; q < n; q++) { o = (j * RING_S + q) * 3; cx += p[o]; cy += p[o + 1]; cz += p[o + 2]; }
+        cx /= n; cy /= n; cz /= n;
+        var r = 0;
+        for (q = 0; q < n; q++) { o = (j * RING_S + q) * 3; var dx = p[o] - cx, dz = p[o + 2] - cz; r = Math.max(r, Math.sqrt(dx * dx + dz * dz)); }
+        L.x[j] = cx; L.y[j] = cy; L.z[j] = cz; L.r[j] = r;
+      }
+    }
+    function overSleeves(p, i) {
+      var x = p[i], y = p[i + 1], z = p[i + 2], rho = Math.sqrt(x * x + z * z);
+      if (rho < 1e-4) return;
+      var ux = x / rho, uz = z / rho, need = 0;
+      for (var s = 0; s < sleeves.length; s++) {
+        var L = sleeves[s].line;
+        if (x * sleeves[s].sd <= 0) continue;   // only the cape on this sleeve's side
+        // row 0 is the cuff: a tilted ring reaches below its centre, so it counts a little below too
+        for (var j = -1; j + 1 < ROWS_S; j++) {
+          var a = Math.max(0, j), b = j + 1, y0 = j < 0 ? L.y[0] - CUFF_BELOW : L.y[a], y1 = L.y[b];
+          if ((y - y0) * (y - y1) > 0) continue;
+          var t = j < 0 || y1 === y0 ? 0 : (y - y0) / (y1 - y0);
+          var cx = L.x[a] + (L.x[b] - L.x[a]) * t, cz = L.z[a] + (L.z[b] - L.z[a]) * t, R = L.r[a] + (L.r[b] - L.r[a]) * t + CAPE_GAP;
+          var along = cx * ux + cz * uz, perp = Math.abs(cx * uz - cz * ux);
+          if (along > 0 && perp < R) need = Math.max(need, along + Math.sqrt(R * R - perp * perp));
+        }
+      }
+      if (need > rho) { p[i] = ux * need; p[i + 2] = uz * need; }
+    }
+
     /* ---------- Each frame ---------- */
     var time = 0, nextBlink = 3, blinkT = 0;
     function update(dt, speed, o) {
       time += dt;
       var walk = o && o.walk || 1.9, runSp = o && o.run || 5.2, reduced = !!(o && o.reduced);
       var run = Math.max(0, Math.min(1, (speed - walk) / Math.max(0.1, runSp - walk)));
-      var stride = 1.3 + 1.1 * run;
+      var stride = 1.3 + 0.7 * run;   // m a full stride (step 8c: shorter at a run, to go with the smaller swing)
       anim.phase += speed * dt / stride * Math.PI * 2;
-      var mv = Math.min(1, speed / 1.2), amp = mv * (0.4 + 0.3 * run), phase = anim.phase;
+      // the legs' swing (step 8c: a little less at a run, which pushed the thighs through the robe)
+      var mv = Math.min(1, speed / 1.2), amp = mv * (0.4 + 0.12 * run), phase = anim.phase;
       anim.mv = mv; anim.run = run;
       legs.forEach(function (L, i) {
         var ph = phase + i * Math.PI;
         L.hip.rotation.x = Math.sin(ph) * amp;
         L.knee.rotation.x = -Math.max(0, Math.cos(ph)) * amp * 1.5;
+        anim.legs[i] = { x: L.s * 0.06, th: L.hip.rotation.x, kn: L.knee.rotation.x };
       });
       body.position.y = -Math.abs(Math.sin(phase)) * 0.035 * mv + (1 - mv) * Math.sin(time * 2.2) * 0.004;
       if (!reduced && time > nextBlink) { blinkT = 0.13; nextBlink = time + 2.5 + Math.random() * 4; }
@@ -374,12 +438,15 @@
         for (i = 0; i < a.length; i += 3) mo.fn(b[i], b[i + 1], b[i + 2], a, i);
         mo.geo.attributes.position.needsUpdate = true; mo.geo.computeVertexNormals();
       }
-      // sleeves: swing opposite the leg on their side; the cuff lags behind the shoulder, so the cloth flows
+      // sleeves: swing opposite the leg on their side; the cuff lags behind the shoulder, so the cloth flows.
+      // Step 8c: they swing less at a run than at a walk (armAmp), and turn outward as they go back (back)
+      var armAmp = mv * (0.28 - 0.1 * run);
       sleeves.forEach(function (sl) {
         var legI = sl.sd < 0 ? 0 : 1;
-        function sw(ph) { return -Math.sin(ph + legI * Math.PI) * amp * 0.7; }
+        function sw(ph) { return -Math.sin(ph + legI * Math.PI) * armAmp; }
         var rest = (1 - mv) * Math.sin(time * 1.6 + sl.sd) * 0.02;
-        var a0 = sw(phase) + rest, a1 = sw(phase - 0.9) + rest - 0.32 * run - 0.05 * mv, out = 0.06 * run + 0.02 * mv;
+        var a0 = sw(phase) + rest, a1 = sw(phase - 0.9) + rest - 0.15 * run - 0.05 * mv, back = Math.max(0, -a1);
+        var out = 0.06 * run + 0.02 * mv + SLEEVE_OUT * back;
         var p = sl.geo.attributes.position.array, bb = sl.base, S = sl.S;
         for (var ii = 0, vv = 0; ii < p.length; ii += 3, vv++) {
           var tt = sl.ts[vv], w = tt * tt, ang = a0 * (1 - w) + a1 * w, ro = out * tt * sl.sd;
@@ -389,13 +456,16 @@
         }
         sl.geo.attributes.position.needsUpdate = true; sl.geo.computeVertexNormals();
       });
-      // back cape: streams back and lifts with speed, ripples a little
+      // back cape: streams back and lifts with speed, ripples a little; where a sleeve swings back under
+      // it, the cape lifts out over the sleeve (step 8c), so the sleeve never comes through it
       var back = 0.14 * mv + 0.22 * run, lift = 0.1 * run;
-      cape.forEach(function (part) {
+      sleeves.forEach(sleeveLine);
+      cape.forEach(function (part, pi) {
         var p = part.geo.attributes.position.array, bb = part.base;
         for (i = 0, v = 0; i < p.length; i += 3, v++) {
           var f = part.tAt[v], k = f * f, rip = Math.sin(bb[i] * 14 + time * (3 + 5 * mv)) * 0.012 * f * (0.3 + mv);
           p[i] = bb[i]; p[i + 1] = bb[i + 1] + k * lift; p[i + 2] = bb[i + 2] + k * back + rip;
+          if (pi === 0) overSleeves(p, i);   // the motif runs down the middle, where the sleeves never reach
         }
         part.geo.attributes.position.needsUpdate = true; part.geo.computeVertexNormals();
       });
