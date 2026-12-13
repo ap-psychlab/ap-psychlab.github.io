@@ -17,6 +17,7 @@
             .state(), .problems(), .quality("low"), .shapes(on), .probe(x, y, z),
             .map(x0, z0, x1, z1, step, y)
      ?still (with ?dev) no draw loop: nothing moves until a script calls .tick() and .render()
+     ?tails=<n> (with ?dev) the fox with n tails, 1 to 9, to compare (fox.js's TAILS is the default)
    No player-facing randomness, so no ?seed (the scenery uses a fixed seed: registry.js rng; the
    Traveler's blinks and the fox's motes use Math.random, which changes nothing that matters).
    Drawing: once the museum is built, a frame is drawn every animation frame (something always
@@ -29,6 +30,7 @@
   var params = new URLSearchParams(location.search);
   var DEV = params.has('dev');
   var STILL = DEV && params.has('still');
+  var TAILS = DEV && params.has('tails') ? parseInt(params.get('tails'), 10) || null : null;
   var PIXEL_RATIO = { high: 1.5, low: 1 };   // caps
   var HEMI = { high: 0.95, low: 1.15 };      // Low has no sun, so the sky light makes up for it
   var SUN = 3.4;
@@ -310,7 +312,7 @@
   }
 
   /* ---------- The fox (fox.js): follows your footsteps, to one side when there's room ---------- */
-  var foxModel = M.fox.create(THREE, pal, { glowTex: kit.tex.glow });
+  var foxModel = M.fox.create(THREE, pal, { glowTex: kit.tex.glow, tails: TAILS });
   scene.add(foxModel.root);
   foxModel.extras.forEach(function (o) { scene.add(o); });
   var fox = { pos: new V3(), vel: new V3(), up: new V3(0, 1, 0), heading: 0, idle: 0, blink: 0, blinkTo: null, sit: 0, speed: 0 };
@@ -659,7 +661,7 @@
       size.x + '×' + size.y + ' px (ratio ' + renderer.getPixelRatio().toFixed(2) + ') · ' + (quality === 'high' ? 'High' : 'Low') + (reducedMotion() ? ' · reduced motion' : '') + '\n' +
       (free ? 'free camera (V: back) ' : 'camera (V: free) ') + f1(camera.position.x) + ', ' + f1(camera.position.y) + ', ' + f1(camera.position.z) + ' facing ' + Math.round(deg) + '°' + (free ? '' : ' · ' + cam.cur.toFixed(1) + ' m back') + '\n' +
       'you: ' + (room ? room.name : 'outside the rooms') + ' · ' + f1(ctl.pos.x) + ', ' + ctl.pos.y.toFixed(2) + ', ' + f1(ctl.pos.z) + ' · up ' + ctl.up.toArray().map(function (v) { return v.toFixed(2); }).join(', ') + '\n' +
-      ctl.speed.toFixed(1) + ' m/s' + (ctl.grounded ? '' : ' · in the air') + ' · fox ' + fox.pos.distanceTo(ctl.pos).toFixed(1) + ' m away' + (fox.sit > 0.5 ? ', sitting' : '') + '\n' +
+      ctl.speed.toFixed(1) + ' m/s' + (ctl.grounded ? '' : ' · in the air') + ' · fox (' + foxModel.root.userData.fox.tails + ' tails) ' + fox.pos.distanceTo(ctl.pos).toFixed(1) + ' m away' + (fox.sit > 0.5 ? ', sitting' : '') + '\n' +
       lampsLit + ' of ' + lamps.length + ' lamps lit · ' + world.shapes.length + ' collision shapes' + (shapesShown ? ' (shown)' : ' (C shows)') + '\n' +
       M.rooms().length + ' rooms · ' + M.exhibits().length + ' exhibits · ' +
       (problems.length ? errs + ' errors, ' + (problems.length - errs) + ' warnings (console)' : 'registry OK');
@@ -846,7 +848,7 @@
           pos: r3(ctl.pos), up: r3(ctl.up), upS: r3(ctl.upS), grounded: ctl.grounded, speed: +ctl.speed.toFixed(2),
           facing: +((((-ctl.heading / D2R) % 360) + 360) % 360).toFixed(1), room: room ? room.id : null,
           camPos: r3(camera.position), camDist: +cam.cur.toFixed(2), camYaw: +((((-cam.yaw / D2R) % 360) + 360) % 360).toFixed(1), zoom: cam.zoom, characterShown: traveler.root.visible,
-          fox: r3(fox.pos), foxDist: +fox.pos.distanceTo(ctl.pos).toFixed(2), foxSit: +fox.sit.toFixed(2), foxBlink: fox.blink > 0,
+          fox: r3(fox.pos), foxDist: +fox.pos.distanceTo(ctl.pos).toFixed(2), foxFacing: +((((-fox.heading / D2R) % 360) + 360) % 360).toFixed(1), foxSit: +fox.sit.toFixed(2), foxBlink: fox.blink > 0, foxModel: Object.assign({}, foxModel.root.userData.fox),
           calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, shapes: world.shapes.length, lamps: lamps.length, lampsLit: lampsLit,
           view: Object.assign({}, view)
         };

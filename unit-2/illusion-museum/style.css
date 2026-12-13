@@ -20,8 +20,8 @@
   --art-robe-fold-dark: #9C6E2F; --art-robe-fold-light: #ECC47E; /* the sash's folds */
   --art-robe-motif: #CDD1CB;                                     /* the diamonds down the back cape */
   --art-legs: #3A332C; --art-hood-shade: #14110F; --art-eyes: #B2E05E;
-  /* The spirit fox (fox.js): v13's warm glow until step 7b's white fox */
-  --art-fox-core: #FFC46B; --art-fox-rim: #FFF3D6; --art-fox-eye: #5A3A1E; --art-fox-glow: #FFD98A;
+  /* The spirit fox (fox.js): white, glowing a cool white toward its edges */
+  --art-fox-core: #E9EEF6; --art-fox-rim: #FFFFFF; --art-fox-eye: #1F2633; --art-fox-glow: #D6E8FF;
   /* Overlays drawn on the scene (the ?dev readout, the touch joystick) */
   --art-chip: rgba(28, 24, 20, .74); --art-chip-text: #F4EEE4;
   --art-joy-ring: rgba(244, 238, 228, .55); --art-joy-fill: rgba(28, 24, 20, .25); --art-joy-knob: rgba(244, 238, 228, .65);
