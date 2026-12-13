@@ -7,6 +7,7 @@
      for page UI). Sunlit stylized ruins: warm limestone, moss and grass, a blue sky fading
      to warm cream at the horizon. From the style test (Prototype v2). */
   --art-stone: #F0E2C8; --art-stone-dark: #D8C29E;
+  --art-column: #E2CDA8;   /* the rotunda's columns (and their fallen drums): a little darker than the walls */
   --art-floor-a: #EADBBF; --art-floor-b: #DCC7A4; --art-grout: #B9A585;
   --art-moss: #7E9C56; --art-grass: #8DAA5B; --art-grass-deep: #5F7F3E;
   --art-sky-top: #5E9BD6; --art-sky-horizon: #F3E2C2; --art-sky-light: #E9E4DA;

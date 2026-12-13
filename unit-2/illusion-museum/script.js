@@ -84,7 +84,7 @@
   renderer.shadowMap.type = THREE.PCFShadowMap;   // r187 dropped PCFSoftShadowMap
 
   /* ---------- Art palette: style.css's --art-* colors, read once ---------- */
-  var PAL_NAMES = ['stone', 'stone-dark', 'floor-a', 'floor-b', 'grout', 'moss', 'grass', 'grass-deep',
+  var PAL_NAMES = ['stone', 'stone-dark', 'column', 'floor-a', 'floor-b', 'grout', 'moss', 'grass', 'grass-deep',
     'sky-top', 'sky-horizon', 'sky-light', 'sun', 'haze', 'bounce', 'shaft', 'glow', 'lamp', 'warp',
     'robe', 'robe-cape', 'robe-gold', 'robe-key', 'robe-line', 'robe-fold-dark', 'robe-fold-light', 'robe-motif',
     'legs', 'hood-shade', 'eyes', 'fox-core', 'fox-rim', 'fox-eye', 'fox-glow'];

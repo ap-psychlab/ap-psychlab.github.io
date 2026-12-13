@@ -47,7 +47,7 @@
  *   ctx.lamp (script.js lights the nearest few: Implementation notes in the plan).
  *
  * TEXTURES AND MATERIALS (kit.tex, kit.mat) — all drawn on canvases at load; Lambert only.
- *   wall (ashlar courses, 1 m), stone, stoneDark, floor (slabs, 2.25 m), nave (slabs in long
+ *   wall (ashlar courses, 1 m), stone, stoneDark, column (columns and their fallen drums), floor (slabs, 2.25 m), nave (slabs in long
  *   strips 1.2 m wide, so the joints run the length of a nave), coffer (one coffer per UV unit),
  *   grass (instanced, colour per blade), vine, flame (unlit lamp glass), glow (additive soft
  *   glow; kit.tex.glow is its texture), warp and warpGlow (the warp stones).
@@ -177,6 +177,7 @@
       wall: L({ color: 0xffffff, map: tex.wall, shadowSide: THREE.DoubleSide }),
       stone: L({ color: pal.stone, shadowSide: THREE.DoubleSide }),
       stoneDark: L({ color: pal.stoneDark, shadowSide: THREE.DoubleSide }),
+      column: L({ color: pal.column, shadowSide: THREE.DoubleSide }),   // columns, a little darker than the walls
       floor: L({ map: tex.floor }),
       nave: L({ map: tex.nave }),
       // the dome and vaults are single surfaces with their normals outward: casting from front

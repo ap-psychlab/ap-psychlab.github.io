@@ -119,11 +119,11 @@
       ledge.rotateX(Math.PI / 2); ledge.translate(0, WALL_H - 1.1, 0);
       k.add(ledge, mat.stone);
 
-      /* ---------- Columns: base, shaft, capital; three broken off ---------- */
+      /* ---------- Columns: base, shaft, capital; three broken off (mat.column, darker than the walls) ---------- */
       var colH = WALL_H - 1.7;
       for (i = 0; i < 16; i++) {
         var cb = 11.25 + i * 22.5, cx = Math.sin(cb * D2R) * COL_R, cz = -Math.cos(cb * D2R) * COL_R;
-        var g = new THREE.CylinderGeometry(0.95, 1.0, 0.6, 24); g.translate(cx, 0.3, cz); k.add(g, mat.stone);
+        var g = new THREE.CylinderGeometry(0.95, 1.0, 0.6, 24); g.translate(cx, 0.3, cz); k.add(g, mat.column);
         k.collide(new C.Cyl(cx, cz, 1.0, 0, 0.6));
         var part = BROKEN[cb];
         if (part) {
@@ -132,11 +132,11 @@
           var pos = g.attributes.position;
           for (var q = 0; q < pos.count; q++) if (pos.getY(q) > hh / 2 - 0.01) pos.setY(q, pos.getY(q) + rr(-0.6, 0.15));
           g.computeVertexNormals();
-          g.translate(cx, 0.6 + hh / 2, cz); k.add(g, mat.stone);
+          g.translate(cx, 0.6 + hh / 2, cz); k.add(g, mat.column);
           k.collide(new C.Cyl(cx, cz, 0.7, 0.6, 0.6 + hh));
         } else {
-          g = new THREE.CylinderGeometry(0.62, 0.7, colH, 24); g.translate(cx, 0.6 + colH / 2, cz); k.add(g, mat.stone);
-          g = new THREE.CylinderGeometry(1.0, 0.7, 0.7, 24); g.translate(cx, 0.6 + colH + 0.35, cz); k.add(g, mat.stone);
+          g = new THREE.CylinderGeometry(0.62, 0.7, colH, 24); g.translate(cx, 0.6 + colH / 2, cz); k.add(g, mat.column);
+          g = new THREE.CylinderGeometry(1.0, 0.7, 0.7, 24); g.translate(cx, 0.6 + colH + 0.35, cz); k.add(g, mat.column);
           k.collide(new C.Cyl(cx, cz, 0.7, 0.6, WALL_H));
         }
       }
@@ -251,7 +251,7 @@
       var drum = function (x, z, yaw, len) {
         g = new THREE.CylinderGeometry(0.65, 0.65, len, 20);
         g.rotateZ(Math.PI / 2); g.rotateY(yaw); g.translate(x, 0.65, z);
-        k.add(g, mat.stone);
+        k.add(g, mat.column);
         k.box(x, 0.65, z, len, 1.3, 1.3, null, { ry: yaw });
       };
       drum(-9.2, 5.6, 0.4, 1.6); drum(-12.2, 3.4, 1.9, 1.6); drum(-5.0, 10.2, 2.6, 1.6); drum(-5.4, 12.6, 0.9, 2.2);
