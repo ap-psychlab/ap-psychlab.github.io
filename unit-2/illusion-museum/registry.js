@@ -3,8 +3,8 @@
  * The museum grows without rebuilding what exists: every room and every exhibit is its own
  * file that registers itself here, and script.js builds whatever is registered. A new one is a
  * new file plus one <script> line in index.html, in this order:
- *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, rooms/<id>.js…,
- *   exhibits/<id>.js…, script.js
+ *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, traveler.js, fox.js,
+ *   rooms/<id>.js…, exhibits/<id>.js…, script.js
  * (Classic scripts, not ES modules, because pages must work from file://.)
  *
  * COORDINATES — metres from the rotunda's centre: x east, y up, z south (north is −z), as in
@@ -39,11 +39,18 @@
  *             (walls, floors, columns, anything to walk on or bump into) through ctx.kit's
  *             box()/wbox() or ctx.collide (ctx: below). Colliders are made in build(), not listed
  *             in a field, so a wall's mesh and its shape come from the same numbers.
+ *   up        optional: function (p, out) for a place where "down" isn't straight down (the
+ *             twisting hall, the upside-down Expectations wing). p is a world point (a
+ *             THREE.Vector3); if p is in this place, set out to the unit vector pointing "up"
+ *             there and return true; otherwise return false and leave out alone. script.js asks
+ *             each room that has one, in directory order (the first true wins); everywhere else
+ *             up is straight up (+y). The character, its camera, the fox and the sky light all
+ *             follow it (plan, Implementation notes, Changeable "down"). Keep it cheap: it runs
+ *             several times a frame.
  *   Room ids so far (the hub's arches and doors name them; a door stays sealed until its room is
  *   registered): hub, balcony, depth, expectations, light-and-color, motion, gestalt-garden,
  *   attention; passages twisting-hall and spiral-stair. Directory order: hub 0, balcony 10,
  *   depth 20, expectations 30, light-and-color 40, motion 50, gestalt-garden 60, attention 70.
- *   (Step 7 adds "up" for each place.)
  *
  * EXHIBIT — APPSYCH_MUSEUM.exhibit({ … }). Fields:
  *   id        required; lowercase-hyphenated, never changed once live (?exhibit= links use it)
@@ -95,6 +102,8 @@
  *   APPSYCH_MUSEUM.check()                    → list of problems; script.js calls it before
  *                                               building and skips any entry with an error
  *   APPSYCH_MUSEUM.rng(seed)                  a seeded random number function
+ *   Added by the other files: .collision (collision.js), .kit (kit.js), .traveler (traveler.js,
+ *   the character's model) and .fox (fox.js, the fox's model); each documents itself at its top.
  */
 window.APPSYCH_MUSEUM = (function () {
   'use strict';
@@ -157,6 +166,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (typeof r.order !== 'number') p('warn', w, 'missing order (placed first)');
       if (ROOM_KINDS.indexOf(r.kind) < 0) p('error', w, 'kind must be one of ' + ROOM_KINDS.join(', '), r);
       if (typeof r.build !== 'function') p('error', w, 'missing build()', r);
+      if (r.up != null && typeof r.up !== 'function') p('error', w, 'up must be a function (p, out)', r);
       if (r.kind === 'hub') hubs++;
       if (['wing', 'space', 'annex'].indexOf(r.kind) >= 0 && typeof r.bearing !== 'number') p('error', w, 'sections need a bearing', r);
       if (r.kind === 'annex' && !r.parent) p('error', w, 'an annex needs a parent section', r);

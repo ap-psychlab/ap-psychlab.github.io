@@ -14,8 +14,17 @@
   --art-shaft: #FFE6B8; --art-glow: #FFD98A;
   --art-lamp: #FFD9A0;   /* the wings' lamps: their flames and their light */
   --art-warp: #8FB2D3;   /* the warp stones */
-  /* Overlays drawn on the scene (the ?dev readout) */
+  /* The Traveler (traveler.js; Prototype v13): dark green and gold */
+  --art-robe: #2F4A40; --art-robe-cape: #28403A; --art-robe-gold: #D9A85B;
+  --art-robe-key: #2A3B33; --art-robe-line: #1A1F1C;            /* the key pattern; the outline either side of the gold */
+  --art-robe-fold-dark: #9C6E2F; --art-robe-fold-light: #ECC47E; /* the sash's folds */
+  --art-robe-motif: #CDD1CB;                                     /* the diamonds down the back cape */
+  --art-legs: #3A332C; --art-hood-shade: #14110F; --art-eyes: #B2E05E;
+  /* The spirit fox (fox.js): v13's warm glow until step 7b's white fox */
+  --art-fox-core: #FFC46B; --art-fox-rim: #FFF3D6; --art-fox-eye: #5A3A1E; --art-fox-glow: #FFD98A;
+  /* Overlays drawn on the scene (the ?dev readout, the touch joystick) */
   --art-chip: rgba(28, 24, 20, .74); --art-chip-text: #F4EEE4;
+  --art-joy-ring: rgba(244, 238, 228, .55); --art-joy-fill: rgba(28, 24, 20, .25); --art-joy-knob: rgba(244, 238, 228, .65);
 }
 
 /* ---------- Page: the stage takes the height that's left ---------- */
@@ -54,6 +63,8 @@ body > main {
   outline-offset: -3px;
 }
 .stage canvas[hidden] { display: none; }
+.stage canvas { cursor: grab; }
+.stage canvas.dragging { cursor: grabbing; }
 main > .hint { margin-bottom: 0; }
 
 /* Messages over the stage: loading, no WebGL, failed */
@@ -89,6 +100,36 @@ main > .hint { margin-bottom: 0; }
   border-radius: 4px;
   background: var(--accent);
   transition: width .2s;
+}
+
+/* Touch joystick: appears where the left thumb lands (art overlay, not page UI) */
+.joy {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border-radius: 50%;
+  border: 2px solid var(--art-joy-ring);
+  background: var(--art-joy-fill);
+  pointer-events: none;
+}
+.joy[hidden] { display: none; }
+.joy-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+  background: var(--art-joy-knob);
+}
+
+/* The controls hint: keys, or (on a touch screen with no mouse) touch */
+.touch-hint { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .keys-hint { display: none; }
+  .touch-hint { display: inline; }
 }
 
 /* Settings popover */

@@ -16,6 +16,8 @@
 <script src="registry.js" defer></script>
 <script src="collision.js" defer></script>
 <script src="kit.js" defer></script>
+<script src="traveler.js" defer></script>
+<script src="fox.js" defer></script>
 <script src="rooms/hub.js" defer></script>
 <script src="rooms/depth.js" defer></script>
 <script src="script.js" defer></script>
@@ -43,7 +45,8 @@
 
 <main class="wide">
   <div class="stage" id="stage">
-    <canvas id="view" tabindex="0" role="img" aria-label="3D view of the museum's rotunda" hidden></canvas>
+    <canvas id="view" tabindex="0" role="img" aria-label="3D view of the museum" hidden></canvas>
+    <div class="joy" id="joy" aria-hidden="true" hidden><div class="joy-knob" id="joyKnob"></div></div>
 
     <div class="stage-msg" id="loading" role="status">
       <div class="card stage-card">
@@ -74,7 +77,7 @@
 
     <div class="dev-readout" id="readout" aria-hidden="true" hidden></div>
   </div>
-  <p class="hint" id="stageHint">A first look at the museum. Walking, the exhibits and the fox are on their way.</p>
+  <p class="hint" id="stageHint"><span class="keys-hint"><b>Move:</b> W A S D or ↑ ↓ (hold Shift to walk). <b>Camera:</b> drag, or ← →; scroll to zoom.</span><span class="touch-hint"><b>Move:</b> drag on the left (all the way out to run). <b>Camera:</b> drag on the right.</span></p>
 </main>
 </body>
 </html>

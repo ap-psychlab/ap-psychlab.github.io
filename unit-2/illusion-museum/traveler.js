@@ -1,0 +1,408 @@
+/* Digital Hall of Illusions — the player's character, the Traveler: APPSYCH_MUSEUM.traveler
+ *
+ * Load after registry.js. Made in code from your reference picture (Prototype v13): a hooded
+ * figure in a slim, knee-length dark green robe with gold key-pattern edging, a gold sash, three
+ * front skirt panels over a back panel, slim sleeves flaring into open cuffs (no hands), a darker
+ * shoulder cape with a round clasp, a back cape cut at an angle with a column of diamonds down
+ * it, thin legs with rounded feet, and only shadow and two light green eyes inside the hood.
+ *
+ * APPSYCH_MUSEUM.traveler.create(THREE, pal) → {
+ *   root     a THREE.Group, feet at its origin, facing −z; script.js places and turns it
+ *   height   1.6 (m)
+ *   update(dt, speed, o)   once per frame: speed in m/s; o = { walk, run, reduced } (the walking
+ *            and running speeds, so the stride blends between them; reduced: no blinking)
+ * }
+ * Colours: the --art-robe-*, --art-legs, --art-hood-shade and --art-eyes group in style.css
+ * (pal, camelCase without the prefix).
+ *
+ * How it's built (plan, Implementation notes, The Traveler): every piece is rings of points
+ * (row 0 is the piece's edge) on one robe shape (PROF); v is metres from each piece's edge, so
+ * the gold band at the texture's top edges every piece. The skirt, sleeves and back cape move
+ * each frame from stored copies of their vertices.
+ */
+(function () {
+  'use strict';
+  var M = window.APPSYCH_MUSEUM;
+  if (!M || !window.THREE) return;
+
+  function create(THREE, pal) {
+    var V3 = THREE.Vector3, D2R = Math.PI / 180;
+    function css(c) { return '#' + c.getHexString(); }
+    var COL = {
+      cloth: css(pal.robe), cape: css(pal.robeCape), gold: css(pal.robeGold), key: css(pal.robeKey),
+      line: css(pal.robeLine), foldDark: css(pal.robeFoldDark), foldLight: css(pal.robeFoldLight), motif: css(pal.robeMotif)
+    };
+
+    /* ---------- Textures: 256 × 1024 px = 0.3 × 1.2 m; v = 0 (the top rows) is an edge ---------- */
+    var TEX = { w: 0.3, h: 1.2, band: 0.045 };
+    function canvasTex(w, h, paint) {
+      var c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h);
+      var t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4;
+      return t;
+    }
+    function paintCloth(cloth) {
+      return function (g, W, Hh) {
+        var B = Math.round(TEX.band / TEX.h * Hh);
+        g.fillStyle = cloth; g.fillRect(0, 0, W, Hh);
+        g.globalAlpha = 0.05; g.fillStyle = '#000'; for (var x = 0; x < W; x += 8) g.fillRect(x, B, 3, Hh - B); g.globalAlpha = 1;   // faint weave
+        g.fillStyle = COL.gold; g.fillRect(0, 0, W, B);
+        // a running key (meander), 6 units across the tile so it repeats seamlessly
+        var n = 6, cw = W / n, top = 7, h = B - 14;
+        g.strokeStyle = COL.key; g.lineWidth = 3.5; g.lineJoin = 'miter'; g.lineCap = 'butt';
+        for (var i = 0; i < n; i++) {
+          var x0 = i * cw;
+          var X = function (f) { return x0 + f * cw; }, Y = function (f) { return top + f * h; };
+          g.beginPath();
+          g.moveTo(X(0), Y(1)); g.lineTo(X(1), Y(1));
+          g.moveTo(X(0.12), Y(1)); g.lineTo(X(0.12), Y(0)); g.lineTo(X(0.86), Y(0)); g.lineTo(X(0.86), Y(0.72));
+          g.lineTo(X(0.38), Y(0.72)); g.lineTo(X(0.38), Y(0.34)); g.lineTo(X(0.62), Y(0.34));
+          g.stroke();
+        }
+        g.fillStyle = COL.line; g.fillRect(0, 0, W, 2); g.fillRect(0, B, W, 3);   // dark outline either side of the gold
+      };
+    }
+    var clothTex = canvasTex(256, 1024, paintCloth(COL.cloth));
+    var capeTex = canvasTex(256, 1024, paintCloth(COL.cape));
+    var sashTex = canvasTex(64, 256, function (g, W, Hh) {   // solid gold, wrapped three times: two fold lines
+      g.fillStyle = COL.gold; g.fillRect(0, 0, W, Hh);
+      [1 / 3, 2 / 3].forEach(function (f) {
+        var y = Math.round(f * Hh);
+        g.fillStyle = COL.foldDark; g.fillRect(0, y - 3, W, 5);
+        g.fillStyle = COL.foldLight; g.fillRect(0, y + 2, W, 3);
+      });
+      g.fillStyle = COL.line; g.fillRect(0, 0, W, 4); g.fillRect(0, Hh - 4, W, 4);
+    });
+    // the back cape's motif: a column of light gray diamonds between two lines, on a clear background (0.11 × 0.15 m per repeat)
+    var motifTex = canvasTex(64, 88, function (g, W, Hh) {
+      g.clearRect(0, 0, W, Hh); g.strokeStyle = g.fillStyle = COL.motif; g.lineWidth = 5; g.lineJoin = 'miter';
+      g.fillRect(2, 0, 4, Hh); g.fillRect(W - 6, 0, 4, Hh);
+      g.beginPath(); g.moveTo(W / 2, 6); g.lineTo(W - 14, Hh / 2); g.lineTo(W / 2, Hh - 6); g.lineTo(14, Hh / 2); g.closePath(); g.stroke();
+      g.beginPath(); g.moveTo(W / 2, Hh / 2 - 12); g.lineTo(W / 2 + 8, Hh / 2); g.lineTo(W / 2, Hh / 2 + 12); g.lineTo(W / 2 - 8, Hh / 2); g.closePath(); g.fill();
+      g.fillRect(W / 2 - 2, 0, 4, 7); g.fillRect(W / 2 - 2, Hh - 7, 4, 7);
+    });
+    motifTex.wrapS = THREE.ClampToEdgeWrapping; motifTex.wrapT = THREE.RepeatWrapping;
+
+    /* ---------- Materials ---------- */
+    var motifMat = new THREE.MeshLambertMaterial({ map: motifTex, alphaTest: 0.5 });
+    motifMat.onBeforeCompile = function (sh) {   // cut off along the cape's angled edge: vertices carry their height above that line
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float cut; varying float vCut;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vCut = cut;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCut;').replace('#include <map_fragment>', 'if (vCut < 0.0) discard;\n#include <map_fragment>');
+    };
+    motifMat.customProgramCacheKey = function () { return 'traveler-motif'; };
+    function shadedInside(mat, key) {   // the insides of the robe, sleeves, hood and capes are in shadow
+      mat.onBeforeCompile = function (sh) {
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <map_fragment>', '#include <map_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb *= 0.35;')
+          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if (!gl_FrontFacing) totalEmissiveRadiance *= 0.2;');
+      };
+      mat.customProgramCacheKey = function () { return key; };
+      return mat;
+    }
+    // LIFT: some of the cloth's own colour added as if self-lit, so the dark green keeps its folds and pattern in the shade
+    // and from behind (the back cape faces away from most light, and read almost black under the real lighting; 0.6 chosen
+    // against 0, 0.2, 0.35 and 1.0 in step 7); the insides stay dark
+    var LIFT = 0.6;
+    function cloth(tex) { return new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color(LIFT, LIFT, LIFT), side: THREE.DoubleSide }); }
+    var clothMat = shadedInside(cloth(clothTex), 'traveler-cloth');
+    var capeMat = shadedInside(cloth(capeTex), 'traveler-cape');
+    var sashMat = new THREE.MeshLambertMaterial({ map: sashTex });
+    var goldMat = new THREE.MeshLambertMaterial({ color: pal.robeGold, side: THREE.DoubleSide });
+
+    /* Geometry from rows of points; each row runs across the piece and row 0 is its edge. u counts whole pattern tiles along
+       the edge (so a round piece's pattern meets itself), v is the distance from the edge in metres. inner(p, rowIndex) gives
+       a point inside the piece: triangles are wound so their front faces point away from it (the shader darkens back faces). */
+    function clothGeo(rows, inner, vScale) {
+      var cols = rows[0].pts.length, pos = [], uv = [], idx = [], i, j;
+      var per = 0; for (i = 1; i < cols; i++) per += rows[0].pts[i].distanceTo(rows[0].pts[i - 1]);
+      var tiles = Math.max(1, Math.round(per / TEX.w));
+      rows.forEach(function (row) {
+        row.pts.forEach(function (p, k) { pos.push(p.x, p.y, p.z); uv.push(k / (cols - 1) * tiles, (row.vs ? row.vs[k] : row.v) / (vScale || TEX.h)); });
+      });
+      for (j = 0; j < rows.length - 1; j++) for (i = 0; i < cols - 1; i++) { var a = j * cols + i, b = a + 1, c = a + cols, d = c + 1; idx.push(a, c, b, b, c, d); }
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+      if (inner) {
+        var n = g.attributes.normal, p = new V3(), q = new V3(), s = 0;
+        for (var k = 0; k < n.count; k++) { p.fromBufferAttribute(g.attributes.position, k); s += q.fromBufferAttribute(n, k).dot(p.clone().sub(inner(p, Math.floor(k / cols)))); }
+        if (s < 0) { for (var t = 0; t < idx.length; t += 3) { var x = idx[t + 1]; idx[t + 1] = idx[t + 2]; idx[t + 2] = x; } g.setIndex(idx); g.computeVertexNormals(); }
+      }
+      return g;
+    }
+    function axisIn(p) { return new V3(0, p.y, 0); }   // inside = the body's vertical axis
+
+    var root = new THREE.Group(), body = new THREE.Group();
+    root.name = 'traveler';
+    root.add(body);
+    var N = 32;
+    // the robe's shape: [height, half-width, half-depth, centre z]; the front is -z. Slim above the waist, flaring to the knee
+    var PROF = [[0.44, 0.25, 0.22, 0.02], [0.60, 0.21, 0.185, 0.015], [0.80, 0.155, 0.135, 0.01], [0.92, 0.12, 0.098, 0.01], [0.98, 0.092, 0.075, 0.0],
+      [1.06, 0.097, 0.08, -0.005], [1.16, 0.112, 0.098, -0.015], [1.26, 0.12, 0.088, -0.005], [1.32, 0.111, 0.076, 0.0], [1.38, 0.064, 0.06, 0.0], [1.41, 0.03, 0.03, 0.0]];
+    function prof(y) {
+      if (y <= PROF[0][0]) return PROF[0].slice(1);
+      for (var k = 0; k < PROF.length - 1; k++) {
+        if (y <= PROF[k + 1][0]) {
+          var t = (y - PROF[k][0]) / (PROF[k + 1][0] - PROF[k][0]);
+          return [1, 2, 3].map(function (q) { return PROF[k][q] + (PROF[k + 1][q] - PROF[k][q]) * t; });
+        }
+      }
+      return PROF[PROF.length - 1].slice(1);
+    }
+    // a point on the robe at angle a (0 = the front, + toward the character's left) and height y, pushed out by off
+    function surf(a, y, off) { var r = prof(y); return new V3(Math.sin(a) * (r[0] + off), y, r[2] - Math.cos(a) * (r[1] + off)); }
+    function ringAt(y, off, n) { var pts = []; for (var i = 0; i <= n; i++) pts.push(surf(Math.PI + i / n * Math.PI * 2, y, off)); return pts; }   // the seam at the back
+
+    // the skirt swings back and ripples with the stride (shared by the skirt panels and their edging)
+    var anim = { mv: 0, run: 0, phase: 0 };
+    function deform(bx, by, bz, out, i) {
+      var k = Math.pow(Math.max(0, (0.95 - by) / 0.51), 2), ang = Math.atan2(bx, -bz);
+      out[i] = bx * (1 + 0.08 * anim.run * k);
+      out[i + 1] = by + k * 0.025 * anim.mv * Math.sin(ang * 2 + anim.phase * 2);
+      out[i + 2] = bz * (1 + 0.04 * anim.run * k) + k * (0.08 * anim.mv + 0.06 * anim.run);
+    }
+    var morphing = [];   // meshes whose vertices are moved each frame from a stored copy
+    function addMesh(geo, mat) { var m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; body.add(m); return m; }
+    function addMorph(geo, mat, fn) { var m = addMesh(geo, mat); morphing.push({ geo: geo, base: geo.attributes.position.array.slice(), fn: fn }); return m; }
+    // pieces that share a material are merged into one mesh (fewer draw calls): the still cloth (bodice, wrap line, hood),
+    // and the skirt (its four panels and the middle panel's edging, all moved by the same deform)
+    var stillCloth = [], skirt = [];
+    // a strip of edging along a path of [angle, height] on the robe: v runs from its outer edge (side +1 or -1 of the path) inward
+    function edging(path, off, side) {
+      var pos = [], uv = [], idx = [], w = TEX.band, s = 0;
+      path.forEach(function (pt, k) {
+        var a = pt[0], y = pt[1];
+        var c = surf(a, y, off), n = new V3(Math.sin(a), 0, -Math.cos(a));
+        var nb = path[Math.min(k + 1, path.length - 1)], pb = path[Math.max(k - 1, 0)];
+        var tan = surf(nb[0], nb[1], off).sub(surf(pb[0], pb[1], off)).normalize(), sd = new V3().crossVectors(tan, n).normalize().multiplyScalar(side);
+        if (k) s += c.distanceTo(surf(path[k - 1][0], path[k - 1][1], off));
+        pos.push(c.x, c.y, c.z, c.x - sd.x * w, c.y - sd.y * w, c.z - sd.z * w);
+        uv.push(s / TEX.w, 0, s / TEX.w, w / TEX.h);
+        if (k) { var b = (k - 1) * 2; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+      });
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+      var nz = g.attributes.normal, sdot = 0;
+      for (var k = 0; k < nz.count; k++) sdot += nz.getX(k) * pos[k * 3] + nz.getZ(k) * pos[k * 3 + 2];
+      if (sdot < 0) { for (var q = 0; q < idx.length; q += 3) { var x = idx[q + 1]; idx[q + 1] = idx[q + 2]; idx[q + 2] = x; } g.setIndex(idx); g.computeVertexNormals(); }   // face out
+      return g;
+    }
+
+    /* ---------- Bodice, from just under the sash up to the neck ---------- */
+    (function () {
+      var rows = [];
+      for (var y = 0.88; y < 1.405; y += 0.04) rows.push({ v: 1 + y, pts: ringAt(Math.min(y, 1.41), 0, N) });
+      stillCloth.push(clothGeo(rows, axisIn));
+      // the gold wrap line across the chest, from the left shoulder down to the sash
+      var path = [];
+      for (var s = 0; s <= 12; s++) { var t = s / 12; path.push([0.46 - 0.56 * t, 1.37 - 0.34 * t]); }
+      stillCloth.push(edging(path, 0.004, 1));
+    })();
+
+    /* ---------- Skirt: a back panel and three front panels (the middle one on top and longest), each with its own hem ---------- */
+    var PANELS = [[1.22, 2 * Math.PI - 1.22, 0.46, 0.0], [0.24, 1.32, 0.495, 0.004], [-1.32, -0.24, 0.495, 0.004], [-0.33, 0.33, 0.435, 0.009]];
+    PANELS.forEach(function (pn) {
+      var a0 = pn[0], a1 = pn[1], hem = pn[2], off = pn[3];
+      var prow = [], cols = Math.max(6, Math.round((a1 - a0) / (Math.PI * 2) * N * 1.5));
+      for (var y = hem; y <= 0.93; y += 0.035) {
+        var pts = [];
+        for (var i = 0; i <= cols; i++) pts.push(surf(a0 + (a1 - a0) * i / cols, Math.min(y, 0.93), off));
+        prow.push({ v: y - hem, pts: pts });
+      }
+      skirt.push(clothGeo(prow, axisIn));
+    });
+    [-1, 1].forEach(function (sgn) {   // edging down the middle panel's two sides
+      var a = sgn * 0.33, path = [];
+      for (var s = 0; s <= 14; s++) path.push([a, 0.92 - (0.92 - 0.435) * s / 14]);
+      skirt.push(edging(path, 0.0105, sgn));
+    });
+    addMorph(THREE.mergeGeometries(skirt), clothMat, deform);
+
+    /* ---------- Sash (cummerbund): solid gold round the waist ---------- */
+    (function () {
+      var srows = [];
+      for (var j = 0; j <= 6; j++) srows.push({ v: 0.16 * j / 6, pts: ringAt(0.905 + 0.16 * j / 6, 0.016, N) });
+      addMesh(clothGeo(srows, axisIn, 0.16), sashMat);
+    })();
+
+    /* ---------- Sleeves: slim from the shoulder, flaring into open cuffs at mid-thigh (no hands).
+       Each vertex keeps t (0 at the shoulder, 1 at the cuff) so the sleeve swings from the shoulder and the cuff trails ---------- */
+    var sleeves = [];
+    [-1, 1].forEach(function (sd) {
+      var S = new V3(sd * 0.04, 1.30, 0.0), E = new V3(sd * 0.15, 1.17, 0.0), C = new V3(sd * 0.175, 0.72, -0.03);
+      function pathAt(t) { return new V3().copy(S).multiplyScalar((1 - t) * (1 - t)).addScaledVector(E, 2 * t * (1 - t)).addScaledVector(C, t * t); }
+      function rad(t) { return 0.04 + 0.014 * Math.min(1, t * 2.5) + 0.052 * Math.pow(Math.max(0, (t - 0.5) / 0.5), 1.5); }
+      var srows = [], ts = [], M2 = 16, NS = 18;
+      for (var j = 0; j <= M2; j++) {
+        var t = 1 - j / M2, c = pathAt(t), dir = new V3().subVectors(pathAt(Math.min(1, t + 0.02)), pathAt(Math.max(0, t - 0.02))).normalize();
+        var ax = new V3(0, 0, 1).addScaledVector(dir, -dir.z).normalize(), ay = new V3().crossVectors(dir, ax).normalize(), r = rad(t), pts = [];
+        for (var i = 0; i <= NS; i++) { var a = i / NS * Math.PI * 2; pts.push(c.clone().addScaledVector(ax, Math.cos(a) * r).addScaledVector(ay, Math.sin(a) * r * 0.9)); ts.push(t); }
+        srows.push({ v: (1 - t) * 0.72, pts: pts, c: c });
+      }
+      var geo = clothGeo(srows, function (p, jj) { return srows[jj].c; });
+      addMesh(geo, clothMat);
+      sleeves.push({ sd: sd, geo: geo, base: geo.attributes.position.array.slice(), ts: ts, S: S });
+    });
+
+    /* ---------- Back cape: from under the shoulder cape round the back, cut at an angle (one side reaches the calf, the other
+       the thigh), with the motif down its middle ---------- */
+    var cape = (function () {
+      var COLS = 24, ROWS = 16, span = 64 * D2R, yTop = 1.215, top = [0.137, 0.107, 0.0], crows = [], tAt = [];
+      function yBot(c) { return 0.62 + (0.27 - 0.62) * (c + 1) / 2; }
+      for (var j = 0; j <= ROWS; j++) {
+        var pts = [], vs = [], f = 1 - j / ROWS;   // row 0 is the bottom edge
+        for (var i = 0; i <= COLS; i++) {
+          var c = -1 + 2 * i / COLS, a = c * span, yb = yBot(c), y = yTop + (yb - yTop) * f, e = Math.pow(f, 0.8);
+          var rx = top[0] + 0.035 + (0.265 - top[0]) * e, rz = top[1] + 0.035 + (0.245 - top[1]) * e;
+          pts.push(new V3(Math.sin(a) * rx, y, top[2] + 0.015 * e + Math.cos(a) * rz)); vs.push(y - yb); tAt.push(f);
+        }
+        crows.push({ v: 0, vs: vs, pts: pts });   // v: up from each column's own bottom, so the edging follows the angled cut
+      }
+      var geo = clothGeo(crows, axisIn);
+      addMesh(geo, capeMat);
+      // the motif: a strip just outside the cape, from above the edging up to the shoulder cape. Rows are level (so the
+      // diamonds stay upright); each point sits on the cape at its own angle; everything below the line 6.5 cm above the
+      // cape's angled bottom is cut away in the shader, so the motif ends on the same diagonal
+      var mrows = [], mt = [], cuts = [], yb0 = yBot(0), da = 0.055 / 0.24;
+      var yHi = yTop - 0.06 * (yTop - yb0), yLo = yBot(da / span) + 0.065;
+      for (var jj = 0; jj <= 32; jj++) {
+        var yy = yHi + (yLo - yHi) * jj / 32, mpts = [];
+        [-da, -da / 2, 0, da / 2, da].forEach(function (aa) {
+          var cc = aa / span, ybb = yBot(cc), ff = Math.min(1.05, (yTop - yy) / (yTop - ybb)), ee = Math.pow(ff, 0.8);
+          var rxx = top[0] + 0.039 + (0.269 - top[0]) * ee, rzz = top[1] + 0.039 + (0.249 - top[1]) * ee;
+          mpts.push(new V3(Math.sin(aa) * rxx, yy, top[2] + 0.015 * ee + Math.cos(aa) * rzz)); mt.push(ff); cuts.push(yy - (ybb + 0.065));
+        });
+        mrows.push({ v: yHi - yy, pts: mpts });
+      }
+      var mgeo = clothGeo(mrows, axisIn, 0.15);
+      mgeo.setAttribute('cut', new THREE.Float32BufferAttribute(cuts, 1));
+      addMesh(mgeo, motifMat);
+      return [{ geo: geo, base: geo.attributes.position.array.slice(), tAt: tAt }, { geo: mgeo, base: mgeo.attributes.position.array.slice(), tAt: mt }];
+    })();
+
+    /* ---------- Shoulder cape under the hood, a darker green, falling to a point at the front, with a round gold clasp ---------- */
+    (function () {
+      var crows = [];
+      for (var j = 0; j <= 8; j++) {
+        var f = j / 8, pts = [], vs = [];   // f: 0 at the lower edge, 1 at the neck
+        for (var i = 0; i <= N; i++) {
+          var a = Math.PI + i / N * Math.PI * 2, front = Math.pow(Math.max(0, Math.cos(a)), 6);   // a = 0 is the front (-z)
+          var yEdge = 1.18 - 0.07 * front + 0.012 * Math.cos(a), y = yEdge + (1.435 - yEdge) * Math.pow(f, 1.1);
+          var g = Math.pow(1 - f, 0.9), fold = 1 + 0.05 * (1 - f) * Math.sin(a * 7);
+          var rx = (0.05 + 0.15 * g) * fold, rz = (0.05 + 0.115 * g) * fold;
+          pts.push(new V3(Math.sin(a) * rx, y, -Math.cos(a) * rz)); vs.push(0.1 + f * 0.25);
+        }
+        crows.push({ v: 0, vs: vs, pts: pts });
+      }
+      addMesh(clothGeo(crows, axisIn), capeMat);
+      var clasp = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.014, 20), goldMat);
+      // on the shoulder cape's surface at angle a (from the front), height 1.31, just proud of it
+      var ca = 0.38, fr = Math.pow(Math.max(0, Math.cos(ca)), 6), yE = 1.18 - 0.07 * fr + 0.012 * Math.cos(ca);
+      var ff = Math.pow((1.31 - yE) / (1.435 - yE), 1 / 1.1), gg = Math.pow(1 - ff, 0.9), fo = 1 + 0.05 * (1 - ff) * Math.sin(ca * 7);
+      clasp.position.set(Math.sin(ca) * (0.05 + 0.15 * gg) * fo, 1.31, -Math.cos(ca) * ((0.05 + 0.115 * gg) * fo + 0.004));
+      clasp.rotation.x = Math.PI / 2; clasp.rotation.z = -ca * 0.6;
+      clasp.castShadow = true;
+      body.add(clasp);
+    })();
+
+    /* ---------- Hood: a rounded head shape drooping a little at the back, wider at the bottom, with a pointed-arch opening,
+       a gold rim (from the texture) and only shadow inside ---------- */
+    var eyes = [];
+    (function () {
+      var H = new V3(0, 1.5, 0.015), HR = new V3(0.138, 0.152, 0.155);
+      var fwd = new V3(0, -0.2, -1).normalize(), up0 = new V3(0, 1, 0).addScaledVector(fwd, -fwd.y).normalize(), side0 = new V3().crossVectors(up0, fwd);
+      var peak = new V3(0, 0.3, 0.95).normalize(), hrows = [];
+      for (var j = 0; j <= 18; j++) {
+        var pts = [], vs = [];
+        for (var i = 0; i <= N; i++) {
+          var be = i / N * Math.PI * 2, open = (43 + 13 * Math.pow(Math.max(0, Math.cos(be)), 4)) * D2R, al = open + (Math.PI - open) * j / 18;
+          var d = new V3().copy(fwd).multiplyScalar(Math.cos(al)).addScaledVector(up0, Math.sin(al) * Math.cos(be)).addScaledVector(side0, Math.sin(al) * Math.sin(be));
+          var k = 1 + 0.28 * Math.pow(Math.max(0, d.dot(peak)), 3), wide = 1 + 0.18 * Math.max(0, -d.y), droop = 0.035 * Math.pow(Math.max(0, d.dot(peak)), 4);
+          pts.push(new V3(H.x + d.x * HR.x * k * wide, H.y + d.y * HR.y * k - droop, H.z + d.z * HR.z * k)); vs.push((al - open) * 0.15);
+        }
+        hrows.push({ v: 0, vs: vs, pts: pts });
+      }
+      stillCloth.push(clothGeo(hrows, function () { return H; }));
+      addMesh(THREE.mergeGeometries(stillCloth), clothMat);
+      var shade = new THREE.Mesh(new THREE.SphereGeometry(0.117, 20, 14), new THREE.MeshBasicMaterial({ color: pal.hoodShade }));
+      shade.position.set(0, 1.493, -0.005); shade.scale.set(1, 1.05, 0.95); body.add(shade);
+      // two light green eyes floating in the shadow, nothing else; they blink now and then
+      var eyeMat = new THREE.MeshBasicMaterial({ color: pal.eyes });
+      [-1, 1].forEach(function (sd) {
+        var e = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 12, 8), eyeMat);
+        e.position.set(sd * 0.034, 1.503, -0.108); e.scale.set(1.35, 0.8, 0.45); body.add(e); eyes.push(e);
+      });
+    })();
+
+    /* ---------- Legs: dark and slim below the knee-length robe, with simple rounded feet ---------- */
+    var legs = [];
+    (function () {
+      var legMat = new THREE.MeshLambertMaterial({ color: pal.legs });
+      [-1, 1].forEach(function (s) {
+        var hip = new THREE.Group(); hip.position.set(s * 0.06, 0.80, 0); body.add(hip);
+        var th = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.038, 0.38, 10), legMat); th.position.y = -0.19; th.castShadow = true; hip.add(th);
+        var knee = new THREE.Group(); knee.position.y = -0.38; hip.add(knee);
+        var sh = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.022, 0.38, 10), legMat); sh.position.y = -0.19; sh.castShadow = true; knee.add(sh);
+        var foot = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), legMat); foot.scale.set(0.033, 0.024, 0.072); foot.position.set(0, -0.398, -0.032); foot.castShadow = true; knee.add(foot);
+        legs.push({ hip: hip, knee: knee, s: s });
+      });
+    })();
+
+    /* ---------- Each frame ---------- */
+    var time = 0, nextBlink = 3, blinkT = 0;
+    function update(dt, speed, o) {
+      time += dt;
+      var walk = o && o.walk || 1.9, runSp = o && o.run || 5.2, reduced = !!(o && o.reduced);
+      var run = Math.max(0, Math.min(1, (speed - walk) / Math.max(0.1, runSp - walk)));
+      var stride = 1.3 + 1.1 * run;
+      anim.phase += speed * dt / stride * Math.PI * 2;
+      var mv = Math.min(1, speed / 1.2), amp = mv * (0.4 + 0.3 * run), phase = anim.phase;
+      anim.mv = mv; anim.run = run;
+      legs.forEach(function (L, i) {
+        var ph = phase + i * Math.PI;
+        L.hip.rotation.x = Math.sin(ph) * amp;
+        L.knee.rotation.x = -Math.max(0, Math.cos(ph)) * amp * 1.5;
+      });
+      body.position.y = -Math.abs(Math.sin(phase)) * 0.035 * mv + (1 - mv) * Math.sin(time * 2.2) * 0.004;
+      if (!reduced && time > nextBlink) { blinkT = 0.13; nextBlink = time + 2.5 + Math.random() * 4; }
+      blinkT = Math.max(0, blinkT - dt);
+      eyes.forEach(function (e) { e.scale.y = blinkT > 0 ? 0.08 : 0.8; });
+      body.rotation.x = -0.1 * run - 0.03 * mv;
+      var i, v, m, a, b;
+      for (m = 0; m < morphing.length; m++) {
+        var mo = morphing[m];
+        a = mo.geo.attributes.position.array; b = mo.base;
+        for (i = 0; i < a.length; i += 3) mo.fn(b[i], b[i + 1], b[i + 2], a, i);
+        mo.geo.attributes.position.needsUpdate = true; mo.geo.computeVertexNormals();
+      }
+      // sleeves: swing opposite the leg on their side; the cuff lags behind the shoulder, so the cloth flows
+      sleeves.forEach(function (sl) {
+        var legI = sl.sd < 0 ? 0 : 1;
+        function sw(ph) { return -Math.sin(ph + legI * Math.PI) * amp * 0.7; }
+        var rest = (1 - mv) * Math.sin(time * 1.6 + sl.sd) * 0.02;
+        var a0 = sw(phase) + rest, a1 = sw(phase - 0.9) + rest - 0.32 * run - 0.05 * mv, out = 0.06 * run + 0.02 * mv;
+        var p = sl.geo.attributes.position.array, bb = sl.base, S = sl.S;
+        for (var ii = 0, vv = 0; ii < p.length; ii += 3, vv++) {
+          var tt = sl.ts[vv], w = tt * tt, ang = a0 * (1 - w) + a1 * w, ro = out * tt * sl.sd;
+          var x = bb[ii] - S.x, y = bb[ii + 1] - S.y, z = bb[ii + 2] - S.z;
+          var c = Math.cos(ang), s = Math.sin(ang), y1 = y * c - z * s, z1 = y * s + z * c, co = Math.cos(ro), so = Math.sin(ro);
+          p[ii] = S.x + x * co - y1 * so; p[ii + 1] = S.y + x * so + y1 * co; p[ii + 2] = S.z + z1;
+        }
+        sl.geo.attributes.position.needsUpdate = true; sl.geo.computeVertexNormals();
+      });
+      // back cape: streams back and lifts with speed, ripples a little
+      var back = 0.14 * mv + 0.22 * run, lift = 0.1 * run;
+      cape.forEach(function (part) {
+        var p = part.geo.attributes.position.array, bb = part.base;
+        for (i = 0, v = 0; i < p.length; i += 3, v++) {
+          var f = part.tAt[v], k = f * f, rip = Math.sin(bb[i] * 14 + time * (3 + 5 * mv)) * 0.012 * f * (0.3 + mv);
+          p[i] = bb[i]; p[i + 1] = bb[i + 1] + k * lift; p[i + 2] = bb[i + 2] + k * back + rip;
+        }
+        part.geo.attributes.position.needsUpdate = true; part.geo.computeVertexNormals();
+      });
+    }
+
+    return { root: root, height: 1.6, update: update };
+  }
+
+  M.traveler = { create: create };
+})();
