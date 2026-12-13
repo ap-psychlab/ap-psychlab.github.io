@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Hall of Illusions · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="../../shared/vendor/three.min.js" defer></script>
+<script src="registry.js" defer></script>
+<script src="rooms/hub.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar wide" aria-label="Site"></nav>
+<header class="topbar wide" data-interactive="illusion-museum">
+  <div class="topbar-inner">
+    <div class="brand"><h1>Digital Hall of Illusions</h1></div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="fullscreen"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wide">
+  <div class="stage" id="stage">
+    <canvas id="view" tabindex="0" role="img" aria-label="3D view of the museum's central rotunda" hidden></canvas>
+
+    <div class="stage-msg" id="loading" role="status">
+      <div class="card stage-card">
+        <h2>Digital Hall of Illusions</h2>
+        <p id="loadText">Loading the museum…</p>
+        <div class="load-bar" aria-hidden="true"><div class="load-fill" id="loadFill"></div></div>
+      </div>
+    </div>
+
+    <div class="stage-msg" id="noGl" hidden>
+      <div class="card stage-card">
+        <h2>3D graphics are turned off</h2>
+        <p>This activity needs 3D graphics (WebGL 2), which this browser or device can't use right now.</p>
+        <ul>
+          <li>In Chrome or Edge, check that <b>Use graphics acceleration when available</b> is on (Settings, then System), and restart the browser.</li>
+          <li>Or open this page on another computer or tablet.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stage-msg" id="failed" hidden>
+      <div class="card stage-card">
+        <h2 id="failTitle">Something went wrong</h2>
+        <p id="failText">The museum couldn't be built on this device.</p>
+        <div class="row"><button class="btn" type="button" id="reloadBtn">Reload</button></div>
+      </div>
+    </div>
+
+    <div class="dev-readout" id="readout" aria-hidden="true" hidden></div>
+  </div>
+  <p class="hint" id="stageHint">A first look at the museum's rotunda. Walking, the exhibits and the fox are on their way.</p>
+</main>
+</body>
+</html>
