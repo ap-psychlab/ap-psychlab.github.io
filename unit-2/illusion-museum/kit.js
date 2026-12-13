@@ -13,7 +13,7 @@
  *   x is v (sideways, + to the right facing outward), y is up, z is −u (u = distance out).
  *   The hub's frame is bearing 0, so there x, y, z are world coordinates.
  *
- * BUILDER (ctx.kit)
+ * BUILDER (ctx.kit) — in the room's frame, or (a pedestal exhibit's build) the nook frame
  *   .tex, .mat                 the shared textures and materials (below)
  *   .frame(bearing)            a builder for a sub-frame turned to a compass bearing (the hub's
  *                              drum panels); .sub(matrix4) for any other sub-frame
@@ -27,16 +27,31 @@
  *                              v for "u" walls), o.depth, o.outline (archOutline), o.holes, o.mat
  *   .add(geo, mat, opts)       frame-local geometry to merge (opts.shadow: casts, default true)
  *   .addWorld(geo, mat, opts)  the same for geometry already in world coordinates
- *   .object(obj)               a separate object (instanced meshes, lights) for the room's group
+ *   .object(obj)               a separate object (instanced meshes, lights) for the room's group,
+ *                              as it is (world coordinates)
+ *   .place(obj)                the same, but obj is moved into the builder's frame first (a model
+ *                              that moves, on a pedestal: obj's own position and turn are then
+ *                              in the nook frame's terms)
  *   .collide(shape)            a collision shape (collision.js), world coordinates
  *   .toWorld(x, y, z)          a frame-local point as a THREE.Vector3 in world coordinates
  *   .flush()                   merge and add everything (script.js calls it after build)
  *   .wing(o)                   the wing kit (below)
+ *   .pedestal()                a pedestal exhibit's stone pedestal with its collision shape, in
+ *                              the nook frame (the exhibit's own builder: script.js calls it)
  *   .metreUVs(geo)             UVs in metres from a geometry's positions, by each face's main axis
  *   .archOutline(w, spring, r?, x0?, base?)   an opening w wide centred on x0, straight up from
  *                              base (default 2 cm below the floor) to spring, then a round top
  *                              of radius r (default w / 2): [shape points] for .panel()
  *   .naveOutline(halfW, wallH, vaultR)   a nave's cross-section: walls, then a barrel vault
+ *
+ * NOOK FRAME — kit.nook(frame, bay, side) (no builder needed): where a pedestal exhibit stands in
+ *   a wing's nook. frame is the room's registry frame, bay its room entry's bay ({ u }), side
+ *   "left" or "right". Returns { matrix, pedestal, ring, facing, top }: matrix (a THREE.Matrix4)
+ *   turns nook-frame points into world points; pedestal and ring are world [x, y, z] on the
+ *   floor (the pedestal near the back of the nook, the ring just inside its mouth); facing is
+ *   the compass bearing from the ring to the pedestal; top is the pedestal's height (m).
+ *   Nook frame: the origin is the centre of the pedestal's top, y up, +z out of the nook toward
+ *   the viewer (so a model facing +z faces the player in the ring), +x to the viewer's right.
  *
  * WING KIT — ctx.kit.wing(o) builds a wing or an annex from its room entry's bays, along its
  *   frame from o.start (default 16.2, the drum's outer face) and returns { end, apseEnd }.
@@ -50,13 +65,29 @@
  *   wall (ashlar courses, 1 m), stone, stoneDark, column (columns and their fallen drums), floor (slabs, 2.25 m), nave (slabs in long
  *   strips 1.2 m wide, so the joints run the length of a nave), coffer (one coffer per UV unit),
  *   grass (instanced, colour per blade), vine, flame (unlit lamp glass), glow (additive soft
- *   glow; kit.tex.glow is its texture), warp and warpGlow (the warp stones).
+ *   glow; kit.tex.glow is its texture), warp and warpGlow (the warp stones), ring (the exhibits'
+ *   floor rings; script.js pulses its opacity), pool (an additive pool of lamp light, the
+ *   pedestals' faked spotlight).
  */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
   if (!M || !window.THREE || !M.collision) return;
   var C = M.collision;
+  // the wing kit's sizes (m), shared with kit.nook
+  var WING = { NAVE: 3, BAY: 6, NOOK_D: 3, NOOK_W: 4, NOOK_H: 4.5 };
+  var PEDESTAL = { top: 1.05, back: 0.95, ring: 0.35 };   // top height; centre this far from the nook's back wall; ring this far inside the mouth
+
+  /* A pedestal's place in a nook (NOOK FRAME, header) */
+  function nook(frame, bay, side) {
+    var s = side === 'left' ? -1 : 1, uc = bay.u + WING.BAY / 2;
+    var p = frame.at(uc, s * (WING.NAVE + WING.NOOK_D - PEDESTAL.back)), r = frame.at(uc, s * (WING.NAVE + PEDESTAL.ring));
+    var t = frame.at(0, -s);   // out of the nook, toward the viewer (unit, on the floor)
+    var T = window.THREE, m = new T.Matrix4().makeBasis(new T.Vector3(t[1], 0, -t[0]), new T.Vector3(0, 1, 0), new T.Vector3(t[0], 0, t[1]));
+    m.setPosition(p[0], PEDESTAL.top, p[1]);
+    var f = Math.atan2(-t[0], t[1]) * 180 / Math.PI;
+    return { matrix: m, pedestal: [p[0], 0, p[1]], ring: [r[0], 0, r[1]], facing: (f + 360) % 360, top: PEDESTAL.top };
+  }
 
   /* ---------- Shapes for openings ---------- */
   // base defaults to 2 cm below the floor, so an opening at floor level never touches the wall's
@@ -169,6 +200,14 @@
       g.fillStyle = gr; g.fillRect(0, 0, s, s);
     });
     tex.glow.wrapS = tex.glow.wrapT = THREE.ClampToEdgeWrapping;
+    // The exhibits' floor ring: a soft bright band with a fainter fill inside
+    tex.ring = canvasTex(256, function (g, s) {
+      var gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(0.62, 'rgba(255,255,255,.16)');
+      gr.addColorStop(0.76, 'rgba(255,255,255,1)'); gr.addColorStop(0.86, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    });
+    tex.ring.wrapS = tex.ring.wrapT = THREE.ClampToEdgeWrapping;
 
     var L = function (o) { return new THREE.MeshLambertMaterial(o); };
     var mat = {
@@ -189,10 +228,12 @@
       flame: new THREE.MeshBasicMaterial({ color: pal.lamp, toneMapped: false }),   // shown as its palette colour
       glow: new THREE.MeshBasicMaterial({ map: tex.glow, color: pal.glow, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }),
       warp: L({ color: pal.warp, emissive: pal.warp.clone().multiplyScalar(0.2) }),
-      warpGlow: new THREE.MeshBasicMaterial({ map: tex.glow, color: pal.warp, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false })
+      warpGlow: new THREE.MeshBasicMaterial({ map: tex.glow, color: pal.warp, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }),
+      ring: new THREE.MeshBasicMaterial({ map: tex.ring, color: pal.ring, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+      pool: new THREE.MeshBasicMaterial({ map: tex.glow, color: pal.lamp, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false })
     };
     Object.keys(mat).forEach(function (k) { mat[k].name = k; });
-    var UNLIT = [mat.flame, mat.glow, mat.warpGlow];
+    var UNLIT = [mat.flame, mat.glow, mat.warpGlow, mat.ring, mat.pool];
 
     /* ---------- Geometry helpers ---------- */
     // UVs in metres from frame-local positions, by each face's main axis
@@ -243,12 +284,25 @@
           tex: tex, mat: mat, F: F,
           metreUVs: metreUVs, archOutline: archOutline, naveOutline: naveOutline,
           wing: function (o) { return wing(ctx, o); },
+          pedestal: function () {
+            // plinth, shaft and cap, the cap's top at y = 0 (the nook frame's origin)
+            var t = PEDESTAL.top;
+            b.box(0, -t + 0.08, 0, 0.84, 0.16, 0.84, mat.stoneDark, { collide: false });
+            b.box(0, -t + 0.16 + (t - 0.28) / 2, 0, 0.6, t - 0.28, 0.6, mat.stone, { collide: false });
+            b.box(0, -0.06, 0, 0.78, 0.12, 0.78, mat.stoneDark, { collide: false });
+            b.box(0, -t / 2, 0, 0.84, t, 0.84, null);
+          },
           sub: function (m) { return make(F.clone().multiply(m)); },
           frame: function (bearing) { return make(F.clone().multiply(new THREE.Matrix4().makeRotationY(-bearing * Math.PI / 180))); },
           toWorld: function (x, y, z) { return new THREE.Vector3(x, y, z).applyMatrix4(F); },
           add: function (geo, matl, opts) { geo.applyMatrix4(F); push(geo, matl, casts(matl, opts)); },
           addWorld: function (geo, matl, opts) { push(geo, matl, casts(matl, opts)); },
           object: function (o) { objects.push(o); return o; },
+          place: function (o) {
+            var wrap = new THREE.Group();
+            wrap.matrixAutoUpdate = false; wrap.matrix.copy(F);
+            wrap.add(o); objects.push(wrap); return o;
+          },
           collide: function (sh) { return ctx.collide(sh); },
           box: function (x, y, z, sx, sy, sz, matl, opts) {
             opts = opts || {};
@@ -285,7 +339,7 @@
         };
         return b;
       }
-      var root = make(new THREE.Matrix4().makeRotationY(ctx.frame.yaw || 0));
+      var root = make(ctx.matrix ? ctx.matrix.clone() : new THREE.Matrix4().makeRotationY(ctx.frame.yaw || 0));
       root.flush = function () {
         lists.forEach(function (e) {
           var g = e.geos.length === 1 ? e.geos[0] : THREE.mergeGeometries(e.geos, false);
@@ -302,13 +356,13 @@
       return root;
     }
 
-    return { tex: tex, mat: mat, builder: builder, archOutline: archOutline, naveOutline: naveOutline, metreUVs: metreUVs, wing: wing };
+    return { tex: tex, mat: mat, builder: builder, archOutline: archOutline, naveOutline: naveOutline, metreUVs: metreUVs, wing: wing, nook: nook };
 
     /* ---------- The wing kit ---------- */
     function wing(ctx, o) {
       o = o || {};
       var k = ctx.kit, room = ctx.room;
-      var NAVE = 3, BAY = 6, NOOK_D = 3, NOOK_H = 4.5, NOOK_SPRING = 2.5, WALL_H = 5, VAULT_R = 3, T = 0.5;
+      var NAVE = WING.NAVE, BAY = WING.BAY, NOOK_D = WING.NOOK_D, NOOK_H = WING.NOOK_H, NOOK_SPRING = 2.5, WALL_H = 5, VAULT_R = 3, T = 0.5;
       var APSE = 3, APSE_HW = 2.5, APSE_H = 4, DOOR_W = 3, DOOR_SPRING = 2.5;
       var ENTRY_W = o.entryW || 4.8, ENTRY_SPRING = o.entrySpring || 5.6;
       var start = o.start == null ? 16.2 : o.start, inner = start + 0.8;
@@ -443,5 +497,5 @@
     }
   }
 
-  M.kit = { create: create, archOutline: archOutline, naveOutline: naveOutline };
+  M.kit = { create: create, archOutline: archOutline, naveOutline: naveOutline, nook: nook, WING: WING, PEDESTAL: PEDESTAL };
 })();

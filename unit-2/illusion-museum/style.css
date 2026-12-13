@@ -15,6 +15,9 @@
   --art-shaft: #FFE6B8; --art-glow: #FFD98A;
   --art-lamp: #FFD9A0;   /* the wings' lamps: their flames and their light */
   --art-warp: #8FB2D3;   /* the warp stones */
+  --art-ring: #FFE2A6;   /* the exhibits' glowing floor rings */
+  --art-gallery: #2B2621; /* a pedestal exhibit's own space: the dark gallery behind the illusion */
+  --art-fade: #17130F;   /* the fade when you jump into an exhibit or warp */
   /* The Traveler (traveler.js; Prototype v13): dark green and gold */
   --art-robe: #2F4A40; --art-robe-cape: #28403A; --art-robe-gold: #D9A85B;
   --art-robe-key: #2A3B33; --art-robe-line: #1A1F1C;            /* the key pattern; the outline either side of the gold */
@@ -126,12 +129,146 @@ main > .hint { margin-bottom: 0; }
   background: var(--art-joy-knob);
 }
 
-/* The controls hint: keys, or (on a touch screen with no mouse) touch */
+/* The controls hint: keys, or (on a touch screen with no mouse) touch; key chips only with keys */
 .touch-hint { display: none; }
 @media (hover: none) and (pointer: coarse) {
   .keys-hint { display: none; }
   .touch-hint { display: inline; }
 }
+
+/* The fade (jumping into an exhibit, warping): art overlay */
+.fade {
+  position: absolute;
+  inset: 0;
+  background: var(--art-fade);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Overlays over the scene that players read or use: theme tokens (page UI) */
+.key-chip {
+  display: inline-block;
+  min-width: 1.6em;
+  margin: 0 8px 0 0;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font: 700 .85rem/1.4 var(--font-body);
+  text-align: center;
+}
+.fox-btn .key-chip { margin: 0 0 0 8px; }
+@media (hover: none) and (pointer: coarse) {   /* no keys on a touch screen */
+  .key-chip { display: none; }
+}
+.fox-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  box-shadow: var(--shadow-pop);
+}
+.prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  box-shadow: var(--shadow-pop);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prompt:active { transform: translateX(-50%) scale(.97); }
+.fox-btn[hidden], .prompt[hidden] { display: none; }
+
+/* The fox's speech bubble: placed over the fox by script.js (left, top: the tail's tip) */
+.bubble {
+  position: absolute;
+  width: min(300px, calc(100% - 16px));
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+}
+.bubble[hidden] { display: none; }
+.bubble p { margin: 0 0 8px; }
+.bubble .row { margin: 0; gap: 8px; }
+.bubble::after {   /* the tail, pointing down at the fox */
+  content: "";
+  position: absolute;
+  left: var(--tail, 50%);
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+.bubble.no-tail::after { display: none; }
+
+/* The view bar: an exhibit's title, its views (See it, Reveal it), the placard and Back */
+.view-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.view-bar[hidden] { display: none; }
+.view-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.view-main h2 { margin: 0; font-size: 1.15rem; }
+.view-btns { margin: 0; flex: 0 1 auto; }
+.view-btns button { padding: 0 12px; white-space: nowrap; }
+.view-acts { display: flex; gap: 8px; margin-left: auto; }
+.view-controls { margin: 8px 0 0; gap: 8px; justify-content: flex-start; }
+.view-controls[hidden] { display: none; }
+
+/* The fox's directory */
+.dir-intro { margin-top: 0; }
+.dir-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+.dir-svg { display: block; width: 100%; height: auto; max-height: 62vh; }
+.dir-floor { fill: var(--card); stroke: var(--border); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.dir-floor.here { fill: var(--accent); }
+.dir-floor.upper { fill: none; stroke: var(--muted); stroke-dasharray: 4 3; }
+.dir-label { fill: var(--heading); font-family: var(--font-body); font-weight: 700; pointer-events: none; }
+.dir-label.here { fill: var(--on-accent); }
+.dir-hit { fill: transparent; }
+.dir-dot { fill: var(--bg); stroke: var(--heading); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.dir-warp.visited .dir-dot { fill: var(--heading); }
+.dir-warp { cursor: pointer; }
+.dir-warp.here { cursor: default; }
+.dir-warp:not(.here):hover .dir-dot { stroke-width: 4px; }
+.dir-you { fill: none; stroke: var(--heading); stroke-width: 3px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.dir-list { list-style: none; margin: 0; padding: 0; }
+.dir-room { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.dir-room:first-child { padding-top: 0; }
+.dir-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.dir-sub, .dir-here { color: var(--muted); }
+.dir-check { width: 16px; height: 16px; margin-left: 6px; vertical-align: -2px; fill: none; stroke: var(--heading); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dir-exhibits { list-style: none; margin: 4px 0 0; padding: 0 0 0 16px; font-size: .95rem; }
+.dir-exhibits li { padding: 2px 0; }
+
+/* The placard */
+.placard h3 { margin: 16px 0 4px; font-size: 1.05rem; }
+.placard .modal-body > h3:first-child { margin-top: 0; }
+.placard p { margin: 0 0 8px; }
+.placard .term-help { margin-top: 16px; }
+.placard .modal-actions { margin-top: 16px; }
 
 /* Settings popover */
 #settings .segmented { width: 100%; }
@@ -160,6 +297,16 @@ main > .hint { margin-bottom: 0; }
 
 @media (max-width: 759px) {
   .stage { min-height: 280px; }
+  .view-main { gap: 8px; }
+  .view-main h2 { flex: 1 0 100%; font-size: 1rem; }
+  .view-btns { flex: 1 0 100%; }
+  .view-btns button { padding: 2px 6px; white-space: normal; line-height: 1.15; font-size: .95rem; }
+  .view-acts { margin-left: 0; }
+}
+@media (max-width: 599px) {
+  .dir-cols { grid-template-columns: 1fr; }
+  .dir-label { display: none; }
+  .dir-svg { max-height: 40vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {

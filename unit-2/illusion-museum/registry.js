@@ -4,7 +4,8 @@
  * file that registers itself here, and script.js builds whatever is registered. A new one is a
  * new file plus one <script> line in index.html, in this order:
  *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, traveler.js, fox.js,
- *   rooms/<id>.js…, exhibits/<id>.js…, script.js
+ *   directory.js, rooms/<id>.js…, exhibits/<id>.js…, script.js
+ * (topics.js, terms.js, ui.js and term-help.js come first: the placards' term help.)
  * (Classic scripts, not ES modules, because pages must work from file://.)
  *
  * COORDINATES — metres from the rotunda's centre: x east, y up, z south (north is −z), as in
@@ -52,27 +53,74 @@
  *   attention; passages twisting-hall and spiral-stair. Directory order: hub 0, balcony 10,
  *   depth 20, expectations 30, light-and-color 40, motion 50, gestalt-garden 60, attention 70.
  *
- * EXHIBIT — APPSYCH_MUSEUM.exhibit({ … }). Fields:
+ * EXHIBIT — APPSYCH_MUSEUM.exhibit({ … }). Every exhibit is seen the same way: step into its
+ *   ring and press E; See it (the view where the illusion works), Reveal it (other views), Explain
+ *   it (the placard); Back or Esc returns to the character. Fields:
  *   id        required; lowercase-hyphenated, never changed once live (?exhibit= links use it)
  *   title     required; as on its placard and in the directory ("Hollow mask")
  *   room      required; a room id
  *   kind      required: "pedestal" (a small model in a nook; you jump into its own space) or
  *             "full" (built into the hall; its ring locks the camera to the eye point)
- *   slot      pedestals: { bay: 1, side: "left" }, a "nook" of its room's bays, one exhibit each
- *   ring      full size: { at: [x, y, z], facing } where the player stands and looks
- *   terms     term ids from terms.js (term help on the placard); ced: CED codes
- *   build     required: function (ctx) that adds its model (pedestal) or its piece of the hall
- *             (full) to ctx.group
- *   The view (See it, Reveal it), the cameras and the placard text are settled in step 8,
- *   with the first test exhibits; this file then documents them here.
+ *   slot      pedestals: { bay: 1, side: "left" }, a "nook" of its room's bays, one exhibit each.
+ *             script.js builds the pedestal, the ring at the nook's mouth, a lamp over it (one of
+ *             the lamps that share the four real lights) and a pool of light on the back wall
+ *             (kit.js, NOOK FRAME)
+ *   ring      full size: { at: [x, y, z], facing }: where the player stands (world coordinates)
+ *             and the compass bearing the character turns to; script.js draws the ring
+ *   build     required: function (ctx). A pedestal adds the small model on its pedestal, built
+ *             with ctx.kit in the nook frame (kit.js, NOOK FRAME: y = 0 is the pedestal's top, the
+ *             model faces +z, toward the player); it may animate with ctx.animate. A full-size
+ *             exhibit adds its piece of the hall (ctx.kit in the room's frame) and returns its
+ *             HOOKS (below)
+ *   space     pedestals, required: function (sctx) that builds the illusion at full size in its
+ *             own scene (SPACE CONTEXT, below), the first time the player jumps in; returns its
+ *             HOOKS. While the player is inside, only that scene is drawn
+ *   views     required: [{ id, label, eye, look, fov, orbit, split }, …]. The first is See it
+ *             (labelled "See it"); the others are Reveal it, as buttons in this order:
+ *               id, label  unique within the exhibit; the button's words ("From above")
+ *               eye, look  [x, y, z]: the camera and the point it looks at. World coordinates for
+ *                          a full-size exhibit (See it's eye is the ring's spot at eye height),
+ *                          the space's own for a pedestal
+ *               fov        vertical field of view in degrees (default 50)
+ *               orbit      optional, { pitch: [min, max] } in degrees (default [5, 80]): the player
+ *                          turns the camera round look (drag, ← → ↑ ↓) and the wheel moves it in
+ *                          and out; it opens at eye
+ *               split      optional, [idA, idB]: two other views (neither a split) drawn side by
+ *                          side, or stacked on a tall stage, each with its own camera; no eye or look
+ *             Moving between views glides the camera (a cut under reduced motion). A full-size
+ *             exhibit's camera takes "up" from the room at its eye (ROOM, up).
+ *   placard   required: { saw, why, tryThis }: plain text for "What you saw", "Why it happens"
+ *             and "Try this" (tryThis optional); a blank line starts a new paragraph. The terms
+ *             follow, each opening to its definition (term help).
+ *   terms     term ids from terms.js (the placard's terms); ced: CED codes
+ *   HOOKS     the object build (full size) or space (pedestal) returns; every field optional:
+ *     update(dt, view)   each frame while the exhibit is open (view: the current view's id).
+ *                        Under reduced motion nothing moves unless the player asks
+ *     view(id)           the view changed (also on opening, with the first view's id)
+ *     controls(el)       on opening: add the exhibit's own controls to el (an empty .row under the
+ *                        views; theme classes, short sentence-case labels); el is shown if filled
+ *     drag(dx, dy, view) a drag on the stage in pixels, in a view that doesn't orbit
+ *     key(code, view)    a key pressed in the exhibit (e.code); return true if it was used
+ *     leave()            the player left the exhibit
+ *   Test exhibits (exhibits/test.js) register only with ?dev: one of each kind.
+ *
+ * SPACE CONTEXT — what space(sctx) gets:
+ *   sctx.THREE, sctx.pal, sctx.rng, sctx.dev   as in BUILD CONTEXT
+ *   sctx.scene     the exhibit's own THREE.Scene, its background the dark gallery
+ *                  (--art-gallery), no fog. None of the museum's lights are in it: add your own
+ *   sctx.kit       a builder (kit.js) in the space's coordinates, for the shared textures and
+ *                  materials and boxes (no collision: the player doesn't walk here)
+ *   sctx.quality   "high" or "low" when built; tag pieces with userData.quality, as in rooms
+ *   sctx.reduced() whether to keep still (reduced motion), asked each time
  *
  * BUILD CONTEXT — what build(ctx) gets:
  *   ctx.THREE   the Three.js namespace
  *   ctx.group   a THREE.Group already in the scene, named after the room or exhibit; add to it
  *   ctx.pal     the art palette as THREE.Color values (style.css's --art-* names without the
  *               prefix, in camelCase: ctx.pal.stoneDark)
- *   ctx.frame   the room's frame (COORDINATES), or frame(0) for the hub; step 8 adds a nook's
- *               frame for pedestals
+ *   ctx.frame   the room's frame (COORDINATES), or frame(0) for the hub (a pedestal's build
+ *               gets its room's frame too, but ctx.kit builds in the nook frame)
+ *   ctx.nook    pedestals: kit.nook()'s answer (matrix, pedestal, ring, facing, top)
  *   ctx.room    the room's entry (for an exhibit, the room it stands in)
  *   ctx.quality "high" or "low" when it was built. The setting can change later without a
  *               rebuild, so anything that differs by quality is tagged instead:
@@ -103,7 +151,8 @@
  *                                               building and skips any entry with an error
  *   APPSYCH_MUSEUM.rng(seed)                  a seeded random number function
  *   Added by the other files: .collision (collision.js), .kit (kit.js), .traveler (traveler.js,
- *   the character's model) and .fox (fox.js, the fox's model); each documents itself at its top.
+ *   the character's model), .fox (fox.js, the fox's model) and .directory (directory.js, the
+ *   fox's directory: map and list); each documents itself at its top.
  */
 window.APPSYCH_MUSEUM = (function () {
   'use strict';
@@ -196,7 +245,26 @@ window.APPSYCH_MUSEUM = (function () {
       if (r.kind === 'annex' && r.parent && !getRoom(r.parent)) p('error', 'room ' + r.id, 'parent ' + r.parent + ' is not a room', r);
     });
 
-    var T = window.APPSYCH_TOPICS && window.APPSYCH_TERMS ? window.APPSYCH_TOPICS : null;   // term help needs terms.js (step 8)
+    var T = window.APPSYCH_TOPICS && window.APPSYCH_TERMS ? window.APPSYCH_TOPICS : null;   // term help needs terms.js
+    function checkViews(e, w) {
+      var vs = e.views;
+      if (!Array.isArray(vs) || !vs.length) { p('error', w, 'views must list at least See it', e); return; }
+      var ids = {};
+      vs.forEach(function (v, i) {
+        var vw = w + ', view ' + (v && v.id || '#' + (i + 1));
+        if (!v || !v.id || ids[v.id]) { p('error', vw, 'every view needs a unique id', e); return; }
+        ids[v.id] = v;
+        if (!v.label) p('warn', vw, 'missing label');
+        if (v.split) return;
+        if (!isPoint(v.eye, 3) || !isPoint(v.look, 3)) p('error', vw, 'eye and look must be [x, y, z]', e);
+      });
+      if (vs[0] && vs[0].split) p('error', w, 'the first view (See it) can\'t be a split', e);
+      vs.forEach(function (v) {
+        if (!v || !v.split) return;
+        if (!Array.isArray(v.split) || v.split.length !== 2 || !v.split.every(function (id) { return ids[id] && !ids[id].split; }))
+          p('error', w + ', view ' + v.id, 'split must name two other views that aren\'t splits', e);
+      });
+    }
     exhibits.forEach(function (e, i) {
       var w = 'exhibit ' + (e.id || '#' + (i + 1));
       e._bad = false;
@@ -218,9 +286,14 @@ window.APPSYCH_MUSEUM = (function () {
           if (taken[key]) p('error', w, 'nook already taken by ' + taken[key], e);
           taken[key] = e.id;
         }
+        if (typeof e.space !== 'function') p('error', w, 'a pedestal needs space(sctx)', e);
       } else if (e.kind === 'full') {
         if (!e.ring || !isPoint(e.ring.at, 3)) p('error', w, 'ring.at must be [x, y, z]', e);
+        else if (typeof e.ring.facing !== 'number') p('warn', w, 'ring.facing missing (compass degrees)');
       }
+      checkViews(e, w);
+      var pl = e.placard || {};
+      if (typeof pl.saw !== 'string' || typeof pl.why !== 'string') p('warn', w, 'placard needs saw and why (text)');
       if (!Array.isArray(e.terms)) p('warn', w, 'missing terms');
       else if (T) e.terms.forEach(function (t) { if (!T.getTerm(t)) p('warn', w, 'unknown term ' + t); });
       if (!Array.isArray(e.ced) || !e.ced.length) p('warn', w, 'missing ced codes');

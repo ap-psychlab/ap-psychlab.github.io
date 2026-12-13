@@ -8,18 +8,23 @@
 <link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
 <link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/question-extras.css">
 <link rel="stylesheet" href="style.css">
 <script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/terms.js" defer></script>
 <script src="../../shared/data/interactives.js" defer></script>
 <script src="../../shared/ui.js" defer></script>
+<script src="../../shared/term-help.js" defer></script>
 <script src="../../shared/vendor/three.min.js" defer></script>
 <script src="registry.js" defer></script>
 <script src="collision.js" defer></script>
 <script src="kit.js" defer></script>
 <script src="traveler.js" defer></script>
 <script src="fox.js" defer></script>
+<script src="directory.js" defer></script>
 <script src="rooms/hub.js" defer></script>
 <script src="rooms/depth.js" defer></script>
+<script src="exhibits/test.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
@@ -75,9 +80,69 @@
       </div>
     </div>
 
+    <div class="fade" id="fade" aria-hidden="true"></div>
+
+    <button class="btn alt fox-btn" type="button" id="foxBtn" title="Talk to the fox (F)" hidden>Fox<kbd class="key-chip" aria-hidden="true">F</kbd></button>
+    <button class="btn prompt" type="button" id="prompt" hidden><kbd class="key-chip" aria-hidden="true">E</kbd><span id="promptText"></span></button>
+
+    <div class="bubble" id="bubble" role="dialog" aria-labelledby="bubbleText" hidden>
+      <p id="bubbleText">Need a shortcut? I can take you to any room in the hall.</p>
+      <div class="row">
+        <button class="btn" type="button" id="warpBtn">Warp…</button>
+        <button class="btn ghost" type="button" id="bubbleClose">Never mind</button>
+      </div>
+    </div>
+
+    <div class="view-bar" id="viewBar" role="region" aria-labelledby="viewTitle" hidden>
+      <div class="view-main">
+        <h2 id="viewTitle"></h2>
+        <div class="segmented view-btns" role="group" aria-label="View" id="viewBtns"></div>
+        <div class="view-acts">
+          <button class="btn" type="button" id="explainBtn">What’s going on?</button>
+          <button class="btn ghost" type="button" id="backBtn">Back</button>
+        </div>
+      </div>
+      <div class="row view-controls" id="viewControls" hidden></div>
+    </div>
+
     <div class="dev-readout" id="readout" aria-hidden="true" hidden></div>
   </div>
   <p class="hint" id="stageHint"><span class="keys-hint"><b>Move:</b> W A S D or ↑ ↓ (hold Shift to walk). <b>Camera:</b> drag, or ← →; scroll to zoom.</span><span class="touch-hint"><b>Move:</b> drag on the left (all the way out to run). <b>Camera:</b> drag on the right.</span></p>
 </main>
+
+<dialog class="modal wide" id="directory" aria-labelledby="dirTitle">
+  <div class="modal-head">
+    <h2 id="dirTitle">Where to?</h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <p class="hint dir-intro">The fox can take you to any room. Pick one on the map or in the list.</p>
+    <div class="dir-cols">
+      <div class="dir-map" id="dirMap"></div>
+      <div class="dir-rooms" id="dirList"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal placard" id="placard" aria-labelledby="placardTitle">
+  <div class="modal-head">
+    <h2 id="placardTitle"></h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <h3>What you saw</h3>
+    <div id="placardSaw"></div>
+    <h3>Why it happens</h3>
+    <div id="placardWhy"></div>
+    <div id="placardTryWrap">
+      <h3>Try this</h3>
+      <div id="placardTry"></div>
+    </div>
+    <div class="term-help" id="placardTerms" hidden></div>
+    <div class="row modal-actions">
+      <button class="btn" type="button" data-ui="close">Back to the exhibit</button>
+    </div>
+  </div>
+</dialog>
 </body>
 </html>

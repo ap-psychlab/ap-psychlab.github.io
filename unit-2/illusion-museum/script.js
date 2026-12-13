@@ -2,7 +2,9 @@
    the quality setting, building the registered rooms and exhibits (registry.js) with the kit
    (kit.js) and their collision shapes (collision.js), the warp stones, the character (its model
    in traveler.js) and its controller, the follow camera, the fox (its model in fox.js) following
-   your footsteps, the draw loop, and ?dev. Exhibits, the prompt and the fox's warps: step 8.
+   your footsteps, the exhibits (rings, the prompt, the jump into a pedestal's own space, the
+   locked camera of a full-size one, See it / Reveal it views, the placard), talking to the fox
+   (its speech bubble, the directory in directory.js, warping), the draw loop, and ?dev.
 
    Test options (listed here and in the plan):
      ?dev   readout (frame time, draw calls, triangles, size, quality, camera, where you are,
@@ -15,7 +17,10 @@
             (steps the game with keys held, e.g. ["KeyW"]), .cam(yawDeg, pitchDeg, zoom),
             .motion(reduced: true / false / null for the device's setting), .loop(on), .render(),
             .state(), .problems(), .quality("low"), .shapes(on), .probe(x, y, z),
-            .map(x0, z0, x1, z1, step, y)
+            .map(x0, z0, x1, z1, step, y); exhibits and the fox: .act() (what E does now),
+            .enter(exhibitId) (from its ring), .leave(), .show(viewId), .placard(), .fox() (the
+            speech bubble), .directory(), .go(warpId) (warp with the fade)
+            The test exhibits (exhibits/test.js) register only with ?dev.
      ?still (with ?dev) no draw loop: nothing moves until a script calls .tick() and .render()
      ?tails=<n> (with ?dev) the fox with n tails, 1 to 9, to compare (fox.js's TAILS is the default)
    No player-facing randomness, so no ?seed (the scenery uses a fixed seed: registry.js rng; the
@@ -42,7 +47,9 @@
   var MOVE = { walk: 1.9, run: 5.2 };                 // m/s; running is the default, Shift walks
   var CAM = { dist: 5.0, height: 1.55, pitch: 16, fov: 55, zoomMin: 0.45, zoomMax: 1.7, hideBelow: 0.7, followAfter: 1.2 };
   var BODY = { radius: 0.3, spheres: [0.65, 1.35], stepUp: 0.45, snap: 0.4, gravity: 20 };
-  var FOX = { gap: 1.8, side: 0.75, blinkAfter: 9, talk: 1.4 };
+  var FOX = { gap: 1.8, side: 0.75, blinkAfter: 9, talk: 1.4, faceCos: 0.34, stay: 2.6 };   // talk: within 1.4 m and facing it (within 70°); a seated fox stays while you're within stay m
+  var RING = { r: 0.75, dy: 1.2 };   // in a ring: within r of its centre on the floor (and dy of its height)
+  var TIME = { lean: 0.65, fadeOut: 0.3, fadeIn: 0.35, glide: 0.9, view: 0.8, cut: 0.2 };   // seconds: the jump in, fades, glides
   var D2R = Math.PI / 180;
 
   function $(id) { return document.getElementById(id); }
@@ -64,7 +71,7 @@
   $('reloadBtn').addEventListener('click', function () { location.reload(); });
 
   /* ---------- Can this device draw it? ---------- */
-  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox) {
+  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.directory) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
     return;
   }
@@ -87,7 +94,7 @@
   var PAL_NAMES = ['stone', 'stone-dark', 'column', 'floor-a', 'floor-b', 'grout', 'moss', 'grass', 'grass-deep',
     'sky-top', 'sky-horizon', 'sky-light', 'sun', 'haze', 'bounce', 'shaft', 'glow', 'lamp', 'warp',
     'robe', 'robe-cape', 'robe-gold', 'robe-key', 'robe-line', 'robe-fold-dark', 'robe-fold-light', 'robe-motif',
-    'legs', 'hood-shade', 'eyes', 'fox-core', 'fox-rim', 'fox-eye', 'fox-glow'];
+    'legs', 'hood-shade', 'eyes', 'fox-core', 'fox-rim', 'fox-eye', 'fox-glow', 'ring', 'gallery'];
   var pal = {};
   (function () {
     var cs = getComputedStyle(document.documentElement);
@@ -221,9 +228,10 @@
     trail.length = 0; trail.push(ctl.pos.clone());
     frameAxes(yaw, _fwd, _right);
     fox.pos.copy(ctl.pos).addScaledVector(_right, -0.9).addScaledVector(_fwd, -0.4);   // on the left: the start's warp stone is on the right
-    fox.heading = yaw; fox.vel.set(0, 0, 0); fox.blink = 0; fox.blinkTo = null; fox.sit = 0; fox.idle = 0;
+    fox.heading = yaw; fox.vel.set(0, 0, 0); fox.blink = 0; fox.blinkA = 1; fox.blinkTo = null; fox.sit = 0; fox.idle = 0;
     upAt(fox.pos, fox.up);
-    foxModel.fade(1);
+    var r = roomAt(ctl.pos);
+    if (r) visited.add(r.id);
   }
   function startWarp() {
     var hub = M.rooms().filter(function (r) { return r.kind === 'hub' && !r._bad; })[0];
@@ -246,6 +254,7 @@
     canvas.classList.remove('dragging');
   }
   function inputVec() {
+    if (!walking()) return { x: 0, y: 0, m: 0, run: false };   // a view, the bubble or a fade is in charge
     var x = 0, y = 0;
     if (keys.has('KeyW') || keys.has('ArrowUp')) y += 1;
     if (keys.has('KeyS') || keys.has('ArrowDown')) y -= 1;
@@ -315,7 +324,7 @@
   var foxModel = M.fox.create(THREE, pal, { glowTex: kit.tex.glow, tails: TAILS });
   scene.add(foxModel.root);
   foxModel.extras.forEach(function (o) { scene.add(o); });
-  var fox = { pos: new V3(), vel: new V3(), up: new V3(0, 1, 0), heading: 0, idle: 0, blink: 0, blinkTo: null, sit: 0, speed: 0 };
+  var fox = { pos: new V3(), vel: new V3(), up: new V3(0, 1, 0), heading: 0, idle: 0, blink: 0, blinkA: 1, blinkTo: null, sit: 0, speed: 0 };
   var _ft = new V3(), _fd = new V3(), _fq = new Q(), _fu = new V3(), _fr = new V3(), _fi = new Q(), _fl = new V3();
   function stepFox(dt) {
     // a point on the trail FOX.gap metres behind the character, nudged to one side when that side is clear
@@ -333,13 +342,15 @@
     if (sideOk) _ft.addScaledVector(_fr, FOX.side);
     _fd.subVectors(_ft, fox.pos);
     var dist = _fd.length();
-    if (fox.blink > 0) {   // fading out, then in beside the character
+    if (fox.blink > 0) {   // fading out, then in beside the character (step() applies blinkA)
       fox.blink -= dt;
-      foxModel.fade(Math.abs(fox.blink - 0.25) / 0.25);
+      fox.blinkA = Math.min(1, Math.abs(fox.blink - 0.25) / 0.25);
       if (fox.blink < 0.25 && fox.blinkTo) { fox.pos.copy(fox.blinkTo); fox.blinkTo = null; }
-      if (fox.blink <= 0) { fox.blink = 0; foxModel.fade(1); }
+      if (fox.blink <= 0) { fox.blink = 0; fox.blinkA = 1; }
     } else if (dist > FOX.blinkAfter) { fox.blink = 0.5; fox.blinkTo = _ft.clone(); }
-    var want = dist < 0.25 ? 0 : Math.min(MOVE.run * 1.25, dist * 2.6);
+    // a seated fox stays put while you're near it, so you can turn to it and talk
+    var stay = fox.sit > 0.5 && fox.pos.distanceTo(ctl.pos) < FOX.stay && fox.blink === 0;
+    var want = dist < 0.25 || stay ? 0 : Math.min(MOVE.run * 1.25, dist * 2.6);
     _fd.normalize().multiplyScalar(want);
     fox.vel.lerp(_fd, 1 - Math.exp(-dt * 6));
     fox.pos.addScaledVector(fox.vel, dt);
@@ -392,8 +403,8 @@
   }
   function stepCamera(dt) {
     var turn = 0;
-    if (keys.has('ArrowLeft')) turn += 1;
-    if (keys.has('ArrowRight')) turn -= 1;
+    if (walking() && keys.has('ArrowLeft')) turn += 1;
+    if (walking() && keys.has('ArrowRight')) turn -= 1;
     if (turn) { cam.yaw += turn * 2.2 * dt; cam.lastManual = clock; }
     // swing in behind the character while it walks, unless the player turned the camera lately
     if (ctl.speed > 0.5 && clock - cam.lastManual > CAM.followAfter) {
@@ -403,6 +414,401 @@
     cam.dist = CAM.dist * cam.zoom;
     followPose(dt, cam.pos, cam.look);
     camera.position.copy(cam.pos); camera.up.copy(ctl.upS); camera.lookAt(cam.look);
+    if (camera.fov !== CAM.fov) { camera.fov = CAM.fov; camera.updateProjectionMatrix(); }
+  }
+  // the follow camera's pose with no easing (where leaving a full-size exhibit glides back to)
+  function followTarget(out) {
+    cam.dist = CAM.dist * cam.zoom; cam.cur = 99; cam.tgt = [0, 0]; cam.oy = cam.op = 0;
+    followPose(0, out.eye, out.look);
+    out.fov = CAM.fov; out.up.copy(ctl.upS);
+    return out;
+  }
+
+  /* ---------- Exhibits: rings, the prompt, and viewing one (See it, Reveal it, Explain it) ----------
+     mode is "walk", or "view" while an exhibit is open. A transition (seq) runs the jump into a
+     pedestal (lean toward the model and fade, then its own space fades in), the glide to a
+     full-size exhibit's eye point, leaving, and warping; while one runs nothing else acts. */
+  var shows = [];            // built exhibits: { def, kind, ring (V3), facing, nook, lean (pose), hooks, space }
+  var mode = 'walk';
+  var open = null;           // the open exhibit (one of shows)
+  var viewI = 0;             // its current view (an index into def.views)
+  var viewing = false;       // its views drive the camera (false while gliding in or out)
+  var inside = false;        // drawing a pedestal's own space instead of the museum
+  var seq = null;            // { list: [{ dur, tick(k) }], i, t }
+  var fadeA = 0, fadeShown = -1;
+  var foxVis = 1;            // the fox fades out while a full-size exhibit is viewed
+  var glide = null;          // { from (pose), t, dur }: gliding between views
+  var orbit = { yaw: 0, pitch: 0, dist: 5, d0: 5, min: 0, max: 0 };
+  var camera2 = new THREE.PerspectiveCamera(50, 1, 0.05, 600);   // a split view's second camera
+  var seen = new Set(), visited = new Set();
+  var target = null, promptKey = '';   // what E does now: { kind: "exhibit", show } or { kind: "fox" }
+  var bubbleOpen = false;
+
+  function walking() { return mode === 'walk' && !seq && !bubbleOpen; }
+  function newPose() { return { eye: new V3(), look: new V3(), fov: CAM.fov, up: new V3(0, 1, 0) }; }
+  var pose = newPose(), _pose = newPose(), _pose2 = newPose();
+  function copyPose(a, b) { a.eye.copy(b.eye); a.look.copy(b.look); a.fov = b.fov; a.up.copy(b.up); return a; }
+  function ease(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+  function mixPose(out, a, b, k) {
+    out.eye.lerpVectors(a.eye, b.eye, k); out.look.lerpVectors(a.look, b.look, k);
+    out.fov = a.fov + (b.fov - a.fov) * k;
+    out.up.lerpVectors(a.up, b.up, k);
+    if (out.up.lengthSq() < 0.25) out.up.copy(b.up); else out.up.normalize();
+    return out;
+  }
+  function setCam(c, p) {
+    c.position.copy(p.eye); c.up.copy(p.up); c.lookAt(p.look);
+    if (Math.abs(c.fov - p.fov) > 1e-4) { c.fov = p.fov; c.updateProjectionMatrix(); }
+  }
+  function camPose(out) {
+    out.eye.copy(camera.position); out.look.copy(camera.position).add(camera.getWorldDirection(_t).multiplyScalar(5));
+    out.fov = camera.fov; out.up.copy(camera.up);
+    return out;
+  }
+  function hooksOf(s) { return (s.kind === 'pedestal' ? s.space && s.space.hooks : s.hooks) || {}; }
+  function callHook(s, name) {
+    var h = hooksOf(s), args = Array.prototype.slice.call(arguments, 2);
+    if (typeof h[name] !== 'function') return undefined;
+    try { return h[name].apply(h, args); }
+    catch (err) { console.error('[museum] exhibit ' + s.def.id + ': ' + name + '() failed', err); return undefined; }
+  }
+  function viewOf(id) { return open ? open.def.views.filter(function (v) { return v.id === id; })[0] : null; }
+  function curView() { return open ? open.def.views[viewI] : null; }
+
+  // a view's camera: its eye and look, or (an orbit view now open) round look at the player's angle
+  function viewPose(v, out) {
+    out.look.fromArray(v.look);
+    if (v.orbit && v === curView()) {
+      var cp = Math.cos(orbit.pitch);
+      out.eye.set(Math.sin(orbit.yaw) * cp, Math.sin(orbit.pitch), Math.cos(orbit.yaw) * cp).multiplyScalar(orbit.dist).add(out.look);
+    } else out.eye.fromArray(v.eye);
+    out.fov = v.fov || 50;
+    if (open && open.kind === 'full') upAt(out.eye, out.up); else out.up.set(0, 1, 0);
+    return out;
+  }
+
+  /* transitions: each step runs for dur seconds with k from 0 to 1 (dur 0: once) */
+  function runSeq(list) { seq = { list: list, i: 0, t: 0 }; }
+  function stepSeq(dt) {
+    while (seq) {
+      var s = seq.list[seq.i];
+      seq.t += dt; dt = 0;
+      var k = s.dur > 0 ? Math.min(1, seq.t / s.dur) : 1;
+      s.tick(k);
+      if (k < 1) return;
+      seq.t = 0; seq.i++;
+      if (seq.i >= seq.list.length) seq = null;
+    }
+  }
+  function fades(dur, from, to) { return { dur: dur, tick: function (k) { fadeA = from + (to - from) * k; } }; }
+  function once(fn) { return { dur: 0, tick: fn }; }
+
+  /* Entering: a pedestal leans toward its model and fades into its own space; a full-size
+     exhibit glides to its eye point (both a short fade under reduced motion) */
+  function enterExhibit(s) {
+    if (!walking() || !s) return false;
+    closeBubble(false);
+    setPrompt(null);
+    mode = 'view'; open = s; viewI = 0; viewing = false; inside = false; glide = null;
+    seen.add(s.def.id);
+    var red = reducedMotion(), from = camPose(newPose()), list = [];
+    var faceYaw = -s.facing * D2R;
+    function turn() { ctl.heading = cam.yaw = faceYaw; cam.lastManual = clock; }
+    if (s.kind === 'pedestal') {
+      if (red) list.push(fades(TIME.cut, 0, 1));
+      else list.push({ dur: TIME.lean, tick: function (k) { setCam(camera, mixPose(pose, from, s.lean, ease(k))); fadeA = Math.max(0, (k - 0.45) / 0.55); } });
+      list.push(once(function () {
+        turn();
+        if (!buildSpace(s)) { endView(); return; }   // its space failed to build: back to the hall
+        inside = true;
+        beginView();
+      }));
+      list.push(fades(TIME.fadeIn, 1, 0));
+    } else {
+      if (red) list.push(fades(TIME.cut, 0, 1));
+      else list.push({ dur: TIME.glide, tick: function (k) {
+        viewPose(s.def.views[0], _pose);
+        setCam(camera, mixPose(pose, from, _pose, ease(k)));
+        foxVis = 1 - k;
+      } });
+      list.push(once(function () { foxVis = 0; turn(); beginView(); }));
+      if (red) list.push(fades(TIME.cut, 1, 0));
+    }
+    runSeq(list);
+    return true;
+  }
+  // the views take over: See it, the view bar, the exhibit's own controls
+  function beginView() {
+    viewing = true;
+    fillViewBar(open);
+    openView(0, true);
+    var first = $('viewBtns').querySelector('button');
+    if (first) first.focus({ preventScroll: true });
+  }
+  function openView(i, instant) {
+    var vs = open.def.views;
+    if (i < 0 || i >= vs.length) return;
+    var v = vs[i];
+    if (!instant && !reducedMotion() && !v.split && !vs[viewI].split) glide = { from: copyPose(newPose(), pose), t: 0, dur: TIME.view };
+    else glide = null;
+    viewI = i;
+    if (v.orbit) {
+      var d = new V3().fromArray(v.eye).sub(new V3().fromArray(v.look)), pr = (v.orbit.pitch || [5, 80]);
+      orbit.dist = orbit.d0 = d.length() || 1;
+      orbit.yaw = Math.atan2(d.x, d.z); orbit.pitch = Math.asin(Math.max(-1, Math.min(1, d.y / orbit.dist)));
+      orbit.min = pr[0] * D2R; orbit.max = pr[1] * D2R;
+    }
+    Array.prototype.forEach.call($('viewBtns').children, function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+    setHint();
+    callHook(open, 'view', v.id);
+    if (!viewing) return;
+    stepView(0);
+  }
+  function stepView(dt) {
+    var v = curView();
+    if (v.split) {
+      setCam(camera, viewPose(viewOf(v.split[0]), pose));
+      setCam(camera2, viewPose(viewOf(v.split[1]), _pose2));
+      return;
+    }
+    if (v.orbit && dt > 0) {
+      var t = 0, p = 0;
+      if (keys.has('ArrowLeft')) t -= 1;
+      if (keys.has('ArrowRight')) t += 1;
+      if (keys.has('ArrowUp')) p += 1;
+      if (keys.has('ArrowDown')) p -= 1;
+      orbit.yaw += t * 1.4 * dt;
+      orbit.pitch = Math.max(orbit.min, Math.min(orbit.max, orbit.pitch + p * 1.0 * dt));
+    }
+    viewPose(v, _pose);
+    if (glide) {
+      glide.t += dt;
+      var k = Math.min(1, glide.t / glide.dur);
+      mixPose(pose, glide.from, _pose, ease(k));
+      if (k >= 1) glide = null;
+    } else copyPose(pose, _pose);
+    setCam(camera, pose);
+  }
+
+  function leaveExhibit() {
+    if (mode !== 'view' || seq || !open) return false;
+    var s = open, red = reducedMotion(), list = [];
+    callHook(s, 'leave');
+    hideViewBar();
+    if (s.kind === 'pedestal' || red) {
+      list.push(fades(red ? TIME.cut : TIME.fadeOut, 0, 1));
+      list.push(once(function () { viewing = false; inside = false; endView(); }));
+      list.push(fades(red ? TIME.cut : TIME.fadeIn, 1, 0));
+    } else {
+      viewing = false;
+      var from = copyPose(newPose(), pose), to = newPose();
+      list.push({ dur: TIME.glide, tick: function (k) { followTarget(to); setCam(camera, mixPose(pose, from, to, ease(k))); foxVis = k; } });
+      list.push(once(endView));
+    }
+    runSeq(list);
+    canvas.focus({ preventScroll: true });
+    return true;
+  }
+  function endView() {
+    mode = 'walk'; open = null; viewing = false; inside = false; glide = null; foxVis = 1;
+    camera.clearViewOffset();
+    hideViewBar();
+    setHint();
+  }
+
+  // a pedestal's own space, built the first time the player jumps in
+  function buildSpace(s) {
+    if (s.space) return !s.space.failed;
+    var sc = new THREE.Scene();
+    sc.background = pal.gallery.clone();
+    var sctx = {
+      THREE: THREE, pal: pal, scene: sc, group: sc, dev: DEV, quality: quality, reduced: reducedMotion,
+      rng: M.rng(SCENERY_SEED + 1000 + shows.indexOf(s)), frame: M.frame(0), collide: function () {}
+    };
+    sctx.kit = kit.builder(sctx);
+    try {
+      var hooks = s.def.space(sctx) || {};
+      sctx.kit.flush();
+      s.space = { scene: sc, hooks: hooks };
+      qualityOf(sc);
+    } catch (err) {
+      s.space = { failed: true, scene: sc, hooks: {} };
+      problems.push({ level: 'error', where: 'exhibit ' + s.def.id, text: 'space() failed: ' + err.message });
+      console.error('[museum] exhibit ' + s.def.id + ': space() failed', err);
+      return false;
+    }
+    return true;
+  }
+
+  /* The view bar: title, view buttons, the placard, Back; the exhibit's own controls below */
+  function fillViewBar(s) {
+    $('viewTitle').textContent = s.def.title;
+    var btns = $('viewBtns');
+    btns.textContent = '';
+    s.def.views.forEach(function (v, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = v.label || v.id;
+      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () { if (viewing && !seq && i !== viewI) openView(i); });
+      btns.appendChild(b);
+    });
+    btns.hidden = s.def.views.length < 2;
+    var ctrl = $('viewControls');
+    ctrl.textContent = '';
+    callHook(s, 'controls', ctrl);
+    ctrl.hidden = !ctrl.children.length;
+    $('viewBar').hidden = false;
+    $('foxBtn').hidden = true;
+  }
+  function hideViewBar() { $('viewBar').hidden = true; }
+  $('backBtn').addEventListener('click', function () { leaveExhibit(); });
+  $('explainBtn').addEventListener('click', function () { openPlacard(); });
+
+  /* The placard: what you saw, why, try this, and the terms with their definitions (term help) */
+  function paras(el, text) {
+    el.textContent = '';
+    String(text || '').split(/\n\s*\n/).forEach(function (t) {
+      if (!t.trim()) return;
+      var p = document.createElement('p'); p.textContent = t.trim(); el.appendChild(p);
+    });
+  }
+  function openPlacard() {
+    if (!open || !UI || !UI.openModal) return;
+    var d = open.def, pl = d.placard || {};
+    $('placardTitle').textContent = d.title;
+    paras($('placardSaw'), pl.saw); paras($('placardWhy'), pl.why);
+    $('placardTryWrap').hidden = !pl.tryThis;
+    paras($('placardTry'), pl.tryThis);
+    var th = $('placardTerms'), T = window.APPSYCH_TOPICS, TH = window.APPSYCH_TERM_HELP;
+    var ids = (d.terms || []).filter(function (id) { return T && T.getTerm && T.getTerm(id); });
+    if (TH && ids.length) {
+      // term-help.js lists a question's terms; a placard has no question, so its heading is
+      // changed and the "(Choice …)" labels are dropped
+      TH.mount(th, { id: 'exhibit:' + d.id, term: null, stem: '', choiceRefs: ids }, ids.map(function (id, i) { return { label: 'placard', orig: i }; }));
+      var title = th.querySelector('.th-title');
+      if (title) title.textContent = 'Terms in this exhibit';
+      Array.prototype.forEach.call(th.querySelectorAll('.th-where'), function (n) { n.remove(); });
+    } else th.hidden = true;
+    UI.openModal('placard');
+  }
+
+  /* What E does now, and the prompt that shows it */
+  var _rd = new V3();
+  function findTarget() {
+    if (!walking() || free || !ready) return null;
+    for (var i = 0; i < shows.length; i++) {
+      var s = shows[i];
+      _rd.subVectors(ctl.pos, s.ring);
+      var dy = _rd.dot(ctl.up);
+      _rd.addScaledVector(ctl.up, -dy);
+      if (_rd.lengthSq() < RING.r * RING.r && Math.abs(dy) < RING.dy) return { kind: 'exhibit', show: s };
+    }
+    if (fox.blink === 0 && foxVis > 0.5) {
+      _rd.subVectors(fox.pos, ctl.pos);
+      var d = _rd.length();
+      if (d < FOX.talk) {
+        frameAxes(ctl.heading, _fwd, _right);
+        _rd.addScaledVector(ctl.up, -_rd.dot(ctl.up));
+        if (_rd.lengthSq() < 1e-4 || _rd.normalize().dot(_fwd) > FOX.faceCos) return { kind: 'fox' };
+      }
+    }
+    return null;
+  }
+  function setPrompt(t) {
+    target = t;
+    var text = !t ? '' : t.kind === 'fox' ? 'Talk to the fox' : (t.show.kind === 'pedestal' ? 'Jump in: ' : 'Look: ') + t.show.def.title;
+    if (text === promptKey) return;
+    promptKey = text;
+    $('promptText').textContent = text;
+    $('prompt').hidden = !text;
+  }
+  function act() {
+    if (!target || !walking()) return false;
+    if (target.kind === 'fox') { openBubble(); return true; }
+    return enterExhibit(target.show);
+  }
+  $('prompt').addEventListener('click', function () { act(); });
+
+  /* The fox's speech bubble (E near the fox, the Fox button or F from anywhere) */
+  var _bp = new V3();
+  function openBubble() {
+    if (!walking() || !ready) return false;
+    if (fox.pos.distanceTo(ctl.pos) > 4 && fox.blink === 0) {   // too far to talk to: it blinks to your side
+      frameAxes(ctl.heading, _fwd, _right);
+      fox.blink = 0.5; fox.blinkTo = ctl.pos.clone().addScaledVector(_fwd, -1.5).addScaledVector(_right, -0.6);
+    }
+    bubbleOpen = true;
+    setPrompt(null);
+    $('foxBtn').hidden = true;
+    $('bubble').hidden = false;
+    placeBubble();
+    $('warpBtn').focus({ preventScroll: true });
+    return true;
+  }
+  function closeBubble(refocus) {
+    if (!bubbleOpen) return;
+    bubbleOpen = false;
+    $('bubble').hidden = true;
+    if (refocus) canvas.focus({ preventScroll: true });
+  }
+  // over the fox's head, kept inside the stage; at the bottom with no tail if the fox is off screen
+  function placeBubble() {
+    var b = $('bubble'), w = stage.clientWidth, h = stage.clientHeight, bw = b.offsetWidth, bh = b.offsetHeight;
+    _bp.copy(fox.pos).addScaledVector(fox.up, 0.8).project(camera);
+    var on = _bp.z < 1 && Math.abs(_bp.x) < 1 && Math.abs(_bp.y) < 1;
+    var x = on ? (_bp.x + 1) / 2 * w : w / 2, y = on ? (1 - _bp.y) / 2 * h - 16 : h - 24;
+    var left = Math.max(8, Math.min(w - bw - 8, x - bw / 2)), top = Math.max(8, Math.min(h - bh - 8, y - bh));
+    b.style.left = left + 'px'; b.style.top = top + 'px';
+    b.style.setProperty('--tail', Math.max(20, Math.min(bw - 20, x - left)) + 'px');
+    b.classList.toggle('no-tail', !on || top + bh > y + 2);
+  }
+  $('bubbleClose').addEventListener('click', function () { closeBubble(true); });
+  $('warpBtn').addEventListener('click', function () { closeBubble(false); openDirectory(); });
+  $('foxBtn').addEventListener('click', function () { if (bubbleOpen) closeBubble(true); else openBubble(); });
+
+  /* The directory (directory.js draws it) and warping */
+  function findWarp(id) {
+    var w = null;
+    M.rooms().forEach(function (r) { if (!r._bad) (r.warps || []).forEach(function (x) { if (x.id === id) w = x; }); });
+    return w;
+  }
+  function openDirectory() {
+    if (!UI || !UI.openModal) return false;
+    var here = roomAt(ctl.pos), chosen = null;
+    M.directory.render($('dirMap'), $('dirList'), {
+      you: [ctl.pos.x, ctl.pos.z],
+      go: function (id) { chosen = id; UI.closeModal('directory'); },
+      rooms: M.rooms().filter(function (r) { return !r._bad && r.kind !== 'passage'; }).map(function (r) {
+        return {
+          id: r.id, name: r.name, sub: r.sub, kind: r.kind, outline: r.outline, warps: r.warps || [],
+          here: !!here && here.id === r.id, visited: visited.has(r.id),
+          exhibits: shows.filter(function (s) { return s.def.room === r.id; }).map(function (s) { return { id: s.def.id, title: s.def.title, seen: seen.has(s.def.id) }; })
+        };
+      })
+    });
+    UI.openModal('directory', { onClose: function () {
+      if (chosen) warpTo(chosen);
+      else canvas.focus({ preventScroll: true });
+    } });
+    return true;
+  }
+  function warpTo(id) {
+    var w = findWarp(id);
+    if (!w || seq || mode !== 'walk') return false;
+    closeBubble(false);
+    setPrompt(null);
+    runSeq([fades(TIME.fadeOut, 0, 1), once(function () { placeAt(new V3().fromArray(w.at), w.facing || 0); }), fades(TIME.fadeIn, 1, 0)]);
+    canvas.focus({ preventScroll: true });
+    return true;
+  }
+
+  /* The hint under the stage: the walking keys, or how to leave (and turn an orbit view) */
+  var walkHint = $('stageHint').innerHTML;
+  function setHint() {
+    var v = mode === 'view' ? curView() : null, orb = !!(v && v.orbit);
+    $('stageHint').innerHTML = mode !== 'view' ? walkHint :
+      '<span class="keys-hint"><b>Leave:</b> Esc or Back.' + (orb ? ' <b>Camera:</b> drag, or the arrow keys; scroll to zoom.' : '') + '</span>' +
+      '<span class="touch-hint"><b>Leave:</b> Back.' + (orb ? ' <b>Camera:</b> drag.' : '') + '</span>';
   }
 
   /* ---------- ?dev free camera: V switches; fly with W A S D / ↑ ↓, ← → turn, Q / E down and up ---------- */
@@ -454,6 +860,7 @@
       if (!free) stepController(h);
       stepFox(h);
     }
+    if (seq) stepSeq(dt);
     var reduced = reducedMotion();
     traveler.root.position.copy(ctl.vis);
     traveler.root.quaternion.copy(ctl.frameQ).multiply(_hq.setFromAxisAngle(WORLD_UP, ctl.heading));
@@ -461,23 +868,70 @@
     foxModel.root.position.copy(fox.pos);
     foxModel.root.quaternion.copy(_fq.setFromUnitVectors(WORLD_UP, fox.up)).multiply(_hq.setFromAxisAngle(WORLD_UP, fox.heading));
     foxModel.update(dt, { speed: fox.speed, sit: fox.sit, reduced: reduced });
+    foxModel.fade(fox.blinkA * foxVis);
     if (free) { devFly(dt); placeFreeCamera(); traveler.root.visible = true; }
-    else { stepCamera(dt); traveler.root.visible = cam.cur > CAM.hideBelow; }
+    else if (mode === 'walk') { stepCamera(dt); traveler.root.visible = cam.cur > CAM.hideBelow; }
+    else {
+      if (viewing) stepView(dt);
+      // a full-size exhibit's eye is where the character's head is: hide it as the camera gets there
+      // (and while the camera leans or glides past it, a little sooner)
+      _t.copy(ctl.vis).addScaledVector(ctl.upS, CAM.height);
+      traveler.root.visible = camera.position.distanceTo(_t) > (seq ? 1.4 : 0.9);
+    }
+    if (viewing && !seq) callHook(open, 'update', dt, curView().id);
     // the sky light follows the player's "up"; the sun fades as that "up" tilts away from the sky
     hemi.position.copy(ctl.upS);
     sun.intensity = SUN * Math.max(0, ctl.upS.y);
+    // the rings pulse gently (still under reduced motion); E's prompt; the rooms you've been in
+    kit.mat.ring.opacity = reduced ? 0.8 : 0.68 + 0.2 * Math.sin(clock * 2.4);
+    setPrompt(findTarget());
+    $('foxBtn').hidden = !ready || free || mode !== 'walk' || bubbleOpen;
+    if (mode === 'walk' && clock - visitAt > 0.25) { visitAt = clock; var vr = roomAt(ctl.pos); if (vr) visited.add(vr.id); }
+    if (fadeA !== fadeShown) { fadeShown = fadeA; $('fade').style.opacity = fadeA.toFixed(3); }
   }
+  var visitAt = 0;
 
   /* ---------- Drawing ---------- */
   var ready = false, running = false, lastFrame = 0, frameMs = 0, fps = 0, readoutAt = 0;
   function paused() { return UI && UI.pause ? UI.pause.active() : document.hidden; }
   function draw(now) {
-    sky.position.set(camera.position.x, 0, camera.position.z);
-    updateLamps(camera.position);
+    var sc = scene, v = viewing ? curView() : null;
+    if (inside && open && open.space) sc = open.space.scene;
+    else { sky.position.set(camera.position.x, 0, camera.position.z); updateLamps(camera.position); }
+    var w = stage.clientWidth, h = stage.clientHeight;
+    // in a view, the picture is centred in the part of the stage above the view bar
+    var barH = mode === 'view' && !$('viewBar').hidden ? $('viewBar').offsetHeight : 0;
     var t0 = performance.now();
-    renderer.render(scene, camera);
+    if (v && v.split) drawSplit(sc, w, h - barH, barH);
+    else {
+      if (Math.abs(camera.aspect - w / h) > 1e-4) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
+      if (barH) camera.setViewOffset(w, h, 0, barH / 2, w, h);
+      else if (camera.view && camera.view.enabled) camera.clearViewOffset();
+      renderer.render(sc, camera);
+    }
     frameMs = performance.now() - t0;
+    if (bubbleOpen) placeBubble();
     if (DEV && (now - readoutAt > 250 || STILL)) { readoutAt = now; readout(); }
+  }
+  // two views side by side (stacked when the area is taller than wide), with a thin seam
+  function drawSplit(sc, w, h, barH) {
+    var wide = w >= h, gap = 2;
+    var a = wide ? [0, barH, Math.floor(w / 2) - gap, h] : [0, barH + Math.ceil(h / 2) + gap, w, Math.floor(h / 2) - gap];
+    var b = wide ? [Math.ceil(w / 2) + gap, barH, Math.floor(w / 2) - gap, h] : [0, barH, w, Math.floor(h / 2) - gap];
+    camera.clearViewOffset();
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, w, stage.clientHeight);
+    renderer.clear();
+    renderer.setScissorTest(true);
+    [[camera, a], [camera2, b]].forEach(function (cv) {
+      var c = cv[0], r = cv[1];
+      c.aspect = r[2] / r[3]; c.updateProjectionMatrix();
+      renderer.setViewport(r[0], r[1], r[2], r[3]); renderer.setScissor(r[0], r[1], r[2], r[3]);
+      renderer.render(sc, c);
+    });
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, w, stage.clientHeight);
+    camera.aspect = w / stage.clientHeight; camera.updateProjectionMatrix();
   }
   function loop(now) {
     if (!running) return;
@@ -526,11 +980,15 @@
     sun.castShadow = high;
     sun.visible = high;
     hemi.intensity = HEMI[quality];
-    scene.traverse(function (o) {
+    qualityOf(scene);
+    shows.forEach(function (s) { if (s.space) qualityOf(s.space.scene); });
+    qualityBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-quality') === quality ? 'true' : 'false'); });
+  }
+  function qualityOf(sc) {
+    sc.traverse(function (o) {
       if (o.userData.quality) o.visible = o.userData.quality === quality;
       if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.needsUpdate = true; });
     });
-    qualityBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-quality') === quality ? 'true' : 'false'); });
   }
   function setQuality(q) {
     if (q !== 'high' && q !== 'low') return;
@@ -553,12 +1011,30 @@
     var tag = el.tagName;
     return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || el.isContentEditable;
   }
+  function onButton(e) { return (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && e.target.closest && e.target.closest('button, a, summary, [role="button"]'); }
   window.addEventListener('keydown', function (e) {
     if (!ready || paused() || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Escape') {   // closes the bubble, or leaves an exhibit
+      if (bubbleOpen) { closeBubble(true); e.preventDefault(); }
+      else if (mode === 'view') { leaveExhibit(); e.preventDefault(); }
+      return;
+    }
+    if (mode === 'view') {   // an exhibit: an orbit view's camera keys, else the exhibit's own keys
+      if (!viewing || seq || onButton(e)) return;
+      var v = curView();
+      if (v.orbit && e.code.indexOf('Arrow') === 0) { keys.add(e.code); e.preventDefault(); return; }
+      if (callHook(open, 'key', e.code, v.id) === true) e.preventDefault();
+      return;
+    }
+    if (bubbleOpen || seq) return;
     if (DEV && !e.repeat) {
       if (e.code === 'KeyC') { showShapes(!shapesShown); e.preventDefault(); return; }
       if (e.code === 'KeyV') { setFree(!free); e.preventDefault(); return; }
       if (e.code === 'Home') { setFree(false); goToStart(); e.preventDefault(); return; }
+    }
+    if (!free && !e.repeat && !onButton(e)) {
+      if (e.code === 'KeyE') { if (act()) e.preventDefault(); return; }
+      if (e.code === 'KeyF') { openBubble(); e.preventDefault(); return; }
     }
     if (GAME_KEYS.indexOf(e.code) >= 0 || (free && FLY[e.code])) {
       keys.add(e.code);
@@ -573,8 +1049,9 @@
   canvas.addEventListener('pointerdown', function (e) {
     if (!ready) return;
     canvas.focus({ preventScroll: true });
+    if (bubbleOpen) closeBubble(false);
     var r = canvas.getBoundingClientRect();
-    if (e.pointerType === 'touch' && !free && e.clientX - r.left < r.width * 0.45 && joy.id == null) {
+    if (e.pointerType === 'touch' && !free && mode === 'walk' && e.clientX - r.left < r.width * 0.45 && joy.id == null) {
       joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0; joy.active = true;
       var jd = $('joy');
       jd.hidden = false; jd.style.left = (e.clientX - r.left) + 'px'; jd.style.top = (e.clientY - r.top) + 'px';
@@ -599,6 +1076,14 @@
       view.yaw += ddx * s; view.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, view.pitch - ddy * s));
       return;
     }
+    if (mode === 'view') {   // an orbit view turns round its point; any other passes the drag to the exhibit
+      if (!viewing || seq) return;
+      var v = curView();
+      if (v.orbit) { orbit.yaw -= ddx * s; orbit.pitch = Math.max(orbit.min, Math.min(orbit.max, orbit.pitch + ddy * s)); glide = null; }
+      else callHook(open, 'drag', ddx, ddy, v.id);
+      return;
+    }
+    if (mode !== 'walk') return;
     cam.yaw -= ddx * s; cam.pitch = Math.max(-0.35, Math.min(1.2, cam.pitch + ddy * s)); cam.lastManual = clock;
   });
   function endPointer(e) {
@@ -612,7 +1097,13 @@
   canvas.addEventListener('wheel', function (e) {
     if (!ready) return;
     e.preventDefault();
-    cam.zoom = Math.max(CAM.zoomMin, Math.min(CAM.zoomMax, cam.zoom * (e.deltaY > 0 ? 1.1 : 1 / 1.1)));
+    var f = e.deltaY > 0 ? 1.1 : 1 / 1.1;
+    if (mode === 'view') {
+      var v = viewing && curView();
+      if (v && v.orbit) orbit.dist = Math.max(orbit.d0 * 0.5, Math.min(orbit.d0 * 1.8, orbit.dist * f));
+      return;
+    }
+    cam.zoom = Math.max(CAM.zoomMin, Math.min(CAM.zoomMax, cam.zoom * f));
   }, { passive: false });
 
   /* ?dev: the collision shapes as lines (C) */
@@ -663,6 +1154,7 @@
       'you: ' + (room ? room.name : 'outside the rooms') + ' · ' + f1(ctl.pos.x) + ', ' + ctl.pos.y.toFixed(2) + ', ' + f1(ctl.pos.z) + ' · up ' + ctl.up.toArray().map(function (v) { return v.toFixed(2); }).join(', ') + '\n' +
       ctl.speed.toFixed(1) + ' m/s' + (ctl.grounded ? '' : ' · in the air') + ' · fox (' + foxModel.root.userData.fox.tails + ' tails) ' + fox.pos.distanceTo(ctl.pos).toFixed(1) + ' m away' + (fox.sit > 0.5 ? ', sitting' : '') + '\n' +
       lampsLit + ' of ' + lamps.length + ' lamps lit · ' + world.shapes.length + ' collision shapes' + (shapesShown ? ' (shown)' : ' (C shows)') + '\n' +
+      (mode === 'view' && open ? 'viewing ' + open.def.id + ' · ' + curView().id + (inside ? ' (its own space)' : '') : 'E: ' + (promptKey || '—')) + (seq ? ' · moving' : '') + (bubbleOpen ? ' · bubble open' : '') + '\n' +
       M.rooms().length + ' rooms · ' + M.exhibits().length + ' exhibits · ' +
       (problems.length ? errs + ' errors, ' + (problems.length - errs) + ' warnings (console)' : 'registry OK');
   }
@@ -679,6 +1171,7 @@
     var ctx = {
       THREE: THREE, group: group, pal: pal, room: room, dev: DEV, quality: quality,
       frame: M.frame(room.bearing || 0, room.mirrored),
+      nook: job.nook || null, matrix: job.nook ? job.nook.matrix : null,
       rng: M.rng(SCENERY_SEED + i),
       collide: function (s) { shapes.push(s); return s; },
       lamp: function (o) {
@@ -691,6 +1184,32 @@
     };
     ctx.kit = kit.builder(ctx);
     return ctx;
+  }
+
+  // A pedestal exhibit's surroundings (in the nook frame): the pedestal, a lamp over it (one of
+  // the lamps sharing the real lights) and a pool of its light on the nook's back wall
+  function buildPedestal(ctx) {
+    var k = ctx.kit, P = M.kit.PEDESTAL;
+    k.pedestal();
+    var pool = new THREE.PlaneGeometry(2.6, 2.6); pool.translate(0, 0.95, -P.back + 0.03);
+    k.add(pool, kit.mat.pool);
+    var floorPool = new THREE.PlaneGeometry(2.2, 2.2); floorPool.rotateX(-Math.PI / 2); floorPool.translate(0, -P.top + 0.02, 0);
+    k.add(floorPool, kit.mat.pool);
+    ctx.lamp({ at: k.toWorld(0, 2.9, 0.35).toArray(), power: 6, range: 5 });
+  }
+  // The exhibits' rings: one mesh for them all (kit.mat.ring pulses in step())
+  function buildRings() {
+    if (!shows.length) return;
+    var group = new THREE.Group();
+    group.name = 'exhibit-rings';
+    scene.add(group);
+    var b = kit.builder({ THREE: THREE, group: group, frame: M.frame(0), collide: function () {} });
+    shows.forEach(function (s) {
+      var g = new THREE.PlaneGeometry(RING.r * 2.3, RING.r * 2.3); g.rotateX(-Math.PI / 2);
+      g.translate(s.ring.x, s.ring.y + 0.025, s.ring.z);
+      b.addWorld(g, kit.mat.ring);
+    });
+    b.flush();
   }
 
   // The warp stones: a low glowing stone beside each warp point, to the left of where you arrive
@@ -738,6 +1257,18 @@
     if (DEV && (hi.x - lo.x > SHADOW_MAX || hi.y - lo.y > SHADOW_MAX)) console.warn('[museum] the rooms are wider than the sun’s shadow box (' + SHADOW_MAX + ' m): the shadow box needs to follow the player now');
   }
 
+  // a built exhibit: where its ring is, which way it faces, and (a pedestal) the lean toward its model
+  function showFor(job, hooks) {
+    var d = job.def, s = { def: d, kind: d.kind, hooks: d.kind === 'full' ? hooks || {} : null, space: null };
+    if (job.nook) {
+      s.nook = job.nook; s.ring = new V3().fromArray(job.nook.ring); s.facing = job.nook.facing;
+      s.lean = newPose();
+      s.lean.eye.set(0, 0.45, 1.35).applyMatrix4(job.nook.matrix);
+      s.lean.look.set(0, 0.25, 0).applyMatrix4(job.nook.matrix);
+    } else { s.ring = new V3().fromArray(d.ring.at); s.facing = d.ring.facing || 0; }
+    return s;
+  }
+
   function build() {
     problems = M.check();
     if (problems.length && DEV) problems.forEach(function (p) {
@@ -746,7 +1277,11 @@
     var rooms = M.rooms().filter(function (r) { return !r._bad; });
     var exhibits = M.exhibits().filter(function (x) { return !x._bad; });
     var jobs = rooms.map(function (r) { return { label: r.name, def: r, room: r, type: 'room' }; })
-      .concat(exhibits.map(function (x) { return { label: x.title, def: x, room: M.getRoom(x.room), type: 'exhibit' }; }));
+      .concat(exhibits.map(function (x) {
+        var room = M.getRoom(x.room), job = { label: x.title, def: x, room: room, type: 'exhibit' };
+        if (x.kind === 'pedestal') job.nook = M.kit.nook(M.frame(room.bearing || 0, room.mirrored), room.bays[x.slot.bay - 1], x.slot.side);
+        return job;
+      }));
     var i = 0;
     progress(0, jobs.length + 1, 'Building the museum…');
     function next() {
@@ -760,9 +1295,11 @@
         var shapes = [], nLamps = lamps.length, nAnims = animations.length;
         try {
           var ctx = contextFor(job, group, i, shapes);
-          job.def.build(ctx);
+          if (job.nook) buildPedestal(ctx);
+          var hooks = job.def.build(ctx);
           ctx.kit.flush();
           shapes.forEach(function (s) { world.add(s); });
+          if (job.type === 'exhibit') shows.push(showFor(job, hooks));
         } catch (err) {
           scene.remove(group);
           lamps.length = nLamps; animations.length = nAnims;
@@ -776,6 +1313,7 @@
     }
     return next().then(function () {
       buildWarpStones();
+      buildRings();
       world.build();
       fitShadow();
       upRooms = M.rooms().filter(function (r) { return !r._bad && typeof r.up === 'function'; });
@@ -794,12 +1332,13 @@
     draw(performance.now());   // draw once before the loading screen goes, so nothing flashes
     show(null);
     canvas.setAttribute('role', 'application');
-    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold Shift to walk); the left and right arrow keys turn the camera.' +
+    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold Shift to walk); the left and right arrow keys turn the camera. E steps into an exhibit when you stand in its ring; F talks to the fox, who can warp you to any room.' +
       (DEV ? ' Dev: V switches to a free camera, C shows the collision shapes, Home goes back to the start.' : ''));
     if (DEV) {
       $('readout').hidden = false;
       readout();
-      $('stageHint').textContent = 'Dev: V free camera (W A S D / ↑ ↓ fly, ← → turn, Q / E down and up, Shift faster), C collision shapes, Home back to the start.';
+      walkHint = 'Dev: V free camera (W A S D / ↑ ↓ fly, ← → turn, Q / E down and up, Shift faster), C collision shapes, Home back to the start. E acts, F the fox.';
+      setHint();
     }
     start();
   }).catch(function (err) {
@@ -850,10 +1389,33 @@
           camPos: r3(camera.position), camDist: +cam.cur.toFixed(2), camYaw: +((((-cam.yaw / D2R) % 360) + 360) % 360).toFixed(1), zoom: cam.zoom, characterShown: traveler.root.visible,
           fox: r3(fox.pos), foxDist: +fox.pos.distanceTo(ctl.pos).toFixed(2), foxFacing: +((((-fox.heading / D2R) % 360) + 360) % 360).toFixed(1), foxSit: +fox.sit.toFixed(2), foxBlink: fox.blink > 0, foxModel: Object.assign({}, foxModel.root.userData.fox),
           calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, shapes: world.shapes.length, lamps: lamps.length, lampsLit: lampsLit,
-          view: Object.assign({}, view)
+          view: Object.assign({}, view),
+          mode: mode, exhibit: open ? open.def.id : null, exhibitView: open ? curView().id : null, viewing: viewing, inside: inside,
+          moving: !!seq, fade: +fadeA.toFixed(2), prompt: promptKey, bubble: bubbleOpen, foxVis: +foxVis.toFixed(2),
+          exhibits: shows.map(function (s) { return { id: s.def.id, kind: s.kind, ring: r3(s.ring), facing: +s.facing.toFixed(1) }; }),
+          seen: Array.from(seen), visited: Array.from(visited)
         };
       },
       problems: function () { return problems.slice(); },
+      act: function () { setPrompt(findTarget()); return act(); },
+      enter: function (id) {
+        var sh = shows.filter(function (x) { return x.def.id === id; })[0];
+        if (!sh) return false;
+        if (mode === 'view') return false;
+        setFree(false); placeAt(sh.ring, sh.facing); step(0);
+        return enterExhibit(sh);
+      },
+      leave: function () { return leaveExhibit(); },
+      show: function (id) {
+        if (!viewing) return false;
+        var i = open.def.views.map(function (v) { return v.id; }).indexOf(id);
+        if (i < 0) return false;
+        openView(i); return true;
+      },
+      placard: function () { openPlacard(); return !!open; },
+      fox: function () { return openBubble(); },
+      directory: function () { return openDirectory(); },
+      go: function (id) { return warpTo(id); },
       quality: setQuality,
       shapes: function (on) { showShapes(on !== false); },
       probe: function (x, y, z) {
