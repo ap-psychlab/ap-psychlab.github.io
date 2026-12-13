@@ -14,7 +14,10 @@
 <script src="../../shared/ui.js" defer></script>
 <script src="../../shared/vendor/three.min.js" defer></script>
 <script src="registry.js" defer></script>
+<script src="collision.js" defer></script>
+<script src="kit.js" defer></script>
 <script src="rooms/hub.js" defer></script>
+<script src="rooms/depth.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
@@ -23,6 +26,16 @@
   <div class="topbar-inner">
     <div class="brand"><h1>Digital Hall of Illusions</h1></div>
     <div class="tools">
+      <button class="icon-btn" type="button" data-ui="settings" aria-controls="settings"></button>
+      <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>
+        <h2>Settings</h2>
+        <h3 id="qualityLabel">Graphics quality</h3>
+        <div class="segmented" role="group" aria-labelledby="qualityLabel">
+          <button type="button" data-quality="high" aria-pressed="true">High</button>
+          <button type="button" data-quality="low" aria-pressed="false">Low</button>
+        </div>
+        <p class="hint">Low runs faster on slower computers: no sunlight shadows and a slightly softer picture. Saved on this device.</p>
+      </div>
       <button class="icon-btn" type="button" data-ui="fullscreen"></button>
     </div>
   </div>
@@ -30,7 +43,7 @@
 
 <main class="wide">
   <div class="stage" id="stage">
-    <canvas id="view" tabindex="0" role="img" aria-label="3D view of the museum's central rotunda" hidden></canvas>
+    <canvas id="view" tabindex="0" role="img" aria-label="3D view of the museum's rotunda" hidden></canvas>
 
     <div class="stage-msg" id="loading" role="status">
       <div class="card stage-card">
@@ -61,7 +74,7 @@
 
     <div class="dev-readout" id="readout" aria-hidden="true" hidden></div>
   </div>
-  <p class="hint" id="stageHint">A first look at the museum's rotunda. Walking, the exhibits and the fox are on their way.</p>
+  <p class="hint" id="stageHint">A first look at the museum. Walking, the exhibits and the fox are on their way.</p>
 </main>
 </body>
 </html>

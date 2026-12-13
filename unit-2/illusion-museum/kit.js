@@ -1,0 +1,446 @@
+/* Digital Hall of Illusions — the building kit: APPSYCH_MUSEUM.kit
+ *
+ * Load after registry.js and collision.js. Shared textures and materials (made once, so every
+ * room looks alike and the scene keeps few shader programs), helpers that build in a room's
+ * frame and add each wall's collision shape with its mesh, and the wing kit (nave, bays, nooks,
+ * apse, sealed doorway, lamps) that every wing and annex is built from.
+ *
+ * script.js calls kit.create(THREE, pal) once, then gives each build ctx.kit = kit.builder(ctx)
+ * and calls ctx.kit.flush() after build(), which merges the build's static pieces into one mesh
+ * per material (draw calls stay low however many boxes a room uses).
+ *
+ * FRAME-LOCAL COORDINATES — the builder works in the room's frame (registry.js, COORDINATES):
+ *   x is v (sideways, + to the right facing outward), y is up, z is −u (u = distance out).
+ *   The hub's frame is bearing 0, so there x, y, z are world coordinates.
+ *
+ * BUILDER (ctx.kit)
+ *   .tex, .mat                 the shared textures and materials (below)
+ *   .frame(bearing)            a builder for a sub-frame turned to a compass bearing (the hub's
+ *                              drum panels); .sub(matrix4) for any other sub-frame
+ *   .box(x, y, z, sx, sy, sz, mat, opts)   a box centred at (x, y, z), frame-local; UVs in metres,
+ *                              so textures line up across boxes. opts: collide (default true),
+ *                              shadow (casts; default true), ry (turn about y, radians)
+ *   .wbox(u0, u1, v0, v1, y0, y1, mat, opts)   the same box given by its u, v and y extents
+ *   .panel(o)                  a wall with arched openings (ExtrudeGeometry), no collision (add
+ *                              boxes): o.across ("v": the wall spans v, as an end wall; "u": it
+ *                              spans u, as a side wall), o.at (its first face: u for "v" walls,
+ *                              v for "u" walls), o.depth, o.outline (archOutline), o.holes, o.mat
+ *   .add(geo, mat, opts)       frame-local geometry to merge (opts.shadow: casts, default true)
+ *   .addWorld(geo, mat, opts)  the same for geometry already in world coordinates
+ *   .object(obj)               a separate object (instanced meshes, lights) for the room's group
+ *   .collide(shape)            a collision shape (collision.js), world coordinates
+ *   .toWorld(x, y, z)          a frame-local point as a THREE.Vector3 in world coordinates
+ *   .flush()                   merge and add everything (script.js calls it after build)
+ *   .wing(o)                   the wing kit (below)
+ *   .metreUVs(geo)             UVs in metres from a geometry's positions, by each face's main axis
+ *   .archOutline(w, spring, r?, x0?, base?)   an opening w wide centred on x0, straight up from
+ *                              base (default 2 cm below the floor) to spring, then a round top
+ *                              of radius r (default w / 2): [shape points] for .panel()
+ *   .naveOutline(halfW, wallH, vaultR)   a nave's cross-section: walls, then a barrel vault
+ *
+ * WING KIT — ctx.kit.wing(o) builds a wing or an annex from its room entry's bays, along its
+ *   frame from o.start (default 16.2, the drum's outer face) and returns { end, apseEnd }.
+ *   Bays: "nook" (an arched recess 4 × 3 m, 4.5 m high, for a pedestal), "wall" (plain);
+ *   "door" (a side room) and open halls come with the first exhibits that need them.
+ *   The apse ends in a sealed doorway, closed by a slab unless an annex names this room as its
+ *   parent. Wall sconces stand on the piers between bays, and their light is registered with
+ *   ctx.lamp (script.js lights the nearest few: Implementation notes in the plan).
+ *
+ * TEXTURES AND MATERIALS (kit.tex, kit.mat) — all drawn on canvases at load; Lambert only.
+ *   wall (ashlar courses, 1 m), stone, stoneDark, floor (slabs, 2.25 m), nave (slabs in long
+ *   strips 1.2 m wide, so the joints run the length of a nave), coffer (one coffer per UV unit),
+ *   grass (instanced, colour per blade), vine, flame (unlit lamp glass), glow (additive soft
+ *   glow; kit.tex.glow is its texture), warp and warpGlow (the warp stones).
+ */
+(function () {
+  'use strict';
+  var M = window.APPSYCH_MUSEUM;
+  if (!M || !window.THREE || !M.collision) return;
+  var C = M.collision;
+
+  /* ---------- Shapes for openings ---------- */
+  // base defaults to 2 cm below the floor, so an opening at floor level never touches the wall's
+  // own outline (which starts 5 cm below: naveOutline); the sliver between is under the floor
+  function archOutline(w, spring, r, x0, base) {
+    r = r == null ? w / 2 : r; x0 = x0 || 0; base = base == null ? -0.02 : base;
+    var pts = [[x0 - w / 2, base], [x0 + w / 2, base], [x0 + w / 2, spring]];
+    var n = 16, k;
+    if (r >= w / 2 - 1e-6) {   // semicircle
+      for (k = 1; k < n; k++) { var a = k / n * Math.PI; pts.push([x0 + Math.cos(a) * w / 2, spring + Math.sin(a) * w / 2]); }
+    } else {                   // a segmental top would go here; not needed yet
+      pts.push([x0 + w / 2, spring + r]);
+    }
+    pts.push([x0 - w / 2, spring]);
+    return pts;
+  }
+  function naveOutline(halfW, wallH, vaultR) {
+    var pts = [[-halfW, -0.05], [halfW, -0.05], [halfW, wallH]], n = 24;
+    for (var k = 1; k < n; k++) { var a = k / n * Math.PI; pts.push([Math.cos(a) * vaultR, wallH + Math.sin(a) * vaultR]); }
+    pts.push([-halfW, wallH]);
+    return pts;
+  }
+
+  function create(THREE, pal) {
+    var rnd = M.rng(3);
+    function rr(a, b) { return a + (b - a) * rnd(); }
+    function css(c) { return '#' + c.getHexString(); }
+
+    function canvasTex(size, draw, opts) {
+      var c = document.createElement('canvas');
+      c.width = c.height = size;
+      draw(c.getContext('2d'), size);
+      var t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 4;
+      if (opts && opts.repeat) t.repeat.set(opts.repeat[0], opts.repeat[1]);
+      if (opts && opts.offset) t.offset.set(opts.offset[0], opts.offset[1]);
+      return t;
+    }
+    function speckle(g, s, n, alpha) {
+      for (var i = 0; i < n; i++) {
+        g.fillStyle = 'rgba(' + (rnd() < 0.5 ? '255,250,240' : '120,100,80') + ',' + alpha + ')';
+        g.fillRect(rnd() * s, rnd() * s, rr(1, 3), rr(1, 3));
+      }
+    }
+    function cracks(g, s, n) {
+      g.strokeStyle = 'rgba(110,90,70,.35)'; g.lineWidth = 1.5;
+      for (var k = 0; k < n; k++) {
+        var px = rnd() * s, py = rnd() * s;
+        g.beginPath(); g.moveTo(px, py);
+        for (var m = 0; m < 6; m++) { px += rr(-40, 40); py += rr(10, 50); g.lineTo(px, py); }
+        g.stroke();
+      }
+    }
+    function slab(g, x, y, w, h, base) {
+      var c = base.clone().offsetHSL(0, 0, rr(-0.03, 0.03));
+      g.fillStyle = css(c); g.fillRect(x + 3, y + 3, w - 6, h - 6);
+    }
+
+    var tex = {};
+    // Floor: big slabs, each a slightly different tone, with a few cracks (a 9 m tile of 4 × 4)
+    tex.floor = canvasTex(1024, function (g, s) {
+      g.fillStyle = css(pal.grout); g.fillRect(0, 0, s, s);
+      var n = 4, w = s / n;
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) slab(g, x * w, y * w, w, w, rnd() < 0.5 ? pal.floorA : pal.floorB);
+      speckle(g, s, 9000, 0.12); cracks(g, s, 5);
+    }, { repeat: [1 / 9, 1 / 9] });
+    // Nave floor: five strips 1.2 m wide across a 6 m tile, each cut into slabs of random length,
+    // so the long joints run straight down the nave (they converge with distance: Ponzo)
+    tex.nave = canvasTex(1024, function (g, s) {
+      g.fillStyle = css(pal.grout); g.fillRect(0, 0, s, s);
+      var strips = 5, w = s / strips;
+      for (var i = 0; i < strips; i++) {
+        var y = -rr(0, s * 0.3);
+        while (y < s) {
+          var h = rr(0.23, 0.43) * s;   // 1.4 to 2.6 m
+          slab(g, i * w, y, w, h, rnd() < 0.5 ? pal.floorA : pal.floorB);
+          if (y < 0) slab(g, i * w, y + s, w, h, rnd() < 0.5 ? pal.floorA : pal.floorB);
+          y += h;
+        }
+      }
+      speckle(g, s, 9000, 0.12); cracks(g, s, 3);
+    }, { repeat: [1 / 6, 1 / 6], offset: [0.5, 0] });
+    // Walls: courses of ashlar blocks (1 m courses, 2 m blocks; a 4 m tile)
+    tex.wall = canvasTex(512, function (g, s) {
+      g.fillStyle = css(pal.stone); g.fillRect(0, 0, s, s);
+      var rows = 4, h = s / rows;
+      g.strokeStyle = 'rgba(150,125,95,.45)'; g.lineWidth = 2;
+      for (var r = 0; r < rows; r++) {
+        g.beginPath(); g.moveTo(0, r * h); g.lineTo(s, r * h); g.stroke();
+        var off = r % 2 ? s / 4 : 0;
+        for (var x = off; x < s + 1; x += s / 2) { g.beginPath(); g.moveTo(x % s, r * h); g.lineTo(x % s, r * h + h); g.stroke(); }
+      }
+      speckle(g, s, 5000, 0.1);
+    }, { repeat: [1 / 4, 1 / 4] });
+    // Coffers: one sunken square panel per tile
+    tex.coffer = canvasTex(256, function (g, s) {
+      g.fillStyle = css(pal.stone); g.fillRect(0, 0, s, s);
+      var b = s * 0.14, b2 = s * 0.24;
+      g.fillStyle = css(pal.stone.clone().lerp(pal.stoneDark, 0.55)); g.fillRect(b, b, s - 2 * b, s - 2 * b);
+      g.fillStyle = css(pal.stoneDark.clone().lerp(pal.grout, 0.35)); g.fillRect(b2, b2, s - 2 * b2, s - 2 * b2);
+      g.fillStyle = 'rgba(255,248,235,.35)'; g.fillRect(b, b, s - 2 * b, 6); g.fillRect(b, b, 6, s - 2 * b);
+      speckle(g, s, 1500, 0.1);
+    });
+    // Soft round glow (light pools, lamp halos, dust)
+    tex.glow = canvasTex(128, function (g, s) {
+      var gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    });
+    tex.glow.wrapS = tex.glow.wrapT = THREE.ClampToEdgeWrapping;
+
+    var L = function (o) { return new THREE.MeshLambertMaterial(o); };
+    var mat = {
+      // walls cast shadows from both faces: thin pieces (niche backs, slabs) and the corners where
+      // they meet leak sunlight when only back faces are drawn into the shadow map (the default)
+      wall: L({ color: 0xffffff, map: tex.wall, shadowSide: THREE.DoubleSide }),
+      stone: L({ color: pal.stone, shadowSide: THREE.DoubleSide }),
+      stoneDark: L({ color: pal.stoneDark, shadowSide: THREE.DoubleSide }),
+      floor: L({ map: tex.floor }),
+      nave: L({ map: tex.nave }),
+      // the dome and vaults are single surfaces with their normals outward: casting from front
+      // faces only means a sunlit inside face never shadows itself (no acne), while the sunny
+      // outside still shades the inside
+      coffer: L({ map: tex.coffer, side: THREE.DoubleSide, shadowSide: THREE.FrontSide }),
+      grass: L({ color: 0xffffff, side: THREE.DoubleSide }),
+      vine: L({ color: pal.moss }),
+      flame: new THREE.MeshBasicMaterial({ color: pal.lamp, toneMapped: false }),   // shown as its palette colour
+      glow: new THREE.MeshBasicMaterial({ map: tex.glow, color: pal.glow, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }),
+      warp: L({ color: pal.warp, emissive: pal.warp.clone().multiplyScalar(0.2) }),
+      warpGlow: new THREE.MeshBasicMaterial({ map: tex.glow, color: pal.warp, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false })
+    };
+    Object.keys(mat).forEach(function (k) { mat[k].name = k; });
+    var UNLIT = [mat.flame, mat.glow, mat.warpGlow];
+
+    /* ---------- Geometry helpers ---------- */
+    // UVs in metres from frame-local positions, by each face's main axis
+    function metreUVs(geo) {
+      var p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
+      for (var i = 0; i < p.count; i++) {
+        var ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+        if (ay >= ax && ay >= az) uv.setXY(i, p.getX(i), p.getZ(i));
+        else if (ax >= az) uv.setXY(i, p.getZ(i), p.getY(i));
+        else uv.setXY(i, p.getX(i), p.getY(i));
+      }
+      uv.needsUpdate = true;
+      return geo;
+    }
+    function clean(geo) {
+      if (geo.index) geo = geo.toNonIndexed();
+      Object.keys(geo.attributes).forEach(function (k) { if (k !== 'position' && k !== 'normal' && k !== 'uv') geo.deleteAttribute(k); });
+      if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+      if (!geo.attributes.normal) geo.computeVertexNormals();
+      geo.clearGroups();
+      return geo;
+    }
+    function shapeOf(pts) {
+      var s = new THREE.Shape();
+      pts.forEach(function (p, i) { if (i) s.lineTo(p[0], p[1]); else s.moveTo(p[0], p[1]); });
+      s.closePath();
+      return s;
+    }
+    function pathOf(pts) {
+      var h = new THREE.Path();
+      pts.forEach(function (p, i) { if (i) h.lineTo(p[0], p[1]); else h.moveTo(p[0], p[1]); });
+      h.closePath();
+      return h;
+    }
+
+    function builder(ctx) {
+      var lists = new Map();   // key → { mat, shadow, geos }
+      var objects = [];
+      function push(geo, matl, shadow) {
+        var key = matl.uuid + (shadow ? ':s' : ':n'), e = lists.get(key);
+        if (!e) { e = { mat: matl, shadow: shadow, geos: [] }; lists.set(key, e); }
+        e.geos.push(clean(geo));
+      }
+      function casts(matl, opts) { return !(opts && opts.shadow === false) && UNLIT.indexOf(matl) < 0; }
+      var _m = new THREE.Matrix4(), _r = new THREE.Matrix4();
+      function make(F) {
+        var b = {
+          tex: tex, mat: mat, F: F,
+          metreUVs: metreUVs, archOutline: archOutline, naveOutline: naveOutline,
+          wing: function (o) { return wing(ctx, o); },
+          sub: function (m) { return make(F.clone().multiply(m)); },
+          frame: function (bearing) { return make(F.clone().multiply(new THREE.Matrix4().makeRotationY(-bearing * Math.PI / 180))); },
+          toWorld: function (x, y, z) { return new THREE.Vector3(x, y, z).applyMatrix4(F); },
+          add: function (geo, matl, opts) { geo.applyMatrix4(F); push(geo, matl, casts(matl, opts)); },
+          addWorld: function (geo, matl, opts) { push(geo, matl, casts(matl, opts)); },
+          object: function (o) { objects.push(o); return o; },
+          collide: function (sh) { return ctx.collide(sh); },
+          box: function (x, y, z, sx, sy, sz, matl, opts) {
+            opts = opts || {};
+            _m.makeTranslation(x, y, z);
+            if (opts.ry) _m.multiply(_r.makeRotationY(opts.ry));
+            if (matl) {
+              var g = new THREE.BoxGeometry(sx, sy, sz);
+              g.applyMatrix4(_m); metreUVs(g);
+              b.add(g, matl, opts);
+            }
+            if (opts.collide !== false) {
+              var W = new THREE.Matrix4().multiplyMatrices(F, _m), e = W.elements;
+              ctx.collide(new C.Box(new THREE.Vector3(e[12], e[13], e[14]),
+                new THREE.Vector3(e[0], e[1], e[2]).normalize(), new THREE.Vector3(e[4], e[5], e[6]).normalize(), new THREE.Vector3(e[8], e[9], e[10]).normalize(),
+                new THREE.Vector3(sx / 2, sy / 2, sz / 2)));
+            }
+          },
+          wbox: function (u0, u1, v0, v1, y0, y1, matl, opts) {
+            b.box((v0 + v1) / 2, (y0 + y1) / 2, -(u0 + u1) / 2, Math.abs(v1 - v0), Math.abs(y1 - y0), Math.abs(u1 - u0), matl, opts);
+          },
+          panel: function (o) {
+            var sh = shapeOf(o.outline);
+            (o.holes || []).forEach(function (h) { sh.holes.push(pathOf(h)); });
+            var g = new THREE.ExtrudeGeometry(sh, { depth: o.depth, bevelEnabled: false, curveSegments: 4 });
+            if (o.across === 'u') {   // shape x is u; the wall's thickness runs along v from o.at
+              g.rotateY(Math.PI / 2);   // shape x → −z (u outward), thickness → +x
+              g.translate(o.at, 0, 0);
+            } else {                  // shape x is v; the thickness runs outward from u = o.at
+              g.translate(0, 0, -(o.at + o.depth));
+            }
+            b.add(g, o.mat || mat.wall, o);
+            return g;
+          }
+        };
+        return b;
+      }
+      var root = make(new THREE.Matrix4().makeRotationY(ctx.frame.yaw || 0));
+      root.flush = function () {
+        lists.forEach(function (e) {
+          var g = e.geos.length === 1 ? e.geos[0] : THREE.mergeGeometries(e.geos, false);
+          var mesh = new THREE.Mesh(g, e.mat);
+          mesh.name = e.mat.name || '';
+          mesh.castShadow = e.shadow;
+          mesh.receiveShadow = UNLIT.indexOf(e.mat) < 0;
+          if (e.mat.blending === THREE.AdditiveBlending) mesh.renderOrder = 2;
+          ctx.group.add(mesh);
+        });
+        objects.forEach(function (o) { ctx.group.add(o); });
+        lists.clear(); objects = [];
+      };
+      return root;
+    }
+
+    return { tex: tex, mat: mat, builder: builder, archOutline: archOutline, naveOutline: naveOutline, metreUVs: metreUVs, wing: wing };
+
+    /* ---------- The wing kit ---------- */
+    function wing(ctx, o) {
+      o = o || {};
+      var k = ctx.kit, room = ctx.room;
+      var NAVE = 3, BAY = 6, NOOK_D = 3, NOOK_H = 4.5, NOOK_SPRING = 2.5, WALL_H = 5, VAULT_R = 3, T = 0.5;
+      var APSE = 3, APSE_HW = 2.5, APSE_H = 4, DOOR_W = 3, DOOR_SPRING = 2.5;
+      var ENTRY_W = o.entryW || 4.8, ENTRY_SPRING = o.entrySpring || 5.6;
+      var start = o.start == null ? 16.2 : o.start, inner = start + 0.8;
+      var bays = room.bays || [];
+      var end = bays.length ? bays[bays.length - 1].u + BAY : inner;
+      var apseEnd = end + T + APSE;
+      var outer = naveOutline(NAVE + T, WALL_H, VAULT_R + T);
+
+      // Floors: the nave (long joints), nooks and apse
+      k.wbox(start, apseEnd, -NAVE, NAVE, -0.3, 0, mat.nave);
+      // Entry wall: the arch into the nave (its passage runs from the drum's outer face)
+      k.panel({ across: 'v', at: start, depth: inner - start, outline: outer, holes: [archOutline(ENTRY_W, ENTRY_SPRING)] });
+      k.wbox(start, inner, -NAVE - T, -ENTRY_W / 2, 0, WALL_H + VAULT_R + T, null);
+      k.wbox(start, inner, ENTRY_W / 2, NAVE + T, 0, WALL_H + VAULT_R + T, null);
+      k.wbox(start, inner, -ENTRY_W / 2, ENTRY_W / 2, ENTRY_SPRING + ENTRY_W / 2, WALL_H + VAULT_R + T, null);
+
+      // Bays
+      var lampsAt = [];
+      bays.forEach(function (bay, bi) {
+        var u0 = bay.u;
+        [['left', -1], ['right', 1]].forEach(function (sd) {
+          var side = bay[sd[0]], s = sd[1], vi = s * NAVE, vo = s * (NAVE + T);
+          var holes = [];
+          if (side === 'nook') holes.push(archOutline(4, NOOK_SPRING, 2, u0 + 3));
+          k.panel({ across: 'u', at: Math.min(vi, vo), depth: T, outline: [[u0, -0.05], [u0 + BAY, -0.05], [u0 + BAY, WALL_H], [u0, WALL_H]], holes: holes });
+          // collision: the piers and the wall over the nook (or the whole wall)
+          if (side === 'nook') {
+            k.wbox(u0, u0 + 1, vi, vo, 0, WALL_H, null); k.wbox(u0 + 5, u0 + BAY, vi, vo, 0, WALL_H, null);
+            k.wbox(u0 + 1, u0 + 5, vi, vo, NOOK_H, WALL_H, null);
+            var vb = s * (NAVE + NOOK_D);
+            k.wbox(u0 + 1, u0 + 5, vi, vb, -0.3, 0, mat.floor);                                     // nook floor
+            k.wbox(u0 + 1, u0 + 5, vb, vb + s * T, 0, WALL_H, mat.wall);                             // back wall
+            k.wbox(u0 + 1 - T, u0 + 1, vo, vb + s * T, 0, WALL_H, mat.wall);                         // side walls
+            k.wbox(u0 + 5, u0 + 5 + T, vo, vb + s * T, 0, WALL_H, mat.wall);
+            k.wbox(u0 + 1, u0 + 5, vo, vb, NOOK_H, WALL_H, mat.stone);                               // ceiling
+          } else {
+            k.wbox(u0, u0 + BAY, vi, vo, 0, WALL_H, null);
+          }
+        });
+        // a pilaster pair and a sconce on each pier between bays (and at the first bay's start)
+        lampsAt.push(u0);
+      });
+      lampsAt.push(end);
+      lampsAt.forEach(function (u, i) {
+        [-1, 1].forEach(function (s) {
+          var v = s * (NAVE - 0.06);
+          k.wbox(u - 0.4, u + 0.4, v - 0.06, v + 0.06, 0, WALL_H, mat.stone, { collide: false });   // pilaster
+          k.wbox(u - 0.5, u + 0.5, s * (NAVE - 0.16), s * (NAVE - 0.06) + s * 0.02, WALL_H - 0.35, WALL_H, mat.stoneDark, { collide: false });   // capital
+        });
+        if (i > 0 && i < lampsAt.length - 1) sconcePair(u);
+      });
+      // a string course along both walls where the vault springs
+      [-1, 1].forEach(function (s) { k.wbox(inner, end, s * (NAVE - 0.14), s * NAVE, WALL_H - 0.12, WALL_H + 0.12, mat.stoneDark, { collide: false }); });
+
+      // Barrel vault with transverse ribs on the piers (collision: rough boxes keep the camera inside)
+      vault(inner, end, VAULT_R, WALL_H, 6);
+      lampsAt.forEach(function (u) { rib(u, VAULT_R, WALL_H); });
+      k.wbox(inner, end, NAVE - 0.6, NAVE + T, WALL_H, WALL_H + VAULT_R + T, null);
+      k.wbox(inner, end, -NAVE - T, -NAVE + 0.6, WALL_H, WALL_H + VAULT_R + T, null);
+      k.wbox(inner, end, -NAVE - T, NAVE + T, WALL_H + VAULT_R - 0.6, WALL_H + VAULT_R + T, null);
+
+      // End wall with the apse opening
+      k.panel({ across: 'v', at: end, depth: T, outline: outer, holes: [archOutline(APSE_HW * 2, APSE_H)] });
+      k.wbox(end, end + T, -NAVE - T, -APSE_HW, 0, WALL_H + VAULT_R + T, null);
+      k.wbox(end, end + T, APSE_HW, NAVE + T, 0, WALL_H + VAULT_R + T, null);
+      k.wbox(end, end + T, -APSE_HW, APSE_HW, APSE_H + APSE_HW, WALL_H + VAULT_R + T, null);
+      // Apse: side walls, a small vault, the back wall with the doorway
+      [-1, 1].forEach(function (s) { k.wbox(end + T, apseEnd, s * APSE_HW, s * (APSE_HW + T), 0, APSE_H, mat.wall); });
+      vault(end + T, apseEnd, APSE_HW, APSE_H, 3);
+      k.wbox(end + T, apseEnd, -APSE_HW - T, APSE_HW + T, APSE_H + APSE_HW - 0.4, APSE_H + APSE_HW + T, null);
+      var backOuter = naveOutline(APSE_HW + T, APSE_H, APSE_HW + T);
+      k.panel({ across: 'v', at: apseEnd, depth: T, outline: backOuter, holes: [archOutline(DOOR_W, DOOR_SPRING)] });
+      k.wbox(apseEnd, apseEnd + T, -APSE_HW - T, -DOOR_W / 2, 0, APSE_H + APSE_HW + T, null);
+      k.wbox(apseEnd, apseEnd + T, DOOR_W / 2, APSE_HW + T, 0, APSE_H + APSE_HW + T, null);
+      k.wbox(apseEnd, apseEnd + T, -DOOR_W / 2, DOOR_W / 2, DOOR_SPRING + DOOR_W / 2, APSE_H + APSE_HW + T, null);
+      var opened = (ctx.annexes || []).length > 0;
+      if (!opened) sealed(apseEnd, DOOR_W, DOOR_SPRING);
+      // The apse's hanging lamp: the warm light at the far end that beckons from the hub
+      hangingLamp((end + T + apseEnd) / 2, APSE_H + APSE_HW - 0.1, 2.6);
+
+      return { end: end, apseEnd: apseEnd, inner: inner };
+
+      /* pieces */
+      function vault(u0, u1, r, y, coffersAcross) {
+        var len = u1 - u0, g = new THREE.CylinderGeometry(r, r, len, 24, 1, true, Math.PI / 2, Math.PI);
+        var uv = g.attributes.uv, along = Math.max(1, Math.round(len / (Math.PI * r / coffersAcross)));
+        for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * coffersAcross, uv.getY(i) * along);
+        g.rotateX(Math.PI / 2); g.translate(0, y, -(u0 + u1) / 2);
+        k.add(g, mat.coffer);
+      }
+      function rib(u, r, y) {
+        var g = new THREE.TorusGeometry(r - 0.02, 0.16, 6, 24, Math.PI);
+        g.translate(0, y, -u);
+        k.add(g, mat.stoneDark, { shadow: false });
+      }
+      function sealed(u, w, spring) {
+        // a slab set into the doorway, and a little fallen rubble at its foot
+        k.panel({ across: 'v', at: u + 0.12, depth: 0.26, outline: archOutline(w + 0.02, spring), mat: mat.stoneDark });
+        k.wbox(u, u + T, -w / 2, w / 2, 0, spring + w / 2, null);
+        var r = M.rng(91 + (room.order || 0));
+        for (var i = 0; i < 5; i++) {
+          var sz = 0.25 + r() * 0.4;
+          k.box(-w / 2 + 0.3 + r() * (w - 0.6), sz * 0.3, -(u - 0.25 - r() * 0.6), sz, sz * 0.6, sz * (0.7 + r() * 0.5), mat.stoneDark, { ry: r() * 3 });
+        }
+      }
+      function sconcePair(u) {
+        [-1, 1].forEach(function (s) {
+          var y = 3.1, vb = s * (NAVE - 0.3);
+          // a bracket out from the pilaster, a shallow bowl on it and the flame
+          k.wbox(u - 0.05, u + 0.05, s * (NAVE - 0.12), s * (NAVE - 0.32), y - 0.32, y - 0.24, mat.stoneDark, { collide: false });
+          k.wbox(u - 0.05, u + 0.05, s * (NAVE - 0.12), s * (NAVE - 0.16), y - 0.5, y - 0.24, mat.stoneDark, { collide: false });
+          var bowl = new THREE.CylinderGeometry(0.15, 0.07, 0.1, 10); bowl.translate(vb, y - 0.19, -u);
+          k.add(bowl, mat.stoneDark, { shadow: false });
+          var f = new THREE.SphereGeometry(0.05, 8, 6); f.scale(1, 1.9, 1); f.translate(vb, y - 0.06, -u);
+          k.add(f, mat.flame);
+          var halo = new THREE.PlaneGeometry(1.5, 1.5); halo.rotateY(-s * Math.PI / 2); halo.translate(s * (NAVE - 0.135), y + 0.05, -u);
+          k.add(halo, mat.glow);
+        });
+        ctx.lamp({ at: k.toWorld(0, 3.6, -u).toArray(), power: 9, range: 9 });
+      }
+      function hangingLamp(u, top, y) {
+        var chain = new THREE.CylinderGeometry(0.015, 0.015, top - y, 4); chain.translate(0, (top + y) / 2, -u);
+        k.add(chain, mat.stoneDark, { shadow: false });
+        var cage = new THREE.CylinderGeometry(0.2, 0.14, 0.4, 8, 1, true); cage.translate(0, y - 0.15, -u);
+        k.add(cage, mat.stoneDark, { shadow: false });
+        var f = new THREE.SphereGeometry(0.13, 12, 8); f.translate(0, y - 0.18, -u);
+        k.add(f, mat.flame);
+        var halo = new THREE.PlaneGeometry(1.6, 1.6); halo.translate(0, y - 0.18, -u + 0.35);
+        k.add(halo, mat.glow);
+        ctx.lamp({ at: k.toWorld(0, y - 0.3, -u).toArray(), power: 14, range: 12 });
+      }
+    }
+  }
+
+  M.kit = { create: create, archOutline: archOutline, naveOutline: naveOutline };
+})();

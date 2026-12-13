@@ -9,9 +9,11 @@
   --art-stone: #F0E2C8; --art-stone-dark: #D8C29E;
   --art-floor-a: #EADBBF; --art-floor-b: #DCC7A4; --art-grout: #B9A585;
   --art-moss: #7E9C56; --art-grass: #8DAA5B; --art-grass-deep: #5F7F3E;
-  --art-sky-top: #5E9BD6; --art-sky-horizon: #F3E2C2;
+  --art-sky-top: #5E9BD6; --art-sky-horizon: #F3E2C2; --art-sky-light: #E9E4DA;
   --art-sun: #FFE3B3; --art-haze: #D9CBB0; --art-bounce: #C79F6E;
   --art-shaft: #FFE6B8; --art-glow: #FFD98A;
+  --art-lamp: #FFD9A0;   /* the wings' lamps: their flames and their light */
+  --art-warp: #8FB2D3;   /* the warp stones */
   /* Overlays drawn on the scene (the ?dev readout) */
   --art-chip: rgba(28, 24, 20, .74); --art-chip-text: #F4EEE4;
 }
@@ -88,6 +90,10 @@ main > .hint { margin-bottom: 0; }
   background: var(--accent);
   transition: width .2s;
 }
+
+/* Settings popover */
+#settings .segmented { width: 100%; }
+#settings .hint { margin-top: 8px; }
 
 /* ?dev readout (art overlay, not page UI) */
 .dev-readout {

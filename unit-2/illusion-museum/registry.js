@@ -3,7 +3,8 @@
  * The museum grows without rebuilding what exists: every room and every exhibit is its own
  * file that registers itself here, and script.js builds whatever is registered. A new one is a
  * new file plus one <script> line in index.html, in this order:
- *   ../../shared/vendor/three.min.js, registry.js, rooms/<id>.js…, exhibits/<id>.js…, script.js
+ *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, rooms/<id>.js…,
+ *   exhibits/<id>.js…, script.js
  * (Classic scripts, not ES modules, because pages must work from file://.)
  *
  * COORDINATES — metres from the rotunda's centre: x east, y up, z south (north is −z), as in
@@ -29,11 +30,20 @@
  *             Pedestal exhibits take a "nook" by { bay, side }; bays count from 1.
  *   outline   required except passages: floor outline polygons for the directory's map,
  *             [[[x, z], [x, z], …], …]; the map draws whatever rooms are registered
- *   warps     [{ id, name, at: [x, y, z], facing }], facing in compass degrees. Every room but a
- *             passage has at least one. Warp ids are unique across the museum.
+ *   warps     [{ id, name, at: [x, y, z], facing, stone }], facing in compass degrees; stone: where
+ *             its glowing marker stands, [x, y, z] (default: 1.1 m to the left of at). script.js
+ *             builds the stones. Every room but a passage has at least one. Warp ids are unique
+ *             across the museum.
  *   start     the hub only: the id of the warp point where a visit starts
- *   build     required: function (ctx) that adds the room to ctx.group (ctx: below)
- *   (Later steps add: colliders and "up" for each place in step 6–7, as the steps say.)
+ *   build     required: function (ctx) that adds the room to ctx.group and its collision shapes
+ *             (walls, floors, columns, anything to walk on or bump into) through ctx.kit's
+ *             box()/wbox() or ctx.collide (ctx: below). Colliders are made in build(), not listed
+ *             in a field, so a wall's mesh and its shape come from the same numbers.
+ *   Room ids so far (the hub's arches and doors name them; a door stays sealed until its room is
+ *   registered): hub, balcony, depth, expectations, light-and-color, motion, gestalt-garden,
+ *   attention; passages twisting-hall and spiral-stair. Directory order: hub 0, balcony 10,
+ *   depth 20, expectations 30, light-and-color 40, motion 50, gestalt-garden 60, attention 70.
+ *   (Step 7 adds "up" for each place.)
  *
  * EXHIBIT — APPSYCH_MUSEUM.exhibit({ … }). Fields:
  *   id        required; lowercase-hyphenated, never changed once live (?exhibit= links use it)
@@ -57,9 +67,26 @@
  *   ctx.frame   the room's frame (COORDINATES), or frame(0) for the hub; step 8 adds a nook's
  *               frame for pedestals
  *   ctx.room    the room's entry (for an exhibit, the room it stands in)
- *   ctx.quality "high" or "low"
+ *   ctx.quality "high" or "low" when it was built. The setting can change later without a
+ *               rebuild, so anything that differs by quality is tagged instead:
+ *               obj.userData.quality = "high" or "low", and script.js shows it only at that quality
  *   ctx.rng     a seeded random number function (0 ≤ n < 1), the same every visit
  *   ctx.dev     true with ?dev
+ *   ctx.kit     the building kit for this build (kit.js: shared textures and materials, boxes
+ *               and arched walls with their collision shapes, the wing kit); script.js merges
+ *               what it collected after build()
+ *   ctx.collide(shape)   adds a collision shape (collision.js), in world coordinates
+ *   ctx.lamp({ at: [x, y, z], color, power, range })   a lamp's light (world coordinates;
+ *               color defaults to the palette's lamp). The room builds the lamp's fixture;
+ *               script.js lights the few lamps nearest the camera with real lights
+ *   ctx.animate(fn)  fn(seconds, dt) runs on each frame drawn (drifting dust); never under
+ *               reduced motion, so the scene must look right without it
+ *   ctx.hasRoom(id)  whether a room is registered (and has no errors): the hub seals the door
+ *               to a section that isn't there yet
+ *   ctx.annexes the registered annexes whose parent is this room (a wing's sealed doorway opens
+ *               when it has one)
+ *   ctx.aimSun(dir, target)   the hub only: the sun shines along −dir (a THREE.Vector3 pointing
+ *               toward the sun) and lands on target, through the hole in the dome
  *
  * OTHER
  *   APPSYCH_MUSEUM.rooms(), .exhibits()       registered entries, in directory order
@@ -145,6 +172,7 @@ window.APPSYCH_MUSEUM = (function () {
         seenWarp[wp.id] = true;
         if (!isPoint(wp.at, 3)) p('error', ww, 'at must be [x, y, z]', r);
         if (typeof wp.facing !== 'number') p('warn', ww, 'missing facing (compass degrees)');
+        if (wp.stone != null && !isPoint(wp.stone, 3)) p('warn', ww, 'stone must be [x, y, z] (default used)');
       });
       if (r.kind === 'hub' && !(r.warps || []).some(function (wp) { return wp.id === r.start; })) p('error', w, 'start must name one of its warp points', r);
       (r.bays || []).forEach(function (b, bi) {

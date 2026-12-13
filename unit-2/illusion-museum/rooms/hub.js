@@ -1,14 +1,40 @@
 /* Room: the rotunda (the hub). Registers with APPSYCH_MUSEUM (format: registry.js).
-   Step 5 stand-in: the floor, the drum's wall panels with the four arches on the compass axes,
-   and the 16 columns, at the plan's sizes. Step 6 replaces build() with the real rotunda
-   (dome, ruins, light shafts, niches and doors), built from the style test's code. */
+   Built from the style test (Prototype v2), with the drum turned so the four arches sit on the
+   compass axes: the drum of 16 panels (arches, diagonal doors and niches), 16 columns with three
+   broken off, the coffered dome with its oculus and the fallen-in hole on the north-east side,
+   the ruins in two heaps either side of the sunlit path to the garden door, grass, vines, dust
+   in the beam, the light shafts and (at Low quality) the sun pools.
+   The hole decides where the sun shines from: build() aims the sun through it (ctx.aimSun).
+   Each arch and door leads to a room; until that room is registered its opening is closed by
+   a slab, so a new section only has to register itself (Design, Extending). */
 (function () {
   'use strict';
-  var R = 15;            // rotunda inner radius (m)
-  var DRUM_H = 13;       // drum wall height
-  var ARCH_W = 4.8, ARCH_H = 8;
-  var COL_R = 13.7;      // columns stand this far from the centre
-  var BROKEN = [213.75, 236.25, 258.75];   // columns broken off (bearings)
+  var R = 15;              // rotunda radius to the inside of the drum
+  var DRUM_T = 1.2;        // drum wall thickness
+  var WALL_H = 13;         // drum height
+  var DOME_H = 12;         // dome rise above the drum
+  var COL_R = 13.7;        // columns stand this far from the centre
+  var BROKEN = { 213.75: 0.3, 236.25: 0.7, 258.75: 0.45 };   // columns broken off (bearing: part left standing)
+  var HOLE = { b: 52.76, el: 0.62, size: 0.42 };              // where the dome has fallen in (bearing°, elevation and size in radians)
+  var SUN_TARGET = [-4.5, 0, 3.5];                            // where the sun lands, on the path to the garden door
+  var HEAPS = [[-10.4, 3.6, 2.4], [-3.6, 10.4, 2.4]];         // ruins: [x, z, radius], either side of that path (and clear of the
+                                                              // west and south arches' approaches)
+  var D2R = Math.PI / 180;
+
+  // The 16 drum panels, by bearing: arches on the compass axes, doors on the diagonals, niches between.
+  // to: the room the opening leads to (sealed until it's registered; null: always sealed)
+  var OPENINGS = {
+    0:   { kind: 'arch', to: 'depth' },
+    90:  { kind: 'arch', to: 'twisting-hall' },
+    180: { kind: 'arch', to: 'motion' },
+    270: { kind: 'arch', to: 'light-and-color' },
+    45:  { kind: 'door', w: 2.4, spring: 1.8, to: 'spiral-stair' },
+    135: { kind: 'door', w: 3, spring: 2.5, to: null },
+    225: { kind: 'door', w: 3, spring: 2.5, to: 'gestalt-garden' },
+    315: { kind: 'door', w: 3, spring: 2.5, to: 'attention' }
+  };
+  var ARCH_W = 4.8, ARCH_SPRING = 5.6;          // top of the arch at 8 m, the height of a wing's vault
+  var NICHE = { w: 2.4, spring: 6.5, base: 1.2 };
 
   function circle(r, n) {
     var pts = [];
@@ -26,61 +52,278 @@
     order: 0,
     kind: 'hub',
     outline: [circle(R, 48)],
-    warps: [{ id: 'rotunda', name: 'Rotunda', at: [1.2, 0, 0], facing: 0 }],
+    warps: [{ id: 'rotunda', name: 'Rotunda', at: [1.2, 0, 0], facing: 0, stone: [2.3, 0, 0.9] }],
     start: 'rotunda',
 
     build: function (ctx) {
-      var THREE = ctx.THREE, pal = ctx.pal, g = ctx.group;
-      var stone = new THREE.MeshLambertMaterial({ color: pal.stone });
-      var stoneDark = new THREE.MeshLambertMaterial({ color: pal.stoneDark });
+      var THREE = ctx.THREE, pal = ctx.pal, k = ctx.kit, mat = k.mat, rnd = ctx.rng;
+      var C = APPSYCH_MUSEUM.collision, V3 = THREE.Vector3;
+      function rr(a, b) { return a + (b - a) * rnd(); }
+      var o3 = new THREE.Object3D();
 
-      // Ground outside the drum, fading into the haze
+      /* ---------- Ground outside, and the floor ---------- */
       var ground = new THREE.Mesh(new THREE.CircleGeometry(220, 64), new THREE.MeshLambertMaterial({ color: pal.grassDeep.clone().lerp(pal.haze, 0.35) }));
-      ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02;
-      g.add(ground);
+      ground.rotation.x = -Math.PI / 2; ground.position.y = -0.03; ground.receiveShadow = true;
+      k.object(ground);
+      var floor = new THREE.CircleGeometry(R + DRUM_T + 0.05, 96);
+      floor.rotateX(-Math.PI / 2);
+      k.metreUVs(floor);
+      k.add(floor, mat.floor, { shadow: false });
+      k.collide(new C.Box(new V3(0, -0.15, 0), new V3(1, 0, 0), new V3(0, 1, 0), new V3(0, 0, 1), new V3(R + DRUM_T, 0.15, R + DRUM_T)));
+      // the floor under each arch and door (the disc's edge is curved), with the same world-space
+      // UVs as the disc, so where they overlap they draw the same slabs
+      Object.keys(OPENINGS).forEach(function (bb) {
+        var w = OPENINGS[bb].kind === 'arch' ? ARCH_W : OPENINGS[bb].w;
+        var p = new THREE.PlaneGeometry(w + 0.2, 1.8);
+        p.rotateX(-Math.PI / 2); p.translate(0, 0, -(R + DRUM_T - 0.9)); p.rotateY(-bb * D2R);
+        k.metreUVs(p);
+        k.addWorld(p, mat.floor, { shadow: false });
+      });
 
-      // Floor: a disc of slabs in two tones, with a ring of darker stone at the wall
-      var floor = new THREE.Mesh(new THREE.CircleGeometry(R + 0.6, 96), new THREE.MeshLambertMaterial({ color: pal.floorA }));
-      floor.rotation.x = -Math.PI / 2;
-      g.add(floor);
-      var inner = new THREE.Mesh(new THREE.RingGeometry(4.5, 5.1, 96), new THREE.MeshLambertMaterial({ color: pal.floorB }));
-      inner.rotation.x = -Math.PI / 2; inner.position.y = 0.005;
-      g.add(inner);
-
-      // Drum: 16 panels around the wall; the four on the compass axes are arches
-      var seg = 2 * (R + 0.6) * Math.tan(Math.PI / 16) + 0.05;   // panel width at the wall's middle
-      for (var k = 0; k < 16; k++) {
-        var f = APPSYCH_MUSEUM.frame(k * 22.5);
-        var mid = f.at(R + 0.6, 0);
-        var arch = k % 4 === 0;
-        var pieces = arch
-          ? [[(seg - ARCH_W) / 2, DRUM_H, -(seg + ARCH_W) / 4], [(seg - ARCH_W) / 2, DRUM_H, (seg + ARCH_W) / 4], [ARCH_W, DRUM_H - ARCH_H, 0, ARCH_H]]
-          : [[seg, DRUM_H, 0]];
-        pieces.forEach(function (pc) {
-          var m = new THREE.Mesh(new THREE.BoxGeometry(pc[0], pc[1], 1.2), stone);
-          var y0 = pc[3] || 0;
-          m.position.set(mid[0] + f.x(0, pc[2]), y0 + pc[1] / 2, mid[1] + f.z(0, pc[2]));
-          m.rotation.y = f.yaw;
-          g.add(m);
-        });
+      /* ---------- The drum: 16 flat panels, each with its opening ---------- */
+      var HW = 3.25;   // half a panel's width: a little wider than the 16-gon's, so the joints close
+      for (var i = 0; i < 16; i++) {
+        var bearing = i * 22.5, op = OPENINGS[bearing], f = k.frame(bearing);
+        var outline = [[-HW, -0.05], [HW, -0.05], [HW, WALL_H], [-HW, WALL_H]];
+        var w, spring, base = -0.02;
+        if (op && op.kind === 'arch') { w = ARCH_W; spring = ARCH_SPRING; }
+        else if (op) { w = op.w; spring = op.spring; }
+        else { w = NICHE.w; spring = NICHE.spring; base = NICHE.base; }
+        f.panel({ across: 'v', at: R, depth: DRUM_T, outline: outline, holes: [k.archOutline(w, spring, w / 2, 0, base)] });
+        // collision: the wall either side of the opening and above it (a niche is solid)
+        if (op) {
+          f.wbox(R, R + DRUM_T, -HW, -w / 2, 0, WALL_H, null);
+          f.wbox(R, R + DRUM_T, w / 2, HW, 0, WALL_H, null);
+          f.wbox(R, R + DRUM_T, -w / 2, w / 2, spring + w / 2, WALL_H, null);
+          if (!op.to || !ctx.hasRoom(op.to)) seal(f, w, spring);
+        } else {
+          f.wbox(R, R + DRUM_T, -HW, HW, 0, WALL_H, null);
+          // the niche's back: thick, so the sun's shadow map doesn't leak round a thin slab's edge
+          f.wbox(R + DRUM_T - 0.1, R + DRUM_T + 0.5, -w / 2 - 0.6, w / 2 + 0.6, base - 0.4, spring + w / 2 + 0.5, mat.stone, { collide: false });
+        }
       }
-      // A cornice ring along the top of the drum
-      var cornice = new THREE.Mesh(new THREE.TorusGeometry(R + 0.1, 0.35, 8, 96), stoneDark);
-      cornice.rotation.x = Math.PI / 2; cornice.position.y = DRUM_H;
-      g.add(cornice);
-
-      // Columns (three broken off)
-      var shaft = new THREE.CylinderGeometry(0.5, 0.58, 1, 20);
-      var base = new THREE.BoxGeometry(1.3, 0.5, 1.3);
-      for (var c = 0; c < 16; c++) {
-        var b = 11.25 + c * 22.5, p = APPSYCH_MUSEUM.frame(b).at(COL_R, 0);
-        var h = BROKEN.indexOf(b) >= 0 ? 2 + ctx.rng() * 3 : DRUM_H - 0.5;
-        var col = new THREE.Mesh(shaft, stone);
-        col.scale.y = h; col.position.set(p[0], h / 2, p[1]);
-        var bs = new THREE.Mesh(base, stoneDark);
-        bs.position.set(p[0], 0.25, p[1]);
-        g.add(col, bs);
+      function seal(f, w, spring) {
+        // a slab set into the opening, a little back from the hall, and some fallen stone at its foot
+        f.panel({ across: 'v', at: R + 0.75, depth: 0.3, outline: k.archOutline(w + 0.04, spring), mat: mat.stoneDark });
+        f.wbox(R + 0.6, R + DRUM_T, -w / 2, w / 2, 0, spring + w / 2, null);
+        for (var j = 0; j < 4; j++) {
+          var s = rr(0.2, 0.45);
+          f.box(rr(-w / 2 + 0.3, w / 2 - 0.3), s * 0.3, -(R + rr(0.05, 0.55)), s, s * 0.6, s * rr(0.7, 1.2), mat.stoneDark, { ry: rr(0, 3), collide: false });
+        }
       }
+      // cornice on top of the drum, and a ledge just below it
+      var cornice = new THREE.CylinderGeometry(R + 0.2, R + 0.2, 0.9, 96, 1, true);
+      cornice.translate(0, WALL_H - 0.45, 0);
+      k.add(cornice, new THREE.MeshLambertMaterial({ color: pal.stoneDark, side: THREE.DoubleSide, shadowSide: THREE.FrontSide }));
+      var ledge = new THREE.TorusGeometry(R - 0.1, 0.35, 8, 96);
+      ledge.rotateX(Math.PI / 2); ledge.translate(0, WALL_H - 1.1, 0);
+      k.add(ledge, mat.stone);
+
+      /* ---------- Columns: base, shaft, capital; three broken off ---------- */
+      var colH = WALL_H - 1.7;
+      for (i = 0; i < 16; i++) {
+        var cb = 11.25 + i * 22.5, cx = Math.sin(cb * D2R) * COL_R, cz = -Math.cos(cb * D2R) * COL_R;
+        var g = new THREE.CylinderGeometry(0.95, 1.0, 0.6, 24); g.translate(cx, 0.3, cz); k.add(g, mat.stone);
+        k.collide(new C.Cyl(cx, cz, 1.0, 0, 0.6));
+        var part = BROKEN[cb];
+        if (part) {
+          var hh = colH * part;
+          g = new THREE.CylinderGeometry(0.62, 0.7, hh, 24, 3);
+          var pos = g.attributes.position;
+          for (var q = 0; q < pos.count; q++) if (pos.getY(q) > hh / 2 - 0.01) pos.setY(q, pos.getY(q) + rr(-0.6, 0.15));
+          g.computeVertexNormals();
+          g.translate(cx, 0.6 + hh / 2, cz); k.add(g, mat.stone);
+          k.collide(new C.Cyl(cx, cz, 0.7, 0.6, 0.6 + hh));
+        } else {
+          g = new THREE.CylinderGeometry(0.62, 0.7, colH, 24); g.translate(cx, 0.6 + colH / 2, cz); k.add(g, mat.stone);
+          g = new THREE.CylinderGeometry(1.0, 0.7, 0.7, 24); g.translate(cx, 0.6 + colH + 0.35, cz); k.add(g, mat.stone);
+          k.collide(new C.Cyl(cx, cz, 0.7, 0.6, WALL_H));
+        }
+      }
+
+      /* ---------- The dome: coffered, with an oculus and the fallen-in hole ---------- */
+      function domePoint(az, el, out) {   // az: bearing in radians
+        return out.set(Math.sin(az) * Math.cos(el) * (R + 0.2), WALL_H + Math.sin(el) * DOME_H, -Math.cos(az) * Math.cos(el) * (R + 0.2));
+      }
+      var holeAz = HOLE.b * D2R;
+      function isBroken(az, el) {
+        var a = az - Math.PI / 2;   // the style test's angle, so the hole keeps its ragged outline
+        var dAz = Math.atan2(Math.sin(az - holeAz), Math.cos(az - holeAz)) * Math.cos(el);
+        var d = Math.hypot(dAz, (el - HOLE.el) * 1.1);
+        var edge = HOLE.size * (1 + 0.28 * Math.sin(a * 7 + 1.3) + 0.18 * Math.sin(el * 13 + 0.4) + 0.12 * Math.sin(a * 23));
+        return d < edge;
+      }
+      var NA = 128, NE = 40, EL_TOP = Math.asin(1 - 1.6 / DOME_H);   // stop short of the top: the oculus
+      var dPos = [], dUv = [], dIdx = [], v3 = new V3(), edgeSpots = [], e;
+      for (e = 0; e <= NE; e++) for (q = 0; q <= NA; q++) {
+        domePoint(q / NA * Math.PI * 2, e / NE * EL_TOP, v3);
+        dPos.push(v3.x, v3.y, v3.z); dUv.push(q / NA * 32, e / NE * 9);
+      }
+      for (e = 0; e < NE; e++) for (q = 0; q < NA; q++) {
+        var azc = (q + 0.5) / NA * Math.PI * 2, elc = (e + 0.5) / NE * EL_TOP;
+        var a0 = e * (NA + 1) + q, b0 = a0 + 1, c0 = a0 + NA + 1, d0 = c0 + 1;
+        if (isBroken(azc, elc)) continue;
+        dIdx.push(a0, c0, b0, b0, c0, d0);
+        var dA = 1.5 * Math.PI * 2 / NA, dE = 1.5 * EL_TOP / NE;
+        if ((isBroken(azc + dA, elc) || isBroken(azc - dA, elc) || isBroken(azc, elc + dE) || isBroken(azc, elc - dE)) && rnd() < 0.55) edgeSpots.push([azc, elc]);
+      }
+      var domeGeo = new THREE.BufferGeometry();
+      domeGeo.setAttribute('position', new THREE.Float32BufferAttribute(dPos, 3));
+      domeGeo.setAttribute('uv', new THREE.Float32BufferAttribute(dUv, 2));
+      domeGeo.setIndex(dIdx); domeGeo.computeVertexNormals();
+      k.add(domeGeo, mat.coffer);
+      // loose blocks along the broken edge show how thick the dome really is
+      var blocks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat.stone, edgeSpots.length);
+      edgeSpots.forEach(function (sp, n) {
+        domePoint(sp[0], sp[1], o3.position);
+        var out = o3.position.clone().setY(o3.position.y - WALL_H).normalize();
+        o3.position.addScaledVector(out, 0.5);
+        o3.rotation.set(0, 0, 0);
+        o3.lookAt(0, WALL_H, 0); o3.rotateZ(rr(-0.5, 0.5)); o3.rotateX(rr(-0.4, 0.4));
+        o3.scale.set(rr(0.6, 1.3), rr(0.5, 1.1), rr(1.0, 1.6));
+        o3.updateMatrix(); blocks.setMatrixAt(n, o3.matrix);
+      });
+      blocks.castShadow = blocks.receiveShadow = true;
+      k.object(blocks);
+      // the oculus ring
+      var ocR = Math.cos(EL_TOP) * (R + 0.2), ocY = WALL_H + Math.sin(EL_TOP) * DOME_H;
+      g = new THREE.TorusGeometry(ocR, 0.4, 8, 48); g.rotateX(Math.PI / 2); g.translate(0, ocY, 0);
+      k.add(g, mat.stone);
+
+      /* ---------- The sun, through the hole ---------- */
+      var holeCentre = domePoint(holeAz, HOLE.el, new V3());
+      var target = new V3().fromArray(SUN_TARGET);
+      var sunDir = holeCentre.clone().sub(target).normalize();
+      ctx.aimSun(sunDir, target);
+
+      // light shafts: soft see-through beams, brighter where they face you, fading at both ends
+      var shaftMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+        uniforms: { col: { value: pal.shaft.clone() }, strength: { value: 0.22 } },
+        vertexShader: 'varying float vY; varying float vRim; void main(){ vY = uv.y; vec4 mv = modelViewMatrix*vec4(position,1.0);' +
+          ' vec3 n = normalize(normalMatrix*normal); vRim = abs(dot(n, normalize(-mv.xyz))); gl_Position = projectionMatrix*mv; }',
+        // vec4(col, a), not col * a: with additive blending that would square the alpha and the beams vanish
+        fragmentShader: 'uniform vec3 col; uniform float strength; varying float vY; varying float vRim;' +
+          'void main(){ float ends = smoothstep(0.0,0.25,vY)*smoothstep(1.0,0.75,vY); float a = pow(vRim,1.6)*ends*strength; gl_FragColor = vec4(col, a); }'
+      });
+      function shaft(from, to, r0, r1) {
+        var len = from.distanceTo(to);
+        var m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, len, 32, 1, true), shaftMat);
+        m.position.copy(from).add(to).multiplyScalar(0.5);
+        m.quaternion.setFromUnitVectors(new V3(0, 1, 0), from.clone().sub(to).normalize());
+        m.renderOrder = 3;
+        k.object(m);
+      }
+      var shaftTop = holeCentre.clone().addScaledVector(sunDir, -1);
+      shaft(shaftTop, target, 4.2, 3.6);
+      shaft(shaftTop, target.clone().add(new V3(1.2, 0, -0.8)), 2.2, 1.8);
+      var ocTop = new V3(0, ocY, 0), ocFloor = ocTop.clone().addScaledVector(sunDir, -ocTop.y / sunDir.y);
+      shaft(ocTop, ocFloor, 1.9, 1.9);
+
+      // Low quality has no shadow map: the sun is replaced by glowing pools where it would land
+      var poolMat = new THREE.MeshBasicMaterial({ map: k.tex.glow, color: pal.sun, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+      [[target, 9, 6.5], [ocFloor, 4.2, 3.4]].forEach(function (p) {
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(p[1], p[2]), poolMat);
+        m.rotation.x = -Math.PI / 2; m.rotation.z = 37 * D2R;   // stretched along the sun's direction
+        m.position.copy(p[0]).setY(0.03); m.renderOrder = 1;
+        m.userData.quality = 'low';
+        k.object(m);
+      });
+
+      /* ---------- The ruins: two heaps either side of the sunlit path to the garden door ---------- */
+      var rubbleGeo = new THREE.DodecahedronGeometry(1, 0), N_RUB = 34;
+      var rubble = new THREE.InstancedMesh(rubbleGeo, mat.stone, N_RUB * HEAPS.length), ri = 0;
+      HEAPS.forEach(function (h) {
+        for (var n = 0; n < N_RUB; n++) {
+          var ang = rr(0, Math.PI * 2), dist = Math.pow(rnd(), 0.7) * h[2], sc = rr(0.15, 0.7);
+          var sx = sc * rr(0.8, 1.5), sz = sc * rr(0.8, 1.4), yaw = rr(0, Math.PI * 2);
+          var x = h[0] + Math.cos(ang) * dist, z = h[1] + Math.sin(ang) * dist;
+          o3.position.set(x, sc * 0.45, z);
+          o3.rotation.set(rr(-0.3, 0.3), yaw, rr(-0.3, 0.3)); o3.scale.set(sx, sc, sz);
+          o3.updateMatrix(); rubble.setMatrixAt(ri++, o3.matrix);
+          // stones you could trip on get a shape you can step onto (the character steps up 0.45 m)
+          if (sc > 0.3) k.collide(new C.Box(new V3(x, sc * 0.6, z), new V3(Math.cos(yaw), 0, -Math.sin(yaw)), new V3(0, 1, 0), new V3(Math.sin(yaw), 0, Math.cos(yaw)), new V3(sx * 0.75, sc * 0.6, sz * 0.75)));
+        }
+      });
+      rubble.castShadow = rubble.receiveShadow = true;
+      k.object(rubble);
+      // fallen column drums and big blocks (from the broken columns and the dome)
+      var drum = function (x, z, yaw, len) {
+        g = new THREE.CylinderGeometry(0.65, 0.65, len, 20);
+        g.rotateZ(Math.PI / 2); g.rotateY(yaw); g.translate(x, 0.65, z);
+        k.add(g, mat.stone);
+        k.box(x, 0.65, z, len, 1.3, 1.3, null, { ry: yaw });
+      };
+      drum(-9.2, 5.6, 0.4, 1.6); drum(-12.2, 3.4, 1.9, 1.6); drum(-5.0, 10.2, 2.6, 1.6); drum(-5.4, 12.6, 0.9, 2.2);
+      k.box(-8.6, 0.6, 2.4, 2.6, 1.3, 1.6, mat.stone, { ry: 0.7 });
+      k.box(-3.0, 0.55, 8.2, 2.2, 1.1, 1.4, mat.stone, { ry: 2.2 });
+
+      /* ---------- Grass: around the ruins, in the sunlit patch and along the foot of the wall ---------- */
+      var blade = new THREE.BufferGeometry();
+      blade.setAttribute('position', new THREE.Float32BufferAttribute([-0.04, 0, 0, 0.04, 0, 0, 0, 1, 0.02], 3));
+      blade.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0.5, 1], 2));
+      blade.computeVertexNormals();
+      var BLADES = 4200, count = 0;
+      var grass = new THREE.InstancedMesh(blade, mat.grass, BLADES), gc = new THREE.Color();
+      function grassAt(x, z, n, spread, hmax) {
+        for (var j = 0; j < n && count < BLADES; j++) {
+          var aa = rr(0, Math.PI * 2), dd = Math.pow(rnd(), 0.6) * spread;
+          var gx = x + Math.cos(aa) * dd, gz = z + Math.sin(aa) * dd;
+          if (Math.hypot(gx, gz) > R - 0.15) continue;
+          o3.position.set(gx, 0, gz);
+          o3.rotation.set(rr(-0.35, 0.35), rr(0, Math.PI * 2), rr(-0.35, 0.35));
+          o3.scale.set(1, rr(0.25, hmax) * (1 - dd / spread * 0.6), 1);
+          o3.updateMatrix(); grass.setMatrixAt(count, o3.matrix);
+          grass.setColorAt(count, gc.copy(pal.grass).lerp(pal.grassDeep, rnd()));
+          count++;
+        }
+      }
+      grassAt(HEAPS[0][0], HEAPS[0][1], 1000, HEAPS[0][2] + 1.6, 0.9);
+      grassAt(HEAPS[1][0], HEAPS[1][1], 1000, HEAPS[1][2] + 1.6, 0.9);
+      grassAt(target.x, target.z, 320, 3.2, 0.4);
+      for (i = 0; i < 26; i++) { var wa = rr(0, Math.PI * 2); grassAt(Math.sin(wa) * (R - 0.5), -Math.cos(wa) * (R - 0.5), 70, 1.4, 0.6); }
+      grass.count = count;
+      grass.receiveShadow = true;
+      k.object(grass);
+
+      /* ---------- Vines hanging from the broken edge ---------- */
+      var leafGeo = new THREE.IcosahedronGeometry(0.22, 0), vineSpots = edgeSpots.filter(function (_, n) { return n % 5 === 0; }).slice(0, 14);
+      var leaves = new THREE.InstancedMesh(leafGeo, mat.vine, vineSpots.length * 14), li = 0;
+      vineSpots.forEach(function (sp) {
+        var top = domePoint(sp[0], sp[1], new V3());
+        var len = rr(3, 9), sway = new V3(rr(-1, 1), 0, rr(-1, 1));
+        var curve = new THREE.CatmullRomCurve3([top, top.clone().add(new V3(0, -len * 0.4, 0)).addScaledVector(sway, 0.5), top.clone().add(new V3(0, -len, 0)).add(sway)]);
+        k.add(new THREE.TubeGeometry(curve, 12, 0.05, 4, false), mat.vine, { shadow: false });
+        for (var n = 0; n < 14; n++) {
+          o3.position.copy(curve.getPoint(n / 13)).add(new V3(rr(-0.2, 0.2), 0, rr(-0.2, 0.2)));
+          o3.rotation.set(rr(0, 3), rr(0, 3), 0);
+          var ls = rr(0.6, 1.3); o3.scale.set(ls, ls * 0.5, ls);
+          o3.updateMatrix(); leaves.setMatrixAt(li++, o3.matrix);
+        }
+      });
+      k.object(leaves);
+
+      /* ---------- Dust drifting in the sunbeam ---------- */
+      var DUST = 360, dustPos = new Float32Array(DUST * 3), dustSeed = new Float32Array(DUST);
+      for (i = 0; i < DUST; i++) {
+        var base = target.clone().lerp(holeCentre, rnd() * 0.8);
+        dustPos[i * 3] = base.x + rr(-3.2, 3.2); dustPos[i * 3 + 1] = base.y + rr(-1, 1); dustPos[i * 3 + 2] = base.z + rr(-3.2, 3.2);
+        dustSeed[i] = rr(0, 100);
+      }
+      var dustHome = dustPos.slice(), dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+      var dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: pal.shaft, size: 0.07, map: k.tex.glow, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+      dust.frustumCulled = false;
+      k.object(dust);
+      ctx.animate(function (t) {
+        for (var n = 0; n < DUST; n++) {
+          var s = dustSeed[n];
+          dustPos[n * 3] = dustHome[n * 3] + Math.sin(t * 0.21 + s) * 0.35;
+          dustPos[n * 3 + 1] = dustHome[n * 3 + 1] + Math.sin(t * 0.13 + s * 1.7) * 0.5;
+          dustPos[n * 3 + 2] = dustHome[n * 3 + 2] + Math.cos(t * 0.17 + s * 0.6) * 0.35;
+        }
+        dustGeo.attributes.position.needsUpdate = true;
+      });
     }
   });
 })();
