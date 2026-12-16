@@ -86,8 +86,8 @@ window.APPSYCH_INTERACTIVES = [
     image: "", alt: "",
     howTo: [
       "Pressing a light flips it and its up, down, left and right neighbors. Turn every light off.",
-      "Try a few puzzles on your own in Practice, then learn the algorithm in the Tutorial.",
-      "Timed: solve as many puzzles as you can in 90 seconds."
+      "Start with the Tutorial: learn the game, then an algorithm that always works.",
+      "Practice on your own, or solve as many puzzles as you can in 90 seconds in Timed."
     ]
   },
   {

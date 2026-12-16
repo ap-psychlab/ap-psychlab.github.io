@@ -20,8 +20,8 @@
   <div class="topbar-inner">
     <div class="brand"><h1>Lights Off</h1></div>
     <div class="modes" role="group" aria-label="Game mode">
-      <button class="mode" type="button" id="modeTutorial" aria-pressed="false">Tutorial</button>
-      <button class="mode" type="button" id="modePractice" aria-pressed="true">Practice</button>
+      <button class="mode" type="button" id="modeTutorial" aria-pressed="true">Tutorial</button>
+      <button class="mode" type="button" id="modePractice" aria-pressed="false">Practice</button>
       <button class="mode" type="button" id="modeTimed" aria-pressed="false">Timed<span class="mode-extra"> (90 s)</span></button>
     </div>
     <div class="tools">
@@ -71,8 +71,8 @@
 
     <aside class="side" aria-label="Game panel">
       <!-- Practice -->
-      <section id="panelPractice">
-        <p class="hint tut-prompt">New here? Solve a few puzzles on your own first. Then open the <button class="linkish" type="button" id="tutLink">Tutorial</button> to learn an algorithm that always works.</p>
+      <section id="panelPractice" hidden>
+        <p class="hint tut-prompt">New here? The <button class="linkish" type="button" id="tutLink">Tutorial</button> teaches the game and an algorithm that always works.</p>
         <div class="stat-row">
           <div class="stats">
             <div class="stat"><span>Moves</span><strong id="pMoves">0</strong></div>
@@ -106,32 +106,14 @@
         </div>
         <div class="card msg" id="pMsg" role="status" hidden></div>
 
-        <details class="card strategy">
-          <summary>How the algorithm works</summary>
-          <p>An <strong>algorithm</strong> is a step-by-step procedure that always reaches a solution if you follow it exactly. This one works on every puzzle.</p>
-          <h3>Step 1: Chase the lights down</h3>
-          <p>Find the highest row (rows 1 to 4) that still has lights on. Press the cell directly below each of those lights, in any order. Repeat, row by row, until rows 1 to 4 are dark.</p>
-          <h3>Step 2: Fix the bottom row from the top</h3>
-          <p>If lights remain in row 5, look only at its columns 1, 2 and 3. For each light that's on, press its top-row cells:</p>
-          <table>
-            <thead><tr><th>Bottom-row light on</th><th>Press in top row (columns)</th></tr></thead>
-            <tbody>
-              <tr><td>Column 1</td><td>4, 5</td></tr>
-              <tr><td>Column 2</td><td>2, 5</td></tr>
-              <tr><td>Column 3</td><td>4</td></tr>
-            </tbody>
-          </table>
-          <p class="hint">If a top-row cell comes up twice, press it twice. Columns are numbered 1 to 5 from the left.</p>
-          <h3>Step 3: Chase again</h3>
-          <p>Chase the lights down once more, and the board is solved.</p>
-        </details>
+        <div id="practiceRef"></div><!-- the Algorithm reference (script.js, algoRefHtml) -->
       </section>
 
       <!-- Tutorial (content is filled by script.js) -->
-      <section id="panelTutorial" hidden>
-        <p class="tut-count" id="tutCount">Step 1 of 7</p>
-        <div class="progress" id="tutProgress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        <h2 id="tutTitle" tabindex="-1">Two ways to solve a problem</h2>
+      <section id="panelTutorial">
+        <p class="tut-count" id="tutCount">Step 1</p>
+        <div class="progress" id="tutProgress" aria-hidden="true"></div>
+        <h2 id="tutTitle" tabindex="-1">How to play</h2>
         <div class="stat-row" id="tutStats">
           <div class="stats">
             <div class="stat"><span>Moves</span><strong id="uMoves">0</strong></div>
@@ -143,6 +125,7 @@
         <div class="card guide-card" id="tutGuide" hidden>
           <p class="guide-note" id="tutNote" hidden></p>
           <p id="tutGuideText"></p>
+          <button class="btn" type="button" id="tutGotIt" hidden>Got it</button>
         </div>
         <div class="tut-extra" id="tutExtra"></div>
         <div class="card msg" id="uMsg" role="status" hidden></div>
@@ -178,7 +161,7 @@
         <button class="btn ghost" type="button" id="devAll">Solve all, algorithm (dev)</button>
         <button class="btn ghost" type="button" id="devMental">Load mental set board (dev)</button>
         <label class="algo-pick" for="devJump">Jump to tutorial step (dev)
-          <select id="devJump"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+          <select id="devJump"><option value="">–</option></select>
         </label>
         <button class="btn ghost" type="button" id="devPlayH">Auto-play: heuristic (dev)</button>
         <button class="btn ghost" type="button" id="devPlayA">Auto-play: algorithm (dev)</button>

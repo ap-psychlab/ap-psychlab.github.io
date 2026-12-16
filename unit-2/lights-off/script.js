@@ -2,11 +2,13 @@
  *
  * Test options (URL):
  *   ?dev      debug tools (buttons under the side panel)
- *   ?seed=N   repeatable scrambles (any whole number); the challenge (tutorial step 6)
- *             uses its own seeded stream, so its puzzles repeat whatever came before
+ *   ?seed=N   repeatable scrambles (any whole number); the challenge (tutorial step
+ *             "Heuristic or algorithm?") uses its own seeded stream, so its puzzles repeat
+ *             whatever came before
  * Public option:
- *   ?mode=tutorial | practice | timed   open in that mode (default: practice). Choosing a mode
- *             writes it to the address, so teachers can copy the address bar to share a mode.
+ *   ?mode=practice | timed   open in that mode (default: the Tutorial, which isn't written).
+ *             Choosing a mode writes it to the address, so teachers can copy the address bar
+ *             to share a mode.
  *
  * Title bar, ⓘ, sound and the settings popover come from ../../shared/ui.js (APPSYCH_UI).
  * Sound is off on every page load; tone() checks APPSYCH_UI.sound.on.
@@ -15,6 +17,10 @@
  * steps, Solve one step, Solve all (algorithm), Load mental set board, tutorial Jump to step,
  * auto-play (Heuristic, Algorithm, Heuristic then algorithm), Fill results (challenge), plus an
  * info line (in the challenge it also shows each press: A = algorithm step, h = not).
+ * In tutorial steps that only accept the ringed cells, the dev buttons press a ringed cell
+ * (devNextPress: the step's own target, or ringCells(curStep), not curStep.cells: a doubled
+ * top-row cell's second press isn't ringed until its light comes up). "Turn all off" counts as
+ * one move, and in the tutorial runs the algorithm instead so the tutorial's checks see real presses.
  *
  * Board cells are numbered 0–24, row by row (cell = row × 5 + column, 0-based).
  * The plan ("Lights Off - Plan.md") lists the remaining build steps.
@@ -34,15 +40,27 @@
   // STUCK_EXTRA_MOVES, or when the lit count hasn't gone below its lowest so far for
   // STUCK_FLAT_PRESSES presses in a row.
   var STUCK_EXTRA_MOVES = 10, STUCK_FLAT_PRESSES = 8;
-  // The mental set board (tutorial step 5; dev "Load mental set board" in Practice):
+  // The mental set board (tutorial "Solve this one"; dev "Load mental set board" in Practice):
   // from all off, press top row column 2, top row column 5, row 4 column 4.
   var MENTAL_SET_PRESSES = [1, 4, 18];
   // Tutorial boards, defined by the presses that make them (checked with the solver):
-  // step 2: the chase alone solves it (5 presses; row 1 has two lights);
-  // step 3: the chase leaves row 5 columns 1, 3, 4 lit (both methods: press top-row 5).
+  // How to play: r1c1, r2c4, r5c3; the three shapes don't overlap, so each reads as one press.
+  // Try a harder one (and board 1 of Practice with less help): a fixed Medium board, r1c4, r1c5,
+  //   r2c5, r3c2, r3c3, r4c1, r4c3: fewest 7, 12 lights, shapes overlapping, the chase leaves
+  //   lights in row 5 (the algorithm takes 17). Fixed, so students meet the board they couldn't
+  //   crack again and watch the algorithm solve it.
+  // The chase: the chase alone solves it (5 presses; row 1 has two lights);
+  // The bottom row: the chase leaves row 5 columns 1, 3, 4 lit (both methods: press top-row 5),
+  //   so column 2 is off between two lit ones: the skip note.
+  var TUT_BOARD_EASY = [0, 8, 22];
+  var TUT_BOARD_TRY = [3, 4, 9, 11, 12, 15, 17];
   var TUT_BOARD_CHASE = [5, 7, 10, 16, 21];
   var TUT_BOARD_BOTTOM = [4, 8, 12];
-  // "Heuristic or algorithm?" challenge (tutorial step 6)
+  // Try a harder one: the "No worries" note after TRY_SECONDS (counted only while the step shows
+  // and nothing pauses the page) or TRY_PRESSES presses, whichever comes first. A hidden limit,
+  // not a countdown: a visible timer pushes toward rushing.
+  var TRY_SECONDS = 30, TRY_PRESSES = 15;
+  // "Heuristic or algorithm?" challenge (tutorial)
   var CHALLENGE_LEVELS = ['easy', 'easy', 'easy', 'medium', 'medium', 'medium']; // shuffled
   var QUALIFY_GAP = 4;          // use only boards where the algorithm takes ≥ fewest + 4
   var CLASS_RUN_MIN = 6;        // switch point: the rest is a run of at least 6 presses,
@@ -407,7 +425,7 @@
 
   function preview(i) {
     clearPreview();
-    if (locked) return;
+    if (locked || (mode === 'tutorial' && tut.hold)) return;
     neighbors(i).forEach(function (j) { rings[j].classList.add('will'); });
   }
   function clearPreview() { rings.forEach(function (r) { r.classList.remove('will'); }); }
@@ -420,25 +438,30 @@
   var stepper = makeStepper(['shortcut']), curStep = null, prevStep = null;
   var guiding = false, guideStartMoves = 0, guidedPresses = 0, offScript = 0, devSteps = false;
   var stuckShown = false, lowestLit = 0, flatPresses = 0;
-  // Tutorial progress (see the Tutorial section)
-  var tut = newTut();
+  // Tutorial progress (see the Tutorial section; created at Start, after the step list exists)
+  var tut = null;
 
   // Rings + arrows on the algorithm's valid presses: guided Practice, tutorial steps that use
   // them (or "Show next step"), and the dev toggle.
   function ringsWanted() {
     if (locked || !curStep || !curStep.cells.length || mode === 'timed') return false;
+    if (mode === 'tutorial' && tut.target) return false;
     if (devSteps) return true;
     if (mode === 'practice') return guiding;
     return !tut.hold && (tut.rings || tut.peek);
   }
+  // How to play rings its own cells (tut.target), with no arrows and no "Algorithm step" legend:
+  // they aren't the algorithm's steps.
+  function targetsWanted() { return mode === 'tutorial' && !locked && tut.target && tut.target.length ? tut.target : null; }
   function render() {
     var showRings = ringsWanted(), ringed = showRings ? ringCells(curStep) : [];
+    var targets = targetsWanted();
     for (var i = 0; i < TOTAL; i++) {
       var on = board[i];
       cells[i].classList.toggle('on', on);
       tiles[i].classList.toggle('lit', on);
-      var mark = showRings && ringed.indexOf(i) >= 0;
-      cells[i].setAttribute('aria-label', 'Row ' + (Math.floor(i / N) + 1) + ', column ' + (i % N + 1) + ', ' + (on ? 'on' : 'off') + (mark ? ', algorithm step' : ''));
+      var mark = showRings && ringed.indexOf(i) >= 0, aim = targets && targets.indexOf(i) >= 0;
+      cells[i].setAttribute('aria-label', 'Row ' + (Math.floor(i / N) + 1) + ', column ' + (i % N + 1) + ', ' + (on ? 'on' : 'off') + (mark ? ', algorithm step' : aim ? ', ringed' : ''));
       cells[i].setAttribute('aria-disabled', locked ? 'true' : 'false');
     }
     svg.classList.toggle('locked', locked);
@@ -450,8 +473,10 @@
     $('tFewest').textContent = puzzleFewest;
     $('uMoves').textContent = moves;
     $('uFewest').textContent = tut.hideFewest ? '?' : puzzleFewest;
-    drawGuide(ringed, showRings ? stepFrom(curStep, ringed) : null,
-      showRings && curStep.group ? (N - 1) * N + curStep.group.col : null);
+    // The dashed ring: the bottom-row light being fixed, or (The bottom row) the off light to skip.
+    var src = showRings && curStep.group ? (N - 1) * N + curStep.group.col : null;
+    if (mode === 'tutorial' && tut.skip != null && !locked) src = (N - 1) * N + tut.skip;
+    drawGuide(targets || ringed, showRings ? stepFrom(curStep, ringed) : null, src);
     $('legendGuide').classList.toggle('show', showRings);
     if (DEV) devRender();
   }
@@ -469,11 +494,19 @@
   function hideMsg() { $('pMsg').hidden = true; $('tMsg').hidden = true; $('uMsg').hidden = true; }
   // Narrow screens (panel below the board): a copy of the current step's text right under the
   // board. Hidden from 1000px wide (style.css) and from screen readers (the live region says it).
-  function setBoardNote(t, lead) {
+  // btn: a button label (The bottom row's Got it). It's for touch and mouse on narrow screens: the
+  // note is hidden from screen readers and the button is left out of the Tab order, since the
+  // panel has the same button.
+  function setBoardNote(t, lead, btn) {
     var n = $('boardNote');
     n.textContent = '';
     if (lead) { var b = document.createElement('strong'); b.textContent = lead + ' '; n.appendChild(b); }
     n.appendChild(document.createTextNode(t || ''));
+    if (btn) {
+      var k = document.createElement('button');
+      k.type = 'button'; k.className = 'btn'; k.tabIndex = -1; k.textContent = btn;
+      n.appendChild(k);
+    }
     n.hidden = !t && !lead;
   }
 
@@ -503,12 +536,13 @@
       if (mode === 'tutorial') tutLog(i, ok);
     }
     clearPreview(); render();
-    if (allOff(board)) { onSolved(); return; }
+    // How to play's first presses are on an empty board, so all off there isn't a solve.
+    if (allOff(board) && !(mode === 'tutorial' && tut.sandbox)) { onSolved(); return; }
     preview(i);
     if (mode === 'practice') {
       if (guiding) updateGuideText(!ok);
       else checkStuck();
-    } else if (mode === 'tutorial') tutAfterPress(ok);
+    } else if (mode === 'tutorial') tutAfterPress(ok, i);
   }
 
   function onSolved() {
@@ -544,6 +578,22 @@
   }
 
   /* ---------- Practice ---------- */
+  // The Algorithm reference: Practice (under its buttons) and Practice with less help show all
+  // three parts in a <details>; The bottom row shows part 2 only, in a card, once the chase stops.
+  // Strict, not shortest: every listed top-row cell is pressed, even one that comes up twice
+  // (cancelling pairs is in the wrap-up's "Going further").
+  function algoRefHtml(partTwoOnly) {
+    var fix = '<strong>Fix the bottom row:</strong> look only at columns 1, 2 and 3 of the bottom row. For each of these lights that\'s on, press the top-row cells in the table. Skip any that are off.';
+    var table = '<table class="tut-table"><thead><tr><th>Bottom-row light on</th><th>Press in top row</th></tr></thead><tbody>' +
+      SHORTCUT_RULES.map(function (tops, c) { return '<tr><td>Column ' + (c + 1) + '</td><td>' + tops.map(function (t) { return t + 1; }).join(', ') + '</td></tr>'; }).join('') +
+      '</tbody></table><p class="hint">If a top-row cell comes up twice, press it twice. Columns are numbered 1 to 5 from the left.</p>';
+    if (partTwoOnly) return '<div class="card ref-card"><p>' + fix + '</p>' + table + '</div>';
+    return '<details class="card strategy ref"><summary>Algorithm reference</summary><ol class="algo-ref">' +
+      '<li><strong>Chase:</strong> in the highest row with lights on, press the cell directly below each light. Repeat, row by row, until the only lights left are in the bottom row (or none are left).</li>' +
+      '<li><p>' + fix + '</p>' + table + '</li>' +
+      '<li><strong>Chase the lights down again.</strong> This always solves the puzzle.</li></ol></details>';
+  }
+
   function newPractice() {
     stuckShown = false;
     hideMsg(); loadPuzzle(practiceLevel);
@@ -655,50 +705,91 @@
   $('stuckGuide').addEventListener('click', startGuide);
   $('stuckKeep').addEventListener('click', function () { hideStuck(); say('Keep trying.'); });
 
-  /* ---------- Tutorial (7 steps; the panel drives, the board is on the left) ---------- */
-  var TUT_TITLES = ['Two ways to solve a problem', 'The chase', 'The bottom row', 'Practice with less help',
-    'Solve this one', 'Heuristic or algorithm?', 'Wrap-up'];
-  var STEP4 = [
-    { help: 'rings', title: 'Board 1 of 3: rings and directions', intro: 'Follow the rings and the directions, as before.' },
+  /* ---------- Tutorial (the panel drives, the board is on the left) ---------- */
+  // Steps are referred to by id, never by number, so adding a step never means renumbering;
+  // the progress bar and "Step n of N" count this list. Text stays close to the CED's wording.
+  // Guidance and the steps follow the algorithm strictly, never optimal play, from The chase on:
+  // the lesson is that an algorithm is followed mechanically and guarantees a result. How to play
+  // guides by shape (press each shape's center), which is itself a heuristic.
+  var TUT_STEPS = [
+    { id: 'play', title: 'How to play', show: showPlay },
+    { id: 'try', title: 'Try a harder one', show: showTry },
+    { id: 'ways', title: 'Two ways to solve a problem', show: showWays },
+    { id: 'chase', title: 'The chase', show: showChase },
+    { id: 'bottom', title: 'The bottom row', show: showBottom },
+    { id: 'less', title: 'Practice with less help', show: function () { tutLoadLess(0); } },
+    { id: 'mental', title: 'Solve this one', show: showMental },
+    { id: 'challenge', title: 'Heuristic or algorithm?', show: showChallenge },
+    { id: 'wrap', title: 'Wrap-up', show: showWrap }
+  ];
+  function stepIndex(id) { for (var k = 0; k < TUT_STEPS.length; k++) if (TUT_STEPS[k].id === id) return k; return -1; }
+  function stepNum(id) { return stepIndex(id) + 1; }
+  function stepTitle(id) { return TUT_STEPS[stepIndex(id)].title; }
+  var FIRST_STEP = TUT_STEPS[0].id, LAST_STEP = TUT_STEPS[TUT_STEPS.length - 1].id;
+  // Steps that are only read: Next works from the start, no stats, and narrow screens scroll to
+  // the panel rather than the board.
+  var READING_STEPS = ['ways', 'wrap'];
+
+  var LESS_BOARDS = [
+    { help: 'rings', title: 'Board 1 of 3: rings and directions', intro: 'Remember the board from Try a harder one? Solve it with the algorithm this time. Follow the rings and the directions.' },
     { help: 'text', title: 'Board 2 of 3: directions only', intro: 'No rings this time. Read the directions and find the cells yourself.' },
     { help: 'none', title: 'Board 3 of 3: on your own', intro: 'No help this time: run the algorithm from memory. If you get stuck, press <strong>Show next step</strong>.' }
   ];
   var NOTE_STRICT = 'That isn\'t one of the algorithm\'s steps. Press one of the ringed cells.';
   var NOTE_OFF = 'That wasn\'t one of the algorithm\'s steps. No problem: the algorithm works from any board.';
+  var NOTE_TARGET = 'Press the ringed light.';
   function newTut() {
     return {
-      step: 1, done: {},
-      hold: false,       // presses ignored (step 3 while choosing an algorithm)
-      strict: false,     // only the algorithm's steps count (steps 2–3); other presses are ignored
+      step: FIRST_STEP, done: {},   // done: step id → true once Next may go on
+      hold: false,       // presses ignored (The bottom row while the skip note shows)
+      strict: false,     // only the algorithm's steps count (The chase, The bottom row)
+      target: null,      // How to play: the only cells that may be pressed (ringed, no arrows)
+      sandbox: false,    // How to play's empty-board presses: all off isn't a solve
+      play: 'c1',        // How to play: c1, c2 (center, twice) → k1, k2 (corner, twice) → easy
       rings: false, text: false, peek: false, hideFewest: false,
       good: 0, off: 0,   // algorithm steps / other presses on the current board
-      s3: 'chase',       // step 3: 'chase' → 'choose' → 'fix'
-      s4: 0,             // step 4: board 0–2
-      log: [],           // presses on the current board (steps 5–6)
-      mental: null,      // step 5, first solve: { moves, matched, label }
+      bottom: 'chase',   // The bottom row: 'chase' → 'fix'
+      fixCols: [], skipped: [], skip: null, // The bottom row: lit / skipped columns 0–2; skip note's column
+      tryMs: 0, tryPresses: 0, tryNoted: false, // Try a harder one: the hidden limit
+      less: 0,           // Practice with less help: board 0–2
+      log: [],           // presses on the current board (Solve this one, the challenge)
+      mental: null,      // Solve this one, first solve: { moves, matched, label }
       mentalTries: 0,
-      ch: null           // step 6: { order, boards, results, t0 }
+      ch: null           // the challenge: { order, boards, results, t0 }
     };
   }
   function setBody(html) { $('tutBody').innerHTML = html; }
   function setExtra(html) { $('tutExtra').innerHTML = html; }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  // The guide card (step text for the current press) and its copy under the board.
+  // The guide card (one prompt or the step text for the current press) and its copy under the
+  // board. gotIt adds a Got it button to both (The bottom row's skip note).
+  function tutPrompt(text, note, gotIt) {
+    $('tutGuide').hidden = !text;
+    $('tutNote').hidden = !note;
+    $('tutNote').textContent = note || '';
+    $('tutGuideText').textContent = text || '';
+    $('tutGotIt').hidden = !gotIt;
+    setBoardNote(text, note, gotIt ? 'Got it' : '');
+    say((note ? note + ' ' : '') + (text || ''));
+  }
   function tutGuideRefresh(note) {
     var show = (tut.text || tut.peek) && !tut.hold && !locked && curStep && curStep.phase !== 'done';
     var noteText = note === 'strict' ? NOTE_STRICT : note === 'off' ? NOTE_OFF : '';
-    $('tutGuide').hidden = !show;
-    $('tutNote').hidden = !noteText;
-    $('tutNote').textContent = noteText;
-    if (!show) { if (noteText) say(noteText); return; }
-    var t = guideText(curStep);
-    $('tutGuideText').textContent = t;
-    setBoardNote(t, noteText);
-    say((noteText ? noteText + ' ' : '') + t);
+    if (!show) {
+      $('tutGuide').hidden = true;
+      $('tutNote').hidden = !noteText; $('tutNote').textContent = noteText;
+      if (noteText) say(noteText);
+      return;
+    }
+    tutPrompt(guideText(curStep), noteText);
   }
   function tutAllows(i) {
-    if (tut.hold) return false;
+    if (tut.hold) { if (tut.skip != null) say('Press Got it to go on.'); return false; }
+    if (tut.target) {
+      if (tut.target.indexOf(i) < 0) { tutPrompt($('tutGuideText').textContent, NOTE_TARGET); return false; }
+      return true;
+    }
     if (tut.strict && curStep && ringCells(curStep).indexOf(i) < 0) { tutGuideRefresh('strict'); return false; }
     return true;
   }
@@ -706,21 +797,25 @@
     if (ok) tut.good++; else tut.off++;
     tut.log.push(i);
   }
-  function tutAfterPress(ok) {
-    if (tut.step === 2) tutGuideRefresh(null);
-    else if (tut.step === 3) {
-      if (tut.s3 === 'chase' && curStep.phase === 'bottom') {
-        // The chase has stopped with lights in row 5: show the rules next to the guide.
-        tut.s3 = 'fix';
-        setExtra('<div class="card ref-card">' + refHtml() + '</div>');
+  function tutAfterPress(ok, i) {
+    var id = tut.step;
+    if (id === 'play') playAfterPress(i);
+    else if (id === 'try') { tut.tryPresses++; if (tut.tryPresses >= TRY_PRESSES) tryNote(); }
+    else if (id === 'chase') tutGuideRefresh(null);
+    else if (id === 'bottom') {
+      if (tut.bottom === 'chase' && curStep.phase === 'bottom') {
+        // The chase has stopped with lights in row 5: show part 2 of the reference beside the guide.
+        tut.bottom = 'fix';
+        tut.fixCols = (curStep.groups || []).map(function (g) { return g.col; });
+        setExtra(algoRefHtml(true));
       }
-      tutGuideRefresh(null);
-    } else if (tut.step === 4) {
+      if (!skipCheck()) tutGuideRefresh(null);
+    } else if (id === 'less') {
       var wasPeek = tut.peek;
       tut.peek = false;
       if (wasPeek) render();
       if (tut.text) tutGuideRefresh(ok ? null : 'off');
-      else { $('tutGuide').hidden = true; setBoardNote(STEP4[tut.s4].title + '. Run the algorithm on your own.'); }
+      else { $('tutGuide').hidden = true; setBoardNote(LESS_BOARDS[tut.less].title + '. Run the algorithm on your own.'); }
     }
   }
   function compareLine(pure) {
@@ -733,90 +828,174 @@
     loadBoard(b);
   }
 
-  // The bottom-row rules (step 3 once the chase stops, step 4's reference, Practice's strategy panel).
-  function refHtml() {
-    return '<p><strong>Fixing the bottom row.</strong> Look only at columns 1, 2 and 3 of the bottom row. For each light that\'s on, press its top-row cells. Then chase again.</p>' +
-      '<table class="tut-table"><thead><tr><th>Bottom-row light on</th><th>Press in top row</th></tr></thead><tbody>' +
-      '<tr><td>Column 1</td><td>4, 5</td></tr><tr><td>Column 2</td><td>2, 5</td></tr><tr><td>Column 3</td><td>4</td></tr></tbody></table>' +
-      '<p class="hint">If a top-row cell comes up twice, press it twice.</p>';
+  /* Step set-ups */
+  // How to play: one prompt at a time on an empty board, strict to the ring, then an easy board
+  // whose shapes don't overlap (press each shape's center).
+  var PLAY_CENTER = 12, PLAY_CORNER = 0;
+  var PLAY_PROMPTS = {
+    c1: 'Press the ringed light in the center of the board.',
+    c2: 'A plus sign lit up: the light you pressed and its four neighbors all flipped on. Press the center again.',
+    k1: 'All off again: pressing a light twice undoes the press. Now press the ringed corner.',
+    k2: 'Only three lights flipped, because a corner has just two neighbors. Press the corner again.',
+    easy: 'Here\'s a puzzle. Each shape was made by one press. Press the center of each shape to turn it off.'
+  };
+  function showPlay() {
+    setBody('<p>Pressing a light flips it and its neighbors above, below, left and right: a light that\'s off turns on, and one that\'s on turns off.</p>' +
+      '<p>The goal is to turn every light off.</p>');
+    tut.play = 'c1'; tut.sandbox = true; tut.target = [PLAY_CENTER];
+    tutLoad(emptyBoard());
+    tutPrompt(PLAY_PROMPTS.c1);
   }
-  function refDetails() {
-    return '<details class="card strategy ref"><summary>Algorithm reference</summary>' +
-      '<p>1. Chase: in the highest row with lights on, press the cell directly below each light. Repeat down to row 4.</p>' +
-      '<p>2. Fix the bottom row from the top (below), then 3. chase again.</p>' + refHtml() + '</details>';
+  function playLoadEasy() {
+    tut.play = 'easy'; tut.sandbox = false; tut.target = TUT_BOARD_EASY.slice();
+    hideMsg();
+    tutLoad(boardFrom(TUT_BOARD_EASY));
+    tutNav();
+    tutPrompt(PLAY_PROMPTS.easy);
+  }
+  function playAfterPress(i) {
+    var next = { c1: 'c2', c2: 'k1', k1: 'k2' }[tut.play];
+    if (next) {
+      tut.play = next;
+      tut.target = [next.charAt(0) === 'c' ? PLAY_CENTER : PLAY_CORNER];
+      render(); tutPrompt(PLAY_PROMPTS[next]);
+    } else if (tut.play === 'k2') playLoadEasy();
+    else if (tut.play === 'easy') {
+      tut.target = tut.target.filter(function (c) { return c !== i; });
+      render();
+    }
   }
 
-  /* Step set-ups */
-  var STEPS = {
-    1: function () {
-      setBody('<p>Psychologists describe two broad ways of solving problems.</p>' +
-        '<p>An <strong>algorithm</strong> is a step-by-step procedure that works through a problem systematically until it reaches the correct solution. Follow it exactly and it is guaranteed to work, though it can take a long time.</p>' +
-        '<p>A <strong>heuristic</strong> is a mental shortcut: a hunch, a rule of thumb, spotting a pattern, or trial and error. Heuristics are often faster, but they can lead to errors and dead ends.</p>' +
-        '<p>In Practice you probably used heuristics: you looked for patterns and tried presses to see what happened. Next you\'ll learn an algorithm that solves every Lights Off puzzle.</p>');
-      tutLoad(boardFrom(TUT_BOARD_CHASE));
-      locked = true; render();
-    },
-    2: function () {
-      setBody('<p>The algorithm starts by <strong>chasing</strong> the lights down the board, one row at a time. A press turns off the light directly above it. So for each light in the highest lit row, press the cell directly below it. Then do the same for the next row, all the way down.</p>' +
-        '<p class="hint">Follow the rings. Each arrow shows which light that press turns off.</p>');
-      tut.strict = true; tut.rings = true; tut.text = true;
-      tutLoad(boardFrom(TUT_BOARD_CHASE));
-      tutGuideRefresh(null);
-    },
-    3: function () {
-      setBody('<p>This board needs the second part of the algorithm. Start with the chase, following the rings, and see what happens at the bottom. The dashed ring marks the bottom-row light being fixed.</p>');
-      tut.strict = true; tut.rings = true; tut.text = true; tut.s3 = 'chase';
-      tutLoad(boardFrom(TUT_BOARD_BOTTOM));
-      tutGuideRefresh(null);
-    },
-    4: function () { tutLoad4(0); },
-    5: function () {
-      setBody('<p>Solve this one.</p>');
-      tut.hideFewest = true;
-      tutLoad(boardFrom(MENTAL_SET_PRESSES));
-      setBoardNote('Solve this one.');
-    },
-    6: function () {
-      if (!tut.ch) tut.ch = { order: shuffle(CHALLENGE_LEVELS, chRand), boards: [], results: [], t0: 0 };
-      if (tut.ch.results.length >= CHALLENGE_LEVELS.length) chSummary();
-      else chLoad(tut.ch.results.length);
-    },
-    7: function () {
-      setBody(wrapHtml());
-      setExtra('<div class="row"><button class="btn" type="button" data-act="go-practice">Go to Practice</button>' +
-        '<button class="btn alt" type="button" data-act="restart-tut">Restart tutorial</button></div>');
-      tutLoad(emptyBoard());
-      locked = true; render();
+  // Try a harder one: a fixed Medium board, no help, fewest possible hidden until it's solved.
+  // Next works from the start; nothing is recorded.
+  var tryTimer = null, tryLast = 0;
+  function showTry() {
+    setBody('<p>Now try a harder one on your own. Turn every light off.</p>');
+    tut.hideFewest = true; tut.done.try = true;
+    tut.tryMs = 0; tut.tryPresses = 0; tut.tryNoted = false;
+    tutLoad(boardFrom(TUT_BOARD_TRY));
+    setBoardNote('Now try a harder one on your own. Turn every light off.');
+    tryStart();
+  }
+  function tryStart() { tryStop(); tryLast = Date.now(); tryTimer = setInterval(tryTick, 250); }
+  function tryStop() { clearInterval(tryTimer); tryTimer = null; }
+  function tryTick() {
+    var now = Date.now(), dt = Math.min(now - tryLast, 500); // capped: a throttled or hidden tab doesn't count
+    tryLast = now;
+    if (mode !== 'tutorial' || tut.step !== 'try' || locked || tut.tryNoted) return;
+    if (UI && UI.pause.active()) return;
+    tut.tryMs += dt;
+    if (tut.tryMs >= TRY_SECONDS * 1000) tryNote();
+  }
+  if (UI) UI.pause.onChange(function () { tryLast = Date.now(); });
+  var TRY_NOTE = 'No worries: boards like this are hard to solve by spotting patterns. Let\'s learn an algorithm that solves every one. Keep playing if you like, or go on to the next step.';
+  function tryNote() {
+    if (tut.tryNoted || locked) return;
+    tut.tryNoted = true; tryStop();
+    showMsg('<p>' + TRY_NOTE + '</p>');
+    setBoardNote(TRY_NOTE);
+  }
+
+  function showWays() {
+    setBody('<p>Psychologists describe two broad ways of solving problems.</p>' +
+      '<p>An <strong>algorithm</strong> is a step-by-step procedure that works through a problem systematically until it reaches the correct solution. Follow it exactly and it is guaranteed to work, though it can take a long time.</p>' +
+      '<p>A <strong>heuristic</strong> is a mental shortcut: a hunch, a rule of thumb, spotting a pattern, or trial and error. Heuristics are often faster, but they can lead to errors and dead ends.</p>' +
+      '<p>In the last step you probably used heuristics: you looked for patterns and tried presses to see what happened. They may have worked, or you may have run out of ideas. That\'s heuristics: often fast, but not guaranteed.</p>');
+    tutLoad(boardFrom(TUT_BOARD_CHASE));
+    locked = true; render();
+  }
+  function showChase() {
+    setBody('<p>Now let\'s look at how to solve the puzzle using an algorithm.</p>' +
+      '<p>The algorithm starts by <strong>chasing</strong> the lights down the board, one row at a time. A press turns off the light directly above it. So for each light in the highest lit row, press the cell directly below it. Then do the same for the next row, all the way down.</p>' +
+      '<p class="hint">Follow the rings. Each arrow shows which light that press turns off.</p>');
+    tut.strict = true; tut.rings = true; tut.text = true;
+    tutLoad(boardFrom(TUT_BOARD_CHASE));
+    tutGuideRefresh(null);
+  }
+  function showBottom() {
+    setBody('<p>This board needs the second part of the algorithm. Start with the chase, following the rings, and see what happens at the bottom. The dashed ring marks the bottom-row light being fixed.</p>');
+    tut.strict = true; tut.rings = true; tut.text = true;
+    tut.bottom = 'chase'; tut.fixCols = []; tut.skipped = []; tut.skip = null;
+    tutLoad(boardFrom(TUT_BOARD_BOTTOM));
+    tutGuideRefresh(null);
+  }
+  // The bottom row: when a column among 1–3 that's off comes up in column order (before the next
+  // lit one, or before the second chase), the board holds and a dashed ring marks it until Got it.
+  // Tutorial only: Practice's guidance and the stepper don't change. The note sits in the panel
+  // (and under the board on narrow screens), not a popup: a popup would cover the ringed light on
+  // phones.
+  function skipCheck() {
+    if (tut.step !== 'bottom' || tut.bottom !== 'fix' || locked) return false;
+    var upTo = curStep && curStep.phase === 'bottom' && curStep.group ? curStep.group.col : 3;
+    for (var c = 0; c < upTo; c++) {
+      if (tut.fixCols.indexOf(c) < 0 && tut.skipped.indexOf(c) < 0) {
+        tut.skip = c; tut.hold = true; render();
+        tutPrompt('Column ' + (c + 1) + ' of the bottom row is off, so it needs no top-row presses. Skip it.', '', true);
+        $('tutGotIt').focus({ preventScroll: true });
+        return true;
+      }
     }
-  };
-  function tutShow(n) {
-    devStopAll(); hideMsg(); setExtra(''); setBoardNote('');
-    $('tutGuide').hidden = true; $('tutNote').hidden = true;
-    tut.step = n; tut.hold = false; tut.strict = false; tut.rings = false; tut.text = false;
-    tut.peek = false; tut.hideFewest = false;
-    $('tutCount').textContent = 'Step ' + n + ' of 7';
-    Array.prototype.forEach.call($('tutProgress').children, function (seg, k) { seg.classList.toggle('done', k < n); });
-    $('tutTitle').textContent = TUT_TITLES[n - 1];
-    stepper = makeStepper(n === 6 ? ANY_METHOD : ['shortcut']);
-    STEPS[n]();
+    return false;
+  }
+  function skipGotIt() {
+    if (tut.skip == null) return;
+    tut.skipped.push(tut.skip); tut.skip = null; tut.hold = false;
+    $('tutGotIt').hidden = true;
+    render();
+    if (!skipCheck()) { tutGuideRefresh(null); setRoving(); cells[focusIdx].focus({ preventScroll: true }); }
+  }
+  $('tutGotIt').addEventListener('click', skipGotIt);
+  $('boardNote').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button')) skipGotIt(); });
+
+  function showMental() {
+    setBody('<p>Solve this one.</p>');
+    tut.hideFewest = true;
+    tutLoad(boardFrom(MENTAL_SET_PRESSES));
+    setBoardNote('Solve this one.');
+  }
+  function showChallenge() {
+    if (!tut.ch) tut.ch = { order: shuffle(CHALLENGE_LEVELS, chRand), boards: [], results: [], t0: 0 };
+    if (tut.ch.results.length >= CHALLENGE_LEVELS.length) chSummary();
+    else chLoad(tut.ch.results.length);
+  }
+  function showWrap() {
+    setBody(wrapHtml());
+    setExtra('<div class="row"><button class="btn" type="button" data-act="go-practice">Go to Practice</button>' +
+      '<button class="btn alt" type="button" data-act="restart-tut">Restart tutorial</button></div>');
+    tutLoad(emptyBoard());
+    locked = true; render();
+  }
+
+  function tutShow(id) {
+    devStopAll(); tryStop(); hideMsg(); setExtra(''); setBoardNote('');
+    $('tutGuide').hidden = true; $('tutNote').hidden = true; $('tutGotIt').hidden = true;
+    tut.step = id; tut.hold = false; tut.strict = false; tut.rings = false; tut.text = false;
+    tut.peek = false; tut.hideFewest = false; tut.target = null; tut.sandbox = false; tut.skip = null;
+    var k = stepIndex(id), total = TUT_STEPS.length, bar = $('tutProgress');
+    $('tutCount').textContent = 'Step ' + (k + 1) + ' of ' + total;
+    while (bar.children.length < total) bar.appendChild(document.createElement('span'));
+    Array.prototype.forEach.call(bar.children, function (seg, j) { seg.classList.toggle('done', j <= k); });
+    $('tutTitle').textContent = TUT_STEPS[k].title;
+    stepper = makeStepper(id === 'challenge' ? ANY_METHOD : ['shortcut']);
+    TUT_STEPS[k].show();
     tutNav();
   }
   function tutNav() {
-    var n = tut.step, summary = n === 6 && tut.ch && tut.ch.results.length >= CHALLENGE_LEVELS.length;
-    $('tutBack').disabled = n === 1;
-    $('tutNext').hidden = n === 7;
-    $('tutNext').disabled = !(n === 1 || tut.done[n]);
-    $('tutNext').textContent = n === 6 ? 'Next: wrap-up' : 'Next step';
-    $('tutStats').hidden = n === 1 || n === 7 || summary;
+    var id = tut.step, k = stepIndex(id), summary = id === 'challenge' && tut.ch && tut.ch.results.length >= CHALLENGE_LEVELS.length;
+    $('tutBack').disabled = k === 0;
+    $('tutNext').hidden = id === LAST_STEP;
+    $('tutNext').disabled = !(READING_STEPS.indexOf(id) >= 0 || tut.done[id]);
+    $('tutNext').textContent = TUT_STEPS[k + 1] && TUT_STEPS[k + 1].id === LAST_STEP ? 'Next: wrap-up' : 'Next step';
+    $('tutStats').hidden = READING_STEPS.indexOf(id) >= 0 || summary || (id === 'play' && tut.play !== 'easy');
   }
-  function tutGo(n) {
-    tutShow(n);
-    say('Step ' + n + ' of 7: ' + TUT_TITLES[n - 1] + '.');
+  function tutGo(id) {
+    tutShow(id);
+    say('Step ' + stepNum(id) + ' of ' + TUT_STEPS.length + ': ' + stepTitle(id) + '.');
     $('tutTitle').focus({ preventScroll: true });
     // Narrow screens: the panel is below the board. Show the board for steps with one to press,
     // the panel for reading steps.
     if (window.innerWidth < 1000) {
-      var reading = n === 1 || n === 7 || (n === 6 && $('tutStats').hidden);
+      var reading = READING_STEPS.indexOf(id) >= 0 || (id === 'challenge' && $('tutStats').hidden);
       (reading ? $('tutCount') : svg).scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
   }
@@ -829,24 +1008,26 @@
     if (btn) btn.focus({ preventScroll: true });
   }
 
-  // Step 4: three boards with fading support; each needs the bottom-row fix.
+  // Practice with less help: three boards with fading support; each needs the bottom-row fix.
+  // Board 1 is Try a harder one's board, so students see the algorithm crack the one they couldn't.
   function needsFix(b) { var x = b.slice(); chase(x); return !allOff(x); }
-  function tutLoad4(k) {
-    var cfg = STEP4[k], b;
-    tut.s4 = k;
+  function tutLoadLess(k) {
+    var cfg = LESS_BOARDS[k], b;
+    tut.less = k;
     tut.rings = cfg.help === 'rings'; tut.text = cfg.help !== 'none'; tut.strict = false;
     setBody('<p>Three boards, with less help each time.</p>' +
       '<p class="tut-sub">' + cfg.title + '</p><p>' + cfg.intro + '</p>');
     setExtra((cfg.help === 'none' ? '<div class="row"><button class="btn alt" type="button" data-act="peek">Show next step</button></div>' : '') +
-      refDetails());
-    do { b = scramble('medium'); } while (!needsFix(b));
+      algoRefHtml());
+    if (k === 0) b = boardFrom(TUT_BOARD_TRY);
+    else do { b = scramble('medium'); } while (!needsFix(b));
     hideMsg();
     tutLoad(b);
     if (tut.text) tutGuideRefresh(null);
     else { $('tutGuide').hidden = true; setBoardNote(cfg.title + '. Run the algorithm on your own.'); }
   }
 
-  // Step 6: the "Heuristic or algorithm?" challenge.
+  // The "Heuristic or algorithm?" challenge.
   function shuffle(a, rng) {
     a = a.slice(); rng = rng || rand;
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -919,7 +1100,7 @@
   }
   function chSummary() {
     var rs = tut.ch.results;
-    tut.done[6] = true;
+    tut.done.challenge = true;
     hideMsg();
     setBody('<p>Here\'s how you solved the six puzzles.</p>' + resultsTable(rs) +
       takeaways(rs).map(function (l) { return '<p>' + l + '</p>'; }).join('') +
@@ -930,7 +1111,7 @@
     tutNav();
   }
 
-  // Step 7: wrap-up.
+  // Wrap-up.
   function wrapHtml() {
     var html = '<div class="table-wrap"><table class="tut-table compare-table"><thead><tr><th></th><th>Algorithm</th><th>Heuristic</th></tr></thead><tbody>' +
       '<tr><th>Guaranteed to work?</th><td>Yes, if you follow every step</td><td>No: it can stall or fail</td></tr>' +
@@ -942,7 +1123,7 @@
     html += m
       ? '<p>Mental set board: you solved it in ' + plural(m.moves, 'move') + '; the fewest possible was 3, and the algorithm takes ' + algoN + '. ' +
         (m.matched ? 'You spotted the shortcut.' : 'It\'s easy to keep using a method that worked before.') + '</p>'
-      : '<p>Mental set board: not solved yet (step 5).</p>';
+      : '<p>Mental set board: not solved yet (step ' + stepNum('mental') + ', ' + stepTitle('mental') + ').</p>';
     var rs = tut.ch ? tut.ch.results : [];
     if (rs.length) {
       var counts = {};
@@ -954,7 +1135,7 @@
       if (heur.length) html += 'Heuristic puzzles averaged ' + fmtNum(avg(heur, 'moves')) + ' moves. ';
       if (alg.length) html += 'Algorithm puzzles averaged ' + fmtNum(avg(alg, 'moves')) + ' moves.';
       html += '</p>';
-    } else html += '<p>Challenge: not finished yet (step 6).</p>';
+    } else html += '<p>Challenge: not finished yet (step ' + stepNum('challenge') + ', ' + stepTitle('challenge') + ').</p>';
     html += '<p>One more algorithm: the <strong>Fewest possible</strong> number comes from the computer trying all 32 ways to press the top row, chasing each one, and keeping the shortest. That\'s an algorithm in the textbook sense, attempting all possible solutions until the correct one is found, but not one a person can run in their head.</p>';
     html += goingFurtherHtml();
     return html;
@@ -974,29 +1155,37 @@
 
   // After a tutorial board is solved.
   function tutSolved() {
-    var n = tut.step;
-    if (n === 2) {
-      tut.done[2] = true;
+    var id = tut.step;
+    if (id === 'play') {
+      tut.done.play = true;
+      finishMsg('<h2>Solved!</h2><p>You spotted the pattern: each shape is one press.</p>');
+    } else if (id === 'try') {
+      tryStop();
+      tut.hideFewest = false; render();
+      finishMsg('<h2>Good job!</h2><p class="compare">You: <strong>' + moves + '</strong> · Fewest possible: <strong>' + puzzleFewest + '</strong></p>' +
+        '<p>Now let\'s look at an algorithm that solves every board.</p>');
+    } else if (id === 'chase') {
+      tut.done.chase = true;
       finishMsg('<h2>Solved by chasing!</h2>' + compareLine(true) +
         '<p>On this board the chase alone turned every light off. On most boards it leaves lights in the bottom row. The next step shows how to fix that.</p>');
-    } else if (n === 3) {
-      tut.done[3] = true;
+    } else if (id === 'bottom') {
+      tut.done.bottom = true;
       var extra = moves - puzzleFewest;
       finishMsg('<h2>Solved!</h2>' + compareLine(true) +
         '<p>The algorithm guaranteed a solution, but it took ' + plural(extra, 'more press') + ' than the fewest possible. That\'s the trade-off: an algorithm always works, but it isn\'t always the shortest path.</p>');
-    } else if (n === 4) {
-      var last = tut.s4 >= 2;
-      if (last) tut.done[4] = true;
-      finishMsg('<h2>Board ' + (tut.s4 + 1) + ' of 3 solved!</h2>' + compareLine(tut.off === 0) +
+    } else if (id === 'less') {
+      var last = tut.less >= LESS_BOARDS.length - 1;
+      if (last) tut.done.less = true;
+      finishMsg('<h2>Board ' + (tut.less + 1) + ' of 3 solved!</h2>' + compareLine(tut.off === 0) +
         (last ? '<p>That\'s the whole algorithm: chase down, fix the bottom row from the top, chase again. Follow it exactly and it works on every board.</p>'
           : '<div class="row"><button class="btn alt" type="button" data-act="next-board">Next board</button></div>'));
-    } else if (n === 5) {
+    } else if (id === 'mental') {
       tut.hideFewest = false; render();
       tut.mentalTries++;
       var matched = moves === puzzleFewest, c = classify(startBoard, tut.log, puzzleFewest);
       var algoN = algorithmMoves(startBoard);
       if (!tut.mental) tut.mental = { moves: moves, matched: matched, label: c.label };
-      tut.done[5] = true;
+      tut.done.mental = true;
       if (matched) {
         finishMsg('<h2>Solved in 3 moves!</h2><p class="compare">You: <strong>3</strong> · Fewest possible: <strong>3</strong></p>' +
           '<p>' + (tut.mentalTries > 1 ? 'This time you' : 'You') + ' spotted the shapes: a T and a corner along the top row, and a plus sign below. Running the algorithm here takes ' + algoN + ' presses.</p>' +
@@ -1010,25 +1199,32 @@
           '<p class="hint">Hint: look for shapes that a single press makes.</p>' +
           '<div class="row"><button class="btn alt" type="button" data-act="retry">Try this board again</button></div>');
       }
-    } else if (n === 6) {
+    } else if (id === 'challenge') {
       chSolved();
     }
   }
 
-  $('tutNext').addEventListener('click', function () { if (tut.step < 7) tutGo(tut.step + 1); });
-  $('tutBack').addEventListener('click', function () { if (tut.step > 1) tutGo(tut.step - 1); });
+  $('tutNext').addEventListener('click', function () { var k = stepIndex(tut.step); if (TUT_STEPS[k + 1]) tutGo(TUT_STEPS[k + 1].id); });
+  $('tutBack').addEventListener('click', function () { var k = stepIndex(tut.step); if (k > 0) tutGo(TUT_STEPS[k - 1].id); });
   $('tutRestart').addEventListener('click', function () {
-    var n = tut.step;
+    var id = tut.step;
+    if (id === 'play') { playLoadEasy(); say('Board restarted.'); return; } // ↺ shows only on the easy board
+    if (id === 'try') { // same board; the hidden limit keeps counting, and a shown note stays
+      hideMsg(); tutLoad(boardFrom(TUT_BOARD_TRY));
+      if (tut.tryNoted) { showMsg('<p>' + TRY_NOTE + '</p>'); setBoardNote(TRY_NOTE); }
+      else { setBoardNote('Now try a harder one on your own. Turn every light off.'); tryStart(); }
+      say('Board restarted.'); return;
+    }
     hideMsg(); setExtra(''); $('tutGuide').hidden = true;
-    if (n === 4) { tutRestartBoard(); return; }
-    if (n === 6) { chLoad(tut.ch.results.length); tutNav(); say('Puzzle restarted.'); return; }
-    tutShow(n);
+    if (id === 'less') { tutRestartBoard(); return; }
+    if (id === 'challenge') { chLoad(tut.ch.results.length); tutNav(); say('Puzzle restarted.'); return; }
+    tutShow(id);
     say('Board restarted.');
   });
   function tutRestartBoard() {
-    // Step 4: same board, same help level.
-    var k = tut.s4, b = startBoard.slice();
-    tutLoad4(k);
+    // Practice with less help: same board, same help level.
+    var k = tut.less, b = startBoard.slice();
+    tutLoadLess(k);
     tutLoad(b);
     if (tut.text) tutGuideRefresh(null);
     say('Board restarted.');
@@ -1037,13 +1233,13 @@
     var b = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!b) return;
     var act = b.getAttribute('data-act');
-    if (act === 'next-board') { tutLoad4(tut.s4 + 1); tutNav(); say(STEP4[tut.s4].title + '.'); focusBoard(); }
+    if (act === 'next-board') { tutLoadLess(tut.less + 1); tutNav(); say(LESS_BOARDS[tut.less].title + '.'); focusBoard(); }
     else if (act === 'peek') { if (!locked) { tut.peek = true; render(); tutGuideRefresh(null); } }
-    else if (act === 'retry') { hideMsg(); tutShow(5); say('Try the board again.'); focusBoard(); }
+    else if (act === 'retry') { hideMsg(); tutShow('mental'); say('Try the board again.'); focusBoard(); }
     else if (act === 'ch-next') { chLoad(tut.ch.results.length); tutNav(); say('Puzzle ' + (tut.ch.results.length + 1) + ' of 6.'); focusBoard(); }
     else if (act === 'ch-summary') { chSummary(); say('Your results.'); $('tutTitle').focus({ preventScroll: true }); }
     else if (act === 'go-practice') { setMode('practice'); say('Practice mode.'); }
-    else if (act === 'restart-tut') { tut = newTut(); tutGo(1); }
+    else if (act === 'restart-tut') { tut = newTut(); tutGo(FIRST_STEP); }
   });
   // Keyboard users go back to the board for the next one; narrow screens scroll up to it.
   function focusBoard() {
@@ -1084,15 +1280,18 @@
   /* ---------- Modes ---------- */
   // Keep ?mode= in the address in step with the mode, so a copied address opens the same mode.
   // replaceState: no reload and no Back-button entry; other options (?dev, ?seed) are kept.
+  // The Tutorial is the default, so it's never written (an option is written only when it differs).
+  var DEFAULT_MODE = 'tutorial';
   function writeModeParam(m) {
     try {
       var q = new URLSearchParams(location.search);
-      q.set('mode', m);
-      history.replaceState(history.state, '', location.pathname + '?' + q.toString().replace(/=(?=&|$)/g, '') + location.hash);
+      if (m === DEFAULT_MODE) q.delete('mode'); else q.set('mode', m);
+      var qs = q.toString().replace(/=(?=&|$)/g, '');
+      history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
     } catch (e) { /* some browsers block this on file://; the mode still changes */ }
   }
   function setMode(m, fromStart) {
-    clearInterval(timer); running = false; devStopAll();
+    clearInterval(timer); running = false; devStopAll(); tryStop();
     mode = m;
     if (!fromStart) writeModeParam(m);
     hideMsg(); clearPreview(); endGuide(); hideStuck(); stuckShown = false; setBoardNote('');
@@ -1134,6 +1333,8 @@
     COLORS.forEach(function (c) { document.body.classList.toggle('glow-' + c, c === name && c !== 'yellow'); });
     swatchBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-color') === name ? 'true' : 'false'); });
   }
+  // The settings popover must sit directly in the title bar's .tools (ui.js finds it there); don't
+  // add an aria-controls that targets a .popover elsewhere.
   var swatchBtns = Array.prototype.slice.call(document.querySelectorAll('.swatch'));
   swatchBtns.forEach(function (b) {
     b.addEventListener('click', function () { var c = b.getAttribute('data-color'); setLightColor(c); say('Light color: ' + c + '.'); });
@@ -1149,9 +1350,9 @@
       ' (simplified ' + algorithmMoves(board, 'simple') + ', lookup ' + algorithmMoves(board, 'lookup') + ')' +
       ' · all 4 solutions: ' + sols.map(function (p) { return p.length; }).join(', ') +
       '. Puzzle fewest (from the start): ' + puzzleFewest + '.' +
-      (mode !== 'timed' && curStep ? ' Algorithm (' + (mode === 'tutorial' && tut.step === 6 ? 'any' : 'shortcut') + ') valid set: ' + curStep.phase + ' [' +
+      (mode !== 'timed' && curStep ? ' Algorithm (' + (mode === 'tutorial' && tut.step === 'challenge' ? 'any' : 'shortcut') + ') valid set: ' + curStep.phase + ' [' +
         curStep.cells.map(function (c) { return 'r' + (Math.floor(c / N) + 1) + 'c' + (c % N + 1); }).join(' ') + '].' : '') +
-      (mode === 'tutorial' && tut.step >= 5 && tut.log.length ? ' Presses so far (A = algorithm step, h = not): ' + devFlags() + '.' : '');
+      (mode === 'tutorial' && (tut.step === 'mental' || tut.step === 'challenge') && tut.log.length ? ' Presses so far (A = algorithm step, h = not): ' + devFlags() + '.' : '');
   }
   function devFlags() {
     var b = startBoard.slice(), st = makeStepper(ANY_METHOD);
@@ -1178,7 +1379,7 @@
   // Challenge: simulate the remaining puzzles (easy → heuristic; medium → algorithm or
   // heuristic then algorithm, alternating) and show the results.
   function devFill() {
-    if (mode !== 'tutorial' || tut.step !== 6 || !tut.ch) return;
+    if (mode !== 'tutorial' || tut.step !== 'challenge' || !tut.ch) return;
     devStopAll();
     var ch = tut.ch, R = Math.random, alt = 0;
     while (ch.results.length < CHALLENGE_LEVELS.length) {
@@ -1197,9 +1398,14 @@
   }
   var devAllTimer = null;
   function devStopAll() { clearInterval(devAllTimer); devAllTimer = null; }
+  // The next press for the dev buttons: How to play's ringed cell, else the algorithm's.
+  function devNextPress() {
+    if (mode === 'tutorial' && tut.target) return tut.target.length ? tut.target[0] : null;
+    return curStep && curStep.cells.length ? ringCells(curStep)[0] : null;
+  }
   function devOneStep() {
-    if (locked || mode === 'timed' || !curStep || !curStep.cells.length || (mode === 'tutorial' && tut.hold)) { devStopAll(); return; }
-    var i = ringCells(curStep)[0];
+    var i = locked || mode === 'timed' || (mode === 'tutorial' && tut.hold) ? null : devNextPress();
+    if (i == null) { devStopAll(); return; }
     focusIdx = i; setRoving(); press(i);
     if (locked) devStopAll();
   }
@@ -1218,8 +1424,8 @@
     $('devSolve').addEventListener('click', function () {
       if (locked) return;
       if (mode === 'tutorial') { // run the algorithm, so the tutorial's own checks see real presses
-        var g = 0;
-        while (!locked && !tut.hold && curStep && curStep.cells.length && g++ < 300) press(ringCells(curStep)[0]);
+        var g = 0, i;
+        while (!locked && !tut.hold && (i = devNextPress()) != null && g++ < 300) press(i);
         return;
       }
       board = emptyBoard(); moves++; render(); onSolved();
@@ -1238,12 +1444,17 @@
       devStopAll();
       devAllTimer = setInterval(devOneStep, matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : 160);
     });
+    TUT_STEPS.forEach(function (st, k) {
+      var o = document.createElement('option');
+      o.value = st.id; o.textContent = (k + 1) + '. ' + st.title;
+      $('devJump').appendChild(o);
+    });
     $('devJump').addEventListener('change', function () {
-      var n = parseInt(this.value, 10);
-      if (!n) return;
-      for (var k = 1; k < n; k++) tut.done[k] = true;
+      var id = this.value, n = stepIndex(id);
+      if (n < 0) return;
+      for (var k = 0; k < n; k++) tut.done[TUT_STEPS[k].id] = true;
       if (mode !== 'tutorial') setMode('tutorial');
-      tutGo(n);
+      tutGo(id);
       this.value = '';
     });
     $('devPlayH').addEventListener('click', function () { devAutoPlay('h'); });
@@ -1262,8 +1473,10 @@
 
   /* ---------- Start ---------- */
   LOOKUP = lookupTable();
+  tut = newTut();
   buildBoard();
   if (DEV) initDev();
   var startMode = params.get('mode');
-  setMode(startMode === 'timed' || startMode === 'tutorial' ? startMode : 'practice', true);
+  $('practiceRef').innerHTML = algoRefHtml();
+  setMode(startMode === 'timed' || startMode === 'practice' ? startMode : DEFAULT_MODE, true);
 })();

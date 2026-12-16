@@ -1,43 +1,47 @@
 /* Lights Off — styles for this interactive (theme comes from ../../shared/theme.css) */
 
 :root {
-  /* art palette: board */
-  --board-bg: #2E221B;
-  --tile-art: #3E2F26;
-  --tile-edge: #56432F;
+  /* art palette: board. A neutral charcoal, one set for both modes (no dark block): the board
+     stays dark, so nothing redraws on a mode change. --board-bg is darker than theme.css's
+     dark-mode --bg so the board's edge shows there; --board-frame outlines it as well. */
+  --board-bg: #111214;
+  --board-frame: #3A3D43;
+  --tile-art: #26282C;
+  --tile-edge: #3A3D42;
   /* art palette: unlit bulb (dark glass) */
-  --bulb-off-hi: #6A584B;
-  --bulb-off-lo: #241A15;
-  --bulb-rim: #7A6555;
+  --bulb-off-hi: #5C5F65;
+  --bulb-off-lo: #17181B;
+  --bulb-rim: #6C6F76;
   /* art palette: light marks on the board (shine, "will flip" outline, focus ring), the same in
      both modes because the board stays dark */
   --board-light: #FAF6F0;
-  /* art palette: lit bulb presets (core, mid, edge, halo, lit tile). Yellow is the default. */
+  /* art palette: lit bulb presets (core, mid, edge, halo, lit tile). Yellow is the default.
+     Each lit tile is the charcoal tile with about a fifth of its light mixed in. */
   --preset-yellow-core: #FFFCE8;
   --preset-yellow-mid: #FFD84D;
   --preset-yellow-edge: #E9A21A;
   --preset-yellow-halo: #FFC93C;
-  --preset-yellow-tile: #5C4520;
+  --preset-yellow-tile: #564F33;
   --preset-green-core: #ECFAED;
   --preset-green-mid: #7EE08A;
   --preset-green-edge: #3FAE52;
   --preset-green-halo: #7EE08A;
-  --preset-green-tile: #4A5A3D;
+  --preset-green-tile: #39513F;
   --preset-blue-core: #F2FBFF;
   --preset-blue-mid: #7CCBFF;
   --preset-blue-edge: #2F80D8;
   --preset-blue-halo: #5AB4FF;
-  --preset-blue-tile: #2C3B48;
+  --preset-blue-tile: #394C5A;
   --preset-pink-core: #FFF0F7;
   --preset-pink-mid: #FF9ACB;
   --preset-pink-edge: #E2569A;
   --preset-pink-halo: #FF9ACB;
-  --preset-pink-tile: #6A4650;
+  --preset-pink-tile: #56414F;
   --preset-purple-core: #F4F1FF;
   --preset-purple-mid: #B8A2FF;
   --preset-purple-edge: #8466E0;
   --preset-purple-halo: #B8A2FF;
-  --preset-purple-tile: #4F4560;
+  --preset-purple-tile: #46435A;
 }
 
 /* The lit-bulb colors in use: yellow by default; body.glow-<name> swaps in a preset. */
@@ -107,7 +111,10 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
   text-align: left;
 }
 @media (min-width: 1000px) { .board-note { display: none; } }
+.board-note .btn { display: block; margin-top: 8px; }
 
+/* Gradient stops use classes, so the glow variables recolor every bulb and the legend. The
+   legend's SVGs use the board's gradient ids, so the board SVG must never be display: none. */
 .s-on-core { stop-color: var(--glow-core); }
 .s-on-mid { stop-color: var(--glow-mid); }
 .s-on-edge { stop-color: var(--glow-edge); }
@@ -117,7 +124,7 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
 .s-halo-mid { stop-color: var(--glow-halo); stop-opacity: .35; }
 .s-halo-out { stop-color: var(--glow-halo); stop-opacity: 0; }
 
-.board-bg { fill: var(--board-bg); }
+.board-bg { fill: var(--board-bg); stroke: var(--board-frame); stroke-width: 2; }
 .cell { cursor: pointer; }
 .cell:focus, .cell:focus-visible { outline: none; }
 .tile { fill: var(--tile-art); stroke: var(--tile-edge); stroke-width: 2; transition: fill .2s; }
@@ -158,9 +165,10 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
   font-size: .9rem;
 }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
-.legend svg { width: 32px; height: 32px; border-radius: 6px; background: var(--board-bg); }
+.legend svg { width: 32px; height: 32px; border-radius: 6px; background: var(--board-bg); box-shadow: 0 0 0 1px var(--board-frame); }
 
-/* "Algorithm step" appears in the legend only while guiding (space kept so nothing shifts) */
+/* "Algorithm step" appears in the legend only while guiding. visibility, not hidden, keeps its
+   space so the legend doesn't reflow. */
 .legend-guide { visibility: hidden; }
 .legend-guide.show { visibility: visible; }
 
@@ -188,8 +196,8 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
 
 /* Tutorial */
 .tut-count { margin: 0; font-size: .85rem; font-weight: 700; color: var(--text); }
-.progress { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
-.progress span { height: 6px; border-radius: 3px; background: var(--border); }
+.progress { display: flex; gap: 4px; margin-top: 6px; }
+.progress span { flex: 1 1 0; height: 6px; border-radius: 3px; background: var(--border); }
 .progress span.done { background: var(--btn); }
 #tutTitle { margin-top: 4px; }
 #tutTitle:focus { outline: none; }
@@ -220,6 +228,10 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
 .guide-card > [hidden]:first-child + * { margin-top: 0; }
 .guide-card h2 { font-size: 1.1rem; }
 .guide-note { color: var(--heading); font-weight: 700; }
+#tutGotIt { margin-top: 8px; }
+.algo-ref { margin: 8px 0 0; padding-left: 24px; }
+.algo-ref li { margin-bottom: 8px; }
+.algo-ref li > p:first-child { margin-top: 0; }
 #panelTimed .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stat strong.word { font-size: 1.15rem; line-height: 1.66; }
 .msg { margin-bottom: 16px; border-left: 6px solid var(--sage); }
