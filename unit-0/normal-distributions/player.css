@@ -1,0 +1,83 @@
+/* Lesson player — styles for player.js (the control bar, the side card, Your turn, the chapter
+   list, the start button). Built on theme.css tokens. Copy it with player.js; the activity's
+   style.css gives the start button's colors over its stage: --ls-scrim and --ls-on-scrim. */
+
+/* ---------- Control bar (above the side card, so it stays in view; under the stage on a phone) ---------- */
+.ls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.ls-bar .ls-play { width: 56px; background: var(--btn); color: var(--bg); }
+.ls-bar .ls-play:hover { background: var(--btn-hover); }
+.ls-bar .ls-play svg { fill: currentColor; }
+.ls-bar .icon-btn:disabled { opacity: .4; cursor: default; }
+.ls-progress { position: relative; order: 9; flex: 1 1 100%; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.ls-progress i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--btn); transition: width .3s; }
+.ls-progress b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--bg); }  /* chapter marks */
+.ls-count { flex: none; min-width: 4.5ch; margin-left: auto; text-align: right; font-size: .9rem; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+.ls-menu { flex: none; padding: 0 12px; }
+
+@media (max-width: 420px) {
+  .ls-count { display: none; }   /* the progress bar and the card's chapter line still say where you are */
+  .ls-menu { margin-left: auto; }
+}
+
+/* ---------- Side card: the words ---------- */
+.ls-kicker { margin: 0 0 4px; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.ls-card .ls-title { margin: 0 0 12px; font-size: 1.4rem; }
+.ls-line { margin: 0 0 8px; padding-left: 10px; border-left: 3px solid transparent; }
+.ls-line.now { color: var(--heading); border-left-color: var(--accent); }
+.ls-note { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: .95rem; }
+
+/* ---------- Your turn ---------- */
+.ls-turn { margin-top: 16px; padding: 12px; border: 1px solid var(--btn); border-radius: var(--radius-card); background: var(--bg); }
+.ls-tag { display: inline-block; margin: 0 0 8px; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .85rem; font-weight: 700; }
+.ls-prompt { margin: 0 0 12px; font-weight: 700; color: var(--heading); }
+.ls-prompt:empty { display: none; }
+.ls-qn { margin: 0 0 4px; font-size: .85rem; color: var(--muted); }
+.ls-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.ls-choices, .path-chips { display: grid; gap: 8px; margin-bottom: 8px; }
+.ls-choice {
+  display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 12px;
+  border: 1px solid var(--btn); border-radius: var(--radius-btn); background: transparent;
+  color: var(--heading); font: 700 1rem/1.3 var(--font-body); text-align: left; cursor: pointer;
+}
+.ls-choice:hover { background: var(--bg-alt); }
+.ls-choice[aria-disabled="true"] { cursor: default; }
+.ls-choice[aria-disabled="true"]:hover { background: transparent; }
+.ls-mark { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border: 1.5px solid var(--btn); border-radius: 50%; }
+.ls-mark svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ls-choice.right, .ls-choice.right:hover { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
+.ls-choice.right .ls-mark { border-color: var(--on-accent); }
+.ls-choice.wrong { border-style: dashed; border-color: var(--error); color: var(--text); font-weight: 400; text-decoration: line-through; }
+.ls-choice.wrong .ls-mark { border-color: var(--error); color: var(--error); }
+.ls-choice[aria-disabled="true"]:not(.right):not(.wrong) { opacity: .6; }
+.ls-fb { margin: 8px 0; padding: 8px 12px; border-left: 4px solid var(--sage); border-radius: 4px; background: var(--bg-alt); color: var(--heading); }
+.ls-fb.bad { border-left-color: var(--error); }
+.ls-continue { margin-top: 4px; }
+.ls-review { margin: 12px 0 8px; font-weight: 700; color: var(--heading); }
+.ls-review-btn { display: block; width: 100%; margin-bottom: 8px; text-align: left; }
+.ls-dev { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border); display: grid; gap: 8px; font-size: .9rem; }
+.ls-dev select { min-height: 40px; max-width: 100%; }
+
+/* ---------- Chapter list (a modal) ---------- */
+.ls-ch { margin: 16px 0 4px; font: 700 .95rem var(--font-body); color: var(--muted); }
+.ls-ch:first-child { margin-top: 0; }
+.ls-step { display: block; width: 100%; min-height: 40px; padding: 4px 12px; border: 0; border-radius: var(--radius-btn); background: transparent; color: var(--heading); font: 400 1rem var(--font-body); text-align: left; cursor: pointer; }
+.ls-step:hover { background: var(--bg-alt); }
+.ls-step[aria-current] { background: var(--btn); color: var(--bg); font-weight: 700; }
+.ls-menu-end { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+/* ---------- Start button (covers the stage until the lesson is first played) ---------- */
+.ls-start {
+  position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: inherit; background: var(--ls-scrim); color: var(--ls-on-scrim); font: 700 1.3rem var(--font-body); cursor: pointer;
+}
+.ls-start-icon { width: 88px; height: 88px; display: grid; place-items: center; border: 3px solid currentColor; border-radius: 50%; transition: transform .15s; }
+.ls-start-icon svg { width: 44px; height: 44px; fill: currentColor; }
+.ls-start:hover .ls-start-icon { transform: scale(1.06); }
+.ls-start-sub { font-size: .95rem; font-weight: 400; }
+.ls-start:focus-visible { outline-color: var(--ls-on-scrim); outline-offset: -6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-progress i, .ls-start-icon { transition: none; }
+  .ls-start:hover .ls-start-icon { transform: none; }
+}
+@media print { .ls-bar, .ls-start, .ls-dev { display: none !important; } }

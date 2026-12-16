@@ -1,0 +1,314 @@
+/* Lesson player — plays a list of slides like a video with Your-turn steps: window.APPSYCH_LESSON
+ *
+ * It knows nothing about normal distributions, so a sister lesson (Skewed Distributions) can copy
+ * player.js and player.css unchanged and supply its own slides and stage.
+ *
+ * APPSYCH_LESSON.create({
+ *   key        storage key for progress, e.g. "normal-distributions.progress" (APPSYCH_UI.store)
+ *   chapters   ["The board", …]                       chapter n is chapters[n - 1]
+ *   slides     [{ id, chapter, title,
+ *                 lines: ["A sentence of narration.", { t: "…", ms: 4000, wait: true }, …],
+ *                 note: "<b>html</b>",                 optional box under the narration
+ *                 turn: { prompt, choices: [{ t, ok, fb }] }      a multiple-choice Your turn, or
+ *                 turn: { prompt, custom: true, tag } }]             one the stage builds (tag
+ *                                                                  replaces the words "Your turn")
+ *   stage      { enter(slide), cue(slide, i), tick(dt) → busy, leave(slide),
+ *                turn(slide, body, api) → { auto() }, getData(), setData(d) }
+ *   card, bar, start      elements: the side card, the control bar under the stage, and the big
+ *                         start button over the stage
+ *   dev        true adds a jump menu and "Complete this Your turn" under the card
+ * })  →  { go(i), play(), pause(), setActive(bool), setPace(x), restart(), index(), count(),
+ *          advance(ms), indexOf(id), wake(), state() }
+ *
+ * How a slide plays: enter(slide) sets the stage; each line shows for its time (worked out from
+ * its length unless it gives ms) and cue(slide, i) runs as line i appears; a line with wait: true
+ * also waits until the stage is idle. After the last line a slide with a turn waits for the
+ * student (api.done) and then shows Continue; one without moves on by itself. Next, Back and
+ * Replay always work. Narration audio (a later step) will replace the worked-out times.
+ *
+ * One clock: the player's frame loop calls stage.tick(dt) and advances the lines, and stops while
+ * paused, while APPSYCH_UI.pause reports a cover (a popover, a dialog, a hidden tab) and while
+ * the lesson isn't the mode showing (setActive). advance(ms) steps the same clock by hand (tests).
+ *
+ * The api a custom turn gets: api.done(text) finishes the turn (feedback, then Continue);
+ * api.say(text, tone) shows feedback without finishing ("bad" marks a wrong answer);
+ * api.prompt(text) changes the prompt (multi-part turns); api.choices(el, list, { onRight })
+ * builds the same choice buttons the player uses; api.wake() resumes a paused lesson.
+ *
+ * Saved progress: { version, slide, data }, where data is whatever stage.getData() returns
+ * (results later slides reuse). Reopening carries on at the saved slide, paused, without asking;
+ * a save from another version or with an unknown slide is dropped. ?chapter=N (a teacher's link)
+ * wins once and is then taken out of the address, so a reload carries on from the saved slide.
+ */
+window.APPSYCH_LESSON = (function () {
+  'use strict';
+  const VERSION = 1, END_PAUSE = 1300;
+  const ICON = {
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14"/><path d="M16 5v14"/></svg>',
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    right: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    wrong: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>'
+  };
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+  function create(cfg) {
+    const UI = window.APPSYCH_UI, slides = cfg.slides, stage = cfg.stage, card = cfg.card, bar = cfg.bar;
+    const params = new URLSearchParams(location.search);
+    let i = 0, cur = null, line = -1, tLine = 0, tEnd = 0, phase = 'lines';
+    let playing = false, started = false, active = true, covered = UI.pause.active(), pace = 1, raf = 0, last = 0, turnCtl = null;
+
+    slides.forEach(function (s) {
+      s.lines = (s.lines || []).map(function (l) {
+        l = typeof l === 'string' ? { t: l } : l;
+        if (l.ms == null) l.ms = Math.max(1800, l.t.split(/\s+/).length * 340 + 600);
+        return l;
+      });
+    });
+    const firstOf = n => slides.findIndex(s => s.chapter === n);
+    const indexOf = id => slides.findIndex(s => s.id === id);
+
+    /* ---------- Markup ---------- */
+    card.innerHTML =
+      '<p class="ls-kicker"></p><h2 class="ls-title"></h2>' +
+      '<div class="ls-lines" aria-live="polite"></div><div class="ls-note" hidden></div>' +
+      '<section class="ls-turn" aria-label="Your turn" hidden><p class="ls-tag">Your turn</p><p class="ls-prompt"></p>' +
+      '<div class="ls-body"></div><p class="ls-fb" role="status" hidden></p><button class="btn ls-continue" type="button" hidden>Continue</button></section>' +
+      (cfg.dev ? '<div class="ls-dev"><label>Jump to (dev) <select class="ls-jump"></select></label><button class="btn ghost ls-auto" type="button">Complete this Your turn (dev)</button></div>' : '');
+    bar.innerHTML =
+      '<button class="icon-btn" type="button" data-act="back" aria-label="Previous step" title="Previous step">' + ICON.back + '</button>' +
+      '<button class="icon-btn ls-play" type="button" data-act="play"></button>' +
+      '<button class="icon-btn" type="button" data-act="next" aria-label="Next step" title="Next step">' + ICON.next + '</button>' +
+      '<button class="icon-btn" type="button" data-act="replay" aria-label="Replay this step" title="Replay this step">' + UI.icons.restart + '</button>' +
+      '<div class="ls-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="' + slides.length + '"><i></i>' +
+      cfg.chapters.map((c, n) => n ? '<b style="left:' + (firstOf(n + 1) / slides.length * 100).toFixed(2) + '%"></b>' : '').join('') + '</div>' +
+      '<span class="ls-count"></span><button class="btn ghost ls-menu" type="button" data-act="menu">Chapters</button>';
+    const q = (root, sel) => root.querySelector(sel);
+    const el = {
+      kicker: q(card, '.ls-kicker'), title: q(card, '.ls-title'), lines: q(card, '.ls-lines'), note: q(card, '.ls-note'),
+      turn: q(card, '.ls-turn'), prompt: q(card, '.ls-prompt'), body: q(card, '.ls-body'), fb: q(card, '.ls-fb'), cont: q(card, '.ls-continue'),
+      play: q(bar, '.ls-play'), fill: q(bar, '.ls-progress i'), prog: q(bar, '.ls-progress'), count: q(bar, '.ls-count')
+    };
+    // The chapter list: a modal, so it pauses the lesson and can't open off the bottom of the page
+    const menu = document.createElement('dialog');
+    menu.className = 'modal'; menu.id = 'lsMenu'; menu.setAttribute('aria-labelledby', 'lsMenuTitle');
+    menu.innerHTML = '<div class="modal-head"><h2 id="lsMenuTitle">Chapters</h2><button class="icon-btn" type="button" data-ui="close" aria-label="Close">' + UI.icons.close + '</button></div>' +
+      '<div class="modal-body">' + cfg.chapters.map(function (c, n) {
+        return '<h3 class="ls-ch">' + (n + 1) + '. ' + esc(c) + '</h3><div class="ls-steps">' + slides.map((s, k) => s.chapter === n + 1 ? '<button class="ls-step" type="button" data-go="' + k + '">' + esc(s.title) + '</button>' : '').join('') + '</div>';
+      }).join('') + '<div class="row modal-actions ls-menu-end"><button class="btn ghost" type="button" data-restart>Start over</button></div></div>';
+    document.body.appendChild(menu);
+    let menuGo = null;
+    menu.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-go],[data-restart]');
+      if (!b) return;
+      menuGo = b.hasAttribute('data-restart') ? 'restart' : +b.getAttribute('data-go');
+      UI.closeModal('lsMenu');
+    });
+
+    /* ---------- Showing a slide ---------- */
+    function renderSlide() {
+      el.kicker.textContent = 'Chapter ' + cur.chapter + ' of ' + cfg.chapters.length + ' · ' + cfg.chapters[cur.chapter - 1];
+      el.title.textContent = cur.title;
+      el.lines.innerHTML = '';
+      el.note.hidden = true; el.note.innerHTML = cur.note || '';
+      el.turn.hidden = true; el.body.innerHTML = ''; el.fb.hidden = true; el.fb.textContent = ''; el.fb.className = 'ls-fb'; el.cont.hidden = true;
+      el.fill.style.width = ((i + 1) / slides.length * 100).toFixed(2) + '%';
+      el.prog.setAttribute('aria-valuenow', i + 1);
+      el.prog.setAttribute('aria-valuetext', 'Step ' + (i + 1) + ' of ' + slides.length + ': ' + cur.title);
+      el.count.textContent = (i + 1) + ' / ' + slides.length;
+      q(bar, '[data-act=back]').disabled = i === 0;
+      q(bar, '[data-act=next]').disabled = i === slides.length - 1;
+      if (cfg.dev) q(card, '.ls-jump').value = String(i);
+    }
+    function showLine() {
+      Array.prototype.forEach.call(el.lines.children, p => p.classList.remove('now'));
+      const p = document.createElement('p');
+      p.className = 'ls-line now'; p.textContent = cur.lines[line].t;
+      el.lines.appendChild(p);
+    }
+    function nextLine() {
+      line++; tLine = 0;
+      if (line < cur.lines.length) { showLine(); stage.cue(cur, line); return; }
+      Array.prototype.forEach.call(el.lines.children, p => p.classList.remove('now'));
+      if (cur.note) el.note.hidden = false;
+      if (cur.turn) { phase = 'turn'; showTurn(); }
+      else if (i < slides.length - 1) { phase = 'done'; tEnd = 0; }
+      else phase = 'hold';
+    }
+
+    /* ---------- Your turn ---------- */
+    const api = {
+      done: function (text, tone) {
+        phase = 'hold';
+        api.say(text, tone || 'good');
+        el.cont.hidden = i === slides.length - 1;
+        if (!el.cont.hidden && (!document.activeElement || document.activeElement === document.body || document.activeElement.disabled)) el.cont.focus({ preventScroll: true });
+      },
+      say: function (text, tone) {
+        el.fb.hidden = !text; el.fb.textContent = text || '';
+        el.fb.className = 'ls-fb' + (tone ? ' ' + tone : '');
+      },
+      prompt: function (text) { el.prompt.textContent = text; },
+      wake: function () { if (!playing) play(); },
+      // Choice buttons: a wrong one is crossed out with its feedback and the student tries again;
+      // the right one is ticked and the rest are locked. Marks are icons plus words, not color alone.
+      choices: function (root, list, o) {
+        const box = document.createElement('div');
+        box.className = 'ls-choices'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Answer choices');
+        list.forEach(function (c) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'ls-choice';
+          b.innerHTML = '<span class="ls-mark" aria-hidden="true"></span><span>' + esc(c.t) + '</span>';
+          b.addEventListener('click', function () {
+            if (b.getAttribute('aria-disabled') === 'true') return;
+            b.setAttribute('aria-disabled', 'true');
+            if (c.ok) {
+              b.classList.add('right'); q(b, '.ls-mark').innerHTML = ICON.right;
+              b.setAttribute('aria-label', c.t + ' (correct)');
+              Array.prototype.forEach.call(box.children, x => x.setAttribute('aria-disabled', 'true'));
+              if (o && o.onRight) o.onRight(c); else api.done(c.fb);
+            } else {
+              b.classList.add('wrong'); q(b, '.ls-mark').innerHTML = ICON.wrong;
+              b.setAttribute('aria-label', c.t + ' (not correct)');
+              if (o && o.onWrong) o.onWrong(c);
+              api.say(c.fb || 'Not quite. Try again.', 'bad');
+            }
+          });
+          if (c.ok) b.setAttribute('data-ok', '');
+          box.appendChild(b);
+        });
+        root.appendChild(box);
+        return box;
+      }
+    };
+    function showTurn() {
+      const t = cur.turn;
+      el.turn.hidden = false; el.prompt.textContent = t.prompt || '';
+      q(card, '.ls-tag').textContent = t.tag || 'Your turn';
+      turnCtl = null;
+      if (t.choices) {
+        api.choices(el.body, t.choices);
+        turnCtl = { auto: function () { const b = q(el.body, '[data-ok]'); if (b) b.click(); } };
+      } else turnCtl = stage.turn(cur, el.body, api) || null;
+    }
+    el.turn.addEventListener('click', function () { api.wake(); }, true);
+    el.cont.addEventListener('click', function () { go(i + 1); });
+
+    /* ---------- Moving and playing ---------- */
+    function go(k) {
+      k = Math.max(0, Math.min(slides.length - 1, k));
+      if (cur) stage.leave(cur);
+      i = k; cur = slides[i]; line = -1; phase = 'lines'; turnCtl = null;
+      renderSlide();
+      stage.enter(cur);
+      nextLine();
+      stage.tick(0);
+      save();
+      UI.announce(cur.title);
+      kick();
+    }
+    function playUI() {
+      el.play.innerHTML = playing ? ICON.pause : ICON.play;
+      el.play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      el.play.title = playing ? 'Pause' : 'Play';
+      el.play.classList.toggle('paused', !playing);
+      if (cfg.start) cfg.start.hidden = started;
+    }
+    function play() { playing = true; started = true; playUI(); kick(); }
+    function pause() { playing = false; playUI(); }
+    function step(dt) {
+      const busy = stage.tick(dt);
+      if (phase === 'lines') {
+        tLine += dt * pace;
+        const L = cur.lines[line];
+        if (tLine >= L.ms && !(L.wait && busy)) nextLine();
+      } else if (phase === 'done') {
+        tEnd += dt;
+        if (tEnd >= END_PAUSE && !busy) go(i + 1);
+      }
+    }
+    function frame(now) {
+      raf = 0;
+      const dt = Math.min(64, now - last); last = now;
+      if (!playing || !active || covered) return;
+      step(dt);
+      raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf && playing && active && !covered) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    UI.pause.onChange(function (on) { covered = on; kick(); });
+
+    function restart() {
+      const fresh = function () { stage.setData(null); started = false; pause(); go(0); };
+      if (i === 0 && !stage.getData()) { fresh(); return; }
+      UI.confirm({
+        title: 'Start the lesson over?', text: 'Your place in the lesson and your results so far will be cleared.',
+        ok: 'Start over', cancel: 'Keep going', onAnswer: function (yes) { if (yes) fresh(); }
+      });
+    }
+    bar.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-act]');
+      if (!b || b.disabled) return;
+      const a = b.getAttribute('data-act');
+      if (a === 'play') { if (playing) pause(); else play(); }
+      else if (a === 'back') go(i - 1);
+      else if (a === 'next') go(i + 1);
+      else if (a === 'replay') go(i);
+      else if (a === 'menu') {
+        Array.prototype.forEach.call(menu.querySelectorAll('[data-go]'), x => { if (+x.getAttribute('data-go') === i) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
+        menuGo = null;
+        UI.openModal('lsMenu', { backdropClose: true, onClose: function () { if (menuGo === 'restart') restart(); else if (menuGo != null) go(menuGo); } });
+      }
+    });
+    if (cfg.start) cfg.start.addEventListener('click', function () { play(); el.play.focus({ preventScroll: true }); });
+    // Space or K plays and pauses, the arrow keys step, unless a control has the keys
+    document.addEventListener('keydown', function (e) {
+      if (!active || covered || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target, tag = t && t.tagName;
+      if (t && t !== document.body && (/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(tag) || (t.getAttribute && (t.getAttribute('role') === 'slider' || t.isContentEditable)))) {
+        if (e.key !== 'k' && e.key !== 'K') return;
+        if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) return;
+      }
+      if (e.key === ' ' || e.key === 'k' || e.key === 'K') { e.preventDefault(); if (playing) pause(); else play(); }
+      else if (e.key === 'ArrowRight' && i < slides.length - 1) go(i + 1);
+      else if (e.key === 'ArrowLeft' && i > 0) go(i - 1);
+    });
+
+    /* ---------- Saved progress ---------- */
+    function save() { UI.store.set(cfg.key, { version: VERSION, slide: cur.id, data: stage.getData() }); }
+    function load() {
+      const s = UI.store.get(cfg.key, null);
+      if (!s || s.version !== VERSION || indexOf(s.slide) < 0) { if (s) UI.store.remove(cfg.key); return 0; }
+      stage.setData(s.data || null);
+      return indexOf(s.slide);
+    }
+
+    if (cfg.dev) {
+      const sel = q(card, '.ls-jump');
+      sel.innerHTML = slides.map((s, k) => '<option value="' + k + '">' + esc(s.id + ' ' + s.title) + '</option>').join('');
+      sel.addEventListener('change', function () { go(+sel.value); });
+      q(card, '.ls-auto').addEventListener('click', function () { if (phase === 'turn' && turnCtl && turnCtl.auto) turnCtl.auto(); });
+    }
+
+    let startAt = load();
+    const ch = parseInt(params.get('chapter'), 10);
+    if (ch >= 1 && ch <= cfg.chapters.length) {
+      startAt = firstOf(ch);
+      try { const u = new URL(location.href); u.searchParams.delete('chapter'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { /* file:// may refuse */ }
+    }
+    if (cfg.start) q(cfg.start, '.ls-start-text').textContent = startAt > 0 ? 'Continue the lesson' : 'Start the lesson';
+    playUI();
+    go(startAt);
+
+    return {
+      go: go, play: play, pause: pause, restart: restart, indexOf: indexOf, wake: api.wake, save: save,
+      index: () => i, count: () => slides.length,
+      setPace: function (x) { pace = x; },
+      setActive: function (on) { active = on; if (on) { stage.tick(0); kick(); } },
+      advance: function (ms) { for (let t = 0; t < ms; t += 50) step(Math.min(50, ms - t)); },
+      auto: function () { if (phase === 'turn' && turnCtl && turnCtl.auto) turnCtl.auto(); },
+      state: () => ({ slide: cur.id, line: line, phase: phase, playing: playing, started: started, covered: covered })
+    };
+  }
+  return { create: create };
+})();

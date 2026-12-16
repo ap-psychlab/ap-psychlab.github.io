@@ -1,0 +1,272 @@
+"""Normal Distributions checks (unit-0/normal-distributions/), Python Playwright with /usr/bin/google-chrome.
+
+Run against a served repo root:
+  python3 tools/tests/normal-distributions.py --base http://localhost:8000 --out /tmp/nd-shots
+Prints one PASS / FAIL line per check and saves screenshots to --out (outside the repo).
+
+Covers: the default mode and the address (?mode, ?rows, ?chapter taken out after use); the start
+button, real-time play, pausing under a popover, Space and the arrow keys; each kind of Your turn
+with real clicks (Drop 20, the path buttons, the prediction sketch by mouse, keyboard and touch,
+the beads, a choice question, the quiz and its review buttons); saved progress across a reload and
+Start over; the Chapters list; a walk through every slide with the dev tools at 1366 and 375 in
+light and dark (screenshots); the Sandbox; storage blocked; reduced motion; file://; sideways
+overflow from 320 to 1000; touch targets; no console errors or outside requests.
+The lesson's clock is stepped by hand with __nd.player.advance(ms) (?dev), so the walk is fast.
+"""
+import argparse, os, re, sys
+from playwright.sync_api import sync_playwright
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--base", default="http://localhost:8000")
+ap.add_argument("--out", default="/tmp/nd-shots")
+ap.add_argument("--quick", action="store_true", help="skip the screenshot walks")
+args = ap.parse_args()
+os.makedirs(args.out, exist_ok=True)
+URL = args.base.rstrip("/") + "/unit-0/normal-distributions/"
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+# Known and fine: the sketch's columns (one drag surface; each bin is a slider for the keyboard) and,
+# on a phone, the nine score beads of slide 3-2 (44px tall, about 32px wide, so they stay in one row)
+KNOWN_SMALL = re.compile(r"^(sk-col \d+ \d+|bead( \w+)* 3\d 44)$")
+fails = 0
+def check(name, ok, detail=""):
+    global fails
+    if not ok: fails += 1
+    print(("PASS " if ok else "FAIL ") + name + (" — " + str(detail) if detail != "" else ""))
+
+def new_page(ctx, errors):
+    page = ctx.new_page()
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    def req(r):
+        if not re.match(r"^(http://(localhost|127\.0\.0\.1)|file:|data:|blob:)", r.url): errors.append("request " + r.url)
+    page.on("request", req)
+    return page
+
+def state(page): return page.evaluate("__nd.player.state()")
+def adv(page, ms): page.evaluate(f"__nd.player.advance({ms})")
+def goto(page, sid): page.evaluate(f"__nd.player.go(__nd.player.indexOf('{sid}'))")
+def to_turn(page, sid):
+    """Open a slide and step its narration to the Your turn (or the end)."""
+    goto(page, sid)
+    for _ in range(120):
+        if state(page)["phase"] != "lines": break
+        adv(page, 500)
+def fb(page): return page.inner_text(".ls-fb") if page.locator(".ls-fb").is_visible() else ""
+def total(page): return page.evaluate("__nd.lesson.board.state().total")
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    errors = []
+
+    # ---------- Start, play, pause, keys ----------
+    ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+    page = new_page(ctx, errors)
+    page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
+    check("opens in the Lesson with no ?mode", "mode=" not in page.url and page.locator("#lessonView").is_visible() and not page.locator("#sandboxView").is_visible())
+    check("start button shows, lesson not playing", page.locator("#lStart").is_visible() and not state(page)["playing"], page.inner_text(".ls-start-text"))
+    box = page.locator("#lPanel").bounding_box()
+    check("the stage panel fits a 768px-tall window", box["y"] + box["height"] <= 768, round(box["y"] + box["height"]))
+    page.click("#lStart"); page.wait_for_timeout(2500)
+    check("plays in real time after Start (beads fall)", state(page)["playing"] and total(page) > 0 and not page.locator("#lStart").is_visible(), total(page))
+    page.click("[data-ui=settings]"); page.wait_for_timeout(300)
+    t0 = total(page); page.wait_for_timeout(900)
+    check("a popover pauses the clock", state(page)["covered"] and total(page) == t0, t0)
+    page.keyboard.press("Escape"); page.wait_for_timeout(600)
+    check("closing it resumes", not state(page)["covered"] and total(page) > t0)
+    page.locator("main").click(position={"x": 5, "y": 5}); page.evaluate("document.activeElement.blur()")
+    page.keyboard.press("Space"); page.wait_for_timeout(100)
+    check("Space pauses", not state(page)["playing"])
+    page.keyboard.press("ArrowRight"); page.wait_for_timeout(100)
+    check("the right arrow goes to the next step", state(page)["slide"] == "1-2")
+    page.keyboard.press("ArrowLeft"); page.wait_for_timeout(100)
+    check("the left arrow goes back", state(page)["slide"] == "1-1")
+
+    # ---------- Your turns with real clicks ----------
+    to_turn(page, "1-2")
+    page.click(".ls-body .btn"); page.wait_for_timeout(200)
+    check("a Your-turn click resumes a paused lesson", state(page)["playing"])
+    page.wait_for_timeout(5500)
+    check("Drop 20: feedback uses the counts", total(page) == 20 and re.search(r"You got \d+ on the left and \d+ on the right", fb(page)) is not None, fb(page)[:60])
+    check("Continue shows after a turn", page.locator(".ls-continue").is_visible())
+    page.evaluate("__nd.player.pause()")
+
+    to_turn(page, "1-3")
+    chips = page.locator(".path-chips .ls-choice")
+    chips.nth(0).click(); adv(page, 1200)
+    check("path buttons: an outside path is marked wrong", "outside bin" in fb(page) and "wrong" in chips.nth(0).get_attribute("class"))
+    chips.nth(1).click(); adv(page, 1200); chips.nth(2).click(); adv(page, 2500)
+    check("path buttons: both middle paths finish the turn", state(page)["phase"] == "hold" and "Two paths lead to the middle bin" in fb(page))
+    check("then the bins show 1, 2, 1 paths", page.evaluate("__nd.lesson.board.state().bins.join()") == "1,2,1")
+
+    to_turn(page, "1-5")
+    sk = page.locator("#lSketch").bounding_box()
+    check("sketch area sits over the histogram's plot", sk is not None and sk["width"] > 200 and sk["height"] >= 100, sk)
+    check("Drop 1,000 waits for a sketch", page.locator(".ls-actions .btn").first.is_disabled())
+    page.mouse.move(sk["x"] + 5, sk["y"] + sk["height"] - 8); page.mouse.down()
+    for k in range(11):
+        f = [0.05, 0.1, 0.25, 0.5, 0.8, 1, 0.8, 0.5, 0.25, 0.1, 0.05][k]
+        page.mouse.move(sk["x"] + (k + 0.5) * sk["width"] / 11, sk["y"] + sk["height"] * (1 - f) + 2, steps=3)
+    page.mouse.up()
+    n_set = page.evaluate("[...document.querySelectorAll('#lSketch .sk-col')].filter(c => +c.getAttribute('aria-valuenow') > 0).length")
+    check("dragging across the bins sets every bar", n_set == 11 and not page.locator(".ls-actions .btn").first.is_disabled(), n_set)
+    page.locator("#lSketch .sk-col").nth(5).focus(); page.keyboard.press("Home"); page.keyboard.press("ArrowUp")
+    check("a bar can be set from the keyboard", page.locator("#lSketch .sk-col").nth(5).get_attribute("aria-valuenow") == "13", page.locator("#lSketch .sk-col").nth(5).get_attribute("aria-valuenow"))
+    page.keyboard.press("End")
+    page.screenshot(path=os.path.join(args.out, "sketch.png"))
+    page.click(".ls-actions .btn >> nth=0"); adv(page, 16000)
+    check("Drop 1,000: prediction feedback", total(page) == 1000 and "Your prediction matches" in fb(page), fb(page)[:50])
+    saved = page.evaluate("JSON.parse(localStorage.getItem('appsych.normal-distributions.progress')).data")
+    check("progress saved with the 1,000 beads", saved["data"]["big"]["total"] == 1000 and saved["slide"] == "1-5", saved["slide"])
+    page.reload(); page.wait_for_timeout(400)
+    check("reload carries on at the saved slide, paused, no ask", state(page)["slide"] == "1-5" and not state(page)["playing"] and page.inner_text(".ls-start-text") == "Continue the lesson")
+    page.click("#lStart"); page.evaluate("__nd.player.pause()")
+    goto(page, "2-1"); adv(page, 600)
+    check("later slides reuse the saved beads", page.evaluate("__nd.lesson.stage.getData().big.bins.join()") == ",".join(str(x) for x in saved["data"]["big"]["bins"]))
+
+    to_turn(page, "3-2")
+    beads = page.locator("#lExtra button.bead")
+    beads.nth(0).click()
+    check("beads: a wrong mode tap gives a hint", "most often" in fb(page))
+    beads.nth(3).click(); beads.nth(2).click()
+    check("beads: a wrong median tap gives a hint", "Count in from both ends" in fb(page))
+    beads.nth(4).click()
+    page.click(".ls-choice >> text='4.5'")
+    check("mean: a wrong choice is crossed out with a hint", "Divide the total" in fb(page) and page.locator(".ls-choice.wrong").count() == 1)
+    page.click(".ls-choice[data-ok]"); adv(page, 800)
+    check("mean: the right choice finishes the turn", state(page)["phase"] == "hold" and "all 5" in fb(page))
+
+    to_turn(page, "5-1")
+    page.click(".ls-choice >> nth=1"); page.click(".ls-choice[data-ok]"); page.click(".ls-body > .btn")
+    for _ in range(6):
+        page.click(".ls-choice[data-ok]")
+        if page.locator(".ls-body > .btn").first.is_visible() and state(page)["phase"] == "turn": page.click(".ls-body > .btn >> nth=0")
+    check("quiz: score counts first tries", "6 of 7 correctly on the first try" in fb(page), fb(page)[-60:])
+    check("quiz: a missed question gets a review button", page.locator(".ls-review-btn").count() == 1, page.locator(".ls-review-btn").first.inner_text() if page.locator(".ls-review-btn").count() else "")
+    page.click(".ls-review-btn")
+    check("the review button opens its slide", state(page)["slide"] == "2-2")
+
+    # ---------- Chapters, Start over ----------
+    page.click("[data-act=menu]"); page.wait_for_timeout(300)
+    check("Chapters opens a dialog and pauses", page.locator("#lsMenu").is_visible() and state(page)["covered"] and page.locator("#lsMenu [aria-current]").inner_text() == "The normal curve")
+    page.click("#lsMenu [data-go='10']"); page.wait_for_timeout(300)
+    check("choosing a step goes there", state(page)["slide"] == "3-4" and not page.locator("#lsMenu").is_visible())
+    page.click("[data-act=menu]"); page.wait_for_timeout(200); page.click("#lsMenu [data-restart]"); page.wait_for_timeout(300)
+    check("Start over asks first, focus on Keep going", page.locator("#appsych-confirm").is_visible() and page.evaluate("document.activeElement.textContent") == "Keep going")
+    page.keyboard.press("Escape"); page.wait_for_timeout(200)
+    check("Escape keeps the place", state(page)["slide"] == "3-4")
+    page.click("[data-act=menu]"); page.wait_for_timeout(200); page.click("#lsMenu [data-restart]"); page.wait_for_timeout(300)
+    page.click("#appsych-confirm .btn:not(.ghost)"); page.wait_for_timeout(300)
+    check("Start over clears the place and the beads", state(page)["slide"] == "1-1" and page.evaluate("__nd.lesson.stage.getData()") is None and page.locator("#lStart").is_visible())
+
+    # ---------- ?chapter, ?mode, ?rows ----------
+    page.goto(URL + "?dev&chapter=3"); page.wait_for_timeout(400)
+    check("?chapter=3 starts chapter 3 and leaves the address", state(page)["slide"] == "3-1" and "chapter" not in page.url, page.url.split("/")[-1])
+    page.click("#modeSandbox"); page.wait_for_timeout(200)
+    check("Sandbox writes ?mode=sandbox", "mode=sandbox" in page.url and page.locator("#sandboxView").is_visible())
+    page.fill("#rows", "6"); page.wait_for_timeout(200)
+    check("rows writes ?rows=6", "rows=6" in page.url and page.evaluate("__nd.sandbox.state().n") == 6)
+    page.click("[data-drop='100']"); page.wait_for_timeout(9000)
+    check("Sandbox drops 100 and shows statistics", page.inner_text("#nBeads") == "100" and page.inner_text("#sMean") != "–", page.inner_text("#sMean"))
+    page.hover("#sHist .hit >> nth=3"); page.wait_for_timeout(100)
+    check("a bin's tip shows its count", page.locator("#tip").is_visible() and "Bin 3" in page.inner_text("#tip"), page.inner_text("#tip"))
+    page.click("#modeLesson"); page.wait_for_timeout(200)
+    check("back to the Lesson takes ?mode out", "mode=" not in page.url and page.locator("#lessonView").is_visible())
+    page.click("[data-ui=settings]"); page.click("[data-pal=citrus]"); page.wait_for_timeout(100)
+    check("a palette is saved, not written to the address", page.evaluate("JSON.parse(localStorage.getItem('appsych.normal-distributions.palette')).data") == "citrus" and "citrus" not in page.url)
+    page.keyboard.press("Escape")
+    ctx.close()
+
+    # ---------- Touch: sketch by finger ----------
+    ctx = browser.new_context(viewport={"width": 375, "height": 800}, has_touch=True, is_mobile=True)
+    page = new_page(ctx, errors)
+    page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
+    page.tap("#lStart"); page.evaluate("__nd.player.pause()")
+    to_turn(page, "1-5")
+    page.locator("#lSketch").scroll_into_view_if_needed()
+    sk = page.locator("#lSketch").bounding_box()
+    cdp = ctx.new_cdp_session(page)
+    pts = [(sk["x"] + (k + 0.5) * sk["width"] / 11, sk["y"] + sk["height"] * (1 - f)) for k, f in enumerate([0.1, 0.1, 0.3, 0.5, 0.8, 0.9, 0.8, 0.5, 0.3, 0.1, 0.1])]
+    y0 = page.evaluate("scrollY")
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": pts[0][0], "y": pts[0][1], "id": 1}]})
+    for x, y in pts[1:]: cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y, "id": 1}]})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    page.wait_for_timeout(500)
+    n_set = page.evaluate("[...document.querySelectorAll('#lSketch .sk-col')].filter(c => +c.getAttribute('aria-valuenow') > 0).length")
+    check("phone: a finger drag draws the sketch without scrolling the page", n_set >= 10 and page.evaluate("scrollY") == y0, n_set)
+    ctx.close()
+
+    # ---------- Walk every slide (screenshots) ----------
+    def walk(w, h, scheme, tag):
+        ctx = browser.new_context(viewport={"width": w, "height": h}, color_scheme=scheme, has_touch=w < 500, is_mobile=w < 500)
+        page = new_page(ctx, errors)
+        page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
+        page.click("#lStart"); page.evaluate("__nd.player.pause()")
+        over, stuck, small = [], [], set()
+        for i in range(page.evaluate("__nd.player.count()")):
+            page.evaluate(f"__nd.player.go({i})"); sid = state(page)["slide"]
+            for _ in range(200):
+                if state(page)["phase"] != "lines": break
+                adv(page, 500)
+            page.wait_for_timeout(40)
+            page.screenshot(path=os.path.join(args.out, f"{tag}-{sid}-a.png"), full_page=w < 500)
+            if state(page)["phase"] == "turn":
+                small.update([x for x in page.evaluate("""() => [...document.querySelectorAll('#lessonView button, #lessonView [role=slider], #lessonView select')].filter(e => e.offsetParent && !e.closest('.ls-dev')).map(e => [e.className || e.tagName, Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] < 40 || x[2] < 40).map(x => x.join(' '))""") if not KNOWN_SMALL.match(x)])
+                for _ in range(40):
+                    page.evaluate("__nd.player.auto()"); adv(page, 4000)
+                    if state(page)["phase"] != "turn": break
+                adv(page, 3000); page.wait_for_timeout(40)
+                if state(page)["phase"] == "turn" and sid != "5-2": stuck.append(sid)
+                page.screenshot(path=os.path.join(args.out, f"{tag}-{sid}-b.png"), full_page=w < 500)
+            if page.evaluate("document.documentElement.scrollWidth - innerWidth") > 0: over.append(sid)
+        check(f"walk {tag}: every Your turn completes", not stuck, stuck)
+        check(f"walk {tag}: nothing overflows sideways", not over, over)
+        check(f"walk {tag}: lesson controls are at least 40px", not small, sorted(small))
+        ctx.close()
+    if not args.quick:
+        walk(1366, 768, "light", "w1366"); walk(1366, 768, "dark", "d1366"); walk(375, 800, "light", "w375"); walk(375, 800, "dark", "d375")
+
+    # ---------- Storage blocked, reduced motion, file:// ----------
+    ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+    ctx.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });")
+    page = new_page(ctx, errors)
+    page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
+    page.click("#lStart"); page.evaluate("__nd.player.pause()"); to_turn(page, "1-2"); page.click(".ls-body .btn"); adv(page, 6000)
+    check("storage blocked: the lesson still runs", total(page) == 20 and page.inner_text(".ls-start-text") == "Start the lesson")
+    ctx.close()
+
+    ctx = browser.new_context(viewport={"width": 1366, "height": 768}, reduced_motion="reduce")
+    page = new_page(ctx, errors)
+    page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
+    page.click("#lStart"); page.evaluate("__nd.player.pause()"); adv(page, 100)
+    check("reduced motion: beads land at once", total(page) == 300, total(page))
+    goto(page, "2-2"); adv(page, 100)
+    check("reduced motion: the curve is drawn whole", page.locator("#lChart clipPath").count() == 0)
+    page.click("#modeSandbox"); check("reduced motion: Animate beads starts off", not page.is_checked("#optAnim"))
+    ctx.close()
+
+    ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+    page = new_page(ctx, errors)
+    page.goto("file://" + os.path.join(REPO, "unit-0/normal-distributions/index.html") + "?dev&seed=3"); page.wait_for_timeout(500)
+    page.click("#lStart"); page.wait_for_timeout(3000)
+    check("file://: loads and plays", total(page) > 0 and page.locator(".icon-btn.info").count() == 1, total(page))
+    page.click(".icon-btn.info"); page.wait_for_timeout(200)
+    check("the ⓘ shows the description", "falling beads" in page.inner_text(".topbar .popover"))
+    ctx.close()
+
+    # ---------- Overflow 320–1000, both modes of the page ----------
+    ctx = browser.new_context(viewport={"width": 320, "height": 700})
+    page = new_page(ctx, errors)
+    bad = []
+    for q in ["?dev", "?dev&mode=sandbox"]:
+        page.goto(URL + q); page.wait_for_timeout(300)
+        for w in [320, 360, 375, 480, 600, 760, 999, 1000]:
+            page.set_viewport_size({"width": w, "height": 700}); page.wait_for_timeout(120)
+            if page.evaluate("document.documentElement.scrollWidth - innerWidth") > 0: bad.append((q, w))
+    check("no sideways overflow from 320 to 1000", not bad, bad)
+    ctx.close()
+
+    check("no console errors or outside requests", not errors, errors[:5])
+    browser.close()
+print("\n%d failed" % fails)
+sys.exit(1 if fails else 0)

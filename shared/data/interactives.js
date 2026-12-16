@@ -37,6 +37,24 @@
  */
 window.APPSYCH_INTERACTIVES = [
   {
+    id: "normal-distributions",
+    title: "Normal Distributions",
+    description: "Watch falling beads build a normal curve, then learn to describe it with the mean, median, mode and standard deviation.",
+    path: "unit-0/normal-distributions/",
+    courses: ["ap"],
+    ced: ["0.5"], groups: ["statistics"],
+    review: false,
+    template: "split",
+    type: "lesson",
+    status: "unlisted",
+    image: "", alt: "",
+    howTo: [
+      "Lesson: press play. It moves on by itself and waits at each Your turn; the arrows step back or ahead.",
+      "Sandbox: drop 1 to 1,000 beads, change the rows of pegs, and choose what to show.",
+      "Your place in the lesson is saved on this device. The settings gear changes the path colors and the lesson's pace."
+    ]
+  },
+  {
     id: "memory-span",
     title: "Memory Span Test",
     description: "Repeat a growing sequence of colors and tones to find the limit of your short-term memory.",

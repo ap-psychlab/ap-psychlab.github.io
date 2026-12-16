@@ -1,0 +1,816 @@
+/* Normal Distributions — the lesson: every slide's words (SLIDES; this file owns them) and the
+ * stage that illustrates them. APPSYCH_ND.createLesson(dom, opt) returns { chapters, slides,
+ * stage, resize(), recolor() }; script.js hands the first three to the player (player.js).
+ *
+ * Writing style: short, plain sentences; each term is defined the first time it's used; examples
+ * only when familiar to students (coins, test scores, sleep); no slang. The board is named once
+ * ("This is a Galton board"), after that "the board"; the chart is a "histogram". Data that isn't
+ * from the board is made up to have the right shape and labeled "made-up data" on screen.
+ *
+ * A slide names a scene (SCENES below). A scene has enter() (set the stage for the slide's first
+ * moment), cue(i) (what happens as narration line i starts) and, for a custom Your turn, turn(body,
+ * api). Scenes draw either on the board (useBoard: board.js, with its histogram underneath) or as
+ * a chart (useChart: a function that returns charts.js markup from the scene's numbers).
+ *
+ * Animation: v holds a scene's numbers (opacities, progress). tw(key, to, ms) eases one, after(ms,
+ * fn) runs something later, and both run on the stage clock (tick(dt), driven by the player), so
+ * pausing the lesson pauses the stage. Under reduced motion tw() jumps to the end and beads land
+ * at once; the steps of a sequence still come one at a time.
+ *
+ * "Your 1,000 beads": the result of slide 1-5 (data.big, a board snapshot) is reused by the
+ * histogram slides and kept in saved progress. Opening a later slide without it (a chapter link,
+ * the Chapters list) makes one.
+ *
+ * The stage keeps one height (a 10-row board plus its histogram) so the controls under it don't
+ * move between slides; smaller boards sit at the bottom of that space, charts in the middle.
+ */
+(function () {
+  'use strict';
+  const ND = window.APPSYCH_ND, CH = ND.charts, clamp = ND.clamp;
+  const fmt = v => v.toLocaleString('en-US');
+  const MINUS = '−', DIV = '÷';
+
+  const CHAPTERS = ['The board', 'The normal curve', 'Center and spread', 'Regression toward the mean', 'Check and wrap-up'];
+
+  /* ---------- Made-up data sets ---------- */
+  const rep = o => Object.keys(o).reduce((a, k) => a.concat(new Array(o[k]).fill(+k)), []).sort((a, b) => a - b);
+  const CENTER7 = [3, 4, 5, 5, 5, 6, 7], CENTER9 = [3, 4, 4, 5, 5, 5, 6, 6, 7];
+  // Two classes with the same mean (75): standard deviations of exactly 4 and 8, ranges 16 and 32
+  const CLASS_A = rep({ 67: 1, 69: 2, 71: 3, 73: 4, 75: 5, 77: 4, 79: 3, 81: 2, 83: 1 });
+  const CLASS_B = rep({ 59: 1, 63: 2, 67: 3, 71: 4, 75: 5, 79: 4, 83: 3, 87: 2, 91: 1 });
+  const SCORES = [80, 78, 83, 81, 97, 82, 79, 84];            // one student's tests; the others average 81
+  // 100 anxiety scores (mean about 20), the 20 highest, and those students a week later: each one
+  // keeps about half of its distance from the mean, plus a little chance
+  const ANX = (function () {
+    const r = ND.mulberry32(11), all = [];
+    for (let i = 0; i < 100; i++) all.push(clamp(Math.round(20 + 5 * Math.sqrt(-2 * Math.log(1 - r() * 0.999)) * Math.cos(6.2832 * r())), 6, 34));
+    all.sort((a, b) => a - b);
+    const top = all.slice(80), cut = top[0];
+    return { all: all, cut: cut, next: top.map(s => Math.round(20 + 0.45 * (s - 20) + (r() * 5 - 2.5))).sort((a, b) => a - b) };
+  })();
+  const PATHS2 = [[0, 0], [0, 1], [1, 0], [1, 1]], PATH_NAMES = ['Left, left', 'Left, right', 'Right, left', 'Right, right'];
+  const IQ_TICKS = [55, 70, 85, 100, 115, 130, 145].map((v, i) => ({ v: v, label: String(v), sub: i === 3 ? 'Mean' : (i < 3 ? MINUS : '+') + Math.abs(i - 3) + ' SD' }));
+  const SD_TICKS = [-3, -2, -1, 0, 1, 2, 3].map(k => ({ v: k, label: k === 0 ? 'Mean' : (k < 0 ? MINUS : '+') + Math.abs(k) + ' SD' }));
+
+  /* ---------- The quick check (slide 5-1). The questions live only here, not in questions.js. ---------- */
+  const QUIZ = [
+    { q: 'Which description best fits this distribution?', pic: 'hist', review: '2-2', choices: [
+      { t: 'Symmetric: the left side mirrors the right side', ok: true, fb: 'Correct. The bars rise to one peak in the middle and fall the same way on both sides.' },
+      { t: 'Most scores are at one end', fb: 'Look again: the tallest bars are in the middle, not at one end.' },
+      { t: 'Every score is equally common', fb: 'If every score were equally common, the bars would all be about the same height.' },
+      { t: 'It has two separate peaks', fb: 'Count the peaks: there is one, in the middle.' }] },
+    { q: 'In a normal distribution, how do the mean, median and mode compare?', pic: 'curve', review: '3-3', choices: [
+      { t: 'The mean is the highest of the three', fb: 'That can happen in other shapes. A normal distribution is symmetric, so nothing pulls the mean to one side.' },
+      { t: 'They are all about the same', ok: true, fb: 'Correct. In a normal distribution, all three are at the center.' },
+      { t: 'The mode is the lowest of the three', fb: 'The mode is at the peak, and in a normal distribution the peak is in the center.' },
+      { t: 'They can’t be compared', fb: 'They can. All three describe the center, on the same scale as the scores.' }] },
+    { q: 'Find the median of these scores: 2, 4, 5, 7, 9.', pic: 'five', review: '3-1', choices: [
+      { t: '4', fb: 'Count in from both ends until you reach the middle score.' },
+      { t: '5', ok: true, fb: 'Correct. With five scores in order, the third one is in the middle.' },
+      { t: '5.4', fb: '5.4 is the mean (27 ' + DIV + ' 5). The median is the middle score.' },
+      { t: '7', fb: 'Count in from both ends until you reach the middle score.' }] },
+    { q: 'Find the range of these scores: 62, 70, 75, 81, 94.', pic: 'range', review: '3-4', choices: [
+      { t: '19', fb: 'The range uses only the highest and lowest scores.' },
+      { t: '32', ok: true, fb: 'Correct. The highest score minus the lowest score: 94 ' + MINUS + ' 62 = 32.' },
+      { t: '75', fb: '75 is the median. The range is the highest score minus the lowest score.' },
+      { t: '76.4', fb: '76.4 is the mean. The range is the highest score minus the lowest score.' }] },
+    { q: 'In a normal distribution, about what percent of scores are within 1 standard deviation of the mean?', pic: 'one', review: '3-5', choices: [
+      { t: '34%', fb: '34 percent is the share on one side of the mean. Count both sides.' },
+      { t: '50%', fb: '50 percent is the share below the mean.' },
+      { t: '68%', ok: true, fb: 'Correct. About 68 percent are within 1 standard deviation, 95 percent within 2, and 99.7 percent within 3.' },
+      { t: '95%', fb: '95 percent is the share within 2 standard deviations.' }] },
+    { q: 'Scores on a test form a normal curve with a mean of 500 and a standard deviation of 100. About what percent of scores are between 300 and 700?', pic: 'test', review: '3-6', choices: [
+      { t: '50%', fb: '300 and 700 are each 2 standard deviations from the mean. Use the 68–95–99.7 rule.' },
+      { t: '68%', fb: '68 percent is within 1 standard deviation: 400 to 600.' },
+      { t: '95%', ok: true, fb: 'Correct. 300 and 700 are 2 standard deviations below and above the mean.' },
+      { t: '99.7%', fb: '99.7 percent is within 3 standard deviations: 200 to 800.' }] },
+    { q: 'A basketball player has the best game of her career. In her next game, she scores about her usual number of points. Which concept best explains this?', pic: 'game', review: '4-2', choices: [
+      { t: 'Standard deviation', fb: 'Standard deviation measures how spread out scores are. It doesn’t explain why an extreme score is followed by a typical one.' },
+      { t: 'The mode', fb: 'The mode is the most common score. Look for the concept about extreme results.' },
+      { t: 'Percentile rank', fb: 'A percentile rank compares one score with all the others. Look for the concept about extreme results.' },
+      { t: 'Regression toward the mean', ok: true, fb: 'Correct. An extreme result is usually followed by one closer to the average.' }] }
+  ];
+
+  /* ---------- The slides ---------- */
+  const SLIDES = [
+    { id: '1-1', chapter: 1, title: 'Random paths, one shape', scene: 'intro', lines: [
+      'This is a Galton board. Beads fall through rows of pegs and land in bins at the bottom.',
+      'Each bead’s path is random.',
+      'But when many beads fall, they form a predictable shape.',
+      'That shape is called a distribution. In this lesson, you’ll learn how to read a distribution and how to describe it with a few numbers.'] },
+    { id: '1-2', chapter: 1, title: 'One peg', scene: 'peg', lines: [
+      'Each time a bead hits a peg, it bounces left or right.',
+      'Both directions are equally likely, like flipping a coin.'],
+      turn: { prompt: 'Drop 20 beads and see how they split.', custom: true } },
+    { id: '1-3', chapter: 1, title: 'Two rows, four paths', scene: 'two', lines: [
+      'Now add a second row. There are three bins, but four possible paths:',
+      { t: 'left-left, left-right, right-left and right-right.', ms: 5200 }],
+      turn: { prompt: 'Choose every path that ends in the middle bin.', custom: true } },
+    { id: '1-4', chapter: 1, title: 'Counting paths', scene: 'pascal', lines: [
+      { t: 'Each new row doubles the number of paths.', ms: 6200, wait: true },
+      'With 10 rows, there are 1,024 paths.',
+      'Only one path reaches the far-left bin: left, ten times in a row. That’s like flipping a coin and getting heads ten times in a row.',
+      'In contrast, 252 paths lead to the middle bin.',
+      'The middle bin isn’t special. More paths simply lead there.'] },
+    { id: '1-5', chapter: 1, title: 'Predict, then drop', scene: 'predict', lines: [
+      'Before dropping 1,000 beads, predict the result.'],
+      turn: { prompt: 'Drag across the empty bins under the board to draw how full you think each one will be. Then drop the beads.', custom: true } },
+
+    { id: '2-1', chapter: 2, title: 'Reading a histogram', scene: 'histo', lines: [
+      'This graph is called a histogram.',
+      'It shows a distribution: how often each result happened.',
+      'The bottom of the histogram shows each possible result. Here, that’s the bin number.',
+      'The height of each bar shows how many beads landed there.',
+      'A distribution shows which results are common and which are rare.'],
+      note: 'A histogram’s bars touch because the numbers along the bottom are in order. A bar graph, which has gaps between its bars, is used for categories, like favorite music.' },
+    { id: '2-2', chapter: 2, title: 'The normal curve', scene: 'curve', lines: [
+      'With enough beads, the bars follow a smooth bell shape.',
+      'This shape is called a normal distribution, or normal curve.',
+      'It has one peak in the middle.',
+      { t: 'It is symmetric, which means the left side mirrors the right side.', ms: 5600 },
+      'Scores far from the middle are rare on both sides.'] },
+
+    { id: '3-1', chapter: 3, title: 'Mean, median and mode', scene: 'center', lines: [
+      'Three numbers describe the center of a distribution. They are called measures of central tendency.',
+      'The mode is the most common score. Here, that’s 5.',
+      { t: 'The median is the middle score when the scores are in order. Here, the fourth of seven scores is 5.', ms: 7400 },
+      'The mean is the average. Add the scores and divide by how many there are. 35 divided by 7 is 5.'],
+      note: '<b>Mode:</b> the most common score<br><b>Median:</b> the middle score, in order<br><b>Mean:</b> add the scores, then divide' },
+    { id: '3-2', chapter: 3, title: 'Find the center', scene: 'center9', lines: [
+      'Now you try. Here are nine scores, in order.'],
+      turn: { prompt: 'Tap the mode.', custom: true } },
+    { id: '3-3', chapter: 3, title: 'In a normal curve, all three match', scene: 'match', lines: [
+      'Here are your 1,000 beads again.',
+      { t: 'In a normal distribution, the mean, median and mode are all at the center.', ms: 6000 },
+      'In other shapes, the three can separate. A few extreme scores pull the mean toward them.'] },
+    { id: '3-4', chapter: 3, title: 'How spread out are the scores?', scene: 'spread', lines: [
+      { t: 'The center is only part of the picture. Two sets of scores can have the same mean and still look very different.', ms: 7200 },
+      'Variation is how spread out the scores are.',
+      'The range is the simplest measure of variation: the highest score minus the lowest score.',
+      'Standard deviation is another. It measures how far the scores typically are from the mean.'],
+      turn: { prompt: 'Both classes have a mean of 75. Which class has the larger standard deviation?', custom: true } },
+    { id: '3-5', chapter: 3, title: 'The 68–95–99.7 rule', scene: 'rule', lines: [
+      'In a normal distribution, the standard deviation works like a ruler. It marks off equal steps on each side of the mean.',
+      { t: 'About 68 percent of scores are within 1 standard deviation of the mean.', ms: 5600 },
+      { t: 'About 95 percent are within 2 standard deviations.', ms: 5000 },
+      { t: 'And about 99.7 percent, nearly all of them, are within 3.', ms: 5000 }],
+      turn: { prompt: 'Check the rule against your own 1,000 beads. Tap Count to see what percent landed within 1 standard deviation of the mean.', custom: true } },
+    { id: '3-6', chapter: 3, title: 'Normal curves in psychology', scene: 'iq', lines: [
+      'Many measurements in psychology are close to normal.',
+      'Intelligence tests, or IQ tests, are designed so that scores form a normal curve with a mean of 100 and a standard deviation of 15.',
+      'Scores on long, well-designed tests and personality trait scores are also close to normal.',
+      { t: 'These measurements are affected by many small factors, such as many genes and many experiences. That is similar to a bead’s path, which is affected by many pegs.', ms: 9000 }],
+      turn: { prompt: 'IQ scores have a mean of 100 and a standard deviation of 15. About what percent of people score between 85 and 115?', custom: true } },
+    { id: '3-7', chapter: 3, title: 'Percentile rank', scene: 'pct', lines: [
+      'A percentile rank is the percent of scores at or below a given score.',
+      'The mean of a normal curve is at the 50th percentile. Half of the scores are at or below it.',
+      { t: 'An IQ of 115 is 1 standard deviation above the mean. The part of the curve from 100 to 115 holds another 34 percent of the scores.', ms: 8200 },
+      '50 plus 34 is 84. So an IQ of 115 is at about the 84th percentile.'],
+      turn: { prompt: 'An IQ of 85 is 1 standard deviation below the mean. About what is its percentile rank?', custom: true } },
+
+    { id: '4-1', chapter: 4, title: 'More beads, steadier results', scene: 'sample', lines: [
+      'How does the number of beads change the shape? The dashed line shows the shape we expect.'],
+      turn: { prompt: 'Start with a small sample. Drop 10 beads.', custom: true } },
+    { id: '4-2', chapter: 4, title: 'Regression toward the mean', scene: 'scores', lines: [
+      { t: 'Test scores work in a similar way. A score depends on skill. It also depends on chance factors, such as which questions were asked or how well the student slept.', ms: 9600 },
+      { t: 'If a student scores much higher than usual on one test, their next score will probably be closer to their usual score.', ms: 7600 },
+      'This is called regression toward the mean. Extreme results tend to be followed by results closer to the average.',
+      'It shows up as more data are collected: one unusual score matters less and less.'] },
+    { id: '4-3', chapter: 4, title: 'Regression in a study', scene: 'study', lines: [
+      'Regression toward the mean can fool researchers.',
+      'A researcher gives 100 students an anxiety questionnaire and chooses the 20 with the highest scores.',
+      'Those 20 students use a calming app for a week. Then they take the questionnaire again, and their scores are lower.'],
+      turn: { prompt: 'Why should the researcher be careful about saying the app worked?', choices: [
+        { t: 'The app must have worked, because the scores dropped.', fb: 'The scores might have dropped even without the app. Students chosen for extreme scores usually score closer to average the next time.' },
+        { t: 'Their scores might have dropped anyway, because extreme scores tend to move toward the mean.', ok: true, fb: 'Correct. Students chosen because of extreme scores usually score closer to average the next time. To test the app, the researcher needs a control group: students with similar scores who don’t use the app.' },
+        { t: 'Anxiety can’t be measured.', fb: 'Anxiety can be measured, for example with a questionnaire. The problem is how the students were chosen.' },
+        { t: '20 students is too many.', fb: 'A group of 20 isn’t too many. The problem is how the students were chosen.' }] } },
+
+    { id: '5-1', chapter: 5, title: 'Quick check', scene: 'quiz', lines: [
+      'Check what you’ve learned with seven questions.'],
+      turn: { prompt: '', custom: true } },
+    { id: '5-2', chapter: 5, title: 'Wrap-up', scene: 'wrap', lines: [
+      'A distribution shows which results are common and which are rare.',
+      'When many small, random factors add up, the result is often a normal distribution.',
+      'It is symmetric, and its mean, median and mode are at the center.',
+      'Its standard deviation tells you how spread out the scores are: about 68 percent are within 1 standard deviation of the mean, and about 95 percent are within 2.',
+      'Small samples often differ from the expected shape, and extreme results tend to be followed by results closer to the mean.'],
+      turn: { prompt: 'Try the board yourself, with as many rows and beads as you like.', tag: 'What next?', custom: true } }
+  ];
+
+  ND.createLesson = function (dom, opt) {
+    const rand = opt.rand, reduced = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    let v = {}, F = {}, tweens = {}, timers = [], clock = 0, mode = 'board', render = null, dirty = true, scene = null, slide = null;
+    let data = null, idleFn = null, changeFn = null, placeFn = null, stageH = 0, hooks = { go: null, sandbox: null, restart: null, save: null };
+    const board = ND.createBoard({
+      canvas: dom.canvas, hist: dom.hist, wrap: dom.wrap, rand: rand, rows: 10, view: { refRows: 10 },
+      onChange: function () { if (changeFn) changeFn(); },
+      onIdle: function () { const fn = idleFn; idleFn = null; if (fn) fn(); }
+    });
+    const BASE_VIEW = { paths: true, latest: false, curve: false, center: false, counts: true, percent: false, binNames: null, title: 'Bin', sketch: null, tags: null, band: null, hideHist: false, refRows: 10, maxBinW: 0, overlay: null };
+    const instant = () => reduced.matches;
+
+    /* ---------- Stage helpers ---------- */
+    function tw(key, to, ms) {
+      if (instant() || !ms) { v[key] = to; delete tweens[key]; }
+      else tweens[key] = { from: v[key] || 0, to: to, t: 0, ms: ms };
+      dirty = true;
+    }
+    function after(ms, fn) { timers.push({ at: clock + ms, fn: fn }); }
+    // An <svg> has no .hidden property, so set the attribute
+    function show(el, on) { el.toggleAttribute('hidden', !on); }
+    function width() { return dom.wrap.clientWidth || 600; }
+    function measure() {
+      const W = width();
+      stageH = board.geom().G.H + Math.round(clamp(W * 0.24, 110, 190)) + 66 + (W < 300 ? 15 : 0);
+      dom.wrap.style.minHeight = stageH + 'px';
+    }
+    function useBoard(rows, patch) {
+      mode = 'board'; render = null;
+      show(dom.canvas, true); show(dom.hist, true); show(dom.chart, false); dom.extra.innerHTML = ''; dom.extra.hidden = true;
+      Object.assign(board.view, BASE_VIEW, { anim: !instant() }, patch);
+      board.setRows(rows);
+    }
+    function useChart(fn, extraHtml) {
+      mode = 'chart'; render = fn;
+      show(dom.canvas, false); show(dom.hist, false); show(dom.chart, true);
+      dom.extra.innerHTML = extraHtml || ''; dom.extra.hidden = !extraHtml;
+      dirty = true;
+    }
+    function drawChart() {
+      dirty = false;
+      if (mode !== 'chart' || !render) return;
+      const W = width(), out = render(W, Math.max(200, stageH - (dom.extra.hidden ? 0 : dom.extra.offsetHeight + 8)));
+      dom.chart.setAttribute('viewBox', '0 0 ' + W + ' ' + out.H);
+      dom.chart.style.height = out.H + 'px';
+      dom.chart.innerHTML = out.html;
+    }
+    function legend(keys) { Array.prototype.forEach.call(dom.legend.children, el => { el.hidden = keys.indexOf(el.getAttribute('data-lg')) < 0; }); }
+    function simulate(k) {
+      const n = 10, bins = new Array(n + 1).fill(0), seg = [];
+      for (let r = 0; r < n; r++) seg.push(Array.from({ length: r + 1 }, () => [0, 0]));
+      for (let i = 0; i < k; i++) { let pos = 0; for (let r = 0; r < n; r++) { const d = rand() < 0.5 ? 1 : 0; seg[r][pos][d]++; pos += d; } bins[pos]++; }
+      return { n: n, bins: bins, seg: seg, dropCount: k, total: k };
+    }
+    function big() { if (!data || !data.big) data = { big: simulate(1000) }; return data.big; }
+    function binStats(bins) {
+      const total = bins.reduce((a, b) => a + b, 0);
+      let sum = 0, m2 = 0, cum = 0, med = 0;
+      bins.forEach((c, k) => { sum += c * k; });
+      const mean = sum / total;
+      bins.forEach((c, k) => { m2 += c * (k - mean) * (k - mean); });
+      for (let k = 0; k < bins.length; k++) { cum += bins[k]; if (cum >= total / 2) { med = k; break; } }
+      return { total: total, mean: mean, sd: Math.sqrt(m2 / total), med: med, mode: bins.indexOf(Math.max.apply(null, bins)) };
+    }
+    // The 1,000-bead histogram on its own, with a y-axis
+    function bigHist(W, H, o) {
+      const x0 = 46, b = big();
+      return CH.hist(Object.assign({ id: 'lh', W: W, x0: x0, binW: (W - x0 - 8) / 11, bins: b.bins, total: b.total, colorMax: b.total, top: 28,
+        plotH: Math.round(clamp(H - 130, 120, W * 0.95)), title: 'Bin number', yAxis: { title: 'Number of beads', hi: 0 } }, o));
+    }
+    function button(body, label, cls) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = cls || 'btn'; b.textContent = label;
+      body.appendChild(b);
+      return b;
+    }
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+    /* ---------- Scenes ---------- */
+    const SCENES = {
+      intro: {
+        legend: ['paths', 'bars'],
+        enter: function () { useBoard(10, {}); },
+        cue: function (i) {
+          if (i === 0) board.drop(300, { d: 150, gap: 26 });
+          board.view.latest = i === 1;
+          board.touch();
+        }
+      },
+
+      peg: {
+        legend: ['bars'],
+        enter: function () { useBoard(1, { maxBinW: Math.min(150, width() / 3), binNames: ['Left', 'Right'], title: '' }); },
+        cue: function (i) {
+          if (i === 0) board.drop(2, { d: 300, gap: 1100 }, k => board.path([k]));
+          if (i === 1) { board.view.tags = [{ k: 0, text: '50%' }, { k: 1, text: '50%' }]; board.touch(); }
+        },
+        turn: function (body, api) {
+          const btn = button(body, 'Drop 20');
+          const run = function () {
+            btn.disabled = true;
+            board.view.tags = null; board.clear();
+            idleFn = function () {
+              const L = board.state().bins[0], R = 20 - L, off = Math.abs(L - 10);
+              api.done('You got ' + L + ' on the left and ' + R + ' on the right. ' +
+                (off === 0 ? 'Exactly half and half. That happens, but results are often a little off. Drop 20 again to see.'
+                  : (off <= 3 ? 'That’s close to half and half, but not exact.' : 'That’s not very close to half and half.') + ' With a small number of beads, the results often differ from what we expect.'));
+              btn.disabled = false; btn.textContent = 'Drop 20 again'; btn.className = 'btn alt';
+            };
+            board.drop(20, { d: 240, gap: 150 });
+          };
+          btn.addEventListener('click', run);
+          return { auto: run };
+        }
+      },
+
+      two: {
+        legend: ['paths'],
+        enter: function () {
+          F.hot = -1; F.sel = [];
+          useBoard(2, { maxBinW: Math.min(140, width() / 4), binNames: ['Left', 'Middle', 'Right'], title: '', counts: false, overlay: function (ctx, G, b) {
+            PATHS2.forEach(function (p, j) { if (F.sel.indexOf(j) < 0 && j !== F.hot) b.trace(p, 1, ND.cssVar('--art-faint'), 1.5); });
+            F.sel.forEach(function (j) { b.trace(PATHS2[j], 1, ND.ramp(1), 3); });
+            if (F.hot >= 0) {
+              const tip = b.trace(PATHS2[F.hot], v.tr || 0, null, 3);
+              ctx.fillStyle = ND.cssVar('--bead'); ctx.beginPath(); ctx.arc(tip[0], tip[1], G.beadR + 1, 0, 6.2832); ctx.fill();
+              ctx.font = '700 16px Lato, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = ND.cssVar('--art-text');
+              ctx.fillText(PATH_NAMES[F.hot], G.W / 2, G.funnelY - 18);
+            }
+          } });
+        },
+        show: function (j) { F.hot = j; v.tr = 0; tw('tr', 1, 900); board.touch(); },
+        cue: function (i) {
+          const me = this;
+          if (i === 1) { [0, 1, 2, 3].forEach(j => after(j * 1150, () => me.show(j))); after(4700, function () { F.hot = -1; board.touch(); }); }
+        },
+        turn: function (body, api) {
+          const me = this, box = document.createElement('div');
+          box.className = 'path-chips'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'The four paths');
+          PATHS2.forEach(function (p, j) {
+            const b = document.createElement('button'), x = [14, 14 + (p[0] ? 7 : -7), 14 + (p[0] ? 7 : -7) + (p[1] ? 7 : -7)];
+            b.type = 'button'; b.className = 'ls-choice';
+            b.innerHTML = '<span class="ls-mark" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M' + x[0] + ' 4L' + x[1] + ' 14L' + x[2] + ' 24"/></svg></span><span>' + PATH_NAMES[j] + '</span>';
+            b.addEventListener('click', function () {
+              if (b.getAttribute('aria-disabled') === 'true') return;
+              b.setAttribute('aria-disabled', 'true');
+              me.show(j);
+              if (p[0] + p[1] === 1) {
+                b.classList.add('right'); b.setAttribute('aria-label', PATH_NAMES[j] + ' (ends in the middle bin)'); F.sel.push(j);
+                if (F.sel.length === 2) {
+                  Array.prototype.forEach.call(box.children, x2 => x2.setAttribute('aria-disabled', 'true'));
+                  after(1000, function () {
+                    F.hot = -1; F.sel = [];
+                    board.view.counts = true; board.view.title = 'Paths to each bin'; board.fillAllPaths(); board.redraw();
+                  });
+                  api.done('Two paths lead to the middle bin. Only one path leads to each outside bin. So the middle bin should get about twice as many beads as each outside bin.');
+                } else api.say('Yes. One more path ends in the middle bin.', 'good');
+              } else { b.classList.add('wrong'); b.setAttribute('aria-label', PATH_NAMES[j] + ' (ends in an outside bin)'); api.say('That path ends in an outside bin.', 'bad'); }
+            });
+            box.appendChild(b);
+          });
+          body.appendChild(box);
+          return { auto: function () { [1, 2].forEach(j => box.children[j].click()); } };
+        }
+      },
+
+      pascal: {
+        legend: ['paths', 'bars'],
+        rows: function (n) {
+          board.setRows(n); board.fillAllPaths();
+          board.view.title = 'Paths to each bin · ' + fmt(Math.pow(2, n)) + ' paths in all';
+          board.touch();
+        },
+        enter: function () { useBoard(2, { maxBinW: width() / 7, title: '' }); this.rows(2); },
+        cue: function (i) {
+          const me = this, vw = board.view;
+          if (i === 0) for (let n = 3; n <= 10; n++) after((n - 2) * 650, () => me.rows(n));
+          if (i === 2) { board.setLatest([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); vw.latest = true; vw.tags = [{ k: 0, text: '1 path' }]; }
+          if (i === 3) { vw.latest = false; vw.tags = [{ k: 5, text: '252 paths' }]; vw.band = { lo: 5, hi: 5, alpha: 1 }; }
+          if (i === 4) vw.tags = [{ k: 0, text: '1 path' }, { k: 5, text: '252 paths' }];
+          board.touch();
+        }
+      },
+
+      predict: {
+        legend: ['paths', 'bars', 'sketch'],
+        enter: function () { F.sketch = new Array(11).fill(null); useBoard(10, { sketch: F.sketch }); },
+        cue: function () {},
+        turn: function (body, api) {
+          const row = document.createElement('div'); row.className = 'ls-actions'; body.appendChild(row);
+          const go = button(row, 'Drop 1,000'), reset = button(row, 'Reset', 'btn ghost'), sk = dom.sketch;
+          const sync = function () {
+            go.disabled = F.locked || F.sketch.filter(s => s != null).length < 3;
+            sk.toggleAttribute('data-empty', !F.sketch.some(s => s != null));
+            Array.prototype.forEach.call(sk.children, function (c, k) { const p = Math.round((F.sketch[k] || 0) * 100); c.setAttribute('aria-valuenow', p); c.setAttribute('aria-valuetext', p + '% full'); });
+            board.touch(); board.tick(0);
+          };
+          const setAt = function (e) {
+            const r = sk.getBoundingClientRect(), k = clamp(Math.floor((e.clientX - r.left) / r.width * 11), 0, 10);
+            F.sketch[k] = clamp(1 - (e.clientY - r.top) / r.height, 0.03, 1); sync();
+          };
+          sk.setAttribute('data-empty', '');
+          sk.innerHTML = F.sketch.map((s, k) => '<div class="sk-col" role="slider" tabindex="0" aria-label="Bin ' + k + ' prediction" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>').join('');
+          sk.onpointerdown = function (e) { if (F.locked) return; api.wake(); sk.setPointerCapture(e.pointerId); F.drag = true; setAt(e); };
+          sk.onpointermove = function (e) { if (F.drag && !F.locked) setAt(e); };
+          sk.onpointerup = sk.onpointercancel = function () { F.drag = false; };
+          sk.onkeydown = function (e) {
+            const k = Array.prototype.indexOf.call(sk.children, e.target), d = { ArrowUp: 0.1, ArrowRight: 0.1, ArrowDown: -0.1, ArrowLeft: -0.1 }[e.key];
+            if (k < 0 || F.locked || (d == null && e.key !== 'Home' && e.key !== 'End')) return;
+            e.preventDefault();
+            F.sketch[k] = e.key === 'Home' ? 0.03 : e.key === 'End' ? 1 : clamp((F.sketch[k] || 0) + d, 0.03, 1); sync();
+          };
+          placeFn = function () {
+            const g = board.geom();
+            if (!g.hist) return;
+            sk.style.left = g.G.x0 + 'px'; sk.style.width = g.G.binW * 11 + 'px';
+            sk.style.top = (dom.canvas.offsetHeight + g.hist.top) + 'px'; sk.style.height = g.hist.plotH + 'px';
+          };
+          sk.hidden = false; board.tick(0); placeFn(); sync();
+          reset.addEventListener('click', function () { F.sketch.fill(null); sync(); });
+          const run = function () {
+            F.locked = true; sk.hidden = true; reset.hidden = true; sync();
+            idleFn = function () {
+              data = { big: board.snapshot() };
+              if (hooks.save) hooks.save();
+              const s = F.sketch.map(x => x || 0), mx = Math.max.apply(null, s), peak = s.indexOf(mx), edge = (s[0] + s[1] + s[9] + s[10]) / 4;
+              api.done(mx > 0 && peak >= 4 && peak <= 6 && edge < mx * 0.35
+                ? 'Your prediction matches the result: the middle bins are tallest, and the outside bins are nearly empty.'
+                : 'In the result, the middle bins are tallest and the outside bins are nearly empty, because more paths lead to the middle.');
+            };
+            board.drop(1000);
+          };
+          go.addEventListener('click', run);
+          return { auto: function () { if (!F.locked) { [0.05, 0.1, 0.25, 0.5, 0.8, 1, 0.8, 0.5, 0.25, 0.1, 0.05].forEach((s, k) => { F.sketch[k] = s; }); run(); } } };
+        }
+      },
+
+      histo: {
+        legend: ['bars'],
+        enter: function () { useChart((W, H) => bigHist(W, H, { hiX: v.hx || 0, yAxis: { title: 'Number of beads', hi: v.hy || 0 },
+          words: [{ k: 5, y: 0.5, text: 'Common', alpha: v.wd || 0 }, { k: 0.6, y: 0.78, text: 'Rare', alpha: v.wd || 0 }, { k: 9.4, y: 0.78, text: 'Rare', alpha: v.wd || 0 }] })); },
+        cue: function (i) {
+          if (i === 2) tw('hx', 1, 400);
+          if (i === 3) { tw('hx', 0, 300); tw('hy', 1, 400); }
+          if (i === 4) { tw('hy', 0, 300); tw('wd', 1, 500); }
+        }
+      },
+
+      curve: {
+        legend: ['bars', 'curveSolid'],
+        enter: function () { useChart((W, H) => bigHist(W, H, { curve: { mu: 5, sd: Math.sqrt(2.5), p: v.cp || 0 }, dim: 1 - 0.55 * (v.dm || 0), fold: v.fold || 0,
+          tags: [{ k: 5, text: 'One peak', alpha: v.pk || 0 }],
+          words: [{ k: 0.8, y: 0.74, text: 'Rare', alpha: v.wd || 0 }, { k: 9.2, y: 0.74, text: 'Rare', alpha: v.wd || 0 }] })); },
+        cue: function (i) {
+          if (i === 0) tw('cp', 1, 2400);
+          if (i === 2) tw('pk', 1, 400);
+          if (i === 3) { tw('pk', 0, 300); tw('dm', 1, 500); after(500, () => tw('fold', 1, 3000)); }
+          if (i === 4) { tw('fold', 0, 0); tw('dm', 0, 400); tw('wd', 1, 500); }
+        }
+      },
+
+      center: {
+        legend: ['dots'], values: CENTER7,
+        chart: function (W, H) {
+          return CH.dots({ id: 'lc', W: W, H: Math.min(H, W * 0.62 + 60), min: 2, max: 8, step: 1, ticks: [2, 3, 4, 5, 6, 7, 8], xTitle: 'Score', r: 16,
+            pivot: { v: 5, alpha: v.mn || 0, text: 'Mean: the balance point' },
+            rows: [{ values: this.values, shimmer: { v: 5, alpha: v.mo || 0, text: 'Mode' } }] });
+        },
+        beads: function (tag) {
+          return '<div class="bead-row" role="group" aria-label="The scores in order">' + this.values.map((s, k) => '<' + tag + ' class="bead" data-i="' + k + '"' + (tag === 'button' ? ' type="button" aria-label="Score ' + s + ', number ' + (k + 1) + ' in order"' : '') + '>' + s + '</' + tag + '>').join('') + '</div><p class="eq" id="lsEq">&nbsp;</p>';
+        },
+        mark: function (cls, list) { Array.prototype.forEach.call(dom.extra.querySelectorAll('.bead'), (b, k) => { ['hot', 'off', 'mid'].forEach(c => b.classList.remove(c)); if (list && list.indexOf(k) >= 0) b.classList.add(cls); }); },
+        eq: function (s) { const e = document.getElementById('lsEq'); if (e) e.textContent = s || ' '; },
+        enter: function () { useChart(this.chart.bind(this), this.beads('span')); },
+        cue: function (i) {
+          const me = this, bead = k => dom.extra.querySelectorAll('.bead')[k];
+          if (i === 1) { tw('mo', 1, 500); me.mark('hot', [2, 3, 4]); me.eq('Mode: 5 appears three times'); }
+          if (i === 2) {
+            tw('mo', 0.3, 300); me.mark(); me.eq('Median: cross off pairs from both ends');
+            [[0, 6], [1, 5], [2, 4]].forEach((pr, j) => after(900 + j * 900, () => pr.forEach(k => bead(k).classList.add('off'))));
+            after(3700, function () { bead(3).classList.add('mid'); me.eq('Median: the middle score is 5'); });
+          }
+          if (i === 3) { me.mark(); me.eq('Mean: 3 + 4 + 5 + 5 + 5 + 6 + 7 = 35, and 35 ' + DIV + ' 7 = 5'); tw('mn', 1, 600); }
+        }
+      },
+
+      spread: {
+        legend: ['dots', 'sd'],
+        enter: function () {
+          useChart(function (W, H) {
+            const row = (label, vals, a, lo, hi, sd) => ({ label: label, values: vals, alpha: a, line: { v: 75, alpha: v.ml || 0, text: 'Mean 75' },
+              bracket: { a: lo, b: hi, alpha: v.br || 0, text: 'Range: ' + hi + ' ' + MINUS + ' ' + lo + ' = ' + (hi - lo) },
+              whisker: { mu: 75, sd: sd, alpha: v.wh || 0, text: 'SD = ' + (F.sd ? sd : '?') } });
+            return CH.dots({ id: 'ls', W: W, H: Math.min(H, W * 0.95 + 40), min: 55, max: 95, step: 2, ticks: [55, 65, 75, 85, 95], xTitle: 'Quiz score (made-up data)', r: 9,
+              rows: [row('Class A', CLASS_A, v.ra || 0, 67, 83, 4), row('Class B', CLASS_B, v.rb || 0, 59, 91, 8)] });
+          });
+        },
+        cue: function (i) {
+          if (i === 0) { tw('ra', 1, 500); after(900, () => tw('rb', 1, 500)); after(1900, () => tw('ml', 1, 500)); }
+          if (i === 2) tw('br', 1, 500);
+          if (i === 3) tw('wh', 1, 500);
+        },
+        turn: function (body, api) {
+          const box = api.choices(body, [
+            { t: 'Class A', fb: 'Class A’s scores are bunched close to the mean, so its standard deviation is smaller.' },
+            { t: 'Class B', ok: true },
+            { t: 'They are the same', fb: 'The means are the same, but the spread is not. Compare how far the scores reach from 75.' }
+          ], { onRight: function () { F.sd = true; dirty = true; api.done('Class B’s scores are farther from the mean, so its standard deviation is larger: 8 points, compared with 4 points for Class A.'); } });
+          return { auto: () => box.querySelector('[data-ok]').click() };
+        }
+      },
+
+      match: {
+        legend: ['bars', 'curveSolid', 'center'],
+        enter: function () {
+          const s = binStats(big().bins);
+          useChart((W, H) => bigHist(W, H, { curve: { mu: 5, sd: Math.sqrt(2.5), alpha: 0.7 }, dim: 0.75,
+            lines: [{ name: 'Mean', v: s.mean, alpha: v.l0 || 0 }, { name: 'Median', v: s.med, dash: '6 4', alpha: v.l1 || 0 }, { name: 'Mode', v: s.mode, dash: '1.5 4', alpha: v.l2 || 0 }] }));
+        },
+        cue: function (i) { if (i === 1) { tw('l0', 1, 400); after(1100, () => tw('l1', 1, 400)); after(2200, () => tw('l2', 1, 400)); } }
+      },
+
+      rule: {
+        legend: ['bands'],
+        chart: function (W, H) {
+          return CH.normal({ id: 'lr', W: W, H: Math.min(H, W * 0.8 + 150), mu: 0, sd: 1, p: v.cp || 0, ticks: SD_TICKS.map(t => Object.assign({ alpha: v.tk || 0 }, t)),
+            bands: [v.b1 || 0, v.b2 || 0, v.b3 || 0], parts: [v.p1 || 0, v.p2 || 0, v.p3 || 0], brackets: [v.b1 || 0, v.b2 || 0, v.b3 || 0],
+            xTitle: 'Standard deviations (SD) from the mean' });
+        },
+        enter: function () { useChart(this.chart); tw('cp', 1, 1200); },
+        cue: function (i) {
+          if (i === 0) tw('tk', 1, 500);
+          if (i >= 1) { tw('b' + i, 1, 600); after(1000, () => tw('p' + i, 1, 500)); }
+        },
+        turn: function (body, api) {
+          const btn = button(body, 'Count'), s = binStats(big().bins);
+          let lo = 10, hi = 0, inside = 0;
+          big().bins.forEach(function (c, k) { if (Math.abs(k - s.mean) <= s.sd) { lo = Math.min(lo, k); hi = Math.max(hi, k); inside += c; } });
+          const pct = Math.round(inside / s.total * 100);
+          const run = function () {
+            btn.disabled = true;
+            legend(['bars']);
+            useChart((W, H) => bigHist(W, H, { band: { lo: lo, hi: hi, alpha: v.ba || 0, text: Math.round(v.pc || 0) + '%' },
+              title: 'Bin number · mean ' + s.mean.toFixed(2) + ', standard deviation ' + s.sd.toFixed(2) }));
+            tw('ba', 1, 400); tw('pc', pct, 1500);
+            after(1700, () => api.done(pct + ' percent of your beads landed within 1 standard deviation of the mean (bins ' + lo + ' to ' + hi + '). ' +
+              (pct >= 60 && pct <= 80 ? 'That’s close to 68 percent.' : 'That’s some way from 68 percent.') + ' The board has only 11 bins, so the count is rough.'));
+          };
+          btn.addEventListener('click', run);
+          return { auto: run };
+        }
+      },
+
+      iq: {
+        legend: ['bands'],
+        chart: function (W, H) {
+          return CH.normal({ id: 'li', W: W, H: Math.min(H, W * 0.85 + 110), mu: 100, sd: 15, top: 58, brRows: 1, p: v.cp == null ? 1 : v.cp, fill: 0.1, xTitle: 'IQ score',
+            ticks: IQ_TICKS.map(t => Object.assign({ alpha: v.tk == null ? 1 : v.tk }, t)),
+            chips: ['IQ scores', 'Long tests', 'Personality traits'].map((t, k) => ({ text: t, alpha: v['c' + k] || 0 })),
+            bands: [v.b1 || 0, v.b2 || 0, v.b3 || 0], parts: [v.p1 || 0, 0, 0], brackets: [v.b1 || 0, v.b2 || 0, v.b3 || 0],
+            grains: { n: 240, p: v.gr || 0 }, marks: [{ v: 100, label: 'Mean 100', alpha: v.m0 || 0, dash: '6 4' }].concat(F.marks || []),
+            shade: { from: 40, to: v.to || 100, alpha: v.sa || 0, text: F.shade || '' } });
+        },
+        enter: function () { v.cp = 0; v.tk = 0; useChart(this.chart); },
+        cue: function (i) {
+          if (i === 0) { tw('cp', 1, 1600); tw('c0', 1, 500); }
+          if (i === 1) { tw('tk', 1, 500); tw('m0', 1, 500); }
+          if (i === 2) { tw('c1', 1, 500); after(1500, () => tw('c2', 1, 500)); }
+          if (i === 3) { tw('m0', 0, 300); tw('gr', 1, 4200); }
+        },
+        turn: function (body, api) {
+          const box = api.choices(body, [
+            { t: '50%', fb: 'Half of all scores are below the mean and half are above it. 85 to 115 covers more than half.' },
+            { t: '68%', ok: true },
+            { t: '95%', fb: '95 percent is the share within 2 standard deviations: 70 to 130.' },
+            { t: '99.7%', fb: '99.7 percent is the share within 3 standard deviations: 55 to 145.' }
+          ], { onRight: function () { tw('b1', 1, 500); tw('p1', 1, 500); api.done('85 to 115 is 1 standard deviation below and above the mean, so about 68 percent.'); } });
+          return { auto: () => box.querySelector('[data-ok]').click() };
+        }
+      },
+
+      pct: {
+        legend: ['shade'],
+        enter: function () { F.shade = ''; F.marks = []; v.to = 100; useChart(SCENES.iq.chart); },
+        cue: function (i) {
+          if (i === 1) { F.shade = '50% of scores'; F.marks = [{ v: 100, label: 'IQ 100: 50th percentile', alpha: 1 }]; tw('sa', 1, 500); }
+          if (i === 2) { F.shade = '50% + 34%'; F.marks = [{ v: 115, label: 'IQ 115', alpha: 1 }]; tw('to', 115, 1100); tw('p1', 1, 500); }
+          if (i === 3) { F.shade = '84% of scores'; F.marks = [{ v: 115, label: 'IQ 115: 84th percentile', alpha: 1 }]; dirty = true; }
+        },
+        turn: function (body, api) {
+          const box = api.choices(body, [
+            { t: '16th percentile', ok: true },
+            { t: '34th percentile', fb: '34 percent is the share between 85 and 100, not the share at or below 85.' },
+            { t: '50th percentile', fb: 'The 50th percentile is the mean, 100. A score of 85 is below the mean.' },
+            { t: '68th percentile', fb: '68 percent is the share within 1 standard deviation of the mean, from 85 to 115.' }
+          ], { onRight: function () {
+            F.shade = '16% of scores'; F.marks = [{ v: 85, label: 'IQ 85: 16th percentile', alpha: 1 }]; tw('sa', 1, 300); tw('to', 85, 1100);
+            api.done('Half of the scores are below the mean. Take away the 34 percent between 85 and 100: 50 minus 34 is 16. An IQ of 85 is at about the 16th percentile.');
+          } });
+          return { auto: () => box.querySelector('[data-ok]').click() };
+        }
+      },
+
+      sample: {
+        legend: ['paths', 'bars', 'curve'],
+        enter: function () {
+          useBoard(10, { percent: true, curve: true, title: 'No beads yet · expected mean 5' });
+          changeFn = function () { const s = board.stats(); if (s) board.view.title = fmt(board.state().total) + ' beads · mean ' + s.mean.toFixed(2) + ' (expected 5)'; };
+        },
+        cue: function () {},
+        turn: function (body, api) {
+          const btn = button(body, 'Drop 10'), steps = [[10, 10], [90, 100], [900, 1000]];
+          let at = 0;
+          const run = function () {
+            btn.disabled = true;
+            idleFn = function () {
+              const st = board.state(), m = board.stats().mean.toFixed(2);
+              if (at === 0) {
+                let bk = 5, bd = -1;
+                st.bins.forEach(function (c, k) { const d = c - 10 * CH.pdf(k, 5, Math.sqrt(2.5)); if (c && d > bd) { bd = d; bk = k; } });
+                api.say('With 10 beads, the bars don’t match the curve well. For example, bin ' + bk + ' has ' + plural(st.bins[bk], 'bead') + ', more than the curve predicts. The mean so far is ' + m + '.', 'good');
+                api.prompt('Now collect more data. Add 90 more beads.'); btn.textContent = 'Add 90 more';
+              } else if (at === 1) {
+                api.say('With 100 beads, the bars are closer to the curve, but still uneven. The mean is now ' + m + '.', 'good');
+                api.prompt('Add 900 more beads.'); btn.textContent = 'Add 900 more';
+              } else {
+                btn.hidden = true;
+                api.done('With 1,000 beads, the bars closely match the curve, and the mean is ' + m + ', very close to the expected mean of 5. The unusual results from the first few beads are balanced out by many typical results.');
+                return;
+              }
+              at++; btn.disabled = false;
+            };
+            board.drop(steps[at][0], ND.SPEEDS[steps[at][1]]);
+          };
+          btn.addEventListener('click', run);
+          return { auto: function () { if (!btn.disabled) run(); } };
+        }
+      },
+
+      scores: {
+        legend: [],
+        enter: function () {
+          useChart((W, H) => CH.line({ id: 'lt', W: W, H: Math.min(H, W * 0.7 + 40), pts: SCORES, yMin: 60, yMax: 100, p: v.p || 0, peak: 4, back: v.bk || 0,
+            usual: { v: 81, alpha: v.us || 0, text: 'Usual score: about 81' }, xTitle: 'Test', yTitle: 'Score (made-up data)' }));
+        },
+        cue: function (i) {
+          if (i === 0) { tw('p', 4, 3200); after(3400, () => tw('us', 1, 500)); }
+          if (i === 1) { tw('p', 5, 900); after(2600, () => tw('p', 6, 900)); after(3600, () => tw('bk', 1, 500)); }
+          if (i === 2) tw('p', 8, 1600);
+        }
+      },
+
+      study: {
+        legend: ['dots'],
+        enter: function () {
+          useChart(function (W, H) {
+            return CH.dots({ id: 'la', W: W, H: Math.min(H, W * 0.95 + 40), min: 4, max: 36, step: 1, ticks: [5, 10, 15, 20, 25, 30, 35], xTitle: 'Anxiety score (made-up data)', r: 7,
+              rows: [
+                { label: 'This week: all 100 students', values: ANX.all, alpha: v.r1 == null ? 1 : v.r1, lit: (s, k) => k >= 80 ? 1 : 1 - 0.72 * (v.ch || 0), fill: (s, k) => k >= 80 && v.ch > 0.5 ? ND.ramp(1) : ND.ramp(0.35),
+                  line: { v: 20, alpha: 1, text: 'Class mean' } },
+                { label: 'Next week: the 20 chosen students', values: ANX.next, alpha: v.r2 || 0, fill: () => ND.ramp(1), line: { v: 20, alpha: 1, text: '' } }] });
+          });
+        },
+        cue: function (i) { if (i === 1) tw('ch', 1, 600); if (i === 2) tw('r2', 1, 700); }
+      },
+
+      quiz: {
+        legend: [],
+        pics: {
+          hist: (W, H) => bigHist(W, H, { counts: false }),
+          curve: (W, H) => CH.normal({ id: 'q2', W: W, H: Math.min(H, W * 0.6 + 60), mu: 0, sd: 1 }),
+          five: (W, H) => CH.dots({ id: 'q3', W: W, H: Math.min(H, W * 0.4 + 60), min: 1, max: 10, step: 1, ticks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], xTitle: 'Score', r: 14, rows: [{ values: [2, 4, 5, 7, 9], fill: () => ND.ramp(0.6) }] }),
+          range: (W, H) => CH.dots({ id: 'q4', W: W, H: Math.min(H, W * 0.4 + 60), min: 55, max: 100, step: 1, ticks: [60, 70, 80, 90, 100], xTitle: 'Score', r: 10, rows: [{ values: [62, 70, 75, 81, 94], fill: () => ND.ramp(0.6) }] }),
+          one: (W, H) => CH.normal({ id: 'q5', W: W, H: Math.min(H, W * 0.6 + 60), mu: 0, sd: 1, bands: [1, 0, 0], ticks: SD_TICKS.filter(t => Math.abs(t.v) <= 1) }),
+          test: (W, H) => CH.normal({ id: 'q6', W: W, H: Math.min(H, W * 0.6 + 80), mu: 500, sd: 100, xTitle: 'Test score', bands: [1, 1, 0], ticks: [200, 300, 400, 500, 600, 700, 800].map(x => ({ v: x, label: String(x) })) }),
+          game: (W, H) => CH.line({ id: 'q7', W: W, H: Math.min(H, W * 0.7 + 40), pts: [14, 17, 12, 16, 38, 15], yMin: 0, yMax: 40, p: 6, peak: 4, xTitle: 'Game', yTitle: 'Points scored (made-up data)' })
+        },
+        enter: function () { big(); useChart(this.pics.hist); },
+        cue: function () {},
+        turn: function (body, api) {
+          const me = this, missed = [];
+          let qi = 0, first = 0, tries = 0, box = null;
+          const head = document.createElement('p'); head.className = 'ls-qn'; body.appendChild(head);
+          const next = button(body, 'Next question'); next.hidden = true;
+          const ask = function () {
+            const Q = QUIZ[qi];
+            tries = 0; next.hidden = true; if (box) box.remove();
+            head.textContent = 'Question ' + (qi + 1) + ' of ' + QUIZ.length;
+            api.prompt(Q.q); api.say('');
+            v = {}; useChart(me.pics[Q.pic]);
+            box = api.choices(body, Q.choices, {
+              onWrong: function () { tries++; },
+              onRight: function (c) {
+                if (!tries) first++; else missed.push(Q);
+                if (qi < QUIZ.length - 1) { api.say(c.fb, 'good'); next.hidden = false; next.focus({ preventScroll: true }); }
+                else finish(c.fb);
+              }
+            });
+            body.insertBefore(box, next);
+          };
+          const finish = function (fb) {
+            api.done(fb + ' You answered ' + first + ' of ' + QUIZ.length + ' correctly on the first try.');
+            if (!missed.length) return;
+            const p = document.createElement('p'); p.className = 'ls-review'; p.textContent = 'Review what you missed:'; body.appendChild(p);
+            const seen = {};
+            missed.forEach(function (Q) {
+              if (seen[Q.review]) return; seen[Q.review] = 1;
+              const s = SLIDES.filter(x => x.id === Q.review)[0];
+              button(body, s.title, 'btn ghost ls-review-btn').addEventListener('click', () => hooks.go(Q.review));
+            });
+          };
+          next.addEventListener('click', function () { qi++; ask(); });
+          ask();
+          return { auto: function () { const b = box.querySelector('[data-ok]'); if (b.getAttribute('aria-disabled') !== 'true') b.click(); else if (!next.hidden) next.click(); } };
+        }
+      },
+
+      wrap: {
+        legend: ['paths', 'bars', 'curve', 'center'],
+        enter: function () { useBoard(10, {}); },
+        cue: function (i) {
+          if (i === 0) board.drop(1000);
+          if (i === 1) board.view.curve = true;
+          if (i === 2) board.view.center = true;
+          board.touch();
+        },
+        turn: function (body, api) {
+          const row = document.createElement('div'); row.className = 'ls-actions'; body.appendChild(row);
+          button(row, 'Open the Sandbox').addEventListener('click', () => hooks.sandbox());
+          button(row, 'Start over', 'btn ghost').addEventListener('click', () => hooks.restart());
+          return null;
+        }
+      }
+    };
+    // Slide 3-2 reuses the center scene with nine scores and tappable beads
+    SCENES.center9 = Object.assign({}, SCENES.center, {
+      values: CENTER9,
+      enter: function () { useChart(this.chart.bind(this), this.beads('button')); },
+      cue: function () {},
+      turn: function (body, api) {
+        const me = this, beads = dom.extra.querySelectorAll('.bead');
+        let step = 0;
+        const mean = function () {
+          api.prompt('Which is the mean?'); me.eq('3 + 4 + 4 + 5 + 5 + 5 + 6 + 6 + 7 = 45, and there are 9 scores');
+          Array.prototype.forEach.call(beads, b => { b.disabled = true; });
+          const wrong = 'Divide the total, 45, by the number of scores, 9.';
+          F.box = api.choices(body, [{ t: '4', fb: wrong }, { t: '4.5', fb: wrong }, { t: '5', ok: true }, { t: '5.5', fb: wrong }],
+            { onRight: function () { tw('mn', 1, 600); me.eq('Mean: 45 ' + DIV + ' 9 = 5'); api.done('The mean, median and mode are all 5. These scores are balanced around the middle.'); } });
+        };
+        const tap = function (k) {
+          api.wake();
+          if (step === 0) {
+            if (me.values[k] !== 5) { api.say('Look for the score that appears most often.', 'bad'); return; }
+            step = 1; tw('mo', 1, 500); me.mark('hot', [3, 4, 5]);
+            api.say('Mode: 5 appears three times, more than any other score.', 'good'); api.prompt('Now tap the median.');
+          } else if (step === 1) {
+            if (k !== 4) { api.say('Count in from both ends until you reach the middle.', 'bad'); return; }
+            step = 2; tw('mo', 0.3, 300); me.mark('mid', [4]);
+            api.say('Median: the fifth of nine scores is 5. Four scores are below it and four are above it.', 'good');
+            mean();
+          }
+        };
+        Array.prototype.forEach.call(beads, (b, k) => b.addEventListener('click', () => tap(k)));
+        return { auto: function () { if (step === 0) tap(4); else if (step === 1) tap(4); else F.box.querySelector('[data-ok]').click(); } };
+      }
+    });
+
+    /* ---------- What the player calls ---------- */
+    const stage = {
+      enter: function (s) {
+        slide = s; scene = SCENES[s.scene];
+        v = {}; F = {}; tweens = {}; timers = []; idleFn = null; changeFn = null; placeFn = null;
+        dom.sketch.hidden = true; dom.sketch.innerHTML = '';
+        legend(scene.legend || []);
+        scene.enter();
+        dom.chart.setAttribute('aria-label', 'Illustration: ' + s.title);
+      },
+      cue: function (s, i) { scene.cue(i); },
+      leave: function () { timers = []; tweens = {}; idleFn = null; changeFn = null; placeFn = null; dom.sketch.hidden = true; },
+      turn: function (s, body, api) { return scene.turn ? scene.turn(body, api) : null; },
+      tick: function (dt) {
+        clock += dt;
+        let moving = false;
+        if (timers.length) {
+          const due = timers.filter(t => t.at <= clock);
+          timers = timers.filter(t => t.at > clock);
+          due.forEach(t => t.fn());
+          moving = true;
+        }
+        for (const k in tweens) {
+          const t = tweens[k];
+          t.t += dt;
+          const u = clamp(t.t / t.ms, 0, 1);
+          v[k] = t.from + (t.to - t.from) * (u * u * (3 - 2 * u));
+          if (u >= 1) delete tweens[k];
+          moving = true; dirty = true;
+        }
+        if (mode === 'board') {
+          if (moving) board.touch();
+          if (board.tick(dt)) moving = true;
+          if (placeFn) placeFn();
+        } else if (dirty) drawChart();
+        return moving || timers.length > 0;
+      },
+      getData: () => data,
+      setData: function (d) { data = d && d.big && d.big.n === 10 && d.big.bins && d.big.bins.length === 11 ? d : null; }
+    };
+
+    measure();
+    return {
+      chapters: CHAPTERS, slides: SLIDES, stage: stage, hooks: hooks, board: board,
+      resize: function () { board.relayout(); measure(); dirty = true; if (mode === 'chart') drawChart(); if (placeFn) placeFn(); },
+      recolor: function () { board.recolor(); board.tick(0); dirty = true; drawChart(); }
+    };
+  };
+})();
