@@ -2,7 +2,7 @@
 
 Run against a served repo root:
     python3 tools/tests/illusion-museum.py --base http://localhost:8000 --out /tmp/museum-shots
-    (--only engine,garden,phone,reduced,low,blocked,file runs some groups; --file <repo root> adds the
+    (--only engine,garden,light,phone,reduced,low,blocked,file runs some groups; --file <repo root> adds the
     file:// check. To compare with a worktree of the last commit, run it against both servers with
     their own --out and diff the screenshots; shadows' edges move by a texel when a room is added.)
 Prints one PASS / FAIL line per check and saves screenshots to --out (outside the repo).
@@ -19,18 +19,27 @@ Groups:
            Expectations and back; the camera never inside a shape along the centre line or either
            wall), the reduced-motion skip, find-the-spot (on the ring, 0.5 m off, the free camera),
            shards (rise, hover, taken by walking, placed in the moon circle), pieces by keyboard
-           (the ?dev dials), walking into the Ames room.
+           (the ?dev dials), walking into the Ames room, the cape over the sleeves (no vertex
+           jumps from one frame to the next, at a walk or a run).
   garden   step 10f: walking in through the south-west door, the walls, every exhibit's views and
            placard, the faces' controls, each puzzle by mouse and by keyboard, the shards, the
            directory, draw calls.
-  phone    375 x 740 with touch: no page scroll, See it of each garden exhibit, a tap and a touch
-           drag on pieces, touch targets in the view bar.
-  reduced  reduced motion: turns, swaps and shards are instant; the view bar still works.
-  low      Low quality: the garden draws, no errors.
+  light    step 10d: walking in through the west arch, the wing's walls, the checker shadow's
+           views and placard, and its proof: squares A and B and the bars are one colour in the
+           pixels on screen (the colour sampler's reading), from both views; the sampler by
+           mouse and arrow keys; the 3D view stays whole under the loupe (engine/sampler.js,
+           pitfalls: needs Pillow, skipped without it); Back puts everything away.
+  phone    375 x 740 with touch: no page scroll, See it of each garden exhibit and the checker
+           shadow, a tap and a touch drag on pieces, a touch on the sampler, touch targets in
+           the view bar.
+  reduced  reduced motion: turns, swaps and shards are instant; the view bar still works; the
+           checker shadow's bars appear at once.
+  low      Low quality: the garden draws, no errors; the checker shadow's squares still match.
   blocked  storage blocked: the museum still builds.
   file     from file:// (needs --file).
 By eye (screenshots in --out): the Ames room's See it at 375 px and 1920 x 1080 (both statues
-whole), each garden view, the garden at Low.
+whole), each garden view, the garden at Low, the Light and Color wing (light-*: no sunlight
+inside it), the checker shadow's views.
 """
 import argparse, json, math, os, re, sys, time
 from playwright.sync_api import sync_playwright
@@ -45,6 +54,8 @@ os.makedirs(args.out, exist_ok=True)
 PATH = "/unit-2/illusion-museum/"
 ONLY = [s for s in args.only.split(",") if s]
 GL = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+try: from PIL import Image
+except Exception: Image = None
 GARDEN = ["figure-ground", "kanizsa-stones", "stone-circles", "moonflower-bed", "stepping-stones"]
 PUZZLES = GARDEN[1:]
 
@@ -112,6 +123,22 @@ class Museum:
         ev("touchStart", pts[0])
         for p in pts[1:]: ev("touchMove", p)
         ev("touchEnd", pts[-1])
+    def press(self, name): self.page.get_by_role("button", name=name, exact=True).click()
+    def sample(self):   # the colour sampler's reading after a fresh frame
+        self.m("render()"); return self.state()["sampler"]
+    def sky(self, name):
+        """How many points of the 3D view (above the view bar) show the stage's sky-blue background
+        instead of the picture: 0 unless part of the canvas wasn't drawn. None without Pillow."""
+        if not Image: return None
+        path = os.path.join(args.out, name + ".png"); self.page.screenshot(path=path)
+        im = Image.open(path).convert("RGB")
+        r = self.js("() => { const r = APPSYCH_MUSEUM.engine.canvas.getBoundingClientRect(), b = document.getElementById('viewBar'); return [r.left, r.top, r.width, r.height - (b.hidden ? 0 : b.offsetHeight)]; }")
+        n = 0
+        for x in range(int(r[0]) + 4, int(r[0] + r[2]) - 4, 9):
+            for y in range(int(r[1]) + 14, int(r[1] + r[3]) - 4, 9):
+                p = im.getpixel((x, y))
+                if p[2] > 170 and p[2] > p[0] + 60: n += 1
+        return n
     def close(self): self.browser.close()
 
 def dist(a, b): return math.sqrt(sum((a[i] - b[i]) ** 2 for i in range(len(a))))
@@ -198,6 +225,19 @@ def engine(pw):
     mu.enter("ames-room"); mu.shot("ames-see-1366"); mu.leave()
     mu.m("place(63.9, 4, 1.5, 0)"); p0 = mu.state()["pos"]; mu.tick(2.5, ["KeyW"]); p1 = mu.state()["pos"]
     check("Ames room: you can walk in", dist(p0, p1) > 2.5 and mu.state()["room"] == "expectations", "moved %.1f m to %s" % (dist(p0, p1), p1))
+    # the cape over the sleeves (step 10d): the cloth follows the arm smoothly. Before, vertices on its long
+    # side jumped up to 74 mm in a frame at a walk; a walking arm now moves it about 13 mm a frame, a running one 22
+    CAPE = """(keys) => { const E = APPSYCH_MUSEUM.engine; let cape = null;
+      E.traveler.root.traverse(o => { if (o.isMesh && o.geometry.attributes.position.count === 425) cape = o; });
+      if (!cape) return -1;
+      __museum.place(0, 0, 13, 0); __museum.tick(1.5, keys); let prev = null, worst = 0;
+      for (let f = 0; f < 90; f++) { __museum.tick(1 / 60, keys); const p = Array.from(cape.geometry.attributes.position.array);
+        if (prev) for (let i = 0; i < p.length; i += 3) worst = Math.max(worst, Math.hypot(p[i] - prev[i], p[i + 1] - prev[i + 1], p[i + 2] - prev[i + 2]));
+        prev = p; }
+      return Math.round(worst * 1000); }"""
+    w = mu.js(CAPE, ["KeyW", "ShiftLeft"]); r = mu.js(CAPE, ["KeyW"])
+    check("cape: no vertex jumps at a walk or a run", 0 <= w <= 20 and 0 <= r <= 30, "%d mm a frame walking, %d running" % (w, r))
+    mu.m("place(0, 0, 6, 0)"); mu.tick(1.2, ["KeyW", "ShiftLeft"]); mu.m("cam(0, 14, 0.6)"); mu.shot("cape-walking")
     quiet(mu, "engine")
     mu.close()
     for w, h in ((375, 740), (1920, 1080)):
@@ -401,6 +441,92 @@ def garden(pw):
     quiet(mu, "garden")
     mu.close()
 
+# ---------------------------------------------------------------- light and color
+SAME = "the same color"
+def light(pw):
+    mu = Museum(pw, args.base)
+    probs = mu.m("problems()")
+    check("light: registry has no problems", not probs, probs[:3])
+    # on foot through the west arch
+    mu.m("place(-12, 0, 0, 270)"); inside = 0
+    for i in range(6):
+        mu.tick(0.5, ["KeyW"])
+        s = mu.state(); inside += 1 if mu.m("probe(%s, %s, %s)" % tuple(s["camPos"]))["inside"] else 0
+    s = mu.state()
+    check("light: you can walk in from the rotunda", s["room"] == "light-and-color" and inside == 0, "%s at %s" % (s["room"], s["pos"]))
+    mu.shot("light-walked-in")
+    # the walls stop you (run at each for 3 s from the nave): the sealed doorway, bay 2's plain wall, a nook's back wall
+    for place, label, ok in (("place(-25, 0, 0, 270)", "the sealed doorway", lambda p: p[0] > -32.6),
+                             ("place(-26, 0, 0, 0)", "bay 2's north wall", lambda p: p[2] > -3.0),
+                             ("place(-26, 0, 0, 180)", "a nook's back wall", lambda p: p[2] < 6.0)):
+        mu.m(place); mu.tick(3, ["KeyW"]); s = mu.state()
+        check("light: stopped at " + label, s["room"] == "light-and-color" and ok(s["pos"]), s["pos"])
+    ok = mu.m("warp('light-and-color')"); mu.tick(0.6); s = mu.state()
+    check("light: warp point", bool(ok) and s["room"] == "light-and-color" and not mu.m("probe(%s, %s, %s)" % tuple(s["camPos"]))["inside"], s["pos"])
+    mu.shot("light-warp")
+    for name, v in (("light-in", (-17.4, 2.6, 0, 270, -4)), ("light-back", (-28.6, 2.2, 1.3, 88, -2)), ("light-nook", (-20, 1.7, -1.6, 180, -6))):
+        mu.m("view(%s, %s, %s, %s, %s)" % v); mu.shot(name)
+        s = mu.state(); print("     %s: %d draw calls, %d triangles (with the ?dev test exhibits)" % (name, s["calls"], s["triangles"]))
+    mu.m("follow()")
+
+    # the checker shadow, as a player meets it: step into its ring facing another way and press E
+    ring = [e for e in mu.state()["exhibits"] if e["id"] == "checker-shadow"]
+    check("checker: registered, with its ring in bay 1's south nook", bool(ring) and abs(ring[0]["ring"][0] + 20) < 0.01 and abs(ring[0]["ring"][2] - 3.35) < 0.01, ring)
+    mu.m("place(%s, 0, %s, 20)" % (ring[0]["ring"][0], ring[0]["ring"][2])); mu.tick(0.1)
+    check("checker: the prompt offers it", mu.state()["prompt"] == "Jump in: Checker shadow", mu.state()["prompt"])
+    mu.m("act()"); mu.tick(1.7); s = mu.state()
+    check("checker: E jumps into its own space", s["exhibit"] == "checker-shadow" and s["inside"] and s["exhibitView"] == "see", [s["exhibit"], s["inside"]])
+    d = mu.debug("checker-shadow"); same = d["same"]
+    for v in ("see", "around"):
+        mu.show(v); mu.shot("checker-" + v)
+    mu.show("see")
+    mu.m("placard()")
+    pl = mu.js("""() => ({ open: document.getElementById('placard').open, title: document.getElementById('placardTitle').textContent, main: !document.getElementById('placardMain').hidden,
+      terms: document.querySelectorAll('#placardTerms details, #placardTerms .th-term, #placardTerms li').length })""")
+    check("checker: the placard explains it, with its terms", pl["open"] and pl["title"] == "Checker shadow" and pl["main"] and pl["terms"] >= 2, pl)
+    mu.page.screenshot(path=os.path.join(args.out, "checker-placard.png")); mu.page.keyboard.press("Escape"); mu.page.wait_for_timeout(200)
+
+    # the proof: the pixels of A and B are one colour
+    mu.press("Sample colors")
+    mu.press("Square A"); a = mu.sample(); mu.shot("checker-sample-a")
+    mu.press("Square B"); b = mu.sample(); mu.shot("checker-sample-b")
+    check("checker: squares A and B are the same colour on screen", a and b and a["rgb"] == same and b["rgb"] == same, [a, b, same])
+    txt = mu.page.locator(".view-read").inner_text()
+    check("checker: the readout keeps both readings and says so", "Square A: R %d, G %d, B %d" % tuple(same) in txt and "Square B" in txt and SAME in txt, txt)
+    # ...while the squares round them aren't: a light square in the light, a dark square in the shadow
+    x, y = mu.proj([-3, 0.002, -1.2]); mu.page.mouse.move(x, y); lit = mu.sample()
+    x, y = mu.proj([1.2, 0.002, 0.3]); mu.page.mouse.move(x, y); dark = mu.sample()
+    check("checker: the mouse moves the loupe; A's neighbour is lighter, B's darker", lit and dark and lit["rgb"][0] > same[0] + 40 and dark["rgb"][0] < same[0] - 30, [lit, dark])
+    x0 = dark["x"]; mu.page.keyboard.press("ArrowRight"); k1 = mu.sample()["x"]; mu.page.keyboard.press("Shift+ArrowLeft"); k2 = mu.sample()["x"]
+    check("checker: the arrow keys move the loupe (Shift: one pixel)", k1 == x0 + 6 and k2 == x0 + 5, [x0, k1, k2])
+    n = mu.sky("checker-loupe")
+    if n is not None: check("checker: the 3D view is whole under the loupe", n == 0, "%d sky-blue points" % n)
+    # the bars are that colour too (sampled between the squares, on a bar)
+    mu.press("Join the squares"); mu.tick(0.2); half = mu.debug("checker-shadow")["bars"]; mu.tick(1.0); d = mu.debug("checker-shadow")
+    x, y = mu.proj([-1.143, 0.008, -0.214]); mu.page.mouse.move(x, y); bar = mu.sample(); mu.shot("checker-bars")
+    check("checker: the bars fade in and are the same colour", 0 < half < 1 and d["bars"] == 1 and bar["rgb"] == same, [half, d["bars"], bar])
+    mu.press("Remove bars"); mu.tick(1.0); off = mu.sample()
+    check("checker: without the bars that spot is a square's own colour again", mu.debug("checker-shadow")["bars"] == 0 and off["rgb"] != same, off)
+    # from any side
+    mu.show("around"); mu.press("Square A"); a = mu.sample(); mu.press("Square B"); b = mu.sample(); mu.shot("checker-around-b")
+    check("checker: still the same from Walk around", a["rgb"] == same and b["rgb"] == same, [a, b])
+    n = mu.sky("checker-loupe-around")
+    if n is not None: check("checker: the 3D view is whole in Walk around too", n == 0, "%d sky-blue points" % n)
+    # Back puts it all away
+    mu.press("Join the squares"); mu.tick(1.0); mu.leave(); s = mu.state()
+    hidden = mu.js("[document.getElementById('loupe').hidden, document.getElementById('loupeDot').hidden]")
+    check("checker: Back puts the sampler away", s["mode"] == "walk" and s["sampler"] is None and hidden == [True, True], [s["sampler"], hidden])
+    mu.enter("checker-shadow"); d = mu.debug("checker-shadow")
+    check("checker: and the next visit starts with the illusion", not d["joined"] and d["bars"] == 0 and not d["sampling"], d)
+    mu.leave()
+    mu.m("directory()"); mu.page.wait_for_timeout(200)
+    txt = mu.js("document.getElementById('dirList').innerText")
+    check("directory: Light and Color and its exhibit", "Light and Color" in txt and "Checker shadow" in txt, "")
+    mu.page.screenshot(path=os.path.join(args.out, "light-directory.png"))
+    mu.page.keyboard.press("Escape")
+    quiet(mu, "light")
+    mu.close()
+
 # ---------------------------------------------------------------- phone
 def phone(pw):
     mu = Museum(pw, args.base, w=375, h=740, touch=True)
@@ -408,7 +534,7 @@ def phone(pw):
     check("phone: no page scroll", scroll[0] <= scroll[1] + 1 and scroll[2] <= scroll[3], scroll)
     mu.m("warp('gestalt-garden')"); mu.tick(0.6); mu.shot("phone-garden")
     small = []
-    for ex in GARDEN:
+    for ex in GARDEN + ["checker-shadow"]:
         mu.enter(ex); mu.shot("phone-" + ex)
         small += mu.js("""() => [...document.querySelectorAll('#viewBar button, #viewBar input')].filter(e => e.offsetParent).map(e => [e.textContent || e.type, Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(r => r[1] < 40 || r[2] < 40)""")
         sc = mu.js("[document.documentElement.scrollHeight, window.innerHeight]")
@@ -426,6 +552,16 @@ def phone(pw):
     mu.touch([b] + [[b[0] + (a[0] - b[0]) * k / 6, b[1] + (a[1] - b[1]) * k / 6] for k in range(1, 7)]); mu.tick(0.2)
     d = mu.debug("stepping-stones")
     check("phone: a touch drag slides a stepping stone", d["places"][1] == 1, d["places"])
+    mu.leave(); mu.page.wait_for_timeout(500)
+    # the colour sampler follows a finger, and every button it adds is big enough
+    mu.enter("checker-shadow"); d = mu.debug("checker-shadow")
+    mu.page.get_by_role("button", name="Join the squares", exact=True).tap(); mu.page.get_by_role("button", name="Sample colors", exact=True).tap(); mu.tick(1.0)
+    x, y = mu.proj(d["b"]); mu.page.wait_for_timeout(500); mu.touch([[x, y], [x + 1, y]]); b = mu.sample(); mu.shot("phone-checker-sampling")
+    check("phone: a touch puts the sampler on square B", b and b["rgb"] == d["same"], b)
+    small = mu.js("""() => [...document.querySelectorAll('#viewBar button')].filter(e => e.offsetParent).map(e => [e.textContent, Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(r => r[1] < 40 || r[2] < 40)""")
+    sc = mu.js("[document.documentElement.scrollHeight, window.innerHeight]")
+    box = mu.js("(() => { const l = document.getElementById('loupe').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(), b = document.getElementById('viewBar').getBoundingClientRect(); return l.left >= s.left && l.right <= s.right && l.top >= s.top && l.bottom <= b.top; })()")
+    check("phone: sampling, its buttons are at least 40 px, the loupe stays in the picture and nothing scrolls", not small and sc[0] <= sc[1] + 1 and box, [small, sc, box])
     mu.leave()
     quiet(mu, "phone")
     mu.close()
@@ -457,6 +593,9 @@ def reduced(pw):
     mu.click(mu.js(CELL, [a % cols, a // cols])); mu.click(mu.js(CELL, [b % cols, b // cols])); d = mu.debug("moonflower-bed")
     check("reduced: flowers swap at once", d["white"][b] == 1 and not d["moving"])
     mu.leave(settle=0.6)
+    mu.enter("checker-shadow", settle=0.6); mu.press("Join the squares"); mu.tick(1 / 60)
+    check("reduced: the checker shadow's bars appear at once", mu.debug("checker-shadow")["bars"] == 1, mu.debug("checker-shadow")["bars"])
+    mu.leave(settle=0.6)
     mu.m("warp('gestalt-garden')"); mu.tick(0.5); mu.shot("reduced-garden")
     quiet(mu, "reduced")
     mu.close()
@@ -469,6 +608,11 @@ def low(pw):
     for ex in GARDEN:
         mu.enter(ex); mu.shot("low-" + ex); mu.leave()
     check("Low: the garden and its exhibits draw", mu.state()["quality"] == "low")
+    mu.m("warp('light-and-color')"); mu.tick(0.6); mu.shot("low-light")
+    mu.enter("checker-shadow"); d = mu.debug("checker-shadow"); mu.press("Sample colors")
+    mu.press("Square A"); a = mu.sample(); mu.press("Square B"); b = mu.sample(); mu.shot("low-checker-shadow")
+    check("Low: the checker shadow's squares still match", a["rgb"] == d["same"] and b["rgb"] == d["same"], [a, b])
+    mu.leave()
     mu.m("quality('high')")
     quiet(mu, "low")
     mu.close()
@@ -488,7 +632,7 @@ def from_file(pw):
     quiet(mu, "file://")
     mu.close()
 
-GROUPS = [("engine", engine), ("garden", garden), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
+GROUPS = [("engine", engine), ("garden", garden), ("light", light), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
 with sync_playwright() as pw:
     for name, fn in GROUPS:
         if ONLY and name not in ONLY: continue

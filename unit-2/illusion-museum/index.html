@@ -27,10 +27,12 @@
 <script src="rooms/depth.js" defer></script>
 <script src="rooms/twisting-hall.js" defer></script>
 <script src="rooms/expectations.js" defer></script>
+<script src="rooms/light-and-color.js" defer></script>
 <script src="rooms/gestalt-garden.js" defer></script>
 <script src="exhibits/broken-square.js" defer></script>
 <script src="exhibits/hollow-mask.js" defer></script>
 <script src="exhibits/ames-room.js" defer></script>
+<script src="exhibits/checker-shadow.js" defer></script>
 <script src="exhibits/figure-ground.js" defer></script>
 <script src="exhibits/kanizsa-stones.js" defer></script>
 <script src="exhibits/garden-sorting.js" defer></script>
@@ -40,6 +42,7 @@
 <script src="engine/companion.js" defer></script>
 <script src="engine/exhibits.js" defer></script>
 <script src="engine/puzzles.js" defer></script>
+<script src="engine/sampler.js" defer></script>
 <script src="engine/input.js" defer></script>
 <script src="engine/dev.js" defer></script>
 <script src="script.js" defer></script>
@@ -130,6 +133,14 @@
     </div>
 
     <div class="dev-readout" id="readout" aria-hidden="true" hidden></div>
+
+    <!-- the colour sampler (engine/sampler.js). Keep it last in the stage: see that file's pitfalls -->
+    <div class="loupe-dot" id="loupeDot" aria-hidden="true" hidden></div>
+    <div class="loupe" id="loupe" aria-hidden="true" hidden>
+      <div class="loupe-pixels"><canvas id="loupePixels" width="9" height="9"></canvas></div>
+      <div class="loupe-swatch" id="loupeSwatch"></div>
+      <div class="loupe-text" id="loupeText"></div>
+    </div>
   </div>
   <p class="hint" id="stageHint"><span class="keys-hint"><b>Move:</b> W A S D or ↑ ↓ (hold Shift to walk). <b>Camera:</b> drag, or ← →; scroll to zoom.</span><span class="touch-hint"><b>Move:</b> drag on the left (all the way out to run). <b>Camera:</b> drag on the right.</span></p>
 </main>

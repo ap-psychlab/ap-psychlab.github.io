@@ -9,7 +9,7 @@
    to the roomiest nearby angle in tight spaces; followTarget(), its pose with no easing). Owns
    clock (game seconds).
    Part of the engine: script.js runs each engine/<part>.js once, in order (scene, controller,
-   companion, exhibits, puzzles, input, dev), with E, the state they share (APPSYCH_MUSEUM.engine).
+   companion, exhibits, puzzles, sampler, input, dev), with E, the state they share (APPSYCH_MUSEUM.engine).
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.

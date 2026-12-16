@@ -28,6 +28,8 @@
      engine/exhibits.js    rings, the prompt and E, viewing an exhibit, the view bar and placard,
                            the hint, skips (mode, open, seq live here)
      engine/puzzles.js     pieces, solving, find-the-spot, moon shards, the moon circle, the counter
+     engine/sampler.js     the colour sampler: a loupe showing the real colour of the pixel under
+                           the pointer, for exhibits that ask (ctx.sampler)
      engine/input.js       keys, pointer, joystick and wheel
      engine/dev.js         ?dev: the free camera, collision lines, the readout, window.__museum
    Where to change what across files: a new room, exhibit or puzzle, registry.js's header (and a
@@ -49,7 +51,8 @@
             .enter(exhibitId) (from its ring), .leave(), .show(viewId), .placard(), .fox() (the
             speech bubble), .directory(), .go(warpId) (warp with the fade); puzzles and shards:
             .solve(exhibitId) (as if the player solved it), .piece(i) (the keyboard on piece i of
-            the open exhibit, -1 none), state().puzzles and state().shards
+            the open exhibit, -1 none), state().puzzles and state().shards; state().sampler (the
+            colour sampler's reading, { x, y, rgb }, or null)
             The test exhibits (exhibits/test.js) register only with ?dev.
      ?still (with ?dev) no draw loop: nothing moves until a script calls .tick() and .render()
      ?tails=<n> (with ?dev) the fox with n tails, 1 to 9, to compare (fox.js's TAILS is the default)
@@ -88,7 +91,7 @@
   $('reloadBtn').addEventListener('click', function () { location.reload(); });
 
   /* ---------- Can this device draw it? ---------- */
-  var PARTS = ['scene', 'controller', 'companion', 'exhibits', 'puzzles', 'input', 'dev'];   // engine/<part>.js, run in this order
+  var PARTS = ['scene', 'controller', 'companion', 'exhibits', 'puzzles', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
   if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.engine ||
     PARTS.some(function (p) { return !M.engine.parts[p]; })) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
@@ -123,7 +126,8 @@
     floorDisc = E.floorDisc, followShadow = E.followShadow, fox = E.fox, foxModel = E.foxModel,
     goToStart = E.goToStart, hemi = E.hemi, kit = E.kit, lamps = E.lamps, letGo = E.letGo,
     pal = E.pal, placeBubble = E.placeBubble, placeFreeCamera = E.placeFreeCamera,
-    readout = E.readout, reducedMotion = E.reducedMotion, roomAt = E.roomAt, scene = E.scene,
+    readout = E.readout, reducedMotion = E.reducedMotion, roomAt = E.roomAt,
+    sampleFrame = E.sampleFrame, scene = E.scene,
     setHint = E.setHint, setPrompt = E.setPrompt, showFor = E.showFor, shows = E.shows,
     sky = E.sky, solvePuzzle = E.solvePuzzle, solved = E.solved, stepCamera = E.stepCamera,
     stepController = E.stepController, stepFox = E.stepFox, stepSeq = E.stepSeq,
@@ -197,7 +201,7 @@
     // in a view, the picture is centred in the part of the stage above the view bar
     var barH = E.mode === 'view' && !$('viewBar').hidden ? $('viewBar').offsetHeight : 0;
     var t0 = performance.now();
-    if (v && v.split) drawSplit(sc, w, h - barH, barH, viewOf(v.split[0]), viewOf(v.split[1]));
+    if (v && v.split) { drawSplit(sc, w, h - barH, barH, viewOf(v.split[0]), viewOf(v.split[1])); sampleFrame(null, w, h, barH); }
     else {
       if (Math.abs(camera.aspect - w / h) > 1e-4) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
       if (barH) camera.setViewOffset(w, h, 0, barH / 2, w, h);
@@ -207,6 +211,7 @@
       fitWidth(camera, v);
       E.fovDrawn = camera.fov;   // picking must use the field of view the picture was drawn with (engine/puzzles.js, pointerNdc)
       renderer.render(sc, camera);
+      sampleFrame(camera, w, h, barH);   // the colour sampler reads the frame just drawn, with the camera as it drew
       alone(camera, null);
       if (camera.fov !== f0) { camera.fov = f0; camera.updateProjectionMatrix(); }
     }
@@ -298,14 +303,14 @@
     if (text) $('loadText').textContent = text;
   }
 
-  function contextFor(job, group, i, shapes) {
+  function contextFor(job, group, shapes) {
     var room = job.room;
     var ctx = {
       THREE: THREE, group: group, pal: pal, room: room, dev: DEV, quality: E.quality,
       frame: M.frame(room.bearing || 0, room.mirrored),
       // a pedestal builds in its nook frame; anything in an inverted room in the room's rolled frame
       nook: job.nook || null, matrix: job.nook ? job.nook.matrix : (typeof room.inverted === 'number' ? M.kit.roomMatrix(room) : null),
-      rng: M.rng(SCENERY_SEED + i),
+      rng: M.rng(SCENERY_SEED + M.seedFor(job.def.id)),
       collide: function (s) { shapes.push(s); return s; },
       lamp: function (o) {
         lamps.push({ at: o.at.slice(), color: o.color ? new THREE.Color(o.color) : pal.lamp.clone(), power: o.power || 10, range: o.range || 10, d: 0, room: room.id });
@@ -316,7 +321,8 @@
       annexes: M.rooms().filter(function (r) { return r.kind === 'annex' && r.parent === room.id && !r._bad; }),
       aimSun: function (dir, target) { if (room.kind === 'hub') aimSun(dir, target); },
       solve: function () { solvePuzzle(byId(job.def.id)); },
-      isSolved: function () { return solved.has(job.def.id); }
+      isSolved: function () { return solved.has(job.def.id); },
+      sampler: E.sampler
     };
     ctx.kit = kit.builder(ctx);
     return ctx;
@@ -382,7 +388,7 @@
         scene.add(group);
         var shapes = [], nLamps = lamps.length, nAnims = animations.length;
         try {
-          var ctx = contextFor(job, group, i, shapes);
+          var ctx = contextFor(job, group, shapes);
           if (job.nook) buildPedestal(ctx);
           var hooks = job.def.build(ctx);
           ctx.kit.flush();

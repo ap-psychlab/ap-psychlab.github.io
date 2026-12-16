@@ -29,7 +29,7 @@
  * (row 0 is the piece's edge) on one robe shape (PROF); v is metres from each piece's edge, so
  * the gold band at the texture's top edges every piece. The skirt, sleeves and back cape move
  * each frame from stored copies of their vertices; the skirt tents out over the legs (legSpan())
- * and the back cape lifts out over the sleeves (overSleeves()), so nothing comes through the cloth.
+ * and the back cape lies out over the sleeves (sleevePush()), so nothing comes through the cloth.
  *
  * Why (your calls and playtests): one character, no picker; no scarf (too like other games), no
  * hands (open cuffs), no face but two eyes in the hood's shadow. Made in code: asset kits were
@@ -42,10 +42,11 @@
  * vertex's height (from this frame's hip and knee angles, so the legs are set first in update())
  * and moves every skirt vertex within 16 cm of the leg by what the robe's own surface there
  * needs, so the layered panels keep their order. The cape: each sleeve is a line of level rings
- * (sleeveLine(), after the sleeves move), and any cape vertex a ring would reach moves straight
- * out from the body's axis (overSleeves()); the cuff ring is tilted, so it counts 10 cm below its
- * centre (CUFF_BELOW), and the gap (CAPE_GAP) is 2 cm because the cape's triangles are coarser
- * than its vertices. The motif strip runs down the cape's middle, where the sleeves never push.
+ * (sleeveLine(), after the sleeves move), and the cape near a sleeve moves straight out from the
+ * body's axis into a smooth mound over it (sleevePush(), which says why it's a mound and not
+ * only the vertices a sleeve would touch); the gap (CAPE_GAP) is 2 cm because the cape's
+ * triangles are coarser than its vertices. The motif strip down the cape's middle moves with the
+ * cape under it.
  */
 (function () {
   'use strict';
@@ -400,10 +401,67 @@
 
     /* ---------- The cape over the sleeves ----------
        Each frame, each sleeve as a line of rings (centre and how far it reaches across, level), from
-       its moved vertices; then any cape vertex that a sleeve would come through is moved straight out
-       from the body's axis until it clears the sleeve by CAPE_GAP. */
-    var CAPE_GAP = 0.02, CUFF_BELOW = 0.1, ROWS_S = 17, RING_S = 19;
-    sleeves.forEach(function (sl) { sl.line = { x: new Float32Array(ROWS_S), y: new Float32Array(ROWS_S), z: new Float32Array(ROWS_S), r: new Float32Array(ROWS_S) }; });
+       its moved vertices; then every cape vertex near a sleeve is moved straight out from the body's
+       axis by sleevePush(): far enough to clear the sleeve by CAPE_GAP where the sleeve is under
+       it, and less and less round about, so the cape lies over the sleeve as a smooth mound.
+       Why it's a mound (step 10d): the first version moved only the vertices a sleeve would touch
+       and counted the cuff for 10 cm below its centre, all or nothing, so as the cuff rose and fell
+       a row of vertices on the cape's long side jumped several centimetres from one frame to the
+       next (a flash of dark green seen from behind). Now every part of it is continuous: across
+       the sleeve the cape follows a parabola CAPE_WIDE times the sleeve's width (it covers the
+       sleeve's round section everywhere, with no vertical sides), and below the cuff it hangs on
+       for CUFF_BELOW (the cuff's ring is tilted, so it reaches below its centre) and then fades
+       out over CAPE_HANG, as cloth hangs from whatever holds it out. Toward the cape's middle it
+       fades too (CAPE_SIDE), so the two sleeves never meet. In time: the cape can't lag behind a
+       sleeve coming at it (the sleeve would show through), and a walking arm reaches it at about
+       1.5 m/s, so it starts early instead. The swing is a known function of the stride, so the
+       cape also makes part of the room the sleeve will need at the phases in AHEAD (most for
+       the nearest), which starts it moving gently about a sixth of a stride before the sleeve
+       arrives; it settles back over CAPE_SETTLE seconds once the sleeve has gone. At rest
+       nothing is pushed, so the statues (statue()) are unchanged. */
+    var CAPE_GAP = 0.02, CUFF_BELOW = 0.1, CAPE_HANG = 0.24, CAPE_WIDE = 1.5, CAPE_CAP = 1.04, CAPE_SIDE = 0.05, CAPE_SETTLE = 0.12;
+    var ROWS_S = 17, RING_S = 19;
+    // the stride phases ahead (radians) at which the cape already makes room, and how much of that room it makes
+    var AHEAD = [[0.3, 0.8], [0.6, 0.6], [0.9, 0.4], [1.2, 0.2]], aheadN = 0;
+    function newLine() { return { x: new Float32Array(ROWS_S), y: new Float32Array(ROWS_S), z: new Float32Array(ROWS_S), r: new Float32Array(ROWS_S) }; }
+    sleeves.forEach(function (sl) {
+      sl.line = newLine();
+      sl.ahead = AHEAD.map(newLine);
+      // each ring at rest: its centre, how far along the sleeve it is and how far it reaches across
+      sl.ring = newLine(); sl.ringT = new Float32Array(ROWS_S);
+      var p = sl.base;
+      for (var j = 0; j < ROWS_S; j++) {
+        var cx = 0, cy = 0, cz = 0, n = RING_S - 1, q, o, r = 0;
+        for (q = 0; q < n; q++) { o = (j * RING_S + q) * 3; cx += p[o]; cy += p[o + 1]; cz += p[o + 2]; }
+        cx /= n; cy /= n; cz /= n;
+        for (q = 0; q < n; q++) { o = (j * RING_S + q) * 3; r = Math.max(r, Math.sqrt((p[o] - cx) * (p[o] - cx) + (p[o + 2] - cz) * (p[o + 2] - cz))); }
+        sl.ring.x[j] = cx; sl.ring.y[j] = cy; sl.ring.z[j] = cz; sl.ring.r[j] = r; sl.ringT[j] = sl.ts[j * RING_S];
+      }
+    });
+    // a sleeve's swing at a stride phase: the angle at the shoulder (a0) and at the cuff (a1: the cuff lags behind the
+    // shoulder, so the cloth flows), and how far it turns outward as it goes back. Step 8c: armAmp is smaller at a run
+    var _swing = { a0: 0, a1: 0, out: 0 }, _pt = [0, 0, 0];
+    function swingAt(sl, ph, armAmp, rest, mv, run, g) {
+      var legPh = sl.sd < 0 ? 0 : Math.PI;   // opposite the leg on its side
+      g.a0 = -Math.sin(ph + legPh) * armAmp + rest;
+      g.a1 = -Math.sin(ph - 0.9 + legPh) * armAmp + rest - 0.15 * run - 0.05 * mv;
+      g.out = 0.06 * run + 0.02 * mv + SLEEVE_OUT * Math.max(0, -g.a1);
+      return g;
+    }
+    // a point of the sleeve (tt: 0 at the shoulder, 1 at the cuff) under a swing, written to out[i..i + 2]
+    function swingPoint(sl, bx, by, bz, tt, g, out, i) {
+      var S = sl.S, w = tt * tt, ang = g.a0 * (1 - w) + g.a1 * w, ro = g.out * tt * sl.sd;
+      var x = bx - S.x, y = by - S.y, z = bz - S.z;
+      var c = Math.cos(ang), s = Math.sin(ang), y1 = y * c - z * s, z1 = y * s + z * c, co = Math.cos(ro), so = Math.sin(ro);
+      out[i] = S.x + x * co - y1 * so; out[i + 1] = S.y + x * so + y1 * co; out[i + 2] = S.z + z1;
+    }
+    // the sleeve's line of rings under another swing (a ring moves as one piece, so its centre is enough)
+    function sleeveAhead(sl, L, g) {
+      for (var j = 0; j < ROWS_S; j++) {
+        swingPoint(sl, sl.ring.x[j], sl.ring.y[j], sl.ring.z[j], sl.ringT[j], g, _pt, 0);
+        L.x[j] = _pt[0]; L.y[j] = _pt[1]; L.z[j] = _pt[2]; L.r[j] = sl.ring.r[j] * 1.05;   // tilted, a ring reaches a little further across
+      }
+    }
     function sleeveLine(sl) {
       var p = sl.geo.attributes.position.array, L = sl.line;
       for (var j = 0; j < ROWS_S; j++) {
@@ -415,24 +473,40 @@
         L.x[j] = cx; L.y[j] = cy; L.z[j] = cz; L.r[j] = r;
       }
     }
-    function overSleeves(p, i) {
-      var x = p[i], y = p[i + 1], z = p[i + 2], rho = Math.sqrt(x * x + z * z);
-      if (rho < 1e-4) return;
-      var ux = x / rho, uz = z / rho, need = 0;
+    function smooth01(k) { k = k < 0 ? 0 : k > 1 ? 1 : k; return k * k * (3 - 2 * k); }
+    // how far out from the body's axis the cape must move at (x, y, z) to lie over the sleeves (0: not at all).
+    // off: how far this piece sits outside the cape itself (the motif strip), so it moves exactly as the cape under it
+    function sleevePush(x, y, z, off) {
+      var rho = Math.sqrt(x * x + z * z);
+      if (rho < 1e-4) return 0;
+      var ux = x / rho, uz = z / rho, push = 0;
+      rho -= off;
       for (var s = 0; s < sleeves.length; s++) {
-        var L = sleeves[s].line;
-        if (x * sleeves[s].sd <= 0) continue;   // only the cape on this sleeve's side
-        // row 0 is the cuff: a tilted ring reaches below its centre, so it counts a little below too
-        for (var j = -1; j + 1 < ROWS_S; j++) {
-          var a = Math.max(0, j), b = j + 1, y0 = j < 0 ? L.y[0] - CUFF_BELOW : L.y[a], y1 = L.y[b];
-          if ((y - y0) * (y - y1) > 0) continue;
-          var t = j < 0 || y1 === y0 ? 0 : (y - y0) / (y1 - y0);
-          var cx = L.x[a] + (L.x[b] - L.x[a]) * t, cz = L.z[a] + (L.z[b] - L.z[a]) * t, R = L.r[a] + (L.r[b] - L.r[a]) * t + CAPE_GAP;
-          var along = cx * ux + cz * uz, perp = Math.abs(cx * uz - cz * ux);
-          if (along > 0 && perp < R) need = Math.max(need, along + Math.sqrt(R * R - perp * perp));
+        var side = x * sleeves[s].sd;
+        if (side <= 0) continue;   // only the cape on this sleeve's side
+        var ws = smooth01(side / CAPE_SIDE);
+        for (var k = -1; k < aheadN; k++) {   // the sleeve now (k = -1), then where it's about to be
+          var L = k < 0 ? sleeves[s].line : sleeves[s].ahead[k], wk = (k < 0 ? 1 : AHEAD[k][1]) * ws;
+          // row 0 is the cuff: below it (j = -1) the cape hangs from the cuff's ring, at full strength a little way, then fading
+          for (var j = -1; j + 1 < ROWS_S; j++) {
+            var a = Math.max(0, j), b = j + 1, t = 0, wy = 1;
+            if (j < 0) {
+              var below = L.y[0] - y;
+              if (below < 0 || below > CUFF_BELOW + CAPE_HANG) continue;
+              if (below > CUFF_BELOW) wy = 1 - smooth01((below - CUFF_BELOW) / CAPE_HANG);
+            } else {
+              var y0 = L.y[a], y1 = L.y[b];
+              if ((y - y0) * (y - y1) > 0) continue;
+              t = y1 === y0 ? 0 : (y - y0) / (y1 - y0);
+            }
+            var cx = L.x[a] + (L.x[b] - L.x[a]) * t, cz = L.z[a] + (L.z[b] - L.z[a]) * t, R = L.r[a] + (L.r[b] - L.r[a]) * t + CAPE_GAP;
+            var along = cx * ux + cz * uz, q = (cx * uz - cz * ux) / (R * CAPE_WIDE);
+            var d = (along + CAPE_CAP * R * (1 - q * q) - rho) * wy * wk;
+            if (d > push) push = d;
+          }
         }
       }
-      if (need > rho) { p[i] = ux * need; p[i + 2] = uz * need; }
+      return push;
     }
 
     /* ---------- Each frame ---------- */
@@ -464,34 +538,35 @@
         for (i = 0; i < a.length; i += 3) mo.fn(b[i], b[i + 1], b[i + 2], a, i);
         mo.geo.attributes.position.needsUpdate = true; mo.geo.computeVertexNormals();
       }
-      // sleeves: swing opposite the leg on their side; the cuff lags behind the shoulder, so the cloth flows.
-      // Step 8c: they swing less at a run than at a walk (armAmp), and turn outward as they go back (back)
+      // sleeves: swing opposite the leg on their side (swingAt(), swingPoint())
       var armAmp = mv * (0.28 - 0.1 * run);
+      aheadN = armAmp > 1e-4 ? AHEAD.length : 0;   // standing still, the sleeves are going nowhere
       sleeves.forEach(function (sl) {
-        var legI = sl.sd < 0 ? 0 : 1;
-        function sw(ph) { return -Math.sin(ph + legI * Math.PI) * armAmp; }
         var rest = (1 - mv) * Math.sin(time * 1.6 + sl.sd) * 0.02;
-        var a0 = sw(phase) + rest, a1 = sw(phase - 0.9) + rest - 0.15 * run - 0.05 * mv, back = Math.max(0, -a1);
-        var out = 0.06 * run + 0.02 * mv + SLEEVE_OUT * back;
-        var p = sl.geo.attributes.position.array, bb = sl.base, S = sl.S;
-        for (var ii = 0, vv = 0; ii < p.length; ii += 3, vv++) {
-          var tt = sl.ts[vv], w = tt * tt, ang = a0 * (1 - w) + a1 * w, ro = out * tt * sl.sd;
-          var x = bb[ii] - S.x, y = bb[ii + 1] - S.y, z = bb[ii + 2] - S.z;
-          var c = Math.cos(ang), s = Math.sin(ang), y1 = y * c - z * s, z1 = y * s + z * c, co = Math.cos(ro), so = Math.sin(ro);
-          p[ii] = S.x + x * co - y1 * so; p[ii + 1] = S.y + x * so + y1 * co; p[ii + 2] = S.z + z1;
-        }
+        var g = swingAt(sl, phase, armAmp, rest, mv, run, _swing);
+        var p = sl.geo.attributes.position.array, bb = sl.base;
+        for (var ii = 0, vv = 0; ii < p.length; ii += 3, vv++) swingPoint(sl, bb[ii], bb[ii + 1], bb[ii + 2], sl.ts[vv], g, p, ii);
         sl.geo.attributes.position.needsUpdate = true; sl.geo.computeVertexNormals();
+        // where the sleeve is now (from its moved vertices), and where it will be a little further on in the stride
+        sleeveLine(sl);
+        for (var q = 0; q < aheadN; q++) sleeveAhead(sl, sl.ahead[q], swingAt(sl, phase + AHEAD[q][0], armAmp, rest, mv, run, _swing));
       });
       // back cape: streams back and lifts with speed, ripples a little; where a sleeve swings back under
-      // it, the cape lifts out over the sleeve (step 8c), so the sleeve never comes through it
+      // it, the cape lies out over the sleeve (sleevePush()), so the sleeve never comes through it
       var back = 0.14 * mv + 0.22 * run, lift = 0.1 * run;
-      sleeves.forEach(sleeveLine);
+      var keep = dt > 0 ? Math.exp(-dt / CAPE_SETTLE) : 0;
       cape.forEach(function (part, pi) {
-        var p = part.geo.attributes.position.array, bb = part.base;
+        var p = part.geo.attributes.position.array, bb = part.base, out = part.out || (part.out = new Float32Array(p.length / 3));
         for (i = 0, v = 0; i < p.length; i += 3, v++) {
           var f = part.tAt[v], k = f * f, rip = Math.sin(bb[i] * 14 + time * (3 + 5 * mv)) * 0.012 * f * (0.3 + mv);
-          p[i] = bb[i]; p[i + 1] = bb[i + 1] + k * lift; p[i + 2] = bb[i + 2] + k * back + rip;
-          if (pi === 0) overSleeves(p, i);   // the motif runs down the middle, where the sleeves never reach
+          var px = bb[i], py = bb[i + 1] + k * lift, pz = bb[i + 2] + k * back + rip;
+          // out over the sleeves (the motif, part 1, sits 4 mm outside the cape and moves with it): at once on the way
+          // out, easing on the way back
+          var d = sleevePush(px, py, pz, pi ? 0.004 : 0), e = out[v];
+          e = d >= e ? d : d + (e - d) * keep;
+          out[v] = e;
+          if (e > 0) { var rho = Math.sqrt(px * px + pz * pz); px += px / rho * e; pz += pz / rho * e; }
+          p[i] = px; p[i + 1] = py; p[i + 2] = pz;
         }
         part.geo.attributes.position.needsUpdate = true; part.geo.computeVertexNormals();
       });

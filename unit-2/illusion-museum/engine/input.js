@@ -1,10 +1,11 @@
 /* Hall of Illusions — engine part "input": keys anywhere on the page (except in form fields and
    while something covers the stage), the pointer on the 3D view (drag to look; on a touch screen
-   a joystick where the left thumb lands; a puzzle's piece under the pointer is dragged instead),
+   a joystick where the left thumb lands; a puzzle's piece under the pointer is dragged instead;
+   the colour sampler, when an exhibit has it on, follows the pointer and the arrow keys),
    and the wheel (zoom, or an orbit view's distance). It fills the controller's keys, joy and
    looks and calls the other parts; it shares nothing.
    Part of the engine: script.js runs each engine/<part>.js once, in order (scene, controller,
-   companion, exhibits, puzzles, input, dev), with E, the state they share (APPSYCH_MUSEUM.engine).
+   companion, exhibits, puzzles, sampler, input, dev), with E, the state they share (APPSYCH_MUSEUM.engine).
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
@@ -42,6 +43,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
       if (onButton(e)) return;
       var v = curView(), piece = E.pieceI >= 0 ? piecesOf(E.open)[E.pieceI] || null : null;
       if (v.orbit && !piece && e.code.indexOf('Arrow') === 0) { keys.add(e.code); e.preventDefault(); return; }
+      // the colour sampler, if the exhibit has it on: the arrow keys move it (Shift: a pixel at a time)
+      if (!piece && !v.split && E.samplerKey(e.code, e.shiftKey)) { e.preventDefault(); return; }
       if (callHook(E.open, 'key', e.code, v.id, piece) === true) e.preventDefault();
       return;
     }
@@ -79,6 +82,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
         return;
       }
     }
+    if (E.mode === 'view') E.samplerPoint(e);   // the colour sampler goes where you press
     if (e.pointerType === 'touch' && !E.free && E.mode === 'walk' && e.clientX - r.left < r.width * 0.45 && joy.id == null) {
       joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0; joy.active = true;
       var jd = $('joy');
@@ -101,6 +105,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
       $('joyKnob').style.transform = 'translate(' + (dx * k) + 'px,' + (dy * k) + 'px)';
       return;
     }
+    // the colour sampler follows the pointer (hovering too); only an orbit view's drag still turns the camera
+    if (E.mode === 'view' && E.samplerPoint(e) && !(E.viewing && curView().orbit)) return;
     var l = looks.get(e.pointerId);
     if (!l) return;
     var ddx = e.clientX - l.x, ddy = e.clientY - l.y;

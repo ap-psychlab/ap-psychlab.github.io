@@ -6,7 +6,7 @@
  * order:
  *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, traveler.js, fox.js,
  *   moon.js, directory.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (scene,
- *   controller, companion, exhibits, puzzles, input, dev), script.js
+ *   controller, companion, exhibits, puzzles, sampler, input, dev), script.js
  * (topics.js, terms.js, ui.js and term-help.js come first: the placards' term help.)
  * (Classic scripts, not ES modules, because pages must work from file://.)
  *
@@ -205,6 +205,7 @@
  *   sctx.quality   "high" or "low" when built; tag pieces with userData.quality, as in rooms
  *   sctx.reduced() whether to keep still (reduced motion), asked each time
  *   sctx.solve(), sctx.isSolved()   puzzles: as in BUILD CONTEXT
+ *   sctx.sampler   the colour sampler, as in BUILD CONTEXT
  *
  * BUILD CONTEXT — what build(ctx) gets:
  *   ctx.THREE   the Three.js namespace
@@ -223,7 +224,8 @@
  *               rebuild, so anything that differs by quality is tagged instead:
  *               obj.userData.quality = "high" or "low", and the engine shows it only at that
  *               quality
- *   ctx.rng     a seeded random number function (0 ≤ n < 1), the same every visit
+ *   ctx.rng     a seeded random number function (0 ≤ n < 1), the same every visit and its own
+ *               to this room or exhibit (seeded from its id: seedFor())
  *   ctx.dev     true with ?dev
  *   ctx.kit     the building kit for this build (kit.js: shared textures and materials, boxes
  *               and arched walls with their collision shapes, the wing kit); the engine merges
@@ -242,6 +244,12 @@
  *               when it has one)
  *   ctx.aimSun(dir, target)   the hub only: the sun shines along −dir (a THREE.Vector3 pointing
  *               toward the sun) and lands on target, through the hole in the dome
+ *   ctx.sampler      the colour sampler (engine/sampler.js documents it): a loupe showing the real
+ *               colour of the pixel under the pointer, read from the picture on screen.
+ *               .show(on, onRead), .on(), .aim([x, y, z]), .value(). Only while this exhibit is
+ *               open (call it from its hooks); leaving turns it off. For the colours to mean
+ *               anything, what it's pointed at must be unlit with toneMapped: false
+ *               (exhibits/checker-shadow.js)
  *   ctx.solve()      puzzles: the player has solved it (a second call does nothing)
  *   ctx.isSolved()   puzzles: whether it's solved (for a piece of the hall that shows it)
  *
@@ -256,6 +264,8 @@
  *   APPSYCH_MUSEUM.check()                    → list of problems; the engine calls it before
  *                                               building and skips any entry with an error
  *   APPSYCH_MUSEUM.rng(seed)                  a seeded random number function
+ *   APPSYCH_MUSEUM.seedFor(id)                the seed of a room's or exhibit's ctx.rng: from its id,
+ *                                               so a new entry never moves another's scenery
  *   Added by the other files: .collision (collision.js), .kit (kit.js), .traveler (traveler.js,
  *   the character's model), .fox (fox.js, the fox's model), .moon (moon.js, the moon shards and
  *   the moon circle) and .directory (directory.js, the fox's directory: map and list); each
@@ -296,6 +306,20 @@ window.APPSYCH_MUSEUM = (function () {
       t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+  }
+
+  /* The seed for a room's or an exhibit's own random numbers (ctx.rng), from its id, so that adding a
+     room or an exhibit never changes another's scenery. Until step 10d the seed was the entry's place
+     in the build order, and the first new room moved the Gestalt Garden's planting and its puzzles'
+     starting places (and ?dev's test exhibits had always moved the puzzles'). The entries that
+     existed then keep the seeds they had (without ?dev); every later id gets a number from its name. */
+  var SEEDS = { 'hub': 0, 'depth': 1, 'twisting-hall': 2, 'expectations': 3, 'gestalt-garden': 4, 'broken-square': 5, 'hollow-mask': 6,
+    'ames-room': 7, 'figure-ground': 8, 'kanizsa-stones': 9, 'stone-circles': 10, 'moonflower-bed': 11, 'stepping-stones': 12 };
+  function seedFor(id) {
+    if (Object.prototype.hasOwnProperty.call(SEEDS, id)) return SEEDS[id];
+    var h = 2166136261;   // FNV-1a
+    for (var i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+    return 100 + (h >>> 0) % 1000000;
   }
 
   // a room's frame with its world points (an inverted room's y counts down from its floor)
@@ -469,7 +493,7 @@ window.APPSYCH_MUSEUM = (function () {
     getExhibit: getExhibit,
     frame: frame,
     roomFrame: roomFrame,
-    rng: rng,
+    rng: rng, seedFor: seedFor,
     check: check
   };
 })();

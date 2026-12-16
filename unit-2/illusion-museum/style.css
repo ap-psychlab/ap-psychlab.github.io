@@ -30,6 +30,11 @@
   /* The Ames room (exhibits/ames-room.js): an evenly lit painted room with a checkered floor */
   --art-ames-wall: #E6D8BD; --art-ames-trim: #7E5E45; --art-ames-ceil: #F1E9DA;
   --art-ames-tile-a: #EFE5D0; --art-ames-tile-b: #6F4034; --art-ames-window: #A7C6DE; --art-ames-statue: #D8CDB9;
+  /* The checker shadow (exhibits/checker-shadow.js): a light square in the light, the one gray that a dark square in
+     the light and a light square in the shadow both come to (everything else is worked out from these two), the
+     letters' ink, the board's frame, the drum and the table it all stands on */
+  --art-checker-light: #CDCDCD; --art-checker-same: #787878; --art-checker-ink: #1E1B19;
+  --art-checker-frame: #8C735C; --art-checker-drum: #C9825B; --art-checker-table: #4B423B;
   /* The Gestalt Garden (rooms/gestalt-garden.js) and its exhibits: lawn, cypress and bush green, the dark
      stone of the figure-ground columns and the Kanizsa stones against pale plaster, the pool, and the petals */
   --art-garden-lawn: #93B262; --art-garden-lawn-deep: #6C9146; --art-garden-hedge: #4E7244;
@@ -75,7 +80,7 @@ body > main {
   user-select: none;
   -webkit-user-select: none;
 }
-.stage canvas {
+.stage > canvas {
   position: absolute;
   inset: 0;
   display: block;
@@ -84,9 +89,9 @@ body > main {
   touch-action: none;
   outline-offset: -3px;
 }
-.stage canvas[hidden] { display: none; }
-.stage canvas { cursor: grab; }
-.stage canvas.dragging { cursor: grabbing; }
+.stage > canvas[hidden] { display: none; }
+.stage > canvas { cursor: grab; }
+.stage > canvas.dragging { cursor: grabbing; }
 main > .hint { margin-bottom: 0; }
 
 /* Messages over the stage: loading, no WebGL, failed */
@@ -164,6 +169,48 @@ main > .hint { margin-bottom: 0; }
 }
 
 /* Overlays over the scene that players read or use: theme tokens (page UI) */
+/* The colour sampler (engine/sampler.js): a dot on the pixel being read, and a loupe beside it
+   with the pixels round it enlarged, the middle one's colour as a flat swatch and its numbers */
+.loupe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 122px;
+  padding: 6px;
+  background: var(--bg);
+  color: var(--heading);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  pointer-events: none;
+  will-change: transform;   /* it moves every frame */
+}
+.loupe[hidden], .loupe-dot[hidden] { display: none; }
+.loupe-pixels { position: relative; }
+.loupe-pixels canvas { display: block; width: 108px; height: 108px; border-radius: 4px; image-rendering: pixelated; }
+.loupe-pixels::after {   /* the middle pixel: the one whose colour is shown */
+  content: "";
+  position: absolute;
+  left: 48px;
+  top: 48px;
+  width: 12px;
+  height: 12px;
+  box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--heading);
+}
+.loupe-swatch { height: 32px; margin-top: 6px; border: 1px solid var(--border); border-radius: 4px; }
+.loupe-text { margin-top: 4px; font-size: .8rem; font-weight: 700; line-height: 1.2; text-align: center; white-space: pre; font-variant-numeric: tabular-nums; }
+.loupe-dot {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--heading), inset 0 0 0 1.5px var(--heading);
+  pointer-events: none;
+  will-change: transform;
+}
 .key-chip {
   display: inline-block;
   min-width: 1.6em;
@@ -275,6 +322,7 @@ main > .hint { margin-bottom: 0; }
 .view-controls[hidden] { display: none; }
 .view-range { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--text); }
 .view-range input { width: 120px; height: 40px; accent-color: var(--btn); }
+.view-read { font-size: .9rem; font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; }   /* an exhibit's own readout among its controls */
 .view-note { margin: 8px 0 0; color: var(--heading); font-weight: 700; }
 .view-note[hidden] { display: none; }
 
