@@ -1,15 +1,16 @@
 /* Hall of Illusions — the spirit fox's model: APPSYCH_MUSEUM.fox
  *
  * Load after registry.js. Only the look and the fox's own motion (trot, sitting, tails, glow,
- * light motes) live here; following the character, catching up and warping are in engine/companion.js.
+ * light motes) live here; following the character, catching up and warping are in
+ * engine/companion.js.
  *
  * APPSYCH_MUSEUM.fox.create(THREE, pal, opts) → {
- *   root      a THREE.Group, paws at its origin, facing −z; script.js places and turns it
- *   extras    objects that live in world space (the light motes); script.js adds them to the
- *             scene once. They read root's position and turn in update().
+ *   root      a THREE.Group, paws at its origin, facing −z; the engine places and turns it
+ *   extras    objects that live in world space (the light motes); engine/companion.js adds them to
+ *             the scene once. They read root's position and turn in update().
  *   update(dt, s)   once per frame, after root is placed: s = { speed (m/s), sit (0 standing to
  *             1 sitting), reduced (reduced motion: no motes, no glow pulse, no tail sway) }
- *   fade(a)   how visible it is, 0 to 1 (script.js fades it out and in when it blinks to you)
+ *   fade(a)   how visible it is, 0 to 1 (the engine fades it when it blinks to you)
  * }
  * opts.glowTex: a soft round texture for the halo, the floor glow and the motes (kit.tex.glow).
  * opts.tails: how many tails, 1 to 9 (default TAILS; script.js passes ?dev&tails=<n>).
@@ -27,14 +28,32 @@
  * only, then the glow (so only its front surface shows, never the tails through the body), plus
  * the eyes, a halo, the floor glow and the motes: 6 draw calls. Its light on the floor is faked:
  * a soft glowing disc under it, not a light (a fifth real light would recompile every shader and
- * cost every pixel; plan, Implementation notes). It casts no shadow.
+ * cost every pixel). It casts no shadow.
+ *
+ * Why: a white fox with nine tails, your call. One blended body because separate meshes show
+ * their joins through a see-through glow; the tails stay blended in too (once the rump was lowered
+ * and the tails' roots made steeper with a narrower join, step 8c). ?dev&tails=<n> compares.
+ * Ray-marching it in a shader was rejected (too slow on Chromebooks). The look (step 8c, your
+ * review): the back curves down into the haunches; the face is flat round the eyes with cheeks and
+ * a slim snout set into it; the eyes lie flat on the face; the chest is small and stands upright
+ * over the front legs when it sits (SIT.chest).
+ * Pitfalls: boundingSphere is set by hand on the skinned meshes (computing it skins every vertex
+ * on the CPU); the two passes share one vertex shader so their depths match. Blends between pieces
+ * of one tail made rings (now one smooth curve blended by 0.003); leg tops outside the body showed
+ * as crescents; blending the legs by 0.1 webbed them; tails spread 160° stuck out like arms (140°);
+ * a wide tail join (0.06) puffed the rump out (now 0.035). A squash under 1 in a piece's s widens
+ * it along that axis (the skull and cheeks use it). Re-solve SIT if a leg's points move (the
+ * haunches are their own pieces, so the hip bone stays put). The eyes are flat ovals found by
+ * stepping from in front of the face onto its surface, laid along its normal 1.2 mm out, drawn
+ * after the glow with a polygon offset: moving the skull or cheeks moves them; check them from the
+ * side and three-quarter front. The build takes about 0.3 s at load (step 12 checks Chromebooks).
  */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
   if (!M) return;
 
-  var TAILS = 9;          // the default (open question 2 in the plan: your call, nine)
+  var TAILS = 9;          // the default (your call: nine)
   var MAX_TAILS = 9;
   var CELL = 0.012;       // the surface-nets grid (m): fine enough for the ears' edges and the tail tips
   var STRIDE = 0.75;      // metres a full trot cycle

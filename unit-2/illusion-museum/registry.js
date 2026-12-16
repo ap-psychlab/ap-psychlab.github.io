@@ -80,8 +80,9 @@
  *             there and return true; otherwise return false and leave out alone. The engine asks
  *             each room that has one, in directory order (the first true wins); everywhere else
  *             up is straight up (+y). The character, its camera, the fox and the sky light all
- *             follow it (plan, Implementation notes, Changeable "down"). Keep it cheap: it runs
- *             several times a frame.
+ *             follow it (where "up" is straight down, placing the character rolls half a turn
+ *             about its facing: engine/controller.js, placeAt()). Keep it cheap: it runs several
+ *             times a frame.
  *   Room ids so far (the hub's arches and doors name them; a door stays sealed until its room is
  *   registered): hub, balcony, depth, expectations, light-and-color, motion, gestalt-garden,
  *   attention; passages twisting-hall and spiral-stair. Directory order: hub 0, balcony 10,

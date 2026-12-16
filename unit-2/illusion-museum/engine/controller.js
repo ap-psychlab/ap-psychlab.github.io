@@ -23,7 +23,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
   E.followTarget = followTarget; E.frameAxes = frameAxes; E.goToStart = goToStart; E.letGo = letGo;
   E.placeAt = placeAt; E.stepCamera = stepCamera; E.stepController = stepController;
 
-  // the character and the camera (your playtest of Prototype v5; plan, Character, camera and controls)
+  // the character and the camera (your playtests of Prototype v5 and the museum)
   var MOVE = { walk: 1.9, run: 5.2 };                 // m/s; running is the default, Shift walks
   var CAM = { dist: 5.0, height: 1.55, pitch: 16, fov: 55, zoomMin: 0.45, zoomMax: 1.7, hideBelow: 0.7, followAfter: 1.2 };
   var BODY = { radius: 0.3, spheres: [0.65, 1.35], stepUp: 0.45, snap: 0.4, gravity: 20 };

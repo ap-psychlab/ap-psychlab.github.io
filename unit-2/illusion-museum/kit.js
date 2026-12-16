@@ -73,7 +73,7 @@
  *   the first exhibit that needs one.
  *   The apse ends in a sealed doorway, closed by a slab unless an annex names this room as its
  *   parent. Wall sconces stand on the piers between bays, and their light is registered with
- *   ctx.lamp (script.js lights the nearest few: Implementation notes in the plan).
+ *   ctx.lamp (the engine lights the nearest few: engine/scene.js, updateLamps()).
  *
  * TEXTURES AND MATERIALS (kit.tex, kit.mat) — all drawn on canvases at load; Lambert only.
  *   wall (ashlar courses, 1 m), stone, stoneDark, column (columns and their fallen drums), floor (slabs, 2.25 m), nave (slabs in long

@@ -8,6 +8,17 @@
    with a faint grid and a darker rib every 3 m, drawn in its shader, so the roll is plain to see;
    lamps on two faces every 6 m light it. Under reduced motion a ring at each end offers a fade to
    the other end (skips). The fox's warps skip it too; it has no warp point of its own.
+   Details that matter: the carry turns the character's position and velocity about the axis by
+   the change in twist between the old and new x, after each move and before the walls push you
+   out; the frame isn't turned (the eased "up" already rolls it), and the fox isn't carried (it
+   follows footsteps, which lie on the floor wherever they were made). A point placed inside the
+   tube isn't on its floor (you fall to the nearest face), so scripts walk in from x 10. The skip
+   rings show only under reduced motion (without it, the hall is the point): one lands you in the
+   wing at (50.2, 4, 0), the other just inside the arch (14.2, 0, 0) facing west. The tube casts
+   no shadow itself: a shell 0.3 m outside it (SHELL), drawn only into the shadow map, does (the
+   single surface casting onto itself showed acne in waves). Its ground hole ends at 47.25 m and
+   Expectations' starts at 47.35 m (holes mustn't overlap). On the directory's map it's drawn
+   under the rooms. Budget at step 10: 102 draw calls / 129k triangles inside; 480 collision boxes.
    Its corners dip below the ground as it rolls, so the hub leaves a hole in the ground there
    (below). */
 (function () {

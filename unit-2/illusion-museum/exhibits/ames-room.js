@@ -16,6 +16,21 @@
    colours), so no lamp gives the shape away; the statues' shading is baked the same way, facing
    the peephole, so both look alike. Every surface faces into the room (front faces only), so the
    From above view sees in, as into a doll's house.
+   Why it's made this way: one map from the peephole (not modelled corner by corner) lines up
+   everything exactly, and its strength is one number, A. Unlit with baked shading because a lamp
+   would shade the slanted walls differently and give the shape away (and a point light would dim
+   the far statue); one lamp light inside lights only you and the fox. The floor slopes because
+   real Ames rooms' floors do, and standing beside the two equal statues is the strongest reveal.
+   From above draws the room alone (the view's alone) against the dark gallery: drawn in place,
+   the wing's walls and vaults filled the picture. See it's hfov keeps both back corners on a
+   phone held upright. The painted cells are cut along every edge (paint()) rather than drawn
+   over each other, and the checkerboard is real quads (a texture on the slanted floor would warp
+   from the peephole); triangles are wound to face the room's middle (tri()); the painted front
+   wall sits 2 cm inside the wall, behind the near plane at the peephole. The material is
+   MeshBasicMaterial with vertex colours, tone-mapped like the rest. The nave-side frames round
+   the peephole and door are marked userData.notAlone, so From above leaves them out.
+   Walking in: the low door's threshold step (0.27 m) up to the sloping floor; collision slabs
+   behind the floor, ceiling and walls, and a cylinder round each statue.
    Reveal it: From above (an orbit), Side by side, and walking in through the low door: the two
    statues are the same size. Coordinates below are the wing's frame before its roll (kit.js,
    FRAME-LOCAL: x = v, y up from the floor, z = −u); ctx.kit and roomFrame() roll them. */

@@ -1,7 +1,7 @@
 /* Exhibit: the hollow mask (Depth bay 1 west, a pedestal). Format: registry.js, EXHIBIT.
    A plain plaster mask turns on a rod in its own dark gallery; as it turns away, its hollow back
    seems to bulge out as a second face turning the wrong way. Ported from Prototype v14 (step 9b),
-   the reference for its look: the plan's Design, Hollow mask, says why each choice was made.
+   the reference for its look; Why, below, says why each choice was made.
    - See it: straight on through a narrow lens (fov 8 from 33 units away), so there's almost no
      perspective: a hollow face turning one way then makes nearly the same picture as a solid face
      turning the other. From above and Side by side show what's really there.
@@ -11,6 +11,37 @@
      Face away jump instead of turning.
    - The model: MASK below (a height field; eye holes cut in the shader). Units: one is about
      9 cm; the space is in those units, the small model on the pedestal is scaled to 0.16 m a unit.
+   Why it's made this way (keep these unless a test shows otherwise):
+   - Realistic, upright, plain and one matte colour: the illusion is strongest for realistic
+     upright faces (Hill & Bruce 1993; Hill & Johnston 2007). Made in code; no scanned face needed.
+   - The narrow lens: without perspective a hollow face turning one way looks like a solid face
+     turning the other; at the first prototype's 26° the rim's near side grew and gave the hollow
+     away. Not narrower: the face would flatten, and views have only perspective cameras.
+   - Eye holes cut in the shader (maskEye(), alpha from a signed distance in face units, smoothed
+     by alphaToCoverage): a smooth outline at any size where a cut along the grid is jagged; dark
+     holes read as eyes from both sides. Past the almond's ends the distance must stay negative
+     (the min with the ends), or a dashed line runs across the face. inEye() is its CPU twin (the
+     occlusion bake skips the holes).
+   - Occlusion baked separately for each side and lighter than real (the back's especially), and
+     no cast shadows on it: full-strength occlusion darkened the hollow nose's pit (it reads as a
+     dark nose), and a cast shadow drew a band that read as hair.
+   - The key light low and in front (about 25° above the line of sight): the closer the light is
+     to the viewer, the more alike a hollow face and a solid one are shaded. A light turning with
+     the mask was rejected (a fixed light already shades the hollow side as a solid face lit from
+     the mirrored side). Light starts Above; Below (stronger on the hollow side) is the placard's
+     Try this; its buttons say "Light: Above / Below" because the From above view sits beside them.
+   - Light strengths (LIGHT) are tuned for the museum's ACES tone mapping (exposure 1.15), not the
+     prototype's Neutral: tune them here, the shape in the prototype (it renders much faster).
+   - The nose (step 9b): a profile rising from a slight dip at the root to a rounded tip on a
+     cross-section widening toward the base, nostril wings merged in, small dents for nostrils (the
+     first one was narrow and ended in a dark ledge that read as a snout); the lips fade smoothly
+     to the corners (a kink drew bright lines). The grid is mapped square to disk to egg outline,
+     200 × 200 in its space (160k triangles) for the thin features, 64 × 64 for the small model.
+   - Speed 15°/s by default (24 was too fast to see the flip); the small model is nearly twice
+     life size (at life size it was a speck from the nave). Leaving keeps its angle, light and
+     speed; it turns again next time.
+   - Rejected reveals: cut in half (the hollow half still looked convex), painted stripes
+     (reinterpreted with the shading), red-cyan 3D (no glasses).
    Colours: --art-plaster, --art-mask-stand and the gallery's lights --art-mask-key, --art-mask-fill,
    --art-mask-ground (style.css). */
 (function () {

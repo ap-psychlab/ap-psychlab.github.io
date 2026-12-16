@@ -7,7 +7,7 @@
  * it, thin legs with rounded feet, and only shadow and two light green eyes inside the hood.
  *
  * APPSYCH_MUSEUM.traveler.create(THREE, pal) → {
- *   root     a THREE.Group, feet at its origin, facing −z; script.js places and turns it
+ *   root     a THREE.Group, feet at its origin, facing −z; the engine places and turns it
  *   height   1.6 (m)
  *   update(dt, speed, o)   once per frame: speed in m/s; o = { walk, run, reduced } (the walking
  *            and running speeds, so the stride blends between them; reduced: no blinking)
@@ -15,11 +15,27 @@
  * Colours: the --art-robe-*, --art-legs, --art-hood-shade and --art-eyes group in style.css
  * (pal, camelCase without the prefix).
  *
- * How it's built (plan, Implementation notes, The Traveler): every piece is rings of points
+ * How it's built (Why, below): every piece is rings of points
  * (row 0 is the piece's edge) on one robe shape (PROF); v is metres from each piece's edge, so
  * the gold band at the texture's top edges every piece. The skirt, sleeves and back cape move
  * each frame from stored copies of their vertices; the skirt tents out over the legs (legSpan())
  * and the back cape lifts out over the sleeves (overSleeves()), so nothing comes through the cloth.
+ *
+ * Why (your calls and playtests): one character, no picker; no scarf (too like other games), no
+ * hands (open cuffs), no face but two eyes in the hood's shadow. Made in code: asset kits were
+ * tried and rejected (Quaternius's robot, Kenney's blocky character, Kenney's bodies in a robe).
+ * The cloth is partly self-lit (LIFT 0.6): under real lighting the back read almost black; 0.6
+ * keeps the green without washing out the front. The cloth moves out of the way of the limbs
+ * rather than the limbs swinging only as far as clears it (that looked stiff); the run's swing
+ * was still made smaller in step 8c (arms less at a run than at a walk).
+ * The cloth around the limbs: deform() asks legSpan() for each leg's front and back at a
+ * vertex's height (from this frame's hip and knee angles, so the legs are set first in update())
+ * and moves every skirt vertex within 16 cm of the leg by what the robe's own surface there
+ * needs, so the layered panels keep their order. The cape: each sleeve is a line of level rings
+ * (sleeveLine(), after the sleeves move), and any cape vertex a ring would reach moves straight
+ * out from the body's axis (overSleeves()); the cuff ring is tilted, so it counts 10 cm below its
+ * centre (CUFF_BELOW), and the gap (CAPE_GAP) is 2 cm because the cape's triangles are coarser
+ * than its vertices. The motif strip runs down the cape's middle, where the sleeves never push.
  */
 (function () {
   'use strict';
