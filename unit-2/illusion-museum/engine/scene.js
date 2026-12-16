@@ -38,6 +38,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     'robe', 'robe-cape', 'robe-gold', 'robe-key', 'robe-line', 'robe-fold-dark', 'robe-fold-light', 'robe-motif',
     'legs', 'hood-shade', 'eyes', 'fox-core', 'fox-rim', 'fox-eye', 'fox-glow', 'ring', 'gallery', 'moon', 'moon-glow', 'beam',
     'plaster', 'mask-stand', 'mask-key', 'mask-fill', 'mask-ground', 'tube-floor', 'tube-a', 'tube-ceil', 'tube-b',
+    'hall-sun', 'hall-moon', 'hall-banner-day', 'hall-banner-night',
     'ames-wall', 'ames-trim', 'ames-ceil', 'ames-tile-a', 'ames-tile-b', 'ames-window', 'ames-statue'];
   var pal = {};
   (function () {

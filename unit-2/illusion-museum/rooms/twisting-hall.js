@@ -18,9 +18,16 @@
    no shadow itself: a shell 0.3 m outside it (SHELL), drawn only into the shadow map, does (the
    single surface casting onto itself showed acne in waves). Its ground hole ends at 47.25 m and
    Expectations' starts at 47.35 m (holes mustn't overlap). On the directory's map it's drawn
-   under the rooms. Budget at step 10: 102 draw calls / 129k triangles inside; 480 collision boxes.
-   Its corners dip below the ground as it rolls, so the hub leaves a hole in the ground there
-   (below). */
+   under the rooms. Its corners dip below the ground as it rolls, so the hub leaves a hole in the
+   ground there (below).
+   Its ends (step 10c; buildEnds(), below): a gold sun medallion and two warm banners inside the
+   rotunda mouth, a pale moon and two blue banners inside the far one, each hanging toward its own
+   end's floor, so they turn slowly in view as you walk and are upright when you arrive (rejected:
+   guardian statues at each mouth, one big centrepiece past the far mouth). Walking close to a
+   side wall, the follow camera pulls in as it passes a banner, as it does past a column.
+   Budget at step 10c: 94–144 draw calls / 117k–167k triangles walking through (the most looking
+   back down the hall from the far end; the ends add 4 calls and 1.2k triangles); 486 collision
+   boxes. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -162,6 +169,160 @@
           ctx.lamp({ at: [xm, TWIST.axisY, 0], power: 7, range: 8 });
         }
       }
+
+      buildEnds(ctx);
     }
   });
+
+  /* ---------- The ends: a sun (rotunda end) and a moon (far end), each with two banners ----------
+     Each end's pieces are built upright in a local frame (x along the hall, y up from that end's
+     floor, z across it) and turned with the tube at their x (endMatrix), like its lamps, so from
+     the other end they hang the wrong way up and right themselves as you walk. ENDS: where they
+     hang and how big; the medallion is small because the tube is 4 m high and the follow camera
+     rides at about 2.9 m (its sphere 0.22 m): its lower edge stays above 3.15 m. Each piece has a
+     thin collision box, so the camera stops short of it instead of passing through (they're all
+     above 2.4 m, out of the character's reach). The banners sway in their shader (uSway, set by
+     ctx.animate, so they hang still under reduced motion); they don't cast shadows. */
+  var ENDS = { sunX: 17.5, moonX: 46.5, discY: 3.57, discR: 0.38, bannerS: 1.4, bannerW: 0.6, top: 3.96, low: 2.4, notch: 0.24 };
+  function endMatrix(THREE, x) {
+    return new THREE.Matrix4().makeTranslation(0, TWIST.axisY, 0)
+      .multiply(new THREE.Matrix4().makeRotationX(angle(x)))
+      .multiply(new THREE.Matrix4().makeTranslation(0, -TWIST.axisY, 0));
+  }
+  function buildEnds(ctx) {
+    var THREE = ctx.THREE, k = ctx.kit, pal = ctx.pal, C = M.collision, V3 = THREE.Vector3;
+    var E = ENDS, css = function (c) { return '#' + c.getHexString(); };
+    // a shape in the (z, y) plane facing along x, extruded depth d and centred on x0
+    function relief(shapes, d, x0, y0) {
+      var g = new THREE.ExtrudeGeometry(shapes, { depth: d, bevelEnabled: false, curveSegments: 16 });
+      g.translate(0, 0, -d / 2); g.rotateY(Math.PI / 2);   // shape x → −z, depth → x
+      g.translate(x0, y0, 0);
+      return g;
+    }
+    function circle(r, cx, cy) { var s = new THREE.Shape(); s.absarc(cx || 0, cy || 0, r, 0, Math.PI * 2, false); return s; }
+    function star(cx, cy, r) {   // a four-pointed star
+      var s = new THREE.Shape();
+      for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4 + Math.PI / 2, rr = i % 2 ? r * 0.35 : r; if (i) s.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); else s.moveTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); }
+      return s;
+    }
+    var L = function (c, glow) { var m = new THREE.MeshLambertMaterial({ color: c, emissive: c.clone().multiplyScalar(glow) }); return m; };
+    var sunMat = L(pal.hallSun, 0.35), moonMat = L(pal.hallMoon, 0.3), nightMat = L(pal.hallBannerNight, 0.15);
+    sunMat.name = 'hall-sun'; moonMat.name = 'hall-moon'; nightMat.name = 'hall-night';
+    function put(g, x, mat) { g.applyMatrix4(endMatrix(THREE, x)); k.addWorld(g, mat, { shadow: false }); }
+    function box(x, y, z, hx, hy, hz) {   // a collision box in the end's local frame
+      var m = endMatrix(THREE, x), c = new V3(x, y, z).applyMatrix4(m);
+      var ay = new V3(0, 1, 0).transformDirection(m), az = new V3(0, 0, 1).transformDirection(m);
+      k.collide(new C.Box(c, new V3(1, 0, 0), ay, az, new V3(hx, hy, hz)));
+    }
+
+    // the sun: a gold disc with twelve rays, long and short
+    var X = E.sunX, rays = [];
+    for (var i = 0; i < 12; i++) {
+      var a = i * Math.PI / 6, R = i % 2 ? 0.31 : E.discR, s = new THREE.Shape();
+      var pt = function (r, w) { return [r * Math.cos(a) - w * Math.sin(a), r * Math.sin(a) + w * Math.cos(a)]; };
+      var p0 = pt(0.2, -0.055), p1 = pt(R, 0), p2 = pt(0.2, 0.055);
+      s.moveTo(p0[0], p0[1]); s.lineTo(p1[0], p1[1]); s.lineTo(p2[0], p2[1]); s.lineTo(p0[0], p0[1]);
+      rays.push(s);
+    }
+    put(relief(rays, 0.07, X, E.discY), X, sunMat);
+    put(relief([circle(0.21)], 0.15, X, E.discY), X, sunMat);
+    put(relief([circle(0.15)], 0.19, X, E.discY), X, sunMat);   // a raised centre, so it reads as carved
+    // the moon: a blue disc with a pale crescent and three stars standing out of both faces
+    X = E.moonX;
+    var r1 = 0.27, r2 = 0.235, cx = 0.11, cy = 0.04, d = Math.hypot(cx, cy), th = Math.atan2(cy, cx);
+    var aa = (r1 * r1 - r2 * r2 + d * d) / (2 * d), hh = Math.sqrt(r1 * r1 - aa * aa), beta = Math.atan2(hh, aa), gam = Math.atan2(hh, aa - d);
+    var cres = new THREE.Shape(), n = 32;
+    for (i = 0; i <= n; i++) { var f = th + beta + (2 * Math.PI - 2 * beta) * i / n; if (i) cres.lineTo(r1 * Math.cos(f), r1 * Math.sin(f)); else cres.moveTo(r1 * Math.cos(f), r1 * Math.sin(f)); }
+    for (i = 1; i <= n; i++) { var q = th + (2 * Math.PI - gam) - (2 * Math.PI - 2 * gam) * i / n; cres.lineTo(cx + r2 * Math.cos(q), cy + r2 * Math.sin(q)); }
+    put(relief([cres, star(0.15, 0.07, 0.06), star(0.07, -0.15, 0.04), star(0.26, -0.15, 0.035)], 0.13, X, E.discY), X, moonMat);
+    put(relief([circle(E.discR)], 0.07, X, E.discY), X, nightMat);
+    [E.sunX, E.moonX].forEach(function (x) {
+      put(new THREE.BoxGeometry(0.1, 0.14, 0.14).translate(x, 3.93, 0), x, k.mat.stoneDark);   // the hanger
+      box(x, E.discY, 0, 0.1, E.discR, E.discR);
+    });
+
+    // the banners: one mesh for all four, coloured from one canvas (day on the left, night on the right)
+    var cv = document.createElement('canvas'), em = document.createElement('canvas');
+    cv.width = em.width = 384; cv.height = em.height = 512;
+    var g = cv.getContext('2d'), ge = em.getContext('2d');
+    ge.fillStyle = '#000'; ge.fillRect(0, 0, 384, 512);
+    [0, 1].forEach(function (e) {
+      var x0 = e * 192, base = css(e ? pal.hallBannerNight : pal.hallBannerDay), trim = css(e ? pal.hallMoon : pal.hallSun);
+      g.fillStyle = base; g.fillRect(x0, 0, 192, 512);
+      [g, ge].forEach(function (c) {
+        c.fillStyle = trim; c.strokeStyle = trim;
+        c.fillRect(x0 + 12, 0, 6, 512); c.fillRect(x0 + 174, 0, 6, 512);   // side trims
+        c.fillRect(x0 + 12, 40, 168, 6); c.fillRect(x0 + 12, 392, 168, 6);   // bands
+        var mx = x0 + 96, my = 170;
+        c.beginPath();
+        if (!e) {   // a sun
+          c.arc(mx, my, 32, 0, Math.PI * 2); c.fill();
+          for (var j = 0; j < 12; j++) {
+            var b = j * Math.PI / 6, rr = j % 2 ? 52 : 62;
+            c.beginPath(); c.moveTo(mx + 38 * Math.cos(b - 0.17), my + 38 * Math.sin(b - 0.17));
+            c.lineTo(mx + rr * Math.cos(b), my + rr * Math.sin(b)); c.lineTo(mx + 38 * Math.cos(b + 0.17), my + 38 * Math.sin(b + 0.17)); c.fill();
+          }
+        } else {    // a crescent and stars
+          c.arc(mx, my, 54, 0, Math.PI * 2); c.fill();
+          c.fillStyle = c === g ? base : '#000';
+          c.beginPath(); c.arc(mx + 22, my - 8, 47, 0, Math.PI * 2); c.fill();
+          c.fillStyle = trim;
+          [[mx + 30, my - 12, 11], [mx + 14, my + 28, 7], [mx + 52, my + 30, 6]].forEach(function (st) {
+            c.beginPath();
+            for (var j = 0; j < 8; j++) { var b = j * Math.PI / 4 - Math.PI / 2, rr = j % 2 ? st[2] * 0.35 : st[2]; c.lineTo(st[0] + rr * Math.cos(b), st[1] + rr * Math.sin(b)); }
+            c.fill();
+          });
+        }
+        // three diamonds down the middle
+        [270, 314, 352].forEach(function (y, j) {
+          var w = 12 - j * 2; c.beginPath(); c.moveTo(mx, y - w); c.lineTo(mx + w, y); c.lineTo(mx, y + w); c.lineTo(mx - w, y); c.fill();
+        });
+      });
+      // a slightly darker hem below the lower band
+      g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x0, 398, 192, 114);
+    });
+    function tex(c) { var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+    var bannerMat = new THREE.MeshLambertMaterial({ map: tex(cv), emissive: 0xffffff, emissiveMap: tex(em), emissiveIntensity: 0.28, side: THREE.DoubleSide });
+    bannerMat.name = 'hall-banners';
+    var sway = { value: 0 };
+    bannerMat.onBeforeCompile = function (sh) {
+      sh.uniforms.uSway = sway;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aT; attribute float aPh; uniform float uSway;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+          ' transformed.x += aT * aT * 0.07 * sin(uSway * 0.8 + aPh) + aT * 0.012 * sin(uSway * 2.3 + aPh * 2.0 + aT * 4.0);');
+    };
+    bannerMat.customProgramCacheKey = function () { return 'twisting-hall-banners'; };
+    var pos = [], nor = [], uv = [], at = [], ph = [], idx = [], COLS = 4, ROWS = 9;
+    [[E.sunX, 0, -1], [E.moonX, 1, 1]].forEach(function (end) {
+      var x = end[0], e = end[1], m = endMatrix(THREE, x), nrm = new V3(end[2], 0, 0);
+      [-1, 1].forEach(function (side) {
+        var base = pos.length / 3, zc = side * E.bannerS;
+        for (var r = 0; r <= ROWS; r++) {
+          for (var c = 0; c <= COLS; c++) {
+            var off = -E.bannerW / 2 + E.bannerW * c / COLS, bottom = E.low + E.notch * (1 - Math.abs(off) / (E.bannerW / 2));
+            var y = E.top - (E.top - bottom) * r / ROWS, p = new V3(x, y, zc + off).applyMatrix4(m);
+            pos.push(p.x, p.y, p.z); nor.push(nrm.x, nrm.y, nrm.z);
+            uv.push(e * 0.5 + 0.5 * c / COLS, (y - E.low) / (E.top - E.low));
+            at.push((E.top - y) / (E.top - E.low)); ph.push(e * 1.7 + side * 0.9);
+            if (r < ROWS && c < COLS) { var b = base + r * (COLS + 1) + c; idx.push(b, b + COLS + 1, b + 1, b + 1, b + COLS + 1, b + COLS + 2); }
+          }
+        }
+        put(new THREE.BoxGeometry(0.05, 0.05, E.bannerW + 0.12).translate(x, E.top + 0.01, zc), x, k.mat.stoneDark);   // the rod
+        box(x, (E.top + E.low) / 2, zc, 0.12, (E.top - E.low) / 2, E.bannerW / 2 + 0.06);
+      });
+    });
+    var bg = new THREE.BufferGeometry();
+    bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    bg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    bg.setAttribute('aT', new THREE.Float32BufferAttribute(at, 1));
+    bg.setAttribute('aPh', new THREE.Float32BufferAttribute(ph, 1));
+    bg.setIndex(idx);
+    var banners = new THREE.Mesh(bg, bannerMat);
+    banners.name = 'twisting-hall-banners';
+    banners.receiveShadow = true;
+    bg.computeBoundingSphere(); bg.boundingSphere.radius += 0.2;   // the sway moves them a little past their bounds
+    k.object(banners);
+    ctx.animate(function (t) { sway.value = t; });
+  }
 })();

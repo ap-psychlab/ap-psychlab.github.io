@@ -25,6 +25,8 @@
   --art-mask-key: #FFF1E0; --art-mask-fill: #DDE6FF; --art-mask-ground: #5A4E44;
   /* The twisting hall (rooms/twisting-hall.js): a tint for each face, so the roll is plain to see */
   --art-tube-floor: #E2CFAE; --art-tube-a: #E9D2C6; --art-tube-ceil: #BFC8D6; --art-tube-b: #CFDCC4;
+  /* …and its ends: a gold sun with warm banners at the rotunda end, a pale moon with blue ones at the far end */
+  --art-hall-sun: #E9B44C; --art-hall-moon: #E3E9F4; --art-hall-banner-day: #B5563B; --art-hall-banner-night: #2E4877;
   /* The Ames room (exhibits/ames-room.js): an evenly lit painted room with a checkered floor */
   --art-ames-wall: #E6D8BD; --art-ames-trim: #7E5E45; --art-ames-ceil: #F1E9DA;
   --art-ames-tile-a: #EFE5D0; --art-ames-tile-b: #6F4034; --art-ames-window: #A7C6DE; --art-ames-statue: #D8CDB9;
