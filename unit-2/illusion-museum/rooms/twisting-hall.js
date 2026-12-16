@@ -20,12 +20,12 @@
    Expectations' starts at 47.35 m (holes mustn't overlap). On the directory's map it's drawn
    under the rooms. Its corners dip below the ground as it rolls, so the hub leaves a hole in the
    ground there (below).
-   Its ends (step 10c; buildEnds(), below): a gold sun medallion and two warm banners inside the
-   rotunda mouth, a pale moon and two blue banners inside the far one, each hanging toward its own
+   Its ends (step 10c; buildEnds(), below): a gold sun medallion and two warm banners just outside
+   the rotunda mouth, a pale moon and two blue banners just outside the far one, each hanging toward its own
    end's floor, so they turn slowly in view as you walk and are upright when you arrive (rejected:
    guardian statues at each mouth, one big centrepiece past the far mouth). Walking close to a
    side wall, the follow camera pulls in as it passes a banner, as it does past a column.
-   Budget at step 10c: 94–144 draw calls / 117k–167k triangles walking through (the most looking
+   Budget at step 10c: 94–142 draw calls / 117k–167k triangles walking through (the most looking
    back down the hall from the far end; the ends add 4 calls and 1.2k triangles); 486 collision
    boxes. */
 (function () {
@@ -175,15 +175,19 @@
   });
 
   /* ---------- The ends: a sun (rotunda end) and a moon (far end), each with two banners ----------
-     Each end's pieces are built upright in a local frame (x along the hall, y up from that end's
-     floor, z across it) and turned with the tube at their x (endMatrix), like its lamps, so from
-     the other end they hang the wrong way up and right themselves as you walk. ENDS: where they
-     hang and how big; the medallion is small because the tube is 4 m high and the follow camera
+     Each end's pieces hang just outside the tube, on the stone round its mouth (the vestibule's
+     wall on the rotunda side, the Expectations entry wall's inner face at the far end), from
+     brackets set into the wall just above the opening, so they're square to their own floor (in
+     the tube's first and last metres they'd already be turned a little). They're built upright in
+     a local frame (x along the hall, y up from that end's floor, z across it) and turned by the
+     tube's roll at their x (endMatrix: none at the rotunda end, half a turn at the far end), so
+     from the other end they hang the wrong way up and right themselves as you walk. ENDS: where
+     they hang (sunX, moonX) and the wall faces behind them (sunWall, moonWall), and how big; the medallion is small because the tube is 4 m high and the follow camera
      rides at about 2.9 m (its sphere 0.22 m): its lower edge stays above 3.15 m. Each piece has a
      thin collision box, so the camera stops short of it instead of passing through (they're all
      above 2.4 m, out of the character's reach). The banners sway in their shader (uSway, set by
      ctx.animate, so they hang still under reduced motion); they don't cast shadows. */
-  var ENDS = { sunX: 17.5, moonX: 46.5, discY: 3.57, discR: 0.38, bannerS: 1.4, bannerW: 0.6, top: 3.96, low: 2.4, notch: 0.24 };
+  var ENDS = { sunX: 16.45, sunWall: 16.7, moonX: 48.05, moonWall: 47.8, discY: 3.57, discR: 0.38, bannerS: 1.4, bannerW: 0.6, top: 3.96, low: 2.4, notch: 0.24 };
   function endMatrix(THREE, x) {
     return new THREE.Matrix4().makeTranslation(0, TWIST.axisY, 0)
       .multiply(new THREE.Matrix4().makeRotationX(angle(x)))
@@ -236,8 +240,12 @@
     for (i = 1; i <= n; i++) { var q = th + (2 * Math.PI - gam) - (2 * Math.PI - 2 * gam) * i / n; cres.lineTo(cx + r2 * Math.cos(q), cy + r2 * Math.sin(q)); }
     put(relief([cres, star(0.15, 0.07, 0.06), star(0.07, -0.15, 0.04), star(0.26, -0.15, 0.035)], 0.13, X, E.discY), X, moonMat);
     put(relief([circle(E.discR)], 0.07, X, E.discY), X, nightMat);
-    [E.sunX, E.moonX].forEach(function (x) {
-      put(new THREE.BoxGeometry(0.1, 0.14, 0.14).translate(x, 3.93, 0), x, k.mat.stoneDark);   // the hanger
+    // a stone arm from the wall face out to x, at height y and z across, just above the opening
+    function arm(x, wall, y, z, w) { put(new THREE.BoxGeometry(Math.abs(wall - x) + 0.05, 0.08, w).translate((x + wall) / 2, y, z), x, k.mat.stoneDark); }
+    [[E.sunX, E.sunWall], [E.moonX, E.moonWall]].forEach(function (xw) {
+      var x = xw[0];
+      put(new THREE.BoxGeometry(0.1, 0.16, 0.12).translate(x, 3.94, 0), x, k.mat.stoneDark);   // the hanger
+      arm(x, xw[1], 4.04, 0, 0.12);
       box(x, E.discY, 0, 0.1, E.discR, E.discR);
     });
 
@@ -293,8 +301,8 @@
     };
     bannerMat.customProgramCacheKey = function () { return 'twisting-hall-banners'; };
     var pos = [], nor = [], uv = [], at = [], ph = [], idx = [], COLS = 4, ROWS = 9;
-    [[E.sunX, 0, -1], [E.moonX, 1, 1]].forEach(function (end) {
-      var x = end[0], e = end[1], m = endMatrix(THREE, x), nrm = new V3(end[2], 0, 0);
+    [[E.sunX, 0, -1, E.sunWall], [E.moonX, 1, 1, E.moonWall]].forEach(function (end) {
+      var x = end[0], e = end[1], wall = end[3], m = endMatrix(THREE, x), nrm = new V3(end[2], 0, 0);
       [-1, 1].forEach(function (side) {
         var base = pos.length / 3, zc = side * E.bannerS;
         for (var r = 0; r <= ROWS; r++) {
@@ -307,7 +315,8 @@
             if (r < ROWS && c < COLS) { var b = base + r * (COLS + 1) + c; idx.push(b, b + COLS + 1, b + 1, b + 1, b + COLS + 1, b + COLS + 2); }
           }
         }
-        put(new THREE.BoxGeometry(0.05, 0.05, E.bannerW + 0.12).translate(x, E.top + 0.01, zc), x, k.mat.stoneDark);   // the rod
+        put(new THREE.BoxGeometry(0.05, 0.05, E.bannerW + 0.12).translate(x, E.top + 0.02, zc), x, k.mat.stoneDark);   // the rod
+        arm(x, wall, 4.04, zc - E.bannerW / 2 - 0.03, 0.05); arm(x, wall, 4.04, zc + E.bannerW / 2 + 0.03, 0.05);
         box(x, (E.top + E.low) / 2, zc, 0.12, (E.top - E.low) / 2, E.bannerW / 2 + 0.06);
       });
     });
