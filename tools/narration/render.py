@@ -1,0 +1,99 @@
+"""Render a lesson's narration with Kokoro: one small MP3 per narration line, plus narration.js.
+
+  python tools/narration/render.py unit-0/normal-distributions --slides 1-1,1-2 \
+      --model ~/kokoro/model/kokoro-v1.0.onnx --voices ~/kokoro/model/voices-v1.0.bin
+
+Writes <activity>/assets/narration/<slide>-<line>.mp3 (48 kbps mono, 24 kHz) and rewrites
+<activity>/narration.js (APPSYCH_ND.narration: the voice and each rendered line's length in ms),
+keeping the lines rendered before. --slides limits it to some slides (after a wording change,
+re-render only that slide); without it every slide is rendered. --voice (default af_heart) and
+--speed (default 1.0) are recorded in narration.js. --dry prints the words and their phonemes.
+
+The words come from the activity's lesson.js through tools/narration/lines.js (node). A line's
+`say` field replaces its text for the voice only (to spell out a number or fix a pronunciation).
+
+Setup (once; Python 3.12, because spaCy has no 3.13 wheel yet; everything comes from PyPI and GitHub):
+  uv venv --python 3.12 v312 && . v312/bin/activate
+  uv pip install kokoro-onnx soundfile "misaki[en]"
+  model files: kokoro-v1.0.onnx and voices-v1.0.bin from
+    https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
+  ffmpeg with libmp3lame on the path.
+Kokoro-82M: Apache 2.0. Pronunciation is misaki (Kokoro's own), with espeak for words it lacks.
+"""
+import argparse, json, os, re, subprocess, sys, tempfile
+import numpy as np
+import soundfile as sf
+
+ap = argparse.ArgumentParser()
+ap.add_argument("activity")
+ap.add_argument("--slides", default="")
+ap.add_argument("--voice", default="af_heart")
+ap.add_argument("--speed", type=float, default=1.0)
+ap.add_argument("--model", default=os.path.expanduser("~/kokoro/model/kokoro-v1.0.onnx"))
+ap.add_argument("--voices", default=os.path.expanduser("~/kokoro/model/voices-v1.0.bin"))
+ap.add_argument("--dry", action="store_true")
+args = ap.parse_args()
+
+here = os.path.dirname(os.path.abspath(__file__))
+act = os.path.abspath(args.activity)
+lines = json.loads(subprocess.check_output(["node", os.path.join(here, "lines.js"), act]))
+want = set(x for x in args.slides.split(",") if x)
+if want: lines = [l for l in lines if l["id"] in want]
+if not lines: sys.exit("No lines to render (check --slides).")
+
+from misaki import en, espeak
+g2p = en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False))
+def phonemes(text):
+    text = text.replace("’", "'").replace("–", " to ").replace("−", "minus ").replace("÷", " divided by ")
+    return g2p(text)[0]
+
+if args.dry:
+    for l in lines: print(l["id"], l["n"], l["text"], "\n   ", phonemes(l["text"]))
+    sys.exit(0)
+
+from kokoro_onnx import Kokoro
+kokoro = Kokoro(args.model, args.voices)
+out_dir = os.path.join(act, "assets", "narration")
+os.makedirs(out_dir, exist_ok=True)
+
+# Keep what was rendered before
+manifest_path = os.path.join(act, "narration.js")
+done = {}
+if os.path.exists(manifest_path):
+    m = re.search(r"narration = (\{.*\});", open(manifest_path).read(), re.S)
+    if m:
+        old = json.loads(m.group(1))
+        if old.get("voice") == args.voice and old.get("speed") == args.speed: done = old.get("lines", {})
+        else: print("Voice or speed changed: lines rendered before are dropped from narration.js; render every slide again.")
+
+def trim(x, sr, pad=0.05, floor=0.004):
+    """Cut the silence at both ends, leaving a short pad, so lines follow each other evenly."""
+    loud = np.where(np.abs(x) > floor)[0]
+    if not len(loud): return x
+    a, b = max(0, loud[0] - int(pad * sr)), min(len(x), loud[-1] + int(pad * sr))
+    return x[a:b]
+
+for l in lines:
+    samples, sr = kokoro.create(phonemes(l["text"]), voice=args.voice, speed=args.speed, is_phonemes=True)
+    samples = trim(np.asarray(samples, dtype=np.float32), sr)
+    name = "%s-%d.mp3" % (l["id"], l["n"])
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f: wav = f.name
+    sf.write(wav, samples, sr)
+    subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-codec:a", "libmp3lame", "-b:a", "48k", os.path.join(out_dir, name)])
+    os.unlink(wav)
+    ms = int(round(len(samples) / sr * 1000))
+    row = done.setdefault(l["id"], [])
+    while len(row) < l["n"]: row.append(None)
+    row[l["n"] - 1] = ms
+    print("%-12s %5d ms  %s" % (name, ms, l["text"][:70]))
+
+order = sorted(done, key=lambda k: [int(p) for p in k.split("-")])
+body = json.dumps({"voice": args.voice, "speed": args.speed, "lines": {k: done[k] for k in order}}, indent=2)
+body = re.sub(r"\[\s+([^\]]+?)\s+\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", body)
+with open(manifest_path, "w") as f:
+    f.write("/* Narration audio for this lesson: which lines have a recording (assets/narration/<slide>-<line>.mp3)\n"
+            " * and how long each is, in ms (null: no recording; the line is shown as text only).\n"
+            " * Written by tools/narration/render.py; don't edit by hand. */\n"
+            "window.APPSYCH_ND = window.APPSYCH_ND || {};\n"
+            "window.APPSYCH_ND.narration = " + body + ";\n")
+print("Wrote", os.path.relpath(manifest_path))

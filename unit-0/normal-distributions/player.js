@@ -14,8 +14,13 @@
  *                                                                  replaces the words "Your turn")
  *   stage      { enter(slide), cue(slide, i), tick(dt) → busy, leave(slide),
  *                turn(slide, body, api) → { auto() }, getData(), setData(d) }
- *   card, bar, start      elements: the side card, the control bar under the stage, and the big
- *                         start button over the stage
+ *   card, bar, start      elements: the side card, the control bar, and the start cover over the
+ *                         stage: its [data-start="quiet"] button starts the lesson, and its
+ *                         [data-start="sound"] button (shown only when there is audio) turns the
+ *                         title bar's sound on first
+ *   audio      optional narration: { base: "assets/narration/", lines: { "1-1": [4935, null, …] } }:
+ *              for each slide, each line's recording length in ms (null: none). Line n of slide
+ *              1-1 is <base>1-1-<n>.mp3, n from 1.
  *   dev        true adds a jump menu and "Complete this Your turn" under the card
  * })  →  { go(i), play(), pause(), setActive(bool), setPace(x), restart(), index(), count(),
  *          advance(ms), indexOf(id), wake(), state() }
@@ -24,7 +29,15 @@
  * its length unless it gives ms) and cue(slide, i) runs as line i appears; a line with wait: true
  * also waits until the stage is idle. After the last line a slide with a turn waits for the
  * student (api.done) and then shows Continue; one without moves on by itself. Next, Back and
- * Replay always work. Narration audio (a later step) will replace the worked-out times.
+ * Replay always work.
+ *
+ * Narration audio plays only while the title bar's sound is on (APPSYCH_UI.sound; off on every
+ * page load) and only for lines that have a recording. A spoken line lasts as long as its
+ * recording (the audio's own "ended", then a short gap) instead of its worked-out time; the words
+ * still show on the card. Pausing, a cover and leaving the mode pause the audio; the pace setting
+ * is its playback speed. A recording that fails to load falls back to the worked-out time. One
+ * <audio> element is reused for every line (a phone lets it play again only because the first
+ * play came from a tap).
  *
  * One clock: the player's frame loop calls stage.tick(dt) and advances the lines, and stops while
  * paused, while APPSYCH_UI.pause reports a cover (a popover, a dialog, a hidden tab) and while
@@ -42,7 +55,7 @@
  */
 window.APPSYCH_LESSON = (function () {
   'use strict';
-  const VERSION = 1, END_PAUSE = 1300;
+  const VERSION = 1, END_PAUSE = 1300, LINE_GAP = 450, AUDIO_WAIT = 6000;
   const ICON = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14"/><path d="M16 5v14"/></svg>',
@@ -58,6 +71,33 @@ window.APPSYCH_LESSON = (function () {
     const params = new URLSearchParams(location.search);
     let i = 0, cur = null, line = -1, tLine = 0, tEnd = 0, phase = 'lines';
     let playing = false, started = false, active = true, covered = UI.pause.active(), pace = 1, raf = 0, last = 0, turnCtl = null;
+    // Narration: speaking = this line has a recording that is playing (or about to)
+    const aud = cfg.audio && window.Audio ? new Audio() : null, ahead = aud ? new Audio() : null;
+    let speaking = false, tAfter = 0, tWait = 0;
+    const running = () => playing && active && !covered;
+    const clip = (id, n) => cfg.audio.lines[id] && cfg.audio.lines[id][n] ? cfg.audio.base + id + '-' + (n + 1) + '.mp3' : null;
+    function playAudio() { const p = aud.play(); if (p && p.catch) p.catch(function () { /* still loading, or refused: step() falls back after AUDIO_WAIT */ }); }
+    function stopAudio() { if (aud) aud.pause(); speaking = false; }
+    function speak() {
+      stopAudio();
+      const src = aud && UI.sound.on ? clip(cur.id, line) : null;
+      if (!src) return;
+      speaking = true; tAfter = 0; tWait = 0;
+      aud.src = src; aud.playbackRate = pace;
+      if (running()) playAudio();
+      // Fetch the next line's recording now, so it starts without a wait
+      const nx = line + 1 < cur.lines.length ? clip(cur.id, line + 1) : (slides[i + 1] ? clip(slides[i + 1].id, 0) : null);
+      if (nx) { ahead.preload = 'auto'; ahead.src = nx; }
+    }
+    if (aud) {
+      aud.preload = 'auto';
+      aud.addEventListener('error', function () { speaking = false; });
+      UI.sound.onChange(function (on) {
+        if (!on) { if (speaking) tLine = aud.currentTime * 1000; stopAudio(); }
+        else if (phase === 'lines' && line >= 0) { tLine = 0; speak(); }
+      });
+    }
+
 
     slides.forEach(function (s) {
       s.lines = (s.lines || []).map(function (l) {
@@ -129,7 +169,8 @@ window.APPSYCH_LESSON = (function () {
     }
     function nextLine() {
       line++; tLine = 0;
-      if (line < cur.lines.length) { showLine(); stage.cue(cur, line); return; }
+      if (line < cur.lines.length) { showLine(); stage.cue(cur, line); speak(); return; }
+      stopAudio();
       Array.prototype.forEach.call(el.lines.children, p => p.classList.remove('now'));
       if (cur.note) el.note.hidden = false;
       if (cur.turn) { phase = 'turn'; showTurn(); }
@@ -199,6 +240,7 @@ window.APPSYCH_LESSON = (function () {
     function go(k) {
       k = Math.max(0, Math.min(slides.length - 1, k));
       if (cur) stage.leave(cur);
+      stopAudio();
       i = k; cur = slides[i]; line = -1; phase = 'lines'; turnCtl = null;
       renderSlide();
       stage.enter(cur);
@@ -216,12 +258,18 @@ window.APPSYCH_LESSON = (function () {
       if (cfg.start) cfg.start.hidden = started;
     }
     function play() { playing = true; started = true; playUI(); kick(); }
-    function pause() { playing = false; playUI(); }
+    function pause() { playing = false; playUI(); if (aud) aud.pause(); }
     function step(dt) {
       const busy = stage.tick(dt);
       if (phase === 'lines') {
-        tLine += dt * pace;
         const L = cur.lines[line];
+        if (speaking) {
+          // The recording sets the pace: wait for its end, then a short gap
+          if (aud.ended) { tAfter += dt; if (tAfter >= LINE_GAP && !(L.wait && busy)) nextLine(); }
+          else if (aud.currentTime === 0) { tWait += dt; if (tWait > AUDIO_WAIT) { stopAudio(); tLine = 0; } }
+          return;
+        }
+        tLine += dt * pace;
         if (tLine >= L.ms && !(L.wait && busy)) nextLine();
       } else if (phase === 'done') {
         tEnd += dt;
@@ -235,8 +283,12 @@ window.APPSYCH_LESSON = (function () {
       step(dt);
       raf = requestAnimationFrame(frame);
     }
-    function kick() { if (!raf && playing && active && !covered) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-    UI.pause.onChange(function (on) { covered = on; kick(); });
+    function kick() {
+      if (!running()) return;
+      if (speaking && aud.paused && !aud.ended) playAudio();
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    }
+    UI.pause.onChange(function (on) { covered = on; if (on && aud) aud.pause(); kick(); });
 
     function restart() {
       const fresh = function () { stage.setData(null); started = false; pause(); go(0); };
@@ -260,7 +312,16 @@ window.APPSYCH_LESSON = (function () {
         UI.openModal('lsMenu', { backdropClose: true, onClose: function () { if (menuGo === 'restart') restart(); else if (menuGo != null) go(menuGo); } });
       }
     });
-    if (cfg.start) cfg.start.addEventListener('click', function () { play(); el.play.focus({ preventScroll: true }); });
+    if (cfg.start) {
+      const snd = q(cfg.start, '[data-start=sound]');
+      if (snd) snd.hidden = !aud;
+      cfg.start.addEventListener('click', function (e) {
+        const b = e.target.closest('[data-start]');
+        if (!b) return;
+        if (b.getAttribute('data-start') === 'sound') UI.sound.set(true);
+        play(); el.play.focus({ preventScroll: true });
+      });
+    }
     // Space or K plays and pauses, the arrow keys step, unless a control has the keys
     document.addEventListener('keydown', function (e) {
       if (!active || covered || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -303,11 +364,12 @@ window.APPSYCH_LESSON = (function () {
     return {
       go: go, play: play, pause: pause, restart: restart, indexOf: indexOf, wake: api.wake, save: save,
       index: () => i, count: () => slides.length,
-      setPace: function (x) { pace = x; },
-      setActive: function (on) { active = on; if (on) { stage.tick(0); kick(); } },
+      setPace: function (x) { pace = x; if (aud) aud.playbackRate = x; },
+      setActive: function (on) { active = on; if (on) { stage.tick(0); kick(); } else if (aud) aud.pause(); },
       advance: function (ms) { for (let t = 0; t < ms; t += 50) step(Math.min(50, ms - t)); },
       auto: function () { if (phase === 'turn' && turnCtl && turnCtl.auto) turnCtl.auto(); },
-      state: () => ({ slide: cur.id, line: line, phase: phase, playing: playing, started: started, covered: covered })
+      state: () => ({ slide: cur.id, line: line, phase: phase, playing: playing, started: started, covered: covered, speaking: speaking,
+        audio: aud ? { src: aud.src.split('/').pop(), time: aud.currentTime, paused: aud.paused, ended: aud.ended, rate: aud.playbackRate } : null })
     };
   }
   return { create: create };

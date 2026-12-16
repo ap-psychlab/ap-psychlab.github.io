@@ -65,19 +65,22 @@
 .ls-step[aria-current] { background: var(--btn); color: var(--bg); font-weight: 700; }
 .ls-menu-end { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 
-/* ---------- Start button (covers the stage until the lesson is first played) ---------- */
+/* ---------- Start cover (over the stage until the lesson is first played) ---------- */
 .ls-start {
-  position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  border: 0; border-radius: inherit; background: var(--ls-scrim); color: var(--ls-on-scrim); font: 700 1.3rem var(--font-body); cursor: pointer;
+  position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: 16px; border-radius: inherit; background: var(--ls-scrim); color: var(--ls-on-scrim); text-align: center;
 }
+.ls-start-main { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 24px; border: 0; border-radius: 16px; background: transparent; color: inherit; font: 700 1.3rem var(--font-body); cursor: pointer; }
 .ls-start-icon { width: 88px; height: 88px; display: grid; place-items: center; border: 3px solid currentColor; border-radius: 50%; transition: transform .15s; }
 .ls-start-icon svg { width: 44px; height: 44px; fill: currentColor; }
-.ls-start:hover .ls-start-icon { transform: scale(1.06); }
+.ls-start-main:hover .ls-start-icon { transform: scale(1.06); }
 .ls-start-sub { font-size: .95rem; font-weight: 400; }
-.ls-start:focus-visible { outline-color: var(--ls-on-scrim); outline-offset: -6px; }
+.ls-start :focus-visible { outline-color: var(--ls-on-scrim); }
+.ls-start-note { max-width: 34ch; margin: 0; font-size: .85rem; }
+.ls-start-sound[hidden] + .ls-start-note { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .ls-progress i, .ls-start-icon { transition: none; }
-  .ls-start:hover .ls-start-icon { transform: none; }
+  .ls-start-main:hover .ls-start-icon { transform: none; }
 }
 @media print { .ls-bar, .ls-start, .ls-dev { display: none !important; } }

@@ -9,7 +9,8 @@ button, real-time play, pausing under a popover, Space and the arrow keys; each 
 with real clicks (Drop 20, the path buttons, the prediction sketch by mouse, keyboard and touch,
 the beads, a choice question, the quiz and its review buttons); saved progress across a reload and
 Start over; the Chapters list; a walk through every slide with the dev tools at 1366 and 375 in
-light and dark (screenshots); the Sandbox; storage blocked; reduced motion; file://; sideways
+light and dark (screenshots); the Sandbox; narration audio (sound off at first, Start with sound, pausing, the next line,
+sound off and on, a slide with no recording, pace); storage blocked; reduced motion; file://; sideways
 overflow from 320 to 1000; touch targets; no console errors or outside requests.
 The lesson's clock is stepped by hand with __nd.player.advance(ms) (?dev), so the walk is fast.
 """
@@ -67,7 +68,7 @@ with sync_playwright() as p:
     check("start button shows, lesson not playing", page.locator("#lStart").is_visible() and not state(page)["playing"], page.inner_text(".ls-start-text"))
     box = page.locator("#lPanel").bounding_box()
     check("the stage panel fits a 768px-tall window", box["y"] + box["height"] <= 768, round(box["y"] + box["height"]))
-    page.click("#lStart"); page.wait_for_timeout(2500)
+    page.click("#lStart [data-start=quiet]"); page.wait_for_timeout(2500)
     check("plays in real time after Start (beads fall)", state(page)["playing"] and total(page) > 0 and not page.locator("#lStart").is_visible(), total(page))
     page.click("[data-ui=settings]"); page.wait_for_timeout(300)
     t0 = total(page); page.wait_for_timeout(900)
@@ -120,7 +121,7 @@ with sync_playwright() as p:
     check("progress saved with the 1,000 beads", saved["data"]["big"]["total"] == 1000 and saved["slide"] == "1-5", saved["slide"])
     page.reload(); page.wait_for_timeout(400)
     check("reload carries on at the saved slide, paused, no ask", state(page)["slide"] == "1-5" and not state(page)["playing"] and page.inner_text(".ls-start-text") == "Continue the lesson")
-    page.click("#lStart"); page.evaluate("__nd.player.pause()")
+    page.click("#lStart [data-start=quiet]"); page.evaluate("__nd.player.pause()")
     goto(page, "2-1"); adv(page, 600)
     check("later slides reuse the saved beads", page.evaluate("__nd.lesson.stage.getData().big.bins.join()") == ",".join(str(x) for x in saved["data"]["big"]["bins"]))
 
@@ -181,7 +182,7 @@ with sync_playwright() as p:
     ctx = browser.new_context(viewport={"width": 375, "height": 800}, has_touch=True, is_mobile=True)
     page = new_page(ctx, errors)
     page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
-    page.tap("#lStart"); page.evaluate("__nd.player.pause()")
+    page.tap("#lStart [data-start=quiet]"); page.evaluate("__nd.player.pause()")
     to_turn(page, "1-5")
     page.locator("#lSketch").scroll_into_view_if_needed()
     sk = page.locator("#lSketch").bounding_box()
@@ -201,7 +202,7 @@ with sync_playwright() as p:
         ctx = browser.new_context(viewport={"width": w, "height": h}, color_scheme=scheme, has_touch=w < 500, is_mobile=w < 500)
         page = new_page(ctx, errors)
         page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
-        page.click("#lStart"); page.evaluate("__nd.player.pause()")
+        page.click("#lStart [data-start=quiet]"); page.evaluate("__nd.player.pause()")
         over, stuck, small = [], [], set()
         for i in range(page.evaluate("__nd.player.count()")):
             page.evaluate(f"__nd.player.go({i})"); sid = state(page)["slide"]
@@ -226,19 +227,54 @@ with sync_playwright() as p:
     if not args.quick:
         walk(1366, 768, "light", "w1366"); walk(1366, 768, "dark", "d1366"); walk(375, 800, "light", "w375"); walk(375, 800, "dark", "d375")
 
+    # ---------- Narration audio (the lines that have a recording) ----------
+    ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+    page = new_page(ctx, errors)
+    failed = []
+    page.on("requestfailed", lambda r: failed.append(r.url))
+    page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
+    page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
+    check("sound is off when the page opens; the start cover offers sound", page.get_attribute("[data-ui=sound]", "aria-pressed") == "false" and page.locator("[data-start=sound]").is_visible())
+    page.click("#lStart [data-start=sound]"); page.wait_for_timeout(1800)
+    st = state(page)
+    check("Start with sound turns sound on and plays line 1's recording", page.get_attribute("[data-ui=sound]", "aria-pressed") == "true" and st["speaking"] and st["audio"]["src"] == "1-1-1.mp3" and st["audio"]["time"] > 0.8 and not st["audio"]["paused"], st["audio"])
+    page.click("[data-ui=settings]"); page.wait_for_timeout(300)
+    t0 = state(page)["audio"]["time"]; page.wait_for_timeout(600)
+    check("a popover pauses the recording", state(page)["audio"]["paused"] and state(page)["audio"]["time"] == t0)
+    page.keyboard.press("Escape"); page.wait_for_timeout(600)
+    check("and closing it resumes", not state(page)["audio"]["paused"] and state(page)["audio"]["time"] > t0)
+    page.wait_for_timeout(2400)
+    check("the line waits for its recording (4.9 s), not the worked-out time", state(page)["line"] == 0, state(page)["audio"])
+    page.wait_for_timeout(1500)
+    st = state(page)
+    check("then the next line's recording follows", st["line"] == 1 and st["audio"]["src"] == "1-1-2.mp3", st["audio"])
+    page.click("[data-ui=sound]"); page.wait_for_timeout(200)
+    st = state(page)
+    check("turning sound off stops the voice and the lesson carries on as text", not st["speaking"] and st["audio"]["paused"] and st["playing"])
+    page.click("[data-ui=sound]"); page.wait_for_timeout(500)
+    check("turning it on again speaks the current line from its start", state(page)["speaking"] and not state(page)["audio"]["paused"])
+    page.evaluate("__nd.player.go(2)"); page.wait_for_timeout(600)
+    st = state(page)
+    check("a slide without a recording plays as text with sound on", st["slide"] == "1-3" and not st["speaking"] and st["audio"]["paused"])
+    page.click("[data-ui=settings]"); page.click("[data-pace='1.35']"); page.keyboard.press("Escape")
+    page.evaluate("__nd.player.go(1)"); page.wait_for_timeout(500)
+    check("the pace setting is the recording's speed", state(page)["audio"]["rate"] == 1.35)
+    check("no recording failed to load", not failed, failed)
+    ctx.close()
+
     # ---------- Storage blocked, reduced motion, file:// ----------
     ctx = browser.new_context(viewport={"width": 1366, "height": 768})
     ctx.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });")
     page = new_page(ctx, errors)
     page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
-    page.click("#lStart"); page.evaluate("__nd.player.pause()"); to_turn(page, "1-2"); page.click(".ls-body .btn"); adv(page, 6000)
+    page.click("#lStart [data-start=quiet]"); page.evaluate("__nd.player.pause()"); to_turn(page, "1-2"); page.click(".ls-body .btn"); adv(page, 6000)
     check("storage blocked: the lesson still runs", total(page) == 20 and page.inner_text(".ls-start-text") == "Start the lesson")
     ctx.close()
 
     ctx = browser.new_context(viewport={"width": 1366, "height": 768}, reduced_motion="reduce")
     page = new_page(ctx, errors)
     page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
-    page.click("#lStart"); page.evaluate("__nd.player.pause()"); adv(page, 100)
+    page.click("#lStart [data-start=quiet]"); page.evaluate("__nd.player.pause()"); adv(page, 100)
     check("reduced motion: beads land at once", total(page) == 300, total(page))
     goto(page, "2-2"); adv(page, 100)
     check("reduced motion: the curve is drawn whole", page.locator("#lChart clipPath").count() == 0)
@@ -248,7 +284,7 @@ with sync_playwright() as p:
     ctx = browser.new_context(viewport={"width": 1366, "height": 768})
     page = new_page(ctx, errors)
     page.goto("file://" + os.path.join(REPO, "unit-0/normal-distributions/index.html") + "?dev&seed=3"); page.wait_for_timeout(500)
-    page.click("#lStart"); page.wait_for_timeout(3000)
+    page.click("#lStart [data-start=quiet]"); page.wait_for_timeout(3000)
     check("file://: loads and plays", total(page) > 0 and page.locator(".icon-btn.info").count() == 1, total(page))
     page.click(".icon-btn.info"); page.wait_for_timeout(200)
     check("the ⓘ shows the description", "falling beads" in page.inner_text(".topbar .popover"))

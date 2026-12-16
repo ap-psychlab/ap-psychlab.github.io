@@ -17,6 +17,7 @@
 <script src="charts.js" defer></script>
 <script src="player.js" defer></script>
 <script src="lesson.js" defer></script>
+<script src="narration.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
@@ -29,6 +30,7 @@
       <button class="mode" type="button" id="modeSandbox" aria-pressed="false">Sandbox</button>
     </div>
     <div class="tools">
+      <button class="icon-btn" type="button" data-ui="sound"></button>
       <button class="icon-btn" type="button" data-ui="settings" aria-controls="settings"></button>
       <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>
         <h2>Settings</h2>
@@ -69,11 +71,15 @@
           <span class="item" data-lg="bands"><span class="sw-bands"><i></i><i></i><i></i></span>Within 1, 2 and 3 standard deviations of the mean</span>
           <span class="item" data-lg="shade"><span class="sw-shade"></span>Scores at or below the marked score</span>
         </div>
-        <button class="ls-start" id="lStart" type="button">
-          <span class="ls-start-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-          <span class="ls-start-text">Start the lesson</span>
-          <span class="ls-start-sub">About 15 minutes</span>
-        </button>
+        <div class="ls-start" id="lStart">
+          <button class="ls-start-main" type="button" data-start="quiet">
+            <span class="ls-start-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="ls-start-text">Start the lesson</span>
+            <span class="ls-start-sub">About 15 minutes</span>
+          </button>
+          <button class="btn ls-start-sound" type="button" data-start="sound" hidden>Start with sound</button>
+          <p class="ls-start-note">Narration so far: the first two steps. Sound can be turned on or off at any time with the speaker button.</p>
+        </div>
       </div>
     </section>
     <aside class="side" aria-label="Lesson controls and text">

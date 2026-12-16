@@ -3,7 +3,8 @@
  *
  * Files: board.js (palettes and the Galton board), charts.js (SVG charts), player.js and
  * player.css (the lesson player, written to be copied by Skewed Distributions), lesson.js (the
- * slides' words and the stage scenes), this file. They share one namespace, APPSYCH_ND, plus the
+ * slides' words and the stage scenes), narration.js and assets/narration/ (the recorded lines:
+ * written by tools/narration/render.py, never by hand), this file. They share one namespace, APPSYCH_ND, plus the
  * player's APPSYCH_LESSON. Where to change what: a slide's words or what the stage does on it,
  * lesson.js; how any slide plays (controls, timing, Your turn, saving), player.js; how the board
  * or a chart looks, board.js or charts.js; the Sandbox's controls, here.
@@ -47,7 +48,8 @@
   const lesson = ND.createLesson({ wrap: $('lWrap'), canvas: $('lBoard'), hist: $('lHist'), chart: $('lChart'), extra: $('lExtra'), sketch: $('lSketch'), legend: $('lLegend') }, { rand: rand });
   const player = window.APPSYCH_LESSON.create({
     key: 'normal-distributions.progress', chapters: lesson.chapters, slides: lesson.slides, stage: lesson.stage,
-    card: $('lCard'), bar: $('lBar'), start: $('lStart'), dev: DEV
+    card: $('lCard'), bar: $('lBar'), start: $('lStart'), dev: DEV,
+    audio: ND.narration ? { base: 'assets/narration/', lines: ND.narration.lines } : null
   });
   lesson.hooks.go = id => player.go(player.indexOf(id));
   lesson.hooks.sandbox = () => setMode('sandbox');

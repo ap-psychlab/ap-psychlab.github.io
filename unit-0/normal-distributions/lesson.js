@@ -198,6 +198,10 @@
       turn: { prompt: 'Try the board yourself, with as many rows and beads as you like.', tag: 'What next?', custom: true } }
   ];
 
+  // For tools/make-narration.py, which reads the words to speak (a line's `say` replaces its `t`
+  // for the voice only, e.g. to spell out a number)
+  ND.SLIDES = SLIDES;
+
   ND.createLesson = function (dom, opt) {
     const rand = opt.rand, reduced = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
     let v = {}, F = {}, tweens = {}, timers = [], clock = 0, mode = 'board', render = null, dirty = true, scene = null, slide = null;
