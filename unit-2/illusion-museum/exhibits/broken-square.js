@@ -3,10 +3,10 @@
    Four beams on posts, each at its own distance from one spot and scaled to fill the same place
    in the view from there, so from that spot (and only there) they close into a square. There is
    no ring to start with: the player finds the spot by walking and turning the camera, and the
-   puzzle is solved when the walking camera gets there (script.js, checkSpots). The beams then
+   puzzle is solved when the walking camera gets there (engine/puzzles.js, checkSpots). The beams then
    glow, a moon shard rises under the square and the ring appears where the character stood.
 
-   The spot is where the follow camera sits (5 m back, 16° down: script.js CAM) when the
+   The spot is where the follow camera sits (5 m back, 16° down: engine/controller.js CAM) when the
    character stands on RING facing FACING with the camera's default pitch and zoom, so a player
    who never touches the camera can still find it by walking. The square is seen a little above
    the middle of the view (its centre 3° below level from the camera, the camera looking 16° down
@@ -17,7 +17,7 @@
   if (!M) return;
   var D2R = Math.PI / 180;
   var RING = [3, 0, 3], FACING = 135;        // where the character stands when the square lines up
-  var CAM_BACK = 5 * Math.cos(16 * D2R), CAM_UP = 1.55 + 5 * Math.sin(16 * D2R);   // script.js CAM: dist, pitch, height
+  var CAM_BACK = 5 * Math.cos(16 * D2R), CAM_UP = 1.55 + 5 * Math.sin(16 * D2R);   // engine/controller.js CAM: dist, pitch, height
   var D0 = 9, ELEV = -3 * D2R, HALF = 8 * D2R;   // the square: its distance, the angle down to it, its half-size (as seen)
   var BEAM_T = 0.15;                         // a beam's thickness at D0
   // each edge: [along r, along u' (half-sides), vertical?, distance from the spot]

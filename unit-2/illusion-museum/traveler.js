@@ -1,4 +1,4 @@
-/* Digital Hall of Illusions — the player's character, the Traveler: APPSYCH_MUSEUM.traveler
+/* Hall of Illusions — the player's character, the Traveler: APPSYCH_MUSEUM.traveler
  *
  * Load after registry.js. Made in code from your reference picture (Prototype v13): a hooded
  * figure in a slim, knee-length dark green robe with gold key-pattern edging, a gold sash, three

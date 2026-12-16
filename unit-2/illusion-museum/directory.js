@@ -1,4 +1,4 @@
-/* Digital Hall of Illusions — the fox's directory: APPSYCH_MUSEUM.directory
+/* Hall of Illusions — the fox's directory: APPSYCH_MUSEUM.directory
  *
  * Load after registry.js. Fills the directory dialog (index.html, #directory) with a map and a
  * list; script.js opens the dialog and calls render() each time:

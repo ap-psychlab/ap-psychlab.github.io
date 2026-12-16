@@ -92,7 +92,7 @@ window.APPSYCH_INTERACTIVES = [
   },
   {
     id: "illusion-museum",
-    title: "Digital Hall of Illusions",
+    title: "Hall of Illusions",
     description: "Explore a sunlit, half-ruined temple of visual illusions: see each one from the spot where it works, then find out what's really going on.",
     path: "unit-2/illusion-museum/",
     courses: ["ap", "dc-intro", "dc-life", "reg"],

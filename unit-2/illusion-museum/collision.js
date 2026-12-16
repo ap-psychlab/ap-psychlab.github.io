@@ -1,4 +1,4 @@
-/* Digital Hall of Illusions — collision shapes and the collision world: APPSYCH_MUSEUM.collision
+/* Hall of Illusions — collision shapes and the collision world: APPSYCH_MUSEUM.collision
  *
  * Load after registry.js. Rooms add shapes while they build (ctx.collide, or ctx.kit's box()
  * and wbox(), which make a wall's mesh and its shape together; registry.js, BUILD CONTEXT).

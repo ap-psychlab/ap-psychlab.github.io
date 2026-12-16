@@ -1,7 +1,7 @@
-/* Digital Hall of Illusions — the spirit fox's model: APPSYCH_MUSEUM.fox
+/* Hall of Illusions — the spirit fox's model: APPSYCH_MUSEUM.fox
  *
  * Load after registry.js. Only the look and the fox's own motion (trot, sitting, tails, glow,
- * light motes) live here; following the character, catching up and warping are in script.js.
+ * light motes) live here; following the character, catching up and warping are in engine/companion.js.
  *
  * APPSYCH_MUSEUM.fox.create(THREE, pal, opts) → {
  *   root      a THREE.Group, paws at its origin, facing −z; script.js places and turns it

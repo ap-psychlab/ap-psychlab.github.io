@@ -1,4 +1,4 @@
-/* Digital Hall of Illusions — the building kit: APPSYCH_MUSEUM.kit
+/* Hall of Illusions — the building kit: APPSYCH_MUSEUM.kit
  *
  * Load after registry.js and collision.js. Shared textures and materials (made once, so every
  * room looks alike and the scene keeps few shader programs), helpers that build in a room's

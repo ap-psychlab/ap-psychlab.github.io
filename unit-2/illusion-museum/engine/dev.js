@@ -1,0 +1,212 @@
+/* Hall of Illusions — engine part "dev": ?dev's tools (script.js's header lists the options). The
+   free camera (V: setFree(), devFly(), placeFreeCamera(); owns free, false unless ?dev turns it
+   on), the collision shapes as lines (C: showShapes()), the readout (readout()), and
+   window.__museum for scripted checks (only with ?dev). Owns problems (the registry's, plus
+   build() failures).
+   Part of the engine: script.js runs each engine/<part>.js once, in order (scene, controller,
+   companion, exhibits, puzzles, input, dev), with E, the state they share (APPSYCH_MUSEUM.engine).
+   The first lines take what this part uses from E (from earlier parts; a later part's, or a value
+   that changes, is read as E.<name> where it's used), then share this part's functions; its other
+   shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
+   Where to change what: a new test hook, window.__museum below (and script.js's header and the
+   plan's Debug and test options); the readout's lines, readout(). */
+window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M) {
+  'use strict';
+  var $ = E.$, D2R = E.D2R, DEV = E.DEV, STILL = E.STILL, THREE = E.THREE, V3 = E.V3, act = E.act,
+    byId = E.byId, cam = E.cam, camera = E.camera, ctl = E.ctl, curView = E.curView,
+    enterExhibit = E.enterExhibit, findTarget = E.findTarget, fox = E.fox, foxModel = E.foxModel,
+    keys = E.keys, lamps = E.lamps, leaveExhibit = E.leaveExhibit, openBubble = E.openBubble,
+    openDirectory = E.openDirectory, openPlacard = E.openPlacard, openView = E.openView,
+    placeAt = E.placeAt, reducedMotion = E.reducedMotion, renderer = E.renderer, roomAt = E.roomAt,
+    scene = E.scene, seen = E.seen, setPieceFocus = E.setPieceFocus, setPrompt = E.setPrompt,
+    setQuality = E.setQuality, shardList = E.shardList, shows = E.shows,
+    solvePuzzle = E.solvePuzzle, solved = E.solved, traveler = E.traveler, visited = E.visited,
+    warpTo = E.warpTo, world = E.world;
+  var _t = new V3();   // scratch
+  E.devFly = devFly; E.placeFreeCamera = placeFreeCamera; E.readout = readout; E.setFree = setFree;
+  E.showShapes = showShapes;
+
+
+  /* ---------- ?dev free camera: V switches; fly with W A S D / ↑ ↓, ← → turn, Q / E down and up ---------- */
+  E.free = false;
+  var view = { x: 0, y: 1.6, z: 0, yaw: 0, pitch: 0 };   // yaw: compass radians (0 north); pitch: up +
+  var PITCH_MAX = 1.2;
+  function setFree(on) {
+    if (on && !E.free) {
+      var d = camera.getWorldDirection(_t);
+      view.x = camera.position.x; view.y = camera.position.y; view.z = camera.position.z;
+      view.yaw = Math.atan2(d.x, -d.z); view.pitch = Math.asin(Math.max(-1, Math.min(1, d.y)));
+    }
+    E.free = on;
+    if (on) { ctl.vel.set(0, 0, 0); ctl.speed = 0; }
+    camera.up.set(0, 1, 0);
+  }
+  function placeFreeCamera() {
+    camera.position.set(view.x, view.y, view.z);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(_t.set(view.x + Math.sin(view.yaw) * Math.cos(view.pitch), view.y + Math.sin(view.pitch), view.z - Math.cos(view.yaw) * Math.cos(view.pitch)));
+  }
+  var FLY = { KeyW: [1, 0, 0], ArrowUp: [1, 0, 0], KeyS: [-1, 0, 0], ArrowDown: [-1, 0, 0], KeyA: [0, -1, 0], KeyD: [0, 1, 0], KeyQ: [0, 0, -1], KeyE: [0, 0, 1] };
+  function devFly(dt) {
+    var f = 0, r = 0, u = 0;
+    keys.forEach(function (k) { var v = FLY[k]; if (v) { f += v[0]; r += v[1]; u += v[2]; } });
+    if (keys.has('ArrowLeft')) view.yaw -= 1.6 * dt;
+    if (keys.has('ArrowRight')) view.yaw += 1.6 * dt;
+    var sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 18 : 5) * dt;
+    var sy = Math.sin(view.yaw), cy = Math.cos(view.yaw);
+    view.x += (sy * f + cy * r) * sp;
+    view.z += (-cy * f + sy * r) * sp;
+    view.y = Math.max(0.2, view.y + u * sp);
+  }
+
+  /* ?dev: the collision shapes as lines (C) */
+  E.shapesShown = false;
+  var shapeLines = null;
+  function showShapes(on) {
+    E.shapesShown = on;
+    if (on && !shapeLines) {
+      var pts = [], v = new V3();
+      var EDGES = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+      world.shapes.forEach(function (s) {
+        if (s.kind === 'box') {
+          var c = [];
+          for (var i = 0; i < 8; i++) {
+            v.copy(s.c).addScaledVector(s.a[0], (i & 1 ? 1 : -1) * s.h.x).addScaledVector(s.a[1], (i & 2 ? 1 : -1) * s.h.y).addScaledVector(s.a[2], (i & 4 ? 1 : -1) * s.h.z);
+            c.push(v.clone());
+          }
+          EDGES.forEach(function (e) { pts.push(c[e[0]], c[e[1]]); });
+        } else if (s.kind === 'cyl') {
+          for (var k = 0; k < 16; k++) {
+            var a0 = k / 16 * Math.PI * 2, a1 = (k + 1) / 16 * Math.PI * 2;
+            [s.y0, s.y1].forEach(function (y) {
+              pts.push(new V3(s.x + Math.cos(a0) * s.R, y, s.z + Math.sin(a0) * s.R), new V3(s.x + Math.cos(a1) * s.R, y, s.z + Math.sin(a1) * s.R));
+            });
+            if (k % 4 === 0) pts.push(new V3(s.x + Math.cos(a0) * s.R, s.y0, s.z + Math.sin(a0) * s.R), new V3(s.x + Math.cos(a0) * s.R, s.y1, s.z + Math.sin(a0) * s.R));
+          }
+        }
+      });
+      shapeLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xff2d6f, depthTest: false, fog: false }));
+      shapeLines.renderOrder = 10;
+      scene.add(shapeLines);
+    }
+    if (shapeLines) shapeLines.visible = on;
+  }
+
+  /* ---------- ?dev readout ---------- */
+  E.problems = [];
+  function f1(v) { return v.toFixed(1); }
+  function readout() {
+    var info = renderer.info.render, size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    var d = camera.getWorldDirection(_t), deg = ((Math.atan2(d.x, -d.z) / D2R) % 360 + 360) % 360;
+    var errs = E.problems.filter(function (p) { return p.level === 'error'; }).length;
+    var room = roomAt(ctl.pos);
+    $('readout').textContent =
+      (E.fps && !STILL ? Math.round(E.fps) + ' fps · ' : '') + E.frameMs.toFixed(1) + ' ms to submit\n' +
+      info.calls + ' draw calls · ' + (info.triangles / 1000).toFixed(1) + 'k triangles\n' +
+      size.x + '×' + size.y + ' px (ratio ' + renderer.getPixelRatio().toFixed(2) + ') · ' + (E.quality === 'high' ? 'High' : 'Low') + (reducedMotion() ? ' · reduced motion' : '') + '\n' +
+      (E.free ? 'free camera (V: back) ' : 'camera (V: free) ') + f1(camera.position.x) + ', ' + f1(camera.position.y) + ', ' + f1(camera.position.z) + ' facing ' + Math.round(deg) + '°' + (E.free ? '' : ' · ' + cam.cur.toFixed(1) + ' m back') + '\n' +
+      'you: ' + (room ? room.name : 'outside the rooms') + ' · ' + f1(ctl.pos.x) + ', ' + ctl.pos.y.toFixed(2) + ', ' + f1(ctl.pos.z) + ' · up ' + ctl.up.toArray().map(function (v) { return v.toFixed(2); }).join(', ') + '\n' +
+      ctl.speed.toFixed(1) + ' m/s' + (ctl.grounded ? '' : ' · in the air') + ' · fox (' + foxModel.root.userData.fox.tails + ' tails) ' + fox.pos.distanceTo(ctl.pos).toFixed(1) + ' m away' + (fox.sit > 0.5 ? ', sitting' : '') + '\n' +
+      E.lampsLit + ' of ' + lamps.length + ' lamps lit · ' + world.shapes.length + ' collision shapes' + (E.shapesShown ? ' (shown)' : ' (C shows)') + '\n' +
+      'puzzles ' + solved.size + ' solved · shards: ' + E.shardsFound + ' found, ' + E.shardsCarried + ' carried, ' + E.shardsPlaced + ' placed, ' + shardList.length + ' out\n' +
+      (E.mode === 'view' && E.open ? 'viewing ' + E.open.def.id + ' · ' + curView().id + (E.inside ? ' (its own space)' : '') : 'E: ' + (E.promptKey || '—')) + (E.seq ? ' · moving' : '') + (E.bubbleOpen ? ' · bubble open' : '') + '\n' +
+      M.rooms().length + ' rooms · ' + M.exhibits().length + ' exhibits · ' +
+      (E.problems.length ? errs + ' errors, ' + (E.problems.length - errs) + ' warnings (console)' : 'registry OK');
+  }
+
+  if (DEV) {
+    window.__museum = {
+      view: function (x, y, z, yawDeg, pitchDeg) {
+        setFree(true);
+        view.x = x; view.y = y; view.z = z;
+        view.yaw = (yawDeg || 0) * D2R; view.pitch = (pitchDeg || 0) * D2R;
+        placeFreeCamera();
+      },
+      follow: function () { setFree(false); E.step(0); },
+      place: function (x, y, z, facingDeg) { setFree(false); placeAt(new V3(x, y, z), facingDeg || 0); E.step(0); },
+      warp: function (id) {
+        var w = null;
+        M.rooms().forEach(function (r) { (r.warps || []).forEach(function (x) { if (x.id === id) w = x; }); });
+        if (!w) return false;
+        setFree(false); placeAt(new V3().fromArray(w.at), w.facing || 0); E.step(0);
+        return true;
+      },
+      tick: function (seconds, keyList, fixed) {
+        var ks = keyList || [], dt = fixed || 1 / 60, n = Math.round(seconds / dt);
+        ks.forEach(function (k) { keys.add(k); });
+        for (var i = 0; i < n; i++) { E.step(dt); E.animate(E.clock, dt); }
+        ks.forEach(function (k) { keys.delete(k); });
+      },
+      cam: function (yawDeg, pitchDeg, zoom) {
+        if (yawDeg != null) cam.yaw = -yawDeg * D2R;
+        if (pitchDeg != null) cam.pitch = pitchDeg * D2R;
+        if (zoom != null) cam.zoom = zoom;
+        cam.cur = 9; cam.lastManual = E.clock;
+        if (!E.free) E.step(0);
+      },
+      motion: function (reduced) { E.motionOverride = reduced == null ? null : !!reduced; },
+      loop: function (on) { if (on) { E.running = false; E.start(); } else E.running = false; },
+      render: function (t) { E.draw(t == null ? performance.now() : t * 1000); },
+      state: function () {
+        var room = roomAt(ctl.pos);
+        function r3(v) { return v.toArray().map(function (n) { return +n.toFixed(3); }); }
+        return {
+          ready: E.ready, running: E.running, quality: E.quality, free: E.free, reduced: reducedMotion(),
+          pos: r3(ctl.pos), up: r3(ctl.up), upS: r3(ctl.upS), grounded: ctl.grounded, speed: +ctl.speed.toFixed(2),
+          facing: +((((-ctl.heading / D2R) % 360) + 360) % 360).toFixed(1), room: room ? room.id : null,
+          camPos: r3(camera.position), camDist: +cam.cur.toFixed(2), camYaw: +((((-cam.yaw / D2R) % 360) + 360) % 360).toFixed(1), zoom: cam.zoom, characterShown: traveler.root.visible,
+          fox: r3(fox.pos), foxDist: +fox.pos.distanceTo(ctl.pos).toFixed(2), foxFacing: +((((-fox.heading / D2R) % 360) + 360) % 360).toFixed(1), foxSit: +fox.sit.toFixed(2), foxBlink: fox.blink > 0, foxModel: Object.assign({}, foxModel.root.userData.fox),
+          calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, shapes: world.shapes.length, lamps: lamps.length, lampsLit: E.lampsLit,
+          view: Object.assign({}, view),
+          mode: E.mode, exhibit: E.open ? E.open.def.id : null, exhibitView: E.open ? curView().id : null, viewing: E.viewing, inside: E.inside,
+          moving: !!E.seq, fade: +E.fadeA.toFixed(2), prompt: E.promptKey, bubble: E.bubbleOpen, foxVis: +E.foxVis.toFixed(2),
+          exhibits: shows.map(function (s) { return { id: s.def.id, kind: s.kind, ring: r3(s.ring), facing: +s.facing.toFixed(1) }; }),
+          seen: Array.from(seen), visited: Array.from(visited),
+          puzzles: { solved: Array.from(solved), piece: E.pieceI, dragging: !!E.pieceDrag },
+          shards: { found: E.shardsFound, carried: E.shardsCarried, placed: E.shardsPlaced, filling: !!E.filling,
+            out: shardList.map(function (sh) { return { id: sh.id, state: sh.state, pos: r3(sh.pos), alpha: +sh.model.root.children[0].material.opacity.toFixed(2) }; }) },
+          counter: $('shardCount').hidden ? null : $('shardNum').textContent
+        };
+      },
+      problems: function () { return E.problems.slice(); },
+      act: function () { setPrompt(findTarget()); return act(); },
+      enter: function (id) {
+        var sh = shows.filter(function (x) { return x.def.id === id; })[0];
+        if (!sh) return false;
+        if (E.mode === 'view') return false;
+        setFree(false); placeAt(sh.ring, sh.facing); E.step(0);
+        return enterExhibit(sh);
+      },
+      leave: function () { return leaveExhibit(); },
+      show: function (id) {
+        if (!E.viewing) return false;
+        var i = E.open.def.views.map(function (v) { return v.id; }).indexOf(id);
+        if (i < 0) return false;
+        openView(i); return true;
+      },
+      placard: function () { openPlacard(); return !!E.open; },
+      fox: function () { return openBubble(); },
+      directory: function () { return openDirectory(); },
+      go: function (id) { return warpTo(id); },
+      solve: function (id) { return solvePuzzle(byId(id)); },
+      piece: function (i) { setPieceFocus(i); return E.pieceI; },
+      quality: setQuality,
+      shapes: function (on) { showShapes(on !== false); },
+      probe: function (x, y, z) {
+        var p = new V3(x, y, z), t = world.floorRay(p, new V3(0, -1, 0), 50);
+        return { inside: world.inside(p, 0), floorBelow: t == null ? null : +(y - t).toFixed(3) };
+      },
+      map: function (x0, z0, x1, z1, stepM, y) {
+        var rows = [], p = new V3();
+        for (var z = z0; z <= z1 + 1e-9; z += stepM) {
+          var row = '';
+          for (var x = x0; x <= x1 + 1e-9; x += stepM) row += world.inside(p.set(x, y, z), 0) ? '#' : '.';
+          rows.push(row);
+        }
+        return rows.join('\n');
+      }
+    };
+  }
+
+  E.FLY = FLY; E.PITCH_MAX = PITCH_MAX; E.view = view;
+});

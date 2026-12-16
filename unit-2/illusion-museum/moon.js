@@ -1,4 +1,4 @@
-/* Digital Hall of Illusions — moon shards and the moon circle: APPSYCH_MUSEUM.moon
+/* Hall of Illusions — moon shards and the moon circle: APPSYCH_MUSEUM.moon
  *
  * Load after registry.js. The models only; script.js decides when a shard rises, is taken or
  * placed (plan, Design, Moon shards and the basement). Colours: --art-moon (the shard and the

@@ -1,0 +1,230 @@
+/* Hall of Illusions — engine part "puzzles": puzzles and moon shards. Pieces (piecesOf(),
+   picked by pointer: pickPiece(), pointerNdc(); by Tab: tabPiece(), setPieceFocus()), solving
+   (solvePuzzle(): the ring shows, a shard spawns, the view bar says so), find-the-spot
+   (checkSpots(): the walking camera near a spot's eye, looking at it), and moon shards (spawnShard(),
+   stepShards(): rising, hovering, taken by walking into them or by E; takeShard()), the moon
+   circle (buildMoonCircle(), placeShards(): one notch every FILL_GAP s) and the counter
+   (updateCounter()). Owns solved, the shard counts (found, carried, placed), shardList and the
+   piece the keyboard or a drag is on (pieceI, pieceDrag). SHARD holds hover heights, reach and
+   timings; SHARDS_NEEDED the moon circle's notches.
+   Part of the engine: script.js runs each engine/<part>.js once, in order (scene, controller,
+   companion, exhibits, puzzles, input, dev), with E, the state they share (APPSYCH_MUSEUM.engine).
+   The first lines take what this part uses from E (from earlier parts; a later part's, or a value
+   that changes, is read as E.<name> where it's used), then share this part's functions; its other
+   shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
+   Where to change what: shard timings and reach, SHARD; where a pedestal's shard hovers,
+   spawnShard(); how spots are tested, checkSpots(); the solved note's wording, solvePuzzle(); the
+   counter's, updateCounter(). The models are moon.js's. */
+window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (E, M) {
+  'use strict';
+  var $ = E.$, THREE = E.THREE, V3 = E.V3, callHook = E.callHook, camera = E.camera,
+    canvas = E.canvas, ctl = E.ctl, curView = E.curView, ease = E.ease,
+    explainLabel = E.explainLabel, flat = E.flat, hooksOf = E.hooksOf, kit = E.kit, pal = E.pal,
+    reducedMotion = E.reducedMotion, scene = E.scene, shows = E.shows, upAt = E.upAt,
+    walking = E.walking;
+  var _rd = new V3(), _t = new V3();   // scratch
+  E.buildMoonCircle = buildMoonCircle; E.byId = byId; E.checkSpots = checkSpots;
+  E.pickPiece = pickPiece; E.piecesOf = piecesOf; E.placeShards = placeShards;
+  E.pointerNdc = pointerNdc; E.setPieceFocus = setPieceFocus; E.solvePuzzle = solvePuzzle;
+  E.stepShards = stepShards; E.tabPiece = tabPiece; E.takeShard = takeShard;
+  E.updateCounter = updateCounter;
+
+  // moon shards: hover this high (m), taken within take m on the floor (E within prompt m); rise and fly-to-you seconds
+  var SHARD = { hover: 1.25, pedestalHover: 1.4, take: 0.55, prompt: 1.5, rise: 2.4, fly: 0.35 };
+  var SHARDS_NEEDED = 9;      // the moon circle's notches (moon.js, MOON.NOTCHES); placing fills one every fillGap s
+  var FILL_GAP = 0.3;
+
+  /* ---------- Puzzles: pieces (pointer and Tab), solving, find-the-spot ---------- */
+  var solved = new Set();
+  var raycaster = new THREE.Raycaster(), _ndc = new THREE.Vector2();
+  E.pieceI = -1;            // the piece that has the keyboard (an index into the open exhibit's pieces)
+  E.pieceDrag = null;       // { id (pointer), piece, x, y }
+  function piecesOf(s) {
+    if (!s) return [];
+    var p = hooksOf(s).pieces;
+    if (typeof p === 'function') { try { p = p(); } catch (err) { p = null; } }
+    return Array.isArray(p) ? p.filter(Boolean) : [];
+  }
+  function setPieceFocus(i) {
+    var list = piecesOf(E.open);
+    E.pieceI = i >= 0 && i < list.length ? i : -1;
+    if (E.open) callHook(E.open, 'focus', E.pieceI >= 0 ? list[E.pieceI] : null);
+  }
+  // Tab and Shift+Tab on the 3D view: the next piece, or (past either end) on to the page
+  function tabPiece(back) {
+    var list = piecesOf(E.open);
+    if (!list.length) return false;
+    var n = E.pieceI < 0 ? (back ? list.length - 1 : 0) : E.pieceI + (back ? -1 : 1);
+    if (n < 0 || n >= list.length) { setPieceFocus(-1); return false; }
+    setPieceFocus(n);
+    return true;
+  }
+  function pointerNdc(e) {
+    var r = canvas.getBoundingClientRect();
+    _ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(_ndc, camera);
+    return raycaster.ray;
+  }
+  // the piece under the pointer (a split view has none), and where it was hit
+  function pickPiece(e) {
+    if (!E.open || !E.viewing || E.seq) return null;
+    var v = curView(), list = piecesOf(E.open);
+    if (!list.length || v.split) return null;
+    pointerNdc(e);
+    var hits = raycaster.intersectObjects(list, true);
+    for (var i = 0; i < hits.length; i++) {
+      for (var o = hits[i].object; o; o = o.parent) if (list.indexOf(o) >= 0) return { piece: o, point: hits[i].point.clone() };
+    }
+    return null;
+  }
+  function byId(id) { return shows.filter(function (x) { return x.def.id === id; })[0] || null; }
+  function solvePuzzle(s) {
+    if (!s || !s.def.puzzle || solved.has(s.def.id)) return false;
+    solved.add(s.def.id);
+    if (s.ringMesh) s.ringMesh.visible = true;
+    spawnShard(s);
+    callHook(s, 'solved');
+    if (E.open === s) {
+      $('viewNote').textContent = s.kind === 'pedestal' ? 'Solved! A moon shard is waiting for you by the pedestal.' : 'Solved! A moon shard is waiting for you.';
+      $('viewNote').hidden = false;
+      explainLabel();
+    }
+    return true;
+  }
+  // find the spot: the walking camera near a spot's eye, with its look point near the middle of the view
+  var _sd = new V3();
+  function checkSpots() {
+    for (var i = 0; i < shows.length; i++) {
+      var s = shows[i];
+      if (!s.spot || solved.has(s.def.id)) continue;
+      if (camera.position.distanceTo(s.spot.eye) > s.spot.within) continue;
+      _sd.subVectors(s.spot.look, camera.position).normalize();
+      if (camera.getWorldDirection(_t).dot(_sd) >= s.spot.cos) solvePuzzle(s);
+    }
+  }
+
+  /* ---------- Moon shards and the moon circle (moon.js) ---------- */
+  var moon = M.moon.create(THREE, pal, kit.tex.glow);
+  var shardList = [];         // { id, model, from, at, up, pos, t, state: wait | rise | hover | take }
+  E.shardsFound = 0, E.shardsCarried = 0, E.shardsPlaced = 0;
+  E.moonCircle = null;      // { root, fill, at (V3) }
+  E.filling = null;         // { left, t }: placing shards, one notch every FILL_GAP s
+  function spawnShard(s) {
+    var from = new V3(), at = new V3(), up = new V3();
+    if (s.kind === 'pedestal') {
+      // out of the model, then hovering in the nook a little in front of the pedestal
+      from.set(0, 0.3, 0).applyMatrix4(s.nook.matrix);
+      var ped = new V3().fromArray(s.nook.pedestal);
+      at.copy(s.ring).lerp(ped, Math.min(1, 0.9 / Math.max(0.01, ped.distanceTo(s.ring))));
+      upAt(at, up); at.addScaledVector(up, SHARD.pedestalHover);
+    } else {
+      at.fromArray(s.def.shard.at); upAt(at, up);
+      if (s.def.shard.from) from.fromArray(s.def.shard.from); else from.copy(at).addScaledVector(up, 0.1);
+      at.addScaledVector(up, SHARD.hover);
+    }
+    var model = moon.shard();
+    scene.add(model.root);
+    var sh = { id: s.def.id, model: model, from: from, at: at, up: up, pos: from.clone(), t: 0, state: 'wait' };
+    model.alpha(0);
+    shardList.push(sh);
+    startShard(sh);
+    return sh;
+  }
+  // a pedestal's shard waits until the player is back in the hall; under reduced motion it's simply there
+  function startShard(sh) {
+    if (E.inside && E.open && E.open.def.id === sh.id) return;
+    sh.t = 0;
+    if (reducedMotion()) { sh.state = 'hover'; sh.pos.copy(sh.at); sh.model.alpha(1); }
+    else sh.state = 'rise';
+  }
+  function takeShard(sh) {
+    if (!sh || (sh.state !== 'hover' && sh.state !== 'rise')) return false;
+    E.shardsFound++; E.shardsCarried++;
+    updateCounter();
+    if (reducedMotion()) { dropShard(sh); return true; }
+    sh.state = 'take'; sh.t = 0; sh.from = sh.pos.clone();
+    return true;
+  }
+  function dropShard(sh) {
+    scene.remove(sh.model.root);
+    shardList.splice(shardList.indexOf(sh), 1);
+  }
+  var _sp2 = new V3();
+  function stepShards(dt) {
+    var reduced = reducedMotion();
+    for (var i = shardList.length - 1; i >= 0; i--) {
+      var sh = shardList[i];
+      if (sh.state === 'wait') { startShard(sh); if (sh.state === 'wait') continue; }
+      if (sh.state === 'rise') {
+        sh.t += dt;
+        var k = Math.min(1, sh.t / SHARD.rise), e = 1 - Math.pow(1 - k, 3);
+        sh.pos.lerpVectors(sh.from, sh.at, e);
+        sh.model.alpha(Math.min(1, k * 2.5));
+        if (k >= 1) { sh.state = 'hover'; sh.t = 0; }
+      } else if (sh.state === 'hover') {
+        sh.t += dt;
+        sh.pos.copy(sh.at);
+        if (!reduced) sh.pos.addScaledVector(sh.up, Math.sin(sh.t * 1.6) * 0.05);
+      } else if (sh.state === 'take') {
+        sh.t += dt;
+        var kt = Math.min(1, sh.t / SHARD.fly);
+        _sp2.copy(ctl.vis).addScaledVector(ctl.upS, 1.0);
+        sh.pos.lerpVectors(sh.from, _sp2, ease(kt));
+        sh.model.alpha(1 - kt);
+        sh.model.root.scale.setScalar(1 - kt * 0.6);
+        if (kt >= 1) { dropShard(sh); continue; }
+      }
+      sh.model.root.position.copy(sh.pos);
+      sh.model.update(dt, camera, reduced);
+      // walking into it takes it
+      if (walking() && !E.free && (sh.state === 'hover' || (sh.state === 'rise' && sh.t > SHARD.rise * 0.6))) {
+        var hy = flat(sh.pos, _rd);
+        if (_rd.lengthSq() < SHARD.take * SHARD.take && hy > 0 && hy < 2.2) takeShard(sh);
+      }
+    }
+    if (E.filling) {
+      E.filling.t -= dt;
+      while (E.filling && E.filling.t <= 0) {
+        E.shardsCarried--; E.shardsPlaced++;
+        E.moonCircle.fill(E.shardsPlaced);
+        E.filling.left--;
+        if (E.filling.left > 0) E.filling.t += FILL_GAP; else E.filling = null;
+      }
+      updateCounter();
+    }
+  }
+  function placeShards() {
+    if (!E.moonCircle || E.filling) return false;
+    var n = Math.min(E.shardsCarried, SHARDS_NEEDED - E.shardsPlaced);
+    if (n <= 0) return false;
+    if (reducedMotion()) {
+      E.shardsCarried -= n; E.shardsPlaced += n;
+      E.moonCircle.fill(E.shardsPlaced);
+      updateCounter();
+    } else E.filling = { left: n, t: 0 };
+    return true;
+  }
+  // the counter beside the Fox button: shards found, of the nine the circle needs
+  var counterKey = '';
+  function updateCounter() {
+    var el = $('shardCount'), key = E.ready + ':' + E.shardsFound;
+    if (key === counterKey) return;
+    counterKey = key;
+    el.hidden = !E.ready || E.shardsFound < 1;
+    $('shardNum').textContent = E.shardsFound > SHARDS_NEEDED ? String(E.shardsFound) : E.shardsFound + ' / ' + SHARDS_NEEDED;
+    $('shardSr').textContent = 'Moon shards found: ' + E.shardsFound + ' of ' + SHARDS_NEEDED;
+  }
+
+  // The moon circle, where the hub says (ROOM, moon)
+  function buildMoonCircle() {
+    var hub = M.rooms().filter(function (r) { return r.kind === 'hub' && !r._bad; })[0];
+    if (!hub || !Array.isArray(hub.moon)) return;
+    var c = moon.circle(hub.moon[0], hub.moon[1]);
+    c.at = new V3(hub.moon[0], 0, hub.moon[1]);
+    c.fill(E.shardsPlaced);
+    scene.add(c.root);
+    E.moonCircle = c;
+  }
+
+  E.SHARD = SHARD; E.SHARDS_NEEDED = SHARDS_NEEDED; E.shardList = shardList; E.solved = solved;
+});

@@ -1,10 +1,12 @@
-/* Digital Hall of Illusions — rooms and exhibits: window.APPSYCH_MUSEUM
+/* Hall of Illusions — rooms and exhibits: window.APPSYCH_MUSEUM
  *
  * The museum grows without rebuilding what exists: every room and every exhibit is its own
- * file that registers itself here, and script.js builds whatever is registered. A new one is a
- * new file plus one <script> line in index.html, in this order:
+ * file that registers itself here, and the engine (script.js and its parts, engine/*.js) builds
+ * whatever is registered. A new one is a new file plus one <script> line in index.html, in this
+ * order:
  *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, traveler.js, fox.js,
- *   moon.js, directory.js, rooms/<id>.js…, exhibits/<id>.js…, script.js
+ *   moon.js, directory.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (scene,
+ *   controller, companion, exhibits, puzzles, input, dev), script.js
  * (topics.js, terms.js, ui.js and term-help.js come first: the placards' term help.)
  * (Classic scripts, not ES modules, because pages must work from file://.)
  *
@@ -47,11 +49,11 @@
  *             but never listed or used for "you're in"): floor outline polygons for the directory's map,
  *             [[[x, z], [x, z], …], …]; the map draws whatever rooms are registered
  *   warps     [{ id, name, at: [x, y, z], facing, stone }], facing in compass degrees; stone: where
- *             its glowing marker stands, [x, y, z] (default: 1.1 m to the left of at). script.js
+ *             its glowing marker stands, [x, y, z] (default: 1.1 m to the left of at). The engine
  *             builds the stones. Every room but a passage has at least one. Warp ids are unique
  *             across the museum.
  *   start     the hub only: the id of the warp point where a visit starts
- *   moon      the hub only: [x, z], where the moon circle is set in the floor (moon.js; script.js
+ *   moon      the hub only: [x, z], where the moon circle is set in the floor (moon.js; the engine
  *             builds it and places the shards)
  *   build     required: function (ctx) that adds the room to ctx.group and its collision shapes
  *             (walls, floors, columns, anything to walk on or bump into) through ctx.kit's
@@ -69,13 +71,13 @@
  *             twisting hall carries you round with its twist; the spiral stair's loop). prev and
  *             next are the character's position before and after a move (THREE.Vector3s). If
  *             the move is in this place and it moves you, set m (a THREE.Matrix4, rigid) and
- *             return "you" (script.js applies it to the character's position and velocity) or
+ *             return "you" (the engine applies it to the character's position and velocity) or
  *             "all" (also the fox, its trail, the character's frame and so the camera: a jump
  *             that mustn't be seen); otherwise return false. Runs every physics step: keep it cheap
  *   up        optional: function (p, out) for a place where "down" isn't straight down (the
  *             twisting hall, the upside-down Expectations wing). p is a world point (a
  *             THREE.Vector3); if p is in this place, set out to the unit vector pointing "up"
- *             there and return true; otherwise return false and leave out alone. script.js asks
+ *             there and return true; otherwise return false and leave out alone. The engine asks
  *             each room that has one, in directory order (the first true wins); everywhere else
  *             up is straight up (+y). The character, its camera, the fox and the sky light all
  *             follow it (plan, Implementation notes, Changeable "down"). Keep it cheap: it runs
@@ -97,11 +99,11 @@
  *   kind      required: "pedestal" (a small model in a nook; you jump into its own space) or
  *             "full" (built into the hall; its ring locks the camera to the eye point)
  *   slot      pedestals: { bay: 1, side: "left" }, a "nook" of its room's bays, one exhibit each.
- *             script.js builds the pedestal, the ring at the nook's mouth, a lamp over it (one of
+ *             the engine builds the pedestal, the ring at the nook's mouth, a lamp over it (one of
  *             the lamps that share the four real lights) and a pool of light on the back wall
  *             (kit.js, NOOK FRAME)
  *   ring      full size: { at: [x, y, z], facing }: where the player stands (world coordinates)
- *             and the compass bearing the character turns to; script.js draws the ring
+ *             and the compass bearing the character turns to; the engine draws the ring
  *   build     required: function (ctx). A pedestal adds the small model on its pedestal, built
  *             with ctx.kit in the nook frame (kit.js, NOOK FRAME: y = 0 is the pedestal's top, the
  *             model faces +z, toward the player); it may animate with ctx.animate. A full-size
@@ -164,23 +166,23 @@
  *                        false to refuse the drag
  *     drop(piece)        the drag on a piece ended (snap it into place here)
  *     focus(piece)       the keyboard moved to a piece (null: to none). Show which one has it
- *                        (a visible highlight): script.js draws nothing for it
+ *                        (a visible highlight): the engine draws nothing for it
  *     solved()           the puzzle was just solved (by ctx.solve() or, for a spot, by
- *                        script.js); not called again on later visits
+ *                        the engine); not called again on later visits
  *   Test exhibits (exhibits/test.js) register only with ?dev: a pedestal exhibit and a puzzle.
  *
  * PUZZLES — optional, each gives one moon shard when solved (plan, Design, Puzzles; no hints, no
  *   "show solution"). Fields, beside an exhibit's:
  *   puzzle    true
  *   spot      full size, optional (a find-the-spot puzzle): { eye: [x, y, z], look: [x, y, z],
- *             within, angle }. Solved by script.js when the walking camera comes within `within`
+ *             within, angle }. Solved by the engine when the walking camera comes within `within`
  *             metres of eye (default 0.6) with look within `angle` degrees of the middle of the
  *             view (default 25). The camera is what lines up, so eye is where the camera must be,
  *             not the character. Its ring stays hidden until it's solved
  *   shard     full size: { at: [x, y, z], from: [x, y, z] }: the floor point the shard hovers
  *             over (1.25 m up, along "up" there) and where it rises from (default: at, just above
  *             the floor). A pedestal's shard rises from its model and hovers in the nook, between
- *             the ring and the pedestal (script.js)
+ *             the ring and the pedestal (the engine)
  *   The exhibit calls ctx.solve() (sctx.solve() in a pedestal's space) when the player solves it;
  *   the shard rises (a pedestal's once the player is back in the hall; at once under reduced
  *   motion), the view bar says so, the placard shows the rest and the directory marks it with a
@@ -213,16 +215,17 @@
  *   ctx.room    the room's entry (for an exhibit, the room it stands in)
  *   ctx.quality "high" or "low" when it was built. The setting can change later without a
  *               rebuild, so anything that differs by quality is tagged instead:
- *               obj.userData.quality = "high" or "low", and script.js shows it only at that quality
+ *               obj.userData.quality = "high" or "low", and the engine shows it only at that
+ *               quality
  *   ctx.rng     a seeded random number function (0 ≤ n < 1), the same every visit
  *   ctx.dev     true with ?dev
  *   ctx.kit     the building kit for this build (kit.js: shared textures and materials, boxes
- *               and arched walls with their collision shapes, the wing kit); script.js merges
+ *               and arched walls with their collision shapes, the wing kit); the engine merges
  *               what it collected after build()
  *   ctx.collide(shape)   adds a collision shape (collision.js), in world coordinates
  *   ctx.lamp({ at: [x, y, z], color, power, range })   a lamp's light (world coordinates;
  *               color defaults to the palette's lamp). The room builds the lamp's fixture;
- *               script.js lights the few lamps nearest the camera with real lights
+ *               the engine lights the few lamps nearest the camera with real lights
  *   ctx.animate(fn)  fn(seconds, dt) runs on each frame drawn (drifting dust); never under
  *               reduced motion, so the scene must look right without it
  *   ctx.hasRoom(id)  whether a room is registered (and has no errors): the hub seals the door
@@ -242,13 +245,15 @@
  *                                               [x, y, z] (y up from its floor, allowing for an
  *                                               inverted room) and .up, its "up" ([0, ±1, 0]):
  *                                               for exhibits' rings and views in that room
- *   APPSYCH_MUSEUM.check()                    → list of problems; script.js calls it before
+ *   APPSYCH_MUSEUM.check()                    → list of problems; the engine calls it before
  *                                               building and skips any entry with an error
  *   APPSYCH_MUSEUM.rng(seed)                  a seeded random number function
  *   Added by the other files: .collision (collision.js), .kit (kit.js), .traveler (traveler.js,
  *   the character's model), .fox (fox.js, the fox's model), .moon (moon.js, the moon shards and
  *   the moon circle) and .directory (directory.js, the fox's directory: map and list); each
  *   documents itself at its top.
+ *   APPSYCH_MUSEUM.engine: the engine's parts (engine/<part>.js call .part(name, fn)) and the
+ *   state they share; script.js's header says which part does what.
  */
 window.APPSYCH_MUSEUM = (function () {
   'use strict';
@@ -438,7 +443,11 @@ window.APPSYCH_MUSEUM = (function () {
     return problems.slice();
   }
 
+  // the engine's parts (engine/*.js) and the state they share (script.js runs them)
+  var engine = { parts: {}, part: function (name, fn) { engine.parts[name] = fn; } };
+
   return {
+    engine: engine,
     room: room,
     exhibit: exhibit,
     rooms: function () { return rooms.slice().sort(byOrder); },
