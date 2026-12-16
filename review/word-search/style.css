@@ -70,6 +70,12 @@
 .cell.start { box-shadow: inset 0 0 0 3px var(--btn); }
 .cell.wrong { background: var(--error); color: var(--bg); }
 .grid:focus-visible .cell.cursor { outline: 3px solid var(--heading); position: relative; z-index: 1; }
+/* Hint boxes and revealed answers (script.js, renderOverlay), in the words' outline colors */
+.grid-wrap { position: relative; }
+.overlay { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.overlay .box, .overlay .answer { fill: none; stroke-width: 3; }
+.overlay .badge-dot { stroke: var(--bg); stroke-width: 2; }
+.overlay .badge-num { fill: var(--hle-ink); font: 700 12px var(--font-body); font-variant-numeric: lining-nums tabular-nums; }
 
 .done {
   margin-top: 16px; text-align: center;
@@ -104,9 +110,26 @@
 .clue-body { flex: 1; min-width: 0; }
 .clue .term { display: none; font-weight: 700; color: var(--heading); letter-spacing: .03em; }
 .clue .def { margin: 0; font-size: .95rem; }
-.clue.found .term { display: block; }
+.clue.found .term, .clue.hinted .term, .clue.revealed .term { display: block; }
+.clue.hinted:not(.found):not(.revealed) .term { color: var(--muted); font-style: italic; }
 .clue.found .def, .clue.found .term { color: var(--hl-ink); }
 .clue.found .num { background: var(--bg); }
+/* --edge is the word's outline color (set per clue in renderClues) */
+.clue.revealed { border: 2px dashed var(--edge); padding: 9px 11px; }
+.clue:focus-visible { outline: 3px solid var(--heading); outline-offset: 2px; }
+.tag {
+  display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg-alt);
+  font: 700 .75rem/1.6 var(--font-body); font-style: normal; letter-spacing: 0; color: var(--heading);
+  vertical-align: 1px;
+}
+.hint-btn { margin: -8px -6px -8px 0; border-color: var(--border); }
+.hint-btn:disabled { opacity: .45; cursor: default; }
+
+/* The hint menu: one fixed popover, placed under the clue's hint button (placeHintMenu) */
+.hint-menu { position: fixed; width: 260px; top: 0; left: 0; display: grid; gap: 8px; padding: 12px; }
+.hint-menu .btn { width: 100%; text-align: left; }
+.hint-menu .hint-menu-title { margin: 0 0 4px; font-weight: 700; color: var(--heading); }
 
 /* ---------- Setup dialog ---------- */
 #setup { width: min(720px, calc(100vw - 32px)); }

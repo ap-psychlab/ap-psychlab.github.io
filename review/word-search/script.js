@@ -623,9 +623,11 @@
     const filled = best.filled || { letters: best.grid.map((row) => row.map((ch) => ch || LETTERS[Math.floor(rnd() * 26)])), rerolls: -1 };
     const words = shuffleR(best.placed, rnd);                 // the clue order
     assignColors(words, rows, cols);
-    words.forEach((w) => { w.found = false; });
+    // Play state: found; the term hint shown; the hint box ({ r0, r1, c0, c1 }); shown after giving up
+    words.forEach((w) => { w.found = false; w.termHint = false; w.box = null; w.revealed = false; });
     return {
-      code, rows, cols, letters: filled.letters, words, requested: s.count, fit: fitting.length, status: "playing",
+      code, rows, cols, letters: filled.letters, words, requested: s.count, fit: fitting.length,
+      status: "playing", hintsUsed: 0,   // status: "playing", "done" or "gaveup"
       cellColor: Array.from({ length: rows }, () => Array.from({ length: cols }, () => [])),
       stats: { ms: Math.round(performance.now() - t0), attempts, rerolls: filled.rerolls, types: best.typeCount, fails: fillFails.slice() }
     };
@@ -634,6 +636,7 @@
   // ---------- New board ----------
   function newBoard(code, seedK) {
     const b = generate(setup, poolFor(), code || newCode(), seedK);
+    closeHintMenu();
     pending = null; drag = null; cursor = { r: 0, c: 0 };
     lastDeal = b;
     let note = "";
@@ -655,6 +658,7 @@
       }
     }
     $("done").hidden = true;
+    renderOverlay();
     renderSummary();
     updateProgress();
     if (seedK && board) {
@@ -743,6 +747,7 @@
     fitEl.style.setProperty("--grid-w", (tile * cols + GAP * (cols - 1)) + "px");
     $("grid").style.fontSize = font + "px";
     board.cell = tile;
+    renderOverlay();
     sizeInfo = { tile, font, limit, below, twoCols, besideFont: fontFor(Math.min(CAP, fitWFor(besideW))) };
     renderSizes();
   }
@@ -774,17 +779,31 @@
     paint();
   }
 
+  const BULB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
   function renderClues() {
     const ul = $("clues");
     ul.innerHTML = "";
+    $("cluesHint").textContent = setup.hints
+      ? "Each term you find is revealed here, colored to match its spot in the grid. Stuck? Use a definition's hint button."
+      : "Each term you find is revealed here, colored to match its spot in the grid.";
     board.words.forEach((w, i) => {
       const li = el("li", "clue");
       li.id = "clue-" + i;
+      li.style.setProperty("--edge", "var(--hle-" + w.color + ")");
       const num = el("span", "num", String(i + 1));
       num.setAttribute("aria-hidden", "true");
       const body = el("div", "clue-body");
       body.append(el("span", "term"), el("p", "def", w.clue));
       li.append(num, body);
+      if (setup.hints) {
+        const hb = el("button", "icon-btn hint-btn");
+        hb.type = "button";
+        hb.innerHTML = BULB;
+        hb.setAttribute("aria-haspopup", "dialog");
+        hb.setAttribute("aria-expanded", "false");
+        hb.dataset.i = i;
+        li.appendChild(hb);
+      }
       ul.appendChild(li);
       updateClue(i);
     });
@@ -792,10 +811,23 @@
   function updateClue(i) {
     const w = board.words[i], li = $("clue-" + i);
     if (!li) return;
+    const term = li.querySelector(".term");
     li.classList.toggle("found", w.found);
+    li.classList.toggle("hinted", w.termHint);
+    li.classList.toggle("revealed", w.revealed);
     li.style.background = w.found ? "var(--hl-" + w.color + ")" : "";
     li.querySelector(".num").textContent = w.found ? "✓" : String(i + 1);
-    li.querySelector(".term").textContent = w.found ? w.term : "";
+    term.textContent = w.found || w.revealed || w.termHint ? w.term : "";
+    if (w.revealed) term.appendChild(el("span", "tag", "Not found"));
+    else if (w.termHint && !w.found) term.appendChild(el("span", "tag", "Hint"));
+    const hb = li.querySelector(".hint-btn");
+    if (hb) {
+      hb.hidden = w.found || w.revealed || board.status !== "playing";
+      const both = w.termHint && !!w.box;
+      hb.disabled = both;
+      hb.setAttribute("aria-label", (both ? "Both hints used for definition " : "Hint for definition ") + (i + 1));
+      hb.title = both ? "Both hints used" : "Hint";
+    }
   }
 
   // 1 word: solid. 2: split diagonally. 3: three bands. 4+: quadrants (last 4 words).
@@ -844,14 +876,63 @@
     gridEl.setAttribute("aria-activedescendant", "cell-" + cursor.r + "-" + cursor.c);
   }
 
+  // Hint boxes (with their clue numbers) and revealed answers, drawn over the grid in the words'
+  // outline colors. Redrawn on every resize (sizeBoard), find, hint and give up.
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, style) {
+    const e = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k]));
+    if (style) e.setAttribute("style", style);
+    return e;
+  }
+  function renderOverlay() {
+    const svg = $("overlay");
+    svg.innerHTML = "";
+    if (!board || !board.cell) return;
+    const cell = board.cell, pitch = cell + GAP;
+    const W = cell * board.cols + GAP * (board.cols - 1), H = cell * board.rows + GAP * (board.rows - 1);
+    svg.setAttribute("width", W); svg.setAttribute("height", H);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    const center = (p) => [p.c * pitch + cell / 2, p.r * pitch + cell / 2];
+    // Revealed answers: a rounded outline along the word, not a fill
+    board.words.forEach((w) => {
+      if (!w.revealed) return;
+      const [x0, y0] = center(w.cells[0]), [x1, y1] = center(w.cells[w.cells.length - 1]);
+      const len = Math.hypot(x1 - x0, y1 - y0), th = cell * 0.86;
+      const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+      svg.appendChild(svgEl("rect", {
+        class: "answer", x: -th / 2, y: -th / 2, width: len + th, height: th, rx: th / 2,
+        transform: "translate(" + x0 + " " + y0 + ") rotate(" + ang + ")"
+      }, "stroke:var(--hle-" + w.color + ")"));
+    });
+    // Hint boxes; their badges go on top of every box
+    const badges = [];
+    board.words.forEach((w, i) => {
+      if (!w.box || w.found || w.revealed) return;
+      const b = w.box;
+      const x = b.c0 * pitch - 2, y = b.r0 * pitch - 2;
+      const bw = (b.c1 - b.c0 + 1) * pitch - GAP + 4, bh = (b.r1 - b.r0 + 1) * pitch - GAP + 4;
+      svg.appendChild(svgEl("rect", { class: "box", x, y, width: bw, height: bh, rx: 6 }, "stroke:var(--hle-" + w.color + ")"));
+      badges.push({ x, y, i, color: w.color });
+    });
+    badges.forEach((b) => {
+      svg.appendChild(svgEl("circle", { class: "badge-dot", cx: b.x + 2, cy: b.y + 2, r: 11 }, "fill:var(--hle-" + b.color + ")"));
+      const t = svgEl("text", { class: "badge-num", x: b.x + 2, y: b.y + 2, "text-anchor": "middle", "dominant-baseline": "central" });
+      t.textContent = String(b.i + 1);
+      svg.appendChild(t);
+    });
+  }
+
   function updateProgress() {
     const n = board ? board.words.length : 0;
     const found = board ? board.words.filter((w) => w.found).length : 0;
     $("foundV").textContent = found + " / " + n;
-    $("levelV").textContent = LEVELS[setup.level].label;
+    $("hintsV").textContent = board ? board.hintsUsed : 0;
+    $("hintsStat").hidden = !setup.hints;
+    $("giveUpBtn").disabled = !board || board.status !== "playing";
   }
-  // Work in hand: at least one word found and the puzzle not finished (step 4 adds hints used)
-  const hasProgress = () => !!board && board.status === "playing" && board.words.some((w) => w.found);
+  // Work in hand: a word found or a hint used, and the puzzle not finished
+  const hasProgress = () => !!board && board.status === "playing" && (board.hintsUsed > 0 || board.words.some((w) => w.found));
 
   // ---------- Checking ----------
   function submit(a, b) {
@@ -868,10 +949,11 @@
     w.found = true;
     w.cells.forEach((p) => board.cellColor[p.r][p.c].push(w.color));
     paint();
+    renderOverlay();
     updateClue(idx);
     updateProgress();
     if (!quiet) say("Found " + w.term + ".");
-    if (board.words.every((x) => x.found)) finish();
+    if (board.words.every((x) => x.found)) finish(false);
   }
   function flashWrong(cells) {
     paint();
@@ -879,13 +961,24 @@
     say("Not a hidden word. Try again.");
     setTimeout(() => paint(), 450);
   }
-  function finish() {
-    board.status = "done";
-    const n = board.words.length;
-    $("doneText").textContent = "You found all " + n + " terms. Review the definitions, then try another puzzle.";
+  // Step 7 finishes this panel (Play again, Change topics); the wording is already final
+  function finish(gaveUp) {
+    closeHintMenu();
+    board.status = gaveUp ? "gaveup" : "done";
+    const n = board.words.length, found = board.words.filter((w) => w.found).length;
+    const hints = setup.hints ? (board.hintsUsed ? " with " + plural(board.hintsUsed, "hint", "hints") : " with no hints") : "";
+    $("doneHead").textContent = gaveUp ? "Answers shown" : "Puzzle complete!";
+    $("doneText").textContent = "You found " + found + " / " + n + (gaveUp ? "" : hints) + ".";
     $("done").hidden = false;
-    say("Puzzle complete! You found all " + n + " terms.");
+    board.words.forEach((w, i) => updateClue(i));
+    updateProgress();
+    say((gaveUp ? "Answers shown. " : "Puzzle complete! ") + $("doneText").textContent);
     renderDev();
+  }
+  function giveUp() {
+    board.words.forEach((w) => { if (!w.found) w.revealed = true; });
+    renderOverlay();
+    finish(true);
   }
 
   // ---------- Selection: tap, drag, keyboard ----------
@@ -943,6 +1036,93 @@
   });
   $("againBtn").addEventListener("click", () => { newBoard(); gridEl.focus(); });
 
+  // ---------- Hints ----------
+  const menu = $("hintMenu");
+  let menuFor = -1, menuBtn = null;
+  function openHintMenu(btn) {
+    const i = Number(btn.dataset.i), w = board.words[i];
+    menuFor = i; menuBtn = btn;
+    $("hintMenuTitle").textContent = "Hint for definition " + (i + 1);
+    const t = $("hmTerm"), b = $("hmBox");
+    t.disabled = w.termHint; t.textContent = w.termHint ? "Term shown" : "Show the term";
+    b.disabled = !!w.box; b.textContent = w.box ? "Area shown" : "Show where it is";
+    menu.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    placeHintMenu();
+    (t.disabled ? b : t).focus({ preventScroll: true });
+  }
+  // Under the button (above it near the bottom of the window). It follows the button when the page
+  // or the definitions list scrolls (clicking a button scrolls it into view, so closing on scroll
+  // closed the menu as it opened) and closes once the button leaves the window.
+  function placeHintMenu() {
+    if (menu.hidden || !menuBtn) return;
+    const r = menuBtn.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
+    if (r.bottom < 0 || r.top > window.innerHeight) { closeHintMenu(); return; }
+    let top = r.bottom + 8;
+    if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 8);
+    menu.style.top = top + "px";
+    menu.style.left = Math.max(8, Math.min(window.innerWidth - mw - 8, r.right - mw)) + "px";
+  }
+  // refocus: back to the hint button, or to the clue once both hints are used (the button is then
+  // disabled), so update the clue before closing
+  function closeHintMenu(refocus) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    if (menuBtn) {
+      menuBtn.setAttribute("aria-expanded", "false");
+      if (refocus) {
+        if (menuBtn.disabled || menuBtn.hidden) { const li = menuBtn.closest(".clue"); if (li) { li.tabIndex = -1; li.focus(); } }
+        else menuBtn.focus();
+      }
+    }
+    menuFor = -1; menuBtn = null;
+  }
+  $("clues").addEventListener("click", (e) => {
+    const btn = e.target.closest(".hint-btn");
+    if (!btn || btn.disabled || !board || board.status !== "playing") return;
+    e.stopPropagation();
+    if (menuFor === Number(btn.dataset.i)) { closeHintMenu(true); return; }
+    closeHintMenu();
+    openHintMenu(btn);
+  });
+  document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) closeHintMenu(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { e.preventDefault(); closeHintMenu(true); } });
+  // Tabbing out of the menu closes it
+  menu.addEventListener("focusout", (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) closeHintMenu(); });
+  window.addEventListener("scroll", placeHintMenu, true);
+  window.addEventListener("resize", placeHintMenu);
+  $("hmTerm").addEventListener("click", () => {
+    const i = menuFor, w = board.words[i];
+    w.termHint = true; board.hintsUsed++;
+    updateClue(i); updateProgress(); closeHintMenu(true);
+    say("Hint: the term is " + w.term + ".");
+  });
+  $("hmBox").addEventListener("click", () => {
+    const i = menuFor, w = board.words[i];
+    const rs = w.cells.map((p) => p.r), cs = w.cells.map((p) => p.c);
+    // 1 to 3 cells on each side, clipped to the board. Not part of the board code, so Math.random.
+    const pad = () => 1 + Math.floor(Math.random() * 3);
+    w.box = {
+      r0: Math.max(0, Math.min.apply(null, rs) - pad()), r1: Math.min(board.rows - 1, Math.max.apply(null, rs) + pad()),
+      c0: Math.max(0, Math.min.apply(null, cs) - pad()), c1: Math.min(board.cols - 1, Math.max.apply(null, cs) + pad())
+    };
+    board.hintsUsed++;
+    updateClue(i); updateProgress(); renderOverlay(); closeHintMenu(true);
+    say("Hint: term " + (i + 1) + " is inside the box marked " + (i + 1) + ".");
+    // When the board is out of view (phones: it's above the definitions), bring the box into view
+    const g = $("gridWrap").getBoundingClientRect();
+    if (g.bottom < 0 || g.top > window.innerHeight) {
+      $("board").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+  });
+
+  // ---------- Give up ----------
+  $("giveUpBtn").addEventListener("click", () => {
+    if (!board || board.status !== "playing") return;
+    UI.confirm({ title: "Give up?", text: "The remaining words will be shown and this puzzle will end.", ok: "Show answers",
+      onAnswer: (yes) => { if (yes) giveUp(); } });
+  });
+
   // ---------- Setup dialog ----------
   const presetsEl = $("presets");
   PRESETS.concat([{ id: "custom", label: "Custom" }]).forEach((p) => {
@@ -992,6 +1172,7 @@
   }
 
   function openSetup() {
+    closeHintMenu();
     draft = Object.assign({}, setup, { topics: null });
     setupOpen = true; startPressed = false;
     $("titleIn").value = draft.title;
