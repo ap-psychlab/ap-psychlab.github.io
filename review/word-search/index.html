@@ -9,12 +9,14 @@
 <link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
 <link rel="stylesheet" href="../../shared/theme.css">
 <link rel="stylesheet" href="../../shared/topic-picker.css">
+<link rel="stylesheet" href="../../shared/term-picker.css">
 <link rel="stylesheet" href="style.css">
 <script src="../../shared/data/topics.js" defer></script>
 <script src="../../shared/data/terms.js" defer></script>
 <script src="../../shared/data/interactives.js" defer></script>
 <script src="../../shared/ui.js" defer></script>
 <script src="../../shared/topic-picker.js" defer></script>
+<script src="../../shared/term-picker.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
@@ -186,6 +188,8 @@
         <p id="srcLabel"></p>
         <div class="row">
           <button class="btn alt" type="button" id="srcTopicsBtn" aria-haspopup="dialog">Choose topics</button>
+          <button class="btn ghost" type="button" id="srcTermsBtn" aria-haspopup="dialog">Choose terms…</button>
+          <button class="btn ghost" type="button" id="srcUseTopicsBtn" hidden>Use topics instead</button>
         </div>
       </div>
     </div>

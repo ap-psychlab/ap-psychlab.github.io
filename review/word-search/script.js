@@ -1,26 +1,30 @@
 // Psych Vocab Word Search — game logic
 // Terms come from ../../shared/data/terms.js through APPSYCH_TOPICS.terms() (active terms); the
 // shared topic picker keeps only the chosen course's terms and topics. Title bar and ⓘ come from
-// ../../shared/ui.js. "New puzzle…" opens the setup dialog (#setup); the topic picker opens on top
-// of it, and its choices apply only on Start puzzle.
+// ../../shared/ui.js. "New puzzle…" opens the setup dialog (#setup); the topic picker and the term
+// picker (../../shared/term-picker.js) open on top of it, and their choices apply only on Start
+// puzzle. A term list replaces topics as the source of terms and skips the course filter.
 //
 // Address options (setup options are written only when they differ from DEFAULTS; ?board= and
 // ?course= are always written; a link with ?board= or any setup option takes its whole setup
 // from the address, missing options meaning the defaults):
 //   ?level=easy|medium|hard   ?size=WxH (e.g. 26x18)   ?count=<terms>   ?hints=off
 //   ?title=<text, URL-encoded>   ?board=<6-digit board code>   ?course= (read by ui.js)
+//   ?terms=<term ids, comma-separated> (a chosen term list; unknown ids are dropped)
 //   ?groups=, ?ced=, ?all (written by the topic picker; with ?board= in the address, no topic
 //   options means All topics, not the saved topics)
 // Test options: ?dev (the "Developer tools" card under the board, the size readout, every course
 // in the course menu), ?seed=<number> (board codes come from a seeded stream, so a whole run of
 // boards repeats). Neither is saved or written by this page.
-// Saved on the device: "word-search.setup", the last setup started (the address wins).
+// Saved on the device: "word-search.setup", the last setup started (the address wins), without
+// any term list (a list lives only in the address).
 (function () {
   "use strict";
 
   const TOPICS = window.APPSYCH_TOPICS;
   const UI = window.APPSYCH_UI;
   const PICKER = window.APPSYCH_TOPIC_PICKER;
+  const TERM_PICKER = window.APPSYCH_TERM_PICKER;   // optional: without it, no "Choose terms…"
   const $ = (id) => document.getElementById(id);
   if (!TOPICS || !UI || !PICKER || !window.APPSYCH_TERMS) {
     $("note").textContent = "The term bank didn't load. Check that shared/data/terms.js and topics.js exist.";
@@ -319,6 +323,11 @@
     .filter((t) => !/[0-9]/.test(t.term) && clean(t.term).length >= 3)
     .map((t) => ({ id: t.id, term: t.term, w: clean(t.term), aliases: t.aliases || [], definition: t.definition, clue: maskDefinition(t) }));
   const fitsBoard = (t, w, h) => t.w.length <= Math.max(w, h);
+  const TERM_BY_ID = new Map(TERMS.map((t) => [t.id, t]));
+  const listTerms = (ids) => ids.map((id) => TERM_BY_ID.get(id)).filter(Boolean);
+  const longestOf = (terms) => terms.reduce((m, t) => Math.max(m, t.w.length), 0);
+  // A term list takes only terms that fit the biggest board (the longest name has 47 letters)
+  const listable = (id) => TERM_BY_ID.has(id) && TERM_BY_ID.get(id).w.length <= SIDE_MAX;
 
   // ---------- Setup: defaults, the address, the saved setup ----------
   const sizeOk = (w, h) => w >= SIDE_MIN && h >= SIDE_MIN && w <= SIDE_MAX && h <= SIDE_MAX && Math.max(w, h) <= RATIO * Math.min(w, h);
@@ -336,9 +345,12 @@
     s.hints = raw.hints !== false;
     const t = typeof raw.title === "string" ? cleanTitle(raw.title) : "";
     s.title = t && !titleBlocked(t) ? t : "";
+    // A term list: playable ids only (any course), once each, sorted; none left means topics
+    const ids = Array.isArray(raw.terms) ? Array.from(new Set(raw.terms.filter(listable))).sort() : [];
+    s.terms = ids.length ? ids : null;
     return s;
   }
-  const SETUP_KEYS = ["level", "size", "count", "hints", "title", "board"];
+  const SETUP_KEYS = ["level", "size", "count", "hints", "title", "board", "terms"];
   const FROM_LINK = SETUP_KEYS.some((k) => Q.has(k));
   function readSetup() {
     if (FROM_LINK) {
@@ -346,6 +358,7 @@
       const m = /^(\d{1,2})x(\d{1,2})$/i.exec(Q.get("size") || "");
       if (m) { raw.w = Number(m[1]); raw.h = Number(m[2]); }
       if (/^\d{1,3}$/.test(Q.get("count") || "")) raw.count = Number(Q.get("count"));
+      if (Q.get("terms")) raw.terms = Q.get("terms").split(",").map((x) => x.trim()).filter(Boolean);
       return normSetup(raw);
     }
     const saved = UI.store.get("word-search.setup", null);
@@ -372,7 +385,8 @@
     noun: ["term", "terms"],
     intro: "Terms are drawn from the topics you check.",
     useSaved: LINK_CODE === null,   // a shared board means the link's topics (none: All topics)
-    onChange: () => { if (!applyingFromSetup) newBoard(); },
+    // With a term list the topics don't shape the board (a course change keeps it)
+    onChange: () => { if (!applyingFromSetup) { if (!setup.terms) newBoard(); else renderSummary(); } },
     confirmChange: (proceed, preview) => {
       if (setupOpen) { draft.topics = { proceed, preview }; renderSetup(); return; }
       if (!hasProgress()) { proceed(); return; }
@@ -380,8 +394,19 @@
         onAnswer: (yes) => { if (yes) proceed(); } });
     }
   });
-  const poolFor = (preview) => (preview ? preview.pool : picker.pool());
-  const sourceLabel = (preview) => (preview ? preview.label : picker.label());
+  // The terms a setup draws from: its list, or the topics (preview: topics picked in the setup
+  // dialog and not yet applied)
+  const topicsPool = (preview) => (preview ? preview.pool : picker.pool());
+  const poolFor = (s, preview) => (s.terms ? listTerms(s.terms) : topicsPool(preview));
+  const sourceLabel = (s, preview) => (s.terms ? plural(s.terms.length, "chosen term", "chosen terms")
+    : preview ? preview.label : picker.label());
+
+  // ---------- Term picker ----------
+  const termPicker = TERM_PICKER ? TERM_PICKER.create({
+    min: COUNT_MIN,
+    note: (n) => (n > COUNT_CAP ? "A puzzle uses up to " + COUNT_CAP + ", so each puzzle draws from your list." : ""),
+    tag: (t) => ({ text: String(t.w.length), label: plural(t.w.length, "letter", "letters") })
+  }) : null;
 
   // ---------- Building a board ----------
   // Every place the word fits, scored: random, plus a bonus for the direction type used least
@@ -635,7 +660,7 @@
 
   // ---------- New board ----------
   function newBoard(code, seedK) {
-    const b = generate(setup, poolFor(), code || newCode(), seedK);
+    const b = generate(setup, poolFor(setup), code || newCode(), seedK);
     closeHintMenu();
     pending = null; drag = null; cursor = { r: 0, c: 0 };
     lastDeal = b;
@@ -645,8 +670,8 @@
       board = null;
       $("split").hidden = true;
       $("clues").innerHTML = "";
-      note = "A puzzle needs at least 3 terms that fit the grid. These topics have " + b.fit +
-        ". Use New puzzle… to choose more topics or a bigger size.";
+      note = "A puzzle needs at least 3 terms that fit the grid. " + (setup.terms ? "Your chosen terms have " : "These topics have ") + b.fit +
+        ". Use New puzzle… to choose more " + (setup.terms ? "terms" : "topics") + " or a bigger size.";
     } else {
       board = b;
       $("split").hidden = false;
@@ -654,7 +679,7 @@
       renderClues();
       const n = b.words.length;
       if (!seedK && n < Math.min(setup.count, maxTerms(setup.w, setup.h))) {
-        note = "Only " + n + " terms fit the selected topics, so this puzzle has " + n + " words.";
+        note = "Only " + n + " terms fit " + (setup.terms ? "from your chosen terms" : "the selected topics") + ", so this puzzle has " + n + " words.";
       }
     }
     $("done").hidden = true;
@@ -674,13 +699,14 @@
   // ---------- The address ----------
   function linkParams() {
     const keep = location.search.replace(/^\?/, "").split("&")
-      .filter((p) => p && !/^(level|size|count|hints|title|board|course)(=|$)/.test(p));
+      .filter((p) => p && !/^(level|size|count|hints|title|terms|board|course)(=|$)/.test(p));
     const s = setup, add = [];
     if (s.level !== DEFAULTS.level) add.push("level=" + s.level);
     if (s.w !== DEFAULTS.w || s.h !== DEFAULTS.h) add.push("size=" + s.w + "x" + s.h);
     if (s.count !== DEFAULTS.count) add.push("count=" + s.count);
     if (!s.hints) add.push("hints=off");
     if (s.title) add.push("title=" + encodeURIComponent(s.title));
+    if (s.terms) add.push("terms=" + s.terms.map(encodeURIComponent).join(","));
     if (board) add.push("board=" + board.code);
     add.push("course=" + encodeURIComponent(UI.course.get()));
     return keep.concat(add);
@@ -696,7 +722,8 @@
     $("sumTitle").hidden = !setup.title;
     $("sumTitle").textContent = setup.title;   // plain text, never HTML
     const n = board ? board.words.length : setup.count;
-    $("sumSetup").textContent = [LEVELS[setup.level].label, setup.w + "×" + setup.h, plural(n, "term", "terms"), sourceLabel()].join(" · ");
+    const what = setup.terms ? n + " of " + sourceLabel(setup) : plural(n, "term", "terms") + " · " + sourceLabel(setup);
+    $("sumSetup").textContent = [LEVELS[setup.level].label, setup.w + "×" + setup.h, what].join(" · ");
   }
 
   // ---------- Board size ----------
@@ -1134,10 +1161,18 @@
   });
 
   const draftPreview = () => draft.topics && draft.topics.preview;
-  // A side's range: 10 to 45, within 1.5:1 of the other side
-  const sideLimits = (other) => [Math.max(SIDE_MIN, Math.ceil(other / RATIO)), Math.min(SIDE_MAX, Math.floor(other * RATIO))];
+  // The longest chosen term's letters (0 without a list): the board's longest side can't be shorter
+  const listLongest = () => (draft.terms ? longestOf(listTerms(draft.terms)) : 0);
+  // A side's range: 10 to 45, within 1.5:1 of the other side, and at least the longest chosen term
+  // when the other side is shorter than it
+  function sideLimits(other, need) {
+    let lo = Math.max(SIDE_MIN, Math.ceil(other / RATIO));
+    const hi = Math.min(SIDE_MAX, Math.floor(other * RATIO));
+    if (need > other) lo = Math.max(lo, need);
+    return [lo, hi];
+  }
   function countRange() {
-    const all = poolFor(draftPreview());
+    const all = poolFor(draft, draftPreview());
     const fit = all.filter((t) => fitsBoard(t, draft.w, draft.h)).length;
     return { lo: COUNT_MIN, hi: Math.max(COUNT_MIN, Math.min(maxTerms(draft.w, draft.h), fit)), fit, all: all.length };
   }
@@ -1146,16 +1181,22 @@
   function renderSetup() {
     $("levelSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.level === draft.level)));
     $("levelNote").textContent = LEVELS[draft.level].note;
-    presetsEl.querySelectorAll(".preset").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === draft.preset)));
+    const need = listLongest();
+    presetsEl.querySelectorAll(".preset").forEach((b) => {
+      const p = PRESETS.find((x) => x.id === b.dataset.preset);
+      b.setAttribute("aria-pressed", String(b.dataset.preset === draft.preset));
+      b.disabled = !!p && Math.max(p.w, p.h) < need;
+    });
     $("customRow").hidden = draft.preset !== "custom";
     $("wIn").value = draft.w; $("hIn").value = draft.h;
-    const wl = sideLimits(draft.h), hl = sideLimits(draft.w);
+    const wl = sideLimits(draft.h, need), hl = sideLimits(draft.w, need);
     const stepBtn = (k, d) => $("setup").querySelector('[data-step="' + k + ":" + d + '"]');
     stepBtn("w", -1).disabled = draft.w <= wl[0]; stepBtn("w", 1).disabled = draft.w >= wl[1];
     stepBtn("h", -1).disabled = draft.h <= hl[0]; stepBtn("h", 1).disabled = draft.h >= hl[1];
     const narrow = window.innerWidth < 600 && Math.max(draft.w, draft.h) > 20;
     $("sizeNote").textContent = [
       draft.preset === "custom" ? "Each side runs from 10 to 45, and the long side is at most 1.5 times the short side." : "",
+      need > SIDE_MIN ? "The longest chosen term has " + need + " letters, so smaller sizes are off." : "",
       narrow ? "Boards this big are hard to play on a phone; they're meant for big screens and printing." : ""
     ].filter(Boolean).join(" ");
     const r = countRange();
@@ -1164,16 +1205,23 @@
     stepBtn("count", 1).disabled = draft.count >= r.hi;
     $("countNote").textContent = r.fit < COUNT_MIN
       ? "Only " + r.fit + " of these terms fit a " + draft.w + "×" + draft.h + " board. A puzzle needs at least 3."
-      : "From 3 to " + r.hi + " for this board. Your topics have " + plural(r.fit, "term", "terms") + " that fit" +
-        (r.fit < r.all ? " (" + r.all + " in all)" : "") + ".";
+      : "From 3 to " + r.hi + " for this board. " + (draft.terms
+        ? "Your list has " + plural(r.all, "term", "terms") + (r.fit < r.all ? " (" + r.fit + " fit)" : "") + "."
+        : "Your topics have " + plural(r.fit, "term", "terms") + " that fit" + (r.fit < r.all ? " (" + r.all + " in all)" : "") + ".");
     $("hintsSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.hints === "on") === draft.hints)));
-    $("srcLabel").textContent = "Topics: " + sourceLabel(draftPreview()) + " · " + plural(r.all, "term", "terms");
+    $("srcLabel").textContent = draft.terms
+      ? "Chosen terms: " + plural(draft.terms.length, "term", "terms")
+      : "Topics: " + sourceLabel(draft, draftPreview()) + " · " + plural(r.all, "term", "terms");
+    $("srcTopicsBtn").hidden = !!draft.terms;
+    $("srcTermsBtn").hidden = !termPicker;
+    $("srcTermsBtn").textContent = draft.terms ? "Change terms…" : "Choose terms…";
+    $("srcUseTopicsBtn").hidden = !draft.terms;
     $("startBtn").disabled = r.fit < COUNT_MIN;
   }
 
   function openSetup() {
     closeHintMenu();
-    draft = Object.assign({}, setup, { topics: null });
+    draft = Object.assign({}, setup, { terms: setup.terms && setup.terms.slice(), topics: null });
     setupOpen = true; startPressed = false;
     $("titleIn").value = draft.title;
     $("titleErr").hidden = true; $("titleIn").removeAttribute("aria-invalid");
@@ -1208,7 +1256,8 @@
     else if (b.dataset.preset) {
       draft.preset = b.dataset.preset;
       const p = PRESETS.find((x) => x.id === b.dataset.preset);
-      if (p) { draft.w = p.w; draft.h = p.h; draft.count = p.def; }   // a preset sets its default count
+      // A preset sets its default count (with a list, the list's length; clampCount caps it)
+      if (p) { draft.w = p.w; draft.h = p.h; draft.count = draft.terms ? draft.terms.length : p.def; }
       clampCount(); renderSetup();
     } else if (b.dataset.step) {
       const [k, d] = b.dataset.step.split(":");
@@ -1217,8 +1266,10 @@
   });
   function setField(k, v) {
     if (isNaN(v)) { renderSetup(); return; }
-    if (k === "w") { const l = sideLimits(draft.h); draft.w = clamp(v, l[0], l[1]); }
-    if (k === "h") { const l = sideLimits(draft.w); draft.h = clamp(v, l[0], l[1]); }
+    // A side whose range is empty (a link's board smaller than its longest term) stays as it is
+    const need = listLongest();
+    if (k === "w") { const l = sideLimits(draft.h, need); if (l[0] <= l[1]) draft.w = clamp(v, l[0], l[1]); }
+    if (k === "h") { const l = sideLimits(draft.w, need); if (l[0] <= l[1]) draft.h = clamp(v, l[0], l[1]); }
     if (k === "count") draft.count = v;
     clampCount();
     renderSetup();
@@ -1242,6 +1293,37 @@
   });
   // The picker opens on top of the setup dialog, from the topics picked there so far
   $("srcTopicsBtn").addEventListener("click", () => picker.open(draftPreview() && draftPreview().sel));
+  // The term picker opens on top of the setup dialog. It lists the playable terms in the topics
+  // (the ones picked in the dialog, if any) and the terms already chosen.
+  $("srcTermsBtn").addEventListener("click", () => {
+    if (!termPicker || !draft) return;
+    const pre = draftPreview();
+    const items = topicsPool(pre).concat(listTerms(draft.terms || [])).filter((t) => listable(t.id));
+    termPicker.open({
+      items, chosen: draft.terms || [],
+      intro: "Pick the terms for this puzzle from your topics (" + (pre ? pre.label : picker.label()) +
+        "). The number is each term's letter count.",
+      onDone: (ids) => { if (!draft) return; applyList(draft, ids); renderSetup(); }
+    });
+  });
+  $("srcUseTopicsBtn").addEventListener("click", () => {
+    if (!draft) return;
+    draft.terms = null;
+    clampCount(); renderSetup();
+    $("srcTopicsBtn").focus();
+  });
+  // A new list: the count becomes the list's length (up to the board's maximum), and a board too
+  // small for the longest chosen term grows to the smallest preset that holds it
+  function applyList(s, ids) {
+    s.terms = ids;
+    const need = longestOf(listTerms(ids));
+    if (Math.max(s.w, s.h) < need) {
+      const p = PRESETS.find((x) => Math.max(x.w, x.h) >= need) || PRESETS[PRESETS.length - 1];
+      s.w = p.w; s.h = p.h; s.preset = p.id;
+    }
+    s.count = clamp(ids.length, COUNT_MIN, maxTerms(s.w, s.h));
+    if (s === draft) clampCount();
+  }
   // A course change while the dialog is open drops the topics picked in it (proceed would refuse them)
   UI.course.onChange(() => { if (setupOpen && draft) { draft.topics = null; clampCount(); renderSetup(); } else renderDev(); });
 
@@ -1295,7 +1377,10 @@
     PRESETS.concat([{ id: "jumbo", label: "Jumbo, 60 terms", w: 45, h: 30, def: 60, extra: true }]).forEach((p) => {
       const b = el("button", "btn ghost", p.extra ? p.label : p.label + " " + p.w + "×" + p.h + ", " + p.def);
       b.type = "button";
-      b.addEventListener("click", () => { setup = normSetup(Object.assign({}, setup, { w: p.w, h: p.h, count: p.def })); newBoard(); });
+      b.addEventListener("click", () => {
+        const count = setup.terms ? clamp(setup.terms.length, COUNT_MIN, maxTerms(p.w, p.h)) : p.def;
+        setup = normSetup(Object.assign({}, setup, { w: p.w, h: p.h, count })); newBoard();
+      });
       quick.appendChild(b);
     });
     $("findOne").addEventListener("click", () => {
