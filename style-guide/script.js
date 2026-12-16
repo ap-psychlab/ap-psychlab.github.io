@@ -124,6 +124,27 @@
     });
   }
 
+  // Finished results example: a made-up 10-question quiz, Easy and Hard kept separately
+  var R = window.APPSYCH_RESULTS;
+  if (R) {
+    var sgResults = R.create({
+      id: 'sg-results', name: 'the results example',
+      settings: [{ key: 'easy', label: 'Easy' }, { key: 'hard', label: 'Hard' }],
+      best: { label: 'Best score', format: function (v) { return v + ' / 10'; } },
+      count: { label: 'Quizzes finished' },
+      attempts: { columns: [{ label: 'Score', value: function (a) { return a.score + ' / 10'; } }] },
+      empty: 'Finish a quiz to see your results here.'
+    });
+    document.getElementById('sgResultsFinish').addEventListener('click', function () {
+      var level = document.querySelector('#sgResultsLevel [aria-pressed="true"]').getAttribute('data-key');
+      var hints = document.querySelector('#sgResultsHints [aria-pressed="true"]').getAttribute('data-hints') === '1';
+      var score = 3 + Math.floor(Math.random() * 8);
+      var r = sgResults.finish({ setting: level, value: score, hints: hints, attempt: { score: score } });
+      document.getElementById('sgResultsLine').textContent = 'Score: ' + score + ' / 10' +
+        (r.text ? ' · ' + r.text : ' · (Storage is blocked: nothing kept.)');
+    });
+  }
+
   // Keep the focus example outlined so the style is always visible
   var f = document.getElementById('focusDemo');
   if (f) f.classList.add('show-focus');

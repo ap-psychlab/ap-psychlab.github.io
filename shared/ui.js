@@ -1,5 +1,6 @@
 /* AP Psych Lab — site bar, title bar, light/dark, saved settings, sound, full screen, popovers,
  * modals, the confirm dialog and printing: window.APPSYCH_UI
+ * (Finished results and their window are in shared/results.js.)
  *
  * <head> of an interactive page, in this order:
  *   <meta charset="utf-8">
@@ -33,6 +34,7 @@
  *         <button class="mode" type="button" aria-pressed="false">Timed</button>     aria-pressed
  *       </div>
  *       <div class="tools">                                 optional; each button only if used
+ *         <button class="icon-btn" type="button" data-ui="results"></button>      activities that keep results
  *         <button class="icon-btn" type="button" data-ui="sound"></button>
  *         <button class="icon-btn" type="button" data-ui="settings" aria-controls="settings"></button>
  *         <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>…</div>
@@ -44,8 +46,9 @@
  *   - data-interactive is the interactive's id in interactives.js. The ⓘ popover shows its
  *     description, howTo, its class unit(s) in the chosen course, and (in AP only) its CED
  *     topic(s). Without a matching entry there is no ⓘ button.
- *   - ui.js gives data-ui="sound", "settings", "print" and "fullscreen" buttons their icon, label
- *     and title.
+ *   - ui.js gives data-ui="results", "sound", "settings", "print" and "fullscreen" buttons their
+ *     icon, label and title. The results icon ("Your results") is hidden when storage is blocked;
+ *     shared/results.js opens its window (that file's header).
  *
  * SOUND — off on every page load.
  *   APPSYCH_UI.sound.on                 true or false; check before playing a sound
@@ -75,8 +78,10 @@
  * SAVED SETTINGS — on this device only, in localStorage under "appsych.<key>", each value saved
  *   as { v: 1, data }. Every call is safe when storage is blocked (get returns the fallback).
  *   APPSYCH_UI.store.get(key, fallback), .set(key, value) (true if saved), .remove(key)
+ *   APPSYCH_UI.store.available()        false when storage is blocked (set would always fail)
  *   Keys: "theme", "course", "topics" (the topic picker), "coursePrompt" (the home page's
- *   first-visit course question); later "<interactive-id>.<name>".
+ *   first-visit course question), "results.<interactive-id>" (shared/results.js), and an
+ *   activity's own "<interactive-id>.<name>".
  *
  * FULL SCREEN — <button class="icon-btn" data-ui="fullscreen"> in the title bar's tools.
  *   Without data-target the whole page goes full screen (title bar kept, the --w-wide limit
@@ -151,9 +156,9 @@
  *   APPSYCH_UI.interactive              this page's interactives.js entry, or null
  *   APPSYCH_UI.homeUrl                  the home page's address (works from file:// too)
  *   APPSYCH_UI.announce(text)           read text aloud to screen readers (polite)
- *   APPSYCH_UI.icons                    SVG markup: info, sound, settings, print, restart, close,
- *                                       psi, moon, sun, fullscreen, fullscreenExit
- *   APPSYCH_UI.refresh()                wire popover buttons and sound/settings/print icons added later
+ *   APPSYCH_UI.icons                    SVG markup: info, results, sound, settings, print, restart,
+ *                                       close, psi, moon, sun, fullscreen, fullscreenExit
+ *   APPSYCH_UI.refresh()                wire popover buttons and results/sound/settings/print icons added later
  *
  * SHARING A LINK — there are no teacher links in the ⓘ. An interactive keeps its shareable
  *   choices in the address (e.g. ?mode= when a mode is chosen, ?groups= when topics are chosen),
@@ -162,6 +167,8 @@
 window.APPSYCH_UI = (function () {
   var ICONS = {
     info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.5v.01"/></svg>',
+    // A clock with a back arrow (history): restart's arc with clock hands
+    results: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg>',
     sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/>' +
       '<path class="snd-on" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="snd-on" d="M18.5 5.5a9 9 0 0 1 0 13"/>' +
       '<path class="snd-off" d="m16 9 6 6"/><path class="snd-off" d="m22 9-6 6"/></svg>',
@@ -170,6 +177,8 @@ window.APPSYCH_UI = (function () {
     restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>',
     // Ψ: Google's fonts have no Greek letters, so it's drawn. Color it with CSS color (--psi).
+    // Keep the three <path>s separate: merged into one, the mirrored arm winds the other way and
+    // the fill drops out where it overlaps the stem.
     psi: '<svg viewBox="0 0 100 120" aria-hidden="true" fill="currentColor"><path d="M2 10C13 11 25 17 25 32V46C25 65 36 77 50 77V84C27 84 13 68 13 46V32C13 21 9 14 2 10Z"/><path d="M98 10C87 11 75 17 75 32V46C75 65 64 77 50 77V84C73 84 87 68 87 46V32C87 21 91 14 98 10Z"/><path d="M43.5 12L56.5 3V104C56.5 110.5 61 113 68 113V116H32V113C39 113 43.5 110.5 43.5 104Z"/></svg>',
     moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
     sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -218,6 +227,14 @@ window.APPSYCH_UI = (function () {
     },
     remove: function (key) {
       try { localStorage.removeItem(fullKey(key)); } catch (e) { /* blocked: nothing saved anyway */ }
+    },
+    // A test write; a full quota still counts as available when something is already saved.
+    available: function () {
+      try {
+        var ls = window.localStorage;
+        try { ls.setItem(PREFIX + 'probe', '1'); ls.removeItem(PREFIX + 'probe'); return true; }
+        catch (e) { return ls.length > 0; }
+      } catch (e) { return false; }
     }
   };
 
@@ -735,6 +752,14 @@ window.APPSYCH_UI = (function () {
   }
 
   function wireAll() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ui="results"]'), function (b) {
+      if (b.dataset.uiResults) return;
+      b.dataset.uiResults = '1';
+      if (!b.innerHTML.trim()) b.innerHTML = ICONS.results;
+      b.setAttribute('aria-label', 'Your results');
+      b.title = 'Your results';
+      if (!store.available()) b.hidden = true;  // nothing can be kept
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-ui="sound"]'), function (b) {
       if (!b.dataset.uiSound) { b.dataset.uiSound = '1'; initSound(b); }
     });

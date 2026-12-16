@@ -161,3 +161,7 @@ code {
 
 /* Pause example: one clock tile */
 .sg-pause { max-width: 200px; }
+
+/* Finished results example: two short switches and a button on one row */
+#sgResultsLevel, #sgResultsHints { margin-bottom: 0; }
+#sgResultsHints button { white-space: nowrap; padding: 0 12px; }

@@ -1,0 +1,25 @@
+/* The "Your results" window (shared/results.js). Load after theme.css on pages that keep results.
+   The dialog frame is theme.css's .modal; this file styles its tables and notes only. */
+
+.rs-section + .rs-section { margin-top: 24px; }
+.rs-section h3 { margin: 0 0 8px; }
+/* Many columns (past attempts) scroll sideways on a phone instead of squeezing */
+.rs-scroll { overflow-x: auto; }
+.rs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.rs-table th, .rs-table td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+.rs-table th { color: var(--muted); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.rs-table td:first-child { white-space: nowrap; }
+.rs-hints { color: var(--muted); font-size: .9rem; white-space: nowrap; }
+.rs-open { padding: 0 12px; }
+.rs-back { margin-bottom: 16px; padding: 0 12px; }
+.rs-empty { margin: 0 0 16px; }
+.rs-device { margin: 16px 0 8px; }

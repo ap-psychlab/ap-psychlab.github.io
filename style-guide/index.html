@@ -8,10 +8,12 @@
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/apple-touch-icon.png">
 <link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/results.css">
 <link rel="stylesheet" href="style.css">
 <script src="../shared/data/topics.js" defer></script>
 <script src="../shared/data/interactives.js" defer></script>
 <script src="../shared/ui.js" defer></script>
+<script src="../shared/results.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
@@ -291,7 +293,7 @@
     </div>
 
     <h3>Title bar</h3>
-    <p class="hint">The band spans the window; its contents line up with <code>main</code>. ui.js adds the ⓘ button (its popover comes from <code>interactives.js</code>) and the sound, settings, print and full-screen icons. Below 760px the modes take their own row. These examples sit inside this page's column; the first one's full-screen button works (whole page).</p>
+    <p class="hint">The band spans the window; its contents line up with <code>main</code>. ui.js adds the ⓘ button (its popover comes from <code>interactives.js</code>) and the results, sound, settings, print and full-screen icons. Below 760px the modes take their own row. These examples sit inside this page's column; the first one's full-screen button works (whole page).</p>
     <div class="sg-bars">
       <header class="topbar" data-interactive="memory-span">
         <div class="topbar-inner">
@@ -327,7 +329,7 @@
       </header>
     </div>
     <ul class="notes">
-      <li>Left: the page's <code>h1</code> and ⓘ (description, how to play, class unit and CED topic). Center: <code>.modes</code> with <code>.mode</code> buttons (<code>aria-pressed</code>), only for interactives with 2+ modes. Right: <code>data-ui="sound"</code>, then <code>data-ui="settings"</code>, then <code>data-ui="print"</code>, then <code>data-ui="fullscreen"</code>, each only if used.</li>
+      <li>Left: the page's <code>h1</code> and ⓘ (description, how to play, class unit and CED topic). Center: <code>.modes</code> with <code>.mode</code> buttons (<code>aria-pressed</code>), only for interactives with 2+ modes. Right: <code>data-ui="results"</code> (Finished results, below), then <code>data-ui="sound"</code>, then <code>data-ui="settings"</code>, then <code>data-ui="print"</code>, then <code>data-ui="fullscreen"</code>, each only if used.</li>
       <li>Sound starts off on every page load. Scripts check <code>APPSYCH_UI.sound.on</code>.</li>
       <li>Popovers close with Escape (focus returns to the button) or a click outside.</li>
     </ul>
@@ -433,6 +435,37 @@
         </div>
       </div>
     </dialog>
+
+    <h3>Finished results</h3>
+    <p class="hint">Activities that keep finished results (bests, counts and past attempts) load <code>shared/results.css</code> and <code>shared/results.js</code> (API at the top of that file). This example keeps its own results on this device; open them with its results icon.</p>
+    <div class="sg-bars">
+      <header class="topbar" data-interactive="sg-results">
+        <div class="topbar-inner">
+          <div class="brand"><div class="title">Results example</div></div>
+          <div class="tools">
+            <button class="icon-btn" type="button" data-ui="results"></button>
+            <button class="icon-btn" type="button" data-ui="sound"></button>
+          </div>
+        </div>
+      </header>
+    </div>
+    <div class="row" style="justify-content:flex-start">
+      <div class="segmented" role="group" aria-label="Difficulty (results example)" id="sgResultsLevel">
+        <button type="button" aria-pressed="true" data-key="easy">Easy</button>
+        <button type="button" aria-pressed="false" data-key="hard">Hard</button>
+      </div>
+      <div class="segmented" role="group" aria-label="Hints used (results example)" id="sgResultsHints">
+        <button type="button" aria-pressed="true" data-hints="0">No hints</button>
+        <button type="button" aria-pressed="false" data-hints="1">Hints</button>
+      </div>
+      <button class="btn ghost" type="button" id="sgResultsFinish">Finish a quiz (example)</button>
+    </div>
+    <p class="hint" id="sgResultsLine" aria-live="polite">No quiz finished yet. The line a finished summary shows appears here.</p>
+    <ul class="notes">
+      <li>The results icon (a clock with a back arrow, "Your results") is first in the title bar's tools, only in activities that keep results. It's hidden when storage is blocked.</li>
+      <li>A run is recorded automatically when it reaches its end (<code>results.finish</code>), never when it's quit midway and never under <code>?seed</code> or <code>?dev</code>. Bests and counts are split by setting (here Easy and Hard), not by course.</li>
+      <li>The window lists bests, counts and past attempts (newest first, at most 50), "Saved only on this device." and Clear history…, which asks first with <code>APPSYCH_UI.confirm</code>.</li>
+    </ul>
   </section>
 
   <!-- ============ ACCESSIBILITY ============ -->
