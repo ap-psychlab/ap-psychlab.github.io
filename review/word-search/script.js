@@ -17,7 +17,8 @@
 // in the course menu), ?seed=<number> (board codes come from a seeded stream, so a whole run of
 // boards repeats). Neither is saved or written by this page.
 // Saved on the device: "word-search.setup", the last setup started (the address wins), without
-// any term list (a list lives only in the address).
+// any term list (a list lives only in the address and the saved board); "word-search.boards",
+// the boards in progress ("Saved boards" below).
 (function () {
   "use strict";
 
@@ -385,12 +386,17 @@
     noun: ["term", "terms"],
     intro: "Terms are drawn from the topics you check.",
     useSaved: LINK_CODE === null,   // a shared board means the link's topics (none: All topics)
-    // With a term list the topics don't shape the board (a course change keeps it)
-    onChange: () => { if (!applyingFromSetup) { if (!setup.terms) newBoard(); else renderSummary(); } },
+    // New topics, or a course change: that course's saved board if it fits, else a new one. With a
+    // term list the topics don't shape the board, so a course change keeps it.
+    onChange: () => {
+      if (applyingFromSetup) return;
+      if (setup.terms) renderSummary();
+      else if (!loadBoard(null)) newBoard();
+    },
     confirmChange: (proceed, preview) => {
       if (setupOpen) { draft.topics = { proceed, preview }; renderSetup(); return; }
       if (!hasProgress()) { proceed(); return; }
-      UI.confirm({ title: "Change topics?", text: "This puzzle's found words will be lost.", ok: "Change topics",
+      UI.confirm({ title: "Change topics?", text: lostText(), ok: "Change topics",
         onAnswer: (yes) => { if (yes) proceed(); } });
     }
   });
@@ -653,6 +659,7 @@
     return {
       code, rows, cols, letters: filled.letters, words, requested: s.count, fit: fitting.length,
       status: "playing", hintsUsed: 0,   // status: "playing", "done" or "gaveup"
+      found: [],                         // term ids in the order found (cellColor's order)
       cellColor: Array.from({ length: rows }, () => Array.from({ length: cols }, () => [])),
       stats: { ms: Math.round(performance.now() - t0), attempts, rerolls: filled.rerolls, types: best.typeCount, fails: fillFails.slice() }
     };
@@ -660,7 +667,108 @@
 
   // ---------- New board ----------
   function newBoard(code, seedK) {
-    const b = generate(setup, poolFor(setup), code || newCode(), seedK);
+    showBoard(generate(setup, poolFor(setup), code || newCode(), seedK), seedK);
+    saveBoard();
+  }
+
+  // ---------- Saved boards ----------
+  // "word-search.boards": { version, slots: { <course id>: board, list: board } }. One board per
+  // course for topic boards, so switching courses never loses one; a term list's board has its own
+  // slot, since a list skips the course filter and a course change keeps its board. A slot holds
+  // the setup and topics it was made from, the board code, the letters, each word's start,
+  // direction, color and hints in clue order, the found term ids in the order found, and the
+  // status. Each word's cells are rebuilt from its term, so a reworded definition shows its new
+  // text and a respelled term no longer matches its letters (the save is dropped). Saved on every
+  // deal, find, hint and ending; not for empty deals.
+  const BOARDS_KEY = "word-search.boards", BOARDS_VERSION = 1;
+  const DIR_KEYS = ALL8.map((d) => d.join(","));
+  const slotFor = (s) => (s.terms ? "list" : UI.course.get());
+  const setupSig = (s) => ({ level: s.level, w: s.w, h: s.h, count: s.count, hints: s.hints, title: s.title, terms: s.terms ? s.terms.join(",") : "" });
+  function topicsSig() {
+    const t = picker.topics();
+    return { view: t.view, ids: t.ids.slice().sort(), unitExam: picker.unitExam() };
+  }
+  const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  function readSlots() {
+    const all = UI.store.get(BOARDS_KEY, null);
+    return all && all.version === BOARDS_VERSION && all.slots && typeof all.slots === "object" ? all.slots : {};
+  }
+  function saveBoard() {
+    if (!board) return;
+    const slots = readSlots();   // read again: another tab may have saved another slot (last save wins)
+    slots[slotFor(setup)] = {
+      course: UI.course.get(), setup: setupSig(setup), topics: setup.terms ? null : topicsSig(), code: board.code,
+      letters: board.letters.map((row) => row.join("")),
+      words: board.words.map((w) => ({ id: w.id, r: w.cells[0].r, c: w.cells[0].c, dir: w.dir.slice(), color: w.color, hint: w.termHint, box: w.box })),
+      found: board.found.slice(), status: board.status
+    };
+    UI.store.set(BOARDS_KEY, { version: BOARDS_VERSION, slots });
+  }
+  const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  // A saved board as a board, or null if it no longer fits: another setup, topics or board code
+  // (code: the link's, on page load only), an unknown or respelled term, or anything malformed
+  function restore(x, code) {
+    if (!x || !sameJSON(x.setup, setupSig(setup))) return null;
+    if (!setup.terms && !sameJSON(x.topics, topicsSig())) return null;
+    if (code != null && x.code !== code) return null;
+    const rows = setup.h, cols = setup.w;
+    if (!isInt(x.code, 100000, 999999) || !["playing", "done", "gaveup"].includes(x.status)) return null;
+    if (!Array.isArray(x.letters) || x.letters.length !== rows ||
+        x.letters.some((row) => typeof row !== "string" || row.length !== cols || /[^A-Z]/.test(row))) return null;
+    const letters = x.letters.map((row) => row.split(""));
+    if (!Array.isArray(x.words) || x.words.length < COUNT_MIN || !Array.isArray(x.found)) return null;
+    const words = [];
+    for (const s of x.words) {
+      const t = s && TERM_BY_ID.get(s.id);
+      if (!t || words.some((w) => w.id === t.id) || !Array.isArray(s.dir) || !DIR_KEYS.includes(s.dir.join(","))) return null;
+      if (!isInt(s.r, 0, rows - 1) || !isInt(s.c, 0, cols - 1) || !isInt(s.color, 1, COLORS)) return null;
+      const [dr, dc] = s.dir, cells = [];
+      for (let i = 0; i < t.w.length; i++) {
+        const r = s.r + dr * i, c = s.c + dc * i;
+        if (r < 0 || c < 0 || r >= rows || c >= cols || letters[r][c] !== t.w[i]) return null;
+        cells.push({ r, c });
+      }
+      const w = wordEntry(t, cells, dr, dc);
+      const b = s.box;
+      w.box = b && isInt(b.r0, 0, rows - 1) && isInt(b.r1, b.r0, rows - 1) && isInt(b.c0, 0, cols - 1) && isInt(b.c1, b.c0, cols - 1)
+        ? { r0: b.r0, r1: b.r1, c0: b.c0, c1: b.c1 } : null;
+      Object.assign(w, { color: s.color, termHint: s.hint === true, found: false, revealed: false });
+      words.push(w);
+    }
+    const cellColor = Array.from({ length: rows }, () => Array.from({ length: cols }, () => []));
+    for (const id of x.found) {
+      const w = words.find((v) => v.id === id);
+      if (!w || w.found) return null;
+      w.found = true;
+      w.cells.forEach((p) => cellColor[p.r][p.c].push(w.color));
+    }
+    const all = words.every((w) => w.found);   // all found means done, and done means all found
+    if ((x.status === "playing" && all) || (x.status === "done" && !all)) return null;
+    if (x.status === "gaveup") words.forEach((w) => { w.revealed = !w.found; });
+    return {
+      code: x.code, rows, cols, letters, words, requested: setup.count,
+      fit: poolFor(setup).filter((t) => fitsBoard(t, cols, rows)).length,
+      status: x.status, found: x.found.slice(), cellColor, restored: true,
+      hintsUsed: words.filter((w) => w.termHint).length + words.filter((w) => w.box).length
+    };
+  }
+  // Shows the saved board for this setup's slot if it still fits (true), else leaves the board alone
+  function loadBoard(code) {
+    const b = restore(readSlots()[slotFor(setup)], code);
+    if (!b) return false;
+    showBoard(b);
+    return true;
+  }
+
+  // What a reset would clear, for the confirm dialogs
+  function lostText() {
+    const h = board.hintsUsed;
+    return "Your puzzle in progress (" + board.found.length + " / " + board.words.length + " found" +
+      (h ? ", " + plural(h, "hint", "hints") + " used" : "") + ") will be cleared.";
+  }
+
+  // A dealt or restored board on screen (an empty deal shows the note instead)
+  function showBoard(b, seedK) {
     closeHintMenu();
     pending = null; drag = null; cursor = { r: 0, c: 0 };
     lastDeal = b;
@@ -686,6 +794,7 @@
     renderOverlay();
     renderSummary();
     updateProgress();
+    if (board && board.status !== "playing") showDone();   // a finished board restored
     if (seedK && board) {
       // Find the crossing words so the shared center cell shows every color
       board.words.forEach((w, i) => { if (w.seed) foundWord(i, true); });
@@ -974,6 +1083,7 @@
   function foundWord(idx, quiet) {
     const w = board.words[idx];
     w.found = true;
+    board.found.push(w.id);
     w.cells.forEach((p) => board.cellColor[p.r][p.c].push(w.color));
     paint();
     renderOverlay();
@@ -981,6 +1091,7 @@
     updateProgress();
     if (!quiet) say("Found " + w.term + ".");
     if (board.words.every((x) => x.found)) finish(false);
+    else saveBoard();
   }
   function flashWrong(cells) {
     paint();
@@ -990,8 +1101,16 @@
   }
   // Step 7 finishes this panel (Play again, Change topics); the wording is already final
   function finish(gaveUp) {
-    closeHintMenu();
     board.status = gaveUp ? "gaveup" : "done";
+    showDone();
+    saveBoard();
+    say((gaveUp ? "Answers shown. " : "Puzzle complete! ") + $("doneText").textContent);
+    renderDev();
+  }
+  // The finished panel, for a puzzle just ended or a finished one restored
+  function showDone() {
+    closeHintMenu();
+    const gaveUp = board.status === "gaveup";
     const n = board.words.length, found = board.words.filter((w) => w.found).length;
     const hints = setup.hints ? (board.hintsUsed ? " with " + plural(board.hintsUsed, "hint", "hints") : " with no hints") : "";
     $("doneHead").textContent = gaveUp ? "Answers shown" : "Puzzle complete!";
@@ -999,8 +1118,6 @@
     $("done").hidden = false;
     board.words.forEach((w, i) => updateClue(i));
     updateProgress();
-    say((gaveUp ? "Answers shown. " : "Puzzle complete! ") + $("doneText").textContent);
-    renderDev();
   }
   function giveUp() {
     board.words.forEach((w) => { if (!w.found) w.revealed = true; });
@@ -1121,7 +1238,7 @@
   $("hmTerm").addEventListener("click", () => {
     const i = menuFor, w = board.words[i];
     w.termHint = true; board.hintsUsed++;
-    updateClue(i); updateProgress(); closeHintMenu(true);
+    updateClue(i); updateProgress(); closeHintMenu(true); saveBoard();
     say("Hint: the term is " + w.term + ".");
   });
   $("hmBox").addEventListener("click", () => {
@@ -1134,7 +1251,7 @@
       c0: Math.max(0, Math.min.apply(null, cs) - pad()), c1: Math.min(board.cols - 1, Math.max.apply(null, cs) + pad())
     };
     board.hintsUsed++;
-    updateClue(i); updateProgress(); renderOverlay(); closeHintMenu(true);
+    updateClue(i); updateProgress(); renderOverlay(); closeHintMenu(true); saveBoard();
     say("Hint: term " + (i + 1) + " is inside the box marked " + (i + 1) + ".");
     // When the board is out of view (phones: it's above the definitions), bring the box into view
     const g = $("gridWrap").getBoundingClientRect();
@@ -1243,7 +1360,7 @@
       gridEl.focus({ preventScroll: true });
     };
     if (hasProgress()) {
-      UI.confirm({ title: "Start a new puzzle?", text: "This puzzle's found words will be lost.", ok: "New puzzle",
+      UI.confirm({ title: "Start a new puzzle?", text: lostText(), ok: "New puzzle",
         onAnswer: (yes) => { if (yes) go(); } });
     } else go();
   }
@@ -1295,17 +1412,36 @@
   $("srcTopicsBtn").addEventListener("click", () => picker.open(draftPreview() && draftPreview().sel));
   // The term picker opens on top of the setup dialog. It lists the playable terms in the topics
   // (the ones picked in the dialog, if any) and the terms already chosen.
-  $("srcTermsBtn").addEventListener("click", () => {
-    if (!termPicker || !draft) return;
-    const pre = draftPreview();
-    const items = topicsPool(pre).concat(listTerms(draft.terms || [])).filter((t) => listable(t.id));
+  function openTermPicker(s, pre, onDone) {
+    const items = topicsPool(pre).concat(listTerms(s.terms || [])).filter((t) => listable(t.id));
     termPicker.open({
-      items, chosen: draft.terms || [],
+      items, chosen: s.terms || [],
       intro: "Pick the terms for this puzzle from your topics (" + (pre ? pre.label : picker.label()) +
         "). The number is each term's letter count.",
-      onDone: (ids) => { if (!draft) return; applyList(draft, ids); renderSetup(); }
+      onDone
     });
+  }
+  $("srcTermsBtn").addEventListener("click", () => {
+    if (!termPicker || !draft) return;
+    openTermPicker(draft, draftPreview(), (ids) => { if (!draft) return; applyList(draft, ids); renderSetup(); });
   });
+  // Change terms outside the setup dialog (step 7 wires it to the finished panel and the empty
+  // card): a changed list deals a new board with the rest of the setup kept, asking first (after
+  // the picker has closed) only when there's progress. An unchanged list changes nothing.
+  function changeTerms() {
+    if (!termPicker || setupOpen) return;
+    openTermPicker(setup, null, (ids) => {
+      if (setup.terms && ids.join(",") === setup.terms.join(",")) return;
+      const go = () => {
+        const s = Object.assign({}, setup);
+        applyList(s, ids);
+        setup = normSetup(s);
+        newBoard();
+      };
+      if (!hasProgress()) { go(); return; }
+      UI.confirm({ title: "Change terms?", text: lostText(), ok: "Change terms", onAnswer: (yes) => { if (yes) go(); } });
+    });
+  }
   $("srcUseTopicsBtn").addEventListener("click", () => {
     if (!draft) return;
     draft.terms = null;
@@ -1349,6 +1485,7 @@
     const b = lastDeal;
     if (!b) { $("dealOut").textContent = ""; return; }
     if (b.empty) { $("dealOut").textContent = "code " + b.code + " · empty: " + b.fit + " terms fit."; return; }
+    if (b.restored) { $("dealOut").textContent = "code " + b.code + " · " + b.cols + "×" + b.rows + " · restored from this device (" + b.status + ")."; return; }
     const longest = b.words.reduce((m, w) => Math.max(m, w.w.length), 0);
     $("dealOut").textContent = "code " + b.code + " · " + b.cols + "×" + b.rows + " · placed " + b.words.length + " of " +
       Math.min(b.requested, maxTerms(b.cols, b.rows)) + " (" + b.fit + " fit) · across " + b.stats.types.H + ", down " +
@@ -1402,5 +1539,6 @@
   }
 
   // ---------- Start ----------
-  newBoard(LINK_CODE);
+  // The saved board for this setup if it still fits (and has the link's board code), else a new one
+  if (!loadBoard(LINK_CODE)) newBoard(LINK_CODE);
 })();
