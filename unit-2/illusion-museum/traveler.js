@@ -15,6 +15,16 @@
  * Colours: the --art-robe-*, --art-legs, --art-hood-shade and --art-eyes group in style.css
  * (pal, camelCase without the prefix).
  *
+ * APPSYCH_MUSEUM.traveler.statue(THREE, pal) → a THREE.BufferGeometry (non-indexed; position,
+ *   normal and shade): the Traveler standing still, every piece merged in place (feet at the
+ *   origin, facing −z), without the eyes or the cape's motif, for a statue that bakes its own
+ *   shading (the Ames room's: exhibits/ames-room.js). shade is 1 outside, 0.6 on the cloth's
+ *   insides (darker on the live character, but stone shows its inside less) and 0.35 in the
+ *   hood's shadow: a statue's material is one-sided, so each double-sided piece is copied once
+ *   more facing in. It builds a fresh copy
+ *   with create(), poses it once (update() at rest) and throws it away, so the live character is
+ *   never touched. About 13k triangles.
+ *
  * How it's built (Why, below): every piece is rings of points
  * (row 0 is the piece's edge) on one robe shape (PROF); v is metres from each piece's edge, so
  * the gold band at the texture's top edges every piece. The skirt, sleeves and back cape move
@@ -316,7 +326,7 @@
       }
       var mgeo = clothGeo(mrows, axisIn, 0.15);
       mgeo.setAttribute('cut', new THREE.Float32BufferAttribute(cuts, 1));
-      addMesh(mgeo, motifMat);
+      addMesh(mgeo, motifMat).userData.noStatue = true;
       return [{ geo: geo, base: geo.attributes.position.array.slice(), tAt: tAt }, { geo: mgeo, base: mgeo.attributes.position.array.slice(), tAt: mt }];
     })();
 
@@ -365,12 +375,12 @@
       stillCloth.push(clothGeo(hrows, function () { return H; }));
       addMesh(THREE.mergeGeometries(stillCloth), clothMat);
       var shade = new THREE.Mesh(new THREE.SphereGeometry(0.117, 20, 14), new THREE.MeshBasicMaterial({ color: pal.hoodShade }));
-      shade.position.set(0, 1.493, -0.005); shade.scale.set(1, 1.05, 0.95); body.add(shade);
+      shade.position.set(0, 1.493, -0.005); shade.scale.set(1, 1.05, 0.95); shade.userData.statueShade = 0.35; body.add(shade);
       // two light green eyes floating in the shadow, nothing else; they blink now and then
       var eyeMat = new THREE.MeshBasicMaterial({ color: pal.eyes });
       [-1, 1].forEach(function (sd) {
         var e = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 12, 8), eyeMat);
-        e.position.set(sd * 0.034, 1.503, -0.108); e.scale.set(1.35, 0.8, 0.45); body.add(e); eyes.push(e);
+        e.position.set(sd * 0.034, 1.503, -0.108); e.scale.set(1.35, 0.8, 0.45); e.userData.noStatue = true; body.add(e); eyes.push(e);
       });
     })();
 
@@ -490,5 +500,40 @@
     return { root: root, height: 1.6, update: update };
   }
 
-  M.traveler = { create: create };
+  /* A statue of the Traveler (header, statue()): a fresh copy posed at rest, merged, then disposed */
+  function statue(THREE, pal) {
+    var t = create(THREE, pal), INSIDE = 0.6;
+    t.update(0, 0, { reduced: true });
+    t.root.updateMatrixWorld(true);
+    var pos = [], nor = [], shd = [], disposeList = [];
+    t.root.traverse(function (o) {
+      if (!o.isMesh) return;
+      disposeList.push(o);
+      if (o.userData.noStatue) return;
+      var g = o.geometry.clone();
+      if (!g.attributes.normal) g.computeVertexNormals();
+      if (g.index) { var gi = g.toNonIndexed(); g.dispose(); g = gi; }
+      g.applyMatrix4(o.matrixWorld);
+      var P = g.attributes.position.array, Nn = g.attributes.normal.array, f = o.userData.statueShade || 1, i;
+      for (i = 0; i < P.length; i++) { pos.push(P[i]); nor.push(Nn[i]); }
+      for (i = 0; i < P.length / 3; i++) shd.push(f);
+      if (o.material.side === THREE.DoubleSide) {   // the inside: the same triangles wound the other way
+        for (i = 0; i < P.length; i += 9) {
+          [0, 6, 3].forEach(function (k) { pos.push(P[i + k], P[i + k + 1], P[i + k + 2]); nor.push(-Nn[i + k], -Nn[i + k + 1], -Nn[i + k + 2]); shd.push(INSIDE); });
+        }
+      }
+      g.dispose();
+    });
+    disposeList.forEach(function (o) {
+      o.geometry.dispose();
+      [].concat(o.material).forEach(function (m) { ['map', 'emissiveMap'].forEach(function (k) { if (m[k]) m[k].dispose(); }); m.dispose(); });
+    });
+    var out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    out.setAttribute('shade', new THREE.Float32BufferAttribute(shd, 1));
+    return out;
+  }
+
+  M.traveler = { create: create, statue: statue };
 })();
