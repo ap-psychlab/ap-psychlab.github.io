@@ -81,6 +81,7 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 #over .final { margin: 8px 0 0; }
+#resultLine { margin: 4px 0 0; font-weight: 700; }
 #finalMsg { margin: 4px 0 12px; }
 #over .hint { margin: 0; }
 

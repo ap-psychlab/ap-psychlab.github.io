@@ -8,7 +8,7 @@
  *             every run exactly. Never written to the address.
  *
  * Title bar, ⓘ, sound, the restart question (APPSYCH_UI.confirm) and the pause hook come from
- * ../../shared/ui.js (APPSYCH_UI). Sound is off on every page load; tone() checks
+ * ../../shared/ui.js (APPSYCH_UI); finished results from ../../shared/results.js. Sound is off on every page load; tone() checks
  * APPSYCH_UI.sound.on, and no AudioContext is made until sound is turned on.
  * No saved progress (plan, Facts): a run lasts a minute or two, and resuming after a reload would
  * replay a sequence the player has already seen.
@@ -16,6 +16,10 @@
  * States: idle (before the first run), watch (sequence playing), input (player's turn),
  * wait (correct; next round starts in 1 s), paused (the restart question, a popover, a dialog or
  * a hidden tab stopped a watch or wait; `was` holds which), over.
+ * Finished results (recipe Finished Results): a run ends at game over (the first mistake) and
+ * records only its score as "Best span" (higher wins); no settings, count or past attempts: the
+ * experiment's point is the span. A restart mid-run records nothing. The Best tile shows the saved
+ * best, read fresh after each game; with storage blocked, this visit's best instead.
  * token cancels async work: playback and the wait before the next round check it after every
  * await or timer; pausing, restarting and game over bump it.
  */
@@ -30,6 +34,10 @@
   var $ = function (id) { return document.getElementById(id); };
   var statusEl = $('status'), startBtn = $('startBtn'), restartBtn = $('restartBtn');
   var stacked = window.matchMedia ? window.matchMedia('(max-width: 999px)') : null;  // .split stacks
+  var results = window.APPSYCH_RESULTS ? window.APPSYCH_RESULTS.create({
+    best: { label: 'Best span' },
+    empty: 'Finish a game to see your best span here.'
+  }) : null;
   var seq = [], pos = 0, score = 0, best = 0, state = 'idle', was = null, entered = [], token = 0, ctx = null;
 
   // ?seed=N: a seeded stream (mulberry32) instead of Math.random, for repeatable test runs.
@@ -46,7 +54,12 @@
 
   function say(t) { statusEl.textContent = t; }
   function updateStats() {
-    $('roundV').textContent = seq.length; $('scoreV').textContent = score; $('bestV').textContent = best;
+    $('roundV').textContent = seq.length; $('scoreV').textContent = score; $('bestV').textContent = shownBest();
+  }
+  // The saved best (another tab's games included), or this visit's best when nothing can be saved.
+  function shownBest() {
+    if (results && results.available) { var b = results.best(''); return b ? b.value : 0; }
+    return best;
   }
   function setPads(enabled) { pads.forEach(function (p) { p.disabled = !enabled; }); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -130,6 +143,9 @@
     state = 'over'; setPads(false); token++;
     buzz();
     if (score > best) best = score;
+    var line = results ? results.finish({ value: score }).text : null;   // "Best span: 7 · New best!"
+    $('resultLine').textContent = line || '';
+    $('resultLine').hidden = !line;
     updateStats();
     say('Game over. Score: ' + score + '.' + (stacked && stacked.matches ? ' Your results are below.' : ''));
     $('finalV').textContent = score;
@@ -158,7 +174,7 @@
     pos++;
     if (pos === seq.length) {
       state = 'wait'; setPads(false);
-      score = seq.length; if (score > best) best = score;
+      score = seq.length;
       updateStats();
       say('Correct! ' + score + ' in a row.');
       var my = token;

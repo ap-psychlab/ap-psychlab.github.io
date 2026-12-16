@@ -8,10 +8,12 @@
 <link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
 <link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/results.css">
 <link rel="stylesheet" href="style.css">
 <script src="../../shared/data/topics.js" defer></script>
 <script src="../../shared/data/interactives.js" defer></script>
 <script src="../../shared/ui.js" defer></script>
+<script src="../../shared/results.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
@@ -20,6 +22,7 @@
   <div class="topbar-inner">
     <div class="brand"><h1>Memory Span Test</h1></div>
     <div class="tools">
+      <button class="icon-btn" type="button" data-ui="results"></button>
       <button class="icon-btn" type="button" data-ui="sound"></button>
     </div>
   </div>
@@ -48,7 +51,7 @@
         <div class="stats" aria-label="Scores">
           <div class="stat"><span>Round</span><strong id="roundV">0</strong></div>
           <div class="stat"><span>Score</span><strong id="scoreV">0</strong></div>
-          <div class="stat"><span>Session best</span><strong id="bestV">0</strong></div>
+          <div class="stat"><span>Best</span><strong id="bestV">0</strong></div>
         </div>
         <button class="icon-btn" type="button" id="restartBtn" aria-label="Restart the game" title="Restart the game" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
       </div>
@@ -56,6 +59,7 @@
       <section class="card" id="over" hidden aria-live="polite">
         <h2>Game over</h2>
         <p class="final"><span class="big" id="finalV">0</span></p>
+        <p id="resultLine" hidden></p>
         <p id="finalMsg"></p>
         <p class="tag">Correct sequence</p>
         <div class="seqrow" id="correctRow"></div>
