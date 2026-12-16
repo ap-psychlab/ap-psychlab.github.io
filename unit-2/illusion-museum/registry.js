@@ -145,6 +145,9 @@
  *   hint      optional, { keys, touch }: plain text added to the hint under the stage while the
  *             exhibit is open, for its own controls ("Mask: drag it, or ← →, to turn it by
  *             hand."); keys for a keyboard and mouse, touch for touch screens
+ *   keep      full size, optional: [[x, z, r], …]: circles on the floor (world coordinates) that
+ *             its room's scenery leaves clear (the Gestalt Garden's grass and wild flowers stay
+ *             off its exhibits' terraces and beds: rooms/gestalt-garden.js reads them)
  *   puzzle, spot, shard   puzzles only (PUZZLES, below)
  *   HOOKS     the object build (full size) or space (pedestal) returns; every field optional:
  *     update(dt, view)   each frame while the exhibit is open (view: the current view's id).
@@ -160,6 +163,8 @@
  *                        keyboard (or null); return true if it was used. With a piece, the arrow
  *                        keys come here even in an orbit view
  *     leave()            the player left the exhibit
+ *     debug()            optional: a plain object describing the exhibit's state, for scripted
+ *                        checks only (tools/tests/illusion-museum.py reads the garden puzzles')
  *     Puzzles also:
  *     pieces             THREE.Object3D list (or a function returning it): what the pointer can
  *                        pick (a hit on any part of one picks it) and Tab steps through, in order
@@ -229,6 +234,8 @@
  *               the engine lights the few lamps nearest the camera with real lights
  *   ctx.animate(fn)  fn(seconds, dt) runs on each frame drawn (drifting dust); never under
  *               reduced motion, so the scene must look right without it
+ *   ctx.reduced()    whether to keep still (reduced motion), asked each time: for a full-size
+ *               exhibit's own moves (a piece gliding to its place); ctx.animate already stops
  *   ctx.hasRoom(id)  whether a room is registered (and has no errors): the hub seals the door
  *               to a section that isn't there yet
  *   ctx.annexes the registered annexes whose parent is this room (a wing's sealed doorway opens
@@ -425,6 +432,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (!Array.isArray(e.ced) || !e.ced.length) p('warn', w, 'missing ced codes');
       if (e.hint != null && (typeof e.hint !== 'object' || ['keys', 'touch'].some(function (k) { return e.hint[k] != null && typeof e.hint[k] !== 'string'; })))
         p('warn', w, 'hint must be { keys, touch } (plain text; ignored)');
+      if (e.keep != null && !(Array.isArray(e.keep) && e.keep.every(function (c) { return isPoint(c, 3); }))) p('warn', w, 'keep must be a list of [x, z, r] circles');
       if (e.puzzle != null && e.puzzle !== true) p('error', w, 'puzzle must be true or left out', e);
       if (e.puzzle) {
         if (typeof pl.goal !== 'string' || !pl.goal) {

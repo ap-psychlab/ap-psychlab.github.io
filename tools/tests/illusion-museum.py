@@ -1,0 +1,503 @@
+"""Hall of Illusions checks (unit-2/illusion-museum/), Python Playwright with /usr/bin/google-chrome.
+
+Run against a served repo root:
+    python3 tools/tests/illusion-museum.py --base http://localhost:8000 --out /tmp/museum-shots
+    (--only engine,garden,phone,reduced,low,blocked,file runs some groups; --file <repo root> adds the
+    file:// check. To compare with a worktree of the last commit, run it against both servers with
+    their own --out and diff the screenshots; shadows' edges move by a texel when a room is added.)
+Prints one PASS / FAIL line per check and saves screenshots to --out (outside the repo).
+
+The page opens with ?dev&still (no draw loop: the script steps the game with __museum.tick() and
+draws with .render(); script.js's header lists the hooks) under software WebGL, with Math.random
+seeded so screenshots repeat. Pointer checks use real mouse and touch events at points projected
+through the game's camera; a puzzle's state is read from its debug() hook (registry.js, HOOKS).
+Frame rates measured this way mean nothing.
+
+Groups:
+  engine   what every step relies on: the registry, rings as a player meets them (the camera ends
+           up behind the character, upside-down rooms too), the twisting hall (carried round into
+           Expectations and back; the camera never inside a shape along the centre line or either
+           wall), the reduced-motion skip, find-the-spot (on the ring, 0.5 m off, the free camera),
+           shards (rise, hover, taken by walking, placed in the moon circle), pieces by keyboard
+           (the ?dev dials), walking into the Ames room.
+  garden   step 10f: walking in through the south-west door, the walls, every exhibit's views and
+           placard, the faces' controls, each puzzle by mouse and by keyboard, the shards, the
+           directory, draw calls.
+  phone    375 x 740 with touch: no page scroll, See it of each garden exhibit, a tap and a touch
+           drag on pieces, touch targets in the view bar.
+  reduced  reduced motion: turns, swaps and shards are instant; the view bar still works.
+  low      Low quality: the garden draws, no errors.
+  blocked  storage blocked: the museum still builds.
+  file     from file:// (needs --file).
+By eye (screenshots in --out): the Ames room's See it at 375 px and 1920 x 1080 (both statues
+whole), each garden view, the garden at Low.
+"""
+import argparse, json, math, os, re, sys, time
+from playwright.sync_api import sync_playwright
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--base", default="http://localhost:8000")
+ap.add_argument("--out", default="/tmp/museum-shots")
+ap.add_argument("--only", default="")
+ap.add_argument("--file", default="")
+args = ap.parse_args()
+os.makedirs(args.out, exist_ok=True)
+PATH = "/unit-2/illusion-museum/"
+ONLY = [s for s in args.only.split(",") if s]
+GL = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+GARDEN = ["figure-ground", "kanizsa-stones", "stone-circles", "moonflower-bed", "stepping-stones"]
+PUZZLES = GARDEN[1:]
+
+SEED = """(() => { let s = 12345; Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s;
+  t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();"""
+BLOCK = "Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });"
+# a world point as page pixels, through the game's camera as last drawn
+PROJ = """(p) => { const E = APPSYCH_MUSEUM.engine, c = E.camera; __museum.render();
+  const f0 = c.fov; if (E.mode === 'view' && E.fovDrawn) { c.fov = E.fovDrawn; c.updateProjectionMatrix(); }   // as drawn (an hfov view is wider on a narrow stage)
+  const v = new E.THREE.Vector3(p[0], p[1], p[2]).project(c); c.fov = f0; c.updateProjectionMatrix();
+  const r = E.canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }"""
+PIECES = """() => { const E = APPSYCH_MUSEUM.engine; return E.piecesOf(E.open).map(o => { o.updateWorldMatrix(true, false);
+  const v = new E.THREE.Vector3().setFromMatrixPosition(o.matrixWorld); return [v.x, v.y, v.z]; }); }"""
+DEBUG = "(id) => { const E = APPSYCH_MUSEUM.engine; return E.hooksOf(E.byId(id)).debug(); }"
+# a flower's place on the bank (column c from your left, row r from the foot), from the unseen sheet over it
+CELL = """(cr) => { const E = APPSYCH_MUSEUM.engine, sheet = E.piecesOf(E.open)[0], d = E.hooksOf(E.open).debug(); sheet.updateWorldMatrix(true, false);
+  const v = new E.THREE.Vector3((cr[0] - (d.cols - 1) / 2) * d.pitch, (cr[1] - (d.rows - 1) / 2) * d.pitch, 0).applyMatrix4(sheet.matrixWorld); return [v.x, v.y, v.z]; }"""
+
+fails = 0
+def check(name, ok, detail=""):
+    global fails
+    if not ok: fails += 1
+    print(("PASS " if ok else "FAIL ") + name + (" — " + str(detail) if detail != "" else ""), flush=True)
+
+class Museum:
+    def __init__(self, pw, base, w=1366, h=768, touch=False, reduced=False, block=False, extra=""):
+        self.browser = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=GL)
+        kw = dict(viewport={"width": w, "height": h})
+        if touch: kw.update(has_touch=True, is_mobile=True)
+        if reduced: kw.update(reduced_motion="reduce")
+        self.ctx = self.browser.new_context(**kw)
+        self.page = p = self.ctx.new_page()
+        p.add_init_script(SEED)
+        if block: p.add_init_script(BLOCK)
+        self.errors = []
+        p.on("console", lambda m: self.errors.append(m.text) if m.type == "error" else None)
+        p.on("pageerror", lambda e: self.errors.append(str(e)))
+        p.on("request", lambda r: None if re.match(r"^(http://(localhost|127\.0\.0\.1)|file:|data:|blob:)", r.url) else self.errors.append("request " + r.url))
+        url = base if base.startswith("file:") else base.rstrip("/") + PATH
+        p.goto(url + "?dev&still" + extra)
+        p.wait_for_function("window.__museum && window.__museum.state().ready", timeout=240000)
+        p.add_style_tag(content="#readout{display:none!important}")
+        self.cdp = self.ctx.new_cdp_session(p) if touch else None
+    def js(self, code, arg=None): return self.page.evaluate(code, arg) if arg is not None else self.page.evaluate(code)
+    def m(self, call): return self.page.evaluate("__museum." + call)
+    def state(self): return self.m("state()")
+    def tick(self, s, keys=None): self.page.evaluate("([s, k]) => __museum.tick(s, k)", [s, keys or []])
+    def shot(self, name):
+        self.m("render()"); self.page.screenshot(path=os.path.join(args.out, name + ".png"))
+    def enter(self, ex, settle=1.7):
+        ok = self.m("enter('%s')" % ex); self.tick(settle); return ok
+    def leave(self, settle=1.7):
+        ok = self.m("leave()"); self.tick(settle); return ok
+    def show(self, view): self.m("show('%s')" % view); self.tick(1.2)
+    def proj(self, p): return self.js(PROJ, p)
+    def pieces(self): return self.js(PIECES)
+    def debug(self, ex): return self.js(DEBUG, ex)
+    def click(self, p):
+        x, y = self.proj(p); self.page.mouse.click(x, y)
+    def drag(self, a, b, steps=8):
+        ax, ay = self.proj(a); bx, by = self.proj(b)
+        self.page.mouse.move(ax, ay); self.page.mouse.down(); self.page.mouse.move(bx, by, steps=steps); self.page.mouse.up()
+    def touch(self, pts):   # a finger along page points
+        def ev(kind, p): self.cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [] if kind == "touchEnd" else [{"x": p[0], "y": p[1], "id": 1}]})
+        ev("touchStart", pts[0])
+        for p in pts[1:]: ev("touchMove", p)
+        ev("touchEnd", pts[-1])
+    def close(self): self.browser.close()
+
+def dist(a, b): return math.sqrt(sum((a[i] - b[i]) ** 2 for i in range(len(a))))
+def quiet(mu, name):
+    check(name + ": no console errors or outside requests", not mu.errors, mu.errors[:3])
+    mu.errors.clear()
+
+# ---------------------------------------------------------------- engine
+def engine(pw):
+    mu = Museum(pw, args.base)
+    probs = mu.m("problems()")
+    check("registry: no problems", not probs, probs[:3])
+    st = mu.state()
+    check("starts in the rotunda", st["room"] == "hub" and st["mode"] == "walk", st["room"])
+
+    # rings as a player meets them: arrive facing another way; after Back the camera is behind the character
+    exs = mu.js("APPSYCH_MUSEUM.exhibits().filter(e => !e._bad && e.kind === 'full' && !e.spot).map(e => ({ id: e.id, at: e.ring.at, facing: e.ring.facing, look: e.views[0].look, eye: e.views[0].eye }))")
+    for e in exs:
+        mu.js("(e) => __museum.place(e.at[0], e.at[1], e.at[2], e.facing + 140)", e)
+        ok = mu.m("act()"); mu.tick(1.6)
+        opened = mu.state()["exhibit"] == e["id"]
+        mu.leave()
+        s = mu.state()
+        to_cam = [s["camPos"][i] - s["pos"][i] for i in (0, 2)]
+        b = math.radians(e["facing"]); f = [math.sin(b), -math.cos(b)]
+        behind = to_cam[0] * f[0] + to_cam[1] * f[1]
+        check("ring as met: " + e["id"], bool(ok) and opened and s["mode"] == "walk" and behind < -1.5 and s["characterShown"], "camera %.2f m along its facing, %s m back" % (behind, s["camDist"]))
+
+    # the twisting hall: carried round into Expectations, and back; the camera never inside a shape
+    INSIDE = "() => { const s = __museum.state(); return __museum.probe(s.camPos[0], s.camPos[1], s.camPos[2]).inside; }"
+    for z, label in ((0, "centre line"), (1.55, "south wall"), (-1.55, "north wall")):
+        mu.m("place(10, 0, %s, 90)" % z); inside = 0
+        for i in range(16):
+            mu.tick(0.5, ["KeyW"]); inside += 1 if mu.js(INSIDE) else 0
+        s = mu.state()
+        check("twisting hall, " + label + ": into Expectations", s["room"] == "expectations" and abs(s["pos"][1] - 4) < 0.2 and inside == 0, "%s at y %.2f, camera inside a shape %d times" % (s["room"], s["pos"][1], inside))
+    mu.m("cam(270, 16, 1)"); inside = 0
+    for i in range(18):
+        mu.tick(0.5, ["KeyW"]); inside += 1 if mu.js(INSIDE) else 0
+    s = mu.state()
+    check("twisting hall: and back to the rotunda", s["room"] == "hub" and abs(s["pos"][1]) < 0.2 and inside == 0, "%s at y %.2f" % (s["room"], s["pos"][1]))
+
+    # the reduced-motion skip
+    mu.m("motion(true)"); mu.m("place(15.4, 0, 0, 90)"); ok = mu.m("act()"); mu.tick(1.5)
+    s = mu.state()
+    check("skip: fades to the far end", bool(ok) and dist(s["pos"], [50.2, 4, 0]) < 0.3, s["pos"])
+    mu.m("motion(null)")
+
+    # find the spot: the broken square
+    sq = mu.js("(() => { const e = APPSYCH_MUSEUM.getExhibit('broken-square'); return { at: e.ring.at, facing: e.ring.facing, eye: e.spot.eye }; })()")
+    b = math.radians(sq["facing"] + 90)
+    mu.js("(a) => __museum.place(a[0], a[1], a[2], a[3])", [sq["at"][0] + math.sin(b) * 0.5, 0, sq["at"][2] - math.cos(b) * 0.5, sq["facing"]]); mu.m("cam(%s, 16, 1)" % sq["facing"]); mu.tick(0.3)
+    off = "broken-square" in mu.state()["puzzles"]["solved"]
+    mu.js("(e) => __museum.view(e.eye[0], e.eye[1], e.eye[2], e.facing, -3)", {"eye": sq["eye"], "facing": sq["facing"]}); mu.tick(0.3)
+    free = "broken-square" in mu.state()["puzzles"]["solved"]
+    mu.js("(a) => __museum.place(a[0], a[1], a[2], a[3])", sq["at"] + [sq["facing"]]); mu.m("cam(%s, 16, 1)" % sq["facing"]); mu.tick(0.3)
+    on = "broken-square" in mu.state()["puzzles"]["solved"]
+    check("find the spot: on the ring only", on and not off and not free, "on %s, 0.5 m off %s, free camera %s" % (on, off, free))
+
+    # its shard: rises, hovers, is taken by walking into it, and goes into the moon circle
+    mu.tick(3)
+    out = mu.state()["shards"]["out"]
+    hover = bool(out) and out[0]["state"] == "hover"
+    if out:
+        mu.js("(p) => __museum.place(p[0], 0, p[2] + 1.2, 0)", out[0]["pos"]); mu.tick(1.0, ["KeyW"])
+    s = mu.state()["shards"]
+    check("shard: rises, hovers, taken by walking", hover and s["found"] == 1 and s["carried"] == 1, s)
+    mu.m("place(0, 0, 0.5, 0)"); placed = mu.m("act()"); mu.tick(1.0)
+    s = mu.state()
+    check("moon circle: shard placed", bool(placed) and s["shards"]["placed"] == 1 and s["shards"]["carried"] == 0 and s["counter"] == "1 / 9", s["counter"])
+
+    # pieces by keyboard: the ?dev dials
+    mu.enter("test-dials"); mu.page.locator("#view").focus()
+    mu.page.keyboard.press("Tab")
+    first = mu.state()["puzzles"]["piece"]
+    for i, n in enumerate([2, 5, 3]):
+        mu.m("piece(%d)" % i)
+        for k in range((8 - n) % 8): mu.page.keyboard.press("ArrowRight")
+    s = mu.state()
+    check("pieces by keyboard: Tab reaches the first dial, arrows solve it", first == 0 and "test-dials" in s["puzzles"]["solved"], s["puzzles"])
+    mu.leave()
+
+    # the Ames room: See it at two sizes (by eye), and walking in through its low door
+    mu.enter("ames-room"); mu.shot("ames-see-1366"); mu.leave()
+    mu.m("place(63.9, 4, 1.5, 0)"); p0 = mu.state()["pos"]; mu.tick(2.5, ["KeyW"]); p1 = mu.state()["pos"]
+    check("Ames room: you can walk in", dist(p0, p1) > 2.5 and mu.state()["room"] == "expectations", "moved %.1f m to %s" % (dist(p0, p1), p1))
+    quiet(mu, "engine")
+    mu.close()
+    for w, h in ((375, 740), (1920, 1080)):
+        mu = Museum(pw, args.base, w=w, h=h)
+        mu.enter("ames-room"); mu.shot("ames-see-%d" % w); mu.close()
+
+# ---------------------------------------------------------------- garden
+def solve_circles(mu, tap):
+    """Swap stones until every circle is one size; tap(slot) picks a stone."""
+    d = mu.debug("stone-circles"); per = d["per"]; sizes = d["sizes"]; n = len(sizes) // per
+    import itertools
+    best = min(itertools.permutations(range(n)), key=lambda t: sum(1 for i, s in enumerate(sizes) if s != t[i // per]))
+    swaps = 0
+    while True:
+        sizes = mu.debug("stone-circles")["sizes"]
+        wrong = [i for i, s in enumerate(sizes) if s != best[i // per]]
+        if not wrong: return swaps
+        i = wrong[0]
+        j = next((j for j in wrong if sizes[j] == best[i // per] and sizes[i] == best[j // per]), None)
+        if j is None: j = next(j for j in wrong if sizes[j] == best[i // per])
+        tap(i); mu.tick(0.1); tap(j); mu.tick(0.7); swaps += 1
+        if swaps > 20: return -1
+
+def garden(pw):
+    mu = Museum(pw, args.base)
+    probs = mu.m("problems()")
+    check("garden: registry has no problems", not probs, probs[:3])
+    ids = mu.js("APPSYCH_MUSEUM.exhibits().filter(e => e.room === 'gestalt-garden').map(e => e.id)")
+    check("garden: its five exhibits are registered", sorted(ids) == sorted(GARDEN), ids)
+
+    # on foot through the south-west door
+    mu.m("place(-9.2, 0, 9.2, 225)"); inside = 0
+    for i in range(6):
+        mu.tick(0.5, ["KeyW"])
+        s = mu.state(); inside += 1 if mu.m("probe(%s, %s, %s)" % tuple(s["camPos"]))["inside"] else 0
+    s = mu.state()
+    check("garden: you can walk in from the rotunda", s["room"] == "gestalt-garden" and inside == 0, "%s at %s" % (s["room"], s["pos"]))
+    mu.shot("garden-walked-in")
+    # the walls stop you (run at each for 3 s from the middle of the lawn); the sealed gate too
+    for facing, label in ((315, "north-west"), (135, "south-east"), (225, "the gate")):
+        mu.m("place(-21.2, 0, 21.2, %d)" % facing) if facing == 225 else mu.m("place(-23.3, 0, 23.3, %d)" % facing)
+        mu.tick(3, ["KeyW"]); s = mu.state()
+        check("garden: stopped at the wall, " + label, s["room"] == "gestalt-garden", s["pos"])
+    ok = mu.m("warp('gestalt-garden')"); mu.tick(0.6); s = mu.state()
+    check("garden: warp point", bool(ok) and s["room"] == "gestalt-garden" and not mu.m("probe(%s, %s, %s)" % tuple(s["camPos"]))["inside"], s["pos"])
+    mu.shot("garden-warp")
+    for name, v in (("garden-in", (-15.5, 2.2, 15.5, 225, -8)), ("garden-back", (-24.2, 2.4, 24.2, 45, 2)), ("garden-top", (-20.5, 38, 22.5, 225, -89))):
+        mu.m("view(%s, %s, %s, %s, %s)" % v); mu.shot(name)
+        s = mu.state(); print("     %s: %d draw calls, %d triangles (with the ?dev test exhibits)" % (name, s["calls"], s["triangles"]))
+    mu.m("follow()")
+
+    # every exhibit: its views draw, the placard opens (a goal-only puzzle hides the rest), Back returns
+    for ex in GARDEN:
+        ok = mu.enter(ex)
+        views = mu.js("APPSYCH_MUSEUM.getExhibit('%s').views.map(v => v.id)" % ex)
+        for v in views:
+            mu.show(v); mu.shot("%s-%s" % (ex, v))
+        mu.show(views[0])
+        mu.m("placard()")
+        pl = mu.js("""() => ({ open: document.getElementById('placard').open, title: document.getElementById('placardTitle').textContent,
+          goal: !document.getElementById('placardGoalWrap').hidden, main: !document.getElementById('placardMain').hidden,
+          terms: document.querySelectorAll('#placardTerms details, #placardTerms .th-term, #placardTerms li').length, termsHidden: document.getElementById('placardTerms').hidden })""")
+        mu.page.keyboard.press("Escape")
+        puzzle = ex in PUZZLES; locked = ex == "kanizsa-stones"
+        check("%s: views and placard" % ex, bool(ok) and pl["open"] and pl["goal"] == puzzle and pl["main"] == (not locked) and pl["termsHidden"] == locked, pl)
+        mu.leave()
+        check("%s: Back returns to walking" % ex, mu.state()["mode"] == "walk")
+
+    # Faces or vase: its controls
+    mu.enter("figure-ground")
+    rng = mu.page.locator("#viewControls input[type=range]")
+    rng.focus(); [mu.page.keyboard.press("ArrowRight") for _ in range(30)]
+    g1 = mu.debug("figure-ground")["gap"]
+    mu.page.get_by_role("button", name="Faces", exact=True).click(); t1 = mu.debug("figure-ground")["trace"]; mu.shot("figure-ground-trace-faces")
+    mu.page.get_by_role("button", name="Vase", exact=True).click(); mu.shot("figure-ground-trace-vase")
+    mu.page.get_by_role("button", name="Swap tones").click(); d = mu.debug("figure-ground"); mu.shot("figure-ground-swapped")
+    check("faces: Gap, Trace and Swap tones", g1 > 0.1 and t1 == "faces" and d["trace"] == "vase" and d["swapped"], d)
+    mu.page.get_by_role("button", name="Swap tones").click(); mu.page.get_by_role("button", name="None", exact=True).click()
+    mu.show("side"); auto = mu.debug("figure-ground")["trace"]
+    check("faces: a trace you chose stays in the reveal views", auto == "none", auto)
+    mu.leave()
+    mu.enter("figure-ground"); mu.show("side"); auto = mu.debug("figure-ground")["trace"]; mu.show("see"); back = mu.debug("figure-ground")["trace"]
+    check("faces: From the side draws the vase until you choose", auto == "vase" and back == "none", [auto, back])
+    mu.leave()
+
+    # Kanizsa stones by mouse: click each stone round to its notch; a drag turns one away again
+    mu.enter("kanizsa-stones")
+    label0 = mu.js("document.getElementById('explainBtn').textContent")
+    pcs = mu.pieces(); d = mu.debug("kanizsa-stones")
+    for i, pc in enumerate(pcs):
+        for n in range((d["steps"] - d["turns"][i]) % d["steps"]):
+            mu.click(pc); mu.tick(0.5)
+    d = mu.debug("kanizsa-stones"); s = mu.state()
+    note = mu.js("document.getElementById('viewNote').hidden ? '' : document.getElementById('viewNote').textContent")
+    check("Kanizsa: solved by clicking the stones round", d["aligned"] and "kanizsa-stones" in s["puzzles"]["solved"] and label0 == "What’s the goal?" and note.startswith("Solved"), d)
+    mu.tick(1.0); mu.shot("kanizsa-outline-running"); mu.tick(3); gone = not mu.debug("kanizsa-stones")["outline"]
+    mu.show("above"); mu.shot("kanizsa-solved-above")
+    mu.page.get_by_role("button", name="Trace the triangle").click(); on = mu.debug("kanizsa-stones")["outline"]; mu.shot("kanizsa-traced")
+    mu.page.get_by_role("button", name="Trace the triangle").click()
+    check("Kanizsa: the outline runs once and fades; Trace shows it", gone and on)
+    pcs = mu.pieces(); x, y = mu.proj(pcs[1])
+    mu.page.mouse.move(x + 22, y); mu.page.mouse.down()
+    for dx, dy in ((16, 16), (0, 22), (-16, 16)): mu.page.mouse.move(x + dx, y + dy, steps=4)
+    mu.page.mouse.up(); mu.tick(0.6)
+    d = mu.debug("kanizsa-stones")
+    check("Kanizsa: dragging a stone turns it (the triangle goes)", not d["aligned"] and d["turns"][1] != 0, d)
+    mu.page.locator("#view").focus(); mu.page.keyboard.press("Tab"); mu.page.keyboard.press("Tab")
+    for n in range((d["steps"] - d["turns"][1]) % d["steps"]): mu.page.keyboard.press("ArrowRight"); mu.tick(0.5)
+    check("Kanizsa: and the keyboard turns it back", mu.debug("kanizsa-stones")["aligned"], mu.debug("kanizsa-stones"))
+    mu.leave()
+
+    # Stone circles: a pick and a swap by mouse, a drag onto another stone, then the rest by keyboard
+    mu.enter("stone-circles")
+    pcs = mu.pieces(); d0 = mu.debug("stone-circles")["sizes"]
+    a = 0; b = next(i for i, s in enumerate(d0) if s != d0[0] and i >= d0.__len__() // 3)
+    mu.click(pcs[a]); mu.tick(0.1); picked = mu.debug("stone-circles")["picked"]; mu.shot("stone-circles-picked")
+    mu.click(pcs[b]); mu.tick(0.2); mu.shot("stone-circles-swapping"); mu.tick(0.6)
+    d1 = mu.debug("stone-circles")["sizes"]
+    check("stone circles: click one, then another, to swap", picked == a and d1[a] == d0[b] and d1[b] == d0[a], [a, b])
+    c = next(i for i, s in enumerate(d1) if s != d1[1] and i > 1)
+    mu.drag(pcs[1], pcs[c]); mu.tick(0.7)
+    d2 = mu.debug("stone-circles")["sizes"]
+    check("stone circles: drag one onto another to swap", d2[1] == d1[c] and d2[c] == d1[1], [1, c])
+    mu.page.locator("#view").focus()
+    def key_tap(i): mu.m("piece(%d)" % i); mu.page.keyboard.press("Space")
+    n = solve_circles(mu, key_tap)
+    s = mu.state(); d = mu.debug("stone-circles")
+    check("stone circles: sorted by keyboard (Space picks)", n >= 0 and d["sorted"] and "stone-circles" in s["puzzles"]["solved"], "%d swaps" % n)
+    mu.show("above"); mu.shot("stone-circles-sorted-above"); mu.show("see"); mu.shot("stone-circles-sorted")
+    mu.leave()
+
+    # Moonflower bed: one swap by mouse, the rest by keyboard (arrow keys move the marker, Space picks)
+    mu.enter("moonflower-bed")
+    d = mu.debug("moonflower-bed"); cols = d["cols"]
+    def pairs(d):
+        outs = [i for i in range(len(d["white"])) if d["white"][i] and not d["target"][i]]
+        ins = [i for i in range(len(d["white"])) if not d["white"][i] and d["target"][i]]
+        return list(zip(outs, ins))
+    todo = pairs(d)
+    a, b = todo[0]
+    mu.click(mu.js(CELL, [a % cols, a // cols])); mu.tick(0.1); picked = mu.debug("moonflower-bed")["picked"]; mu.shot("moonflower-picked")
+    mu.click(mu.js(CELL, [b % cols, b // cols])); mu.tick(0.16); mu.shot("moonflower-swapping"); mu.tick(0.4)
+    d = mu.debug("moonflower-bed")
+    check("moonflowers: click one, then another, to swap", picked == a and d["white"][b] == 1 and d["white"][a] == 0 and len(pairs(d)) == len(todo) - 1, len(pairs(d)))
+    mu.page.locator("#view").focus(); mu.page.keyboard.press("Tab")
+    check("moonflowers: Tab reaches the bed", mu.state()["puzzles"]["piece"] == 0)
+    def go(cell):
+        cur = mu.debug("moonflower-bed")["cursor"]
+        dc = cell % cols - cur % cols; dr = cell // cols - cur // cols
+        for _ in range(abs(dc)): mu.page.keyboard.press("ArrowRight" if dc > 0 else "ArrowLeft")
+        for _ in range(abs(dr)): mu.page.keyboard.press("ArrowUp" if dr > 0 else "ArrowDown")
+    first = True
+    for a, b in pairs(d):
+        go(a); mu.page.keyboard.press("Space"); go(b)
+        if first: mu.shot("moonflower-keyboard"); first = False
+        mu.page.keyboard.press("Space"); mu.tick(0.5)
+    d = mu.debug("moonflower-bed"); s = mu.state()
+    check("moonflowers: sorted by keyboard", d["sorted"] and "moonflower-bed" in s["puzzles"]["solved"], len(pairs(d)))
+    mu.tick(0.6); mu.shot("moonflower-ripple"); mu.tick(3); mu.shot("moonflower-sorted")
+    mu.leave()
+
+    # Stepping stones: a drag by mouse (it can't pass its neighbour), then the keyboard to 3, 1, 4
+    mu.enter("stepping-stones")
+    pcs = mu.pieces(); d = mu.debug("stepping-stones"); pl = d["places"]
+    step = [(pcs[1][i] - pcs[0][i]) / (pl[1] - pl[0]) for i in range(3)]
+    def at(place): return [pcs[0][i] + step[i] * (place - pl[0]) for i in range(3)]
+    mu.drag(pcs[7], at(1), steps=12); mu.tick(0.1)
+    d = mu.debug("stepping-stones")
+    check("stepping stones: a dragged stone stops at its neighbour", d["places"][7] == d["places"][6] + 1, d["places"])
+    reads = mu.js("document.querySelector('#viewControls [role=status] b').textContent")
+    check("stepping stones: the row's reading is shown", reads == " · ".join(str(n) for n in d["reads"]), reads)
+    mu.shot("stepping-stones-dragged")
+    mu.page.locator("#view").focus(); mu.page.keyboard.press("Tab")
+    want = [0, 1, 2, 4, 6, 7, 8, 9]
+    for i in list(range(8)):
+        mu.m("piece(%d)" % i)
+        cur = mu.debug("stepping-stones")["places"][i]
+        for _ in range(abs(cur - want[i])): mu.page.keyboard.press("ArrowLeft" if want[i] < cur else "ArrowRight")
+    d = mu.debug("stepping-stones"); s = mu.state()
+    check("stepping stones: 3, 1, 4 by keyboard", d["reads"] == d["goal"] and d["solved"] and "stepping-stones" in s["puzzles"]["solved"], d["reads"])
+    mu.shot("stepping-stones-solved"); mu.show("level"); mu.shot("stepping-stones-solved-level")
+    mu.leave()
+
+    # the four shards: each hovers where a player can reach it, and is taken by E
+    mu.tick(4)
+    out = mu.state()["shards"]["out"]
+    check("garden: four shards hover", sorted(o["id"] for o in out if o["state"] == "hover") == sorted(PUZZLES), [(o["id"], o["state"]) for o in out])
+    mu.shot("garden-shards")
+    found0 = mu.state()["shards"]["found"]
+    for o in out:
+        mu.js("(p) => __museum.place(p[0] + 0.9, 0, p[2] + 0.9, 315)", o["pos"]); mu.m("act()"); mu.tick(0.8)
+    s = mu.state()
+    check("garden: shards taken with E", s["shards"]["found"] == found0 + 4 and not s["shards"]["out"], s["shards"])
+
+    # the directory lists the garden, its exhibits, and marks the solved puzzles
+    mu.m("directory()"); mu.page.wait_for_timeout(200)
+    txt = mu.js("document.getElementById('dirList').innerText")
+    check("directory: the garden and its exhibits", all(t in txt for t in ("Gestalt Garden", "Faces or vase", "Kanizsa stones", "Stone circles", "Moonflower bed", "Stepping stones")), "")
+    mu.page.screenshot(path=os.path.join(args.out, "garden-directory.png"))
+    mu.page.keyboard.press("Escape")
+    quiet(mu, "garden")
+    mu.close()
+
+# ---------------------------------------------------------------- phone
+def phone(pw):
+    mu = Museum(pw, args.base, w=375, h=740, touch=True)
+    scroll = mu.js("[document.documentElement.scrollHeight, window.innerHeight, document.documentElement.scrollWidth, window.innerWidth]")
+    check("phone: no page scroll", scroll[0] <= scroll[1] + 1 and scroll[2] <= scroll[3], scroll)
+    mu.m("warp('gestalt-garden')"); mu.tick(0.6); mu.shot("phone-garden")
+    small = []
+    for ex in GARDEN:
+        mu.enter(ex); mu.shot("phone-" + ex)
+        small += mu.js("""() => [...document.querySelectorAll('#viewBar button, #viewBar input')].filter(e => e.offsetParent).map(e => [e.textContent || e.type, Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(r => r[1] < 40 || r[2] < 40)""")
+        sc = mu.js("[document.documentElement.scrollHeight, window.innerHeight]")
+        if sc[0] > sc[1] + 1: small.append(["page scrolls in " + ex] + sc)
+        mu.leave()
+    check("phone: view bar controls are at least 40 px and nothing scrolls", not small, small[:4])
+    # a tap turns a Kanizsa stone; a touch drag slides a stepping stone
+    mu.enter("kanizsa-stones"); t0 = mu.debug("kanizsa-stones")["turns"]
+    x, y = mu.proj(mu.pieces()[0]); mu.touch([[x, y]]); mu.tick(0.6)
+    t1 = mu.debug("kanizsa-stones")["turns"]
+    check("phone: a tap turns a stone one notch", t1[0] == (t0[0] + 1) % 6, [t0, t1])
+    mu.leave(); mu.page.wait_for_timeout(500)
+    mu.enter("stepping-stones")
+    pcs = mu.pieces(); a = mu.proj(pcs[0]); b = mu.proj(pcs[1])
+    mu.touch([b] + [[b[0] + (a[0] - b[0]) * k / 6, b[1] + (a[1] - b[1]) * k / 6] for k in range(1, 7)]); mu.tick(0.2)
+    d = mu.debug("stepping-stones")
+    check("phone: a touch drag slides a stepping stone", d["places"][1] == 1, d["places"])
+    mu.leave()
+    quiet(mu, "phone")
+    mu.close()
+
+# ---------------------------------------------------------------- reduced motion
+def reduced(pw):
+    mu = Museum(pw, args.base, reduced=True)
+    check("reduced: the device's setting is read", mu.state()["reduced"] is True)
+    mu.enter("kanizsa-stones", settle=0.6)
+    pcs = mu.pieces(); d = mu.debug("kanizsa-stones")
+    mu.click(pcs[0]); t = mu.debug("kanizsa-stones")["turns"][0]
+    check("reduced: a stone turns at once", t == (d["turns"][0] + 1) % 6, t)
+    for i, pc in enumerate(pcs):
+        for n in range((6 - mu.debug("kanizsa-stones")["turns"][i]) % 6): mu.click(pc)
+    d = mu.debug("kanizsa-stones")
+    check("reduced: solved, and no line runs round the triangle", d["aligned"] and not d["outline"], d)
+    mu.leave(settle=0.6)
+    out = mu.state()["shards"]["out"]
+    check("reduced: the shard is simply there", bool(out) and out[0]["state"] == "hover", out)
+    mu.enter("stone-circles", settle=0.6)
+    pcs = mu.pieces(); s0 = mu.debug("stone-circles")["sizes"]
+    b = next(i for i, s in enumerate(s0) if s != s0[0] and i >= 5)
+    mu.click(pcs[0]); mu.click(pcs[b]); d = mu.debug("stone-circles")
+    check("reduced: stones swap at once", d["sizes"][0] == s0[b] and not d["moving"], d["sizes"])
+    mu.leave(settle=0.6)
+    mu.enter("moonflower-bed", settle=0.6)
+    d = mu.debug("moonflower-bed"); cols = d["cols"]
+    a = next(i for i in range(len(d["white"])) if d["white"][i] and not d["target"][i]); b = next(i for i in range(len(d["white"])) if not d["white"][i] and d["target"][i])
+    mu.click(mu.js(CELL, [a % cols, a // cols])); mu.click(mu.js(CELL, [b % cols, b // cols])); d = mu.debug("moonflower-bed")
+    check("reduced: flowers swap at once", d["white"][b] == 1 and not d["moving"])
+    mu.leave(settle=0.6)
+    mu.m("warp('gestalt-garden')"); mu.tick(0.5); mu.shot("reduced-garden")
+    quiet(mu, "reduced")
+    mu.close()
+
+# ---------------------------------------------------------------- Low, storage blocked, file://
+def low(pw):
+    mu = Museum(pw, args.base)
+    mu.m("quality('low')")
+    mu.m("warp('gestalt-garden')"); mu.tick(0.6); mu.shot("low-garden")
+    for ex in GARDEN:
+        mu.enter(ex); mu.shot("low-" + ex); mu.leave()
+    check("Low: the garden and its exhibits draw", mu.state()["quality"] == "low")
+    mu.m("quality('high')")
+    quiet(mu, "low")
+    mu.close()
+
+def blocked(pw):
+    mu = Museum(pw, args.base, block=True)
+    ok = mu.m("warp('gestalt-garden')"); mu.tick(0.5)
+    check("storage blocked: the museum builds and the garden is there", bool(ok) and mu.state()["room"] == "gestalt-garden")
+    quiet(mu, "storage blocked")
+    mu.close()
+
+def from_file(pw):
+    mu = Museum(pw, "file://" + os.path.abspath(args.file).rstrip("/") + PATH + "index.html")
+    ok = mu.m("warp('gestalt-garden')"); mu.tick(0.5)
+    probs = mu.m("problems()")
+    check("file://: the museum builds and the garden is there", bool(ok) and mu.state()["room"] == "gestalt-garden" and not probs, probs[:2])
+    quiet(mu, "file://")
+    mu.close()
+
+GROUPS = [("engine", engine), ("garden", garden), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
+with sync_playwright() as pw:
+    for name, fn in GROUPS:
+        if ONLY and name not in ONLY: continue
+        t = time.time(); print("== " + name, flush=True)
+        try: fn(pw)
+        except Exception as e:
+            check(name + ": ran to the end", False, repr(e)[:300])
+        print("   (%.0f s)" % (time.time() - t), flush=True)
+    if args.file and (not ONLY or "file" in ONLY):
+        print("== file", flush=True); from_file(pw)
+print("\n%d failed" % fails)
+sys.exit(1 if fails else 0)

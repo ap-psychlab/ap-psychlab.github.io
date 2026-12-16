@@ -9,10 +9,17 @@
    Drawing pitfalls: an alone view draws with the camera on layer 1 (the exhibit's group, put on
    layer 1 the first time, minus pieces marked userData.notAlone; the lights are on both layers);
    hfov widens the field of view at draw time only (fitWidth()), so glides still ease between
-   views; in a view the picture is centred above the view bar with camera.setViewOffset(); a split
+   views (the width it drew with is kept as E.fovDrawn, for picking); in a view the picture is centred above the view bar with camera.setViewOffset(); a split
    view clears the canvas first (scissoring leaves the rest), draws each half with its own
    viewport, scissor and aspect (WebGL's y counts from the bottom), then resets them. Physics steps
    are at most 1/30 s, so a slow frame never passes through a wall.
+   Rules for the engine's parts (checked with a scope-aware script, acorn and eslint-scope, at
+   5548d82): a part may take an earlier part's value at its top (var cam = E.cam) only if it's
+   never reassigned; a value that changes lives on E only, its owner included; a later part's
+   value is read as E.name where it's used, never at load time; each part makes its own scratch
+   vectors. A compass bearing becomes a heading only through E.headingFor() (or placeAt()), never
+   as −bearing: in an upside-down room the character's frame is rolled, so −bearing faces the
+   mirror way (fixed in e1a6c7b).
    Which part does what:
      engine/scene.js       palette, quality, reduced motion, scene, sky, sun, lamps, kit, collision
                            world, "up" (upAt), roomAt, the sun's shadow box
@@ -198,6 +205,7 @@
       alone(camera, v);
       var f0 = camera.fov;
       fitWidth(camera, v);
+      E.fovDrawn = camera.fov;   // picking must use the field of view the picture was drawn with (engine/puzzles.js, pointerNdc)
       renderer.render(sc, camera);
       alone(camera, null);
       if (camera.fov !== f0) { camera.fov = f0; camera.updateProjectionMatrix(); }
@@ -303,6 +311,7 @@
         lamps.push({ at: o.at.slice(), color: o.color ? new THREE.Color(o.color) : pal.lamp.clone(), power: o.power || 10, range: o.range || 10, d: 0, room: room.id });
       },
       animate: function (fn) { animations.push(fn); },
+      reduced: reducedMotion,
       hasRoom: function (id) { var r = M.getRoom(id); return !!(r && !r._bad); },
       annexes: M.rooms().filter(function (r) { return r.kind === 'annex' && r.parent === room.id && !r._bad; }),
       aimSun: function (dir, target) { if (room.kind === 'hub') aimSun(dir, target); },

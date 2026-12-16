@@ -30,6 +30,12 @@
   /* The Ames room (exhibits/ames-room.js): an evenly lit painted room with a checkered floor */
   --art-ames-wall: #E6D8BD; --art-ames-trim: #7E5E45; --art-ames-ceil: #F1E9DA;
   --art-ames-tile-a: #EFE5D0; --art-ames-tile-b: #6F4034; --art-ames-window: #A7C6DE; --art-ames-statue: #D8CDB9;
+  /* The Gestalt Garden (rooms/gestalt-garden.js) and its exhibits: lawn, cypress and bush green, the dark
+     stone of the figure-ground columns and the Kanizsa stones against pale plaster, the pool, and the petals */
+  --art-garden-lawn: #93B262; --art-garden-lawn-deep: #6C9146; --art-garden-hedge: #4E7244;
+  --art-garden-basalt: #584E47; --art-garden-plaster: #F4ECDD; --art-garden-pebble: #A9A297; --art-garden-soil: #6A5140;
+  --art-garden-water: #86B9CC; --art-garden-water-deep: #3F6D82;
+  --art-garden-petal-moon: #F7F4EA; --art-garden-petal-dusk: #7B60AA; --art-garden-petal-sun: #E9B94C; --art-garden-petal-rose: #DA7A8C;
   /* The Traveler (traveler.js; Prototype v13): dark green and gold */
   --art-robe: #2F4A40; --art-robe-cape: #28403A; --art-robe-gold: #D9A85B;
   --art-robe-key: #2A3B33; --art-robe-line: #1A1F1C;            /* the key pattern; the outline either side of the gold */

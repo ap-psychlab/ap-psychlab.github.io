@@ -13,7 +13,8 @@
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
    Picking: a ray from the camera through the pointer over the whole canvas (the view offset is in
-   the projection, so setFromCamera already allows for the view bar); split views have no picking;
+   the projection, so setFromCamera already allows for the view bar; an hfov view's extra width is
+   not, so pointerNdc() puts it back for the cast); split views have no picking;
    a hit on any child of a listed piece picks that piece; a drag that starts on a piece belongs to
    it until the pointer lifts. Find the spot tests the camera, not the character (the camera is
    what lines up), so a spot's eye is a camera position about 5 m behind the character.
@@ -67,7 +68,12 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   function pointerNdc(e) {
     var r = canvas.getBoundingClientRect();
     _ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    // a view with an hfov is drawn wider on a narrow stage and the camera put back afterwards
+    // (script.js, fitWidth()), so the ray is cast with the width that was drawn
+    var f0 = camera.fov, f = E.mode === 'view' && E.fovDrawn ? E.fovDrawn : f0;
+    if (Math.abs(f - f0) > 1e-4) { camera.fov = f; camera.updateProjectionMatrix(); }
     raycaster.setFromCamera(_ndc, camera);
+    if (camera.fov !== f0) { camera.fov = f0; camera.updateProjectionMatrix(); }
     return raycaster.ray;
   }
   // the piece under the pointer (a split view has none), and where it was hit

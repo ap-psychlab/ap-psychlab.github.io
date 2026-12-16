@@ -15,7 +15,8 @@
    220 m shape with a hole for each room's below polygons, drawn in (x, −z) because the shape is
    laid flat by a −90° turn; holes mustn't overlap (the triangulation breaks). The light shafts
    are additive: their shader outputs vec4(color, alpha), not color times alpha (that squares the
-   alpha and the beams vanish). */
+   alpha and the beams vanish). The dome's far side has a second skin that only matters to the
+   shadow map (at "The sun, through the hole"): without it the oculus leaks a streak of sun outside. */
 (function () {
   'use strict';
   var R = 15;              // rotunda radius to the inside of the drum
@@ -219,6 +220,27 @@
       var target = new V3().fromArray(SUN_TARGET);
       var sunDir = holeCentre.clone().sub(target).normalize();
       ctx.aimSun(sunDir, target);
+      // The dome casts shadows from its sunny face only (kit.mat.coffer), so the side away from the
+      // sun casts none, and sunlight that comes in through the oculus would carry on out over the
+      // drum and land as a thin bright arc about 28 m out (across the Gestalt Garden). A second
+      // skin 0.4 m outside that side, wound to face inward, casts the missing shadow. It's part
+      // of the dome's own mesh (no extra draw call) and from outside looks like the rest of it.
+      var awayAz = Math.atan2(-sunDir.x, sunDir.z), S_NA = 56, S_SPAN = 200 * D2R;   // the bearing the light travels toward
+      var sPos = [], sUv = [], sIdx = [];
+      for (e = 0; e <= NE; e++) for (q = 0; q <= S_NA; q++) {
+        var sAz = awayAz + (q / S_NA - 0.5) * S_SPAN, sEl = e / NE * EL_TOP;
+        sPos.push(Math.sin(sAz) * Math.cos(sEl) * (R + 0.6), WALL_H + Math.sin(sEl) * (DOME_H + 0.4), -Math.cos(sAz) * Math.cos(sEl) * (R + 0.6));
+        sUv.push(sAz / (Math.PI * 2) * 32, e / NE * 9);
+      }
+      for (e = 0; e < NE; e++) for (q = 0; q < S_NA; q++) {
+        var sa = e * (S_NA + 1) + q, sb = sa + 1, sc = sa + S_NA + 1, sd = sc + 1;
+        sIdx.push(sa, sb, sc, sb, sd, sc);
+      }
+      var skin = new THREE.BufferGeometry();
+      skin.setAttribute('position', new THREE.Float32BufferAttribute(sPos, 3));
+      skin.setAttribute('uv', new THREE.Float32BufferAttribute(sUv, 2));
+      skin.setIndex(sIdx); skin.computeVertexNormals();
+      k.add(skin, mat.coffer);
 
       // light shafts: soft see-through beams, brighter where they face you, fading at both ends
       var shaftMat = new THREE.ShaderMaterial({
