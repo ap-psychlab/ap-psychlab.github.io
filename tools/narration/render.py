@@ -3,8 +3,9 @@
   python tools/narration/render.py unit-0/normal-distributions --slides 1-1,1-2 \
       --model ~/kokoro/model/kokoro-v1.0.onnx --voices ~/kokoro/model/voices-v1.0.bin
 
-Writes <activity>/assets/narration/<slide>-<line>.mp3 (48 kbps mono, 24 kHz) and rewrites
-<activity>/narration.js (APPSYCH_ND.narration: the voice and each rendered line's length in ms),
+Writes <activity>/assets/narration/<slide>-<line>.mp3 (48 kbps mono, 24 kHz), plus
+<slide>-turn.mp3 for a slide's Your-turn prompt, and rewrites <activity>/narration.js
+(APPSYCH_ND.narration: the voice, each rendered line's length in ms, and the turns' lengths),
 keeping the lines rendered before. --slides limits it to some slides (after a wording change,
 re-render only that slide); without it every slide is rendered. --voice (default af_heart) and
 --speed (default 1.0) are recorded in narration.js. --dry prints the words and their phonemes.
@@ -58,12 +59,12 @@ os.makedirs(out_dir, exist_ok=True)
 
 # Keep what was rendered before
 manifest_path = os.path.join(act, "narration.js")
-done = {}
+done, turns = {}, {}
 if os.path.exists(manifest_path):
     m = re.search(r"narration = (\{.*\});", open(manifest_path).read(), re.S)
     if m:
         old = json.loads(m.group(1))
-        if old.get("voice") == args.voice and old.get("speed") == args.speed: done = old.get("lines", {})
+        if old.get("voice") == args.voice and old.get("speed") == args.speed: done, turns = old.get("lines", {}), old.get("turns", {})
         else: print("Voice or speed changed: lines rendered before are dropped from narration.js; render every slide again.")
 
 def trim(x, sr, pad=0.05, floor=0.004):
@@ -76,19 +77,21 @@ def trim(x, sr, pad=0.05, floor=0.004):
 for l in lines:
     samples, sr = kokoro.create(phonemes(l["text"]), voice=args.voice, speed=args.speed, is_phonemes=True)
     samples = trim(np.asarray(samples, dtype=np.float32), sr)
-    name = "%s-%d.mp3" % (l["id"], l["n"])
+    name = "%s-%s.mp3" % (l["id"], l["n"])
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f: wav = f.name
     sf.write(wav, samples, sr)
     subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-codec:a", "libmp3lame", "-b:a", "48k", os.path.join(out_dir, name)])
     os.unlink(wav)
     ms = int(round(len(samples) / sr * 1000))
-    row = done.setdefault(l["id"], [])
-    while len(row) < l["n"]: row.append(None)
-    row[l["n"] - 1] = ms
+    if l["n"] == "turn": turns[l["id"]] = ms
+    else:
+        row = done.setdefault(l["id"], [])
+        while len(row) < l["n"]: row.append(None)
+        row[l["n"] - 1] = ms
     print("%-12s %5d ms  %s" % (name, ms, l["text"][:70]))
 
-order = sorted(done, key=lambda k: [int(p) for p in k.split("-")])
-body = json.dumps({"voice": args.voice, "speed": args.speed, "lines": {k: done[k] for k in order}}, indent=2)
+key = lambda k: [int(p) for p in k.split("-")]
+body = json.dumps({"voice": args.voice, "speed": args.speed, "lines": {k: done[k] for k in sorted(done, key=key)}, "turns": {k: turns[k] for k in sorted(turns, key=key)}}, indent=2)
 body = re.sub(r"\[\s+([^\]]+?)\s+\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", body)
 with open(manifest_path, "w") as f:
     f.write("/* Narration audio for this lesson: which lines have a recording (assets/narration/<slide>-<line>.mp3)\n"

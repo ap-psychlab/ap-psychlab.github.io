@@ -2,7 +2,9 @@
  *   node tools/narration/lines.js unit-0/normal-distributions
  * Loads the activity's board.js, charts.js and lesson.js (whichever exist) with a stub window,
  * then reads APPSYCH_ND.SLIDES. Output: [{ id: "1-1", n: 1, text: "…" }, …]; n counts a slide's
- * lines from 1; text is the line's `say` if it has one, else its `t`.
+ * lines from 1; text is the line's `say` if it has one, else its `t`. A slide whose Your turn has
+ * a prompt also gets { id, n: "turn", text: "Your turn: <prompt>" } (the turn's own tag or `say`
+ * if it has one).
  */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const dir = path.resolve(process.argv[2] || '.');
@@ -21,5 +23,10 @@ win.matchMedia = ctx.matchMedia;
 const out = [];
 win.APPSYCH_ND.SLIDES.forEach(function (s) {
   (s.lines || []).forEach(function (l, i) { out.push({ id: s.id, n: i + 1, text: typeof l === 'string' ? l : (l.say || l.t) }); });
+  const t = s.turn;
+  if (t && (t.say || t.prompt)) {
+    const tag = t.tag || 'Your turn';
+    out.push({ id: s.id, n: 'turn', text: tag + (/[.?!:]$/.test(tag) ? ' ' : ': ') + (t.say || t.prompt) });
+  }
 });
 process.stdout.write(JSON.stringify(out));

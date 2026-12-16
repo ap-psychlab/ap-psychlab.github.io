@@ -20,7 +20,9 @@
  *                         title bar's sound on first
  *   audio      optional narration: { base: "assets/narration/", lines: { "1-1": [4935, null, …] } }:
  *              for each slide, each line's recording length in ms (null: none). Line n of slide
- *              1-1 is <base>1-1-<n>.mp3, n from 1.
+ *              1-1 is <base>1-1-<n>.mp3, n from 1. turns: { "1-2": 2900 } lists the slides whose
+ *              Your turn has a recording (<base>1-2-turn.mp3: the tag, then the prompt), spoken
+ *              as the turn appears; nothing waits for it.
  *   dev        true adds a jump menu and "Complete this Your turn" under the card
  * })  →  { go(i), play(), pause(), setActive(bool), setPace(x), restart(), index(), count(),
  *          advance(ms), indexOf(id), wake(), state() }
@@ -55,7 +57,9 @@
  */
 window.APPSYCH_LESSON = (function () {
   'use strict';
-  const VERSION = 1, END_PAUSE = 1300, LINE_GAP = 450, AUDIO_WAIT = 6000;
+  // LINE_GAP: the wait after a line's recording ends. With the 0.05 s of quiet left at each end of
+  // a recording, lines are about 0.8 s apart, enough to take a sentence in before the next.
+  const VERSION = 1, END_PAUSE = 1300, LINE_GAP = 700, AUDIO_WAIT = 6000;
   const ICON = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14"/><path d="M16 5v14"/></svg>',
@@ -78,15 +82,20 @@ window.APPSYCH_LESSON = (function () {
     const clip = (id, n) => cfg.audio.lines[id] && cfg.audio.lines[id][n] ? cfg.audio.base + id + '-' + (n + 1) + '.mp3' : null;
     function playAudio() { const p = aud.play(); if (p && p.catch) p.catch(function () { /* still loading, or refused: step() falls back after AUDIO_WAIT */ }); }
     function stopAudio() { if (aud) aud.pause(); speaking = false; }
-    function speak() {
+    const turnClip = id => cfg.audio.turns && cfg.audio.turns[id] ? cfg.audio.base + id + '-turn.mp3' : null;
+    function say(src) {
       stopAudio();
-      const src = aud && UI.sound.on ? clip(cur.id, line) : null;
-      if (!src) return;
+      if (!src || !aud || !UI.sound.on) return;
       speaking = true; tAfter = 0; tWait = 0;
       aud.src = src; aud.playbackRate = pace;
       if (running()) playAudio();
-      // Fetch the next line's recording now, so it starts without a wait
-      const nx = line + 1 < cur.lines.length ? clip(cur.id, line + 1) : (slides[i + 1] ? clip(slides[i + 1].id, 0) : null);
+    }
+    function speak() {
+      if (!aud) return;
+      say(clip(cur.id, line));
+      // Fetch what comes next now (the next line, this slide's Your turn, or the next slide's first
+      // line), so it starts without a wait
+      const nx = line + 1 < cur.lines.length ? clip(cur.id, line + 1) : (turnClip(cur.id) || (slides[i + 1] ? clip(slides[i + 1].id, 0) : null));
       if (nx) { ahead.preload = 'auto'; ahead.src = nx; }
     }
     if (aud) {
@@ -95,6 +104,7 @@ window.APPSYCH_LESSON = (function () {
       UI.sound.onChange(function (on) {
         if (!on) { if (speaking) tLine = aud.currentTime * 1000; stopAudio(); }
         else if (phase === 'lines' && line >= 0) { tLine = 0; speak(); }
+        else if (phase === 'turn') say(turnClip(cur.id));
       });
     }
 
@@ -232,6 +242,7 @@ window.APPSYCH_LESSON = (function () {
         api.choices(el.body, t.choices);
         turnCtl = { auto: function () { const b = q(el.body, '[data-ok]'); if (b) b.click(); } };
       } else turnCtl = stage.turn(cur, el.body, api) || null;
+      if (aud) say(turnClip(cur.id));
     }
     el.turn.addEventListener('click', function () { api.wake(); }, true);
     el.cont.addEventListener('click', function () { go(i + 1); });

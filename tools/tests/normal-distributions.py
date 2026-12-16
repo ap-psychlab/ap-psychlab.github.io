@@ -10,7 +10,8 @@ with real clicks (Drop 20, the path buttons, the prediction sketch by mouse, key
 the beads, a choice question, the quiz and its review buttons); saved progress across a reload and
 Start over; the Chapters list; a walk through every slide with the dev tools at 1366 and 375 in
 light and dark (screenshots); the Sandbox; narration audio (sound off at first, Start with sound, pausing, the next line,
-sound off and on, a slide with no recording, pace); storage blocked; reduced motion; file://; sideways
+sound off and on, a slide with no recording, pace, the spoken Your turn); the 1,000 beads
+being a typical batch; storage blocked; reduced motion; file://; sideways
 overflow from 320 to 1000; touch targets; no console errors or outside requests.
 The lesson's clock is stepped by hand with __nd.player.advance(ms) (?dev), so the walk is fast.
 """
@@ -69,6 +70,7 @@ with sync_playwright() as p:
     box = page.locator("#lPanel").bounding_box()
     check("the stage panel fits a 768px-tall window", box["y"] + box["height"] <= 768, round(box["y"] + box["height"]))
     page.click("#lStart [data-start=quiet]"); page.wait_for_timeout(2500)
+    check("the opening drop never shows the latest bead's path", page.evaluate("__nd.lesson.board.view.latest") is False)
     check("plays in real time after Start (beads fall)", state(page)["playing"] and total(page) > 0 and not page.locator("#lStart").is_visible(), total(page))
     page.click("[data-ui=settings]"); page.wait_for_timeout(300)
     t0 = total(page); page.wait_for_timeout(900)
@@ -117,6 +119,8 @@ with sync_playwright() as p:
     page.screenshot(path=os.path.join(args.out, "sketch.png"))
     page.click(".ls-actions .btn >> nth=0"); adv(page, 16000)
     check("Drop 1,000: prediction feedback", total(page) == 1000 and "Your prediction matches" in fb(page), fb(page)[:50])
+    b = page.evaluate("__nd.lesson.board.state().bins")
+    check("the 1,000 beads are a typical batch (peak in bin 5, even sides)", b.index(max(b)) == 5 and abs(b[4] - b[6]) <= 15 and abs(b[3] - b[7]) <= 12, b)
     saved = page.evaluate("JSON.parse(localStorage.getItem('appsych.normal-distributions.progress')).data")
     check("progress saved with the 1,000 beads", saved["data"]["big"]["total"] == 1000 and saved["slide"] == "1-5", saved["slide"])
     page.reload(); page.wait_for_timeout(400)
@@ -260,6 +264,16 @@ with sync_playwright() as p:
     page.click("[data-ui=settings]"); page.click("[data-pace='1.35']"); page.keyboard.press("Escape")
     page.evaluate("__nd.player.go(1)"); page.wait_for_timeout(500)
     check("the pace setting is the recording's speed", state(page)["audio"]["rate"] == 1.35)
+    page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(500)
+    st = state(page)
+    check("the Your turn prompt is spoken as it appears", st["audio"]["src"] == "1-2-turn.mp3" and not st["audio"]["paused"], st["audio"])
+    # Several openings without the saved beads: each makes a typical batch
+    odd = []
+    for sd in range(1, 9):
+        page.goto(URL + "?dev&chapter=2&seed=%d" % sd); page.wait_for_timeout(250)
+        b = page.evaluate("__nd.lesson.stage.getData().big.bins")
+        if b.index(max(b)) != 5 or abs(b[4] - b[6]) > 15 or sum(b) != 1000: odd.append((sd, b))
+    check("a chapter link's made-up beads are typical too (8 seeds)", not odd, odd)
     check("no recording failed to load", not failed, failed)
     ctx.close()
 

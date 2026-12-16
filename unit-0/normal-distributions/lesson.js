@@ -19,7 +19,7 @@
  *
  * "Your 1,000 beads": the result of slide 1-5 (data.big, a board snapshot) is reused by the
  * histogram slides and kept in saved progress. Opening a later slide without it (a chapter link,
- * the Chapters list) makes one.
+ * the Chapters list) makes one. They are a random batch chosen to look typical (typicalBatch).
  *
  * The stage keeps one height (a 10-row board plus its histogram) so the controls under it don't
  * move between slides; smaller boards sit at the bottom of that space, charts in the middle.
@@ -250,13 +250,35 @@
       dom.chart.innerHTML = out.html;
     }
     function legend(keys) { Array.prototype.forEach.call(dom.legend.children, el => { el.hidden = keys.indexOf(el.getAttribute('data-lg')) < 0; }); }
-    function simulate(k) {
-      const n = 10, bins = new Array(n + 1).fill(0), seg = [];
-      for (let r = 0; r < n; r++) seg.push(Array.from({ length: r + 1 }, () => [0, 0]));
-      for (let i = 0; i < k; i++) { let pos = 0; for (let r = 0; r < n; r++) { const d = rand() < 0.5 ? 1 : 0; seg[r][pos][d]++; pos += d; } bins[pos]++; }
-      return { n: n, bins: bins, seg: seg, dropCount: k, total: k };
+    // The 1,000 beads of slides 1-5 and 5-2: a real random batch (every bounce a coin flip), but one
+    // chosen to look like the curve the next slides teach from it. About 1 batch in 20 has its
+    // tallest bar in bin 4 or 6 and many more lean visibly to one side, and "the mean, median and
+    // mode are all at the center" then reads as wrong on the student's own graph. So batches are
+    // drawn until one has its peak in bin 5, falls away on both sides, and has matching bins
+    // within about one standard deviation of their difference (4 and 6, 3 and 7, 2 and 8) and a
+    // mean within 0.03 of 5. About 1 batch in 7 passes; after 400 the most even so far is used.
+    function typicalBatch() {
+      let best = null, bestScore = Infinity;
+      for (let t = 0; t < 400; t++) {
+        const paths = [], b = new Array(11).fill(0);
+        for (let i = 0; i < 1000; i++) { const d = []; let pos = 0; for (let r = 0; r < 10; r++) { const x = rand() < 0.5 ? 1 : 0; d.push(x); pos += x; } paths.push(d); b[pos]++; }
+        let mean = 0; b.forEach((c, k) => { mean += c * k; }); mean /= 1000;
+        const shape = b[5] > b[4] && b[5] > b[6] && [0, 1, 2, 3].every(k => b[k] <= b[k + 1] && b[10 - k] <= b[9 - k]);
+        const off = [Math.abs(b[4] - b[6]) / 15, Math.abs(b[3] - b[7]) / 12, Math.abs(b[2] - b[8]) / 8, Math.abs(mean - 5) / 0.03];
+        if (shape && off.every(x => x <= 1)) return paths;
+        const score = off.reduce((a, x) => a + x, 0) + (shape ? 0 : 100);
+        if (score < bestScore) { best = paths; bestScore = score; }
+      }
+      return best;
     }
-    function big() { if (!data || !data.big) data = { big: simulate(1000) }; return data.big; }
+    function dropTypical() { const paths = typicalBatch(); board.drop(1000, null, i => board.path(paths[i])); }
+    function simulate() {
+      const n = 10, bins = new Array(n + 1).fill(0), seg = [], paths = typicalBatch();
+      for (let r = 0; r < n; r++) seg.push(Array.from({ length: r + 1 }, () => [0, 0]));
+      paths.forEach(function (d) { let pos = 0; d.forEach(function (x, r) { seg[r][pos][x]++; pos += x; }); bins[pos]++; });
+      return { n: n, bins: bins, seg: seg, dropCount: paths.length, total: paths.length };
+    }
+    function big() { if (!data || !data.big) data = { big: simulate() }; return data.big; }
     function binStats(bins) {
       const total = bins.reduce((a, b) => a + b, 0);
       let sum = 0, m2 = 0, cum = 0, med = 0;
@@ -285,11 +307,7 @@
       intro: {
         legend: ['paths', 'bars'],
         enter: function () { useBoard(10, {}); },
-        cue: function (i) {
-          if (i === 0) board.drop(300, { d: 150, gap: 26 });
-          board.view.latest = i === 1;
-          board.touch();
-        }
+        cue: function (i) { if (i === 0) board.drop(300, { d: 150, gap: 26 }); }
       },
 
       peg: {
@@ -432,7 +450,7 @@
                 ? 'Your prediction matches the result: the middle bins are tallest, and the outside bins are nearly empty.'
                 : 'In the result, the middle bins are tallest and the outside bins are nearly empty, because more paths lead to the middle.');
             };
-            board.drop(1000);
+            dropTypical();
           };
           go.addEventListener('click', run);
           return { auto: function () { if (!F.locked) { [0.05, 0.1, 0.25, 0.5, 0.8, 1, 0.8, 0.5, 0.25, 0.1, 0.05].forEach((s, k) => { F.sketch[k] = s; }); run(); } } };
@@ -723,7 +741,7 @@
         legend: ['paths', 'bars', 'curve', 'center'],
         enter: function () { useBoard(10, {}); },
         cue: function (i) {
-          if (i === 0) board.drop(1000);
+          if (i === 0) dropTypical();
           if (i === 1) board.view.curve = true;
           if (i === 2) board.view.center = true;
           board.touch();
@@ -807,7 +825,12 @@
         return moving || timers.length > 0;
       },
       getData: () => data,
-      setData: function (d) { data = d && d.big && d.big.n === 10 && d.big.bins && d.big.bins.length === 11 ? d : null; }
+      // Saved beads are kept only if they fit: 10 rows, and the peak in bin 5 (a save from before
+      // typicalBatch may not have it; the lesson then makes a new set)
+      setData: function (d) {
+        const b = d && d.big && d.big.n === 10 && d.big.bins && d.big.bins.length === 11 ? d.big.bins : null;
+        data = b && b[5] > b[4] && b[5] > b[6] ? d : null;
+      }
     };
 
     measure();
