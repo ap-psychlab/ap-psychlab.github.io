@@ -20,6 +20,8 @@
  * The list: each room with a Go button per warp point ("You're here" for the room you're in), a
  * check once visited, and its exhibits beneath, checked once seen; a puzzle is labelled "puzzle"
  * and marked with a crescent (a moon shard) once solved.
+ * The map's dots are 3.2 m hit circles (about 30 px on a 1366 screen with the map to 75 m east);
+ * once the map covers the whole museum (about 160 m) size them in pixels instead.
  */
 (function () {
   'use strict';

@@ -82,6 +82,25 @@
  *   glow; kit.tex.glow is its texture), warp and warpGlow (the warp stones), ring (the exhibits'
  *   floor rings; script.js pulses its opacity), pool (an additive pool of lamp light, the
  *   pedestals' faked spotlight).
+ *
+ * PITFALLS (from building the rooms so far)
+ *   Merging: mergeGeometries needs identical attributes, so the builder makes every geometry
+ *   non-indexed with exactly position, normal and uv first; anything with vertex colours (the
+ *   twisting hall's tube, the Ames room) is its own mesh (k.object() or k.place()).
+ *   Arched walls: a hole touching the outline breaks the triangulation, so outlines start 5 cm
+ *   below the floor and floor-level openings 2 cm below (the open hall's entry wall cuts the
+ *   nave's cross-section with its foot at −2 cm for the same reason).
+ *   Shadows: walls and stone cast from both sides (shadowSide: DoubleSide; the sun leaked round
+ *   thin pieces) and niche backs are 0.6 m thick; the dome and vaults cast from their front faces
+ *   only, or they shadow themselves.
+ *   Materials patched with onBeforeCompile that write a value per material need their own
+ *   customProgramCacheKey (the mask's eye cut and the tube's grid have one). Flames and glows use
+ *   toneMapped: false to keep their palette colour. A quality change recompiles materials (a
+ *   short hitch).
+ *   Inverted rooms: roomMatrix() is applied before anything is built, so ctx.kit, collision and
+ *   lamps come out rolled; a nook is worked out before the roll (its frame not mirrored) and then
+ *   rolled (nook(…, rollOf(room))), and the lean into it takes its "up" from the nook's matrix, or
+ *   the camera flips half way.
  */
 (function () {
   'use strict';

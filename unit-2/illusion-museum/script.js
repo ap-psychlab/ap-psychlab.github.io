@@ -6,6 +6,13 @@
    whatever is registered (build(): each room's and exhibit's build() with its context,
    contextFor(); a pedestal's surroundings, buildPedestal(); the warp stones; then the rings,
    skips and moon circle from the parts) before starting.
+   Drawing pitfalls: an alone view draws with the camera on layer 1 (the exhibit's group, put on
+   layer 1 the first time, minus pieces marked userData.notAlone; the lights are on both layers);
+   hfov widens the field of view at draw time only (fitWidth()), so glides still ease between
+   views; in a view the picture is centred above the view bar with camera.setViewOffset(); a split
+   view clears the canvas first (scissoring leaves the rest), draws each half with its own
+   viewport, scissor and aspect (WebGL's y counts from the bottom), then resets them. Physics steps
+   are at most 1/30 s, so a slow frame never passes through a wall.
    Which part does what:
      engine/scene.js       palette, quality, reduced motion, scene, sky, sun, lamps, kit, collision
                            world, "up" (upAt), roomAt, the sun's shadow box

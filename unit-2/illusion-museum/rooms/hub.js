@@ -9,7 +9,13 @@
    a slab, so a new section only has to register itself (Design, Extending). The ground outside
    has holes where a room reaches below it (ROOM below).
    The moon circle at the centre is named here (moon) and built by script.js; the broken square
-   south-east of the start is its own exhibit (exhibits/broken-square.js). */
+   south-east of the start is its own exhibit (exhibits/broken-square.js).
+   Pitfalls: seal() draws 20 random numbers, so an opening whose room exists draws 20 too (or each
+   new room would move the ruins: broken columns, the dome's edge, rubble, grass). The ground is a
+   220 m shape with a hole for each room's below polygons, drawn in (x, −z) because the shape is
+   laid flat by a −90° turn; holes mustn't overlap (the triangulation breaks). The light shafts
+   are additive: their shader outputs vec4(color, alpha), not color times alpha (that squares the
+   alpha and the beams vanish). */
 (function () {
   'use strict';
   var R = 15;              // rotunda radius to the inside of the drum

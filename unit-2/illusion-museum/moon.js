@@ -15,6 +15,10 @@
  *                         rim; fill(n) lights the first n notches (in the order of the bearings in
  *                         MOON.BEARINGS, clockwise from north).
  *   APPSYCH_MUSEUM.moon.MOON   { R, NOTCHES, NOTCH_R, BEARINGS }
+ * Pitfalls: a shard's halo copies the camera's turn, so the shard's root goes straight into the
+ * scene, unturned (the crescent spins as a child). The circle sits 4 mm above the floor with a
+ * polygon offset, its lit notches and halos more so; its face texture is drawn top-down with
+ * north up (canvas y is world +z), so the carved notches line up with the instanced lit ones.
  */
 (function () {
   'use strict';

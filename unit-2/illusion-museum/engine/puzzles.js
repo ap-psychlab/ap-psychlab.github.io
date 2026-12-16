@@ -12,6 +12,11 @@
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
+   Picking: a ray from the camera through the pointer over the whole canvas (the view offset is in
+   the projection, so setFromCamera already allows for the view bar); split views have no picking;
+   a hit on any child of a listed piece picks that piece; a drag that starts on a piece belongs to
+   it until the pointer lifts. Find the spot tests the camera, not the character (the camera is
+   what lines up), so a spot's eye is a camera position about 5 m behind the character.
    Where to change what: shard timings and reach, SHARD; where a pedestal's shard hovers,
    spawnShard(); how spots are tested, checkSpots(); the solved note's wording, solvePuzzle(); the
    counter's, updateCounter(). The models are moon.js's. */

@@ -13,6 +13,10 @@
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
+   Term help on a placard: term-help.js mounted with a stand-in question and a label on each term
+   (without one its "(…)" text is "[object Object]"), then .th-title renamed and .th-where removed;
+   recheck if term-help.js changes. The lean into a pedestal passes through the Traveler's hood,
+   so during a transition the character hides within 1.4 m of the camera.
    Where to change what: what E does and in what order, findTarget() and setPrompt(); transition
    timings, TIME; the hint, setHint() (an exhibit's own line is its hint, as plain text); what a
    pedestal's space gets, buildSpace() with SPACE CONTEXT in registry.js's header (change both). */

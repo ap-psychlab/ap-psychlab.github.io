@@ -10,6 +10,10 @@
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
+   The shadow box covers the registered rooms' outlines up to SHADOW_MAX (90 m); beyond it
+   everything is sunlit, so a roofed room outside it would be lit through its roof. Once the rooms
+   outgrow it, the box keeps its size and follows the camera in light space, snapped to whole
+   texels so edges don't crawl (the sun stays put); an axis that still fits stays centred.
    Where to change what: a new art colour, PAL_NAMES (and style.css); light strengths, SUN, HEMI;
    pixel ratios, PIXEL_RATIO; what High and Low change, applyQuality() (and userData.quality tags
    in rooms and spaces); the shadow box, fitShadow(), followShadow(), SHADOW_MAX. */
