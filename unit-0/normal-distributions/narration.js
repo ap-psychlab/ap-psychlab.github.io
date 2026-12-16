@@ -4,9 +4,9 @@
 window.APPSYCH_ND = window.APPSYCH_ND || {};
 window.APPSYCH_ND.narration = {
   "voice": "af_heart",
-  "speed": 1.0,
+  "speed": 0.9,
   "lines": {
-    "1-1": [4935, 1515, 2891, 7532],
-    "1-2": [3191, 3112]
+    "1-1": [5479, 1588, 3027, 8141],
+    "1-2": [3371, 3353]
   }
 };

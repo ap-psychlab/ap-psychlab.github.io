@@ -14,7 +14,7 @@ sound off and on, a slide with no recording, pace); storage blocked; reduced mot
 overflow from 320 to 1000; touch targets; no console errors or outside requests.
 The lesson's clock is stepped by hand with __nd.player.advance(ms) (?dev), so the walk is fast.
 """
-import argparse, os, re, sys
+import argparse, json, os, re, sys
 from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
@@ -243,9 +243,10 @@ with sync_playwright() as p:
     check("a popover pauses the recording", state(page)["audio"]["paused"] and state(page)["audio"]["time"] == t0)
     page.keyboard.press("Escape"); page.wait_for_timeout(600)
     check("and closing it resumes", not state(page)["audio"]["paused"] and state(page)["audio"]["time"] > t0)
-    page.wait_for_timeout(2400)
-    check("the line waits for its recording (4.9 s), not the worked-out time", state(page)["line"] == 0, state(page)["audio"])
-    page.wait_for_timeout(1500)
+    dur = json.loads(re.search(r"narration = (\{.*\});", open(os.path.join(REPO, "unit-0/normal-distributions/narration.js")).read(), re.S).group(1))["lines"]["1-1"][0] / 1000
+    page.wait_for_function("__nd.player.state().audio.time > %f" % (dur - 0.9), timeout=15000)
+    check("the line waits for its recording, not the worked-out time", state(page)["line"] == 0, state(page)["audio"])
+    page.wait_for_function("__nd.player.state().line === 1", timeout=8000); page.wait_for_timeout(300)
     st = state(page)
     check("then the next line's recording follows", st["line"] == 1 and st["audio"]["src"] == "1-1-2.mp3", st["audio"])
     page.click("[data-ui=sound]"); page.wait_for_timeout(200)
