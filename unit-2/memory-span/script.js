@@ -3,15 +3,21 @@
  * Simon-style: each round adds one random color; the player repeats the whole sequence.
  * The game ends at the first mistake. Score = the longest sequence repeated correctly.
  *
- * Test options (URL): none.
+ * Test options (URL):
+ *   ?seed=N   the colors come from a seeded stream (N is any whole number), so a reload repeats
+ *             every run exactly. Never written to the address.
  *
- * Title bar, ⓘ, sound and the restart modal come from ../../shared/ui.js (APPSYCH_UI).
- * Sound is off on every page load; tone() checks APPSYCH_UI.sound.on, and no AudioContext is
- * made until sound is turned on.
+ * Title bar, ⓘ, sound, the restart question (APPSYCH_UI.confirm) and the pause hook come from
+ * ../../shared/ui.js (APPSYCH_UI). Sound is off on every page load; tone() checks
+ * APPSYCH_UI.sound.on, and no AudioContext is made until sound is turned on.
+ * No saved progress (plan, Facts): a run lasts a minute or two, and resuming after a reload would
+ * replay a sequence the player has already seen.
  *
  * States: idle (before the first run), watch (sequence playing), input (player's turn),
- * wait (correct; next round starts in 1 s), paused (restart modal open), over.
- * token cancels a playback or a pending next round when it changes.
+ * wait (correct; next round starts in 1 s), paused (the restart question, a popover, a dialog or
+ * a hidden tab stopped a watch or wait; `was` holds which), over.
+ * token cancels async work: playback and the wait before the next round check it after every
+ * await or timer; pausing, restarting and game over bump it.
  */
 (function () {
   'use strict';
@@ -24,7 +30,19 @@
   var $ = function (id) { return document.getElementById(id); };
   var statusEl = $('status'), startBtn = $('startBtn'), restartBtn = $('restartBtn');
   var stacked = window.matchMedia ? window.matchMedia('(max-width: 999px)') : null;  // .split stacks
-  var seq = [], pos = 0, score = 0, best = 0, state = 'idle', entered = [], token = 0, ctx = null;
+  var seq = [], pos = 0, score = 0, best = 0, state = 'idle', was = null, entered = [], token = 0, ctx = null;
+
+  // ?seed=N: a seeded stream (mulberry32) instead of Math.random, for repeatable test runs.
+  var SEED = /^\d+$/.test(new URLSearchParams(location.search).get('seed') || '')
+    ? Number(new URLSearchParams(location.search).get('seed')) : null;
+  var random = SEED === null ? Math.random : (function (a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  })(SEED);
 
   function say(t) { statusEl.textContent = t; }
   function updateStats() {
@@ -67,6 +85,7 @@
   }
 
   async function playback() {
+    if (covered()) { pause('watch'); return; }   // e.g. Keep playing while the tab is hidden
     var my = ++token, t = timing();
     state = 'watch'; setPads(false);
     say('Watch…');
@@ -87,7 +106,7 @@
   }
 
   function nextRound() {
-    seq.push(Math.floor(Math.random() * 4));
+    seq.push(Math.floor(random() * 4));
     updateStats(); playback();
   }
 
@@ -148,6 +167,8 @@
   }
 
   pads.forEach(function (p) { p.addEventListener('click', function () { press(+p.dataset.c); }); });
+  // Document listeners still fire behind an open <dialog>, so keys aimed at a dialog or a form
+  // field are ignored.
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || state !== 'input') return;
     if (e.target.closest && e.target.closest('input, select, textarea, dialog')) return;
@@ -157,26 +178,50 @@
 
   startBtn.addEventListener('click', startGame);
 
-  /* ---------- Restart (↺), with a confirmation when there's progress to lose ---------- */
-  // While the modal is open the run is paused; "Keep playing" (or Escape) picks it up again:
-  // a sequence that was playing replays from the start, a pending next round starts.
-  var restarting = false;
+  /* ---------- Pausing ---------- */
+  // A playing sequence or a pending next round stops while something covers the game (the
+  // restart question, the ⓘ, another dialog, a hidden tab) and picks up afterwards: a sequence
+  // replays from the start, a pending round starts. The player's turn has no clock, so input
+  // isn't paused.
+  function covered() { return !!(UI && UI.pause && UI.pause.active()); }
+  function pause(from) {
+    token++; was = from; state = 'paused'; setPads(false);
+    say('Paused.');
+  }
+  function resume() {
+    var from = was; was = null;
+    if (from === 'watch') playback();
+    else if (from === 'wait') nextRound();
+    else { state = 'input'; setPads(true); yourTurn(); }
+  }
+  if (UI && UI.pause) UI.pause.onChange(function (on) {
+    if (on && (state === 'watch' || state === 'wait')) pause(state);
+    // Resume only a pause the cover made: the restart question resumes in its onAnswer, and the
+    // hook reports that dialog closing a moment later, when state is no longer 'paused'.
+    else if (!on && state === 'paused' && !confirming) resume();
+  });
+
+  /* ---------- Restart (↺): asks only when there's progress to lose ---------- */
+  var confirming = false;
   restartBtn.addEventListener('click', function () {
-    if (!inRun()) return;
+    if (!inRun() && state !== 'paused') return;
     if (!(score > 0 || seq.length > 1) || !UI) { startGame(); return; }
-    var was = state;
-    token++; state = 'paused'; setPads(false);
-    restarting = false;
-    UI.openModal('restartModal', {
-      onClose: function () {
-        if (restarting) { startGame(); return; }
-        if (was === 'watch') playback();
-        else if (was === 'wait') nextRound();
-        else { state = 'input'; setPads(true); yourTurn(); }
+    if (state !== 'paused') pause(state);
+    confirming = true;
+    var asked = UI.confirm({
+      title: 'Restart the game?',
+      text: 'Your current run will end.',
+      ok: 'Restart',
+      cancel: 'Keep playing',
+      onAnswer: function (yes) {
+        confirming = false;
+        if (yes) startGame();
+        else if (covered()) return;   // still covered (e.g. hidden tab): the pause hook resumes
+        else resume();
       }
     });
+    if (asked === false) confirming = false;
   });
-  $('yesBtn').addEventListener('click', function () { restarting = true; UI.closeModal('restartModal'); });
 
   // Audible feedback when sound is turned on.
   if (UI) UI.sound.onChange(function (on) { if (on) tone(FREQ[2], 160); });

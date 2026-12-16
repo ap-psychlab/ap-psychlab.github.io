@@ -1,4 +1,4 @@
-/* Memory Span Test — styles for this interactive only (theme, title bar, stats, modal: ../../shared/theme.css) */
+/* Memory Span Test — styles for this interactive only (theme, title bar, stats: ../../shared/theme.css) */
 
 :root {
   /* Stimulus colors (true colors, stimuli only; the same in light and dark mode) */
@@ -67,13 +67,11 @@
 
 /* ---------- Stats + restart (↺ beside the stats it resets) ---------- */
 .stat-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; margin-bottom: 16px; }
+/* repeat(3, minmax(0, 1fr)), not the shared minmax(96px, 1fr): three tiles and the ↺ stay on one row at 375px */
 .stat-row .stats { margin-bottom: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stat-row .icon-btn { height: auto; border-radius: var(--radius-card); }
 .stat-row .icon-btn:disabled { opacity: .5; cursor: default; }
 .stat-row .icon-btn:disabled:hover { background: transparent; }
-
-/* ---------- Restart confirmation (shared modal) ---------- */
-.modal-actions { justify-content: flex-start; margin-bottom: 0; }
 
 /* ---------- Game-over card ---------- */
 #over { margin-bottom: 16px; }
