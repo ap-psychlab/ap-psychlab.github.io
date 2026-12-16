@@ -1,7 +1,8 @@
 /* Hall of Illusions — engine part "controller": the character (its model in traveler.js) and
    its controller, and the follow camera. MOVE (speeds), CAM (camera distance, height, angle,
    zoom, field of view), BODY (collision size, step up, gravity); the camera (THREE camera);
-   placing the character and the fox at a point (placeAt(), goToStart()); the keys, joystick and
+   placing the character and the fox at a point (placeAt(), goToStart()); a compass bearing as a
+   heading in the character's own frame (headingFor(): rolled in an upside-down room); the keys, joystick and
    drags held now (keys, joy, looks: input.js fills them; letGo() clears them); passages that
    carry you (carry(), ROOM carry); one physics step (stepController(): "up", the wish to move,
    walls, floor, the fox's trail); the follow camera (stepCamera(), never through a wall, sliding
@@ -20,7 +21,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
   var $ = E.$, D2R = E.D2R, Q = E.Q, THREE = E.THREE, V3 = E.V3, WORLD_UP = E.WORLD_UP,
     canvas = E.canvas, pal = E.pal, roomAt = E.roomAt, scene = E.scene, upAt = E.upAt,
     world = E.world;
-  E.followTarget = followTarget; E.frameAxes = frameAxes; E.goToStart = goToStart; E.letGo = letGo;
+  E.followTarget = followTarget; E.frameAxes = frameAxes; E.headingFor = headingFor; E.goToStart = goToStart; E.letGo = letGo;
   E.placeAt = placeAt; E.stepCamera = stepCamera; E.stepController = stepController;
 
   // the character and the camera (your playtests of Prototype v5 and the museum)
@@ -46,6 +47,15 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
   function frameAxes(yaw, fwd, right) {
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)).applyQuaternion(ctl.frameQ);
     right.set(Math.cos(yaw), 0, -Math.sin(yaw)).applyQuaternion(ctl.frameQ);
+  }
+  // the heading (in the character's frame, as ctl.heading and cam.yaw) that faces a compass
+  // bearing from where the character stands. In an upside-down room the frame is rolled, so
+  // −bearing would face the mirror way (north and south swapped when rolled about the east axis)
+  var _hq = new Q(), _hd = new V3();
+  function headingFor(facingDeg) {
+    var f = (facingDeg || 0) * D2R;
+    _hd.set(Math.sin(f), 0, -Math.cos(f)).applyQuaternion(_hq.copy(ctl.frameQ).invert());
+    return Math.atan2(-_hd.x, -_hd.z);
   }
   // put the character (and the fox beside it) at p, facing a compass bearing; the frame is set
   // directly from "up" there (a half turn has no single smallest rotation, so it rolls about the

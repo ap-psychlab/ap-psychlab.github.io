@@ -78,7 +78,7 @@
     title: 'Ames room',
     room: 'expectations',
     kind: 'full',
-    ring: { at: RF.point(EYE.u, 2.4, 0), facing: 0 },   // in the nave at the peephole, facing it (your right: world north)
+    ring: { at: RF.point(EYE.u, 2.4, 0), facing: 0 },   // in the nave at the peephole, facing it (world north)
     terms: ['top-down-processing', 'schema', 'perceptual-constancy', 'relative-size', 'linear-perspective'],
     ced: ['2.1.A.1', '2.1.A.2', '2.1.B.2', '2.1.B.3'],
     placard: {

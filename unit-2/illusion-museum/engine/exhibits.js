@@ -131,8 +131,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     E.mode = 'view'; E.open = s; viewI = 0; E.viewing = false; E.inside = false; E.glide = null;
     seen.add(s.def.id);
     var red = reducedMotion(), from = camPose(newPose()), list = [];
-    var faceYaw = -s.facing * D2R;
-    function turn() { ctl.heading = cam.yaw = faceYaw; cam.lastManual = E.clock; }
+    // face the exhibit (its compass facing, in the character's own frame: E.headingFor, as an upside-down room needs)
+    function turn() { ctl.heading = cam.yaw = E.headingFor(s.facing); cam.lastManual = E.clock; }
     if (s.kind === 'pedestal') {
       if (red) list.push(fades(TIME.cut, 0, 1));
       else list.push({ dur: TIME.lean, tick: function (k) { setCam(camera, mixPose(pose, from, s.lean, ease(k))); E.fadeA = Math.max(0, (k - 0.45) / 0.55); } });
