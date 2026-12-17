@@ -7,12 +7,13 @@
  *   errors    (exit code 1): problems a page could trip over, including an item's groups list (known
  *             group ids, at least one plain entry except on review activities, and "course:group"
  *             overrides whose course is known and whose group is in that course's units)
- *             every activity's courses list (required, known course ids) and every term's and
- *             question's status (required: draft, active or omitted)
+ *             every activity's courses list (required, known course ids), every term's and
+ *             question's status (required: draft, active or omitted), and a clue on every term in
+ *             an offered course
  *   warnings  (exit code 0): things to review, e.g. terms marked for a course but in none of its
  *             units, an activity in a course but with no group in its units (no card there), or a
  *             term's clue over 12 words or giving the answer (its name, an alias or a distinctive word)
- *   notes     counts only, not listed: terms with no clue yet
+ *   notes     counts only, not listed: terms in no offered course with no clue yet
  * Not loaded by any page. Add new checks at the end of the matching section.
  */
 "use strict";
@@ -103,6 +104,7 @@ var CLUE_SKIP = {};
 function clueWords(s) { return String(s).toLowerCase().replace(/['\u2019]s\b/g, "").split(/[^a-z0-9]+/).filter(Boolean); }
 function clueRoot(w) { return w.length >= 5 ? w.slice(0, 5) : w; }
 var genusRoots = {}, noClue = 0, inUseTerms = 0;
+var OFFERED = T.offeredCourses().map(function (c) { return c.id; });
 TERMS.forEach(function (t) {
   if (t.status === "omitted") return;
   inUseTerms++;
@@ -160,9 +162,10 @@ TERMS.forEach(function (t) {
   });
   checkGroups(where, t, false, function (c) { return courses.indexOf(c) >= 0; });
 });
-// Missing clues are counted, not listed, until every term has one; the commit that writes the last
-// one makes a missing clue an error here (Site plan, Design: Clues, figures and images).
-if (noClue) notes.push("Terms with no clue yet: " + noClue + " of " + inUseTerms + " (not listed)");
+// A term in an offered course must have a clue (an error, in checkClue). A new term in a course
+// that isn't offered yet may wait for its course's fields step: those are counted, not listed
+// (Site plan, Design: Clues, figures and images).
+if (noClue) notes.push("Terms in no offered course with no clue yet: " + noClue + " of " + inUseTerms + " (not listed)");
 
 // Clue checks (recipe Term Definitions, Clue). A clue mustn't give the answer: the term's name or an
 // alias as a phrase, or a distinctive word from them, matched by its root (the first 5 letters of a
@@ -171,7 +174,12 @@ if (noClue) notes.push("Terms with no clue yet: " + noClue + " of " + inUseTerms
 // as are short common words (CLUE_SKIP).
 function checkClue(t) {
   var clue = t.clue.trim();
-  if (!clue) { noClue++; return; }
+  if (!clue) {
+    var offered = (t.courses || []).filter(function (c) { return OFFERED.indexOf(c) >= 0; });
+    if (offered.length) err("terms: " + t.id + ": clue is required (in offered course " + offered.join(", ") + ")");
+    else noClue++;
+    return;
+  }
   var name = t.term + " (" + t.id + ")";
   var n = clue.split(/\s+/).length;
   if (n > 12) warn("Clues over 12 words", name + ": " + n + " words");
