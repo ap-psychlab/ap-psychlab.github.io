@@ -4,8 +4,8 @@
 // Plan and handoff: project doc "plans/Event Horizon - Plan.md".
 // Built so far: step 1 (the ship drawn in vector, walking with keys, collisions on a walkable grid), step 1b
 // (angular plated hull, NASA-style black hole, command center moved right, chibi astronaut) and step 2
-// (failures, alarms, repairs with Space, both clocks, the HUD, win and lose). A second hull, traced from a
-// drawing, can be compared with the plated one (see Hull).
+// (failures, alarms, repairs with Space, both clocks, the HUD, win and lose). The hull's shape is traced from a
+// drawing; the plated hull of step 1b is kept as a fallback (see Hull).
 //
 // URL options:
 //   ?dev     test tools: walkable-grid overlay, open all doors, jump to a room, player position, break or repair
@@ -335,8 +335,9 @@ function drawSpace(gBg, gSky) {
    Layered metal housings: a dark housing with its side face, blue glow bands, beveled cream caps, and nozzles
    whose plumes flicker in the sky layer. The side pods and the nose are drawn under the hull and stick out
    past it (gUnder); the main engine plugs into the back notch on top of it (gOver). */
-const NOZZLES = [[102, 352, 46], [102, 672, 46], [94, 512, 70]];   // [exit x, center y, height]
 function drawEngines(gUnder, gOver, gSky) {
+  const side = HULL_STYLE === 'trace' ? TRACE.PODS : 352;   // the side engines' center line (top one; the traced hull has its own engine bumps)
+  const NOZZLES = [[102, side, 46], [102, SHIP_H - side, 46], [94, 512, 70]];   // [exit x, center y, height]
   add(gSky, NOZZLES.map(([x, y, h]) => `<ellipse class="eh-plume" cx="${x - 36}" cy="${y}" rx="46" ry="${f1(h * .36)}" fill="url(#eh-plume)"/>`).join(''));
   const o = C.outline;
   // a beveled cream cap: side face, top, light rim, rivets (chamfered rectangle)
@@ -364,7 +365,7 @@ function drawEngines(gUnder, gOver, gSky) {
     ${band(138, cy - 28, cy + 28, 12)}${cap(158, cy - 15, 228, cy + 13, 6)}
     <path d="M193 ${cy - 13} V${cy + 11}" stroke="${C.hullline}" stroke-width="1.8"/>
     <rect x="231" y="${cy - 2}" width="5" height="4" rx="1" fill="${C.pink}"/>`;
-  add(gUnder, `${pod(352)}${pod(672)}`);
+  add(gUnder, `${pod(side)}${pod(SHIP_H - side)}`);
   add(gOver, `${nozzle(94, 512, 70)}
     ${housing(130, 474, 280, 550, 12)}
     ${band(134, 464, 560, 14)}${band(252, 470, 554, 9)}
@@ -373,7 +374,8 @@ function drawEngines(gUnder, gOver, gSky) {
     <rect x="238" y="508" width="9" height="8" rx="2" fill="${C.pink}" stroke="${o}" stroke-width="1.5"/>`);
   // the bridge block in the front notch (drawn under the hull; the part past the armor shows)
   const nose = (dy) => pts([[1420, 470 + dy], [1502, 470 + dy], [1528, 488 + dy], [1536, 512 + dy], [1528, 536 + dy], [1502, 554 + dy], [1420, 554 + dy]]);
-  add(gUnder, `<polygon points="${nose(7)}" fill="${C.armordark}" stroke="${o}" stroke-width="4" stroke-linejoin="round"/>
+  const gNose = HULL_STYLE === 'trace' ? add(gUnder, `<g transform="translate(${TRACE.NOSE} 0)"></g>`) : gUnder;   // the traced hull reaches further forward
+  add(gNose, `<polygon points="${nose(7)}" fill="${C.armordark}" stroke="${o}" stroke-width="4" stroke-linejoin="round"/>
     <polygon points="${nose(0)}" fill="${C.armor}" stroke="${o}" stroke-width="4" stroke-linejoin="round"/>
     <path d="M1424 475 L1500 475 L1522 490" fill="none" stroke="${C.armorlit}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     ${band(1462, 466, 558, 10)}
@@ -405,9 +407,11 @@ function drawEngines(gUnder, gOver, gSky) {
      plates  a smooth oval (HULL_SHAPE) with angular plates along it (HULL_BUMPS). Every layer is the oval moved
              along its normals, with facets at the same places along it so the layers stay parallel.
      trace   the outline traced from a drawing (HULL_TRACE). Its layers are the same outline moved inward, cut out
-             with wide strokes (clips and masks), so they follow every bend and fold of it. */
+             with wide strokes (clips and masks), so they follow every bend and fold of it. This hull is larger
+             than the plated one, so it also sets what is fit to the screen (BOX) and where the side engines
+             and the bridge nose sit (see TRACE). */
 const HULL_STYLES = ['plates', 'trace'];
-const HULL_DEFAULT = 'plates';
+const HULL_DEFAULT = 'trace';       // change to 'plates' to go back to the step 1b hull
 const HULL_STYLE = DEV && HULL_STYLES.includes(params.get('hull')) ? params.get('hull') : HULL_DEFAULT;
 const HULL = {
   FACET: 78,      // straight facets along the guide line, about this long
@@ -433,28 +437,38 @@ const HULL_SHAPE = {
 const HULL_BUMPS = [[.65, 4], [1, 16], [.75, 2], [1.15, 17], [.8, 2], [1.2, 16], [.8, 2], [1.1, 17], [.75, 3], [.6, 12]];
 
 // --- Trace style ---
-// The hull's outline, top half, back → front, as x, y pairs. It is the outer contour of the ship drawing
-// "84c2809c-bitmap.svg" (a brain-shaped ship seen from above, bridge up), from the shoulder behind its side engine
-// round to the fold beside its bridge: turned a quarter turn so the bridge points right, then stretched to go
-// around the rooms (7.6 along the ship, 5.72 across; the drawing's ship is shorter for its width). The first 18
-// points (the back corner and back edge, where the drawing has its engines) and the last 5 (the notch the bridge
-// sits in) are drawn to fit this ship's engines and bridge. Keep it 62 or more from every floor, so the middle
-// layer clears the wall tops (?dev warns in the console when it doesn't).
+// The hull's outline (the edge of the outer layer), top half, back → front, as x, y pairs. It is the silhouette of
+// the ship drawing "1dfd84a6-Outline.svg" (a brain-shaped ship on its side, bridge to the right), with nothing
+// redrawn: the top half of its outer edge, mirrored for the bottom half (the drawing's own halves differ by a few
+// pixels), scaled by 1.095 both ways and placed with its center line on the ship's. The bump at the back center
+// is the drawing's main engine and the one at the front its bridge; this ship's main engine and bridge sit on
+// them. Keep the outline 58 or more from every floor, so the middle layer clears the wall tops (?dev warns in the
+// console when it doesn't); at this size the tightest spot is the planter alcove.
 const HULL_TRACE = [
-  174, 512, 171, 466, 171, 438, 172, 420, 175, 383, 177, 366, 181, 348, 187, 323, 199, 292, 217, 234, 226, 209,
-  233, 193, 241, 179, 251, 166, 256, 160, 268, 149, 282, 141, 289, 138, 297, 135, 319, 130, 329, 127, 347, 114,
-  356, 109, 363, 106, 375, 102, 406, 95, 436, 90, 468, 88, 527, 86, 568, 65, 579, 60, 589, 58, 600, 57, 639, 56,
-  708, 57, 731, 58, 740, 60, 754, 66, 764, 68, 848, 74, 889, 78, 934, 84, 953, 83, 970, 86, 983, 89, 996, 92,
-  1018, 101, 1039, 113, 1062, 129, 1091, 131, 1101, 132, 1107, 135, 1121, 144, 1126, 146, 1175, 157, 1187, 160,
-  1195, 164, 1200, 167, 1204, 171, 1208, 177, 1212, 187, 1234, 195, 1247, 200, 1303, 230, 1306, 232, 1316, 246,
-  1319, 249, 1326, 253, 1346, 259, 1351, 261, 1357, 266, 1370, 280, 1376, 285, 1393, 294, 1450, 323, 1461, 332,
-  1469, 341, 1476, 352, 1480, 362, 1482, 372, 1482, 383, 1480, 393, 1477, 401, 1463, 427, 1464, 429, 1459, 446,
-  1455, 471, 1453, 492, 1452, 512];
+  158.5, 512, 159, 477.5, 160.5, 470, 163.5, 464, 166.5, 461, 172.5, 456.5, 177, 448.5, 183, 442, 194.5, 435,
+  212, 427, 206.5, 420, 205, 414, 192.5, 414, 186, 412.5, 181, 410.5, 177, 406, 174, 400.5, 173, 393.5, 173.5, 378,
+  174.5, 374, 177, 369, 180.5, 365.5, 191.5, 359.5, 193, 344, 194.5, 338.5, 197.5, 334, 204.5, 326.5, 223.5, 312,
+  233.5, 298, 247, 281.5, 247, 279.5, 242, 270.5, 241, 266.5, 241, 234, 241.5, 228, 243, 223.5, 246, 218, 250, 213,
+  286, 178, 296, 171, 304, 167.5, 339.5, 162, 345, 157, 355, 146, 360, 142.5, 368, 139, 399.5, 132, 411.5, 120.5,
+  419, 114.5, 423.5, 112, 430.5, 110.5, 448, 108, 461.5, 105.5, 519, 87.5, 545.5, 80, 553.5, 79, 564.5, 78.5,
+  575.5, 68, 580.5, 65, 586, 62.5, 592.5, 61, 613.5, 58, 618.5, 56, 623.5, 55, 673.5, 51.5, 709.5, 50, 748, 50.5,
+  757, 51, 765, 52.5, 768.5, 54.5, 799.5, 78.5, 854, 79, 869, 87.5, 883, 80, 929, 79.5, 932, 81, 938, 86,
+  950.5, 87, 960.5, 90.5, 965.5, 94, 982, 108.5, 1032, 109, 1040.5, 113, 1051, 122.5, 1053, 123.5, 1073, 123.5,
+  1083.5, 117.5, 1088, 116.5, 1109, 116.5, 1128, 118.5, 1134.5, 120, 1139, 123, 1162, 145.5, 1200, 146,
+  1212.5, 148.5, 1221.5, 152.5, 1229.5, 157.5, 1237, 164, 1256, 186.5, 1280.5, 196.5, 1288, 201, 1295, 207,
+  1302, 217, 1305.5, 224.5, 1309.5, 237, 1313, 242, 1368.5, 258.5, 1376.5, 262, 1384.5, 269, 1390.5, 276,
+  1417, 312.5, 1418, 318, 1422.5, 323, 1428, 326.5, 1432, 328.5, 1454, 334, 1465, 338.5, 1473.5, 343.5, 1481, 349,
+  1497, 364, 1507, 376, 1515.5, 388.5, 1523, 400.5, 1529.5, 412.5, 1533, 423.5, 1533, 429.5, 1532, 438, 1540, 442,
+  1548, 448.5, 1554, 456, 1557.5, 462.5, 1559, 468.5, 1559.5, 474.5, 1559.5, 512];
 const TRACE = {
-  FOLD: 12,          // a bend inward of this many degrees or more (over 24 along the outline) is a fold
-  DIVIDE: 28,        // length of the line across the outer layer at each fold
+  ARMOR: 9,           // armor rim past the outline (thinner than the plates', so the layers fit past the planter alcove)
+  FOLD: 12,           // a bend inward of this many degrees or more (over 24 along the outline) is a fold
+  DIVIDE: 28,         // length of the line across the outer layer at each fold
   RIM: 5.5, SEAM: 13, // the light rim and the seam inside the outer layer's edge
-  HATCH: [1106, 204] // the top hatch on the middle layer (the plates style has it at 1166, 206)
+  HATCH: [1106, 204], // the top hatch on the middle layer (the plates style has it at 1166, 206)
+  NOSE: 78,           // the bridge nose sits this far forward, clear of the middle layer on the drawing's bridge bump
+  PODS: 387,          // the side engines sit on the drawing's side-engine bumps (the top one's center line)
+  BOX: { x: 70, y: 30, w: 1552, h: 972 }   // this hull is longer and taller than the plated one, so more is fit to the screen
 };
 
 // shapes the inner layer wraps: [shape (top half), symmetric already?]; each room's convex outline, offset by HUG
@@ -534,7 +548,7 @@ const nearFloor = (x, y, r) => FLOORS.some((f) => inPoly(x, y, f.poly) || f.poly
 
 function drawHull(gLow, gHigh) {
   const trace = HULL_STYLE === 'trace', K = hullKit(hullCurve(trace ? tracePoints() : plateGuide()));
-  if (DEV && K.base.some((p) => nearFloor(p.x, p.y, W_BAND + 10 - HULL.MID))) console.warn('Event Horizon: the hull outline is too close to a floor for the middle layer');
+  if (DEV && K.base.some((p) => nearFloor(p.x, p.y, W_BAND + 6 - HULL.MID))) console.warn('Event Horizon: the hull outline is too close to a floor for the middle layer');
   if (trace) drawHullTrace(K, gLow, gHigh);
   else { drawHullPlates(K, gLow); drawHullInner(K, gHigh); }
 }
@@ -672,7 +686,8 @@ function tracePoints() { return Array.from({ length: HULL_TRACE.length / 2 }, (_
 // paints the band from the edge to w inside it, and a mask that fills the outline white and strokes it black
 // keeps what is w or more inside. So the layers' edges run parallel to the outline, folds included.
 function drawHullTrace(K, gLow, gHigh) {
-  const { base, total, at, off, flip, both, d, tilt } = K, o = C.outline, A = HULL.ARMOR, MID = -HULL.MID, T = TRACE;
+  const { base, total, at, off, flip, both, d, tilt } = K, o = C.outline, MID = -HULL.MID, T = TRACE, A = T.ARMOR;
+  Object.assign(BOX, T.BOX);
   const top = tracePoints(), ring = top.concat(top.slice(1, -1).reverse().map(mirror));
   const use = (attrs) => `<use href="#eh-trace" ${attrs}/>`;
   const inside = [MID - 2, MID + 2, MID + 5, MID + 8];   // the middle layer's outline, top and light rim; the inner layer's limit
