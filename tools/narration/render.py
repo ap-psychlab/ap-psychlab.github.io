@@ -9,7 +9,9 @@ later prompts in its turn.more, and rewrites <activity>/narration.js (APPSYCH_ND
 voice, each rendered line's length in ms, and the turns' and later prompts' lengths), keeping
 the lines rendered before. --slides limits it to some slides (after a wording change, re-render
 only that slide); without it every slide is rendered. --skip leaves slides out (Normal
-Distributions: --skip 5-1, the quick check, which isn't narrated). --voice (default af_heart) and
+Distributions: --skip 5-1, the quick check, which isn't narrated). --lines renders single
+recordings by file name without .mp3 (--lines 1-3-2,1-2-turn; "turn" alone means every slide's
+Your-turn prompt), after a change to one line or to how turns are spoken. --voice (default af_heart) and
 --speed (default 1.0) are recorded in narration.js. --dry prints the words and their phonemes.
 Normal Distributions and Skewed Distributions use --speed 0.9.
 
@@ -26,6 +28,8 @@ reach, never Hugging Face, which it can't). Keep it outside the repo:
   mkdir -p ~/kokoro/model && cd ~/kokoro
   uv venv --python 3.12 v312 && . v312/bin/activate
   uv pip install kokoro-onnx soundfile "misaki[en]"
+  uv pip uninstall spacy-curated-transformers   (misaki pulls it in; it crashes on import with
+    torch 2.16, "torch.jit has no attribute script", and isn't used: misaki runs with trf=False)
   cd model && curl -sSLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
   curl -sSLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
   (about 350 MB; ~/kokoro/model is where --model and --voices look by default)
@@ -41,6 +45,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("activity")
 ap.add_argument("--slides", default="")
 ap.add_argument("--skip", default="")
+ap.add_argument("--lines", default="")
 ap.add_argument("--voice", default="af_heart")
 ap.add_argument("--speed", type=float, default=1.0)
 ap.add_argument("--model", default=os.path.expanduser("~/kokoro/model/kokoro-v1.0.onnx"))
@@ -55,6 +60,8 @@ want = set(x for x in args.slides.split(",") if x)
 skip = set(x for x in args.skip.split(",") if x)
 if want: lines = [l for l in lines if l["id"] in want]
 lines = [l for l in lines if l["id"] not in skip]
+only = set(x for x in args.lines.split(",") if x)
+if only: lines = [l for l in lines if "%s-%s" % (l["id"], l["n"]) in only or ("turn" in only and l["n"] == "turn")]
 if not lines: sys.exit("No lines to render (check --slides).")
 
 from misaki import en, espeak

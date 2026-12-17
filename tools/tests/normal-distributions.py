@@ -275,6 +275,8 @@ with sync_playwright() as p:
     page.click("[data-ui=settings]"); page.click("[data-pace='1.35']"); page.keyboard.press("Escape")
     page.evaluate("__nd.player.go(1)"); page.wait_for_timeout(500)
     check("the pace setting is the recording's speed", state(page)["audio"]["rate"] == 1.35)
+    page.wait_for_function("(s => s.audio.src === '1-2-2.mp3' && s.audio.ended)(__nd.player.state())", timeout=20000); page.wait_for_timeout(1000)
+    check("a longer gap before Your turn (still waiting 1 s after the last line)", state(page)["phase"] == "lines", state(page)["phase"])
     page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(500)
     st = state(page)
     check("the Your turn prompt is spoken as it appears", st["audio"]["src"] == "1-2-turn.mp3" and not st["audio"]["paused"], st["audio"])

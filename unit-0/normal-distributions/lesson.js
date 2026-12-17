@@ -104,7 +104,7 @@
       turn: { prompt: 'Drop 20 beads and see how they split.', custom: true } },
     { id: '1-3', chapter: 1, title: 'Two rows, four paths', scene: 'two', lines: [
       'Now add a second row. There are three bins, but four possible paths:',
-      { t: 'left-left, left-right, right-left and right-right.', ms: 5200 }],
+      { t: 'left-left, left-right, right-left and right-right.', say: 'Left-left. Left-right. Right-left. Right-right.', ms: 5200 }],
       turn: { prompt: 'Choose every path that ends in the middle bin.', custom: true } },
     { id: '1-4', chapter: 1, title: 'Counting paths', scene: 'pascal', lines: [
       { t: 'Each new row doubles the number of paths.', ms: 6200, wait: true },

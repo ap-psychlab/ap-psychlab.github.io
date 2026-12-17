@@ -64,7 +64,9 @@ window.APPSYCH_LESSON = (function () {
   'use strict';
   // LINE_GAP: the wait after a line's recording ends. With the 0.05 s of quiet left at each end of
   // a recording, lines are about 0.8 s apart, enough to take a sentence in before the next.
-  const VERSION = 1, END_PAUSE = 1300, LINE_GAP = 700, AUDIO_WAIT = 6000;
+  // TURN_GAP replaces it after a slide's last line when a Your turn follows, so "Your turn" stands
+  // apart from the narration (about 1.6 s).
+  const VERSION = 1, END_PAUSE = 1300, LINE_GAP = 700, TURN_GAP = 1500, AUDIO_WAIT = 6000;
   const ICON = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14"/><path d="M16 5v14"/></svg>',
@@ -291,7 +293,8 @@ window.APPSYCH_LESSON = (function () {
         const L = cur.lines[line];
         if (speaking) {
           // The recording sets the pace: wait for its end, then a short gap
-          if (aud.ended) { tAfter += dt; if (tAfter >= LINE_GAP && !(L.wait && busy)) nextLine(); }
+          const gap = line === cur.lines.length - 1 && cur.turn ? TURN_GAP : LINE_GAP;
+          if (aud.ended) { tAfter += dt; if (tAfter >= gap && !(L.wait && busy)) nextLine(); }
           else if (aud.currentTime === 0) { tWait += dt; if (tWait > AUDIO_WAIT) { stopAudio(); tLine = 0; } }
           return;
         }

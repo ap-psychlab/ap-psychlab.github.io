@@ -3,8 +3,9 @@
  * Loads the activity's board.js, charts.js and lesson.js (whichever exist) with a stub window,
  * then reads APPSYCH_ND.SLIDES. Output: [{ id: "1-1", n: 1, text: "…" }, …]; n counts a slide's
  * lines from 1; text is the line's `say` if it has one, else its `t`. A slide whose Your turn has
- * a prompt also gets { id, n: "turn", text: "Your turn: <prompt>" } (the turn's own tag or `say`
- * if it has one), and each later prompt in its turn.more gets { id, n: "turn-2", text } (then
+ * a prompt also gets { id, n: "turn", text: "Your turn. <prompt>" } (the turn's own tag or `say`
+ * if it has one; the tag always ends in a period for the voice, since after a colon or question
+ * mark Kokoro ran the tag into the prompt with an odd rise; the card still shows "What next?"), and each later prompt in its turn.more gets { id, n: "turn-2", text } (then
  * "turn-3" …; a { t, say } entry is read like a line).
  */
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -27,7 +28,7 @@ win.APPSYCH_ND.SLIDES.forEach(function (s) {
   const t = s.turn;
   if (t && (t.say || t.prompt)) {
     const tag = t.tag || 'Your turn';
-    out.push({ id: s.id, n: 'turn', text: tag + (/[.?!:]$/.test(tag) ? ' ' : ': ') + (t.say || t.prompt) });
+    out.push({ id: s.id, n: 'turn', text: tag.replace(/[.?!:]+$/, '') + '. ' + (t.say || t.prompt) });
   }
   ((t && t.more) || []).forEach(function (m, k) { out.push({ id: s.id, n: 'turn-' + (k + 2), text: typeof m === 'string' ? m : (m.say || m.t) }); });
 });
