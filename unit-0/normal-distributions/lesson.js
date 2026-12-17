@@ -104,8 +104,11 @@
       turn: { prompt: 'Drop 20 beads and see how they split.', custom: true } },
     { id: '1-3', chapter: 1, title: 'Two rows, four paths', scene: 'two', lines: [
       'Now add a second row. There are three bins, but four possible paths:',
-      // One line per path, so each name is spoken (with the usual gap) as its path is drawn
-      { t: 'Left-left.', ms: 1300 }, { t: 'Left-right.', ms: 1300 }, { t: 'Right-left.', ms: 1300 }, { t: 'Right-right.', ms: 1800 }],
+      // One line per path, so each name is spoken (with the usual gap) as its path is drawn. Each
+      // word is recorded alone and the pair joined (render.py, a list `say`): said as one word,
+      // the voice drew out the first ("rrright-right").
+      { t: 'Left-left.', say: ['Left.', 'Left.'], ms: 1300 }, { t: 'Left-right.', say: ['Left.', 'Right.'], ms: 1300 },
+      { t: 'Right-left.', say: ['Right.', 'Left.'], ms: 1300 }, { t: 'Right-right.', say: ['Right.', 'Right.'], ms: 1800 }],
       turn: { prompt: 'Choose every path that ends in the middle bin.', custom: true } },
     { id: '1-4', chapter: 1, title: 'Counting paths', scene: 'pascal', lines: [
       { t: 'Each new row doubles the number of paths.', ms: 6200, wait: true },
