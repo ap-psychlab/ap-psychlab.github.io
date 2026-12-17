@@ -290,7 +290,9 @@
     if (text != null) e.textContent = text;
     return e;
   }
-  // Seeded random numbers: every draw that shapes a board comes from the board code
+  // Seeded random numbers: every draw that shapes a board comes from the board code (placement,
+  // filler, clue order, the ?dev overlap test), or a code would deal different boards. Hint-box
+  // padding isn't part of the board and uses Math.random (the box itself is saved).
   function mulberry32(a) {
     return function () {
       a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -416,7 +418,8 @@
 
   // ---------- Building a board ----------
   // Every place the word fits, scored: random, plus a bonus for the direction type used least
-  // (mixes across, down and diagonal) and for crossing other words
+  // (mixes across, down and diagonal) and for crossing other words. Every spot is listed before
+  // scoring: random tries missed the few spots left on dense boards.
   function placements(grid, w, dirs, typeCount, types, rnd, rows, cols) {
     const n = w.length, out = [];
     const least = Math.min.apply(null, types.map((t) => typeCount[t]));
@@ -442,7 +445,9 @@
   }
 
   // Would this placement spell a blocked word out of letters from two or more terms? (Filler
-  // letters can be rerolled later; term letters can't, so it's checked as each word goes in.)
+  // letters can be rerolled later; term letters can't, so it's checked as each word goes in, on
+  // the BLOCK_TRIES best-scored spots.) Without it, boards of 40 or more terms always spelled one.
+  // Jumbo with 60 terms deals in about 140ms headless.
   function createsBlocked(grid, placed, w, pl, rows, cols) {
     const newKeys = new Set(), old = [];
     for (let i = 0; i < w.length; i++) {
@@ -679,7 +684,8 @@
   // direction, color and hints in clue order, the found term ids in the order found, and the
   // status. Each word's cells are rebuilt from its term, so a reworded definition shows its new
   // text and a respelled term no longer matches its letters (the save is dropped). Saved on every
-  // deal, find, hint and ending; not for empty deals.
+  // deal, find, hint and ending; not for empty deals. Anything new that changes the board's play
+  // state must call saveBoard() too.
   const BOARDS_KEY = "word-search.boards", BOARDS_VERSION = 1;
   const DIR_KEYS = ALL8.map((d) => d.join(","));
   const slotFor = (s) => (s.terms ? "list" : UI.course.get());
@@ -767,22 +773,24 @@
       (h ? ", " + plural(h, "hint", "hints") + " used" : "") + ") will be cleared.";
   }
 
-  // A dealt or restored board on screen (an empty deal shows the note instead)
+  // A dealt or restored board on screen. An empty deal (too few terms fit) shows the empty card in
+  // place of the board and the definitions; nothing is dealt or saved (board stays null).
   function showBoard(b, seedK) {
     closeHintMenu();
     pending = null; drag = null; cursor = { r: 0, c: 0 };
     lastDeal = b;
     let note = "";
+    $("empty").hidden = !b.empty;
+    $("split").hidden = !!b.empty;
     if (b.empty) {
-      // Step 7 replaces this with the empty-state card
       board = null;
-      $("split").hidden = true;
       $("clues").innerHTML = "";
-      note = "A puzzle needs at least 3 terms that fit the grid. " + (setup.terms ? "Your chosen terms have " : "These topics have ") + b.fit +
-        ". Use New puzzle… to choose more " + (setup.terms ? "terms" : "topics") + " or a bigger size.";
+      $("emptyText").textContent = "A puzzle needs at least " + COUNT_MIN + " terms that fit the grid. " +
+        (setup.terms ? "Your chosen terms have " : "These topics have ") + b.fit + ".";
+      $("emptyBtn").textContent = setup.terms ? "Change terms" : "Choose topics";
+      $("emptyBtn").hidden = !!setup.terms && !termPicker;   // without the term picker: New puzzle… only
     } else {
       board = b;
-      $("split").hidden = false;
       renderGrid();
       renderClues();
       const n = b.words.length;
@@ -803,6 +811,14 @@
     $("note").textContent = note;
     writeAddress();
     renderDev();
+    keepFocus();
+  }
+  // Play again, Change topics and Change terms sit in panels a deal hides (the finished panel, the
+  // empty card): focus moves to the grid, or to the empty card's button if the deal is empty again
+  function keepFocus() {
+    const a = document.activeElement;
+    if (!a || !(a.closest("#done") || a.closest("#empty")) || a.offsetParent !== null) return;
+    (board ? gridEl : $("emptyBtn")).focus({ preventScroll: !board });
   }
 
   // ---------- The address ----------
@@ -866,8 +882,9 @@
     if (split.classList.contains("below") !== below) split.classList.toggle("below", below);
     const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const borderY = boardEl.offsetHeight - boardEl.clientHeight;
-    // Only the stats are reserved under the grid; anything else that should fit the window with
-    // the grid must be added here
+    // Only the stats are reserved under the grid (not the done panel); anything else that should
+    // fit the window with the grid must be added here. Anything that should match the grid's width
+    // goes inside #boardFit.
     const statsH = statsEl.offsetHeight + parseFloat(getComputedStyle(statsEl).marginTop);
     const availH = window.innerHeight - padY - borderY - statsH - FIT_SLACK;
     const fitW = fitWFor(boardEl.getBoundingClientRect().width);
@@ -1001,6 +1018,7 @@
       const e = cellEls[r][c], isSel = sel.has(r + "," + c);
       e.className = "cell";
       e.style.background = isSel ? "" : cellBackground(board.cellColor[r][c]);
+      // Found cells take --hl-ink (dark on the pastels in both modes); unfound keep --heading
       e.style.color = !isSel && board.cellColor[r][c].length ? "var(--hl-ink)" : "";
       if (isSel) e.classList.add("sel");
       if (same(pending, { r, c })) e.classList.add("start");
@@ -1013,7 +1031,8 @@
   }
 
   // Hint boxes (with their clue numbers) and revealed answers, drawn over the grid in the words'
-  // outline colors. Redrawn on every resize (sizeBoard), find, hint and give up.
+  // outline colors, from board.cell (the square size sizeBoard set). Redrawn on every resize
+  // (sizeBoard), find, hint and give up: anything new that changes boxes or answers calls it.
   const SVGNS = "http://www.w3.org/2000/svg";
   function svgEl(tag, attrs, style) {
     const e = document.createElementNS(SVGNS, tag);
@@ -1099,7 +1118,8 @@
     say("Not a hidden word. Try again.");
     setTimeout(() => paint(), 450);
   }
-  // Step 7 finishes this panel (Play again, Change topics); the wording is already final
+  // The end of a run: the last word found (gaveUp false) or Give up. A restored finished board
+  // goes through showDone only, not here.
   function finish(gaveUp) {
     board.status = gaveUp ? "gaveup" : "done";
     showDone();
@@ -1115,6 +1135,8 @@
     const hints = setup.hints ? (board.hintsUsed ? " with " + plural(board.hintsUsed, "hint", "hints") : " with no hints") : "";
     $("doneHead").textContent = gaveUp ? "Answers shown" : "Puzzle complete!";
     $("doneText").textContent = "You found " + found + " / " + n + (gaveUp ? "" : hints) + ".";
+    $("changeBtn").textContent = setup.terms ? "Change terms" : "Change topics";
+    $("changeBtn").hidden = !!setup.terms && !termPicker;
     $("done").hidden = false;
     board.words.forEach((w, i) => updateClue(i));
     updateProgress();
@@ -1178,9 +1200,20 @@
       if (pending) say("Start letter set. Move to the last letter and press Enter.");
     } else if (e.key === "Escape") { pending = null; paint(); }
   });
-  $("againBtn").addEventListener("click", () => { newBoard(); gridEl.focus(); });
+
+  // ---------- Finished panel and empty card ----------
+  // Play again: a new board with the same setup. It never asks: the board is finished, so there's
+  // no progress to lose.
+  $("againBtn").addEventListener("click", () => { if (board && board.status !== "playing") newBoard(); });
+  // Change topics opens the topic picker (its confirmChange asks only with progress, so not here);
+  // with a term list, Change terms opens the term picker (changeTerms)
+  function changeSource() { if (setup.terms) changeTerms(); else picker.open(); }
+  $("changeBtn").addEventListener("click", changeSource);
+  $("emptyBtn").addEventListener("click", changeSource);
 
   // ---------- Hints ----------
+  // The hint menu isn't a ui.js popover, so APPSYCH_UI.pause doesn't count it (nothing here runs
+  // on a clock).
   const menu = $("hintMenu");
   let menuFor = -1, menuBtn = null;
   function openHintMenu(btn) {
@@ -1281,7 +1314,8 @@
   // The longest chosen term's letters (0 without a list): the board's longest side can't be shorter
   const listLongest = () => (draft.terms ? longestOf(listTerms(draft.terms)) : 0);
   // A side's range: 10 to 45, within 1.5:1 of the other side, and at least the longest chosen term
-  // when the other side is shorter than it
+  // when the other side is shorter than it. The minimum can come out above the maximum (a ?terms=
+  // link with a board smaller than its longest term); setField then leaves that side as it is.
   function sideLimits(other, need) {
     let lo = Math.max(SIDE_MIN, Math.ceil(other / RATIO));
     const hi = Math.min(SIDE_MAX, Math.floor(other * RATIO));
@@ -1347,7 +1381,8 @@
     UI.openModal("setup", { onClose: afterSetup });
   }
   // Start puzzle asks (if there's progress) only after the dialog has closed; Cancel, Esc, ✕ and
-  // the backdrop change nothing, including topics picked in the dialog
+  // the backdrop change nothing, including topics picked in the dialog. Those apply through the
+  // picker's proceed with applyingFromSetup set, so its onChange doesn't deal a board first.
   function afterSetup() {
     setupOpen = false;
     if (!startPressed) { draft = null; return; }
@@ -1411,7 +1446,8 @@
   // The picker opens on top of the setup dialog, from the topics picked there so far
   $("srcTopicsBtn").addEventListener("click", () => picker.open(draftPreview() && draftPreview().sel));
   // The term picker opens on top of the setup dialog. It lists the playable terms in the topics
-  // (the ones picked in the dialog, if any) and the terms already chosen.
+  // (the ones picked in the dialog, if any) and the terms already chosen. Items must be TERMS
+  // entries (with w): the picker's tag reads the letter count from them.
   function openTermPicker(s, pre, onDone) {
     const items = topicsPool(pre).concat(listTerms(s.terms || [])).filter((t) => listable(t.id));
     termPicker.open({
@@ -1425,13 +1461,14 @@
     if (!termPicker || !draft) return;
     openTermPicker(draft, draftPreview(), (ids) => { if (!draft) return; applyList(draft, ids); renderSetup(); });
   });
-  // Change terms outside the setup dialog (step 7 wires it to the finished panel and the empty
-  // card): a changed list deals a new board with the rest of the setup kept, asking first (after
-  // the picker has closed) only when there's progress. An unchanged list changes nothing.
+  // Change terms outside the setup dialog (the finished panel's and the empty card's button): a
+  // changed list deals a new board with the rest of the setup kept, asking first (after the picker
+  // has closed) only when there's progress. An unchanged list changes nothing while a board shows;
+  // on the empty card it's applied, so a board too small for the list (from a link) grows to fit.
   function changeTerms() {
     if (!termPicker || setupOpen) return;
     openTermPicker(setup, null, (ids) => {
-      if (setup.terms && ids.join(",") === setup.terms.join(",")) return;
+      if (board && setup.terms && ids.join(",") === setup.terms.join(",")) return;
       const go = () => {
         const s = Object.assign({}, setup);
         applyList(s, ids);

@@ -5,9 +5,10 @@ Course checks need terms in a second course: serve the course test copy (node to
 <folder>) and pass it with --copy http://localhost:8001; without --copy they're skipped.
 Prints one PASS / FAIL line per check and saves screenshots to --out (outside the repo).
 
-Covers saving and the reset prompts (step 6). Some checks need functions the page doesn't expose
-(the topic picker and changeTerms): the script serves a copy of script.js with a test hook added
-(window.__wsTest), so nothing test-only ships.
+Covers saving and the reset prompts (step 6); the finished panel's buttons, the empty card and
+board sizes (step 7). Some checks need functions the page doesn't expose (the topic picker and
+changeTerms): the script serves a copy of script.js with a test hook added (window.__wsTest), so
+nothing test-only ships. --skip-sizes leaves out the size table (35 page loads).
 """
 import argparse, json, os, re, sys
 from playwright.sync_api import sync_playwright
@@ -16,6 +17,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--base", default="http://localhost:8000")
 ap.add_argument("--out", default="/tmp/ws-shots")
 ap.add_argument("--copy", default=None, help="served course test copy, for the course checks")
+ap.add_argument("--skip-sizes", action="store_true", help="leave out the size table")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
 URL = args.base.rstrip("/") + "/review/word-search/"
@@ -58,6 +60,10 @@ def state(page):
         done: !document.getElementById('done').hidden, doneHead: document.getElementById('doneHead').textContent,
         doneText: document.getElementById('doneText').textContent, giveUpOff: document.getElementById('giveUpBtn').disabled,
         letters: [...document.querySelectorAll('#grid .cell')].map(c => c.textContent).join(''),
+        size: q.get('size'), level: q.get('level'), count: q.get('count'),
+        empty: !document.getElementById('empty').hidden, splitHidden: document.getElementById('split').hidden,
+        emptyText: document.getElementById('emptyText').textContent, emptyBtn: document.getElementById('emptyBtn').textContent,
+        changeBtn: document.getElementById('changeBtn').textContent,
         confirm: !!(conf && conf.open), confirmText: conf && conf.open ? document.getElementById('appsych-confirm-text').textContent : '',
         focus: document.activeElement ? (document.activeElement.dataset.confirm || document.activeElement.id || document.activeElement.className) : ''
       };
@@ -260,6 +266,181 @@ with sync_playwright() as p:
         ctx.close()
     else:
         print("SKIP course checks (no --copy)")
+
+    # ---- Finished panel: Play again, Change topics, Change terms ----
+    def go_any(page, url):
+        page.goto(url)
+        page.wait_for_selector("#grid .cell, #empty:not([hidden])")
+        page.wait_for_timeout(150)
+    def solve(page):
+        page.click("#findAllButOne"); page.click("#findOne"); page.wait_for_timeout(100)
+    def fit_count(page):
+        m = re.search(r"empty: (\d+)|\((\d+) fit\)", page.text_content("#dealOut") or "")
+        return int(m.group(1) or m.group(2)) if m else None
+
+    errors = []
+    ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+    page = new_page(ctx, errors)
+    go(page, URL + "?dev&seed=21&level=hard&size=21x21&count=12&course=ap")
+    solve(page)
+    s0 = state(page)
+    check("finished: Play again and Change topics shown", s0["done"] and s0["changeBtn"] == "Change topics"
+          and page.is_visible("#againBtn") and "btn" == page.get_attribute("#againBtn", "class"), s0["changeBtn"])
+    page.click("#againBtn"); page.wait_for_timeout(200)
+    s = state(page)
+    check("Play again: same setup, new code, no prompt",
+          not s["confirm"] and s["code"] != s0["code"] and (s["level"], s["size"], s["count"]) == ("hard", "21x21", "12")
+          and s["found"] == "0 / 12" and not s["done"], (s["code"], s["level"], s["size"], s["count"], s["found"]))
+    check("Play again: focus on the grid", s["focus"] == "grid", s["focus"])
+    # Give up, then Play again
+    page.click("#giveUpBtn"); answer(page, True)
+    g = state(page)
+    page.click("#againBtn"); page.wait_for_timeout(200)
+    s = state(page)
+    check("Play again after giving up", not s["confirm"] and s["code"] != g["code"] and s["found"].startswith("0 /") and s["answers"] == 0)
+    # Change topics: the picker opens, Done deals from the new topics without asking
+    solve(page)
+    before = state(page)
+    page.click("#changeBtn"); page.wait_for_selector("dialog.tp-dialog[open]")
+    check("Change topics opens the topic picker", page.is_visible("dialog.tp-dialog[open]"))
+    page.locator("dialog.tp-dialog[open] [data-act=none]").click()
+    page.locator("dialog.tp-dialog[open] input[data-key]:not([disabled])").nth(5).check()
+    page.locator("dialog.tp-dialog[open] [data-act=done]").click(); page.wait_for_timeout(300)
+    s = state(page)
+    check("Change topics: new board, no prompt", not s["confirm"] and s["groups"] and s["code"] != before["code"]
+          and not s["done"] and s["size"] == "21x21", (s["groups"], s["code"]))
+    check("Change topics: focus on the grid", s["focus"] == "grid", s["focus"])
+    # Cancel leaves the finished board
+    solve(page)
+    fin = state(page)
+    page.click("#changeBtn"); page.wait_for_selector("dialog.tp-dialog[open]")
+    page.keyboard.press("Escape"); page.wait_for_timeout(200)
+    s = state(page)
+    check("Change topics, cancelled: board stays finished, focus back on the button",
+          s["done"] and s["code"] == fin["code"] and s["focus"] == "changeBtn", (s["done"], s["focus"]))
+    page.screenshot(path=os.path.join(args.out, "finished-1366.png"))
+
+    # Change terms on a list's finished board
+    ids = page.evaluate("""() => APPSYCH_TOPICS.terms().filter(t => /^[A-Za-z ]{4,12}$/.test(t.term)).slice(0, 8).map(t => t.id)""")
+    go(page, URL + "?dev&seed=5&course=ap&terms=" + ",".join(ids))
+    solve(page)
+    l0 = state(page)
+    check("list board finished: Change terms", l0["changeBtn"] == "Change terms", l0["changeBtn"])
+    page.click("#changeBtn"); page.wait_for_selector("dialog.tk-dialog[open]")
+    page.locator("dialog.tk-dialog[open] [data-act=done]").click(); page.wait_for_timeout(300)
+    s = state(page)
+    check("Change terms, unchanged list: board stays", s["code"] == l0["code"] and s["done"])
+    page.click("#changeBtn"); page.wait_for_selector("dialog.tk-dialog[open]")
+    page.locator("dialog.tk-dialog[open] input[type=checkbox]:checked").first.uncheck()
+    page.locator("dialog.tk-dialog[open] [data-act=done]").click(); page.wait_for_timeout(300)
+    s = state(page)
+    check("Change terms: new list, new board, no prompt", not s["confirm"] and len(s["terms"].split(",")) == 7
+          and s["code"] != l0["code"] and s["focus"] == "grid", (s["terms"], s["focus"]))
+
+    # ---- Empty card: a list whose terms don't fit ----
+    terms = page.evaluate("""() => {
+      const c = t => t.term.toUpperCase().replace(/[^A-Z]/g, '');
+      const T = APPSYCH_TOPICS.terms().filter(t => !/[0-9]/.test(t.term)).sort((a, b) => a.id < b.id ? -1 : 1);
+      return { long: T.filter(t => c(t).length === 21).slice(0, 2).map(t => t.id),
+               short: T.filter(t => c(t).length >= 5 && c(t).length <= 8).slice(0, 2).map(t => t.id) };
+    }""")
+    list_before = json.dumps(saved(page)["slots"].get("list"))
+    go_any(page, URL + "?dev&course=ap&size=14x14&terms=" + ",".join(terms["long"]))
+    s = state(page)
+    check("list, two 21-letter terms on 14x14: empty card", s["empty"] and s["splitHidden"]
+          and s["emptyText"].endswith("Your chosen terms have 0.") and s["emptyBtn"] == "Change terms", s["emptyText"])
+    check("empty: Give up off, no board in the address, nothing saved",
+          s["giveUpOff"] and s["code"] is None and json.dumps(saved(page)["slots"].get("list")) == list_before)
+    go_any(page, URL + "?dev&course=ap&size=14x14&terms=" + ",".join(terms["long"] + terms["short"]))
+    s = state(page)
+    check("list, 2 of 4 terms fit: empty card says 2", s["empty"] and s["emptyText"].endswith("have 2."), s["emptyText"])
+    page.screenshot(path=os.path.join(args.out, "empty-list-1366.png"))
+    page.click("#emptyBtn"); page.wait_for_selector("dialog.tk-dialog[open]")
+    page.locator("dialog.tk-dialog[open] [data-act=done]").click(); page.wait_for_timeout(400)
+    s = state(page)
+    check("empty card, Change terms with the same list: the board grows to fit and deals",
+          not s["empty"] and s["size"] == "21x21" and s["found"] == "0 / 4" and s["focus"] == "grid", (s["size"], s["found"], s["focus"]))
+
+    # ---- Empty card: topics with few playable terms (10x10; counts depend on the bank) ----
+    for g in ["research-bias", "perspectives", "sampling", "sensation", "research-methods"]:
+        go_any(page, URL + "?dev&seed=9&course=ap&size=10x10&count=3&groups=" + g)
+        s = state(page); n = fit_count(page)
+        if n is not None and n < 3:
+            ok = s["empty"] and s["splitHidden"] and s["emptyText"].endswith("These topics have " + str(n) + ".") and s["emptyBtn"] == "Choose topics"
+        else:
+            ok = n is not None and not s["empty"] and not s["splitHidden"] and int(s["found"].split("/")[1]) == 3
+        check("topics with %s fitting term(s) (%s)" % (n, g), ok, s["emptyText"] or s["found"])
+    # From the empty card, Choose topics opens the picker; more topics deal a board
+    go_any(page, URL + "?dev&seed=9&course=ap&size=10x10&count=3&groups=research-bias")
+    if state(page)["empty"]:
+        page.click("#emptyBtn"); page.wait_for_selector("dialog.tp-dialog[open]")
+        page.locator("dialog.tp-dialog[open] [data-act=all]").click()
+        page.locator("dialog.tp-dialog[open] [data-act=done]").click(); page.wait_for_timeout(300)
+        s = state(page)
+        check("empty card, Choose topics: All topics deals a board, focus on the grid",
+              not s["empty"] and s["found"] == "0 / 3" and s["focus"] == "grid", (s["found"], s["focus"]))
+    check("finished and empty checks: no console errors", not errors, errors[:5])
+    ctx.close()
+
+    # The card in both modes at 375 and 1366
+    for w, h in [(375, 800), (1366, 768)]:
+        for scheme in ["light", "dark"]:
+            errors = []
+            ctx = browser.new_context(viewport={"width": w, "height": h}, color_scheme=scheme,
+                                      has_touch=w < 600, is_mobile=w < 600)
+            page = new_page(ctx, errors)
+            go_any(page, URL + "?dev&course=ap&size=10x10&groups=perspectives")
+            box = page.locator("#emptyBtn").bounding_box()
+            sw = page.evaluate("() => document.documentElement.scrollWidth")
+            check("empty card %dx%d %s: shown, button 40px+, no sideways scroll" % (w, h, scheme),
+                  state(page)["empty"] and box and box["height"] >= 40 and sw <= w, (box and box["height"], sw))
+            page.screenshot(path=os.path.join(args.out, "empty-%d-%s.png" % (w, scheme)))
+            if scheme == "dark":
+                go(page, URL + "?dev&seed=4&size=14x14&count=5&course=ap"); solve(page)
+                page.screenshot(path=os.path.join(args.out, "finished-%d-dark.png" % w), full_page=w < 600)
+            check("  no errors", not errors, errors[:5])
+            ctx.close()
+
+    # ---- Size table: square / letter px, "below" = definitions under the board, "scrolls" = page
+    # taller than the window. Measured 2026-12-15 (step 6) in headless Chrome. ----
+    SIZES = {  # board: {viewport: (square, letters, flags)}
+        "14x14": {"1920x1080": (56, 31, ""), "1366x768": (44, 31, ""), "1366x650": (35, 26, ""), "1100x800": (46, 31, ""), "375x800": (20, 15, "")},
+        "17x17": {"1920x1080": (49, 31, ""), "1366x768": (36, 27, ""), "1366x650": (29, 21, ""), "1100x800": (37, 27, ""), "375x800": (16, 12, "")},
+        "21x21": {"1920x1080": (39, 29, ""), "1366x768": (28, 21, ""), "1366x650": (23, 17, ""), "1100x800": (30, 22, ""), "375x800": (12, 10, "")},
+        "26x18": {"1920x1080": (31, 23, ""), "1366x768": (30, 22, ""), "1366x650": (27, 20, ""), "1100x800": (23, 17, ""), "375x800": (9, 8, "")},
+        "33x22": {"1920x1080": (24, 18, ""), "1366x768": (23, 17, ""), "1366x650": (22, 16, ""), "1100x800": (28, 21, "below"), "375x800": (7, 6, "")},
+        "45x30": {"1920x1080": (27, 20, "below"), "1366x768": (19, 14, "below"), "1366x650": (19, 14, "below scrolls"), "1100x800": (20, 15, "below"), "375x800": (4, 3, "")},
+        "10x10": {"1920x1080": (56, 31, ""), "1366x768": (56, 31, ""), "1366x650": (50, 31, ""), "1100x800": (56, 31, ""), "375x800": (29, 21, "")},
+    }
+    if args.skip_sizes:
+        print("SKIP size table (--skip-sizes)")
+    else:
+        errors = []
+        for vp in ["1920x1080", "1366x768", "1366x650", "1100x800", "375x800"]:
+            w, h = map(int, vp.split("x"))
+            ctx = browser.new_context(viewport={"width": w, "height": h})
+            page = new_page(ctx, errors)
+            bad = []
+            for size, row in SIZES.items():
+                go(page, URL + "?dev&seed=2&size=" + size)
+                m = page.evaluate("""() => {
+                  const fit = document.getElementById('boardFit'), grid = document.getElementById('grid'), stats = document.getElementById('stats');
+                  const g = grid.getBoundingClientRect(), st = stats.getBoundingClientRect();
+                  return { cell: parseInt(fit.style.getPropertyValue('--cell')), font: parseInt(grid.style.fontSize),
+                           below: document.getElementById('split').classList.contains('below'),
+                           scrolls: document.documentElement.scrollHeight > innerHeight + 1 && g.bottom > innerHeight,
+                           edges: Math.abs(g.left - st.left) < 1 && Math.abs(g.right - st.right) < 1,
+                           sideways: document.documentElement.scrollWidth > innerWidth };
+                }""")
+                sq, ft, flags = row[vp]
+                want_below, want_scroll = "below" in flags, "scrolls" in flags
+                got = (m["cell"], m["font"], m["below"], m["scrolls"] if want_scroll else False)
+                if got != (sq, ft, want_below, want_scroll) or not m["edges"] or m["sideways"]:
+                    bad.append("%s: %s / %s%s%s%s%s" % (size, m["cell"], m["font"], " below" if m["below"] else "",
+                               " scrolls" if m["scrolls"] else "", "" if m["edges"] else " edges off", " sideways" if m["sideways"] else ""))
+            check("size table at " + vp, not bad, "; ".join(bad))
+            ctx.close()
+        check("size table: no errors", not errors, errors[:5])
 
     # ---- Storage blocked ----
     errors = []

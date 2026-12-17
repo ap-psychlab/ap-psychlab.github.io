@@ -57,7 +57,8 @@
           <h2 id="doneHead">Puzzle complete!</h2>
           <p id="doneText"></p>
           <div class="row">
-            <button class="btn ghost" id="againBtn" type="button">Play another</button>
+            <button class="btn" id="againBtn" type="button">Play again</button>
+            <button class="btn alt" id="changeBtn" type="button" aria-haspopup="dialog">Change topics</button>
           </div>
         </div>
       </div>
@@ -69,6 +70,13 @@
       <ol class="clues" id="clues"></ol>
     </aside>
   </div>
+
+  <!-- Too few terms fit the grid: takes the board's place (script.js, showBoard) -->
+  <section class="card empty-card" id="empty" aria-labelledby="emptyHead" hidden>
+    <h2 id="emptyHead">Not enough terms</h2>
+    <p id="emptyText"></p>
+    <button class="btn" id="emptyBtn" type="button" aria-haspopup="dialog">Choose topics</button>
+  </section>
 
   <!-- ?dev only: test tools (script.js, "Developer tools") -->
   <section class="card dev" id="devCard" aria-labelledby="devHead" hidden>
