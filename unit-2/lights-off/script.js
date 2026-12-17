@@ -357,17 +357,16 @@
     var sw = j.sw, algo = j.algo, slips = j.slips, way = j.dir === 'down' ? '' : ', chasing ' + j.dir;
     var label = j.label, evidence;
     if (label === 'switch') {
-      evidence = plural(sw, 'press') + ' of your own, then the algorithm' + way + ' for ' + (n - sw) +
-        (slips ? ' (' + plural(slips, 'slip') + ')' : '') + '.';
+      evidence = 'You made ' + plural(sw, 'press') + ' of your own, then used the algorithm' + way + ' for the last ' + (n - sw) +
+        (slips ? ', with ' + plural(slips, 'slip') : '') + '.';
     } else if (label === 'algorithm') {
-      evidence = algo + ' of ' + plural(n, 'press') + ' were algorithm steps' + (way ? ' (' + way.slice(2) + ')' : '') + '.';
+      evidence = algo + ' of your ' + plural(n, 'press') + ' were algorithm steps' + way + '.';
     } else if (n <= fewestN + CLASS_HEUR_EXTRA) {
       label = 'heuristic';
-      evidence = plural(n, 'move') + '; fewest possible was ' + fewestN + '.';
+      evidence = 'You took ' + plural(n, 'move') + ', and the fewest possible was ' + fewestN + '.';
     } else {
       label = 'trial';
-      evidence = plural(n, 'move') + ' (fewest possible ' + fewestN + '), and ' + algo + ' of ' + n +
-        ' presses were algorithm steps, with no steady run of them.';
+      evidence = 'You took ' + plural(n, 'move') + ', and the fewest possible was ' + fewestN + '. ' + (algo ? algo + ' of your presses were algorithm steps, but not in a steady run.' : 'None of your presses were algorithm steps.');
     }
     return { label: label, evidence: evidence, flags: j.flags, algoSteps: algo, switchAt: sw, slips: slips, dir: j.dir };
   }
@@ -692,13 +691,13 @@
   // Strict, not shortest: every listed top-row cell is pressed, even one that comes up twice
   // (cancelling pairs is in the wrap-up's "Going further").
   function algoRefHtml(partTwoOnly) {
-    var fix = '<strong>Fix the bottom row:</strong> look only at columns 1, 2 and 3 of the bottom row. For each of these lights that\'s on, press the top-row cells in the table. Skip any that are off.';
+    var fix = '<strong>Fix the bottom row:</strong> look only at columns 1, 2 and 3 of the bottom row. For each of those lights that\'s on, press the top-row cells in the table. Skip any that are off.';
     var table = '<table class="tut-table"><thead><tr><th>Bottom-row light on</th><th>Press in top row</th></tr></thead><tbody>' +
       SHORTCUT_RULES.map(function (tops, c) { return '<tr><td>Column ' + (c + 1) + '</td><td>' + tops.map(function (t) { return t + 1; }).join(', ') + '</td></tr>'; }).join('') +
       '</tbody></table><p class="hint">If a top-row cell comes up twice, press it twice. Columns are numbered 1 to 5 from the left.</p>';
     if (partTwoOnly) return '<div class="card ref-card"><p>' + fix + '</p>' + table + '</div>';
     return '<details class="card strategy ref"><summary>Algorithm reference</summary><ol class="algo-ref">' +
-      '<li><strong>Chase:</strong> in the highest row with lights on, press the cell directly below each light. Repeat, row by row, until the only lights left are in the bottom row (or none are left).</li>' +
+      '<li><strong>Chase:</strong> in the highest row with lights on, press the cell right below each light. Keep going row by row until the only lights left are in the bottom row, or none are left.</li>' +
       '<li><p>' + fix + '</p>' + table + '</li>' +
       '<li><strong>Chase the lights down again.</strong> This always solves the puzzle.</li></ol></details>';
   }
@@ -753,14 +752,14 @@
   function chaseText(st) {
     var r = st.row + 1, one = st.cols.length === 1;
     var t = one
-      ? 'Row ' + r + ' has a light in column ' + colList(st.cols) + '. Press the cell directly below it (row ' + (r + 1) + ', column ' + colList(st.cols) + ') to turn it off.'
-      : 'Row ' + r + ' has lights in columns ' + colList(st.cols) + '. Press the cell directly below each one (in row ' + (r + 1) + '), in any order. Each press turns off the light above it without touching the rest of row ' + r + '.';
-    if (st.again && prevStep && prevStep.phase === 'bottom') t = 'Top-row presses done. Now chase the lights down again. ' + t;
+      ? 'Row ' + r + ' has a light in column ' + colList(st.cols) + '. Press the cell right below it, in row ' + (r + 1) + ', to turn it off.'
+      : 'Row ' + r + ' has lights in columns ' + colList(st.cols) + '. Press the cell right below each one, in row ' + (r + 1) + ', in any order. Each press turns off the light above it and leaves the rest of row ' + r + ' alone.';
+    if (st.again && prevStep && prevStep.phase === 'bottom') t = 'That\'s the top row done. Now chase the lights down again. ' + t;
     return t;
   }
   function uniq(list) { return list.filter(function (t, k) { return list.indexOf(t) === k; }).sort(function (a, b) { return a - b; }); }
   function pressText(cells) {
-    return 'Press top-row ' + colList(cells) + (cells.length > 1 ? ', in any order.' : '.');
+    return 'Press ' + (cells.length > 1 ? 'cells ' : 'cell ') + colList(cells) + ' in the top row' + (cells.length > 1 ? ', in any order.' : '.');
   }
   // Bottom-row phase, one bottom-row light at a time (the dashed ring marks it).
   function bottomText(st) {
@@ -771,14 +770,13 @@
       var lit = [];
       bottomOf(board).forEach(function (on, c) { if (on) lit.push(c); });
       t = 'Rows 1 to 4 are dark, but row 5 still has ' + (lit.length === 1 ? 'a light in column ' : 'lights in columns ') + colList(lit) +
-        '. The chase can\'t go further, because there\'s no row below, so the algorithm fixes it from the top. ' +
-        'Take each light in columns 1 to 3 of the bottom row, one at a time' +
-        (lit.some(function (c) { return c > 2; }) ? ' (columns 4 and 5 don\'t need a rule of their own)' : '') + '. ';
+        '. The chase can\'t go any further, because there\'s no row below. So the algorithm fixes it from the top. ' +
+        'Take the lights in columns 1 to 3 of the bottom row, one at a time.' +
+        (lit.some(function (c) { return c > 2; }) ? ' Columns 4 and 5 don\'t need a rule of their own.' : '') + ' ';
     }
-    if (first) t += (st.fresh ? 'Column ' : 'Next: column ') + col + ' of the bottom row is on (dashed ring), so press top-row ' +
-      colList(g.tops) + (g.tops.length > 1 ? ', in any order.' : '.');
-    else t += 'Column ' + col + ': now press top-row ' + colList(uniq(g.left)) + '.';
-    if (st.repeat && st.repeat.length) t += ' Yes, top-row ' + colList(st.repeat) + ' again: the two presses cancel each other out, and that\'s fine. The algorithm still works.';
+    if (first) t += (st.fresh ? 'Column ' : 'Next, column ') + col + ' of the bottom row is on, so ' + pressText(g.tops).charAt(0).toLowerCase() + pressText(g.tops).slice(1);
+    else t += 'For column ' + col + ', now ' + pressText(uniq(g.left)).charAt(0).toLowerCase() + pressText(uniq(g.left)).slice(1).replace(', in any order.', '.');
+    if (st.repeat && st.repeat.length) t += ' Yes, ' + (st.repeat.length > 1 ? 'cells ' : 'cell ') + colList(st.repeat) + ' again. The two presses cancel each other out, and that\'s fine. The algorithm still works.';
     var more = st.groups.filter(function (x) { return x !== g && x.left.length; });
     if (!more.length && g.left.length === 1) t += ' Then chase the lights down again.';
     return t;
@@ -864,10 +862,10 @@
   var LESS_BOARDS = [
     { help: 'rings', title: 'Board 1 of 3: rings and directions', intro: 'Remember the board from Try a harder one? Solve it with the algorithm this time. Follow the rings and the directions.' },
     { help: 'text', title: 'Board 2 of 3: directions only', intro: 'No rings this time. Read the directions and find the cells yourself.' },
-    { help: 'none', title: 'Board 3 of 3: on your own', intro: 'No help this time: run the algorithm from memory. If you get stuck, press <strong>Show next step</strong>.' }
+    { help: 'none', title: 'Board 3 of 3: on your own', intro: 'No help this time. Run the algorithm from memory. If you get stuck, press <strong>Show next step</strong>.' }
   ];
   var NOTE_STRICT = 'That isn\'t one of the algorithm\'s steps. Press one of the ringed cells.';
-  var NOTE_OFF = 'That wasn\'t one of the algorithm\'s steps. No problem: the algorithm works from any board.';
+  var NOTE_OFF = 'That wasn\'t one of the algorithm\'s steps. That\'s OK: the algorithm works from any board.';
   var NOTE_TARGET = 'Press the ringed light.';
   function newTut() {
     return {
@@ -963,15 +961,15 @@
   // whose shapes don't overlap (press each shape's center).
   var PLAY_CENTER = 12, PLAY_CORNER = 0;
   var PLAY_PROMPTS = {
-    c1: 'Press the ringed light in the center of the board.',
-    c2: 'A plus sign lit up: the light you pressed and its four neighbors all flipped on. Press the center again.',
-    k1: 'All off again: pressing a light twice undoes the press. Now press the ringed corner.',
-    k2: 'Only three lights flipped, because a corner has just two neighbors. Press the corner again.',
-    easy: 'Here\'s a puzzle. Each shape was made by one press. Press the center of each shape to turn it off.'
+    c1: 'Press the ringed light in the middle of the board.',
+    c2: 'See the plus sign? The light you pressed and its four neighbors all flipped on. Press the middle again.',
+    k1: 'All off again. Pressing a light twice undoes it. Now press the ringed corner.',
+    k2: 'Only three lights flipped, because a corner has only two neighbors. Press the corner again.',
+    easy: 'Here\'s a puzzle. Each shape was made by one press. Press the middle of each shape to turn it off.'
   };
   function showPlay() {
-    setBody('<p>Pressing a light flips it and its neighbors above, below, left and right: a light that\'s off turns on, and one that\'s on turns off.</p>' +
-      '<p>The goal is to turn every light off.</p>');
+    setBody('<p>When you press a light, it flips, and so do the lights right above, below, left and right of it. Off turns on, and on turns off.</p>' +
+      '<p>Your goal is to turn every light off.</p>');
     tut.play = 'c1'; tut.sandbox = true; tut.target = [PLAY_CENTER];
     tutLoad(emptyBoard());
     tutPrompt(PLAY_PROMPTS.c1);
@@ -1018,7 +1016,7 @@
     if (tut.tryMs >= TRY_SECONDS * 1000) tryNote();
   }
   if (UI) UI.pause.onChange(function () { tryLast = Date.now(); });
-  var TRY_NOTE = 'No worries: boards like this are hard to solve by spotting patterns. Let\'s learn an algorithm that solves every one. Keep playing if you like, or go on to the next step.';
+  var TRY_NOTE = 'No worries. Boards like this are hard to solve by spotting patterns. Next, you\'ll learn an algorithm that solves every one. Keep playing if you like, or go on to the next step.';
   function tryNote() {
     if (tut.tryNoted || locked) return;
     tut.tryNoted = true; tryStop();
@@ -1027,23 +1025,23 @@
   }
 
   function showWays() {
-    setBody('<p>Psychologists describe two broad ways of solving problems.</p>' +
-      '<p>An <strong>algorithm</strong> is a step-by-step procedure that works through a problem systematically until it reaches the correct solution. Follow it exactly and it is guaranteed to work, though it can take a long time.</p>' +
-      '<p>A <strong>heuristic</strong> is a mental shortcut: a hunch, a rule of thumb, spotting a pattern, or trial and error. Heuristics are often faster, but they can lead to errors and dead ends.</p>' +
-      '<p>In the last step you probably used heuristics: you looked for patterns and tried presses to see what happened. They may have worked, or you may have run out of ideas. That\'s heuristics: often fast, but not guaranteed.</p>');
+    setBody('<p>Psychologists describe two main ways to solve problems.</p>' +
+      '<p>An <strong>algorithm</strong> is a step-by-step procedure that works through a problem until it finds the correct solution. If you follow it exactly, it\'s guaranteed to work, but it can take a long time.</p>' +
+      '<p>A <strong>heuristic</strong> is a mental shortcut, like a hunch, a rule of thumb, spotting a pattern, or trial and error. Heuristics are often faster, but they can lead to mistakes and dead ends.</p>' +
+      '<p>In the last step, you probably used heuristics. You looked for patterns and tried presses to see what would happen. Maybe that worked, or maybe you ran out of ideas. That\'s how heuristics go: often fast, but not guaranteed.</p>');
     tutLoad(boardFrom(TUT_BOARD_CHASE));
     locked = true; render();
   }
   function showChase() {
-    setBody('<p>Now let\'s look at how to solve the puzzle using an algorithm.</p>' +
-      '<p>The algorithm starts by <strong>chasing</strong> the lights down the board, one row at a time. A press turns off the light directly above it. So for each light in the highest lit row, press the cell directly below it. Then do the same for the next row, all the way down.</p>' +
+    setBody('<p>Now let\'s solve the puzzle with an algorithm.</p>' +
+      '<p>The algorithm starts by <strong>chasing</strong> the lights down the board, one row at a time. Pressing a cell turns off the light right above it. So find the highest row with lights on, and press the cell below each light. Then do the same with the next row, all the way down.</p>' +
       '<p class="hint">Follow the rings. Each arrow shows which light that press turns off.</p>');
     tut.strict = true; tut.rings = true; tut.text = true;
     tutLoad(boardFrom(TUT_BOARD_CHASE));
     tutGuideRefresh(null);
   }
   function showBottom() {
-    setBody('<p>This board needs the second part of the algorithm. Start with the chase, following the rings, and see what happens at the bottom. The dashed ring marks the bottom-row light being fixed, and arrows run from it to the top-row presses it needs.</p>');
+    setBody('<p>This board needs the second part of the algorithm. Start with the chase by following the rings, and watch what happens at the bottom. A dashed ring marks the bottom-row light you\'re fixing, and arrows point from it to the top-row cells it needs.</p>');
     tut.strict = true; tut.rings = true; tut.text = true;
     tut.bottom = 'chase'; tut.fixCols = []; tut.skipped = []; tut.skip = null;
     tutLoad(boardFrom(TUT_BOARD_BOTTOM));
@@ -1060,7 +1058,7 @@
     for (var c = 0; c < upTo; c++) {
       if (tut.fixCols.indexOf(c) < 0 && tut.skipped.indexOf(c) < 0) {
         tut.skip = c; tut.hold = true; clearPreview(); render();
-        var t = 'Column ' + (c + 1) + ' of the bottom row is off, so it needs no top-row presses. Skip it.';
+        var t = 'Column ' + (c + 1) + ' of the bottom row is off, so it doesn\'t need any top-row presses. Skip it.';
         $('tutGuide').hidden = true; $('tutNote').hidden = true; setBoardNote('');
         $('boardPopText').textContent = t; $('boardPop').hidden = false;
         say(t);
@@ -1181,7 +1179,7 @@
   function chLoad(k) {
     var ch = tut.ch, level = ch.order[k];
     if (!ch.boards[k]) ch.boards[k] = qualifyingBoard(level);
-    setBody('<p>Six puzzles, 3 easy and 3 medium. <strong>Solve each one however you like.</strong> Afterward, the game works out which approach you used.</p>' +
+    setBody('<p>Here are six puzzles: 3 easy and 3 medium. <strong>Solve each one however you like.</strong> Afterward, the game will figure out which approach you used.</p>' +
       '<p class="tut-sub">Puzzle ' + (k + 1) + ' of 6 · ' + LEVELS[level].label + '</p>');
     hideMsg();
     tutLoad(ch.boards[k].slice());
@@ -1217,18 +1215,19 @@
       var counts = {}, top = null;
       rs.forEach(function (r) { counts[r.label] = (counts[r.label] || 0) + 1; });
       Object.keys(counts).forEach(function (k) { if (!top || counts[k] > counts[top]) top = k; });
-      var stats = ' and averaged ' + fmtNum(avg(rs, 'moves')) + ' moves (fewest possible ' + fmtNum(avg(rs, 'fewest')) + ') in ' + Math.round(avg(rs, 'seconds')) + ' s.';
-      var head = 'On ' + lv + ' puzzles you ';
-      if (counts[top] === rs.length) lines.push(head + 'used ' + APPROACH_PHRASE[top] + ' every time' + stats);
-      else if (counts[top] > rs.length / 2) lines.push(head + 'mostly used ' + APPROACH_PHRASE[top] + ' (' + counts[top] + ' of ' + rs.length + ')' + stats);
-      else lines.push(head + 'mixed approaches (' + Object.keys(counts).map(function (k) { return APPROACH[k] + ' ' + counts[k]; }).join(', ') + ')' + stats);
+      var secs = Math.round(avg(rs, 'seconds'));
+      var stats = ' You averaged ' + fmtNum(avg(rs, 'moves')) + ' moves in ' + plural(secs, 'second') + ', and the fewest possible averaged ' + fmtNum(avg(rs, 'fewest')) + '.';
+      var head = 'On ' + lv + ' puzzles, you ';
+      if (counts[top] === rs.length) lines.push(head + 'used ' + APPROACH_PHRASE[top] + ' every time.' + stats);
+      else if (counts[top] > rs.length / 2) lines.push(head + 'mostly used ' + APPROACH_PHRASE[top] + ', ' + counts[top] + ' of ' + rs.length + ' times.' + stats);
+      else lines.push(head + 'mixed approaches: ' + Object.keys(counts).map(function (k) { return counts[k] + ' with ' + APPROACH_PHRASE[k]; }).join(', ') + '.' + stats);
     });
     var heur = results.filter(function (r) { return r.label === 'heuristic'; });
     var alg = results.filter(function (r) { return r.label === 'algorithm' || r.label === 'switch'; });
-    if (heur.length) lines.push('When a heuristic worked, it took ' + fmtNum(avg(heur, 'moves')) + ' moves on average, close to the fewest possible (' + fmtNum(avg(heur, 'fewest')) + ').');
-    if (alg.length) lines.push('When you used the algorithm, it took ' + fmtNum(avg(alg, 'moves')) + ' moves on average (fewest possible ' + fmtNum(avg(alg, 'fewest')) + '), but it worked every time.');
-    if (!alg.length) lines.push('You never used the algorithm here. Try it in Practice with <strong>Guide me</strong>, on a hard puzzle.');
-    if (!heur.length) lines.push('You never solved a puzzle with a heuristic alone. On easy puzzles, look at the shapes first: each plus sign (or part of one at an edge) is a single press.');
+    if (heur.length) lines.push('When a heuristic worked, it took ' + fmtNum(avg(heur, 'moves')) + ' moves on average. That\'s close to the fewest possible, which averaged ' + fmtNum(avg(heur, 'fewest')) + '.');
+    if (alg.length) lines.push('When you used the algorithm, it took ' + fmtNum(avg(alg, 'moves')) + ' moves on average, while the fewest possible averaged ' + fmtNum(avg(alg, 'fewest')) + '. But it worked every time.');
+    if (!alg.length) lines.push('You never used the algorithm here. Try it in Practice on a hard puzzle, with <strong>Guide me</strong>.');
+    if (!heur.length) lines.push('You never solved a puzzle with a heuristic alone. On easy puzzles, look at the shapes first. Each plus sign, or part of one at an edge, takes one press.');
     return lines;
   }
   function resultsTable(results) {
@@ -1244,7 +1243,7 @@
     hideMsg();
     setBody('<p>Here\'s how you solved the six puzzles.</p>' + resultsTable(rs) +
       takeaways(rs).map(function (l) { return '<p>' + l + '</p>'; }).join('') +
-      '<p><strong>Heuristics shine when the pattern is visible. Algorithms are worth the effort when it isn\'t. Good problem solvers pick the tool that fits the problem.</strong></p>');
+      '<p><strong>Heuristics shine when you can see the pattern. Algorithms are worth the effort when you can\'t. Good problem solvers pick the tool that fits the problem.</strong></p>');
     tutLoad(emptyBoard());
     locked = true; render();
     setBoardNote('');
@@ -1255,32 +1254,34 @@
   // Wrap-up.
   function wrapHtml() {
     var html = '<div class="table-wrap"><table class="tut-table compare-table"><thead><tr><th></th><th>Algorithm</th><th>Heuristic</th></tr></thead><tbody>' +
-      '<tr><th>Guaranteed to work?</th><td>Yes, if you follow every step</td><td>No: it can stall or fail</td></tr>' +
+      '<tr><th>Guaranteed to work?</th><td>Yes, if you follow every step</td><td>No, it can stall or fail</td></tr>' +
       '<tr><th>Effort</th><td>Many steps to follow and remember</td><td>Little, once you spot the pattern</td></tr>' +
       '<tr><th>Speed</th><td>Often slower, with more moves</td><td>Often faster, with fewer moves</td></tr>' +
-      '<tr><th>Watch out for</th><td>Taking the long way around when a shortcut is right there (mental set)</td><td>Dead ends when the pattern is hidden</td></tr>' +
+      '<tr><th>Watch out for</th><td>Taking the long way when a shortcut is right there. That\'s mental set.</td><td>Dead ends when the pattern is hidden</td></tr>' +
       '</tbody></table></div><h3>Your numbers</h3>';
     var m = tut.mental, algoN = algorithmMoves(boardFrom(MENTAL_SET_PRESSES));
     html += m
-      ? '<p>Mental set board: you solved it in ' + plural(m.moves, 'move') + '; the fewest possible was 3, and the algorithm takes ' + algoN + '. ' +
+      ? '<p>Mental set board: you solved it in ' + plural(m.moves, 'move') + '. The fewest possible was 3, and the algorithm takes ' + algoN + '. ' +
         (m.matched ? 'You spotted the shortcut.' : 'It\'s easy to keep using a method that worked before.') + '</p>'
-      : '<p>Mental set board: not solved yet (step ' + stepNum('mental') + ', ' + stepTitle('mental') + ').</p>';
+      : '<p>Mental set board: you haven\'t solved it yet. It\'s step ' + stepNum('mental') + ', ' + stepTitle('mental') + '.</p>';
     var rs = tut.ch ? tut.ch.results : [];
     if (rs.length) {
       var counts = {};
       rs.forEach(function (r) { counts[r.label] = (counts[r.label] || 0) + 1; });
-      html += '<p>Challenge: ' + Object.keys(APPROACH).filter(function (k) { return counts[k]; })
-        .map(function (k) { return APPROACH[k] + ' ' + counts[k]; }).join(' · ') + ' (' + rs.length + ' puzzles). ';
+      var ways = Object.keys(APPROACH).filter(function (k) { return counts[k]; })
+        .map(function (k) { return counts[k] + ' with ' + APPROACH_PHRASE[k]; });
+      html += '<p>Challenge: of ' + rs.length + ' puzzles, you solved ' +
+        (ways.length > 1 ? ways.slice(0, -1).join(', ') + ' and ' + ways[ways.length - 1] : ways[0]) + '. ';
       var heur = rs.filter(function (r) { return r.label === 'heuristic'; });
       var alg = rs.filter(function (r) { return r.label === 'algorithm' || r.label === 'switch'; });
-      if (heur.length) html += 'Heuristic puzzles averaged ' + fmtNum(avg(heur, 'moves')) + ' moves. ';
-      if (alg.length) html += 'Algorithm puzzles averaged ' + fmtNum(avg(alg, 'moves')) + ' moves.';
+      if (heur.length) html += 'Your heuristic puzzles averaged ' + fmtNum(avg(heur, 'moves')) + ' moves. ';
+      if (alg.length) html += 'Your algorithm puzzles averaged ' + fmtNum(avg(alg, 'moves')) + ' moves.';
       html += '</p>';
-    } else html += '<p>Challenge: not finished yet (step ' + stepNum('challenge') + ', ' + stepTitle('challenge') + ').</p>';
-    html += '<p>One more algorithm: the <strong>Fewest possible</strong> number comes from the computer trying all 32 ways to press the top row, chasing each one, and keeping the shortest. That\'s an algorithm in the textbook sense, attempting all possible solutions until the correct one is found, but not one a person can run in their head.</p>';
+    } else html += '<p>Challenge: you haven\'t finished it yet. It\'s step ' + stepNum('challenge') + ', ' + stepTitle('challenge') + '.</p>';
+    html += '<p>One more algorithm: to get the <strong>Fewest possible</strong> number, the computer tries all 32 ways to press the top row, chases each one, and keeps the shortest. That\'s an algorithm in the textbook sense: it tries all possible solutions until it finds the correct one. But it\'s not one a person could run in their head.</p>';
     // The challenge to turn the algorithm (outside "Going further", so it's seen); the classifier
     // recognizes a turned run (TURNS).
-    html += '<p><strong>Try it another way.</strong> The algorithm works in any direction. On a Practice board, chase the lights up, left or right instead of down, then work out which presses fix the last line of lights.</p>';
+    html += '<p><strong>Try it another way.</strong> The algorithm works in any direction. On a Practice board, chase the lights up, left or right instead of down, then figure out which presses fix the last line of lights.</p>';
     html += goingFurtherHtml();
     return html;
   }
@@ -1290,10 +1291,10 @@
     var rows = Object.keys(LOOKUP).sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); })
       .map(function (k) { return '<tr><td>' + k.split(',').join(', ') + '</td><td>' + LOOKUP[k].join(', ') + '</td></tr>'; }).join('');
     return '<details class="card strategy ref"><summary>Going further: shorter versions</summary>' +
-      '<p><strong>Cancel pairs.</strong> Two presses on the same cell cancel out, so a top-row cell that comes up twice can be skipped. With columns 1 and 3 on, the rules say top-row 4 and 5, then 4 again: that\'s the same as just 5.</p>' +
-      '<p><strong>Learn the patterns.</strong> Only 7 bottom rows can ever be left after the chase. This table gives the top-row presses that finish each one in the fewest total presses. It\'s more to remember, but it is never longer than the rules and is sometimes shorter.</p>' +
+      '<p><strong>Cancel pairs.</strong> Two presses on the same cell cancel out, so you can skip a top-row cell that comes up twice. For example, with columns 1 and 3 on, the rules say to press cells 4 and 5, then 4 again. That\'s the same as just pressing 5.</p>' +
+      '<p><strong>Learn the patterns.</strong> After the chase, only 7 bottom rows can ever be left. This table gives the top-row presses that finish each one in the fewest total presses. It\'s more to remember, but it\'s never longer than the rules, and sometimes it\'s shorter.</p>' +
       '<div class="table-wrap"><table class="tut-table"><thead><tr><th>Bottom-row lights on</th><th>Press in top row</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p><strong>Why can two different answers both work?</strong> Some sets of presses change nothing at all: press top-row 2, 3 and 4 on a dark board and chase, and it ends dark again (top-row 1, 3 and 5 does the same). Add one of those sets to any answer and you get another answer. That\'s why every board has exactly 4 solutions.</p>' +
+      '<p><strong>Why can two different answers both work?</strong> Some sets of presses change nothing at all. Press cells 2, 3 and 4 in the top row of a dark board, then chase, and it ends up dark again. Cells 1, 3 and 5 do the same. Add one of those sets to any answer, and you get another answer. That\'s why every board has exactly 4 solutions.</p>' +
       '</details>';
   }
 
@@ -1302,26 +1303,26 @@
     var id = tut.step;
     if (id === 'play') {
       tut.done.play = true;
-      finishMsg('<h2>Solved!</h2><p>You spotted the pattern: each shape is one press.</p>');
+      finishMsg('<h2>Solved!</h2><p>You spotted the pattern: each shape takes one press.</p>');
     } else if (id === 'try') {
       tryStop();
       tut.hideFewest = false; render();
       finishMsg('<h2>Good job!</h2><p class="compare">You: <strong>' + moves + '</strong> · Fewest possible: <strong>' + puzzleFewest + '</strong></p>' +
-        '<p>Now let\'s look at an algorithm that solves every board.</p>');
+        '<p>Next, let\'s look at an algorithm that solves every board.</p>');
     } else if (id === 'chase') {
       tut.done.chase = true;
       finishMsg('<h2>Solved by chasing!</h2>' + compareLine(true) +
-        '<p>On this board the chase alone turned every light off. On most boards it leaves lights in the bottom row. The next step shows how to fix that.</p>');
+        '<p>On this board, the chase turned every light off by itself. On most boards, it leaves some lights on in the bottom row. The next step shows how to fix that.</p>');
     } else if (id === 'bottom') {
       tut.done.bottom = true;
       var extra = moves - puzzleFewest;
       finishMsg('<h2>Solved!</h2>' + compareLine(true) +
-        '<p>The algorithm guaranteed a solution, but it took ' + plural(extra, 'more press') + ' than the fewest possible. That\'s the trade-off: an algorithm always works, but it isn\'t always the shortest path.</p>');
+        '<p>The algorithm was sure to solve it, but it took ' + plural(extra, 'more press') + ' than the fewest possible. That\'s the trade-off: an algorithm always works, but it isn\'t always the shortest way.</p>');
     } else if (id === 'less') {
       var last = tut.less >= LESS_BOARDS.length - 1;
       if (last) tut.done.less = true;
       finishMsg('<h2>Board ' + (tut.less + 1) + ' of 3 solved!</h2>' + compareLine(tut.off === 0) +
-        (last ? '<p>That\'s the whole algorithm: chase down, fix the bottom row from the top, chase again. Follow it exactly and it works on every board.</p>'
+        (last ? '<p>That\'s the whole algorithm: chase down, fix the bottom row from the top, then chase again. Follow it exactly, and it works on every board.</p>'
           : '<div class="row"><button class="btn alt" type="button" data-act="next-board">Next board</button></div>'));
     } else if (id === 'mental') {
       tut.hideFewest = false; render();
@@ -1332,14 +1333,14 @@
       tut.done.mental = true;
       if (matched) {
         finishMsg('<h2>Solved in 3 moves!</h2><p class="compare">You: <strong>3</strong> · Fewest possible: <strong>3</strong></p>' +
-          '<p>' + (tut.mentalTries > 1 ? 'This time you' : 'You') + ' spotted the shapes: a T and a corner along the top row, and a plus sign below. Running the algorithm here takes ' + algoN + ' presses.</p>' +
-          '<p>After a method has worked, people tend to keep using it, even when a simpler solution is right in front of them. That\'s called <strong>mental set</strong>. ' +
-          (tut.mentalTries > 1 ? 'Looking again before reaching for the algorithm is how to break it.' : 'You avoided it.') + '</p>');
+          '<p>' + (tut.mentalTries > 1 ? 'This time you' : 'You') + ' spotted the shapes: a T and a corner along the top row, and a plus sign below. The algorithm would take ' + algoN + ' presses here.</p>' +
+          '<p>Once a method has worked, people tend to keep using it, even when a simpler answer is right in front of them. That\'s called <strong>mental set</strong>. ' +
+          (tut.mentalTries > 1 ? 'Looking again before you reach for the algorithm is how to break it.' : 'You avoided it.') + '</p>');
       } else {
         var usedAlgo = c.label === 'algorithm' || c.label === 'switch';
         finishMsg('<h2>Solved in ' + plural(moves, 'move') + '</h2><p class="compare">You: <strong>' + moves + '</strong> · Fewest possible: <strong>3</strong></p>' +
-          '<p>' + (usedAlgo ? 'You used the algorithm, and it worked, as it always does. But this board has a 3-press solution.' : 'This board has a 3-press solution.') + '</p>' +
-          '<p>The algorithm always works, but it isn\'t always the easiest path. Using a method because it worked before is called <strong>mental set</strong>. Before running an algorithm, look for a shortcut.</p>' +
+          '<p>' + (usedAlgo ? 'You used the algorithm, and it worked, like it always does. But this board can be solved in just 3 presses.' : 'This board can be solved in just 3 presses.') + '</p>' +
+          '<p>The algorithm always works, but it isn\'t always the easiest way. Using a method just because it worked before is called <strong>mental set</strong>. Before you run an algorithm, look for a shortcut.</p>' +
           '<p class="hint">Hint: look for shapes that a single press makes.</p>' +
           '<div class="row"><button class="btn alt" type="button" data-act="retry">Try this board again</button></div>');
       }
@@ -1572,7 +1573,7 @@
       $('startBtn').textContent = 'Start timed round';
       $('startBtn').hidden = false;
       render();
-      showMsg('<p>Solve as many puzzles as you can in 90 seconds. The first 3 are easy, the next 3 medium, and the rest hard. Each solved puzzle is replaced by a new one. Press <strong>Start timed round</strong> when ready.</p>');
+      showMsg('<p>The first 3 puzzles are easy, the next 3 are medium, and the rest are hard. When you solve one, a new one appears. Press <strong>Start timed round</strong> when you\'re ready.</p>');
     }
   }
   $('modeTutorial').addEventListener('click', function () { if (mode !== 'tutorial') { setMode('tutorial'); say('Tutorial.'); } });

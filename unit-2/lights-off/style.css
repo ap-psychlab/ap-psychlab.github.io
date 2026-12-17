@@ -155,16 +155,17 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
 .will-ring.will { stroke-opacity: .5; }
 .legend .will-ring { stroke-opacity: .6; stroke-width: 8; }
 /* Algorithm step (guided mode): an inset honey ring on a dark casing, pulsing, with an arrow
-   from the light it chases. Distinct from the faint thin "will flip" outline at the tile edge
-   and the solid light focus stroke. */
+   from the light it deals with. Distinct from the faint thin "will flip" outline at the tile edge
+   and the solid light focus stroke. Only the honey pulses: the casing stays solid, so the ring's
+   edge shows on a lit tile, and the honey at its dimmest (.55) is still 3:1 on the casing. */
 .guide-layer { pointer-events: none; }
-.guide { animation: guide-pulse 1.2s ease-in-out infinite; }
-.guide.still { animation: none; }
+.guide .guide-ring, .guide .guide-arrow, .guide .guide-head { animation: guide-pulse 1.2s ease-in-out infinite; }
+.guide.still .guide-ring { animation: none; } /* the legend's sample */
 .guide-case { fill: none; stroke: var(--board-bg); stroke-width: 10; stroke-linecap: round; }
 .guide-ring { fill: none; stroke: var(--honey); stroke-width: 5; }
 .guide-arrow { stroke: var(--honey); stroke-width: 5; stroke-linecap: round; }
 .guide-head { fill: var(--honey); stroke: var(--board-bg); stroke-width: 2.5; stroke-linejoin: round; }
-@keyframes guide-pulse { 50% { opacity: .45; } }
+@keyframes guide-pulse { 50% { opacity: .55; } }
 /* The bottom-row light being fixed: a dashed honey ring that doesn't pulse */
 .guide-src { fill: none; stroke: var(--honey); stroke-width: 4; stroke-dasharray: 10 7; }
 /* Keyboard focus: a solid light ring on the focused tile */
@@ -279,7 +280,7 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
 
 @media (prefers-reduced-motion: reduce) {
   .tile, .halo, .will-ring, .strategy summary::before { transition: none; }
-  .guide { animation: none; }
+  .guide .guide-ring, .guide .guide-arrow, .guide .guide-head { animation: none; }
 }
 
 /* Finished results: the summary line in the solved messages */

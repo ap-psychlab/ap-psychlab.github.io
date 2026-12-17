@@ -70,7 +70,7 @@
         </div>
       </div>
       <p class="board-note" id="boardNote" aria-hidden="true" hidden></p>
-      <p class="hint board-hint">Press a light to flip it and its up, down, left and right neighbors. Turn every light off. Tap a light, or use the arrow keys and Space or Enter. Hovering or focusing a light outlines what will flip.</p>
+      <p class="hint board-hint">Press a light to flip it and its neighbors above, below, left and right. Turn every light off. Tap a light, or use the arrow keys and Space or Enter. Hover over or focus on a light to see what will flip.</p>
       <div class="legend" aria-label="Legend">
         <span><svg viewBox="0 0 100 100" aria-hidden="true"><g class="on"><rect x="2" y="2" width="96" height="96" rx="16" class="tile lit"/><circle cx="50" cy="50" r="46" class="halo"/><circle cx="50" cy="50" r="28" class="bulb"/><ellipse cx="41" cy="39" rx="9" ry="6" class="shine"/></g></svg>Light on</span>
         <span><svg viewBox="0 0 100 100" aria-hidden="true"><g><rect x="2" y="2" width="96" height="96" rx="16" class="tile"/><circle cx="50" cy="50" r="28" class="bulb"/><ellipse cx="41" cy="39" rx="9" ry="6" class="shine"/></g></svg>Light off</span>
@@ -102,7 +102,7 @@
         </div>
         <div class="card guide-card" id="guideCard" hidden>
           <h2>Following the algorithm</h2>
-          <p class="guide-note" id="guideNote" hidden>That wasn't one of the algorithm's steps. No problem: the algorithm works from any board.</p>
+          <p class="guide-note" id="guideNote" hidden>That wasn't one of the algorithm's steps. That's OK: the algorithm works from any board.</p>
           <p id="guideText"></p>
           <p class="hint">Ringed cells are the algorithm's next presses. Each arrow runs from a light to the press it needs.</p>
           <button class="btn ghost" type="button" id="stopGuide">Stop guiding</button>

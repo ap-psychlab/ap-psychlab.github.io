@@ -126,7 +126,7 @@ with sync_playwright() as p:
 
     # ---- How to play ----
     page.goto(URL)
-    check("play: center ringed", page.locator(".guide-layer .guide").count() == 1 and "center" in text(page, "#tutGuideText"))
+    check("play: center ringed", page.locator(".guide-layer .guide").count() == 1 and "middle" in text(page, "#tutGuideText"))
     check("play: stats hidden on the empty board", not visible(page, "#tutStats"))
     cell(page, 0).click()
     check("play: strict (a corner press is ignored)", sum(lit(page)) == 0 and visible(page, "#tutNote"))
@@ -141,7 +141,7 @@ with sync_playwright() as p:
     check("play: Next locked until solved", page.locator("#tutNext").is_disabled())
     check("play: no Algorithm step legend", not page.evaluate("document.getElementById('legendGuide').classList.contains('show')"))
     for i in (0, 8, 22): cell(page, i).click()
-    check("play: solved message", "each shape is one press" in text(page, "#uMsg") and not page.locator("#tutNext").is_disabled())
+    check("play: solved message", "each shape takes one press" in text(page, "#uMsg") and not page.locator("#tutNext").is_disabled())
     page.screenshot(path=os.path.join(args.out, "play-solved.png"))
     ctx.close()
 
@@ -399,7 +399,7 @@ with sync_playwright() as p:
         if sid == "challenge" and page.inner_text("#tutBody table") != table: ok = False; print("  challenge results changed")
         if sid == "wrap" and page.inner_text("#tutBody") != wrap: ok = False; print("  wrap-up numbers changed")
     check("tutorial: reload on each step reopens it at its start, done steps unlocked", ok)
-    check("tutorial: wrap-up shows the saved numbers", "you solved it in" in wrap and "Challenge:" in wrap and "not finished" not in wrap)
+    check("tutorial: wrap-up shows the saved numbers", "you solved it in" in wrap and "Challenge:" in wrap and "haven't" not in wrap)
     page.select_option("#devJump", "chase"); page.wait_for_timeout(50)
     page.click("#devStep")
     page.click("#tutRestart")
@@ -537,7 +537,7 @@ with sync_playwright() as p:
         for i in algorithm(lit(page), turn): cell(page, i).click()
         page.wait_for_timeout(50)
         msg = text(page, "#uMsg")
-        got.append((turn, msg.split("\n")[0], re.findall(r"\(chasing (up|right|down|left)\)", msg)))
+        got.append((turn, msg.split("\n")[0], re.findall(r"chasing (up|right|down|left)", msg)))
         page.click("[data-act=ch-next]" if k < 5 else "[data-act=ch-summary]"); page.wait_for_timeout(50)
     check("turned: every puzzle reads as Algorithm", all(g[1].endswith(": Algorithm") for g in got), got)
     check("turned: the evidence names the direction (none for down)", all(g[2] == ([g[0]] if g[0] else []) for g in got), got)
