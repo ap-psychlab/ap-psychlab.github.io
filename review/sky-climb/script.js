@@ -9,16 +9,23 @@
 // results, "Start a new climb?", the topic picker) pauses it. A course change re-deals the questions
 // not answered yet, like a topic change; answered ones stay.
 //
-// Question rule: the climb is split into ten 50 ft bands. The first time the hero lands on a platform in a band,
-// that band's question is asked (once, even if the hero falls and comes back). The top band (450–500 ft) saves
-// its question for the summit island, so the tenth question is the one that unlocks the treasure.
+// Question rule: the climb is split into ten 50 ft bands, each starting with a lantern ledge (5, 50, 100 … 450 ft).
+// Q_AT (Setup) says how many questions (0–3) each lantern asks, plus the summit, at most Q_MAX in all. The first
+// time the hero lands on a platform in a band, that lantern's questions are asked one after another in one dialog
+// (once, even if the hero falls and comes back); the lantern lights when all of them are answered. A lantern with
+// 0 lights at once, with no dialog. The summit's questions unlock the treasure (with 0, the chest opens on landing).
+// Nothing assumes one question per band or a fixed total: everything reads the stops built from the layout.
+// ?dev's layout row tries other layouts (not saved, not in the address); the default stays Q_AT.
 (function () {
 "use strict";
 
 /* ==== SECTION: Setup ==== */
 const W = 512, H = 320;                 // scene size in world pixels (drawn 1:1, then scaled up)
 const PPF = 16;                         // pixels per foot
-const TOP_FT = 500, BAND_FT = 50, NQ = 10;
+const TOP_FT = 500, BAND_FT = 50, NQ = 10;  // NQ: bands, and so lantern ledges (not questions)
+// Questions at each lantern ledge (5, 50, 100 … 450 ft), then the summit: 0–3 each, at most Q_MAX in all.
+// A starting point for play-testing (plan step 2b settles it); ?dev's layout row tries others.
+const Q_AT = [0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 3], Q_MAX = 12, Q_PER_MAX = 3, SUMMIT = NQ;
 const GROUND = 48, TOPY = GROUND + TOP_FT * PPF;
 const EDGE = 16;                        // the hero stops this far from the left and right edges
 const UP = 3;                           // rows of grass blades drawn above a platform's surface
@@ -442,6 +449,7 @@ function buildArt() {
   art.fg = buildForeground();
   art.things = buildSkyThings();
   art.lamp = [glowSprite(15, P.lampglow, .6), glowSprite(17, P.lampglow, .5)];
+  art.lampQ = [glowSprite(20, P.lampglow, .6), glowSprite(22, P.lampglow, .5)];
   art.beam = [beamSprite(0), beamSprite(1)];
 }
 
@@ -458,6 +466,9 @@ function jumpProfile() {
 }
 
 let plats = [], ledges = [], summit = null, groundPlat = null, worldSeed = 0;
+// Lantern ledge k (0–9) sits at the bottom of band k; the first is just above the forest floor
+const ledgeY = (k) => (k === 0 ? GROUND + 72 : GROUND + k * BAND_FT * PPF);
+const ledgeFt = (k) => Math.round((ledgeY(k) - GROUND) / PPF);
 function buildWorld(seed) {
   const r = rng(seed), J = jumpProfile(), D = CONFIG.DIFF, list = [];
   const diff = (y) => clamp((y - GROUND) / (TOPY - GROUND), 0, 1);
@@ -483,7 +494,6 @@ function buildWorld(seed) {
   }
 
   ledges = [];
-  const ledgeY = (k) => (k === 0 ? GROUND + 72 : GROUND + k * BAND_FT * PPF);
   const cap = J.apex * D.RISE_CAP, endMin = Math.ceil(J.apex * .56);  // two "end" rises together are more than one jump
   for (let k = 0; k < NQ; k++) {
     const y0 = ledgeY(k), y1 = k === NQ - 1 ? TOPY : ledgeY(k + 1), total = y1 - y0;
@@ -657,26 +667,38 @@ function warp() {
   putHero(p); puff(hero.x, hero.y + 16, 10, 'lampcore', 120, 80);
   say(p ? 'Back at the lantern at ' + ftOf(p) + ' feet.' : 'Back on the forest floor.');
 }
-function lightLamp(b) {
+function lightLamp(b, quiet) {
   if (game.lamps[b]) return;
   game.lamps[b] = true;
   const p = ledges[b]; puff(lampX(p), p.y + 18, 12, 'lampglow', 110, 70);
+  if (!quiet) say('Lantern lit at ' + ftOf(p) + ' feet. It is your new checkpoint.');
 }
 const ftOf = (p) => Math.round((p.y - GROUND) / PPF);
 const lampX = (p) => Math.round(p.x - p.w / 2 + 10);
 
-// Called once when the hero touches down on a platform
+// Question stops, built from the layout (Q_AT, or ?dev's layout row): one per lantern that asks, in climbing
+// order, each { at: ledge index or SUMMIT, first: index of its first question in quiz.deck, n: how many }.
+// total is the climb's number of questions; quiz.deck, quiz.results and the pips all have that length.
+let layout = [], stops = [], total = 0;
+function setLayout(counts) {
+  layout = counts.slice(); stops = []; total = 0;
+  layout.forEach((n, at) => { if (n > 0) { stops.push({ at: at, first: total, n: n }); total += n; } });
+}
+setLayout(Q_AT);
+const stopAt = (at) => stops.find((s) => s.at === at) || null;
+const stopOf = (i) => stops.find((s) => i >= s.first && i < s.first + s.n);
+// The stop's first question not answered yet, or -1 when all are answered
+function nextIn(s) { for (let i = s.first; i < s.first + s.n; i++) if (!quiz.results[i]) return i; return -1; }
+
+// Called once when the hero touches down on a platform. Any platform in a band counts as reaching its lantern
+// (the ledge is the lowest platform in the band, and the rises around it are too tall to jump past it).
 function landed(p) {
   if (p === groundPlat) return;
-  if (p === summit) {
-    if (quizOn() && !quiz.results[NQ - 1]) askSoon(NQ - 1, p); else if (!game.won) startVictory();
-    return;
-  }
-  const b = p.band;
-  if (b === NQ - 1) { lightLamp(b); return; }                     // 450–500 ft: last camp, question waits at the summit
-  if (quizOn() && !quiz.results[b]) askSoon(b, p); else lightLamp(b);
+  const at = p === summit ? SUMMIT : p.band, s = quizOn() ? stopAt(at) : null;
+  if (s && nextIn(s) >= 0) { askSoon(s, p); return; }
+  if (p === summit) { if (!game.won) startVictory(); } else lightLamp(at);
 }
-function askSoon(b, p) { game.pending = { b: b, p: p, t: .3 }; hero.lock = 1; }
+function askSoon(s, p) { game.pending = { s: s, p: p, t: .3 }; hero.lock = 1; }
 function startVictory() {
   game.won = true;
   game.win = { t: 0, open: false, shown: false, stars: quiz.results.filter((it) => it && isRight(it)).length };
@@ -687,7 +709,7 @@ function tickGame(dt) {
   const q = game.pending;
   if (q) {
     q.t -= dt;
-    if (q.t <= 0) { game.pending = null; if (hero.onGround && hero.plat === q.p) openQuestion(q.b); else hero.lock = 0; }
+    if (q.t <= 0) { game.pending = null; if (hero.onGround && hero.plat === q.p) openStop(q.s); else hero.lock = 0; }
   }
 }
 function tickWin(dt) {
@@ -697,12 +719,13 @@ function tickWin(dt) {
   if (w.open && !reduce && Math.random() < dt * 9) puff(summit.x + (Math.random() - .5) * 26, summit.y + 12, 1, 'goldlit', 20, 70);
   if (!w.shown && w.t > 2.6 && !anyDialogOpen()) { w.shown = true; showWin(); }
 }
-function newClimb() {
-  const s = Number(params.get('seed'));
-  buildWorld(params.has('seed') && Number.isFinite(s) ? s : Math.floor(Math.random() * 1e6));
+// A new climb: new islands, unless a seed is given (?dev's layout row keeps the islands and changes the questions)
+function newClimb(seed) {
+  if (seed == null) { const s = Number(params.get('seed')); seed = params.has('seed') && Number.isFinite(s) ? s : Math.floor(Math.random() * 1e6); }
+  buildWorld(seed);
   game.lamps.fill(false); game.pending = null; game.time = 0; game.won = false; game.win = null;
-  quiz.results = new Array(NQ).fill(null); quiz.deck = new Array(NQ).fill(null); dealDeck();
-  fx.length = 0; putHero(null); hero.face = 1; $('resultsBtn').hidden = true; shownHud = '';
+  quiz.results = new Array(total).fill(null); quiz.deck = new Array(total).fill(null); dealDeck();
+  fx.length = 0; putHero(null); hero.face = 1; $('resultsBtn').hidden = true; buildPips();
 }
 
 /* ==== SECTION: Questions ==== */
@@ -711,7 +734,7 @@ const TOPICS = window.APPSYCH_TOPICS, PICKER = window.APPSYCH_TOPIC_PICKER;
 const BANK = TOPICS ? TOPICS.questions() : [];
 const courseBank = () => { const c = UI && UI.course ? TOPICS.questions(UI.course.get()) : BANK; return c.length ? c : BANK; };
 const LETTERS = ['A', 'B', 'C', 'D'];
-const quiz = { deck: new Array(NQ).fill(null), results: new Array(NQ).fill(null), cur: -1, openedAt: 0 };
+const quiz = { deck: [], results: [], cur: -1, openedAt: 0 };   // cur: index of the question on screen (newClimb sizes the arrays)
 let picker = null;
 const quizOn = () => BANK.length > 0 && !(DEV && $('devNoQ').checked);
 const isRight = (it) => it.pick === it.q.answer;
@@ -727,13 +750,13 @@ function makeItem(q) {
   const order = [0, 1, 2, 3];
   return { q: q, order: q.shuffle === false ? order : shuffle(order), pick: null, hintUsed: false, seen: new Set() };
 }
-// Deals a question to every band that hasn't been answered yet, from the chosen topics.
+// Deals a question to every place in the climb (quiz.deck) not answered yet, from the chosen topics.
 // Questions repeat only when the topics have fewer questions than the climb needs.
 function dealDeck() {
   if (!BANK.length) return;
   const pool = picker ? picker.pool() : BANK, used = new Set(quiz.results.filter(Boolean).map((it) => it.q.id));
   let fresh = shuffle(pool.filter((q) => !used.has(q.id))), repeats = false;
-  for (let b = 0; b < NQ; b++) {
+  for (let b = 0; b < total; b++) {
     if (quiz.results[b]) continue;
     if (!fresh.length) { fresh = shuffle(pool.length ? pool : courseBank()); repeats = true; }
     quiz.deck[b] = makeItem(fresh.pop());
@@ -753,16 +776,21 @@ function say(msg) { if (UI) UI.announce(msg); }
 const backToScene = () => view.focus({ preventScroll: true });
 const anyDialogOpen = () => !!document.querySelector('dialog[open]');
 
-function openQuestion(b) {
-  quiz.cur = b; quiz.openedAt = performance.now();
-  Input.clear(); renderQuestion(); UI.openModal('qDialog', { backdropClose: false, onClose: backToScene });
+// A stop's questions come one after another in the same dialog, starting with the first not answered yet
+// (so a stop left partway asks only the rest). The dialog closes only once all of them are answered.
+function openStop(s) { Input.clear(); showQuestion(nextIn(s), true); }
+function showQuestion(i, open) {
+  quiz.cur = i; quiz.openedAt = performance.now(); renderQuestion();
+  if (open) UI.openModal('qDialog', { backdropClose: false, onClose: backToScene });
   qDialog.querySelector('.sc-dlg-body').scrollTop = 0;
   $('qTitle').focus({ preventScroll: true });
 }
 function renderQuestion() {
-  const it = quiz.deck[quiz.cur], q = it.q, answered = it.pick != null, last = quiz.cur === NQ - 1;
-  $('qTitle').textContent = 'Question ' + (quiz.cur + 1) + ' of ' + NQ;
-  $('qWhere').textContent = last ? 'Summit · ' + TOP_FT + ' ft' : 'Lantern ledge · ' + ftOf(ledges[quiz.cur]) + ' ft';
+  const it = quiz.deck[quiz.cur], q = it.q, answered = it.pick != null, s = stopOf(quiz.cur), last = s.at === SUMMIT;
+  const more = answered && nextIn(s) >= 0;                      // answered, with more of this stop's questions to come
+  $('qTitle').textContent = 'Question ' + (quiz.cur + 1) + ' of ' + total;
+  $('qWhere').textContent = (last ? 'Summit · ' + TOP_FT : 'Lantern · ' + ftOf(ledges[s.at])) + ' ft' +
+    (s.n > 1 ? ' · ' + (quiz.cur - s.first + 1) + ' of ' + s.n + ' here' : '');
   $('stem').textContent = q.stem;
   if (window.APPSYCH_FIGURES) APPSYCH_FIGURES.mount($('qFigure'), q.figure);
   const list = $('choices'); list.innerHTML = '';
@@ -792,7 +820,7 @@ function renderQuestion() {
   if (window.APPSYCH_TERM_HELP) APPSYCH_TERM_HELP.mount($('termHelp'), q, answered ? it.order.map((orig, pos) => ({ letter: LETTERS[pos], orig: orig })) : null);
   const hint = $('hintBtn'); hint.hidden = answered; hint.disabled = it.hintUsed;
   hint.setAttribute('aria-expanded', it.hintUsed ? 'true' : 'false'); hint.textContent = it.hintUsed ? 'Hint shown' : 'Show hint';
-  const cont = $('contBtn'); cont.disabled = !answered; cont.textContent = last ? 'Open the chest' : 'Keep climbing';
+  const cont = $('contBtn'); cont.disabled = !answered; cont.textContent = more ? 'Next question' : last ? 'Open the chest' : 'Keep climbing';
   $('qTip').textContent = answered ? 'Select a choice to show or hide its feedback.' : 'Pick an answer with a click or tap, or press 1–4.';
 }
 function choose(orig) {
@@ -815,12 +843,15 @@ $('hintBtn').addEventListener('click', () => {
   const it = quiz.deck[quiz.cur]; it.hintUsed = true; renderQuestion(); say('Hint: ' + it.q.hint);
   const first = $('choices').querySelector('button.choice'); if (first) first.focus({ preventScroll: true });
 });
-$('contBtn').addEventListener('click', () => UI.closeModal('qDialog'));
-// Esc can't skip a question; once it's answered, Esc works like "Keep climbing"
-qDialog.addEventListener('cancel', (e) => { const it = quiz.deck[quiz.cur]; if (!it || it.pick == null) e.preventDefault(); });
+$('contBtn').addEventListener('click', () => {
+  const next = quiz.cur < 0 ? -1 : nextIn(stopOf(quiz.cur));
+  if (next >= 0) showQuestion(next); else UI.closeModal('qDialog');
+});
+// Esc can't skip a question; once the stop's last one is answered, Esc works like "Keep climbing"
+qDialog.addEventListener('cancel', (e) => { if (quiz.cur < 0 || nextIn(stopOf(quiz.cur)) >= 0) e.preventDefault(); });
 qDialog.addEventListener('close', () => {
-  const b = quiz.cur, it = quiz.deck[b]; quiz.cur = -1; hero.lock = 0; Input.clear();
-  if (it && it.pick != null) { if (b === NQ - 1) startVictory(); else lightLamp(b); }
+  const s = quiz.cur < 0 ? null : stopOf(quiz.cur); quiz.cur = -1; hero.lock = 0; Input.clear();
+  if (s && nextIn(s) < 0) { if (s.at === SUMMIT) { if (!game.won) startVictory(); } else lightLamp(s.at); }
 });
 // Number keys answer. Letters are left out on purpose: A and D also steer the hero.
 document.addEventListener('keydown', (e) => {
@@ -895,13 +926,27 @@ function drawStars(cam, t) {
 }
 function layer(c, y0, p, cam) { const y = Math.round(y0 + cam * p); if (y < H) g.drawImage(c, 0, y); }
 
-function drawLantern(x, wy, lit, t) {
+// A lantern that asks questions is larger, with a roof and a "?" sign on its post, so it reads by shape, not color
+function drawLantern(x, wy, lit, t, asks) {
   const y = H - (wy - Math.round(camY));
+  if (asks) { drawQLantern(x, y, lit, t); return; }
   if (lit) { const gl = art.lamp[reduce ? 0 : Math.floor(t * 5) % 2]; g.drawImage(gl, x + 1 - gl.width / 2, y - 17 - gl.height / 2); }
   px('lampmetal', x, y - 12, 2, 12); px('lampmetal', x - 1, y - 1, 4, 1);
   px('lampmetal', x - 2, y - 21, 6, 9); px('lampmetal', x - 1, y - 23, 4, 2); px('lampmetal', x, y - 24, 2, 1);
   px(lit ? 'lampglow' : 'lampoff', x - 1, y - 20, 4, 7);
   if (lit) px('lampcore', x, y - 19, 2, 5); else px('lampmetal', x, y - 17, 2, 1);
+}
+function drawQLantern(x, y, lit, t) {
+  if (lit) { const gl = art.lampQ[reduce ? 0 : Math.floor(t * 5) % 2]; g.drawImage(gl, x + 1 - gl.width / 2, y - 22 - gl.height / 2); }
+  px('lampmetal', x, y - 16, 2, 16); px('lampmetal', x - 2, y - 1, 6, 1); px('lampmetal', x - 1, y - 2, 4, 1);   // post and foot
+  px('lampmetal', x - 3, y - 28, 8, 12);                                                                       // body
+  px('lampmetal', x - 4, y - 29, 10, 1); px('lampmetal', x - 2, y - 30, 6, 1); px('lampmetal', x, y - 32, 2, 2);  // roof and hook
+  px(lit ? 'lampglow' : 'lampoff', x - 2, y - 27, 6, 10);
+  if (lit) px('lampcore', x - 1, y - 25, 4, 6); else px('lampmetal', x - 2, y - 22, 6, 1);
+  // The sign: a dark plank hanging from the post, with a gold "?"
+  px('lampmetal', x + 2, y - 15, 2, 1); px('lampmetal', x + 3, y - 14, 8, 10);
+  px('gold', x + 6, y - 12, 2, 1); px('gold', x + 5, y - 11, 1, 1); px('gold', x + 8, y - 11, 1, 2);
+  px('gold', x + 7, y - 9, 1, 1); px('gold', x + 7, y - 7, 1, 1);
 }
 function drawStar(x, y) { px('gold', x - 3, y, 7, 1); px('gold', x, y - 3, 1, 7); px('gold', x - 1, y - 1, 3, 3); px('goldlit', x, y - 1, 1, 3); px('goldlit', x - 1, y, 3, 1); }
 function drawChest(p, t) {
@@ -956,7 +1001,7 @@ function render(t) {
   for (const p of plats) {
     const y = H - (p.y - cam); if (y - UP + p.spr.height <= 0 || y > H + 44) continue;   // skip only when wholly off screen (the rock hangs below the surface)
     g.drawImage(p.spr, Math.round(p.x - p.w / 2), y - UP);
-    if (p.kind === 'ledge') drawLantern(lampX(p), p.y, game.lamps[p.band], t);
+    if (p.kind === 'ledge') drawLantern(lampX(p), p.y, game.lamps[p.band], t, quizOn() && layout[p.band] > 0);
     else if (p === summit) { drawLantern(p.x - 44, p.y, true, t); drawLantern(p.x + 42, p.y, true, t + .1); drawChest(p, t); }
   }
   const hx = Math.round(hero.x), hy = H - (Math.round(hero.y) - cam), f = frameOf(hero.anim, hero.animT);
@@ -971,8 +1016,16 @@ function render(t) {
 /* ==== SECTION: UI ==== */
 const gate = $('gate'), gateText = $('gateText'), altEl = $('alt'), zoneEl = $('zone'), pips = $('pips');
 const ZONES = [[0, 'Forest floor'], [35, 'Golden hour'], [110, 'Sunset'], [210, 'Dusk'], [310, 'Twilight'], [410, 'Starry night']];
-for (let i = 0; i < NQ; i++) pips.appendChild(el('li', null, String(i + 1)));
 let shownHud = '', ready = false;
+// One pip per question, grouped by stop (data-gap starts each group after the first); rebuilt with each new climb
+function buildPips() {
+  pips.innerHTML = '';
+  stops.forEach((s, k) => {
+    for (let j = 0; j < s.n; j++) { const li = el('li', null, String(s.first + j + 1)); if (k && !j) li.dataset.gap = ''; pips.appendChild(li); }
+  });
+  shownHud = '';
+  if (DEV) buildDevStops();
+}
 function hud() {
   const ft = clamp(Math.round((hero.y - GROUND) / PPF), 0, TOP_FT); let z = ZONES[0][1]; for (const q of ZONES) if (ft >= q[0]) z = q[1];
   const marks = quiz.results.map((it) => (it ? (isRight(it) ? 'c' : 'w') : '-')).join('');
@@ -984,7 +1037,9 @@ function hud() {
       const li = pips.children[i]; if (it) { done++; if (isRight(it)) right++; }
       li.className = it ? (isRight(it) ? 'correct' : 'wrong') : ''; li.textContent = it ? (isRight(it) ? '✓' : '✗') : String(i + 1);
     });
-    pips.setAttribute('aria-label', 'Questions: ' + (done ? done + ' of ' + NQ + ' answered, ' + right + ' correct' : 'none answered yet'));
+    pips.setAttribute('aria-label', !total ? 'No questions on this climb'
+      : 'Questions: ' + (done ? done + ' of ' + total + ' answered, ' + right + ' correct' : 'none answered yet, ' + total + ' in all'));
+    if (DEV) devStopBoxes.forEach((b) => { b.box.checked = quiz.results.slice(b.s.first, b.s.first + b.s.n).every((it) => it && isRight(it)); });
   }
   if (DEV) {
     $('devOut').textContent = $('devBox').checked ? 'vx ' + hero.vx.toFixed(0) + '  vy ' + hero.vy.toFixed(0) + '  ground ' + (hero.onGround ? 'yes' : 'no') +
@@ -1051,6 +1106,58 @@ if (DEV) {
     b.addEventListener('click', () => { putHero(ft ? plats.find((q) => q.y >= GROUND + ft * PPF) || summit : null); view.focus({ preventScroll: true }); });
     $('devJumps').appendChild(b);
   });
+  buildDevLayout();
+}
+
+// ?dev: the question layout row. One 0–3 menu per lantern and the summit, filled from the layout in use;
+// "New climb with this layout" deals the same islands again with it. Not saved and not in the address, so
+// every load starts from Q_AT; the line under the row is the layout to copy into Q_AT (or send).
+function buildDevLayout() {
+  const wrap = $('devLayoutSel'), sels = [];
+  for (let at = 0; at <= SUMMIT; at++) {
+    const lab = el('label'), sel = el('select');
+    lab.appendChild(document.createTextNode(at === SUMMIT ? 'Summit' : ledgeFt(at) + ' ft'));
+    for (let n = 0; n <= Q_PER_MAX; n++) { const o = el('option', null, String(n)); o.value = String(n); sel.appendChild(o); }
+    sel.value = String(layout[at] || 0); sel.addEventListener('change', show);
+    lab.appendChild(sel); wrap.appendChild(lab); sels.push(sel);
+  }
+  const counts = () => sels.map((x) => Number(x.value));
+  function show() {
+    const c = counts(), sum = c.reduce((a, b) => a + b, 0), over = sum > Q_MAX;
+    $('devTotal').textContent = 'Total ' + sum + ' / ' + Q_MAX + (over ? ': too many' : '');
+    $('devTotal').classList.toggle('warn', over);
+    $('devApply').disabled = over;
+    $('devLine').textContent = 'Q_AT = [' + c.join(', ') + ']';
+  }
+  $('devApply').addEventListener('click', () => {
+    if (anyDialogOpen()) return;
+    setLayout(counts()); newClimb(worldSeed); say('New climb with ' + total + ' questions.'); view.focus({ preventScroll: true });
+  });
+  show();
+}
+// ?dev: one box per lantern that asks. Checking it answers that lantern's questions correctly and lights it
+// (the summit's box doesn't open the chest: land there); unchecking clears them. hud() keeps each box showing
+// whether all of its questions are correct, however they were answered.
+let devStopBoxes = [];
+function buildDevStops() {
+  const wrap = $('devStops'); wrap.innerHTML = ''; devStopBoxes = [];
+  wrap.hidden = !BANK.length || !stops.length;
+  wrap.appendChild(el('span', null, 'Answer correctly:'));
+  stops.forEach((s) => {
+    const lab = el('label'), box = el('input'); box.type = 'checkbox';
+    box.addEventListener('change', () => { devAnswer(s, box.checked); view.focus({ preventScroll: true }); });
+    lab.appendChild(box); lab.appendChild(document.createTextNode((s.at === SUMMIT ? 'Summit' : ledgeFt(s.at) + ' ft') + ' (' + s.n + ')'));
+    wrap.appendChild(lab); devStopBoxes.push({ s: s, box: box });
+  });
+}
+function devAnswer(s, on) {
+  for (let i = s.first; i < s.first + s.n; i++) {
+    const it = quiz.deck[i]; if (!it) continue;
+    if (on) { it.pick = it.q.answer; it.seen = new Set([it.q.answer]); quiz.results[i] = it; }
+    else { it.pick = null; it.seen = new Set(); it.hintUsed = false; quiz.results[i] = null; }
+  }
+  if (s.at !== SUMMIT) { if (on) lightLamp(s.at, true); else game.lamps[s.at] = false; }
+  shownHud = '';
 }
 
 /* ==== SECTION: Main loop ==== */

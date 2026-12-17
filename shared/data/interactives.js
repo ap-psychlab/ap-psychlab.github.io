@@ -220,7 +220,7 @@ window.APPSYCH_INTERACTIVES = [
   {
     id: "sky-climb",
     title: "Sky Climb",
-    description: "Climb floating islands to a treasure at 500 ft, answering a practice question at each lantern on the way up.",
+    description: "Climb floating islands to a treasure at 500 ft, answering practice questions at lanterns on the way up.",
     path: "review/sky-climb/",
     courses: ["ap", "dc-intro", "dc-life", "reg"],
     ced: [], groups: [],
@@ -231,7 +231,7 @@ window.APPSYCH_INTERACTIVES = [
     image: "", alt: "",
     howTo: [
       "Choose your topics, then click the scene and climb: ← → or A / D to run, Space, W or ↑ to jump (hold to jump higher), Shift to walk. On a phone, use the buttons below the scene.",
-      "Answer the question at each lantern ledge (click, tap, or press 1–4). The lantern you light is your checkpoint: press R or Back to last lantern to return to it.",
+      "Lanterns with a ? sign ask one or more questions (click, tap, or press 1–4). Every lantern you light is your checkpoint: press R or Back to last lantern to return to it.",
       "The treasure at 500 ft holds a star for each correct answer. Full screen (top right) makes the scene bigger."
     ]
   },

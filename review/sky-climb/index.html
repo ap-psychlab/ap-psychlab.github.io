@@ -33,7 +33,7 @@
 </header>
 
 <main>
-  <p class="hint">Climb the floating islands from the forest floor to the treasure at 500 ft. A question waits at each lantern ledge, and the lantern you light becomes your checkpoint. Click the scene, then use ← → (or A / D) to run and Space, W or ↑ to jump: hold for a higher jump, tap for a hop. Hold Shift to walk, and press R to return to your last lantern. On a phone, use the buttons below the scene.</p>
+  <p class="hint">Climb the floating islands from the forest floor to the treasure at 500 ft. Lanterns with a ? sign ask questions, and every lantern you light becomes your checkpoint. Click the scene, then use ← → (or A / D) to run and Space, W or ↑ to jump: hold for a higher jump, tap for a hop. Hold Shift to walk, and press R to return to your last lantern. On a phone, use the buttons below the scene.</p>
 
   <section class="card game" id="game" aria-label="Game">
     <div class="hud">
@@ -61,7 +61,7 @@
       <button class="btn ghost" id="resultsBtn" type="button" hidden>Results</button>
     </div>
     <p class="hint" id="note"></p>
-    <p class="hint center">Lanterns: a number is a question you haven't reached, ✓ is answered correctly, ✗ is missed.</p>
+    <p class="hint center">Questions, grouped by lantern: a number is one you haven't reached, ✓ is answered correctly, ✗ is missed.</p>
   </section>
 
   <!-- Test tools: shown only with ?dev in the address -->
@@ -72,13 +72,20 @@
       <label><input type="checkbox" id="devBox">Collision box and physics</label>
       <label><input type="checkbox" id="devRim" checked>Moonlit rim</label>
     </div>
-    <p id="devOut"></p>
+    <fieldset class="dev-layout">
+      <legend>Questions at each lantern (0–3, at most 12)</legend>
+      <div class="row" id="devLayoutSel"></div>
+      <div class="row"><span id="devTotal"></span><button class="btn ghost" id="devApply" type="button">New climb with this layout</button></div>
+      <p class="dev-line" id="devLine"></p>
+    </fieldset>
+    <div class="row" id="devStops" aria-label="Answer a lantern's questions correctly"></div>
+    <p class="dev-line" id="devOut"></p>
   </section>
 
   <!-- ---------- Question ---------- -->
   <dialog class="sc-dialog" id="qDialog" aria-labelledby="qTitle">
     <div class="sc-dlg-head">
-      <h2 id="qTitle" tabindex="-1">Question 1 of 10</h2>
+      <h2 id="qTitle" tabindex="-1">Question 1</h2>
       <span id="qWhere"></span>
     </div>
     <div class="sc-dlg-body q-body">

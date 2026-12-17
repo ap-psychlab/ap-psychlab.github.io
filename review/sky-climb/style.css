@@ -51,7 +51,7 @@
 .hud-right .icon-btn:disabled { opacity: .5; cursor: default; }
 .hud-right .icon-btn:disabled:hover { background: transparent; }
 
-/* Question lanterns: number = not answered yet, check = correct, cross = missed */
+/* Question pips, grouped by lantern: number = not answered yet, check = correct, cross = missed */
 .pips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .pips li {
   width: 24px; height: 24px; border-radius: 50%;
@@ -60,10 +60,12 @@
   color: var(--heading); font-weight: 700; font-size: .75rem; line-height: 1;
   font-variant-numeric: lining-nums tabular-nums;
 }
-@media (max-width: 420px) {              /* ten lanterns and the ↺ in one row on phones */
-  .pips { gap: 3px; }
-  .pips li { width: 20px; height: 20px; font-size: .7rem; }
+@media (max-width: 420px) {              /* up to twelve pips and the ↺ in one row on phones */
+  .pips { gap: 2px; }
+  .pips li { width: 18px; height: 18px; font-size: .65rem; }
 }
+.pips li[data-gap] { margin-left: 6px; }   /* a new lantern's questions */
+@media (max-width: 420px) { .pips li[data-gap] { margin-left: 4px; } }
 .pips li.correct { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
 .pips li.wrong { border: 2px dashed var(--error); }
 
@@ -102,7 +104,16 @@
 .dev .row { margin-bottom: 0; }
 .dev label { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
 .dev input { width: 20px; height: 20px; margin: 0; accent-color: var(--btn); }
-#devOut { margin: 0; min-height: 1.4em; font: .85rem/1.4 ui-monospace, Menlo, Consolas, monospace; text-align: center; }
+#devOut { min-height: 1.4em; }
+.dev-line { margin: 0; font: .85rem/1.4 ui-monospace, Menlo, Consolas, monospace; text-align: center; }
+.dev-layout { margin: 0; padding: 8px 16px 16px; border: 1px solid var(--border); border-radius: var(--radius-btn); display: grid; gap: 8px; }
+.dev-layout legend { padding: 0 8px; color: var(--heading); font-weight: 700; }
+.dev-layout .row { justify-content: center; }
+.dev-layout label { flex-direction: column; gap: 4px; min-height: 0; font-size: .85rem; }
+.dev-layout select { min-height: 40px; min-width: 48px; }
+#devTotal { font-weight: 700; color: var(--heading); }
+#devTotal.warn { color: var(--error); }
+#devStops[hidden] { display: none; }
 
 /* ---------- Dialogs ---------- */
 .sc-dialog {
