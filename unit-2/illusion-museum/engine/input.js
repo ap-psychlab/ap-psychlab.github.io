@@ -53,6 +53,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
       if (e.code === 'KeyC') { E.showShapes(!E.shapesShown); e.preventDefault(); return; }
       if (e.code === 'KeyV') { E.setFree(!E.free); e.preventDefault(); return; }
       if (e.code === 'Home') { E.setFree(false); goToStart(); e.preventDefault(); return; }
+      if (/^Digit[1-6]$/.test(e.code)) { E.setCape(+e.code.slice(5) - 1); e.preventDefault(); return; }   // step 8d: the cape options
+      if (e.code === 'KeyT') { E.cycleSlow(); e.preventDefault(); return; }                                // and slow motion
     }
     if (!E.free && !e.repeat && !onButton(e)) {
       if (e.code === 'KeyE') { if (act()) e.preventDefault(); return; }

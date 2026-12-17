@@ -13,6 +13,11 @@
  *            and running speeds, so the stride blends between them; reduced: no blinking)
  *   capeVerts   the back cape's vertex positions as they are now (x, y, z for each of its
  *            25 × 17 vertices), for the saved test script
+ *   sleeveVerts   the same for each sleeve (her left, then her right; 19 × 17 vertices each)
+ *   capeOption(which), capeOptions   step 8d, until step 8e: the cape options being compared.
+ *            capeOption(id, 0 to 5, or an object of CAPE_TRY's numbers) switches and returns the
+ *            id in use (capeOption() only asks); capeOptions lists them as { id, label }. Only
+ *            ?dev calls it (engine/dev.js); the default, "now", is the cape as it was
  * }
  * Colours: the --art-robe-*, --art-legs, --art-hood-shade and --art-eyes group in style.css
  * (pal, camelCase without the prefix).
@@ -511,6 +516,10 @@
       var legPh = sl.sd < 0 ? 0 : Math.PI;   // opposite the leg on its side
       g.a0 = -Math.sin(ph + legPh) * armAmp + rest;
       g.a1 = -Math.sin(ph - 0.9 + legPh) * armAmp + rest - 0.15 * run - 0.05 * mv;
+      if (TRY.armBack) {   // step 8d (a): the swing back eased off, and the cuff trailing less at speed
+        g.a0 = backLimit(g.a0 - rest, TRY.armBack) + rest;
+        g.a1 = backLimit(-Math.sin(ph - 0.9 + legPh) * armAmp - TRY.armTrail * (0.15 * run + 0.05 * mv), TRY.armBack) + rest;
+      }
       g.out = 0.06 * run + 0.02 * mv + SLEEVE_OUT * Math.max(0, -g.a1);
       return g;
     }
@@ -540,12 +549,100 @@
       }
     }
     function smooth01(k) { k = k < 0 ? 0 : k > 1 ? 1 : k; return k * k * (3 - 2 * k); }
+
+    /* ---------- Step 8d: the cape over the right sleeve, options to compare (?dev only; step 8e keeps one) ----------
+       What's wrong (measured over a stride; the saved test script's cape group reports it for each option): the
+       cape gives way straight out from the body's axis, and at its side edge "out" is mostly sideways, so the mound
+       over the right sleeve shows from behind as the cape's outline bulging 8 to 10 cm, once a stride. Mostly the
+       right: the cuffs swing at thigh height, where the short side is the cape's free hem, which streams back clear
+       of the left cuff at a run (at a walk the left bulges too, about half as far), and the long side is mid-cloth,
+       which hardly streams, so the right cuff swings back into it at every speed.
+       Also found: at a run the right cuff's rim comes through the cape for a few frames a stride (a gold fleck on
+       the bulge). A sleeve is taken as level rings (sleeveLine()), but swung back the cuff's ring is tilted and
+       its back edge is some 5 cm above its centre, where the cape is only held off the narrower ring above. As it
+       is and (c) have it; (a), (b), (d) and the mix keep the cuff clear, so step 8e needs a fix here only if it
+       keeps the cape giving way sideways.
+       TRY holds the option in use; with every field 0 (the default, and always without ?dev) nothing here runs and
+       the Traveler moves exactly as before. capeOption() below switches (engine/dev.js: keys 1 to 6).
+         armBack   (a) the sleeves' swing back is eased off toward this angle (radians); the swing forward is kept.
+                   armTrail: how much of the cuff's trailing behind at speed is kept (1: all of it)
+         hang      (b) the cape's long side stands this much further off the body (metres, from above the cuff down)
+         sway      (c) the whole cape swings sideways with the stride, this far at the hem (metres), to the right as
+                   the right sleeve goes back; swayLead: how far ahead of the cuff (radians of the stride)
+         pushBack  (d) the way the cape gives way over a sleeve: 0 straight out from the axis (as now), 1 straight
+                   back (the way the sleeve is going), so from behind its outline hardly moves */
+    var CAPE_TRY = [
+      { id: 'now', label: 'as it is now' },
+      { id: 'arms', label: '(a) arms: a shorter swing back', armBack: 0.1, armTrail: 0.3 },
+      { id: 'hang', label: '(b) the long side hangs further off', hang: 0.12 },
+      { id: 'sway', label: '(c) the whole cape swings with the stride', sway: 0.07, swayLead: 0.3 },
+      { id: 'back', label: '(d) the cape gives way backward, not sideways', pushBack: 1 },
+      { id: 'mix', label: 'mix: (d) with a little of (a)', pushBack: 1, armBack: 0.2 }
+    ];
+    var TRY = { id: 'now', armBack: 0, armTrail: 1, hang: 0, sway: 0, swayLead: 0, pushBack: 0 }, _dir = [0, 1];
+    function capeOption(which) {
+      if (which == null) return TRY.id;
+      var o = typeof which === 'object' ? which : typeof which === 'number' ? CAPE_TRY[which] : CAPE_TRY.filter(function (c) { return c.id === which; })[0];
+      if (!o) return TRY.id;
+      TRY = { id: o.id || 'custom', armBack: o.armBack || 0, armTrail: o.armTrail == null ? 1 : o.armTrail, hang: o.hang || 0, sway: o.sway || 0, swayLead: o.swayLead || 0, pushBack: o.pushBack || 0 };
+      return TRY.id;
+    }
+    // (a) an angle's backward part (below 0) eased off so it never passes lim; forward is untouched
+    function backLimit(a, lim) { return a >= 0 ? a : -lim * Math.tanh(-a / lim); }
+    // (b) how much of TRY.hang a cape vertex gets, over its distance from the axis (so it scales its base x and z):
+    // nothing in the middle of the back or at the top, all of it toward the long edge from above the cuff down
+    function hangAt(part, v) {
+      if (!part.hangW) {
+        var bb = part.base, w = part.hangW = new Float32Array(bb.length / 3);
+        for (var q = 0; q < w.length; q++) {
+          var x = bb[q * 3], z = bb[q * 3 + 2], c = Math.atan2(x, z) / (64 * D2R);
+          w[q] = smooth01((c - 0.25) / 0.6) * smooth01(part.tAt[q] / 0.45) / Math.sqrt(x * x + z * z);
+        }
+      }
+      return TRY.hang * part.hangW[v];
+    }
+    // (d) the direction the cape gives way in at a vertex whose direction from the axis is (ux, uz), into _dir
+    function pushDir(ux, uz) {
+      var b = TRY.pushBack, nx = ux * (1 - b), nz = uz * (1 - b) + b, n = Math.sqrt(nx * nx + nz * nz) || 1;
+      _dir[0] = nx / n; _dir[1] = nz / n;
+    }
+    // sleevePush() along that direction: the same mound (across the sleeve, below the cuff, toward the middle, in time)
+    function sleevePushBack(x, y, z, off, ux, uz) {
+      pushDir(ux, uz);
+      var nx = _dir[0], nz = _dir[1], pn = x * nx + z * nz - off * (ux * nx + uz * nz), push = 0;
+      for (var s = 0; s < sleeves.length; s++) {
+        var side = x * sleeves[s].sd;
+        if (side <= 0) continue;
+        var ws = smooth01(side / CAPE_SIDE);
+        for (var k = -1; k < aheadN; k++) {
+          var L = k < 0 ? sleeves[s].line : sleeves[s].ahead[k], wk = (k < 0 ? 1 : AHEAD[k][1]) * ws;
+          for (var j = -1; j + 1 < ROWS_S; j++) {
+            var a = Math.max(0, j), b = j + 1, t = 0, wy = 1;
+            if (j < 0) {
+              var below = L.y[0] - y;
+              if (below < 0 || below > CUFF_BELOW + CAPE_HANG) continue;
+              if (below > CUFF_BELOW) wy = 1 - smooth01((below - CUFF_BELOW) / CAPE_HANG);
+            } else {
+              var y0 = L.y[a], y1 = L.y[b];
+              if ((y - y0) * (y - y1) > 0) continue;
+              t = y1 === y0 ? 0 : (y - y0) / (y1 - y0);
+            }
+            var cx = L.x[a] + (L.x[b] - L.x[a]) * t, cz = L.z[a] + (L.z[b] - L.z[a]) * t, R = L.r[a] + (L.r[b] - L.r[a]) * t + CAPE_GAP;
+            var q = ((cx - x) * nz - (cz - z) * nx) / (R * CAPE_WIDE);
+            var d = (cx * nx + cz * nz + CAPE_CAP * R * (1 - q * q) - pn) * wy * wk;
+            if (d > push) push = d;
+          }
+        }
+      }
+      return push;
+    }
     // how far out from the body's axis the cape must move at (x, y, z) to lie over the sleeves (0: not at all).
     // off: how far this piece sits outside the cape itself (the motif strip), so it moves exactly as the cape under it
     function sleevePush(x, y, z, off) {
       var rho = Math.sqrt(x * x + z * z);
       if (rho < 1e-4) return 0;
       var ux = x / rho, uz = z / rho, push = 0;
+      if (TRY.pushBack) return sleevePushBack(x, y, z, off, ux, uz);   // step 8d (d)
       rho -= off;
       for (var s = 0; s < sleeves.length; s++) {
         var side = x * sleeves[s].sd;
@@ -622,17 +719,28 @@
       // it, the cape lies out over the sleeve (sleevePush()), so the sleeve never comes through it
       var back = 0.14 * mv + 0.22 * run, lift = 0.1 * run;
       var keep = dt > 0 ? Math.exp(-dt / CAPE_SETTLE) : 0;
+      // step 8d (c): the cape swings from the shoulders like a pendulum, to the right as the right cuff goes back (the
+      // cuff's swing is sin(phase - 0.9), swingAt()) and a little before it, most at the hem
+      var trying = TRY.hang || TRY.sway, swayA = TRY.sway ? -TRY.sway * mv * Math.sin(phase - 0.9 + TRY.swayLead) : 0;
       cape.forEach(function (part, pi) {
         var p = part.geo.attributes.position.array, bb = part.base, out = part.out || (part.out = new Float32Array(p.length / 3));
         for (i = 0, v = 0; i < p.length; i += 3, v++) {
           var f = part.tAt[v], k = f * f, rip = Math.sin(bb[i] * 14 + time * (3 + 5 * mv)) * 0.012 * f * (0.3 + mv);
           var px = bb[i], py = bb[i + 1] + k * lift, pz = bb[i + 2] + k * back + rip;
+          if (trying) {   // step 8d (b) and (c): the long side standing further off; the whole cape swinging with the stride
+            if (TRY.hang) { var hw = hangAt(part, v); px += hw * bb[i]; pz += hw * bb[i + 2]; }
+            px += swayA * f;
+          }
           // out over the sleeves (the motif, part 1, sits 4 mm outside the cape and moves with it): at once on the way
           // out, easing on the way back
           var d = sleevePush(px, py, pz, pi ? 0.004 : 0), e = out[v];
           e = d >= e ? d : d + (e - d) * keep;
           out[v] = e;
-          if (e > 0) { var rho = Math.sqrt(px * px + pz * pz); px += px / rho * e; pz += pz / rho * e; }
+          if (e > 0) {
+            var rho = Math.sqrt(px * px + pz * pz);
+            if (TRY.pushBack) { pushDir(px / rho, pz / rho); px += _dir[0] * e; pz += _dir[1] * e; }   // step 8d (d)
+            else { px += px / rho * e; pz += pz / rho * e; }
+          }
           p[i] = px; p[i + 1] = py; p[i + 2] = pz;
         }
         part.geo.attributes.position.needsUpdate = true; part.geo.computeVertexNormals();
@@ -642,7 +750,8 @@
     }
 
     // capeVerts: the back cape's positions (x, y, z for each of its 25 × 17 vertices), for the saved test script
-    return { root: root, height: 1.6, update: update, capeVerts: cape[0].geo.attributes.position.array };
+    return { root: root, height: 1.6, update: update, capeVerts: cape[0].geo.attributes.position.array,
+      sleeveVerts: sleeves.map(function (sl) { return sl.geo.attributes.position.array; }), capeOption: capeOption, capeOptions: CAPE_TRY.map(function (c) { return { id: c.id, label: c.label }; }) };
   }
 
   /* A statue of the Traveler (header, statue()): a fresh copy posed at rest, merged, then disposed */

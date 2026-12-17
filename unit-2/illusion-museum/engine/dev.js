@@ -2,7 +2,10 @@
    free camera (V: setFree(), devFly(), placeFreeCamera(); owns free, false unless ?dev turns it
    on), the collision shapes as lines (C: showShapes()), the readout (readout()), and
    window.__museum for scripted checks (only with ?dev). Owns problems (the registry's, plus
-   build() failures).
+   build() failures) and slow (how fast the game's clock runs: 1, or less in ?dev's slow motion).
+   Step 8d, until step 8e: the cape options to compare (keys 1 to 6: setCape(); traveler.js,
+   CAPE_TRY) and slow motion (T: cycleSlow(); script.js's loop multiplies each frame's time by
+   E.slow).
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine).
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
@@ -24,8 +27,17 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
     warpTo = E.warpTo, world = E.world;
   var _t = new V3();   // scratch
   E.devFly = devFly; E.placeFreeCamera = placeFreeCamera; E.readout = readout; E.setFree = setFree;
-  E.showShapes = showShapes;
+  E.showShapes = showShapes; E.setCape = setCape; E.cycleSlow = cycleSlow;
 
+  /* ---------- ?dev, step 8d: the cape options (keys 1 to 6) and slow motion (T) ---------- */
+  E.slow = 1;
+  var SLOW = [1, 0.25, 0.1], capeLabel = traveler.capeOptions[0].label;
+  function setCape(which) {
+    var id = traveler.capeOption(which), o = traveler.capeOptions.filter(function (c) { return c.id === id; })[0];
+    capeLabel = o ? (traveler.capeOptions.indexOf(o) + 1) + ' ' + o.label : id;
+    return id;
+  }
+  function cycleSlow() { E.slow = SLOW[(SLOW.indexOf(E.slow) + 1) % SLOW.length]; return E.slow; }
 
   /* ---------- ?dev free camera: V switches; fly with W A S D / ↑ ↓, ← → turn, Q / E down and up ---------- */
   E.free = false;
@@ -110,6 +122,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       E.lampsLit + ' of ' + lamps.length + ' lamps lit · ' + world.shapes.length + ' collision shapes' + (E.shapesShown ? ' (shown)' : ' (C shows)') + '\n' +
       'puzzles ' + solved.size + ' solved · shards: ' + E.shardsFound + ' found, ' + E.shardsCarried + ' carried, ' + E.shardsPlaced + ' placed, ' + shardList.length + ' out\n' +
       (E.mode === 'view' && E.open ? 'viewing ' + E.open.def.id + ' · ' + curView().id + (E.inside ? ' (its own space)' : '') : 'E: ' + (E.promptKey || '—')) + (E.seq ? ' · moving' : '') + (E.bubbleOpen ? ' · bubble open' : '') + '\n' +
+      'cape (1–6): ' + capeLabel + ' · speed ×' + E.slow + ' (T)\n' +
       M.rooms().length + ' rooms (' + (E.sight.on ? E.sightDrawn.length + ' drawn' : 'all drawn: hiding is off') + ') · ' + M.exhibits().length + ' exhibits · ' +
       (E.problems.length ? errs + ' errors, ' + (E.problems.length - errs) + ' warnings (console)' : 'registry OK');
   }
@@ -207,6 +220,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       solve: function (id) { return solvePuzzle(byId(id)); },
       piece: function (i) { setPieceFocus(i); return E.pieceI; },
       quality: setQuality,
+      // step 8d: cape(id or 0 to 5) picks a cape option and returns its id (cape() only asks; capes() lists them);
+      // slow(f) sets how fast the game's clock runs in the draw loop (1 is normal)
+      cape: function (which) { return setCape(which); },
+      capes: function () { return traveler.capeOptions.slice(); },
+      slow: function (f) { if (f > 0) E.slow = f; return E.slow; },
       shapes: function (on) { showShapes(on !== false); },
       probe: function (x, y, z) {
         var p = new V3(x, y, z), t = world.floorRay(p, new V3(0, -1, 0), 50);

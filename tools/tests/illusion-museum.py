@@ -2,7 +2,7 @@
 
 Run against a served repo root:
     python3 tools/tests/illusion-museum.py --base http://localhost:8000 --out /tmp/museum-shots
-    (--only engine,garden,light,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
+    (--only engine,cape,garden,light,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
     sight group's sweep four times as dense, for after a new room; --file <repo root> adds the
     file:// check. To compare with a worktree of the last commit, run it against both servers with
     their own --out and diff the screenshots; shadows' edges move by a texel when a room is added.)
@@ -22,6 +22,15 @@ Groups:
            shards (rise, hover, taken by walking, placed in the moon circle), pieces by keyboard
            (the ?dev dials), walking into the Ames room, the cape over the sleeves (no vertex
            jumps from one frame to the next, at a walk or a run).
+  cape     step 8d, until step 8e settles it: the cape over the sleeves under each option being
+           compared (traveler.js, CAPE_TRY; __museum.cape()), at a walk and at a run. Checked: no
+           option is in use unless one is switched on. Reported, not yet passed or failed (the
+           cape as it is fails both; step 8e turns your pick's numbers into limits): how far the
+           cape's outline moves sideways over a stride as seen from behind, the long side beside
+           the short one (what showed as a bulge), and how many times a sleeve's surface crosses
+           the cape's (a cuff showing through). Film strips from behind at the camera's defaults,
+           one row an option, eight frames a stride: cape-strip-walk.png and cape-strip-run.png
+           (need Pillow).
   garden   step 10f: walking in through the south-west door, the walls, every exhibit's views and
            placard, the faces' controls, each puzzle by mouse and by keyboard, the shards, the
            directory, draw calls.
@@ -89,9 +98,9 @@ def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + (" — " + str(detail) if detail != "" else ""), flush=True)
 
 class Museum:
-    def __init__(self, pw, base, w=1366, h=768, touch=False, reduced=False, block=False, extra="", still=True):
+    def __init__(self, pw, base, w=1366, h=768, touch=False, reduced=False, block=False, extra="", still=True, scale=1):
         self.browser = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=GL)
-        kw = dict(viewport={"width": w, "height": h})
+        kw = dict(viewport={"width": w, "height": h}, device_scale_factor=scale)
         if touch: kw.update(has_touch=True, is_mobile=True)
         if reduced: kw.update(reduced_motion="reduce")
         self.ctx = self.browser.new_context(**kw)
@@ -252,6 +261,73 @@ def engine(pw):
         mu.enter("ames-room"); mu.shot("ames-see-%d" % w); mu.close()
 
 # ---------------------------------------------------------------- garden
+# step 8d: one option over one stride. The cape's and the sleeves' vertices are in the Traveler's own frame (x is her
+# left and right), so "sideways" is as seen from behind whichever way she walks. Each is a grid of points (the cape 25
+# across by 17 down, a sleeve 19 round by 17 along), so their triangles are known without the page's geometry
+CAPE_TRY = """([opt, keys]) => { const E = APPSYCH_MUSEUM.engine, T = E.traveler, cape = T.capeVerts, SL = T.sleeveVerts;
+  const grid = (cols, rows, c0, c1) => { const t = []; for (let j = 0; j < rows - 1; j++) for (let i = c0; i < c1; i++) { const a = j * cols + i; t.push([a, a + cols, a + 1], [a + 1, a + cols, a + cols + 1]); } return t; };
+  const edges = (tris) => { const s = new Set(), o = []; for (const t of tris) for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], key = a < b ? a * 4096 + b : b * 4096 + a; if (!s.has(key)) { s.add(key); o.push([a, b]); } } return o; };
+  const hit = (P, p, q, B, a, b, c) => {   // the edge p-q of P through the triangle a b c of B
+    const px = P[p * 3], py = P[p * 3 + 1], pz = P[p * 3 + 2], dx = P[q * 3] - px, dy = P[q * 3 + 1] - py, dz = P[q * 3 + 2] - pz;
+    const ax = B[a * 3], ay = B[a * 3 + 1], az = B[a * 3 + 2], ux = B[b * 3] - ax, uy = B[b * 3 + 1] - ay, uz = B[b * 3 + 2] - az, vx = B[c * 3] - ax, vy = B[c * 3 + 1] - ay, vz = B[c * 3 + 2] - az;
+    const hx = dy * vz - dz * vy, hy = dz * vx - dx * vz, hz = dx * vy - dy * vx, det = ux * hx + uy * hy + uz * hz;
+    if (Math.abs(det) < 1e-12) return false;
+    const f = 1 / det, sx = px - ax, sy = py - ay, sz = pz - az, u = f * (sx * hx + sy * hy + sz * hz);
+    if (u < 0 || u > 1) return false;
+    const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, v = f * (dx * qx + dy * qy + dz * qz);
+    if (v < 0 || u + v > 1) return false;
+    const t = f * (vx * qx + vy * qy + vz * qz); return t > 0 && t < 1; };
+  const crossings = (A, eA, B, tB) => { let n = 0;
+    const box = tB.map(t => { const b = [9, 9, 9, -9, -9, -9]; for (const v of t) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], B[v * 3 + k]); b[k + 3] = Math.max(b[k + 3], B[v * 3 + k]); } return b; });
+    for (const [p, q] of eA) for (let i = 0; i < tB.length; i++) { const b = box[i]; let out = false;
+      for (let k = 0; k < 3 && !out; k++) out = Math.max(A[p * 3 + k], A[q * 3 + k]) < b[k] || Math.min(A[p * 3 + k], A[q * 3 + k]) > b[k + 3];
+      if (!out && hit(A, p, q, B, tB[i][0], tB[i][1], tB[i][2])) n++; }
+    return n; };
+  if (!cape || cape.length !== 425 * 3 || !SL || SL.length !== 2 || SL[0].length !== 323 * 3) return null;
+  __museum.cape(opt); __museum.place(0, 0, 13, 0); __museum.tick(1.5, keys);
+  const sp = E.ctl.speed, run = Math.max(0, Math.min(1, (sp - E.MOVE.walk) / (E.MOVE.run - E.MOVE.walk))), n = Math.round((1.3 + 0.7 * run) / sp * 60);
+  const lo = new Float32Array(425).fill(9), hi = new Float32Array(425).fill(-9), half = [grid(25, 17, 0, 12), grid(25, 17, 12, 24)], halfE = half.map(edges), sT = grid(19, 17, 0, 18), sE = edges(sT);
+  let cross = 0;
+  for (let f = 0; f < n; f++) { __museum.tick(1 / 60, keys);
+    for (let v = 0; v < 425; v++) { lo[v] = Math.min(lo[v], cape[v * 3]); hi[v] = Math.max(hi[v], cape[v * 3]); }
+    SL.forEach((S, k) => { cross += crossings(S, sE, cape, half[k]) + crossings(cape, halfE[k], S, sT); }); }   // sleeves: her left, then her right
+  let R = 0, L = 0;
+  for (let v = 0; v < 425; v++) { const c = v % 25; if (c >= 22) R = Math.max(R, hi[v] - lo[v]); if (c <= 2) L = Math.max(L, hi[v] - lo[v]); }
+  __museum.cape('now');
+  return { speed: +sp.toFixed(2), cross, long: Math.round(R * 1000), short: Math.round(L * 1000) }; }"""
+def cape(pw):
+    mu = Museum(pw, args.base, w=1600, h=900, scale=2)
+    opts = mu.m("capes()")
+    check("cape: no option is in use unless one is switched on", mu.m("cape()") == "now" and opts[0]["id"] == "now", [o["id"] for o in opts])
+    for o in opts:
+        r = [mu.js(CAPE_TRY, [o["id"], k]) for k in (["KeyW", "ShiftLeft"], ["KeyW"])]
+        print("INFO cape %-5s outline sideways over a stride, long side / short side: walking %d / %d mm, running %d / %d mm; sleeve through the cape: walking %d, running %d   %s"
+              % (o["id"], r[0]["long"], r[0]["short"], r[1]["long"], r[1]["short"], r[0]["cross"], r[1]["cross"], o["label"]), flush=True)
+    # film strips from behind at the camera's defaults (5 m back, 16 degrees down): a row an option, eight frames a stride
+    if Image:
+        import io
+        CW, CH, NF, LAB = 230, 330, 8, 52
+        for gait, keys, per in (("walk", ["KeyW", "ShiftLeft"], 1.3 / 1.9 / 8), ("run", ["KeyW"], 2.0 / 5.2 / 8)):
+            sheet = Image.new("RGB", (CW * 2 * NF, (CH * 2 + LAB) * len(opts)), (24, 24, 24))
+            try:
+                from PIL import ImageDraw, ImageFont
+                draw = ImageDraw.Draw(sheet); font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34)
+            except Exception: draw = None
+            for row, o in enumerate(opts):
+                mu.js("(o) => { __museum.cape(o); __museum.place(0, 0, -22, 0); __museum.cam(0, 16, 1); }", o["id"]); mu.tick(1.6, keys)
+                y = row * (CH * 2 + LAB)
+                if draw: draw.text((16, y + 6), "%d  %s   (%s)" % (row + 1, o["label"], "walking, Shift held" if gait == "walk" else "running"), fill=(255, 255, 255), font=font)
+                for f in range(NF):
+                    n = max(2, round(per * 60)); mu.js("([s, k, d]) => __museum.tick(s, k, d)", [per, keys, per / n])
+                    t = mu.js("() => APPSYCH_MUSEUM.engine.traveler.root.position.toArray()")
+                    x, yy = mu.proj([t[0], t[1] + 0.82, t[2]])
+                    png = mu.page.screenshot(clip={"x": x - CW / 2, "y": yy - CH / 2, "width": CW, "height": CH})
+                    sheet.paste(Image.open(io.BytesIO(png)).convert("RGB"), (f * CW * 2, y + LAB))
+            sheet.save(os.path.join(args.out, "cape-strip-%s.png" % gait))
+        mu.m("cape('now')")
+    quiet(mu, "cape")
+    mu.close()
+
 def solve_circles(mu, tap):
     """Swap stones until every circle is one size; tap(slot) picks a stone."""
     d = mu.debug("stone-circles"); per = d["per"]; sizes = d["sizes"]; n = len(sizes) // per
@@ -703,7 +779,7 @@ def from_file(pw):
     quiet(mu, "file://")
     mu.close()
 
-GROUPS = [("engine", engine), ("garden", garden), ("light", light), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
+GROUPS = [("engine", engine), ("cape", cape), ("garden", garden), ("light", light), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
 with sync_playwright() as pw:
     for name, fn in GROUPS:
         if ONLY and name not in ONLY: continue
