@@ -69,13 +69,15 @@
   var TRY_SECONDS = 30, TRY_PRESSES = 15;
   // "Heuristic or algorithm?" challenge (tutorial)
   var CHALLENGE_LEVELS = ['easy', 'easy', 'easy', 'medium', 'medium', 'medium']; // shuffled
-  var QUALIFY_GAP = 4;          // use only boards where the algorithm takes ≥ fewest + 4
+  var QUALIFY_GAP = 4;          // use only boards where the algorithm takes ≥ fewest + 4, chased
+                                //   any way (all 8 turns): a short turned algorithm would read as one
   var CLASS_RUN_MIN = 6;        // switch point: the rest is a run of at least 6 presses,
   var CLASS_RUN_RATE = 0.75;    //   starting with an algorithm step, ≥ 75% algorithm steps
   var CLASS_SWITCH_AFTER = 3;   // Heuristic, then algorithm: switch after ≥ 3 presses, and
   var CLASS_PREFIX_MAX = 0.5;   //   fewer than half of the presses before it were algorithm steps
   var CLASS_ALGO_RATE = 0.8;    // Algorithm: a switch point and ≥ 80% algorithm steps overall
   var CLASS_HEUR_EXTRA = 2;     // Heuristic: solved within fewest possible + 2 moves
+  var CLASS_TURN_RUN = 7;       // a turned or mirrored run counts with ≥ 7 algorithm steps in its run
 
   var $ = function (id) { return document.getElementById(id); };
   var NS = 'http://www.w3.org/2000/svg';
@@ -305,26 +307,60 @@
     heuristic: 'Heuristic', algorithm: 'Algorithm',
     'switch': 'Heuristic, then algorithm', trial: 'Trial and error / unclear'
   };
+  // The board's 8 rotations and reflections, each a map from a cell to its new place. The
+  // algorithm works chased in any direction (its bottom-row rules turn with the board), so a run
+  // is replayed in each. dir: the way the player chased, for the evidence ("down" includes the
+  // left-right mirror, which only flips the bottom-row rules).
+  var TURNS = [[1, 0, 0, 1], [1, 0, 0, -1], [-1, 0, 0, 1], [-1, 0, 0, -1],
+    [0, 1, 1, 0], [0, 1, -1, 0], [0, -1, 1, 0], [0, -1, -1, 0]].map(function (m) {
+    var h = (N - 1) / 2, map = [];
+    for (var i = 0; i < N * N; i++) {
+      var dr = Math.floor(i / N) - h, dc = i % N - h;
+      map.push((m[0] * dr + m[1] * dc + h) * N + (m[2] * dr + m[3] * dc + h));
+    }
+    return { map: map, dir: m[0] === 1 ? 'down' : m[0] === -1 ? 'up' : m[1] === 1 ? 'right' : 'left' };
+  });
+  function turnBoard(b, t) { var o = []; b.forEach(function (v, i) { o[t.map[i]] = v; }); return o; }
+  // Algorithm steps in one turn of the run.
+  function algoFlags(start, presses, t) {
+    var b = turnBoard(start, t), st = makeStepper(ANY_METHOD);
+    return presses.map(function (i) { var j = t.map[i], ok = st.note(b, j); applyPress(b, j); return ok; });
+  }
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : /s$/.test(word) ? 'es' : 's'); }
-  function classify(start, presses, fewestN) {
-    var b = start.slice(), st = makeStepper(ANY_METHOD), flags = [];
-    presses.forEach(function (i) { flags.push(st.note(b, i)); applyPress(b, i); });
-    var n = presses.length, algo = flags.filter(Boolean).length, sw = -1, k;
+  // One turn's flags against the rules: where a steady run of algorithm steps starts (sw), the
+  // algorithm steps before it (pre) and in it (tail), and its slips. label: 'switch',
+  // 'algorithm' or null (heuristic or trial, decided by moves alone).
+  function judge(flags) {
+    var n = flags.length, algo = flags.filter(Boolean).length, sw = -1, k;
     for (k = 0; k + CLASS_RUN_MIN <= n; k++) {
       if (!flags[k]) continue;
       var rest = flags.slice(k), a = rest.filter(Boolean).length;
       if (a / rest.length >= CLASS_RUN_RATE) { sw = k; break; }
     }
     var pre = sw > 0 ? flags.slice(0, sw).filter(Boolean).length : 0;
-    var slips = sw >= 0 ? (n - sw) - flags.slice(sw).filter(Boolean).length : 0;
-    var label, evidence;
-    if (sw >= CLASS_SWITCH_AFTER && pre / sw < CLASS_PREFIX_MAX) {
-      label = 'switch';
-      evidence = plural(sw, 'press') + ' of your own, then the algorithm for ' + (n - sw) +
+    var tail = sw >= 0 ? algo - pre : 0, slips = sw >= 0 ? (n - sw) - tail : 0;
+    var label = sw >= CLASS_SWITCH_AFTER && pre / sw < CLASS_PREFIX_MAX ? 'switch'
+      : sw >= 0 && algo / n >= CLASS_ALGO_RATE ? 'algorithm' : null;
+    return { flags: flags, algo: algo, sw: sw, slips: slips, tail: tail, label: label };
+  }
+  // The run as dealt counts unless a turned or mirrored one is the algorithm with a run of at
+  // least CLASS_TURN_RUN algorithm steps (seven extra chances to match by accident need the
+  // higher bar) and more algorithm steps than the one chosen so far.
+  function classify(start, presses, fewestN) {
+    var n = presses.length, j = null;
+    TURNS.forEach(function (t, k) {
+      var r = judge(algoFlags(start, presses, t));
+      r.dir = t.dir;
+      if (!k) j = r;
+      else if (r.label && r.tail >= CLASS_TURN_RUN && (!j.label || r.algo > j.algo)) j = r;
+    });
+    var sw = j.sw, algo = j.algo, slips = j.slips, way = j.dir === 'down' ? '' : ', chasing ' + j.dir;
+    var label = j.label, evidence;
+    if (label === 'switch') {
+      evidence = plural(sw, 'press') + ' of your own, then the algorithm' + way + ' for ' + (n - sw) +
         (slips ? ' (' + plural(slips, 'slip') + ')' : '') + '.';
-    } else if (sw >= 0 && algo / n >= CLASS_ALGO_RATE) {
-      label = 'algorithm';
-      evidence = algo + ' of ' + plural(n, 'press') + ' were algorithm steps.';
+    } else if (label === 'algorithm') {
+      evidence = algo + ' of ' + plural(n, 'press') + ' were algorithm steps' + (way ? ' (' + way.slice(2) + ')' : '') + '.';
     } else if (n <= fewestN + CLASS_HEUR_EXTRA) {
       label = 'heuristic';
       evidence = plural(n, 'move') + '; fewest possible was ' + fewestN + '.';
@@ -333,7 +369,7 @@
       evidence = plural(n, 'move') + ' (fewest possible ' + fewestN + '), and ' + algo + ' of ' + n +
         ' presses were algorithm steps, with no steady run of them.';
     }
-    return { label: label, evidence: evidence, flags: flags, algoSteps: algo, switchAt: sw, slips: slips };
+    return { label: label, evidence: evidence, flags: j.flags, algoSteps: algo, switchAt: sw, slips: slips, dir: j.dir };
   }
 
   /* ---------- Sound (Web Audio) ---------- */
@@ -1130,10 +1166,16 @@
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  // Only boards the two approaches can be told apart on (algorithm ≥ fewest + QUALIFY_GAP).
+  // Only boards the two approaches can be told apart on: the algorithm ≥ fewest + QUALIFY_GAP in
+  // every turn, since the classifier also knows it chased up, left or right. About 13 Easy or 2
+  // Medium scrambles per board, a few milliseconds (Easy rarely has a long algorithm every way).
+  function qualifies(b) {
+    var f = fewest(b);
+    return TURNS.every(function (t) { return algorithmMoves(turnBoard(b, t)) >= f + QUALIFY_GAP; });
+  }
   function qualifyingBoard(level) {
     var b;
-    do { b = scramble(level, chRand); } while (algorithmMoves(b) < fewest(b) + QUALIFY_GAP);
+    do { b = scramble(level, chRand); } while (!qualifies(b));
     return b;
   }
   function chLoad(k) {
@@ -1236,6 +1278,9 @@
       html += '</p>';
     } else html += '<p>Challenge: not finished yet (step ' + stepNum('challenge') + ', ' + stepTitle('challenge') + ').</p>';
     html += '<p>One more algorithm: the <strong>Fewest possible</strong> number comes from the computer trying all 32 ways to press the top row, chasing each one, and keeping the shortest. That\'s an algorithm in the textbook sense, attempting all possible solutions until the correct one is found, but not one a person can run in their head.</p>';
+    // The challenge to turn the algorithm (outside "Going further", so it's seen); the classifier
+    // recognizes a turned run (TURNS).
+    html += '<p><strong>Try it another way.</strong> The algorithm works in any direction. On a Practice board, chase the lights up, left or right instead of down, then work out which presses fix the last line of lights.</p>';
     html += goingFurtherHtml();
     return html;
   }

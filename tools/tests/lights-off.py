@@ -21,6 +21,8 @@ From step 7g: a Practice solve per difficulty counts (one guided: with hints), a
 solved puzzle keeps the count; Timed solves (time on the pausable clock, New best!, a slower
 one keeps it), a round running out and the tutorial record nothing; the results window; ?seed's
 Test run line; storage blocked (no icon, no line). Solves here use solve(), not ?dev.
+From step 7h: the challenge played with the algorithm chased up, right and down (algorithm())
+reads as Algorithm each time, naming a turned direction; the wrap-up's turn-it challenge.
 """
 import argparse, os, re, sys
 from playwright.sync_api import sync_playwright
@@ -74,6 +76,26 @@ def solution(b):
     return None
 def solve(page):
     for i in solution(lit(page)): cell(page, i).click()
+def algorithm(b, turn=None):
+    """The taught algorithm's presses: chase down, the bottom-row rules, chase again. turn ("up" or
+    "right") runs it chased that way: on the board turned so it chases down, then turned back."""
+    T = {None: lambda i: i, "up": lambda i: (4 - i // 5) * 5 + i % 5, "right": lambda i: (i % 5) * 5 + i // 5}[turn]
+    bd = [0] * 25
+    for i in range(25): bd[T(i)] = b[i]
+    def flip(i):
+        r, c = divmod(i, 5)
+        for rr, cc in ((r, c), (r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+            if 0 <= rr < 5 and 0 <= cc < 5: bd[rr * 5 + cc] ^= 1
+    def chase(out):
+        for i in range(5, 25):
+            if bd[i - 5]: flip(i); out.append(i)
+    out = []
+    chase(out)
+    tops = [t for c, ts in ((0, (3, 4)), (1, (1, 4)), (2, (3,))) if bd[20 + c] for t in ts]
+    for t in tops: flip(t); out.append(t)
+    chase(out)
+    assert not any(bd)
+    return [T(i) for i in out]   # each turn here is its own inverse
 def lum(hexc):
     c = [int(hexc[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
@@ -502,6 +524,26 @@ with sync_playwright() as p:
     page = new_page(ctx, errors)
     page.goto(URL + "?mode=practice"); solve(page)
     check("storage blocked: no results icon, no line", not visible(page, "[data-ui=results]") and "Solved in" in text(page, "#pMsg") and not page.locator("#pMsg .result-line").count())
+    ctx.close()
+
+    # ---- The algorithm in any direction (step 7h) ----
+    # The challenge's six puzzles played with the algorithm chased up, right, then down: each one
+    # reads as Algorithm, and the evidence names the turned direction.
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = new_page(ctx, errors)
+    page.goto(URL + "?dev&seed=11"); jump(page, "challenge")
+    got = []
+    for k, turn in enumerate(["up", "right", None, "up", "right", None]):
+        for i in algorithm(lit(page), turn): cell(page, i).click()
+        page.wait_for_timeout(50)
+        msg = text(page, "#uMsg")
+        got.append((turn, msg.split("\n")[0], re.findall(r"\(chasing (up|right|down|left)\)", msg)))
+        page.click("[data-act=ch-next]" if k < 5 else "[data-act=ch-summary]"); page.wait_for_timeout(50)
+    check("turned: every puzzle reads as Algorithm", all(g[1].endswith(": Algorithm") for g in got), got)
+    check("turned: the evidence names the direction (none for down)", all(g[2] == ([g[0]] if g[0] else []) for g in got), got)
+    page.select_option("#devJump", "wrap"); page.wait_for_timeout(50)
+    check("wrap-up: the turn-it challenge", "Try it another way." in page.inner_text("#tutBody") and
+          "Try it another way." not in page.locator("#tutBody details").inner_text())
     ctx.close()
 
     check("no console errors or outside requests", not errors, errors[:5])
