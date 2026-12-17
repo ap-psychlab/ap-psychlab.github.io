@@ -121,6 +121,9 @@ main.eh {
   overflow: hidden;
   background: var(--eh-space);
   touch-action: none;
+  /* Nothing inside sets the stage's size. Saying so keeps a change in the HUD (the clock, once a second) from
+     making the browser lay out and redraw the whole ship, which showed as a slow frame every second. */
+  contain: strict;
 }
 .eh-stage:focus-visible { outline: 3px solid var(--heading); outline-offset: 2px; }
 /* Four stacked SVG layers (see script.js); each gets its own compositor layer so the static ship isn't repainted */

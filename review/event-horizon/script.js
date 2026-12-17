@@ -3,15 +3,15 @@
 // failed systems before the event horizon clock runs out.
 // Plan and handoff: project doc "plans/Event Horizon - Plan.md".
 // Built so far: step 1 (the ship drawn in vector, walking with keys, collisions on a walkable grid), step 1b
-// (angular plated hull, NASA-style black hole, command center moved right, chibi astronaut), step 2
-// (failures, alarms, repairs with Space, both clocks, the HUD, win and lose) and the lobed hull (an outline
-// that waves in and out like the folds of a brain; the plated hull is kept as a fallback, see Hull).
+// (angular plated hull, NASA-style black hole, command center moved right, chibi astronaut) and step 2
+// (failures, alarms, repairs with Space, both clocks, the HUD, win and lose). A second hull, traced from a
+// drawing, can be compared with the plated one (see Hull).
 //
 // URL options:
 //   ?dev     test tools: walkable-grid overlay, open all doors, jump to a room, player position, break or repair
 //            systems, set the clocks, skip to the next failure, invincible, freeze the clocks, pick the hull
 //   ?seed=N  repeatable failure order (N is any whole number)
-//   ?hull=lobes|plates  (with ?dev only) which hull to draw, for comparing the two; the test tools' Hull menu sets it
+//   ?hull=plates|trace  (with ?dev only) which hull to draw, for comparing the two; the test tools' Hull menu sets it
 (function () {
 'use strict';
 
@@ -397,19 +397,17 @@ function drawEngines(gUnder, gOver, gSky) {
    The rooms sit inside one outer shape, a brain seen from above. The hull is built in layers that step in toward
    the rooms, so the corners between the rooms and the outline fill with hull. Bottom up:
      armor   a dark rim past the outline (thicker below, for the 3/4 view), blue light panels, pink running lights
-     outer   the layer along the outline, in one of two styles (HULL_STYLE):
-               lobes   rounded lobes that overlap like scales, front over back, so the outline waves in and out
-                       like the folds of a brain (HULL_LOBES along LOBE_GUIDE)
-               plates  angular plates with gentle bumps and small gaps on a smooth oval (HULL_BUMPS along
-                       HULL_SHAPE): the step 1b hull, kept as a fallback
+     outer   the layer along the outline
      middle  a layer stepped in from the outline (MID) that fills the corners, with seams, slots, lights and hatches
-     inner   a raised layer that hugs the rooms (HUG past each room's floor), clipped inside the middle layer
-   The side engines and the bridge sit between the outer and middle layers (see Engines). Each style has a guide
-   line for the top half of the ship (back notch → front notch); every layer is that line moved along its
-   normals, with facets at the same places along it so the layers stay parallel, and the bottom half mirrors
-   the top. */
-const HULL_STYLES = ['lobes', 'plates'];
-const HULL_DEFAULT = 'lobes';      // change to 'plates' to go back to the step 1b hull
+     inner   a raised layer that hugs the rooms (HUG past each room's floor), kept inside the middle layer
+   The side engines and the bridge sit between the outer and middle layers (see Engines). The top half is drawn
+   and the bottom half mirrors it. Two styles (HULL_STYLE):
+     plates  a smooth oval (HULL_SHAPE) with angular plates along it (HULL_BUMPS). Every layer is the oval moved
+             along its normals, with facets at the same places along it so the layers stay parallel.
+     trace   the outline traced from a drawing (HULL_TRACE). Its layers are the same outline moved inward, cut out
+             with wide strokes (clips and masks), so they follow every bend and fold of it. */
+const HULL_STYLES = ['plates', 'trace'];
+const HULL_DEFAULT = 'plates';
 const HULL_STYLE = DEV && HULL_STYLES.includes(params.get('hull')) ? params.get('hull') : HULL_DEFAULT;
 const HULL = {
   FACET: 78,      // straight facets along the guide line, about this long
@@ -420,30 +418,6 @@ const HULL = {
   MID: -26,       // middle layer's outer edge
   HUG: 54,        // inner layer: reach past each room's floor (the wall tops end at 29.5)
   GAP: 10, CHAMFER: 7
-};
-
-// --- Lobes style ---
-// The guide line: control points of a smooth curve (a cubic B-spline, so it passes near them, not through them)
-// from the back notch to the front notch. It is the line the folds between lobes sit on; it dips between the
-// three masses of the ship (around the engine room, life support and the command center) and at both ends,
-// where the main engine and the bridge sit. Keep it 62 or more from every floor, so the middle layer clears the
-// wall tops (?dev warns in the console when it doesn't), and gently curved: bends tighter than the layers are
-// deep (about 45) make the layers cross themselves.
-const LOBE_GUIDE = [[180, 512], [150, 440], [156, 385], [190, 330], [235, 265], [290, 212], [350, 165], [420, 130],
-  [500, 108], [580, 98], [650, 108], [720, 95], [790, 85], [850, 83], [920, 86], [990, 97], [1050, 128],
-  [1085, 150], [1130, 132], [1190, 124], [1260, 140], [1330, 180], [1392, 236], [1445, 302], [1480, 374],
-  [1498, 446], [1452, 512]];
-// Lobes along the top half, back → front: [x, y, rise, lit]. Each lobe runs from the previous one's end to the
-// point of the guide line nearest (x, y) and stands `rise` past it at its highest; lit adds a blue light panel.
-const HULL_LOBES = [[190, 330, 24, 0], [243, 264, 14, 1], [355, 165, 26, 0], [447, 125, 16, 0], [569, 102, 26, 0],
-  [652, 104, 14, 1], [745, 92, 16, 0], [934, 91, 24, 0], [1000, 105, 12, 1], [1082, 145, 18, 0], [1231, 134, 26, 0],
-  [1307, 170, 14, 1], [1412, 266, 26, 0], [1458, 338, 14, 1], [1452, 512, 26, 0]];
-const LOBE = {
-  ARMOR: 11,      // armor rim past the lobes
-  ROUND: 2.6,     // a lobe's outline: 2 = half an ellipse; higher flattens the top and squares the shoulders
-  OVER: 10,       // how far each end of a lobe reaches past its fold (the lobe ahead covers the overlap)
-  FLOOR: -34,     // where a lobe's ends come down to (under the middle layer)
-  RIM: 4, SEAM: 13   // the light rim and the seam inside each lobe's edge
 };
 
 // --- Plates style ---
@@ -457,6 +431,31 @@ const HULL_SHAPE = {
 // Outer plates along the top half, back notch → front notch: [share of the length, outward step].
 // Steps of 10–13 are the gentle bumps; small steps leave the armor (and its light panels) showing.
 const HULL_BUMPS = [[.65, 4], [1, 16], [.75, 2], [1.15, 17], [.8, 2], [1.2, 16], [.8, 2], [1.1, 17], [.75, 3], [.6, 12]];
+
+// --- Trace style ---
+// The hull's outline, top half, back → front, as x, y pairs. It is the outer contour of the ship drawing
+// "84c2809c-bitmap.svg" (a brain-shaped ship seen from above, bridge up), from the shoulder behind its side engine
+// round to the fold beside its bridge: turned a quarter turn so the bridge points right, then stretched to go
+// around the rooms (7.6 along the ship, 5.72 across; the drawing's ship is shorter for its width). The first 18
+// points (the back corner and back edge, where the drawing has its engines) and the last 5 (the notch the bridge
+// sits in) are drawn to fit this ship's engines and bridge. Keep it 62 or more from every floor, so the middle
+// layer clears the wall tops (?dev warns in the console when it doesn't).
+const HULL_TRACE = [
+  174, 512, 171, 466, 171, 438, 172, 420, 175, 383, 177, 366, 181, 348, 187, 323, 199, 292, 217, 234, 226, 209,
+  233, 193, 241, 179, 251, 166, 256, 160, 268, 149, 282, 141, 289, 138, 297, 135, 319, 130, 329, 127, 347, 114,
+  356, 109, 363, 106, 375, 102, 406, 95, 436, 90, 468, 88, 527, 86, 568, 65, 579, 60, 589, 58, 600, 57, 639, 56,
+  708, 57, 731, 58, 740, 60, 754, 66, 764, 68, 848, 74, 889, 78, 934, 84, 953, 83, 970, 86, 983, 89, 996, 92,
+  1018, 101, 1039, 113, 1062, 129, 1091, 131, 1101, 132, 1107, 135, 1121, 144, 1126, 146, 1175, 157, 1187, 160,
+  1195, 164, 1200, 167, 1204, 171, 1208, 177, 1212, 187, 1234, 195, 1247, 200, 1303, 230, 1306, 232, 1316, 246,
+  1319, 249, 1326, 253, 1346, 259, 1351, 261, 1357, 266, 1370, 280, 1376, 285, 1393, 294, 1450, 323, 1461, 332,
+  1469, 341, 1476, 352, 1480, 362, 1482, 372, 1482, 383, 1480, 393, 1477, 401, 1463, 427, 1464, 429, 1459, 446,
+  1455, 471, 1453, 492, 1452, 512];
+const TRACE = {
+  FOLD: 12,          // a bend inward of this many degrees or more (over 24 along the outline) is a fold
+  DIVIDE: 28,        // length of the line across the outer layer at each fold
+  RIM: 5.5, SEAM: 13, // the light rim and the seam inside the outer layer's edge
+  HATCH: [1106, 204] // the top hatch on the middle layer (the plates style has it at 1166, 206)
+};
 
 // shapes the inner layer wraps: [shape (top half), symmetric already?]; each room's convex outline, offset by HUG
 const HUG_SHAPES = [
@@ -511,17 +510,6 @@ function plateGuide() {            // a rounded oval, fuller at the back, with a
   }
   return dense;
 }
-function lobeGuide() {             // the B-spline through LOBE_GUIDE; mirrored end points make it cross the center line squarely
-  const G = LOBE_GUIDE, P = [mirror(G[1]), ...G, mirror(G[G.length - 2])], dense = [];
-  for (let i = 0; i + 3 < P.length; i++) {
-    for (let k = 0; k < (i + 4 < P.length ? 40 : 41); k++) {
-      const t = k / 40, w = [(1 - t) ** 3, 3 * t ** 3 - 6 * t * t + 4, -3 * t ** 3 + 3 * t * t + 3 * t + 1, t ** 3];
-      const v = (c) => (w[0] * P[i][c] + w[1] * P[i + 1][c] + w[2] * P[i + 2][c] + w[3] * P[i + 3][c]) / 6;
-      dense.push([v(0), Math.min(v(1), SHIP_H / 2)]);
-    }
-  }
-  return dense;
-}
 
 // Shared drawing tools for one guide line: at(s) is the point at arc length s, off(p, d) moves it d along its normal
 function hullKit(base) {
@@ -538,74 +526,17 @@ function hullKit(base) {
   const layer = (dd) => close(facets.map((v) => off(at(v), dd)));
   return { base, total, at, off, stops, flip, both, close, d, tilt, facets, layer };
 }
+const nearFloor = (x, y, r) => FLOORS.some((f) => inPoly(x, y, f.poly) || f.poly.some((q, i) => {
+  const b = f.poly[(i + 1) % f.poly.length], vx = b[0] - q[0], vy = b[1] - q[1];
+  const u = Math.max(0, Math.min(1, ((x - q[0]) * vx + (y - q[1]) * vy) / (vx * vx + vy * vy)));
+  return Math.hypot(x - q[0] - u * vx, y - q[1] - u * vy) < r;
+}));
 
 function drawHull(gLow, gHigh) {
-  const lobes = HULL_STYLE === 'lobes', K = hullKit(hullCurve(lobes ? lobeGuide() : plateGuide()));
-  (lobes ? drawHullLobes : drawHullPlates)(K, gLow);
-  drawHullInner(K, gHigh);
-}
-
-// Armor and the outer layer, lobes style
-function drawHullLobes(K, g) {
-  const { base, total, off, stops, flip, close, d, tilt } = K, o = C.outline, L = LOBE;
-  const at = (s) => {              // between the guide line's points, so the lobes' edges come out smooth
-    const v = Math.max(0, Math.min(total, s)) / total * (base.length - 1), i = Math.min(base.length - 2, Math.floor(v)), u = v - i, a = base[i], b = base[i + 1];
-    return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, nx: a.nx + (b.nx - a.nx) * u, ny: a.ny + (b.ny - a.ny) * u };
-  };
-  const shape = (u) => Math.pow(1 - Math.pow(Math.abs(2 * u - 1), L.ROUND), 1 / L.ROUND);   // 0 at both ends, 1 in the middle
-  let s0 = 0;
-  const lobes = HULL_LOBES.map(([x, y, rise, lit], i) => {
-    let s1 = total;
-    if (i < HULL_LOBES.length - 1) s1 = base.reduce((best, p) => (Math.hypot(p.x - x, p.y - y) < Math.hypot(best.x - x, best.y - y) ? p : best)).s;
-    const q = { a: s0 - L.OVER, b: s1 + L.OVER, rise, lit };
-    s0 = s1;
-    q.h = (s) => L.FLOOR + (rise - L.FLOOR) * shape(Math.max(0, Math.min(1, (s - q.a) / (q.b - q.a))));
-    // the edge: closer points toward the ends, where it turns fastest
-    const n = Math.max(12, Math.round((q.b - q.a) / 5));
-    q.edge = Array.from({ length: n + 1 }, (_, k) => { const s = q.a + (q.b - q.a) * (1 - Math.cos(Math.PI * k / n)) / 2; return off(at(s), q.h(s)); });
-    q.poly = q.edge.concat(stops(q.a, q.b, 24).reverse().map((v) => off(at(v), L.FLOOR)));
-    return q;
-  });
-  // a line moved toward the inside of the ship by k, each point along its own normal
-  const inset = (line, k) => line.map((p, i) => {
-    const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    return [p[0] - (b[1] - a[1]) / l * k, Math.min(p[1] + (b[0] - a[0]) / l * k, SHIP_H / 2)];
-  });
-  const halves = [false, true];
-
-  // 1. Armor: the lobes and the body grown by ARMOR (wide strokes), with a dropped copy for the underside; a
-  //    pink running light in each fold and blue light panels past the lit lobes
-  const body = close(stops(0, total, 12).map((v) => off(at(v), 0)));
-  const shapes = `<path d="${d(body)}"/>` + lobes.map((q) => halves.map((m) => `<path d="${d(flip(q.poly, m))}"/>`).join('')).join('');
-  const grown = (fill, dy) => `<g transform="translate(0 ${dy})" stroke-linejoin="round"><g fill="${o}" stroke="${o}" stroke-width="${2 * L.ARMOR + 9}">${shapes}</g>` +
-    `<g fill="${fill}" stroke="${fill}" stroke-width="${2 * L.ARMOR}">${shapes}</g></g>`;
-  let run = '', panels = '';
-  lobes.slice(0, -1).forEach((q, i) => {
-    const r = lobes[i + 1];
-    let lo = r.a, hi = q.b;            // the fold: where the two edges cross
-    for (let k = 0; k < 20; k++) { const mid = (lo + hi) / 2; if (q.h(mid) > r.h(mid)) lo = mid; else hi = mid; }
-    halves.forEach((m) => { const c = flip([off(at(lo), q.h(lo) + 7)], m)[0]; run += `<rect x="-4.5" y="-2" width="9" height="4" rx="2" transform="translate(${f1(c[0])} ${f1(c[1])}) rotate(${tilt(lo, m)})"/>`; });
-  });
-  lobes.forEach((q) => {
-    if (!q.lit) return;
-    const n = q.edge.length, a = inset(q.edge, -(L.ARMOR / 2 + 1)).slice(Math.round(n * .3), Math.round(n * .7) + 1);
-    halves.forEach((m) => { panels += `<path d="${d(flip(a, m), false)}" stroke-dasharray="30 8"/>`; });
-  });
-  add(g, `${grown(C.armordark, HULL.UNDER)}${grown(C.armor, 0)}
-    <g fill="none" stroke-linecap="round"><g stroke="${o}" stroke-width="7">${panels}</g><g stroke="${C.hullblue}" stroke-width="3.6">${panels}</g></g>
-    <g fill="${C.pink}" stroke="${o}" stroke-width="1.2">${run}</g>`);
-
-  // 2. Lobes, back to front, so each one covers the end of the one behind it: side face, top, light rim along
-  //    the edge and a seam inside it
-  let out = '';
-  lobes.forEach((q) => halves.forEach((m) => {
-    const p = flip(q.poly, m);
-    out += `<path d="${d(p.map(([x, y]) => [x, y + HULL.DROP]))}" fill="${C.hullside}" stroke="${o}" stroke-width="4"/>
-      <path d="${d(p)}" fill="${C.hull}" stroke="${o}" stroke-width="4"/>
-      <path d="${d(flip(inset(q.edge, L.RIM), m), false)}" fill="none" stroke="${C.hullrim}" stroke-width="3.4"/>
-      <path d="${d(flip(inset(q.edge, L.SEAM), m), false)}" fill="none" stroke="${C.hullseam}" stroke-width="2"/>`;
-  }));
-  add(g, `<g stroke-linejoin="round" stroke-linecap="round">${out}</g>`);
+  const trace = HULL_STYLE === 'trace', K = hullKit(hullCurve(trace ? tracePoints() : plateGuide()));
+  if (DEV && K.base.some((p) => nearFloor(p.x, p.y, W_BAND + 10 - HULL.MID))) console.warn('Event Horizon: the hull outline is too close to a floor for the middle layer');
+  if (trace) drawHullTrace(K, gLow, gHigh);
+  else { drawHullPlates(K, gLow); drawHullInner(K, gHigh); }
 }
 
 // Armor and the outer layer, plates style
@@ -670,34 +601,51 @@ function drawHullPlates(K, gLow) {
     <g fill="${C.hullrivet}">${bolts}</g>`);
 }
 
-// The middle and inner layers (both styles)
+// The middle and inner layers, plates style
 function drawHullInner(K, gHigh) {
-  const { total, at, off, flip, both, d, tilt, facets, layer } = K, o = C.outline;
+  const { total, at, off, flip, both, d, facets, layer } = K, o = C.outline;
   // a layer: its side face (dropped copy), then its top, both outlined
   const slab = (poly, fill, side) => `<path d="${d(poly.map(([x, y]) => [x, y + HULL.DROP]))}" fill="${side}" stroke="${o}" stroke-width="4" stroke-linejoin="round"/>` +
     `<path d="${d(poly)}" fill="${fill}" stroke="${o}" stroke-width="4" stroke-linejoin="round"/>`;
-  const nearFloor = (x, y, r) => FLOORS.some((f) => inPoly(x, y, f.poly) || f.poly.some((q, i) => {
-    const b = f.poly[(i + 1) % f.poly.length], vx = b[0] - q[0], vy = b[1] - q[1];
-    const u = Math.max(0, Math.min(1, ((x - q[0]) * vx + (y - q[1]) * vy) / (vx * vx + vy * vy)));
-    return Math.hypot(x - q[0] - u * vx, y - q[1] - u * vy) < r;
-  }));
-
   // 3. Middle layer: stepped in from the outline, filling the corners; seams, slots, rivets, lights, hatches
-  const hugs = HUG_SHAPES.flatMap(([shape, sym]) => {
+  const hugs = hullHugs();
+  const midRim = both((m) => `<path d="${d(flip(facets.map((v) => off(at(v), HULL.MID - 4)), m), false)}"/>`);
+  add(gHigh, `${slab(layer(HULL.MID), C.hull, C.hullside)}
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${C.hullrim}" stroke-width="3">${midRim}</g>
+      ${hullDetails(K, hugs, (v, dd) => off(at(v), HULL.MID + dd), total)}`);
+  // 4. Inner layer: hugs the rooms (one outline around all of them: outlines first, then fills), raised above
+  //    the middle layer with its own side face, and kept inside the middle layer's edge
+  add(DEFS, `<clipPath id="eh-hugclip"><path d="${d(layer(HULL.MID - 8))}"/></clipPath>`);
+  add(gHigh, `<g clip-path="url(#eh-hugclip)">${hugUnion(hugs)}</g>`);
+}
+// The room-hugging shapes of the inner layer, and their drawing: one outline around all of them (outlines first,
+// then fills), with a dropped copy for the side face
+function hullHugs() {
+  return HUG_SHAPES.flatMap(([shape, sym]) => {
     const p = offsetPoly(convexHull(shape()), HULL.HUG);
     return sym ? [p] : [p, p.map(mirror)];
   });
+}
+function hugUnion(hugs) {
+  const o = C.outline, P = (q) => `<polygon points="${pts(q)}"/>`;
+  const union = (fill, dy) => `<g transform="translate(0 ${dy})"><g fill="${o}" stroke="${o}" stroke-width="8" stroke-linejoin="miter">${hugs.map(P).join('')}</g>` +
+    `<g fill="${fill}">${hugs.map(P).join('')}</g></g>`;
+  return union(C.hullside, HULL.DROP) + union(C.hull, 0);
+}
+// Details on the middle layer, every 40 along the outline where the layer is open (not under the inner layer or
+// near a floor): seams, slots, rivets and lights in turn, then the two hatches. spot(v, dd) is the point dd
+// inside the middle layer's edge at arc length v. The markup continues an open <g> of line settings.
+function hullDetails(K, hugs, spot, total, hatchAt) {
+  const { flip, both, d, tilt } = K, o = C.outline;
   const underHug = (x, y) => hugs.some((q) => inPoly(x, y, q));
-  if (DEV && K.base.some((p) => nearFloor(p.x, p.y, W_BAND + 10 - HULL.MID))) console.warn('Event Horizon: the hull guide line is too close to a floor for the middle layer');
-  let midRim = both((m) => `<path d="${d(flip(facets.map((v) => off(at(v), HULL.MID - 4)), m), false)}"/>`);
   let mSeams = '', slots = '', dots = '', rivets = '', k = 0;
   for (let v = 30; v < total - 30; v += 40) {
-    const c = off(at(v), HULL.MID - 16);
-    if (underHug(c[0], c[1]) || nearFloor(c[0], c[1], W_BAND + 14)) continue;
+    const c = spot(v, -16);
+    if (!c || underHug(c[0], c[1]) || nearFloor(c[0], c[1], W_BAND + 14)) continue;
     const kind = k++ % 4;
     both((m) => {
       const q = flip([c], m)[0], tr = `translate(${f1(q[0])} ${f1(q[1])}) rotate(${tilt(v, m)})`;
-      if (kind === 0) mSeams += `<path d="${d(flip([off(at(v), HULL.MID - 4), off(at(v), HULL.MID - 30)], m), false)}"/>`;
+      if (kind === 0) mSeams += `<path d="${d(flip([spot(v, -4), spot(v, -30)], m), false)}"/>`;
       else if (kind === 1) slots += `<g transform="${tr}"><rect x="-11" y="-3.2" width="22" height="6.4" rx="3.2"/><rect x="-7.5" y="-1" width="15" height="2" rx="1" fill="${C.armorlit}" stroke="none"/></g>`;
       else if (kind === 2) rivets += `<g transform="${tr}"><circle cx="-7" r="1.6"/><circle r="1.6"/><circle cx="7" r="1.6"/></g>`;
       else dots += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="2.6" fill="${k % 8 === 0 ? C.cyan : C.pink}"/>`;
@@ -705,26 +653,90 @@ function drawHullInner(K, gHigh) {
     });
   }
   // hull hatches in the open stretch between life support and the command center
-  const hatch = (y) => `<g transform="translate(1166 ${y})">
+  const [hx, hy] = hatchAt || [1166, 206];
+  const hatch = (y) => `<g transform="translate(${hx} ${y})">
       <rect x="-40" y="-14" width="80" height="28" rx="6" fill="${C.hullside}" stroke="${o}" stroke-width="2.5"/>
       <rect x="-34" y="-9" width="42" height="18" rx="3" fill="url(#eh-grate)" stroke="${o}" stroke-width="1.5"/>
       <rect x="13" y="-9" width="21" height="18" rx="3" fill="${C.armor}" stroke="${o}" stroke-width="1.5"/>
       <circle cx="19" cy="0" r="2.6" fill="${C.cyan}"/><circle cx="28" cy="0" r="2.6" fill="${C.pink}"/></g>`;
-  add(gHigh, `${slab(layer(HULL.MID), C.hull, C.hullside)}
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${C.hullrim}" stroke-width="3">${midRim}</g>
-      <g stroke="${C.hullseam}" stroke-width="2.2">${mSeams}</g></g>
+  return `<g stroke="${C.hullseam}" stroke-width="2.2">${mSeams}</g></g>
     <g fill="${C.armor}" stroke="${o}" stroke-width="1.4">${slots}</g>
     <g fill="${C.hullrivet}">${rivets}</g>
     <g stroke="${o}" stroke-width="1.3">${dots}</g>
-    ${hatch(206)}${hatch(SHIP_H - 206)}`);
+    ${hatch(hy)}${hatch(SHIP_H - hy)}`;
+}
 
-  // 4. Inner layer: hugs the rooms (one outline around all of them: outlines first, then fills), raised above
-  //    the middle layer with its own side face, and kept inside the middle layer's edge
-  add(DEFS, `<clipPath id="eh-hugclip"><path d="${d(layer(HULL.MID - 8))}"/></clipPath>`);
-  const P = (q) => `<polygon points="${pts(q)}"/>`;
-  const union = (fill, dy) => `<g transform="translate(0 ${dy})"><g fill="${o}" stroke="${o}" stroke-width="8" stroke-linejoin="miter">${hugs.map(P).join('')}</g>` +
-    `<g fill="${fill}">${hugs.map(P).join('')}</g></g>`;
-  add(gHigh, `<g clip-path="url(#eh-hugclip)">${union(C.hullside, HULL.DROP)}${union(C.hull, 0)}</g>`);
+// --- Trace style ---
+function tracePoints() { return Array.from({ length: HULL_TRACE.length / 2 }, (_, i) => [HULL_TRACE[2 * i], HULL_TRACE[2 * i + 1]]); }
+// Every layer is cut from the one traced outline (#eh-trace): a stroke 2w wide, clipped to the outline's inside,
+// paints the band from the edge to w inside it, and a mask that fills the outline white and strokes it black
+// keeps what is w or more inside. So the layers' edges run parallel to the outline, folds included.
+function drawHullTrace(K, gLow, gHigh) {
+  const { base, total, at, off, flip, both, d, tilt } = K, o = C.outline, A = HULL.ARMOR, MID = -HULL.MID, T = TRACE;
+  const top = tracePoints(), ring = top.concat(top.slice(1, -1).reverse().map(mirror));
+  const use = (attrs) => `<use href="#eh-trace" ${attrs}/>`;
+  const inside = [MID - 2, MID + 2, MID + 5, MID + 8];   // the middle layer's outline, top and light rim; the inner layer's limit
+  add(DEFS, `<path id="eh-trace" d="${d(ring)}"/><clipPath id="eh-traceclip">${use('')}</clipPath>` +
+    inside.map((w) => `<mask id="eh-in${w}" maskUnits="userSpaceOnUse" x="0" y="-20" width="${SHIP_W + 80}" height="${SHIP_H + 40}">${use(`fill="#fff" stroke="#000" stroke-width="${2 * w}" stroke-linejoin="round"`)}</mask>`).join(''));
+  const deep = (fill, w) => `<rect x="0" y="-20" width="${SHIP_W + 80}" height="${SHIP_H + 40}" fill="${fill}" mask="url(#eh-in${w})"/>`;
+  // the outline's direction over a longer stretch (the folds don't turn it): [nx, ny] at arc length s
+  const n = base.length - 1, idx = (s) => Math.round(Math.max(0, Math.min(total, s)) / total * n);
+  const smooth = (s) => { const a = base[Math.max(0, idx(s) - 12)], b = base[Math.min(n, idx(s) + 12)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return [(b.y - a.y) / l, -(b.x - a.x) / l]; };
+  const inward = (s, dd) => { const p = at(s), q = smooth(s); return [p.x - q[0] * dd, Math.min(p.y - q[1] * dd, SHIP_H / 2)]; };
+  // folds: where the outline bends inward sharply; the sharpest point of each bend
+  const bend = base.map((p, i) => {
+    if (i < 6 || i > n - 6) return 0;
+    const a = base[i - 6], b = base[i + 6], ux = p.x - a.x, uy = p.y - a.y, vx = b.x - p.x, vy = b.y - p.y;
+    return Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) * 180 / Math.PI;   // below 0 = inward
+  });
+  const folds = [];
+  bend.forEach((a, i) => {
+    if (a > -T.FOLD || bend.slice(Math.max(0, i - 12), i + 13).some((b) => b < a)) return;
+    if (!folds.length || base[i].s - folds[folds.length - 1] > 30) folds.push(base[i].s);
+  });
+
+  // 1. Armor: the outline grown by ARMOR (a wide stroke), with a dropped copy for the underside; a pink running
+  //    light in each fold and blue light panels along every other stretch between folds (on the bottom half
+  //    both sit DROP lower, clear of the outer layer's side face)
+  const grown = (fill, dy) => `<g transform="translate(0 ${dy})" stroke-linejoin="round">${use(`fill="${o}" stroke="${o}" stroke-width="${2 * A + 9}"`)}${use(`fill="${fill}" stroke="${fill}" stroke-width="${2 * A}"`)}</g>`;
+  let run = '', panels = '', lines = '';
+  folds.forEach((s) => {
+    run += both((m) => { const c = flip([off(at(s), A / 2 + 3)], m)[0]; return `<rect x="-4.5" y="-2" width="9" height="4" rx="2" transform="translate(${f1(c[0])} ${f1(c[1] + (m ? HULL.DROP : 0))}) rotate(${tilt(s, m)})"/>`; });
+    lines += both((m) => `<path d="${d(flip([inward(s, 0), inward(s, T.DIVIDE)], m), false)}"/>`);
+  });
+  [0, ...folds, total].forEach((s, i, all) => {
+    const e = all[i + 1];
+    if (i % 2 === 0 || e === undefined || e - s < 90) return;
+    const a = [];
+    for (let v = s + 26; v <= e - 26; v += 6) a.push(inward(v, -(A / 2 + .5)));
+    panels += both((m) => `<path d="${d(flip(a, m), false)}"${m ? ` transform="translate(0 ${HULL.DROP})"` : ''} stroke-dasharray="${e - s > 160 ? '30 8' : '14 7'}"/>`);
+  });
+  // 2. Outer layer: side face, top, a seam and a light rim inside its edge, a line across it at each fold
+  add(gLow, `${grown(C.armordark, HULL.UNDER)}${grown(C.armor, 0)}
+    <g fill="none" stroke-linecap="round"><g stroke="${o}" stroke-width="7">${panels}</g><g stroke="${C.hullblue}" stroke-width="3.6">${panels}</g></g>
+    <g fill="${C.pink}" stroke="${o}" stroke-width="1.2">${run}</g>
+    <g transform="translate(0 ${HULL.DROP})">${use(`fill="${C.hullside}" stroke="${o}" stroke-width="4" stroke-linejoin="round"`)}</g>
+    ${use(`fill="${C.hull}"`)}
+    <g clip-path="url(#eh-traceclip)" fill="none" stroke-linejoin="round">${use(`stroke="${C.hullseam}" stroke-width="${2 * T.SEAM + 2}"`)}${use(`stroke="${C.hull}" stroke-width="${2 * T.SEAM - 2}"`)}${use(`stroke="${C.hullrim}" stroke-width="${2 * T.RIM}"`)}</g>
+    <g fill="none" stroke="${o}" stroke-width="3.5" stroke-linecap="round">${lines}</g>
+    ${use(`fill="none" stroke="${o}" stroke-width="4" stroke-linejoin="round"`)}`);
+
+  // 3. Middle layer: MID inside the outline, with its side face, outline and light rim; the same details as the
+  //    plates style, placed along the outline's longer direction and only where the layer is really that deep
+  const hugs = hullHugs();
+  const far = (c, r) => !ring.some((q, i) => {
+    const b = ring[(i + 1) % ring.length], vx = b[0] - q[0], vy = b[1] - q[1];
+    const u = Math.max(0, Math.min(1, ((c[0] - q[0]) * vx + (c[1] - q[1]) * vy) / (vx * vx + vy * vy || 1)));
+    return Math.hypot(c[0] - q[0] - u * vx, c[1] - q[1] - u * vy) < r;
+  });
+  const spot = (v, dd) => (far(inward(v, MID + 16), MID + 12) ? inward(v, MID - dd) : null);   // null where the layer isn't that deep
+  const tiltS = (s, m) => { const q = smooth(s), a = Math.atan2(q[0], -q[1]) * 180 / Math.PI; return f1(m ? -a : a); };
+  add(gHigh, `<g transform="translate(0 ${HULL.DROP})">${deep(o, inside[0])}${deep(C.hullside, inside[1])}</g>
+    ${deep(o, inside[0])}${deep(C.hullrim, inside[1])}${deep(C.hull, inside[2])}
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      ${hullDetails({ ...K, tilt: tiltS }, hugs, spot, total, T.HATCH)}`);
+  // 4. Inner layer: hugs the rooms, kept inside the middle layer's edge
+  add(gHigh, `<g mask="url(#eh-in${inside[3]})">${hugUnion(hugs)}</g>`);
 }
 
 /* ==== SECTION: Wall tops, floors and wall faces ==== */
