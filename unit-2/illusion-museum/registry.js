@@ -5,8 +5,8 @@
  * whatever is registered. A new one is a new file plus one <script> line in index.html, in this
  * order:
  *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, traveler.js, fox.js,
- *   moon.js, directory.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (scene,
- *   controller, companion, exhibits, puzzles, sampler, input, dev), script.js
+ *   moon.js, directory.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
+ *   PARTS in script.js), script.js
  * (topics.js, terms.js, ui.js and term-help.js come first: the placards' term help.)
  * (Classic scripts, not ES modules, because pages must work from file://.)
  *
@@ -59,6 +59,17 @@
  *             (walls, floors, columns, anything to walk on or bump into) through ctx.kit's
  *             box()/wbox() or ctx.collide (ctx: below). Colliders are made in build(), not listed
  *             in a field, so a wall's mesh and its shape come from the same numbers.
+ *   portals   the opening(s) this room is entered through, so the engine can leave it undrawn
+ *             while it's out of sight (engine/sight.js): [{ to: roomId, at, w, h, y }], each a
+ *             rectangle across the opening in the room's own frame: at metres out along its
+ *             bearing, w wide (centred on its axis), from y (0 if left out) up h. It must cover
+ *             the whole opening (an arch: its width and the height of its top) and say which
+ *             room is on the other side. A room names only its own way in (the hub names none:
+ *             portals: []); a room on its own, reached without an opening, gives []. Left out,
+ *             the room is always drawn and nothing is hidden while the camera is in it
+ *   roofed, unseen   a room open to the sky (kind "space", unless roofed: true) sees other rooms'
+ *             outsides over its walls, so while it's in sight every room is drawn except the
+ *             ids in unseen: [roomId, …], the ones that can't be seen from anywhere in it
  *   below     optional: [[[x, z], …], …], polygons where the room reaches below the ground
  *             (the twisting hall's corners as it rolls, the upside-down wing hanging from its
  *             floor). The hub cuts them out of the ground outside, which would otherwise show
@@ -368,6 +379,15 @@ window.APPSYCH_MUSEUM = (function () {
       (r.skips || []).forEach(function (sk, si) {
         if (!sk || !isPoint(sk.at, 3) || !isPoint(sk.to, 3) || typeof sk.label !== 'string') p('error', w + ', skip ' + (si + 1), 'a skip needs at and to [x, y, z] and a label', r);
       });
+      if (r.portals != null) {
+        if (!Array.isArray(r.portals)) p('error', w, 'portals must be a list', r);
+        else r.portals.forEach(function (po, pi) {
+          var pw = w + ', portal ' + (pi + 1);
+          if (!po || !(po.w > 0) || !(po.h > 0) || typeof po.at !== 'number' || (po.y != null && typeof po.y !== 'number')) p('error', pw, 'a portal needs to, at, w and h (metres; y optional)', r);
+          else if (!po.to || !getRoom(po.to) || po.to === r.id) p('error', pw, 'to must name another registered room', r);
+        });
+      } else if (r.id) p('warn', w, 'no portals: it is always drawn, and nothing is hidden while the camera is in it (engine/sight.js)');
+      if (r.unseen != null && !(Array.isArray(r.unseen) && r.unseen.every(function (id) { return typeof id === 'string'; }))) p('error', w, 'unseen must be a list of room ids', r);
       if (r.kind === 'hub') hubs++;
       if (['wing', 'space', 'annex'].indexOf(r.kind) >= 0 && typeof r.bearing !== 'number') p('error', w, 'sections need a bearing', r);
       if (r.kind === 'annex' && !r.parent) p('error', w, 'an annex needs a parent section', r);

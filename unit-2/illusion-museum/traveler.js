@@ -11,6 +11,8 @@
  *   height   1.6 (m)
  *   update(dt, speed, o)   once per frame: speed in m/s; o = { walk, run, reduced } (the walking
  *            and running speeds, so the stride blends between them; reduced: no blinking)
+ *   capeVerts   the back cape's vertex positions as they are now (x, y, z for each of its
+ *            25 × 17 vertices), for the saved test script
  * }
  * Colours: the --art-robe-*, --art-legs, --art-hood-shade and --art-eyes group in style.css
  * (pal, camelCase without the prefix).
@@ -379,23 +381,87 @@
       shade.position.set(0, 1.493, -0.005); shade.scale.set(1, 1.05, 0.95); shade.userData.statueShade = 0.35; body.add(shade);
       // two light green eyes floating in the shadow, nothing else; they blink now and then
       var eyeMat = new THREE.MeshBasicMaterial({ color: pal.eyes });
-      [-1, 1].forEach(function (sd) {
-        var e = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 12, 8), eyeMat);
-        e.position.set(sd * 0.034, 1.503, -0.108); e.scale.set(1.35, 0.8, 0.45); e.userData.noStatue = true; body.add(e); eyes.push(e);
-      });
+      // (one mesh for the pair: they blink together, by its height. Its width scales their spacing too, hence the division)
+      var EYE_W = 1.35, pair = [-1, 1].map(function (sd) { var eg = new THREE.SphereGeometry(0.0125, 12, 8); eg.translate(sd * 0.034 / EYE_W, 0, 0); return eg; });
+      var e = new THREE.Mesh(THREE.mergeGeometries(pair), eyeMat);
+      e.position.set(0, 1.503, -0.108); e.scale.set(EYE_W, 0.8, 0.45); e.userData.noStatue = true; body.add(e); eyes.push(e);
     })();
 
     /* ---------- Legs: dark and slim below the knee-length robe, with simple rounded feet ---------- */
-    var legs = [];
+    var legs = [], poseLegs = null, legMeshRef = null;
+    function legMeshOf() { return legMeshRef; }
     (function () {
       var legMat = new THREE.MeshLambertMaterial({ color: pal.legs });
+      // Both legs are one mesh (step 12a: six meshes were six draw calls, and six more in the sun's shadow map). Each
+      // piece (thigh, shin, foot) keeps a copy of its own shape and a holder that says where it is; poseLegs() writes
+      // every piece into the one geometry each frame, turned by its hip and knee
+      var pieces = [], geos = [];
+      function piece(geo, holder) { geos.push(geo); pieces.push({ holder: holder, pos: geo.attributes.position.array.slice(), nor: geo.attributes.normal.array.slice() }); }
       [-1, 1].forEach(function (s) {
-        var hip = new THREE.Group(); hip.position.set(s * 0.06, 0.80, 0); body.add(hip);
-        var th = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.038, 0.38, 10), legMat); th.position.y = -0.19; th.castShadow = true; hip.add(th);
+        var hip = new THREE.Group(); hip.position.set(s * 0.06, 0.80, 0);
+        var th = new THREE.Object3D(); th.position.y = -0.19; hip.add(th);
+        piece(new THREE.CylinderGeometry(0.043, 0.038, 0.38, 10), th);
         var knee = new THREE.Group(); knee.position.y = -0.38; hip.add(knee);
-        var sh = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.022, 0.38, 10), legMat); sh.position.y = -0.19; sh.castShadow = true; knee.add(sh);
-        var foot = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), legMat); foot.scale.set(0.033, 0.024, 0.072); foot.position.set(0, -0.398, -0.032); foot.castShadow = true; knee.add(foot);
+        var sh = new THREE.Object3D(); sh.position.y = -0.19; knee.add(sh);
+        piece(new THREE.CylinderGeometry(0.037, 0.022, 0.38, 10), sh);
+        var foot = new THREE.Object3D(); foot.scale.set(0.033, 0.024, 0.072); foot.position.set(0, -0.398, -0.032); knee.add(foot);
+        piece(new THREE.SphereGeometry(1, 14, 10), foot);
         legs.push({ hip: hip, knee: knee, s: s });
+      });
+      var legGeo = THREE.mergeGeometries(geos), legMesh = new THREE.Mesh(legGeo, legMat), _nm = new THREE.Matrix3(), _lv = new V3();
+      legMesh.castShadow = true; body.add(legMesh); legMeshRef = legMesh;
+      poseLegs = function () {
+        var P = legGeo.attributes.position.array, Nn = legGeo.attributes.normal.array, o = 0;
+        legs.forEach(function (L) { L.hip.updateMatrixWorld(true); });   // the hips aren't in the scene: their "world" is the body
+        pieces.forEach(function (pc) {
+          var m = pc.holder.matrixWorld; _nm.getNormalMatrix(m);
+          for (var i = 0; i < pc.pos.length; i += 3, o += 3) {
+            _lv.set(pc.pos[i], pc.pos[i + 1], pc.pos[i + 2]).applyMatrix4(m); P[o] = _lv.x; P[o + 1] = _lv.y; P[o + 2] = _lv.z;
+            _lv.set(pc.nor[i], pc.nor[i + 1], pc.nor[i + 2]).applyMatrix3(_nm).normalize(); Nn[o] = _lv.x; Nn[o + 1] = _lv.y; Nn[o + 2] = _lv.z;
+          }
+        });
+        legGeo.attributes.position.needsUpdate = true; legGeo.attributes.normal.needsUpdate = true;
+      };
+      poseLegs();
+      legGeo.computeBoundingSphere(); legGeo.boundingSphere.radius += 0.5;   // room for the stride: it's worked out once
+    })();
+
+    /* ---------- One mesh for each material (step 12a) ----------
+       The cloth is built piece by piece (the skirt, each sleeve, the bodice and hood; the back cape and the shoulder
+       cape), and every piece was a draw call, and another in the sun's shadow map. Pieces that share a material and sit
+       at the body's origin are joined here into one geometry. The code that moves a piece each frame still holds that
+       piece's own geometry: its position array becomes a window onto its stretch of the joined one, so it writes
+       straight into it, and its computeVertexNormals() only marks the joined geometry, whose normals are worked out
+       once at the end of update(). */
+    var joined = [];
+    (function () {
+      var byMat = [];
+      body.children.slice().forEach(function (m) {
+        if (!m.isMesh || m.position.lengthSq() || m.rotation.x || m.rotation.y || m.rotation.z || m.scale.x !== 1 || m.scale.y !== 1 || m.scale.z !== 1 || m === legMeshOf()) return;
+        var g = byMat.filter(function (b) { return b.mat === m.material; })[0];
+        if (!g) byMat.push(g = { mat: m.material, meshes: [] });
+        g.meshes.push(m);
+      });
+      byMat.forEach(function (g) {
+        if (g.meshes.length < 2) return;
+        var geos = g.meshes.map(function (m) { if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals(); return m.geometry; });
+        var names = Object.keys(geos[0].attributes).sort().join();
+        if (geos.some(function (ge) { return Object.keys(ge.attributes).sort().join() !== names || !ge.index; })) return;   // not alike: leave them be
+        var all = THREE.mergeGeometries(geos);
+        if (!all) return;
+        var posAttr = all.attributes.position, off = 0;
+        geos.forEach(function (ge) {
+          var n = ge.attributes.position.count, view = posAttr.array.subarray(off * 3, (off + n) * 3);
+          ge.attributes.position = { array: view, count: n, itemSize: 3 };
+          Object.defineProperty(ge.attributes.position, 'needsUpdate', { set: function (v) { if (v) posAttr.needsUpdate = true; } });
+          ge.computeVertexNormals = function () { all.userData.stale = true; };
+          off += n;
+        });
+        var mesh = new THREE.Mesh(all, g.mat);
+        mesh.castShadow = g.meshes[0].castShadow; mesh.receiveShadow = g.meshes[0].receiveShadow;
+        g.meshes.forEach(function (m) { body.remove(m); });
+        body.add(mesh);
+        joined.push(all);
       });
     })();
 
@@ -526,6 +592,7 @@
         L.knee.rotation.x = -Math.max(0, Math.cos(ph)) * amp * 1.5;
         anim.legs[i] = { x: L.s * 0.06, th: L.hip.rotation.x, kn: L.knee.rotation.x };
       });
+      poseLegs();
       body.position.y = -Math.abs(Math.sin(phase)) * 0.035 * mv + (1 - mv) * Math.sin(time * 2.2) * 0.004;
       if (!reduced && time > nextBlink) { blinkT = 0.13; nextBlink = time + 2.5 + Math.random() * 4; }
       blinkT = Math.max(0, blinkT - dt);
@@ -570,9 +637,12 @@
         }
         part.geo.attributes.position.needsUpdate = true; part.geo.computeVertexNormals();
       });
+      // the joined cloth's normals, once for all its pieces
+      for (i = 0; i < joined.length; i++) if (joined[i].userData.stale) { joined[i].userData.stale = false; joined[i].computeVertexNormals(); }
     }
 
-    return { root: root, height: 1.6, update: update };
+    // capeVerts: the back cape's positions (x, y, z for each of its 25 × 17 vertices), for the saved test script
+    return { root: root, height: 1.6, update: update, capeVerts: cape[0].geo.attributes.position.array };
   }
 
   /* A statue of the Traveler (header, statue()): a fresh copy posed at rest, merged, then disposed */

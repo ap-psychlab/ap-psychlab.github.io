@@ -4,8 +4,8 @@
    the colour sampler, when an exhibit has it on, follows the pointer and the arrow keys),
    and the wheel (zoom, or an orbit view's distance). It fills the controller's keys, joy and
    looks and calls the other parts; it shares nothing.
-   Part of the engine: script.js runs each engine/<part>.js once, in order (scene, controller,
-   companion, exhibits, puzzles, sampler, input, dev), with E, the state they share (APPSYCH_MUSEUM.engine).
+   Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
+   they share (APPSYCH_MUSEUM.engine).
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.

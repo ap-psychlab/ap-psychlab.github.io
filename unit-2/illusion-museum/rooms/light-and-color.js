@@ -34,6 +34,7 @@
     order: 40,
     kind: 'wing',
     bearing: 270,
+    portals: [{ to: 'hub', at: 16.2, w: 4.8, h: 8 }],   // its arch, where the drum meets the wing
     bays: BAYS,
     outline: outline,
     // just inside the wing, on your left, as in Depth: clear of the centre line and of the first nook's ring

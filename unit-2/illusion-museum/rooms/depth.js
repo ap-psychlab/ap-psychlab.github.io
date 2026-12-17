@@ -21,6 +21,7 @@
     order: 20,
     kind: 'wing',
     bearing: 0,
+    portals: [{ to: 'hub', at: 16.2, w: 4.8, h: 8 }],   // its arch, where the drum meets the wing
     bays: BAYS.map(function (u) { return { u: u, left: 'nook', right: 'nook' }; }),
     outline: outline,
     // just inside the wing, to one side of the Ponzo corridor's ring (u 17.8 on the centre line)

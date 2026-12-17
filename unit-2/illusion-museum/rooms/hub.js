@@ -62,6 +62,7 @@
     order: 0,
     kind: 'hub',
     outline: [circle(R, 48)],
+    portals: [],   // every room off the rotunda names its own arch or door (engine/sight.js)
     warps: [{ id: 'rotunda', name: 'Rotunda', at: [1.2, 0, 0], facing: 0, stone: [2.3, 0, 0.9] }],
     start: 'rotunda',
     moon: [0, 0],   // the moon circle, set in the floor at the centre (moon.js; script.js builds it)
@@ -87,6 +88,7 @@
       });
       var ground = new THREE.Mesh(new THREE.ShapeGeometry(gShape), new THREE.MeshLambertMaterial({ color: pal.grassDeep.clone().lerp(pal.haze, 0.35) }));
       ground.rotation.x = -Math.PI / 2; ground.position.y = -0.03; ground.receiveShadow = true;
+      ground.userData.always = true;   // drawn even while the rotunda is out of sight: it shows through hairline gaps at the foot of other rooms' walls (engine/sight.js)
       k.object(ground);
       var floor = new THREE.CircleGeometry(R + DRUM_T + 0.05, 96);
       floor.rotateX(-Math.PI / 2);

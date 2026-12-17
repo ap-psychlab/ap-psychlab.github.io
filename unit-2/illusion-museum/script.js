@@ -6,6 +6,10 @@
    whatever is registered (build(): each room's and exhibit's build() with its context,
    contextFor(); a pedestal's surroundings, buildPedestal(); the warp stones; then the rings,
    skips and moon circle from the parts) before starting.
+   Drawing order (the museum): the sun's shadow map with every room showing, then the rooms out of
+   sight are hidden, then the picture (engine/sight.js says why); the renderer's own shadow pass is
+   off for it (shadowMap.autoUpdate) and its counts are reset by hand, once a frame, so the
+   readout's draw calls are the shadow map's and the picture's together.
    Drawing pitfalls: an alone view draws with the camera on layer 1 (the exhibit's group, put on
    layer 1 the first time, minus pieces marked userData.notAlone; the lights are on both layers);
    hfov widens the field of view at draw time only (fitWidth()), so glides still ease between
@@ -23,6 +27,9 @@
    Which part does what:
      engine/scene.js       palette, quality, reduced motion, scene, sky, sun, lamps, kit, collision
                            world, "up" (upAt), roomAt, the sun's shadow box
+     engine/sight.js       which rooms are drawn: only those the camera can see through the
+                           openings between them (see()); the sun's shadow map, drawn first with
+                           every room showing (shadowPass())
      engine/controller.js  the character and its controller, the follow camera, keys held (MOVE, CAM)
      engine/companion.js   the fox following you, its speech bubble, the directory and warping
      engine/exhibits.js    rings, the prompt and E, viewing an exhibit, the view bar and placard,
@@ -52,14 +59,18 @@
             speech bubble), .directory(), .go(warpId) (warp with the fade); puzzles and shards:
             .solve(exhibitId) (as if the player solved it), .piece(i) (the keyboard on piece i of
             the open exhibit, -1 none), state().puzzles and state().shards; state().sampler (the
-            colour sampler's reading, { x, y, rgb }, or null)
+            colour sampler's reading, { x, y, rgb }, or null); what's drawn: .sight(on) (false
+            draws every room, to compare), state().drawn (the rooms drawn in the last frame) and
+            .sightDiff() (draws the frame with and without hiding and counts the pixels that
+            differ: { pixels, drawn, calls: [hiding, all] })
             The test exhibits (exhibits/test.js) register only with ?dev.
      ?still (with ?dev) no draw loop: nothing moves until a script calls .tick() and .render()
      ?tails=<n> (with ?dev) the fox with n tails, 1 to 9, to compare (fox.js's TAILS is the default)
    No player-facing randomness, so no ?seed (the scenery uses a fixed seed: registry.js rng; the
    Traveler's blinks and the fox's motes use Math.random, which changes nothing that matters).
    Drawing: once the museum is built, a frame is drawn every animation frame (something always
-   moves: the character breathes, the fox's glow pulses), except while the page is covered
+   moves: the character breathes, the fox's glow pulses), or about 30 a second while you stand
+   still and touch nothing (loop(), IDLE_AFTER), except while the page is covered
    (APPSYCH_UI.pause: a popover, a dialog, a hidden tab), when the loop stops and keys are let
    go. A quality change draws one frame behind the settings popover, so the change shows. */
 (function () {
@@ -91,7 +102,7 @@
   $('reloadBtn').addEventListener('click', function () { location.reload(); });
 
   /* ---------- Can this device draw it? ---------- */
-  var PARTS = ['scene', 'controller', 'companion', 'exhibits', 'puzzles', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
+  var PARTS = ['scene', 'sight', 'controller', 'companion', 'exhibits', 'puzzles', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
   if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.engine ||
     PARTS.some(function (p) { return !M.engine.parts[p]; })) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
@@ -111,6 +122,7 @@
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.type = THREE.PCFShadowMap;   // r187 dropped PCFSoftShadowMap
+  renderer.info.autoReset = false;                // draw() resets the counts: a frame is the shadow map and the picture
 
   /* ---------- The engine: each part (engine/<part>.js) runs once, in order, sharing E ---------- */
   var E = M.engine;
@@ -127,7 +139,7 @@
     goToStart = E.goToStart, hemi = E.hemi, kit = E.kit, lamps = E.lamps, letGo = E.letGo,
     pal = E.pal, placeBubble = E.placeBubble, placeFreeCamera = E.placeFreeCamera,
     readout = E.readout, reducedMotion = E.reducedMotion, roomAt = E.roomAt,
-    sampleFrame = E.sampleFrame, scene = E.scene,
+    sampleFrame = E.sampleFrame, scene = E.scene, see = E.see, shadowPass = E.shadowPass,
     setHint = E.setHint, setPrompt = E.setPrompt, showFor = E.showFor, shows = E.shows,
     sky = E.sky, solvePuzzle = E.solvePuzzle, solved = E.solved, stepCamera = E.stepCamera,
     stepController = E.stepController, stepFox = E.stepFox, stepSeq = E.stepSeq,
@@ -197,11 +209,17 @@
     var sc = scene, v = E.viewing ? curView() : null;
     if (E.inside && E.open && E.open.space) sc = E.open.space.scene;
     else { sky.position.set(camera.position.x, 0, camera.position.z); updateLamps(camera.position); followShadow(camera.position); }
+    var museum = sc === scene;
+    renderer.info.reset();
+    renderer.shadowMap.autoUpdate = !museum;   // the museum's shadow map is drawn by shadowPass(), before the rooms out of sight are hidden
     var w = stage.clientWidth, h = stage.clientHeight;
     // in a view, the picture is centred in the part of the stage above the view bar
     var barH = E.mode === 'view' && !$('viewBar').hidden ? $('viewBar').offsetHeight : 0;
     var t0 = performance.now();
-    if (v && v.split) { drawSplit(sc, w, h - barH, barH, viewOf(v.split[0]), viewOf(v.split[1])); sampleFrame(null, w, h, barH); }
+    if (v && v.split) {
+      if (museum) shadowPass(camera);
+      drawSplit(sc, w, h - barH, barH, viewOf(v.split[0]), viewOf(v.split[1])); sampleFrame(null, w, h, barH);
+    }
     else {
       if (Math.abs(camera.aspect - w / h) > 1e-4) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
       if (barH) camera.setViewOffset(w, h, 0, barH / 2, w, h);
@@ -210,6 +228,7 @@
       var f0 = camera.fov;
       fitWidth(camera, v);
       E.fovDrawn = camera.fov;   // picking must use the field of view the picture was drawn with (engine/puzzles.js, pointerNdc)
+      if (museum) { shadowPass(camera); see(camera); }
       renderer.render(sc, camera);
       sampleFrame(camera, w, h, barH);   // the colour sampler reads the frame just drawn, with the camera as it drew
       alone(camera, null);
@@ -243,6 +262,10 @@
     camera.clearViewOffset();
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, w, stage.clientHeight);
+    // the seam is the second view's background (the sky, the dark gallery of an alone view, or a pedestal's own
+    // space's), said outright: left to whatever was drawn last, it took the shadow map's render target's idea of it
+    if (sc === scene) { alone(camera2, vb); renderer.setClearColor(scene.background, 1); alone(camera2, null); }
+    else if (sc.background && sc.background.isColor) renderer.setClearColor(sc.background, 1);
     renderer.clear();
     renderer.setScissorTest(true);
     [[camera, a, va], [camera2, b, vb]].forEach(function (cv) {
@@ -251,6 +274,7 @@
       renderer.setViewport(r[0], r[1], r[2], r[3]); renderer.setScissor(r[0], r[1], r[2], r[3]);
       alone(c, cv[2]);
       fitWidth(c, cv[2]);
+      if (sc === scene) see(c);
       renderer.render(sc, c);
       alone(c, null);
     });
@@ -258,15 +282,30 @@
     renderer.setViewport(0, 0, w, stage.clientHeight);
     camera.aspect = w / stage.clientHeight; camera.updateProjectionMatrix();
   }
+  /* While nothing needs a full frame rate (you're standing still in the hall and haven't touched anything for
+     IDLE_AFTER seconds), frames are drawn at about IDLE_FPS: the fox's glow, the dust and the banners look the
+     same, and a device left on a placard-less hall does half the work. Anything you do brings the next frame at once */
+  var IDLE_AFTER = 1.5, IDLE_FPS = 30;
+  E.busyAt = 0; E.idle = false;
+  function busy() {
+    return E.mode !== 'walk' || !!E.seq || E.free || E.bubbleOpen || !!E.filling || ctl.speed > 0.02 || !ctl.grounded || fox.speed > 0.05 || E.fadeA > 0;
+  }
+  ['keydown', 'keyup', 'pointerdown', 'pointermove', 'wheel', 'touchstart'].forEach(function (ev) {
+    window.addEventListener(ev, function () { E.busyAt = performance.now(); }, { passive: true, capture: true });
+  });
   function loop(now) {
     if (!E.running) return;
     if (paused() || failed) { E.running = false; lastFrame = 0; return; }   // resumes through pause.onChange
+    if (busy()) E.busyAt = performance.now();
+    E.idle = performance.now() - E.busyAt > IDLE_AFTER * 1000;
+    if (E.idle && lastFrame && now - lastFrame < 1000 / IDLE_FPS - 4) { requestAnimationFrame(loop); return; }   // not yet
     var dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 1 / 60;
     lastFrame = now;
     step(dt);
     animate(now / 1000, dt);
     draw(now);
     E.fps = E.fps ? E.fps * 0.95 + (1 / dt) * 0.05 : 1 / dt;
+    if (E.longFrame) { E.longFrame = false; lastFrame = performance.now(); }   // a frame that built something: the next one starts from now
     requestAnimationFrame(loop);
   }
   function start() {
@@ -376,7 +415,7 @@
         if (x.kind === 'pedestal') job.nook = M.kit.nook(M.frame(room.bearing || 0, typeof room.inverted === 'number' ? false : room.mirrored), room.bays[x.slot.bay - 1], x.slot.side, M.kit.rollOf(room));
         return job;
       }));
-    var i = 0;
+    var i = 0, roomGroups = {}, exhibitGroups = [];   // for engine/sight.js
     progress(0, jobs.length + 1, 'Building the museum…');
     function next() {
       if (i >= jobs.length) return Promise.resolve();
@@ -393,7 +432,8 @@
           var hooks = job.def.build(ctx);
           ctx.kit.flush();
           shapes.forEach(function (s) { world.add(s); });
-          if (job.type === 'exhibit') { var sh = showFor(job, hooks); sh.group = group; shows.push(sh); }
+          if (job.type === 'exhibit') { var sh = showFor(job, hooks); sh.group = group; shows.push(sh); exhibitGroups.push({ room: job.room.id, group: group, show: sh }); }
+          else roomGroups[job.def.id] = group;
         } catch (err) {
           scene.remove(group);
           lamps.length = nLamps; animations.length = nAnims;
@@ -415,6 +455,7 @@
       buildMoonCircle();
       world.build();
       fitShadow();
+      E.sightSetup(roomGroups, exhibitGroups);
     });
   }
 

@@ -3,8 +3,8 @@
    on), the collision shapes as lines (C: showShapes()), the readout (readout()), and
    window.__museum for scripted checks (only with ?dev). Owns problems (the registry's, plus
    build() failures).
-   Part of the engine: script.js runs each engine/<part>.js once, in order (scene, controller,
-   companion, exhibits, puzzles, sampler, input, dev), with E, the state they share (APPSYCH_MUSEUM.engine).
+   Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
+   they share (APPSYCH_MUSEUM.engine).
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
@@ -101,7 +101,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
     var errs = E.problems.filter(function (p) { return p.level === 'error'; }).length;
     var room = roomAt(ctl.pos);
     $('readout').textContent =
-      (E.fps && !STILL ? Math.round(E.fps) + ' fps · ' : '') + E.frameMs.toFixed(1) + ' ms to submit\n' +
+      (E.fps && !STILL ? Math.round(E.fps) + ' fps' + (E.idle ? ' (idle)' : '') + ' · ' : '') + E.frameMs.toFixed(1) + ' ms to submit\n' +
       info.calls + ' draw calls · ' + (info.triangles / 1000).toFixed(1) + 'k triangles\n' +
       size.x + '×' + size.y + ' px (ratio ' + renderer.getPixelRatio().toFixed(2) + ') · ' + (E.quality === 'high' ? 'High' : 'Low') + (reducedMotion() ? ' · reduced motion' : '') + '\n' +
       (E.free ? 'free camera (V: back) ' : 'camera (V: free) ') + f1(camera.position.x) + ', ' + f1(camera.position.y) + ', ' + f1(camera.position.z) + ' facing ' + Math.round(deg) + '°' + (E.free ? '' : ' · ' + cam.cur.toFixed(1) + ' m back') + '\n' +
@@ -110,7 +110,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       E.lampsLit + ' of ' + lamps.length + ' lamps lit · ' + world.shapes.length + ' collision shapes' + (E.shapesShown ? ' (shown)' : ' (C shows)') + '\n' +
       'puzzles ' + solved.size + ' solved · shards: ' + E.shardsFound + ' found, ' + E.shardsCarried + ' carried, ' + E.shardsPlaced + ' placed, ' + shardList.length + ' out\n' +
       (E.mode === 'view' && E.open ? 'viewing ' + E.open.def.id + ' · ' + curView().id + (E.inside ? ' (its own space)' : '') : 'E: ' + (E.promptKey || '—')) + (E.seq ? ' · moving' : '') + (E.bubbleOpen ? ' · bubble open' : '') + '\n' +
-      M.rooms().length + ' rooms · ' + M.exhibits().length + ' exhibits · ' +
+      M.rooms().length + ' rooms (' + (E.sight.on ? E.sightDrawn.length + ' drawn' : 'all drawn: hiding is off') + ') · ' + M.exhibits().length + ' exhibits · ' +
       (E.problems.length ? errs + ' errors, ' + (E.problems.length - errs) + ' warnings (console)' : 'registry OK');
   }
 
@@ -166,8 +166,23 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
           shards: { found: E.shardsFound, carried: E.shardsCarried, placed: E.shardsPlaced, filling: !!E.filling,
             out: shardList.map(function (sh) { return { id: sh.id, state: sh.state, pos: r3(sh.pos), alpha: +sh.model.root.children[0].material.opacity.toFixed(2) }; }) },
           counter: $('shardCount').hidden ? null : $('shardNum').textContent,
-          sampler: E.sampler.value()
+          sampler: E.sampler.value(), drawn: E.sightDrawn.slice(), idle: E.idle
         };
+      },
+      sight: function (on) { E.sight.on = on !== false; return E.sight.on; },
+      // the frame drawn with every room and with only those in sight: how many pixels differ (0 unless something
+      // in view was hidden, or a hidden room's shadow or light is missed)
+      sightDiff: function () {
+        var gl = renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, was = E.sight.on;
+        function shot() { E.draw(performance.now()); var b = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; }
+        E.sight.on = false; var all = shot(), callsAll = renderer.info.render.calls;
+        E.sight.on = true; var some = shot(), calls = renderer.info.render.calls, n = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (var i = 0; i < all.length; i += 4) if (all[i] !== some[i] || all[i + 1] !== some[i + 1] || all[i + 2] !== some[i + 2]) {
+          n++; var px = (i / 4) % w, py = h - 1 - Math.floor(i / 4 / w);
+          x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+        }
+        E.sight.on = was;
+        return { pixels: n, box: n ? [x0, y0, x1, y1] : null, drawn: E.sightDrawn.slice(), calls: [calls, callsAll] };
       },
       problems: function () { return E.problems.slice(); },
       act: function () { setPrompt(findTarget()); return act(); },

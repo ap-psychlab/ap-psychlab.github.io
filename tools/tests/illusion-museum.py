@@ -2,7 +2,8 @@
 
 Run against a served repo root:
     python3 tools/tests/illusion-museum.py --base http://localhost:8000 --out /tmp/museum-shots
-    (--only engine,garden,light,phone,reduced,low,blocked,file runs some groups; --file <repo root> adds the
+    (--only engine,garden,light,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
+    sight group's sweep four times as dense, for after a new room; --file <repo root> adds the
     file:// check. To compare with a worktree of the last commit, run it against both servers with
     their own --out and diff the screenshots; shadows' edges move by a texel when a room is added.)
 Prints one PASS / FAIL line per check and saves screenshots to --out (outside the repo).
@@ -29,6 +30,12 @@ Groups:
            pixels on screen (the colour sampler's reading), from both views; the sampler by
            mouse and arrow keys; the 3D view stays whole under the loupe (engine/sampler.js,
            pitfalls: needs Pillow, skipped without it); Back puts everything away.
+  sight    step 12a: only the rooms in sight are drawn (engine/sight.js), and that changes nothing
+           you can see: from places and directions all through every room, along a walk in and
+           out of each wing with the camera that follows you, and from every full-size
+           exhibit's views, the frame drawn with and without hiding is the same in every pixel
+           (shadows too); the heaviest views stay within the draw-call budget; the Traveler is
+           eight meshes; the page draws about 30 frames a second while nothing happens.
   phone    375 x 740 with touch: no page scroll, See it of each garden exhibit and the checker
            shadow, a tap and a touch drag on pieces, a touch on the sampler, touch targets in
            the view bar.
@@ -49,6 +56,7 @@ ap.add_argument("--base", default="http://localhost:8000")
 ap.add_argument("--out", default="/tmp/museum-shots")
 ap.add_argument("--only", default="")
 ap.add_argument("--file", default="")
+ap.add_argument("--deep", action="store_true")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
 PATH = "/unit-2/illusion-museum/"
@@ -81,7 +89,7 @@ def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + (" — " + str(detail) if detail != "" else ""), flush=True)
 
 class Museum:
-    def __init__(self, pw, base, w=1366, h=768, touch=False, reduced=False, block=False, extra=""):
+    def __init__(self, pw, base, w=1366, h=768, touch=False, reduced=False, block=False, extra="", still=True):
         self.browser = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=GL)
         kw = dict(viewport={"width": w, "height": h})
         if touch: kw.update(has_touch=True, is_mobile=True)
@@ -95,7 +103,7 @@ class Museum:
         p.on("pageerror", lambda e: self.errors.append(str(e)))
         p.on("request", lambda r: None if re.match(r"^(http://(localhost|127\.0\.0\.1)|file:|data:|blob:)", r.url) else self.errors.append("request " + r.url))
         url = base if base.startswith("file:") else base.rstrip("/") + PATH
-        p.goto(url + "?dev&still" + extra)
+        p.goto(url + "?dev" + ("&still" if still else "") + extra)
         p.wait_for_function("window.__museum && window.__museum.state().ready", timeout=240000)
         p.add_style_tag(content="#readout{display:none!important}")
         self.cdp = self.ctx.new_cdp_session(p) if touch else None
@@ -227,11 +235,10 @@ def engine(pw):
     check("Ames room: you can walk in", dist(p0, p1) > 2.5 and mu.state()["room"] == "expectations", "moved %.1f m to %s" % (dist(p0, p1), p1))
     # the cape over the sleeves (step 10d): the cloth follows the arm smoothly. Before, vertices on its long
     # side jumped up to 74 mm in a frame at a walk; a walking arm now moves it about 13 mm a frame, a running one 22
-    CAPE = """(keys) => { const E = APPSYCH_MUSEUM.engine; let cape = null;
-      E.traveler.root.traverse(o => { if (o.isMesh && o.geometry.attributes.position.count === 425) cape = o; });
-      if (!cape) return -1;
+    CAPE = """(keys) => { const E = APPSYCH_MUSEUM.engine, cape = E.traveler.capeVerts;
+      if (!cape || cape.length !== 425 * 3) return -1;
       __museum.place(0, 0, 13, 0); __museum.tick(1.5, keys); let prev = null, worst = 0;
-      for (let f = 0; f < 90; f++) { __museum.tick(1 / 60, keys); const p = Array.from(cape.geometry.attributes.position.array);
+      for (let f = 0; f < 90; f++) { __museum.tick(1 / 60, keys); const p = Array.from(cape);
         if (prev) for (let i = 0; i < p.length; i += 3) worst = Math.max(worst, Math.hypot(p[i] - prev[i], p[i + 1] - prev[i + 1], p[i + 2] - prev[i + 2]));
         prev = p; }
       return Math.round(worst * 1000); }"""
@@ -527,6 +534,68 @@ def light(pw):
     quiet(mu, "light")
     mu.close()
 
+# ---------------------------------------------------------------- sight (what's drawn)
+# every room, from a grid of places in its outline (skipping any inside a wall), turning on the spot
+SWEEP = """([id, step, ys, yaws, pitches]) => { const M = APPSYCH_MUSEUM, r = M.getRoom(id), out = { n: 0, bad: [], max: 0, sum: 0, all: 0 };
+  const inPoly = (x, z, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, k = 0; r.outline.forEach(p => p.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }));
+  for (let x = x0 + step * 0.37; x < x1; x += step) for (let z = z0 + step * 0.41; z < z1; z += step) {
+    if (!r.outline.some(p => inPoly(x, z, p))) continue;
+    const y = ys[k % ys.length], pitch = pitches[k++ % pitches.length];
+    if (__museum.probe(x, y, z).inside) continue;
+    for (const yaw of yaws) { __museum.view(x, y, z, yaw, pitch); const d = __museum.sightDiff(); out.n++; out.max = Math.max(out.max, d.calls[0]); out.sum += d.calls[0]; out.all += d.calls[1];
+      if (d.pixels) out.bad.push([+x.toFixed(1), y, +z.toFixed(1), yaw, pitch, d.pixels, d.drawn.join()]); } }
+  return out; }"""
+def sight(pw):
+    mu = Museum(pw, args.base, w=760, h=560)   # a small picture: every pixel of two frames is compared at each stop
+    unmapped = [p for p in mu.m("problems()") if "no portals" in p["text"]]
+    check("sight: every room names the opening it's entered through", not unmapped, [p["where"] for p in unmapped])
+    rooms = mu.js("() => APPSYCH_MUSEUM.rooms().filter(r => !r._bad && r.outline).map(r => [r.id, typeof r.inverted === 'number', r.kind])")
+    deep = args.deep
+    for rid, inverted, kind in rooms:
+        # camera heights: the follow camera is 2 to 3 m up (to 9.5 m zoomed out and looking down, which matters where there's no roof)
+        ys = [2.3, 1.2] if inverted else [2.0, 1.2, 2.9] if kind == "passage" else [3.0, 9.5, 6.0] if kind == "space" else [1.7, 3.4]
+        step = 2.5 if kind == "passage" else (3 if deep else 5)
+        r = mu.js(SWEEP, [rid, step, ys, [0, 45, 90, 135, 180, 225, 270, 315] if deep else [20, 110, 200, 290], [-12, 14, -35] if kind == "space" else [-12, 14]])
+        check("sight: nothing in view is hidden from %s" % rid, r["n"] > 0 and not r["bad"], "%d views, %d differ%s; %d draw calls on average (%d with every room drawn), %d at most"
+              % (r["n"], len(r["bad"]), " " + str(r["bad"][:3]) if r["bad"] else "", r["sum"] / max(1, r["n"]), r["all"] / max(1, r["n"]), r["max"]))
+    # on foot, with the camera that follows you: out of the rotunda to the end of each wing and back
+    bad, stops = [], 0
+    for start, keys_s in (("place(0, 0, 9, 0)", 7), ("place(9, 0, 0, 270)", 7), ("place(6, 0, -6, 225)", 8), ("place(-9, 0, 0, 90)", 14)):
+        mu.m(start); mu.tick(0.3)
+        for turn in (0, 1):
+            for i in range(int(keys_s / 0.5)):
+                mu.tick(0.5, ["KeyW"]); d = mu.m("sightDiff()"); stops += 1
+                if d["pixels"]: bad.append([mu.state()["pos"], d["pixels"], d["drawn"]])
+            s = mu.state(); mu.m("place(%s, %s, %s, %s)" % (s["pos"][0], s["pos"][1], s["pos"][2], (s["facing"] + 180) % 360)); mu.tick(0.3)   # and back again
+    check("sight: nothing appears or vanishes on a walk into each wing and back", stops > 100 and not bad, "%d stops, %d differ %s" % (stops, len(bad), bad[:3]))
+    # every full-size exhibit's views (the camera is the view's own)
+    bad, n = [], 0
+    for ex in [e for e in mu.state()["exhibits"] if e["kind"] == "full"]:
+        if not mu.enter(ex["id"], settle=1.2): continue
+        for v in mu.js("APPSYCH_MUSEUM.engine.open.def.views.map(v => v.id)"):
+            mu.show(v); d = mu.m("sightDiff()"); n += 1
+            if d["pixels"]: bad.append([ex["id"], v, d["pixels"], d["drawn"]])
+        mu.leave(settle=1.0)
+    check("sight: nothing in an exhibit's views is hidden", n > 10 and not bad, "%d views, %d differ %s" % (n, len(bad), bad[:3]))
+    # what it's for: the heaviest views (with the ?dev test exhibits, about 23 calls that players don't have)
+    for name, v in (("the garden's far end, looking back", (-24.2, 2.4, 24.2, 45, 2)), ("Light and Color's apse, looking back", (-28.6, 2.2, 1.3, 88, -2)), ("Depth's apse, looking back", (0, 2.2, -34, 180, -2))):
+        mu.m("view(%s, %s, %s, %s, %s)" % v); d = mu.m("sightDiff()")
+        check("sight: draw calls from " + name, d["calls"][0] <= 150 and d["pixels"] == 0, "%d (%d with every room drawn); drawn: %s" % (d["calls"][0], d["calls"][1], ", ".join(d["drawn"])))
+    mu.m("follow()"); mu.m("warp('rotunda')"); mu.tick(0.5); mu.m("render()"); s = mu.state()
+    check("sight: draw calls at the start", s["calls"] <= 150, "%d; drawn: %s" % (s["calls"], ", ".join(s["drawn"])))
+    n = mu.js("(() => { let n = 0; APPSYCH_MUSEUM.engine.traveler.root.traverse(o => { if (o.isMesh) n++; }); return n; })()")
+    check("the Traveler is eight meshes (18 before step 12a)", n == 8, n)
+    quiet(mu, "sight")
+    mu.close()
+    # the real draw loop: about 30 frames a second while nothing happens, the full rate as soon as something does
+    mu = Museum(pw, args.base, w=760, h=560, still=False)
+    mu.page.wait_for_timeout(3500); idle = mu.state()["idle"]
+    mu.page.keyboard.down("KeyW"); mu.page.wait_for_timeout(600); moving = mu.state()["idle"]; mu.page.keyboard.up("KeyW")
+    check("idle: the frame rate drops after 1.5 s with nothing happening, and comes back with a key", idle is True and moving is False, [idle, moving])
+    quiet(mu, "idle")
+    mu.close()
+
 # ---------------------------------------------------------------- phone
 def phone(pw):
     mu = Museum(pw, args.base, w=375, h=740, touch=True)
@@ -608,6 +677,8 @@ def low(pw):
     for ex in GARDEN:
         mu.enter(ex); mu.shot("low-" + ex); mu.leave()
     check("Low: the garden and its exhibits draw", mu.state()["quality"] == "low")
+    mu.m("view(-25.5, 2.2, 25.5, 45, -2)"); d1 = mu.m("sightDiff()"); mu.m("view(4, 2, -4, 200, -5)"); d2 = mu.m("sightDiff()"); mu.m("follow()")
+    check("Low: hiding rooms out of sight changes no pixel", d1["pixels"] == 0 and d2["pixels"] == 0, [d1["pixels"], d1["calls"], d2["pixels"], d2["calls"]])
     mu.m("warp('light-and-color')"); mu.tick(0.6); mu.shot("low-light")
     mu.enter("checker-shadow"); d = mu.debug("checker-shadow"); mu.press("Sample colors")
     mu.press("Square A"); a = mu.sample(); mu.press("Square B"); b = mu.sample(); mu.shot("low-checker-shadow")
@@ -632,7 +703,7 @@ def from_file(pw):
     quiet(mu, "file://")
     mu.close()
 
-GROUPS = [("engine", engine), ("garden", garden), ("light", light), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
+GROUPS = [("engine", engine), ("garden", garden), ("light", light), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
 with sync_playwright() as pw:
     for name, fn in GROUPS:
         if ONLY and name not in ONLY: continue

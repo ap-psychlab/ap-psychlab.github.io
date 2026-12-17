@@ -41,6 +41,7 @@
     bearing: 90,
     mirrored: true,
     inverted: FLOOR,
+    portals: [{ to: 'twisting-hall', at: 47, w: 4, h: 4 }],   // the twisting hall's far end
     bays: [
       { u: BAYS[0], left: 'nook', right: 'nook' },
       { u: BAYS[1], left: 'wall', right: 'wall' },

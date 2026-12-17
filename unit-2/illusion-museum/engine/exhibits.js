@@ -8,8 +8,8 @@
    stage (setHint()), the rings (buildRings()), the reduced-motion skips through passages
    (buildSkips(), skipThrough()) and a built exhibit's record (showFor()). Also seen and visited.
    RING (in a ring: distance) and TIME (the jump in, fades, glides).
-   Part of the engine: script.js runs each engine/<part>.js once, in order (scene, controller,
-   companion, exhibits, puzzles, sampler, input, dev), with E, the state they share (APPSYCH_MUSEUM.engine).
+   Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
+   they share (APPSYCH_MUSEUM.engine).
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
@@ -259,6 +259,13 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       sctx.kit.flush();
       s.space = { scene: sc, hooks: hooks };
       qualityOf(sc);
+      // its shaders and textures are made ready now, while the screen is dark, and the long frame doesn't count
+      // toward the fade that follows (step 12a: the first jump in used to skip the start of its fade in)
+      E.renderer.compile(sc, E.camera);
+      sc.traverse(function (o) {
+        [].concat(o.material || []).forEach(function (m) { ['map', 'emissiveMap', 'alphaMap'].forEach(function (k) { if (m[k] && m[k].isTexture) E.renderer.initTexture(m[k]); }); });
+      });
+      E.longFrame = true;
     } catch (err) {
       s.space = { failed: true, scene: sc, hooks: {} };
       E.problems.push({ level: 'error', where: 'exhibit ' + s.def.id, text: 'space() failed: ' + err.message });

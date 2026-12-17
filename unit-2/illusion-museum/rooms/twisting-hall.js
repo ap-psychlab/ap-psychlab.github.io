@@ -45,6 +45,7 @@
     order: 25,
     kind: 'passage',
     bearing: 90,
+    portals: [{ to: 'hub', at: 16.2, w: 4.8, h: 8 }],   // the rotunda's east arch (the hall's own 4 m mouth is just beyond it)
     outline: [[[16.2, -2.4], [17, -2.4], [17, -2], [47, -2], [47, 2], [17, 2], [17, 2.4], [16.2, 2.4]]],   // the directory's map only (passages aren't listed)
     below: [[[17, -3], [47.25, -3], [47.25, 3], [17, 3]]],
     skips: [
