@@ -374,8 +374,9 @@ function drawEngines(gUnder, gOver, gSky) {
     <rect x="238" y="508" width="9" height="8" rx="2" fill="${C.pink}" stroke="${o}" stroke-width="1.5"/>`);
   // the bridge block in the front notch (drawn under the hull; the part past the armor shows)
   const nose = (dy) => pts([[1420, 470 + dy], [1502, 470 + dy], [1528, 488 + dy], [1536, 512 + dy], [1528, 536 + dy], [1502, 554 + dy], [1420, 554 + dy]]);
-  const gNose = HULL_STYLE === 'trace' ? add(gUnder, `<g transform="translate(${TRACE.NOSE} 0)"></g>`) : gUnder;   // the traced hull reaches further forward
-  add(gNose, `<polygon points="${nose(7)}" fill="${C.armordark}" stroke="${o}" stroke-width="4" stroke-linejoin="round"/>
+  const noseDx = HULL_STYLE === 'trace' ? TRACE.NOSE : 0;   // the traced hull has no nose unless TRACE.NOSE places one
+  const gNose = noseDx ? add(gUnder, `<g transform="translate(${noseDx} 0)"></g>`) : gUnder;
+  if (noseDx !== null) add(gNose, `<polygon points="${nose(7)}" fill="${C.armordark}" stroke="${o}" stroke-width="4" stroke-linejoin="round"/>
     <polygon points="${nose(0)}" fill="${C.armor}" stroke="${o}" stroke-width="4" stroke-linejoin="round"/>
     <path d="M1424 475 L1500 475 L1522 490" fill="none" stroke="${C.armorlit}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     ${band(1462, 466, 558, 10)}
@@ -408,8 +409,8 @@ function drawEngines(gUnder, gOver, gSky) {
              along its normals, with facets at the same places along it so the layers stay parallel.
      trace   the outline traced from a drawing (HULL_TRACE). Its layers are the same outline moved inward, cut out
              with wide strokes (clips and masks), so they follow every bend and fold of it. This hull is larger
-             than the plated one, so it also sets what is fit to the screen (BOX) and where the side engines
-             and the bridge nose sit (see TRACE). */
+             than the plated one, so it also sets what is fit to the screen (BOX), where the side engines
+             sit and whether there is a bridge nose (see TRACE). */
 const HULL_STYLES = ['plates', 'trace'];
 const HULL_DEFAULT = 'trace';       // change to 'plates' to go back to the step 1b hull
 const HULL_STYLE = DEV && HULL_STYLES.includes(params.get('hull')) ? params.get('hull') : HULL_DEFAULT;
@@ -437,13 +438,14 @@ const HULL_SHAPE = {
 const HULL_BUMPS = [[.65, 4], [1, 16], [.75, 2], [1.15, 17], [.8, 2], [1.2, 16], [.8, 2], [1.1, 17], [.75, 3], [.6, 12]];
 
 // --- Trace style ---
-// The hull's outline (the edge of the outer layer), top half, back → front, as x, y pairs. It is the silhouette of
-// the ship drawing "1dfd84a6-Outline.svg" (a brain-shaped ship on its side, bridge to the right), with nothing
-// redrawn: the top half of its outer edge, mirrored for the bottom half (the drawing's own halves differ by a few
-// pixels), scaled by 1.095 both ways and placed with its center line on the ship's. The bump at the back center
-// is the drawing's main engine and the one at the front its bridge; this ship's main engine and bridge sit on
-// them. Keep the outline 58 or more from every floor, so the middle layer clears the wall tops (?dev warns in the
-// console when it doesn't); at this size the tightest spot is the planter alcove.
+// The hull's outline (the edge of the outer layer), top half, back → front, as x, y pairs. Up to 1417, 312.5 it
+// is the silhouette of the ship drawing "1dfd84a6-Outline.svg" (a brain-shaped ship on its side, bridge to the
+// right), with nothing redrawn: the top half of its outer edge, mirrored for the bottom half (the drawing's own
+// halves differ by a few pixels), scaled by 1.095 both ways and placed with its center line on the ship's. The
+// bump at the back center is the drawing's main engine; this ship's main engine sits on it. The front (the last
+// two rows) is not from the drawing: its bridge bump was cut off, and one smooth curve runs from the shoulder
+// to the center line instead. Keep the outline 58 or more from every floor, so the middle layer clears the wall
+// tops (?dev warns in the console when it doesn't); at this size the tightest spot is the planter alcove.
 const HULL_TRACE = [
   158.5, 512, 159, 477.5, 160.5, 470, 163.5, 464, 166.5, 461, 172.5, 456.5, 177, 448.5, 183, 442, 194.5, 435,
   212, 427, 206.5, 420, 205, 414, 192.5, 414, 186, 412.5, 181, 410.5, 177, 406, 174, 400.5, 173, 393.5, 173.5, 378,
@@ -457,18 +459,18 @@ const HULL_TRACE = [
   1083.5, 117.5, 1088, 116.5, 1109, 116.5, 1128, 118.5, 1134.5, 120, 1139, 123, 1162, 145.5, 1200, 146,
   1212.5, 148.5, 1221.5, 152.5, 1229.5, 157.5, 1237, 164, 1256, 186.5, 1280.5, 196.5, 1288, 201, 1295, 207,
   1302, 217, 1305.5, 224.5, 1309.5, 237, 1313, 242, 1368.5, 258.5, 1376.5, 262, 1384.5, 269, 1390.5, 276,
-  1417, 312.5, 1418, 318, 1422.5, 323, 1428, 326.5, 1432, 328.5, 1454, 334, 1465, 338.5, 1473.5, 343.5, 1481, 349,
-  1497, 364, 1507, 376, 1515.5, 388.5, 1523, 400.5, 1529.5, 412.5, 1533, 423.5, 1533, 429.5, 1532, 438, 1540, 442,
-  1548, 448.5, 1554, 456, 1557.5, 462.5, 1559, 468.5, 1559.5, 474.5, 1559.5, 512];
+  1417, 312.5, 1423.5, 323.5, 1429, 335, 1434.5, 346.5, 1439, 358.5, 1443.5, 370, 1447, 382, 1450, 394.5,
+  1452.5, 407, 1455, 419.5, 1456.5, 432, 1457.5, 444.5, 1458.5, 457, 1459, 469.5, 1459.5, 482.5, 1460, 495.5,
+  1460, 512];
 const TRACE = {
   ARMOR: 9,           // armor rim past the outline (thinner than the plates', so the layers fit past the planter alcove)
   FOLD: 12,           // a bend inward of this many degrees or more (over 24 along the outline) is a fold
   DIVIDE: 28,         // length of the line across the outer layer at each fold
   RIM: 5.5, SEAM: 13, // the light rim and the seam inside the outer layer's edge
   HATCH: [1106, 204], // the top hatch on the middle layer (the plates style has it at 1166, 206)
-  NOSE: 78,           // the bridge nose sits this far forward, clear of the middle layer on the drawing's bridge bump
+  NOSE: null,         // no bridge nose: the hull's front is a plain curve (a number draws the nose, moved that far forward; 6 fits)
   PODS: 387,          // the side engines sit on the drawing's side-engine bumps (the top one's center line)
-  BOX: { x: 70, y: 30, w: 1552, h: 972 }   // this hull is longer and taller than the plated one, so more is fit to the screen
+  BOX: { x: 70, y: 30, w: 1426, h: 972 }   // this hull is taller than the plated one and ends sooner at the front
 };
 
 // shapes the inner layer wraps: [shape (top half), symmetric already?]; each room's convex outline, offset by HUG
@@ -711,7 +713,7 @@ function drawHullTrace(K, gLow, gHigh) {
   });
 
   // 1. Armor: the outline grown by ARMOR (a wide stroke), with a dropped copy for the underside; a pink running
-  //    light in each fold and blue light panels along every other stretch between folds (on the bottom half
+  //    light in each fold and blue light panels along every other stretch between folds and across the front (on the bottom half
   //    both sit DROP lower, clear of the outer layer's side face)
   const grown = (fill, dy) => `<g transform="translate(0 ${dy})" stroke-linejoin="round">${use(`fill="${o}" stroke="${o}" stroke-width="${2 * A + 9}"`)}${use(`fill="${fill}" stroke="${fill}" stroke-width="${2 * A}"`)}</g>`;
   let run = '', panels = '', lines = '';
@@ -721,9 +723,10 @@ function drawHullTrace(K, gLow, gHigh) {
   });
   [0, ...folds, total].forEach((s, i, all) => {
     const e = all[i + 1];
-    if (i % 2 === 0 || e === undefined || e - s < 90) return;
+    const front = e === total;   // the last stretch, up to the center line, is always lit: the two halves meet as one band across the front
+    if (e === undefined || (i % 2 === 0 && !front) || e - s < 90) return;
     const a = [];
-    for (let v = s + 26; v <= e - 26; v += 6) a.push(inward(v, -(A / 2 + .5)));
+    for (let v = s + 26; v <= e - (front ? 6 : 26); v += 6) a.push(inward(v, -(A / 2 + .5)));
     panels += both((m) => `<path d="${d(flip(a, m), false)}"${m ? ` transform="translate(0 ${HULL.DROP})"` : ''} stroke-dasharray="${e - s > 160 ? '30 8' : '14 7'}"/>`);
   });
   // 2. Outer layer: side face, top, a seam and a light rim inside its edge, a line across it at each fold
