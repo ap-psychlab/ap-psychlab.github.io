@@ -138,7 +138,7 @@
       note: '<b>Mode:</b> the most common score<br><b>Median:</b> the middle score, in order<br><b>Mean:</b> add the scores, then divide' },
     { id: '3-2', chapter: 3, title: 'Find the center', scene: 'center9', lines: [
       'Now you try. Here are nine scores, in order.'],
-      turn: { prompt: 'Tap the mode.', custom: true } },
+      turn: { prompt: 'Tap the mode.', more: ['Now tap the median.', 'Which is the mean?'], custom: true } },
     { id: '3-3', chapter: 3, title: 'In a normal curve, all three match', scene: 'match', lines: [
       'Here are your 1,000 beads again.',
       { t: 'In a normal distribution, the mean, median and mode are all at the center.', ms: 6000 },
@@ -170,7 +170,7 @@
 
     { id: '4-1', chapter: 4, title: 'More beads, steadier results', scene: 'sample', lines: [
       'How does the number of beads change the shape? The dashed line shows the shape we expect.'],
-      turn: { prompt: 'Start with a small sample. Drop 10 beads.', custom: true } },
+      turn: { prompt: 'Start with a small sample. Drop 10 beads.', more: ['Now collect more data. Add 90 more beads.', 'Add 900 more beads.'], custom: true } },
     { id: '4-2', chapter: 4, title: 'Regression toward the mean', scene: 'scores', lines: [
       { t: 'Test scores work in a similar way. A score depends on skill. It also depends on chance factors, such as which questions were asked or how well the student slept.', ms: 9600 },
       { t: 'If a student scores much higher than usual on one test, their next score will probably be closer to their usual score.', ms: 7600 },
@@ -641,10 +641,10 @@
                 let bk = 5, bd = -1;
                 st.bins.forEach(function (c, k) { const d = c - 10 * CH.pdf(k, 5, Math.sqrt(2.5)); if (c && d > bd) { bd = d; bk = k; } });
                 api.say('With 10 beads, the bars don’t match the curve well. For example, bin ' + bk + ' has ' + plural(st.bins[bk], 'bead') + ', more than the curve predicts. The mean so far is ' + m + '.', 'good');
-                api.prompt('Now collect more data. Add 90 more beads.'); btn.textContent = 'Add 90 more';
+                api.prompt(2); btn.textContent = 'Add 90 more';
               } else if (at === 1) {
                 api.say('With 100 beads, the bars are closer to the curve, but still uneven. The mean is now ' + m + '.', 'good');
-                api.prompt('Add 900 more beads.'); btn.textContent = 'Add 900 more';
+                api.prompt(3); btn.textContent = 'Add 900 more';
               } else {
                 btn.hidden = true;
                 api.done('With 1,000 beads, the bars closely match the curve, and the mean is ' + m + ', very close to the expected mean of 5. The unusual results from the first few beads are balanced out by many typical results.');
@@ -763,7 +763,7 @@
         const me = this, beads = dom.extra.querySelectorAll('.bead');
         let step = 0;
         const mean = function () {
-          api.prompt('Which is the mean?'); me.eq('3 + 4 + 4 + 5 + 5 + 5 + 6 + 6 + 7 = 45, and there are 9 scores');
+          api.prompt(3); me.eq('3 + 4 + 4 + 5 + 5 + 5 + 6 + 6 + 7 = 45, and there are 9 scores');
           Array.prototype.forEach.call(beads, b => { b.disabled = true; });
           const wrong = 'Divide the total, 45, by the number of scores, 9.';
           F.box = api.choices(body, [{ t: '4', fb: wrong }, { t: '4.5', fb: wrong }, { t: '5', ok: true }, { t: '5.5', fb: wrong }],
@@ -774,7 +774,7 @@
           if (step === 0) {
             if (me.values[k] !== 5) { api.say('Look for the score that appears most often.', 'bad'); return; }
             step = 1; tw('mo', 1, 500); me.mark('hot', [3, 4, 5]);
-            api.say('Mode: 5 appears three times, more than any other score.', 'good'); api.prompt('Now tap the median.');
+            api.say('Mode: 5 appears three times, more than any other score.', 'good'); api.prompt(2);
           } else if (step === 1) {
             if (k !== 4) { api.say('Count in from both ends until you reach the middle.', 'bad'); return; }
             step = 2; tw('mo', 0.3, 300); me.mark('mid', [4]);

@@ -10,12 +10,12 @@ with real clicks (Drop 20, the path buttons, the prediction sketch by mouse, key
 the beads, a choice question, the quiz and its review buttons); saved progress across a reload and
 Start over; the Chapters list; a walk through every slide with the dev tools at 1366 and 375 in
 light and dark (screenshots); the Sandbox; narration audio (sound off at first, Start with sound, pausing, the next line,
-sound off and on, a slide with no recording, pace, the spoken Your turn); the 1,000 beads
+sound off and on, the quick check (no recording), pace, the spoken Your turn and a later prompt in it); the 1,000 beads
 being a typical batch; storage blocked; reduced motion; file://; sideways
 overflow from 320 to 1000; touch targets; no console errors or outside requests.
 The lesson's clock is stepped by hand with __nd.player.advance(ms) (?dev), so the walk is fast.
 """
-import argparse, json, os, re, sys
+import argparse, json, os, re, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
@@ -258,15 +258,32 @@ with sync_playwright() as p:
     check("turning sound off stops the voice and the lesson carries on as text", not st["speaking"] and st["audio"]["paused"] and st["playing"])
     page.click("[data-ui=sound]"); page.wait_for_timeout(500)
     check("turning it on again speaks the current line from its start", state(page)["speaking"] and not state(page)["audio"]["paused"])
-    page.evaluate("__nd.player.go(2)"); page.wait_for_timeout(600)
+    goto(page, "5-1"); page.wait_for_timeout(600)
     st = state(page)
-    check("a slide without a recording plays as text with sound on", st["slide"] == "1-3" and not st["speaking"] and st["audio"]["paused"])
+    check("the quick check, which has no recording, plays as text with sound on", st["slide"] == "5-1" and not st["speaking"] and st["audio"]["paused"])
+    nar = json.loads(re.search(r"narration = (\{.*\});", open(os.path.join(REPO, "unit-0/normal-distributions/narration.js")).read(), re.S).group(1))
+    # Every line, turn and later prompt from lesson.js (through the renderer's own reader) has a recording, but the quick check's
+    want = json.loads(subprocess.check_output(["node", os.path.join(REPO, "tools/narration/lines.js"), os.path.join(REPO, "unit-0/normal-distributions")]))
+    def rec(l):
+        n = str(l["n"])
+        if n == "turn": return nar["turns"].get(l["id"])
+        if n.startswith("turn-"): return (nar.get("more", {}).get(l["id"]) or [None] * 9)[int(n[5:]) - 2]
+        return (nar["lines"].get(l["id"]) or [None] * 9)[int(n) - 1]
+    missing = [l["id"] + "-" + str(l["n"]) for l in want if l["id"] != "5-1" and not rec(l)]
+    check("every line, Your turn and later prompt but the quick check's has a recording", not missing and "5-1" not in nar["lines"], missing)
+    check("and every recording is in assets/narration/", all(os.path.exists(os.path.join(REPO, "unit-0/normal-distributions/assets/narration", l["id"] + "-" + str(l["n"]) + ".mp3")) for l in want if l["id"] != "5-1"))
     page.click("[data-ui=settings]"); page.click("[data-pace='1.35']"); page.keyboard.press("Escape")
     page.evaluate("__nd.player.go(1)"); page.wait_for_timeout(500)
     check("the pace setting is the recording's speed", state(page)["audio"]["rate"] == 1.35)
     page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(500)
     st = state(page)
     check("the Your turn prompt is spoken as it appears", st["audio"]["src"] == "1-2-turn.mp3" and not st["audio"]["paused"], st["audio"])
+    goto(page, "3-2"); page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(300)
+    page.locator("#lExtra button.bead").nth(4).click(); page.wait_for_timeout(500)
+    st = state(page)
+    check("a later prompt in a turn is spoken as it appears (3-2: Now tap the median)", st["audio"]["src"] == "3-2-turn-2.mp3" and not st["audio"]["paused"] and page.inner_text(".ls-prompt") == "Now tap the median.", st["audio"])
+    page.locator("#lExtra button.bead").nth(4).click(); page.wait_for_timeout(500)
+    check("and the next one (Which is the mean?)", state(page)["audio"]["src"] == "3-2-turn-3.mp3" and page.inner_text(".ls-prompt") == "Which is the mean?", state(page)["audio"])
     # Several openings without the saved beads: each makes a typical batch
     odd = []
     for sd in range(1, 9):

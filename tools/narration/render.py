@@ -4,21 +4,33 @@
       --model ~/kokoro/model/kokoro-v1.0.onnx --voices ~/kokoro/model/voices-v1.0.bin
 
 Writes <activity>/assets/narration/<slide>-<line>.mp3 (48 kbps mono, 24 kHz), plus
-<slide>-turn.mp3 for a slide's Your-turn prompt, and rewrites <activity>/narration.js
-(APPSYCH_ND.narration: the voice, each rendered line's length in ms, and the turns' lengths),
-keeping the lines rendered before. --slides limits it to some slides (after a wording change,
-re-render only that slide); without it every slide is rendered. --voice (default af_heart) and
+<slide>-turn.mp3 for a slide's Your-turn prompt and <slide>-turn-2.mp3, -turn-3.mp3 … for the
+later prompts in its turn.more, and rewrites <activity>/narration.js (APPSYCH_ND.narration: the
+voice, each rendered line's length in ms, and the turns' and later prompts' lengths), keeping
+the lines rendered before. --slides limits it to some slides (after a wording change, re-render
+only that slide); without it every slide is rendered. --skip leaves slides out (Normal
+Distributions: --skip 5-1, the quick check, which isn't narrated). --voice (default af_heart) and
 --speed (default 1.0) are recorded in narration.js. --dry prints the words and their phonemes.
+Normal Distributions and Skewed Distributions use --speed 0.9.
 
 The words come from the activity's lesson.js through tools/narration/lines.js (node). A line's
 `say` field replaces its text for the voice only (to spell out a number or fix a pronunciation).
+phonemes() below already reads – as "to", − as "minus" and ÷ as "divided by"; misaki reads
+"1,000" and "99.7" correctly; check anything else with --dry. Nothing in the workspace can
+listen, so a new `say` is judged by ear on the site.
 
-Setup (once; Python 3.12, because spaCy has no 3.13 wheel yet; everything comes from PyPI and GitHub):
+Setup (redo in each new workspace, about two minutes; Python 3.12, because misaki[en] needs
+spaCy, which has no 3.13 wheel; everything comes from PyPI and GitHub, which the workspace can
+reach, never Hugging Face, which it can't). Keep it outside the repo:
+  pip install --break-system-packages uv
+  mkdir -p ~/kokoro/model && cd ~/kokoro
   uv venv --python 3.12 v312 && . v312/bin/activate
   uv pip install kokoro-onnx soundfile "misaki[en]"
-  model files: kokoro-v1.0.onnx and voices-v1.0.bin from
-    https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
-  ffmpeg with libmp3lame on the path.
+  cd model && curl -sSLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+  curl -sSLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+  (about 350 MB; ~/kokoro/model is where --model and --voices look by default)
+  ffmpeg with libmp3lame and node on the path (both already in the workspace).
+Rendering a whole lesson takes a few minutes on the workspace's two cores.
 Kokoro-82M: Apache 2.0. Pronunciation is misaki (Kokoro's own), with espeak for words it lacks.
 """
 import argparse, json, os, re, subprocess, sys, tempfile
@@ -28,6 +40,7 @@ import soundfile as sf
 ap = argparse.ArgumentParser()
 ap.add_argument("activity")
 ap.add_argument("--slides", default="")
+ap.add_argument("--skip", default="")
 ap.add_argument("--voice", default="af_heart")
 ap.add_argument("--speed", type=float, default=1.0)
 ap.add_argument("--model", default=os.path.expanduser("~/kokoro/model/kokoro-v1.0.onnx"))
@@ -39,7 +52,9 @@ here = os.path.dirname(os.path.abspath(__file__))
 act = os.path.abspath(args.activity)
 lines = json.loads(subprocess.check_output(["node", os.path.join(here, "lines.js"), act]))
 want = set(x for x in args.slides.split(",") if x)
+skip = set(x for x in args.skip.split(",") if x)
 if want: lines = [l for l in lines if l["id"] in want]
+lines = [l for l in lines if l["id"] not in skip]
 if not lines: sys.exit("No lines to render (check --slides).")
 
 from misaki import en, espeak
@@ -59,12 +74,12 @@ os.makedirs(out_dir, exist_ok=True)
 
 # Keep what was rendered before
 manifest_path = os.path.join(act, "narration.js")
-done, turns = {}, {}
+done, turns, more = {}, {}, {}
 if os.path.exists(manifest_path):
     m = re.search(r"narration = (\{.*\});", open(manifest_path).read(), re.S)
     if m:
         old = json.loads(m.group(1))
-        if old.get("voice") == args.voice and old.get("speed") == args.speed: done, turns = old.get("lines", {}), old.get("turns", {})
+        if old.get("voice") == args.voice and old.get("speed") == args.speed: done, turns, more = old.get("lines", {}), old.get("turns", {}), old.get("more", {})
         else: print("Voice or speed changed: lines rendered before are dropped from narration.js; render every slide again.")
 
 def trim(x, sr, pad=0.05, floor=0.004):
@@ -84,6 +99,10 @@ for l in lines:
     os.unlink(wav)
     ms = int(round(len(samples) / sr * 1000))
     if l["n"] == "turn": turns[l["id"]] = ms
+    elif str(l["n"]).startswith("turn-"):
+        row, k = more.setdefault(l["id"], []), int(l["n"][5:]) - 2
+        while len(row) <= k: row.append(None)
+        row[k] = ms
     else:
         row = done.setdefault(l["id"], [])
         while len(row) < l["n"]: row.append(None)
@@ -91,11 +110,12 @@ for l in lines:
     print("%-12s %5d ms  %s" % (name, ms, l["text"][:70]))
 
 key = lambda k: [int(p) for p in k.split("-")]
-body = json.dumps({"voice": args.voice, "speed": args.speed, "lines": {k: done[k] for k in sorted(done, key=key)}, "turns": {k: turns[k] for k in sorted(turns, key=key)}}, indent=2)
+body = json.dumps({"voice": args.voice, "speed": args.speed, "lines": {k: done[k] for k in sorted(done, key=key)}, "turns": {k: turns[k] for k in sorted(turns, key=key)}, "more": {k: more[k] for k in sorted(more, key=key)}}, indent=2)
 body = re.sub(r"\[\s+([^\]]+?)\s+\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", body)
 with open(manifest_path, "w") as f:
     f.write("/* Narration audio for this lesson: which lines have a recording (assets/narration/<slide>-<line>.mp3)\n"
-            " * and how long each is, in ms (null: no recording; the line is shown as text only).\n"
+            " * and how long each is, in ms (null: no recording; the line is shown as text only); turns: the\n"
+            " * Your-turn prompts (<slide>-turn.mp3); more: a turn's later prompts (<slide>-turn-2.mp3 …).\n"
             " * Written by tools/narration/render.py; don't edit by hand. */\n"
             "window.APPSYCH_ND = window.APPSYCH_ND || {};\n"
             "window.APPSYCH_ND.narration = " + body + ";\n")

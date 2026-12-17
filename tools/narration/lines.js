@@ -4,7 +4,8 @@
  * then reads APPSYCH_ND.SLIDES. Output: [{ id: "1-1", n: 1, text: "…" }, …]; n counts a slide's
  * lines from 1; text is the line's `say` if it has one, else its `t`. A slide whose Your turn has
  * a prompt also gets { id, n: "turn", text: "Your turn: <prompt>" } (the turn's own tag or `say`
- * if it has one).
+ * if it has one), and each later prompt in its turn.more gets { id, n: "turn-2", text } (then
+ * "turn-3" …; a { t, say } entry is read like a line).
  */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const dir = path.resolve(process.argv[2] || '.');
@@ -28,5 +29,6 @@ win.APPSYCH_ND.SLIDES.forEach(function (s) {
     const tag = t.tag || 'Your turn';
     out.push({ id: s.id, n: 'turn', text: tag + (/[.?!:]$/.test(tag) ? ' ' : ': ') + (t.say || t.prompt) });
   }
+  ((t && t.more) || []).forEach(function (m, k) { out.push({ id: s.id, n: 'turn-' + (k + 2), text: typeof m === 'string' ? m : (m.say || m.t) }); });
 });
 process.stdout.write(JSON.stringify(out));

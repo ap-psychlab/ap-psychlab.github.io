@@ -1,5 +1,6 @@
 /* Narration audio for this lesson: which lines have a recording (assets/narration/<slide>-<line>.mp3)
- * and how long each is, in ms (null: no recording; the line is shown as text only).
+ * and how long each is, in ms (null: no recording; the line is shown as text only); turns: the
+ * Your-turn prompts (<slide>-turn.mp3); more: a turn's later prompts (<slide>-turn-2.mp3 …).
  * Written by tools/narration/render.py; don't edit by hand. */
 window.APPSYCH_ND = window.APPSYCH_ND || {};
 window.APPSYCH_ND.narration = {
@@ -7,9 +8,39 @@ window.APPSYCH_ND.narration = {
   "speed": 0.9,
   "lines": {
     "1-1": [5479, 1588, 3027, 8141],
-    "1-2": [3371, 3353]
+    "1-2": [3371, 3353],
+    "1-3": [4170, 2945],
+    "1-4": [2313, 3188, 8586, 3863, 3543],
+    "1-5": [3275],
+    "2-1": [1916, 3582, 5155, 3128, 3636],
+    "2-2": [3163, 3707, 1593, 3760, 2798],
+    "3-1": [5941, 3113, 6116, 7207],
+    "3-2": [2582],
+    "3-3": [2078, 4575, 5133],
+    "3-4": [6630, 2311, 5394, 5412],
+    "3-5": [7580, 4713, 3794, 4698],
+    "3-6": [2894, 9730, 5887, 10591],
+    "3-7": [4526, 5738, 12021, 7539],
+    "4-1": [5031],
+    "4-2": [10703, 7123, 6805, 5380],
+    "4-3": [2569, 6444, 6678],
+    "5-2": [3636, 5442, 4007, 10994, 7422]
   },
   "turns": {
-    "1-2": 2840
+    "1-2": 2840,
+    "1-3": 3256,
+    "1-5": 7110,
+    "3-2": 1497,
+    "3-4": 6235,
+    "3-5": 8913,
+    "3-6": 10701,
+    "3-7": 7198,
+    "4-1": 3325,
+    "4-3": 4008,
+    "5-2": 4416
+  },
+  "more": {
+    "3-2": [1233, 1045],
+    "4-1": [2932, 1705]
   }
 };

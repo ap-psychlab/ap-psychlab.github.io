@@ -10,8 +10,10 @@
  *                 lines: ["A sentence of narration.", { t: "…", ms: 4000, wait: true }, …],
  *                 note: "<b>html</b>",                 optional box under the narration
  *                 turn: { prompt, choices: [{ t, ok, fb }] }      a multiple-choice Your turn, or
- *                 turn: { prompt, custom: true, tag } }]             one the stage builds (tag
- *                                                                  replaces the words "Your turn")
+ *                 turn: { prompt, custom: true, tag,               one the stage builds (tag
+ *                         more: ["Now tap the median.", …] } }]      replaces the words "Your turn";
+ *                                                                  more: the prompts that follow,
+ *                                                                  shown with api.prompt(2), (3) …)
  *   stage      { enter(slide), cue(slide, i), tick(dt) → busy, leave(slide),
  *                turn(slide, body, api) → { auto() }, getData(), setData(d) }
  *   card, bar, start      elements: the side card, the control bar, and the start cover over the
@@ -22,7 +24,9 @@
  *              for each slide, each line's recording length in ms (null: none). Line n of slide
  *              1-1 is <base>1-1-<n>.mp3, n from 1. turns: { "1-2": 2900 } lists the slides whose
  *              Your turn has a recording (<base>1-2-turn.mp3: the tag, then the prompt), spoken
- *              as the turn appears; nothing waits for it.
+ *              as the turn appears; nothing waits for it. more: { "3-2": [1500, 1200] } lists the
+ *              recordings of turn.more's prompts (<base>3-2-turn-2.mp3, -turn-3.mp3 …), each
+ *              spoken when the stage shows that prompt.
  *   dev        true adds a jump menu and "Complete this Your turn" under the card
  * })  →  { go(i), play(), pause(), setActive(bool), setPace(x), restart(), index(), count(),
  *          advance(ms), indexOf(id), wake(), state() }
@@ -47,7 +51,8 @@
  *
  * The api a custom turn gets: api.done(text) finishes the turn (feedback, then Continue);
  * api.say(text, tone) shows feedback without finishing ("bad" marks a wrong answer);
- * api.prompt(text) changes the prompt (multi-part turns); api.choices(el, list, { onRight })
+ * api.prompt(n) shows prompt n of a multi-part turn (2 is turn.more[0]) and speaks its recording;
+ * api.prompt(text) shows any text, unspoken (the quiz's questions); api.choices(el, list, { onRight })
  * builds the same choice buttons the player uses; api.wake() resumes a paused lesson.
  *
  * Saved progress: { version, slide, data }, where data is whatever stage.getData() returns
@@ -77,12 +82,18 @@ window.APPSYCH_LESSON = (function () {
     let playing = false, started = false, active = true, covered = UI.pause.active(), pace = 1, raf = 0, last = 0, turnCtl = null;
     // Narration: speaking = this line has a recording that is playing (or about to)
     const aud = cfg.audio && window.Audio ? new Audio() : null, ahead = aud ? new Audio() : null;
-    let speaking = false, tAfter = 0, tWait = 0;
+    let speaking = false, tAfter = 0, tWait = 0, part = 1;   // part: which prompt of a Your turn shows
     const running = () => playing && active && !covered;
     const clip = (id, n) => cfg.audio.lines[id] && cfg.audio.lines[id][n] ? cfg.audio.base + id + '-' + (n + 1) + '.mp3' : null;
     function playAudio() { const p = aud.play(); if (p && p.catch) p.catch(function () { /* still loading, or refused: step() falls back after AUDIO_WAIT */ }); }
     function stopAudio() { if (aud) aud.pause(); speaking = false; }
-    const turnClip = id => cfg.audio.turns && cfg.audio.turns[id] ? cfg.audio.base + id + '-turn.mp3' : null;
+    // Part 1 of a Your turn is <id>-turn.mp3; part n (turn.more[n - 2]) is <id>-turn-<n>.mp3
+    const turnClip = function (id, n) {
+      const A = cfg.audio;
+      if (!n || n === 1) return A.turns && A.turns[id] ? A.base + id + '-turn.mp3' : null;
+      return A.more && A.more[id] && A.more[id][n - 2] ? A.base + id + '-turn-' + n + '.mp3' : null;
+    };
+    function fetchAhead(src) { if (src) { ahead.preload = 'auto'; ahead.src = src; } }
     function say(src) {
       stopAudio();
       if (!src || !aud || !UI.sound.on) return;
@@ -95,8 +106,7 @@ window.APPSYCH_LESSON = (function () {
       say(clip(cur.id, line));
       // Fetch what comes next now (the next line, this slide's Your turn, or the next slide's first
       // line), so it starts without a wait
-      const nx = line + 1 < cur.lines.length ? clip(cur.id, line + 1) : (turnClip(cur.id) || (slides[i + 1] ? clip(slides[i + 1].id, 0) : null));
-      if (nx) { ahead.preload = 'auto'; ahead.src = nx; }
+      fetchAhead(line + 1 < cur.lines.length ? clip(cur.id, line + 1) : (turnClip(cur.id) || (slides[i + 1] ? clip(slides[i + 1].id, 0) : null)));
     }
     if (aud) {
       aud.preload = 'auto';
@@ -104,7 +114,7 @@ window.APPSYCH_LESSON = (function () {
       UI.sound.onChange(function (on) {
         if (!on) { if (speaking) tLine = aud.currentTime * 1000; stopAudio(); }
         else if (phase === 'lines' && line >= 0) { tLine = 0; speak(); }
-        else if (phase === 'turn') say(turnClip(cur.id));
+        else if (phase === 'turn') say(turnClip(cur.id, part));
       });
     }
 
@@ -200,7 +210,12 @@ window.APPSYCH_LESSON = (function () {
         el.fb.hidden = !text; el.fb.textContent = text || '';
         el.fb.className = 'ls-fb' + (tone ? ' ' + tone : '');
       },
-      prompt: function (text) { el.prompt.textContent = text; },
+      prompt: function (x) {
+        if (typeof x !== 'number') { el.prompt.textContent = x; return; }
+        const m = (cur.turn.more || [])[x - 2] || '';
+        part = x; el.prompt.textContent = typeof m === 'string' ? m : m.t;
+        if (aud) { say(turnClip(cur.id, x)); fetchAhead(turnClip(cur.id, x + 1)); }
+      },
       wake: function () { if (!playing) play(); },
       // Choice buttons: a wrong one is crossed out with its feedback and the student tries again;
       // the right one is ticked and the rest are locked. Marks are icons plus words, not color alone.
@@ -235,14 +250,14 @@ window.APPSYCH_LESSON = (function () {
     };
     function showTurn() {
       const t = cur.turn;
-      el.turn.hidden = false; el.prompt.textContent = t.prompt || '';
+      el.turn.hidden = false; el.prompt.textContent = t.prompt || ''; part = 1;
       q(card, '.ls-tag').textContent = t.tag || 'Your turn';
       turnCtl = null;
       if (t.choices) {
         api.choices(el.body, t.choices);
         turnCtl = { auto: function () { const b = q(el.body, '[data-ok]'); if (b) b.click(); } };
       } else turnCtl = stage.turn(cur, el.body, api) || null;
-      if (aud) say(turnClip(cur.id));
+      if (aud) { say(turnClip(cur.id)); fetchAhead(turnClip(cur.id, 2)); }
     }
     el.turn.addEventListener('click', function () { api.wake(); }, true);
     el.cont.addEventListener('click', function () { go(i + 1); });
