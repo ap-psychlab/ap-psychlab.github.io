@@ -45,7 +45,7 @@ window.APPSYCH_ND.narration = {
     "4-1": [2932, 1705]
   },
   "tags": {
-    "your-turn": 780,
+    "your-turn": 1778,
     "what-next": 845
   }
 };

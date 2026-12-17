@@ -202,9 +202,13 @@
       turn: { prompt: 'Try the board yourself, with as many rows and beads as you like.', tag: 'What next?', custom: true } }
   ];
 
-  // For tools/make-narration.py, which reads the words to speak (a line's `say` replaces its `t`
+  // For tools/narration/lines.js, which reads the words to speak (a line's `say` replaces its `t`
   // for the voice only, e.g. to spell out a number)
   ND.SLIDES = SLIDES;
+  // What the voice says for a turn's tag (the card shows the tag itself). "Your turn." alone came
+  // out flat and stiff; [x](-2) and [x](+2) take a word's stress away or give it full stress
+  // (misaki's markup), so "your" carries it rather than "Now". A tag not listed is spoken as written.
+  ND.TAG_SAY = { 'Your turn': "[Now](-2), it's [your](+2) turn to try." };
 
   ND.createLesson = function (dom, opt) {
     const rand = opt.rand, reduced = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };

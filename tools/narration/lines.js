@@ -4,12 +4,13 @@
  * then reads APPSYCH_ND.SLIDES. Output: [{ id: "1-1", n: 1, text: "…" }, …]; n counts a slide's
  * lines from 1; text is the line's `say` if it has one, else its `t`. A slide whose Your turn has
  * a prompt also gets { id, n: "turn", text: "<prompt>" } (its `say` if it has one), and each tag
- * once ("Your turn", or a turn's own tag) as { id: "tag", n: "your-turn", text: "Your turn." }:
- * a recording of its own, ended with a period. Said in one breath with the prompt, Kokoro raised
- * the pitch on "turn" (about 320 Hz, then back up into the prompt, whether a colon or a period
- * followed); alone it falls like a finished statement (about 260 Hz down to 160). The card still
- * shows the tag as written ("What next?"), and each later prompt in its turn.more gets { id, n: "turn-2", text } (then
- * "turn-3" …; a { t, say } entry is read like a line).
+ * once ("Your turn", or a turn's own tag) as { id: "tag", n: "your-turn", text }: a recording of
+ * its own. text is the lesson's TAG_SAY for that tag if it has one, else the tag ended with a
+ * period. Said in one breath with the prompt, Kokoro raised the pitch on "turn" (about 320 Hz,
+ * then back up into the prompt, whether a colon or a period followed); alone it falls like a
+ * finished statement. The card still shows the tag as written ("What next?"). Each later prompt in
+ * a turn.more gets { id, n: "turn-2", text } (then "turn-3" …; a { t, say } entry is read like a
+ * line).
  */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const dir = path.resolve(process.argv[2] || '.');
@@ -33,7 +34,8 @@ win.APPSYCH_ND.SLIDES.forEach(function (s) {
   const t = s.turn;
   if (t && (t.say || t.prompt)) {
     const tag = t.tag || 'Your turn', slug = tagSlug(tag);
-    if (!tags[slug]) { tags[slug] = 1; out.push({ id: 'tag', n: slug, text: tag.replace(/[.?!:]+$/, '') + '.' }); }
+    const said = (win.APPSYCH_ND.TAG_SAY || {})[tag] || tag.replace(/[.?!:]+$/, '') + '.';
+    if (!tags[slug]) { tags[slug] = 1; out.push({ id: 'tag', n: slug, text: said }); }
     out.push({ id: s.id, n: 'turn', text: t.say || t.prompt });
   }
   ((t && t.more) || []).forEach(function (m, k) { out.push({ id: s.id, n: 'turn-' + (k + 2), text: typeof m === 'string' ? m : (m.say || m.t) }); });
