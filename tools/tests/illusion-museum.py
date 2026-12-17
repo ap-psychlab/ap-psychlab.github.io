@@ -2,7 +2,7 @@
 
 Run against a served repo root:
     python3 tools/tests/illusion-museum.py --base http://localhost:8000 --out /tmp/museum-shots
-    (--only engine,cape,garden,light,motion,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
+    (--only engine,cape,garden,light,motion,attention,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
     sight group's sweep four times as dense, for after a new room; --file <repo root> adds the
     file:// check. To compare with a worktree of the last commit, run it against both servers with
     their own --out and diff the screenshots; shadows' edges move by a texel when a room is added.)
@@ -45,6 +45,11 @@ Groups:
            over more than a quarter of any 10 degree field (the WCAG limit: the picture's
            brightness is read back frame by frame for a second at each speed). The ?dev
            turning cube stands in this wing's west nook.
+  attention  step 10g: walking in through the north-west door, the gallery's walls, Count the
+           doves from Start to its answer (nine doves land, the penguin crosses from one side
+           to the other while birds are still flying, the stepper, Yes / No, the line that
+           tells you), the replay with the ring under the penguin, by button and by view;
+           it waits for Start; leaving resets it.
   sight    step 12a: only the rooms in sight are drawn (engine/sight.js), and that changes nothing
            you can see: from places and directions all through every room, along a walk in and
            out of each wing with the camera that follows you, and from every full-size
@@ -761,11 +766,88 @@ def motion(pw):
     quiet(mu, "motion flashes")
     mu.close()
 
+# ---------------------------------------------------------------- the Attention gallery and Count the doves (step 10g)
+def attention(pw):
+    mu = Museum(pw, args.base)
+    probs = mu.m("problems()")
+    check("attention: registry has no problems", not probs, probs[:3])
+    # on foot through the north-west door
+    mu.m("place(-8, 0, -8, 315)"); inside = 0
+    for i in range(6):
+        mu.tick(0.5, ["KeyW"])
+        s = mu.state(); inside += 1 if mu.m("probe(%s, %s, %s)" % tuple(s["camPos"]))["inside"] else 0
+    s = mu.state()
+    check("attention: you can walk in from the rotunda", s["room"] == "attention" and inside == 0, "%s at %s" % (s["room"], s["pos"]))
+    mu.shot("attention-walked-in")
+    out = lambda p: (-p[0] - p[2]) / math.sqrt(2)      # metres out along the gallery
+    side = lambda p: (p[0] - p[2]) / math.sqrt(2)      # metres to the right of its centre line
+    for place, label, ok in (("place(-15, 0, -15, 315)", "the sealed doorway", lambda p: out(p) < 27.6),
+                             ("place(-12.6, 0, -12.6, 45)", "the plain wall beside the door", lambda p: side(p) < 3.0),
+                             ("place(-14.85, 0, -14.85, 45)", "a nook's back wall", lambda p: side(p) < 6.0)):
+        mu.m(place); mu.tick(3, ["KeyW"]); s = mu.state()
+        check("attention: stopped at " + label, s["room"] == "attention" and ok(s["pos"]), s["pos"])
+    ok = mu.m("warp('attention')"); mu.tick(0.6); s = mu.state()
+    check("attention: warp point", bool(ok) and s["room"] == "attention" and not mu.m("probe(%s, %s, %s)" % tuple(s["camPos"]))["inside"], s["pos"])
+    mu.shot("attention-warp")
+    for name, v in (("attention-in", (-11.6, 2.4, -11.6, 315, -4)), ("attention-back", (-18.3, 2.0, -17.6, 150, -3)), ("attention-outside", (-34, 16, -30, 128, -24))):
+        mu.m("view(%s, %s, %s, %s, %s)" % v); mu.shot(name)
+        s = mu.state(); print("     %s: %d draw calls, %d triangles (with the ?dev test exhibits)" % (name, s["calls"], s["triangles"]))
+    mu.m("follow()")
+
+    # Count the doves, as a player meets it
+    ID = "inattentional-blindness"
+    ring = [e for e in mu.state()["exhibits"] if e["id"] == ID]
+    check("doves: registered in the gallery's left nook", bool(ring) and ring[0]["kind"] == "pedestal", ring)
+    mu.m("place(%s, 0, %s, 100)" % (ring[0]["ring"][0], ring[0]["ring"][2])); mu.tick(0.1)
+    check("doves: the prompt offers it, and gives nothing away", mu.state()["prompt"] == "Jump in: Count the doves", mu.state()["prompt"])
+    mu.m("act()"); mu.tick(1.9); s = mu.state()
+    check("doves: E jumps into its own space", s["exhibit"] == ID and s["inside"] and s["exhibitView"] == "see", [s["exhibit"], s["inside"]])
+    read = lambda: mu.page.locator("#viewControls .view-read").first.inner_text()
+    d = mu.debug(ID); mu.tick(2.0); d2 = mu.debug(ID)
+    check("doves: it waits for Start", d["state"] == "ready" and d2["t"] == 0 and d2["flying"] == 0 and "Count the white doves" in read(), [d2, read()])
+    mu.shot("doves-ready")
+    mu.press("Start"); seen = []; flying_with = 0
+    for i in range(46):
+        mu.tick(0.5); d = mu.debug(ID)
+        if d["penguin"] is not None:
+            seen.append(d["penguin"])
+            if d["flying"] > d["landed"]: flying_with += 1
+        if abs(d["t"] - 12.0) < 0.01: mu.shot("doves-penguin")
+        if abs(d["t"] - 5.0) < 0.01: mu.shot("doves-running")
+    mu.tick(0.2); d = mu.debug(ID)
+    check("doves: nine doves land in a run, among %d birds" % d["birds"], d["state"] == "count" and d["landed"] == 9 and d["doves"] == 9 and d["birds"] == 21, d)
+    check("doves: the penguin crosses from one side to the other while birds are coming in", len(seen) >= 20 and d["penguinFrom"][0] > 6 and d["penguinFrom"][1] < -6 and flying_with >= 15,
+          "in view for %.1f s, from x %s to %s" % (len(seen) * 0.5, d["penguinFrom"][0], d["penguinFrom"][1]))
+    check("doves: then it asks how many", read() == "How many doves landed?", read())
+    for i in range(8): mu.page.get_by_role("button", name="One more", exact=True).click()
+    mu.page.get_by_role("button", name="One fewer", exact=True).click(); mu.shot("doves-count")
+    mu.press("Done")
+    check("doves: then whether you saw anything else", read() == "Did you see anything else walk past the statue?", read())
+    mu.press("No"); txt = read(); mu.shot("doves-done")
+    check("doves: the line tells you both answers", "9 doves landed; you counted 7." in txt and "penguin with an umbrella" in txt and "You missed it" in txt, txt)
+    mu.press("Show me the penguin"); mu.tick(10.0); d = mu.debug(ID); mu.shot("doves-replay")
+    check("doves: Show me the penguin plays it with a ring under the penguin", d["state"] == "replay" and d["halo"] and d["penguin"] is not None, d)
+    mu.tick(14.0); d = mu.debug(ID)
+    check("doves: after the replay the answer is back", d["state"] == "done" and "9 doves landed" in read(), [d["state"], read()])
+    mu.show("replay"); mu.tick(8.5); d = mu.debug(ID)
+    check("doves: the Watch again view replays it too", d["state"] == "replay" and d["halo"], d)
+    mu.show("see"); d = mu.debug(ID)
+    check("doves: See it goes back to the answer", d["state"] == "done" and d["t"] == 0, d)
+    mu.m("placard()")
+    pl = mu.js("""() => ({ open: document.getElementById('placard').open, title: document.getElementById('placardTitle').textContent, main: !document.getElementById('placardMain').hidden,
+      terms: document.querySelectorAll('#placardTerms details, #placardTerms .th-term, #placardTerms li').length })""")
+    check("doves: the placard explains it, with its terms", pl["open"] and pl["title"] == "Count the doves" and pl["main"] and pl["terms"] >= 2, pl)
+    mu.page.screenshot(path=os.path.join(args.out, "doves-placard.png")); mu.page.keyboard.press("Escape"); mu.page.wait_for_timeout(200)
+    mu.leave(); mu.tick(0.5); d = mu.debug(ID)
+    check("doves: leaving resets it", d["state"] == "ready" and d["saw"] is None and d["guess"] == 0, d)
+    quiet(mu, "attention")
+    mu.close()
+
 def sight(pw):
     mu = Museum(pw, args.base, w=760, h=560)   # a small picture: every pixel of two frames is compared at each stop
     unmapped = [p for p in mu.m("problems()") if "no portals" in p["text"]]
     check("sight: every room names the opening it's entered through", not unmapped, [p["where"] for p in unmapped])
-    rooms = mu.js("() => APPSYCH_MUSEUM.rooms().filter(r => !r._bad && r.outline).map(r => [r.id, typeof r.inverted === 'number', r.kind])")
+    rooms = mu.js("() => APPSYCH_MUSEUM.rooms().filter(r => !r._bad && r.outline).map(r => [r.id, typeof r.inverted === 'number', r.kind === 'space' && r.roofed ? 'wing' : r.kind])")   # a roofed space is swept as a wing: under its roof
     deep = args.deep
     for rid, inverted, kind in rooms:
         # camera heights: the follow camera is 2 to 3 m up (to 9.5 m zoomed out and looking down, which matters where there's no roof)
@@ -776,7 +858,7 @@ def sight(pw):
               % (r["n"], len(r["bad"]), " " + str(r["bad"][:3]) if r["bad"] else "", r["sum"] / max(1, r["n"]), r["all"] / max(1, r["n"]), r["max"]))
     # on foot, with the camera that follows you: out of the rotunda to the end of each wing and back
     bad, stops = [], 0
-    for start, keys_s in (("place(0, 0, 9, 0)", 7), ("place(9, 0, 0, 270)", 7), ("place(6, 0, -6, 225)", 8), ("place(-9, 0, 0, 90)", 14), ("place(0, 0, -9, 180)", 8)):
+    for start, keys_s in (("place(0, 0, 9, 0)", 7), ("place(9, 0, 0, 270)", 7), ("place(6, 0, -6, 225)", 8), ("place(-9, 0, 0, 90)", 14), ("place(0, 0, -9, 180)", 8), ("place(6, 0, 6, 315)", 7)):
         mu.m(start); mu.tick(0.3)
         for turn in (0, 1):
             for i in range(int(keys_s / 0.5)):
@@ -794,7 +876,7 @@ def sight(pw):
         mu.leave(settle=1.0)
     check("sight: nothing in an exhibit's views is hidden", n > 10 and not bad, "%d views, %d differ %s" % (n, len(bad), bad[:3]))
     # what it's for: the heaviest views (with the ?dev test exhibits, about 23 calls that players don't have)
-    for name, v in (("the garden's far end, looking back", (-24.2, 2.4, 24.2, 45, 2)), ("Light and Color's apse, looking back", (-28.6, 2.2, 1.3, 88, -2)), ("Depth's apse, looking back", (0, 2.2, -34, 180, -2)), ("Motion's apse, looking back", (1.3, 2.2, 37.2, 358, -2))):
+    for name, v in (("the garden's far end, looking back", (-24.2, 2.4, 24.2, 45, 2)), ("Light and Color's apse, looking back", (-28.6, 2.2, 1.3, 88, -2)), ("Depth's apse, looking back", (0, 2.2, -34, 180, -2)), ("Motion's apse, looking back", (1.3, 2.2, 37.2, 358, -2)), ("the Attention gallery's apse, looking back", (-18.3, 2.0, -17.6, 150, -3))):
         mu.m("view(%s, %s, %s, %s, %s)" % v); d = mu.m("sightDiff()")
         check("sight: draw calls from " + name, d["calls"][0] <= 150 and d["pixels"] == 0, "%d (%d with every room drawn); drawn: %s" % (d["calls"][0], d["calls"][1], ", ".join(d["drawn"])))
     mu.m("follow()"); mu.m("warp('rotunda')"); mu.tick(0.5); mu.m("render()"); s = mu.state()
@@ -818,7 +900,7 @@ def phone(pw):
     check("phone: no page scroll", scroll[0] <= scroll[1] + 1 and scroll[2] <= scroll[3], scroll)
     mu.m("warp('gestalt-garden')"); mu.tick(0.6); mu.shot("phone-garden")
     small = []
-    for ex in GARDEN + ["checker-shadow", "zoetrope"]:
+    for ex in GARDEN + ["checker-shadow", "zoetrope", "inattentional-blindness"]:
         mu.enter(ex); mu.shot("phone-" + ex)
         small += mu.js("""() => [...document.querySelectorAll('#viewBar button, #viewBar input')].filter(e => e.offsetParent).map(e => [e.textContent || e.type, Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(r => r[1] < 40 || r[2] < 40)""")
         sc = mu.js("[document.documentElement.scrollHeight, window.innerHeight]")
@@ -889,6 +971,12 @@ def reduced(pw):
     mu.press("Turn"); mu.tick(3.0); d3 = mu.debug("zoetrope")
     mu.leave(settle=0.6); d4 = mu.debug("zoetrope"); mu.tick(1.0); d5 = mu.debug("zoetrope")
     check("reduced: Turn turns it, and leaving stops it", d3["turning"] and d3["theta"] > d2["theta"] + 10 and d3["blend"] == 1 and not d4["turning"] and d4["theta"] == d5["theta"] and d5["now"] == 0, [d3, d5])
+    # Count the doves: every flight and the penguin's walk take half as long again
+    mu.enter("inattentional-blindness", settle=0.6); mu.press("Start"); mu.tick(24.0); d = mu.debug("inattentional-blindness")
+    check("reduced: the doves' flights are slower, so a run is longer", d["state"] == "running" and d["slow"] == 1.5 and d["run"] == 34.5, d)
+    mu.tick(11.0); d = mu.debug("inattentional-blindness")
+    check("reduced: the run still ends with all nine landed", d["state"] == "count" and d["landed"] == 9, d)
+    mu.leave(settle=0.6)
     mu.m("warp('gestalt-garden')"); mu.tick(0.5); mu.shot("reduced-garden")
     quiet(mu, "reduced")
     mu.close()
@@ -930,7 +1018,7 @@ def from_file(pw):
     quiet(mu, "file://")
     mu.close()
 
-GROUPS = [("engine", engine), ("cape", cape), ("garden", garden), ("light", light), ("motion", motion), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
+GROUPS = [("engine", engine), ("cape", cape), ("garden", garden), ("light", light), ("motion", motion), ("attention", attention), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
 with sync_playwright() as pw:
     for name, fn in GROUPS:
         if ONLY and name not in ONLY: continue

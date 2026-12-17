@@ -65,6 +65,7 @@
  *   frame from o.start (default 16.2, the drum's outer face) and returns { end, hallEnd, apseEnd }.
  *   The entry is an arch (o.entryW, o.entrySpring; 4.8 m and 5.6 m) or, with o.entryH, a
  *   flat-topped opening o.entryW wide (the twisting hall's 4 × 4 m mouth).
+ *   The first bay may start beyond the entry wall (plain wall fills the gap: the Attention gallery).
  *   Bays: "nook" (an arched recess 4 × 3 m, 4.5 m high, for a pedestal), "wall" (plain), "door"
  *   (the wall with the bay's openings: doorways, windows, a peephole; registry.js, ROOM bays);
  *   the side room behind a door is its exhibit's to build. room.hall adds an open hall after
@@ -91,8 +92,9 @@
  *   below the floor and floor-level openings 2 cm below (the open hall's entry wall cuts the
  *   nave's cross-section with its foot at −2 cm for the same reason).
  *   Shadows: every casting mesh is a draw call in the sun's shadow map on every frame, wherever you are (engine/sight.js),
- *   so what can't shadow anything doesn't cast: an upright wing's floors (wing(), FLOOR), a pedestal exhibit's pieces
- *   (script.js, build()), and anything a build passes { shadow: false }. A flat ceiling needs a roof slab over it (the
+ *   so a build's casting pieces are gathered into one unseen mesh for each side shadows are drawn from (CASTERS, at
+ *   casts()), and what can't shadow anything doesn't cast: an upright wing's floors (wing(), FLOOR), a pedestal
+ *   exhibit's pieces (script.js, build()), and anything a build passes { shadow: false }. A flat ceiling needs a roof slab over it (the
  *   open hall's): it faces down and casts from its front only.
  *   Walls and stone cast from both sides (shadowSide: DoubleSide; the sun leaked round
  *   thin pieces) and niche backs are 0.6 m thick; the dome and vaults cast from their front faces
@@ -336,7 +338,14 @@
         e.geos.push(clean(geo));
       }
       function casts(matl, opts) { return !(opts && opts.shadow === false) && UNLIT.indexOf(matl) < 0; }
-      var _m = new THREE.Matrix4(), _r = new THREE.Matrix4();
+      /* CASTERS: every mesh that casts is a draw call in the sun's shadow map on every frame, from every room
+         (engine/sight.js), so a room's or exhibit's merged meshes don't cast themselves (ctx.casters, set by
+         script.js's build(); a pedestal's own space keeps Three.js's way). Instead flush() adds one unseen mesh for
+         each side a shadow is drawn from (the materials' shadowSide: both for walls and stone, the front for vaults,
+         the back for the rest), holding those pieces' positions only: named "caster", userData.caster, shown only
+         while the shadow map is drawn (sight.js, shadowPass()). The same triangles from the same sides, so the
+         shadows are the same to the pixel; a wing costs 2 calls there instead of 4. */
+      var _m = new THREE.Matrix4(), _r = new THREE.Matrix4(), casterMat = {};
       function make(F) {
         var b = {
           tex: tex, mat: mat, F: F,
@@ -399,14 +408,35 @@
       }
       var root = make(ctx.matrix ? ctx.matrix.clone() : new THREE.Matrix4().makeRotationY(ctx.frame.yaw || 0));
       root.flush = function () {
+        var cast = {};   // ctx.casters: the casting pieces' positions, by the side their shadow is drawn from (CASTERS, below)
         lists.forEach(function (e) {
           var g = e.geos.length === 1 ? e.geos[0] : THREE.mergeGeometries(e.geos, false);
           var mesh = new THREE.Mesh(g, e.mat);
           mesh.name = e.mat.name || '';
-          mesh.castShadow = e.shadow;
+          var own = !ctx.casters || e.mat.alphaTest > 0 || e.mat.transparent || !!e.mat.alphaMap;   // a cut-out casts its own shape
+          mesh.castShadow = e.shadow && own;
+          if (e.shadow && !own) {
+            var side = e.mat.shadowSide != null ? e.mat.shadowSide : e.mat.side === THREE.FrontSide ? THREE.BackSide : e.mat.side === THREE.BackSide ? THREE.FrontSide : THREE.DoubleSide;
+            (cast[side] || (cast[side] = [])).push(g.attributes.position);
+          }
           mesh.receiveShadow = UNLIT.indexOf(e.mat) < 0;
           if (e.mat.blending === THREE.AdditiveBlending) mesh.renderOrder = 2;
           ctx.group.add(mesh);
+        });
+        Object.keys(cast).forEach(function (side) {
+          var list = cast[side], attr = list[0];
+          if (list.length > 1) {
+            var n = 0, o = 0;
+            list.forEach(function (a) { n += a.array.length; });
+            var arr = new Float32Array(n);
+            list.forEach(function (a) { arr.set(a.array, o); o += a.array.length; });
+            attr = new THREE.BufferAttribute(arr, 3);
+          }
+          var cg = new THREE.BufferGeometry();
+          cg.setAttribute('position', attr);
+          var cm = new THREE.Mesh(cg, casterMat[side] || (casterMat[side] = new THREE.MeshBasicMaterial({ shadowSide: +side })));
+          cm.name = 'caster'; cm.castShadow = true; cm.visible = false; cm.userData.caster = true;
+          ctx.group.add(cm);
         });
         objects.forEach(function (o) { ctx.group.add(o); });
         lists.clear(); objects = [];
@@ -488,6 +518,9 @@
         lampsAt.push(u0);
       });
       lampsAt.push(end);
+      // a first bay that starts beyond the entry wall (the Attention gallery's nooks sit in the middle of its short
+      // nave): plain wall in between
+      if (bays.length && bays[0].u > inner + 0.01) [-1, 1].forEach(function (s) { k.wbox(inner, bays[0].u, s * NAVE, s * (NAVE + T), 0, WALL_H, mat.wall); });
       lampsAt.forEach(function (u, i) {
         [-1, 1].forEach(function (s) {
           var v = s * (NAVE - 0.06);

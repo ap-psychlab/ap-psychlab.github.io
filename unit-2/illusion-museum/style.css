@@ -39,6 +39,10 @@
      the horse's ink (its far legs paler) and the ground line */
   --art-zoe-drum: #36506C; --art-zoe-trim: #C9A24B; --art-zoe-paper: #EAD9B4;
   --art-zoe-ink: #33261B; --art-zoe-ink-far: #8A7355; --art-zoe-line: #B49A68;
+  /* Count the doves (exhibits/inattentional-blindness.js): the birds to count and the ones to ignore, the wall behind
+     them (a tone both show against), and the penguin with its umbrella */
+  --art-attn-dove: #FBF8F0; --art-attn-crow: #2B2A31; --art-attn-wall: #A98F6C;
+  --art-attn-penguin: #1E2330; --art-attn-belly: #F3EEE2; --art-attn-beak: #E39A3B; --art-attn-umbrella: #4A4466;
   /* The Gestalt Garden (rooms/gestalt-garden.js) and its exhibits: lawn, cypress and bush green, the dark
      stone of the figure-ground columns and the Kanizsa stones against pale plaster, the pool, and the petals */
   --art-garden-lawn: #93B262; --art-garden-lawn-deep: #6C9146; --art-garden-hedge: #4E7244;
@@ -327,6 +331,7 @@ main > .hint { margin-bottom: 0; }
 .view-range { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--text); }
 .view-range input { width: 120px; height: 40px; accent-color: var(--btn); }
 .view-read { font-size: .9rem; font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; }   /* an exhibit's own readout among its controls */
+.attn-num { min-width: 1.8em; text-align: center; font-size: 1.1rem; }   /* Count the doves: the number between its − and + */
 .view-note { margin: 8px 0 0; color: var(--heading); font-weight: 700; }
 .view-note[hidden] { display: none; }
 

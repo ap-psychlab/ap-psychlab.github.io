@@ -49,7 +49,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
   E.sight = { on: true };
   E.sightDrawn = [];
 
-  var rooms = [], byId = {}, exhibits = [], links = [], loose = [], ready = false;
+  var rooms = [], byId = {}, exhibits = [], links = [], loose = [], casters = [], ready = false;
   var _proj = new THREE.Matrix4(), _inv = new THREE.Matrix4(), _frustum = new THREE.Frustum(), _eye = new V3();
   var _a = new V3(), _b = new V3(), _c = new V3();
 
@@ -81,6 +81,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
     // shadowPass()'s camera for nothing: it's hidden for that render
     loose = [];
     scene.traverse(function (o) { if ((o.isMesh || o.isPoints || o.isLine) && o.frustumCulled === false && !o.castShadow) loose.push(o); });
+    // each room's and exhibit's casting pieces as one unseen mesh a side (kit.js, CASTERS): shown only for shadowPass()
+    casters = [];
+    scene.traverse(function (o) { if (o.userData.caster) casters.push(o); });
     ready = true;
   }
 
@@ -96,6 +99,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
     for (var i = 0; i < rooms.length; i++) rooms[i].group.visible = true;
     for (i = 0; i < exhibits.length; i++) exhibits[i].group.visible = true;
     for (i = 0; i < loose.length; i++) { loose[i].userData.shown = loose[i].visible; loose[i].visible = false; }
+    for (i = 0; i < casters.length; i++) casters[i].visible = true;
     nowhere.layers.mask = camera.layers.mask;   // an exhibit's alone view casts only its own shadows, as before
     sm.autoUpdate = true;
     renderer.setRenderTarget(speck);
@@ -103,6 +107,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
     renderer.setRenderTarget(null);
     sm.autoUpdate = false;
     for (i = 0; i < loose.length; i++) loose[i].visible = loose[i].userData.shown;
+    for (i = 0; i < casters.length; i++) casters[i].visible = false;
   }
 
   // how far p is from a portal's rectangle

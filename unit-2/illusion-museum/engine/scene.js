@@ -42,6 +42,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     'ames-wall', 'ames-trim', 'ames-ceil', 'ames-tile-a', 'ames-tile-b', 'ames-window', 'ames-statue',
     'checker-light', 'checker-same', 'checker-ink', 'checker-frame', 'checker-drum', 'checker-table',
     'zoe-drum', 'zoe-trim', 'zoe-paper', 'zoe-ink', 'zoe-ink-far', 'zoe-line',
+    'attn-dove', 'attn-crow', 'attn-wall', 'attn-penguin', 'attn-belly', 'attn-beak', 'attn-umbrella',
     'garden-lawn', 'garden-lawn-deep', 'garden-hedge', 'garden-basalt', 'garden-plaster', 'garden-pebble', 'garden-soil',
     'garden-water', 'garden-water-deep', 'garden-petal-moon', 'garden-petal-dusk', 'garden-petal-sun', 'garden-petal-rose'];
   var pal = {};

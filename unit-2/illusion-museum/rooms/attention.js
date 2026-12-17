@@ -1,0 +1,40 @@
+/* Room: the Attention gallery (north-west). Registers with APPSYCH_MUSEUM (format: registry.js).
+   A small, quiet gallery through the rotunda's north-west door, built with the wing kit
+   (kit.js): a 3 m doorway, a short barrel-vaulted nave with one nook each side in its middle
+   (the bay starts 1 m in, so plain wall stands either side of the nooks), the apse and its
+   sealed doorway, 27.5 m from the centre. A diagonal space (kind "space"), but roofed and lit
+   by its lamps like a wing.
+   Sides as you walk in (north-west): your left is south-west. The left nook: Count the doves
+   (inattentional blindness, exhibits/inattentional-blindness.js); the right nook: spot the
+   change (later). Small on purpose: two exhibits that need quiet. */
+(function () {
+  'use strict';
+  var M = window.APPSYCH_MUSEUM;
+  if (!M) return;
+  var F = M.frame(315);
+  var NAVE = 3, NOOK_D = 3, DOOR = { w: 3, spring: 2.5 };   // the door matches the hub's (rooms/hub.js, OPENINGS)
+  var BAYS = [{ u: 18, left: 'nook', right: 'nook' }];
+
+  function rect(u0, u1, v0, v1) { return [F.at(u0, v0), F.at(u1, v0), F.at(u1, v1), F.at(u0, v1)]; }
+  var outline = [rect(16.2, 24.5, -NAVE, NAVE), rect(24.5, 27.5, -2.5, 2.5), rect(19, 23, -NAVE - NOOK_D, -NAVE), rect(19, 23, NAVE, NAVE + NOOK_D)];
+  function at(u, v) { var p = F.at(u, v); return [p[0], 0, p[1]]; }
+
+  M.room({
+    id: 'attention',
+    name: 'Attention',
+    sub: 'gallery',
+    order: 70,
+    kind: 'space',
+    roofed: true,
+    bearing: 315,
+    portals: [{ to: 'hub', at: 16.2, w: DOOR.w, h: DOOR.spring + DOOR.w / 2 }],   // its door, where the drum meets the gallery
+    bays: BAYS,
+    outline: outline,
+    // just inside, on your right, clear of the centre line and of the nooks' rings
+    warps: [{ id: 'attention', name: 'Attention gallery', at: at(17.9, 1.7), facing: 315, stone: at(17.5, 2.6) }],
+
+    build: function (ctx) {
+      ctx.kit.wing({ entryW: DOOR.w, entrySpring: DOOR.spring });
+    }
+  });
+})();

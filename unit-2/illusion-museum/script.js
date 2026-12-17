@@ -429,12 +429,16 @@
         var shapes = [], nLamps = lamps.length, nAnims = animations.length;
         try {
           var ctx = contextFor(job, group, shapes);
+          ctx.casters = true;   // its casting pieces become one unseen mesh a side (kit.js, CASTERS)
           if (job.nook) buildPedestal(ctx);
           var hooks = job.def.build(ctx);
           ctx.kit.flush();
           // a pedestal stands in a roofed nook, where the sun never reaches: its pieces don't cast (each would be a draw
           // call in the sun's shadow map on every frame: kit.js, PITFALLS)
-          if (job.nook) group.traverse(function (o) { if (o.isMesh) o.castShadow = false; });
+          if (job.nook) group.children.slice().forEach(function (o) {
+            if (o.userData.caster) group.remove(o);   // never drawn, so nothing to free
+            else o.traverse(function (c) { if (c.isMesh) c.castShadow = false; });
+          });
           shapes.forEach(function (s) { world.add(s); });
           if (job.type === 'exhibit') { var sh = showFor(job, hooks); sh.group = group; shows.push(sh); exhibitGroups.push({ room: job.room.id, group: group, show: sh }); }
           else roomGroups[job.def.id] = group;
