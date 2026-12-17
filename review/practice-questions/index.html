@@ -8,6 +8,7 @@
 <link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
 <link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/results.css">
 <link rel="stylesheet" href="../../shared/topic-picker.css">
 <link rel="stylesheet" href="../../shared/question-extras.css">
 <link rel="stylesheet" href="style.css">
@@ -16,6 +17,7 @@
 <script src="../../shared/data/questions.js" defer></script>
 <script src="../../shared/data/interactives.js" defer></script>
 <script src="../../shared/ui.js" defer></script>
+<script src="../../shared/results.js" defer></script>
 <script src="../../shared/topic-picker.js" defer></script>
 <script src="../../shared/figures.js" defer></script>
 <script src="../../shared/term-help.js" defer></script>
@@ -29,6 +31,9 @@
     <div class="modes" role="group" aria-label="Mode">
       <button class="mode" type="button" id="modeQuiz" data-mode="quiz" aria-pressed="true">Quiz</button>
       <button class="mode" type="button" id="modeEndless" data-mode="endless" aria-pressed="false">Endless</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="results"></button>
     </div>
   </div>
 </header>
@@ -117,12 +122,14 @@
   <section id="results" aria-labelledby="resH" hidden>
     <h2 id="resH" tabindex="-1">Results</h2>
     <div class="stats" id="resStats" aria-label="Session results"></div>
+    <p class="res-line center" id="resLine" hidden></p>
     <p class="hint center" id="resNote"></p>
     <div class="row">
       <button class="btn" id="againBtn" type="button">Play again</button>
       <button class="btn alt" id="reviewBtn" type="button">Review answers</button>
       <button class="btn alt" id="retryBtn" type="button">Retry missed</button>
       <button class="btn ghost" id="changeBtn" type="button">Change topics</button>
+      <button class="btn ghost" id="pastBtn" type="button" aria-haspopup="dialog" hidden>Past attempts</button>
     </div>
     <section class="card" aria-labelledby="listH2">
       <h3 id="listH2">Question by question</h3>

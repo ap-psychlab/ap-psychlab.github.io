@@ -4,7 +4,8 @@ Run against a served repo root:  python3 tools/tests/practice-questions.py --bas
 Prints one PASS / FAIL line per check and saves screenshots to --out (outside the repo).
 --only step1,step1b,… runs some groups only. The page's state is private, so everything goes
 through the page itself (buttons, keys, the address and localStorage).
-Covers quitting (step 1), saved sessions (step 1b) and the results buttons and m:ss times (step 1c).
+Covers quitting (step 1), saved sessions (step 1b), the results buttons and m:ss times (step 1c)
+and finished results (step 1d).
 """
 import argparse, os, re, sys, json
 from playwright.sync_api import sync_playwright
@@ -337,7 +338,7 @@ with sync_playwright() as p:
                 page.wait_for_selector("#results:not([hidden])")
                 btns = results_buttons(page)
                 check(f"results buttons in order ({w}, {scheme})",
-                      btns == ["Play again|btn", "Review answers|btn alt", "Retry missed|btn alt", "Change topics|btn ghost"], btns)
+                      btns == ["Play again|btn", "Review answers|btn alt", "Retry missed|btn alt", "Change topics|btn ghost", "Past attempts|btn ghost"], btns)
                 tiles = page.locator("#resStats .stat strong").all_text_contents()
                 check(f"avg time in m:ss ({w}, {scheme})", bool(re.match(r"^\d+:\d\d$", tiles[2])), tiles)
                 times = [t for t in st(page)["resTimes"] if t != "–"]
@@ -370,6 +371,135 @@ with sync_playwright() as p:
                     check("closing the picker leaves focus on Choose topics", page.evaluate("document.activeElement.id") == "topicsBtn")
                 ctx.close()
         check("step 1c: no console errors or outside requests", not errors, errors[:5])
+
+    # ---------- Step 1d: finished results ----------
+    RKEY = "appsych.results.practice-questions"
+    def right(page):
+        """Click the correct choice (looked up in the bank by the stem on screen)."""
+        page.evaluate("""() => { const stem = document.getElementById('stem').textContent;
+          const q = APPSYCH_TOPICS.questions().find(x => x.stem === stem);
+          document.querySelector('#choices button[data-orig="' + q.answer + '"]').click(); }""")
+    def wrong(page):
+        page.evaluate("""() => { const stem = document.getElementById('stem').textContent;
+          const q = APPSYCH_TOPICS.questions().find(x => x.stem === stem);
+          document.querySelector('#choices button.choice:not([data-orig="' + q.answer + '"])').click(); }""")
+    def rdata(page):
+        raw = page.evaluate(f"localStorage.getItem('{RKEY}')")
+        return json.loads(raw)["data"] if raw else None
+    def line(page): return page.text_content("#resLine") if page.is_visible("#resLine") else ""
+    def submit(page):
+        page.click("#submitBtn")
+        if page.is_visible("#submitDialog[open]") or page.wait_for_timeout(100) or page.is_visible("#submitDialog[open]"):
+            page.click("#submitAnywayBtn")
+        page.wait_for_selector("#results:not([hidden])")
+    def quiz_of(page, n):
+        page.click("#modeQuiz"); page.fill("#countInput", str(n)); page.click("#startBtn")
+        page.wait_for_selector("#play:not([hidden])")
+
+    if want("step1d"):
+        errors = []
+        ctx = browser.new_context(viewport={"width": 1366, "height": 768}); page = new_page(ctx, errors)
+        page.goto(URL); page.wait_for_selector("#startBtn:not([disabled])")
+        check("results icon shows", page.is_visible("[data-ui=results]"))
+        quiz_of(page, 2); submit(page)
+        l1 = line(page)
+        check("first quiz: the line, no New best!", l1 == "Best score (Quiz): 0% (0 / 2) · Finished (Quiz): 1", l1)
+        check("Past attempts shows", page.is_visible("#pastBtn"))
+        page.click("#againBtn"); right(page); page.click("#nextBtn"); right(page); submit(page)
+        l2 = line(page)
+        check("a better score says New best!", l2 == "Best score (Quiz): 100% (2 / 2) · New best! · Finished (Quiz): 2", l2)
+        page.click("#againBtn"); wrong(page); page.click("#nextBtn"); right(page); submit(page)
+        l3 = line(page)
+        check("a worse score keeps the best", l3 == "Best score (Quiz): 100% (2 / 2) · Finished (Quiz): 3", l3)
+        n3 = len(rdata(page)["attempts"])
+        page.click("#retryBtn"); right(page); page.click("#submitBtn"); page.wait_for_selector("#results:not([hidden])")
+        check("Retry missed doesn't record again", len(rdata(page)["attempts"]) == n3 and line(page) == l3, (len(rdata(page)["attempts"]), line(page)))
+        page.reload(); page.wait_for_selector("#results:not([hidden])")
+        check("a reload at results doesn't record again, line kept", len(rdata(page)["attempts"]) == n3 and line(page) == l3, line(page))
+        page.click("#againBtn"); right(page); page.click("#quitBtn"); page.wait_for_timeout(100)
+        qt = page.text_content("#appsych-confirm .modal-body p")
+        check("quit dialog mentions results", qt == "Your answers won't be kept or added to your results.", qt)
+        page.click("#appsych-confirm .modal-actions .btn"); page.wait_for_timeout(150)
+        check("a quit records nothing", len(rdata(page)["attempts"]) == n3)
+
+        # Endless, with a hint
+        page.click("#modeEndless"); start(page, "endless")
+        page.click("#hintBtn"); right(page); page.click("#nextBtn"); wrong(page); page.click("#finishBtn")
+        page.wait_for_selector("#results:not([hidden])")
+        l4 = line(page)
+        check("Endless: its own line, with hints", l4 == "Best score (Endless): 50% (1 / 2) with hints · Finished (Endless): 1 (1 with hints)", l4)
+        a = rdata(page)["attempts"][0]
+        check("attempt fields", a["setting"] == "endless" and a["score"] == {"r": 1, "n": 2} and len(a["qs"]) == 2 and a["topics"] == "All topics"
+              and a["qs"][0]["ok"] == 1 and a["qs"][1]["ok"] == 0 and isinstance(a["time"], int) and a.get("hints") is True, a)
+
+        # The window: rows, Review, keyboard
+        page.focus("[data-ui=results]"); page.keyboard.press("Enter"); page.wait_for_selector("#appsych-results[open]")
+        rows = page.locator("#appsych-results table").nth(2).locator("tbody tr").count()
+        heads = page.locator("#appsych-results table").nth(2).locator("th").all_text_contents()
+        check("window: past attempts with Score, Time, Topics", rows == 4 and heads == ["Date", "Setting", "Score", "Time", "Topics", "Review"], (rows, heads))
+        page.locator("#appsych-results .rs-open").first.click()
+        nq = page.locator("#appsych-results .rv-q").count()
+        txt = page.text_content("#appsych-results .rs-review")
+        check("Review rebuilds each question with the pick and answer", nq == 2 and "Your answer: correct" in txt and "Your answer: incorrect" in txt and "Explanation:" in txt and "updated since" not in txt, (nq, txt[:200]))
+        page.screenshot(path=os.path.join(args.out, "step1d-review-1366.png"))
+        page.keyboard.press("Escape"); page.wait_for_timeout(150)
+        check("Escape closes the window, focus back on the icon", not page.is_visible("#appsych-results[open]") and page.evaluate("document.activeElement.getAttribute('data-ui')") == "results")
+
+        # A session in progress, then Clear history leaves it
+        page.click("#againBtn"); right(page)
+        page.click("[data-ui=results]"); page.wait_for_selector("#appsych-results[open]")
+        page.click("#appsych-results .modal-actions .btn"); page.wait_for_timeout(150)
+        page.click("#appsych-confirm .modal-actions .btn"); page.wait_for_timeout(200)
+        check("Clear history empties results, keeps the session", rdata(page) is None and saved(page)["sessions"]["endless"] is not None, rdata(page))
+        page.keyboard.press("Escape")
+        ctx.close()
+
+        # An edited question shows the note; Endless keeps its last 100
+        ctx = browser.new_context(viewport={"width": 375, "height": 800}); page = new_page(ctx, errors)
+        qsrc = open(os.path.join(REPO, "shared/data/questions.js"), encoding="utf-8").read()
+        DOUBLE = "\n(function(){var Q=window.APPSYCH_QUESTIONS,n=Q.length;for(var i=0;i<n;i++){var c=Object.assign({},Q[i]);c.id=Q[i].id+'-x';Q.push(c);}})();\n"
+        page.route("**/shared/data/questions.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body=qsrc + DOUBLE))
+        page.goto(URL + "?mode=endless"); page.wait_for_selector("#startBtn:not([disabled])")
+        page.click("#startBtn"); page.wait_for_selector("#play:not([hidden])")
+        for i in range(101):
+            page.keyboard.press("1"); page.click("#nextBtn")
+        page.click("#finishBtn"); page.wait_for_selector("#results:not([hidden])")
+        a = rdata(page)["attempts"][0]
+        check("Endless with more than 100 answers keeps 100", len(a["qs"]) == 100 and a["score"]["n"] == 101, (len(a["qs"]), a["score"]))
+        edited_id = a["qs"][0]["id"]
+        page.unroute("**/shared/data/questions.js")
+        EDIT = "\n(function(){var Q=window.APPSYCH_QUESTIONS;for(var i=0;i<Q.length;i++) if(Q[i].id===%s){Q[i]=Object.assign({},Q[i],{stem:Q[i].stem+' (edited)'});}})();\n" % json.dumps(edited_id)
+        page.route("**/shared/data/questions.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body=qsrc + DOUBLE + EDIT))
+        page.reload(); page.wait_for_selector("#results:not([hidden])")
+        page.click("#pastBtn"); page.wait_for_selector("#appsych-results[open]")
+        page.locator("#appsych-results .rs-open").first.click()
+        notes = page.locator("#appsych-results .rv-note").all_text_contents()
+        check("an edited question says it has been updated", notes.count("This question has been updated since your attempt.") == 1, notes[:3])
+        for scheme in ("light", "dark"):
+            page.emulate_media(color_scheme=scheme)
+            page.click("#appsych-results .rs-back"); page.wait_for_timeout(100)
+            page.screenshot(path=os.path.join(args.out, f"step1d-window-375-{scheme}.png"))
+            sw = page.evaluate("document.querySelector('#appsych-results').scrollWidth <= document.querySelector('#appsych-results').clientWidth + 1")
+            check(f"the window fits at 375 ({scheme})", sw)
+            page.locator("#appsych-results .rs-open").first.click()
+        page.keyboard.press("Escape")
+        page.emulate_media(color_scheme="light")
+        page.close()
+        ctx.close()
+
+        # ?seed= test run; storage blocked
+        ctx = browser.new_context(viewport={"width": 1366, "height": 768}); page = new_page(ctx, errors)
+        page.goto(URL + "?seed=4"); page.wait_for_selector("#startBtn:not([disabled])")
+        quiz_of(page, 2); submit(page)
+        check("?seed= shows the test run line, saves nothing", line(page) == "Test run: results not saved." and rdata(page) is None, line(page))
+        page.screenshot(path=os.path.join(args.out, "step1d-results-1366.png"))
+        ctx.close()
+        ctx = browser.new_context(); page = new_page(ctx, errors, block=True)
+        page.goto(URL); page.wait_for_selector("#startBtn:not([disabled])")
+        quiz_of(page, 2); submit(page)
+        check("storage blocked: no icon, line or Past attempts", not page.is_visible("[data-ui=results]") and not line(page) and not page.is_visible("#pastBtn"))
+        ctx.close()
+        check("step 1d: no console errors or outside requests", not errors, errors[:5])
 
     browser.close()
 

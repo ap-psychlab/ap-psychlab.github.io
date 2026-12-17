@@ -26,6 +26,14 @@
 // topics, mode and count; nothing is scored. Asks first (APPSYCH_UI.confirm) only when something
 // is answered or a retry round is under way.
 //
+// Finished results (recipe Finished Results; plan, Design, Step 1d): a run ends when a quiz is
+// submitted or an Endless session is finished with an answer; finish() records it once (the
+// session's recorded flag; Retry missed, review and a reopened results screen don't record).
+// Quitting records nothing. Settings quiz / endless; best "Best score" (whole percentage right,
+// higher wins); count "Finished"; attempts keep score, time, topics and each question as
+// { id, c, o, ok, f } (pick and choice order as bank indexes, a fingerprint of the question) so
+// Review rebuilds it from the bank; Endless keeps its last 100 questions. Endless hints count.
+//
 // Focus after a modal: going to a question from the list and showing results after "Submit
 // anyway" happen in openModal's onClose, with a flag set by the button (listGo, submitNow),
 // because ui.js returns focus to the opener first; Escape, ✕ and the backdrop leave the flag
@@ -134,6 +142,30 @@
       });
     }
   });
+  // ---------- Finished results ----------
+  const fmtScore = (sc) => (sc.n ? Math.round(100 * sc.r / sc.n) : 0) + "% (" + sc.r + " / " + sc.n + ")";
+  const RESULTS = window.APPSYCH_RESULTS ? window.APPSYCH_RESULTS.create({
+    settings: [{ key: "quiz", label: "Quiz" }, { key: "endless", label: "Endless" }],
+    best: { label: "Best score", better: "higher", format: (v, info) => fmtScore(info && info.n ? info : { r: 0, n: 0 }) },
+    count: { label: "Finished" },
+    attempts: {
+      columns: [
+        { label: "Score", value: (a) => fmtScore(a.score || { r: 0, n: 0 }) },
+        { label: "Time", value: (a) => fmtTime((a.time || 0) * 1000) },
+        { label: "Topics", value: (a) => a.topics || "" }
+      ],
+      review: (a, box) => reviewAttempt(a, box)
+    },
+    empty: "Finish a quiz or an Endless session to see your results here."
+  }) : null;
+  // FNV-1a (32-bit) of the stem, choices and answer, in base 36: shows when a question was edited
+  function fingerprint(q) {
+    const text = q.stem + "\u0001" + q.choices.join("\u0001") + "\u0001" + q.answer;
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(36);
+  }
+
   const countInput = $("countInput");
   const countBtns = Array.from($("countSeg").querySelectorAll("button"));
   const modeBtns = Array.from(document.querySelectorAll(".modes .mode"));
@@ -235,7 +267,7 @@
     stopClock();
     const asked = UI.confirm({
       title: S.mode === "quiz" ? "Quit this quiz?" : "Quit this session?",
-      text: "Your answers won't be kept.",
+      text: "Your answers won't be kept or added to your results.",
       ok: "Quit",
       cancel: "Keep working",
       onAnswer: (yes) => { if (yes) backToSetup(); else startClock(); }
@@ -752,6 +784,7 @@
   // ---------- Results ----------
   function finish() {
     stopClock();
+    const firstRun = !S.round;   // a retry round's end is not a run's end
     if (S.round) {
       // Keep each answered retry with its session question; unanswered ones change nothing
       S.round.forEach((r) => {
@@ -768,6 +801,7 @@
       S.exhausted = !S.queue.length;
     }
     S.phase = "results";
+    if (firstRun && !S.recorded) record();
     save();
     renderResults();
     show("results");
@@ -786,6 +820,9 @@
     const retried = S.items.some((it) => it.retries.length);
     if (retried) tiles.splice(2, 0, ["Correct on Retry", retrySummary()]);
     renderStats($("resStats"), tiles);
+    $("resLine").textContent = S.line || "";
+    $("resLine").hidden = !S.line;
+    $("pastBtn").hidden = !(RESULTS && RESULTS.available);
 
     const notes = [];
     if (S.mode === "quiz" && s.answered < s.total) notes.push("Unanswered questions count as wrong and aren't included in the average time.");
@@ -820,6 +857,81 @@
       b.addEventListener("click", () => startReview(i));
       li.appendChild(b);
       list.appendChild(li);
+    });
+  }
+
+  // Records the run that just ended (once; S.recorded keeps a reopened results screen from recording)
+  function record() {
+    S.recorded = true;
+    if (!RESULTS) return;
+    const s = summary(S.items);
+    const label = picker.label();
+    const out = RESULTS.finish({
+      setting: S.mode,
+      value: s.total ? Math.round(100 * s.correct / s.total) : 0,
+      info: { r: s.correct, n: s.total },
+      hints: S.items.some((it) => it.hintUsed),
+      attempt: {
+        score: { r: s.correct, n: s.total },
+        time: Math.round(S.items.reduce((t, it) => t + it.viewMs, 0) / 1000),
+        topics: label.length > 60 ? label.slice(0, 59) + "…" : label,
+        qs: S.items.slice(-100).map((it) => ({ id: it.q.id, c: it.pick == null ? -1 : it.pick, o: it.order.slice(),
+          ok: isRight(it) ? 1 : 0, f: fingerprint(it.q) }))
+      }
+    });
+    S.line = out.text;
+  }
+  $("pastBtn").addEventListener("click", () => { if (RESULTS) RESULTS.open(); });
+
+  // A past attempt, rebuilt from the bank by id (no question text is stored)
+  function reviewAttempt(a, box) {
+    (a.qs || []).forEach((e, i) => {
+      const art = el("article", "rv-q");
+      const q = BY_ID[e.id];
+      const h = el("h4", null, "Question " + (i + 1) + ": ");
+      art.appendChild(h);
+      if (!q) {
+        art.appendChild(el("p", "rv-note", "This question is no longer in the question bank."));
+        box.appendChild(art);
+        return;
+      }
+      const n = q.choices.length;
+      const order = Array.isArray(e.o) && e.o.length === n ? e.o : q.choices.map((c, k) => k);
+      const res = e.c == null || e.c < 0 ? "skip" : e.c === q.answer ? "correct" : "wrong";
+      h.appendChild(el("span", "rv-result", RESULT_ICON[res] + " " + RESULT_TEXT[res]));
+      if (e.f !== fingerprint(q)) art.appendChild(el("p", "rv-note", "This question has been updated since your attempt."));
+      art.appendChild(el("p", "stem", q.stem));
+      const fig = el("div", "q-figure");
+      art.appendChild(fig);
+      if (window.APPSYCH_FIGURES) APPSYCH_FIGURES.mount(fig, q.figure); else fig.hidden = true;
+      const list = el("ol", "choices");
+      list.setAttribute("aria-label", "Answer choices");
+      order.forEach((orig, pos) => {
+        const li = el("li");
+        const c = el("div", "choice");
+        const isAns = orig === q.answer, isPick = orig === e.c;
+        const letter = el("span", "letter", LETTERS[pos]);
+        letter.setAttribute("aria-hidden", "true");
+        c.appendChild(letter);
+        const body = el("span", "cbody");
+        body.appendChild(el("span", "sr-only", "Choice " + LETTERS[pos] + ": "));
+        body.appendChild(el("span", "ctext", q.choices[orig]));
+        if (isPick) addTag(body, isAns ? "✓" : "✗", "Your answer: " + (isAns ? "correct" : "incorrect"));
+        if (isAns && !isPick) addTag(body, "✓", "Correct answer");
+        if (isAns) c.classList.add("is-answer");
+        else if (isPick) c.classList.add("is-wrong");
+        c.appendChild(body);
+        li.appendChild(c);
+        list.appendChild(li);
+      });
+      art.appendChild(list);
+      const ex = el("div", "explain");
+      const p = el("p");
+      p.appendChild(el("strong", null, "Explanation: "));
+      p.appendChild(document.createTextNode(q.explanation));
+      ex.appendChild(p);
+      art.appendChild(ex);
+      box.appendChild(art);
     });
   }
 
