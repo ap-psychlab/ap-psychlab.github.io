@@ -145,7 +145,7 @@ button.choice:hover { border-color: var(--btn); }
 }
 
 /* ---------- Modals (shared .modal; these add to it) ---------- */
-#submitDialog, #modeDialog { width: min(440px, calc(100vw - 32px)); }
+#submitDialog { width: min(440px, calc(100vw - 32px)); }
 .modal-body p { margin: 0 0 16px; }
 .modal-actions { justify-content: flex-start; margin-bottom: 0; }
 

@@ -33,6 +33,7 @@ HIDE = """(h) => { Object.defineProperty(document, 'hidden', { configurable: tru
 def new_page(ctx, errors, block=False):
     page = ctx.new_page()
     if block: page.add_init_script(BLOCK_STORAGE)
+    page.route("**/favicon.ico", lambda r: r.fulfill(status=204, body=""))   # asked for by the README page (edit_save)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
     def req(r):
@@ -157,6 +158,9 @@ with sync_playwright() as p:
         # Screenshots: play with ↺ at each width, light and dark
         for w, h in ((375, 800), (1366, 768), (1920, 1080)):
             for scheme in ("light", "dark"):
+                page.close()   # a fresh page per shot (the page saves its session when it's left)
+                ctx.clear_cookies(); page = new_page(ctx, errors)
+                page.goto(args.base.rstrip("/") + "/README.md"); page.evaluate("localStorage.clear()")
                 page.set_viewport_size({"width": w, "height": h})
                 page.emulate_media(color_scheme=scheme)
                 page.goto(URL + "?seed=7")
@@ -168,6 +172,146 @@ with sync_playwright() as p:
         page.emulate_media(color_scheme="light")
         check("step 1: no console errors or outside requests", not errors, errors[:5])
         ctx.close()
+
+    # ---------- Step 1b: saved sessions ----------
+    SKEY = "appsych.practice-questions.sessions"
+    def saved(page):
+        raw = page.evaluate(f"localStorage.getItem('{SKEY}')")
+        return json.loads(raw)["data"] if raw else None
+    def stem(page): return page.text_content("#stem")
+    def choices(page): return page.locator("#choices .ctext").all_text_contents()
+
+    if want("step1b"):
+        errors = []
+        ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+        page = new_page(ctx, errors)
+        page.goto(URL)
+        page.wait_for_selector("#startBtn:not([disabled])")
+
+        # Reload mid-quiz
+        start(page, "quiz", 25)
+        pick(page, 1); page.click("#nextBtn"); page.click("#nextBtn")
+        before = (stem(page), choices(page))
+        page.reload(); page.wait_for_selector("#play:not([hidden])")
+        s = st(page)
+        check("reload mid-quiz reopens where it was", s["qNum"] == "Question 3 of 25" and "Answered1 / 25" in s["stats"] and (stem(page), choices(page)) == before and not s["confirm"], s)
+        check("reload keeps the quiz length on setup", s["pressedCount"] == "25", s["pressedCount"])
+        page.click("#prevBtn"); page.click("#prevBtn")
+        check("the answer and its choice order are kept", page.get_attribute("#choices li:nth-child(2) button", "aria-pressed") == "true")
+
+        # Switch modes mid-session: no ask, each intact
+        page.click("#modeEndless")
+        s = st(page)
+        check("switching to Endless shows its setup without asking", s["setup"] and not s["confirm"] and "mode=endless" in s["url"], s)
+        start(page, "endless")
+        pick(page, 0); page.click("#nextBtn"); pick(page, 2)
+        e_before = (stem(page), st(page)["stats"])
+        page.click("#modeQuiz")
+        s = st(page)
+        check("back to Quiz: same question and answers", s["play"] and s["qNum"] == "Question 1 of 25" and "Answered1 / 25" in s["stats"], s)
+        page.click("#modeEndless")
+        check("back to Endless: same question and answers", (stem(page), st(page)["stats"]) == e_before, st(page)["stats"])
+        page.reload(); page.wait_for_selector("#play:not([hidden])")
+        check("reload mid-Endless reopens it (?mode=endless)", (stem(page), st(page)["stats"]) == e_before, st(page)["stats"])
+
+        # Review and results survive a reload
+        page.click("#finishBtn"); page.wait_for_selector("#results:not([hidden])")
+        page.reload(); page.wait_for_selector("#results:not([hidden])")
+        check("reload at results reopens results", st(page)["results"])
+        page.locator("#resList button").nth(1).click()
+        page.reload(); page.wait_for_selector("#play:not([hidden])")
+        s = st(page)
+        check("reload in review reopens review at that question", s["qNum"].startswith("Question 2") and not s["quit"], s)
+
+        # Change topics with the other mode's session in progress (asks) and finished (no ask)
+        page.click("#modeQuiz")
+        page.click("#quitBtn"); page.wait_for_timeout(100); page.click("#appsych-confirm .modal-actions .btn")
+        page.click("#modeEndless"); page.click("#backBtn")   # Endless at its results
+        page.click("#newBtn")                                 # Endless to setup, no session
+        page.click("#modeQuiz"); start(page, "quiz"); pick(page, 0)
+        page.click("#modeEndless")                            # Quiz in progress; on Endless setup
+        def change_topics(page):
+            page.click("#topicsBtn")
+            page.wait_for_selector("dialog.tp-dialog[open]")
+            page.locator("dialog.tp-dialog[open] input[type=checkbox]:not([disabled]):not([data-act=exam]):visible").nth(1).click()
+            page.click("dialog.tp-dialog[open] [data-act=done]")
+            page.wait_for_timeout(300)
+        label0 = page.text_content("#topicSummary")
+        change_topics(page)
+        s = st(page)
+        check("changing topics asks when the quiz is in progress", s["confirm"] and s["confirmTitle"] == "Change topics?", s)
+        ctext = page.text_content("#appsych-confirm .modal-body p") if s["confirm"] else ""
+        check("the ask names the quiz", "quiz in progress" in ctext, ctext)
+        page.keyboard.press("Escape"); page.wait_for_timeout(200)
+        check("Keep working keeps the topics and the quiz", page.text_content("#topicSummary") == label0 and saved(page)["sessions"]["quiz"] is not None, page.text_content("#topicSummary"))
+        change_topics(page)
+        page.click("#appsych-confirm .modal-actions .btn"); page.wait_for_timeout(200)
+        d = saved(page)
+        check("Change topics clears both sessions", d["sessions"]["quiz"] is None and d["sessions"]["endless"] is None, d)
+        # finished other-mode session: no ask
+        start(page, "endless"); pick(page, 0); page.click("#finishBtn"); page.wait_for_selector("#results:not([hidden])")
+        page.click("#modeQuiz")
+        change_topics(page)
+        check("a finished session clears without asking", not st(page)["confirm"] and saved(page)["sessions"]["endless"] is None)
+
+        # A link with other ?groups= drops the session
+        start(page, "quiz"); pick(page, 0)
+        page.goto(URL + "?groups=perspectives"); page.wait_for_selector("#startBtn")
+        check("a link with other topics drops the saved quiz", st(page)["setup"], st(page))
+
+        # Formats that don't fit
+        # (the page saves when it's left, so edit the save from another page on the same origin)
+        def edit_save(page, js):
+            page.goto(args.base.rstrip("/") + "/README.md")
+            page.evaluate(f"""() => {{ const o = JSON.parse(localStorage.getItem('{SKEY}')); {js};
+              localStorage.setItem('{SKEY}', JSON.stringify(o)); }}""")
+            page.goto(URL); page.wait_for_selector("#setup, #play")
+        start(page, "quiz"); pick(page, 0)
+        edit_save(page, "o.data.version = 0")
+        check("an old format is dropped", st(page)["setup"])
+        start(page, "quiz"); pick(page, 0)
+        edit_save(page, "o.data.sessions.quiz.items[3].id = 'q-gone-999'")
+        check("a question gone from the bank drops the session", st(page)["setup"])
+
+        # Clock stops behind the ⓘ and in a hidden tab
+        start(page, "endless")
+        page.wait_for_timeout(300)
+        page.click("[aria-controls=appsych-info]"); page.wait_for_timeout(1500)
+        page.keyboard.press("Escape")
+        page.evaluate(HIDE, True); page.wait_for_timeout(1500); page.evaluate(HIDE, False)
+        page.wait_for_timeout(200)
+        pick(page, 0)
+        t = secs(page.text_content("#qStatus").replace("Time: ", ""))
+        check("clock stops behind the ⓘ and while hidden", t is not None and t < 1.5, page.text_content("#qStatus"))
+        ctx.close()
+
+        # ?seed= repeats the draw
+        draws = []
+        for seed in (5, 5, 6):
+            c = browser.new_context(); pg = new_page(c, errors)
+            pg.goto(URL + f"?seed={seed}"); pg.wait_for_selector("#startBtn:not([disabled])")
+            start(pg, "quiz")
+            draws.append((stem(pg), choices(pg)))
+            c.close()
+        check("?seed= repeats the draw and the choice order", draws[0] == draws[1] and draws[0] != draws[2])
+
+        # Storage blocked
+        c = browser.new_context(); pg = new_page(c, errors, block=True)
+        pg.goto(URL); pg.wait_for_selector("#startBtn:not([disabled])")
+        start(pg, "quiz"); pick(pg, 0); pg.click("#modeEndless"); pg.click("#modeQuiz")
+        ok = st(pg)["play"] and "Answered1 / 10" in st(pg)["stats"]
+        pg.reload(); pg.wait_for_selector("#startBtn:not([disabled])")
+        check("storage blocked: plays and switches modes, nothing restores", ok and st(pg)["setup"])
+        c.close()
+
+        # file://
+        c = browser.new_context(); pg = new_page(c, errors)
+        pg.goto("file://" + os.path.join(REPO, "review/practice-questions/index.html"))
+        pg.wait_for_selector("#startBtn:not([disabled])")
+        start(pg, "quiz"); pick(pg, 0); pg.reload(); pg.wait_for_selector("#qNum")
+        check("works from file:// (and reopens there)", st(pg)["play"], st(pg))
+        c.close()
+        check("step 1b: no console errors or outside requests", not errors, errors[:5])
 
     browser.close()
 

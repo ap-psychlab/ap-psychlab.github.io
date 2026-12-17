@@ -4,14 +4,32 @@
 // course's questions); title bar, modals and announcements: ../../shared/ui.js.
 // URL options: ?mode=quiz | endless (written when a mode is chosen); ?groups=research-methods,ethics
 // (class topic groups), ?ced=2.3,2.4 (CED topics, AP only) and ?all (written by the topic picker).
-// No test options (?dev only affects the course menu).
+// Test options: ?seed=N (any whole number) draws the questions and shuffles the choices from a
+// seeded stream, so a run repeats exactly; never written to the address. (?dev only affects the
+// course menu.)
 //
-// Modes are the title bar's pills. Switching mode goes back to setup in the new mode; if a
-// session has answers or results, a modal asks first (the clock is paused while it's open).
+// Modes are the title bar's pills. Each mode keeps its own session, so switching shows the other
+// mode's session where it was (or its setup) without asking.
+//
+// Saved sessions (recipe Saving and Resetting): "practice-questions.sessions" through
+// APPSYCH_UI.store, { version, sessions: { quiz, endless } }; each session keeps its questions
+// (ids and each one's choice order), answers, retries, time on each question, where the player is
+// (index; play, review or results), the quiz length, its course and its topics signature. Saved
+// after every answer, move, submit, finish and retry, and when the page is hidden. On load ?mode=
+// (else Quiz) picks the session, which reopens where it was. A session is dropped without asking
+// when its format is old, a question it has shown is no longer in the bank, or (same course) its
+// topics signature no longer matches; questions not yet shown that left the bank are skipped.
+// A session made in another course is kept (plan, Facts: it keeps its questions anyway).
+// Changing topics clears both modes' sessions, asking first if the other mode's is in progress.
 //
 // Quit (↺ beside the progress tiles, both modes, while playing): back to setup with the same
 // topics, mode and count; nothing is scored. Asks first (APPSYCH_UI.confirm) only when something
 // is answered or a retry round is under way.
+//
+// Focus after a modal: going to a question from the list and showing results after "Submit
+// anyway" happen in openModal's onClose, with a flag set by the button (listGo, submitNow),
+// because ui.js returns focus to the opener first; Escape, ✕ and the backdrop leave the flag
+// unset, so onClose just restarts the clock.
 //
 // Timing rule: a question's time is all the time it was on screen (across visits, not
 // counting time while the page is hidden or a dialog is open) up to the student's last
@@ -44,10 +62,20 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  // ?seed=N: a seeded stream (mulberry32) instead of Math.random, for repeatable test runs
+  const SEED_TEXT = new URLSearchParams(location.search).get("seed");
+  const random = !/^\d+$/.test(SEED_TEXT || "") ? Math.random : (function (a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  })(Number(SEED_TEXT));
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(random() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
@@ -91,7 +119,21 @@
     openButton: $("topicsBtn"),
     summary: $("topicSummary"),
     intro: "Questions are drawn from the topics you check.",
-    onChange: updateSetup
+    onChange: updateSetup,
+    // New topics clear both modes' sessions (they were drawn from the old topics). This mode is on
+    // its setup, so only the other mode's session can be in progress; ask only then.
+    confirmChange: (proceed) => {
+      const o = otherMode();
+      const clear = () => { SESS.quiz = SESS.endless = null; S = null; save(); proceed(); };
+      if (!inProgressOf(SESS[o])) { clear(); return; }
+      UI.confirm({
+        title: "Change topics?",
+        text: o === "quiz" ? "Your quiz in progress will be cleared." : "Your Endless session in progress will be cleared.",
+        ok: "Change topics",
+        cancel: "Keep working",
+        onAnswer: (yes) => { if (yes) clear(); }
+      });
+    }
   });
   const countInput = $("countInput");
   const countBtns = Array.from($("countSeg").querySelectorAll("button"));
@@ -159,47 +201,30 @@
   function showMode() {
     modeBtns.forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-mode") === mode ? "true" : "false"));
   }
-  // Back to setup in mode m (any session is dropped)
-  function setMode(m) {
-    stopClock();
-    S = null;
-    mode = m;
-    writeModeParam(m);
-    showMode();
-    show("setup");
-    updateSetup();
-    say(MODE_NAMES[m] + ". Choose your topics and press Start.");
-  }
-  // A session with answers or results asks before it's dropped
-  const hasProgress = () => !!S && (S.phase !== "play" || !!S.round || S.items.some((it) => it.pick != null));
-  let modeWanted = null;
+  const otherMode = () => (mode === "quiz" ? "endless" : "quiz");
+  // Switching mode keeps this mode's session and shows the other's where it was (or its setup)
   modeBtns.forEach((b) => b.addEventListener("click", () => {
     const m = b.getAttribute("data-mode");
     if (m === mode) return;   // already in this mode (a session in it keeps going)
-    if (!hasProgress()) { setMode(m); return; }
     stopClock();
-    modeWanted = null;
-    const name = MODE_NAMES[m];
-    $("modeDlgH").textContent = "Switch to " + name + "?";
-    $("modeYesBtn").textContent = "Switch to " + name;
-    const what = S.mode === "quiz" ? "quiz" : "practice session";
-    $("modeDlgText").textContent = S.phase === "play"
-      ? "This ends your " + what + ". Your answers so far won't be kept."
-      : "Your results from this " + what + " won't be kept.";
-    $("modeKeepBtn").textContent = S.phase === "play" ? "Keep working" : "Keep my results";
-    $("modeYesBtn").onclick = () => { modeWanted = m; UI.closeModal("modeDialog"); };
-    UI.openModal("modeDialog", { onClose: () => { if (modeWanted) setMode(modeWanted); else startClock(); } });
-    $("modeKeepBtn").focus();
+    save();
+    mode = m;
+    S = SESS[m];
+    writeModeParam(m);
+    showMode();
+    showSession();
+    say(MODE_NAMES[m] + (S ? ". Your session is where you left it." : ". Choose your topics and press Start."));
   }));
   countInput.addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("startBtn").disabled) $("startBtn").click(); });
 
   // ---------- Quit (↺ beside the progress tiles, while playing) ----------
   // Back to setup with the same topics, mode and count; nothing is scored. Asks first when
   // anything is answered or a retry round is under way (APPSYCH_UI.confirm, clock paused).
-  const inProgress = () => !!S && S.phase === "play" && (!!S.round || S.items.some((it) => it.pick != null));
+  const inProgressOf = (s) => !!s && s.phase === "play" && (!!s.round || s.items.some((it) => it.pick != null));
+  const inProgress = () => inProgressOf(S);
   function backToSetup() {
     stopClock();
-    S = null;
+    setS(null);
     show("setup");
     updateSetup();
     $("startBtn").focus();
@@ -226,15 +251,17 @@
     if (mode === "quiz") {
       const n = chosenCount();
       if (n == null) return;
-      startSession("quiz", pool.slice(0, Math.min(n, pool.length)));
+      startSession("quiz", pool.slice(0, Math.min(n, pool.length)), n);
     } else {
-      startSession("endless", pool);
+      startSession("endless", pool, null);
     }
   });
 
   // ---------- Session ----------
-  // S = { mode, phase: "play" | "review" | "results", index, items, queue, round, exhausted }
+  // S = { mode, phase: "play" | "review" | "results", index, items, queue, round, exhausted,
+  //       count, course, sig }   (S is SESS[mode]; SESS keeps both modes' sessions)
   //   items: the session's questions (first answers); round: the retry being played, or null
+  //   count: the quiz length chosen; course and sig: what it was drawn from (topicsSig)
   // item = { q, order, pick, viewMs, timeMs, hintUsed, seen, fbReady, retries, src }
   //   order: original choice indexes in display order; pick: original index of the answer
   //   seen: choices whose feedback is open once answers are shown (the correct answer and a
@@ -242,6 +269,13 @@
   //   fbReady: seen has its starting set; retries: answered retry items (oldest first)
   //   src: for a retry item, the session item it retries
   let S = null;
+  const SESS = { quiz: null, endless: null };
+  function setS(v) { S = v; SESS[mode] = v; save(); }
+  // What a session was drawn from: the picker's topics (view, ids sorted) and Unit Exam Terms
+  function topicsSig() {
+    const t = picker.topics();
+    return JSON.stringify([t.view, t.ids.slice().sort(), !!picker.unitExam()]);
+  }
 
   function makeItem(q, src) {
     const order = [0, 1, 2, 3];
@@ -263,13 +297,95 @@
     if (r) it.seen.add(r.pick);
   }
 
-  function startSession(mode, questions) {
+  function startSession(mode, questions, count) {
     stopClock();
-    S = { mode: mode, phase: "play", index: 0, items: [], queue: [], round: null, exhausted: false };
-    if (mode === "quiz") S.items = questions.map((q) => makeItem(q));
-    else { S.queue = questions.slice(); S.items.push(makeItem(S.queue.shift())); }
+    const s = { mode: mode, phase: "play", index: 0, items: [], queue: [], round: null, exhausted: false,
+      count: count, course: UI.course.get(), sig: topicsSig() };
+    if (mode === "quiz") s.items = questions.map((q) => makeItem(q));
+    else { s.queue = questions.slice(); s.items.push(makeItem(s.queue.shift())); }
+    setS(s);
     show("play");
     renderPlay(true);
+    startClock();
+  }
+
+  // ---------- Saving (recipe Saving and Resetting; format in the header) ----------
+  const STORE_KEY = "practice-questions.sessions";
+  const FORMAT = 1;
+  const BY_ID = {};
+  BANK.forEach((q) => { BY_ID[q.id] = q; });
+
+  function packItem(it) {
+    return { id: it.q.id, o: it.order, p: it.pick, v: Math.round(it.viewMs), t: it.timeMs == null ? null : Math.round(it.timeMs),
+      h: it.hintUsed ? 1 : 0, s: Array.from(it.seen), f: it.fbReady ? 1 : 0, r: it.retries.map(packItem) };
+  }
+  function pack(s) {
+    if (!s) return null;
+    const out = { mode: s.mode, phase: s.phase, index: s.index, exhausted: s.exhausted, count: s.count,
+      course: s.course, sig: s.sig, items: s.items.map(packItem), queue: s.queue.map((q) => q.id), round: null };
+    if (s.round) out.round = s.round.map((r) => Object.assign(packItem(r), { x: s.items.indexOf(r.src) }));
+    ["recorded", "line"].forEach((k) => { if (s[k] != null) out[k] = s[k]; });
+    return out;
+  }
+  // Throws on anything that doesn't fit (a question gone from the bank, a bad choice order)
+  function unpackItem(d, src) {
+    const q = BY_ID[d.id];
+    if (!q) throw new Error("question gone: " + d.id);
+    const n = q.choices.length;
+    const ok = Array.isArray(d.o) && d.o.length === n && d.o.slice().sort().every((v, i) => v === i);
+    if (!ok || (d.p != null && !(d.p >= 0 && d.p < n))) throw new Error("bad item");
+    const it = { q: q, order: d.o.slice(), pick: d.p == null ? null : d.p, viewMs: +d.v || 0,
+      timeMs: d.t == null ? null : +d.t, hintUsed: !!d.h, seen: new Set(d.s || []), fbReady: !!d.f,
+      retries: [], src: src || null };
+    it.retries = (d.r || []).map((r) => unpackItem(r, it));
+    return it;
+  }
+  function unpack(d, m) {
+    if (!d || d.mode !== m || ["play", "review", "results"].indexOf(d.phase) < 0) throw new Error("bad session");
+    const s = { mode: m, phase: d.phase, index: d.index | 0, exhausted: !!d.exhausted, count: d.count == null ? null : d.count,
+      course: d.course, sig: d.sig, round: null };
+    s.items = (d.items || []).map((x) => unpackItem(x));
+    if (!s.items.length) throw new Error("empty session");
+    s.queue = (d.queue || []).map((id) => BY_ID[id]).filter(Boolean);
+    if (d.round) s.round = d.round.map((x) => {
+      const src = s.items[x.x];
+      if (!src) throw new Error("bad retry");
+      return unpackItem(x, src);
+    });
+    if (d.recorded != null) s.recorded = d.recorded;
+    if (d.line != null) s.line = d.line;
+    const len = s.phase === "play" && s.round ? s.round.length : s.items.length;
+    s.index = Math.max(0, Math.min(s.index, len - 1));
+    return s;
+  }
+  function save() {
+    if (shownAt != null) { stopClock(); startClock(); }   // count the time on screen so far
+    UI.store.set(STORE_KEY, { version: FORMAT, sessions: { quiz: pack(SESS.quiz), endless: pack(SESS.endless) } });
+  }
+  function load() {
+    const d = UI.store.get(STORE_KEY, null);
+    if (!d || d.version !== FORMAT || !d.sessions) return;
+    ["quiz", "endless"].forEach((m) => {
+      try {
+        const s = unpack(d.sessions[m], m);
+        if (s.course === UI.course.get() && s.sig !== topicsSig()) return;   // other topics: drop
+        SESS[m] = s;
+      } catch (e) { /* doesn't fit: dropped */ }
+    });
+  }
+
+  // Shows the current mode's session where it was, or its setup
+  function setCount(n) {
+    const b = countBtns.find((x) => Number(x.getAttribute("data-count")) === n);
+    countInput.value = b ? "" : String(n);
+    pressCount(b || null);
+  }
+  function showSession() {
+    if (!S) { show("setup"); updateSetup(); return; }
+    if (S.mode === "quiz" && S.count) setCount(S.count);
+    if (S.phase === "results") { renderResults(); show("results"); return; }
+    show("play");
+    renderPlay(false);
     startClock();
   }
 
@@ -282,7 +398,7 @@
   // ---------- Clock ----------
   let shownAt = null;
   function clockShouldRun() {
-    if (!S || S.phase !== "play" || document.hidden || anyDialogOpen()) return false;
+    if (!S || S.phase !== "play" || document.hidden || anyDialogOpen() || UI.pause.active()) return false;
     const it = cur()[S.index];
     return !(S.mode === "endless" && it.pick != null);
   }
@@ -293,8 +409,11 @@
   function startClock() {
     if (shownAt == null && clockShouldRun()) shownAt = performance.now();
   }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stopClock(); else startClock(); });
-  window.addEventListener("pagehide", stopClock);
+  // Popovers (the ⓘ), dialogs and a hidden tab stop the clock (APPSYCH_UI.pause); startClock
+  // checks the session itself, so nothing restarts after a finish or a quit
+  UI.pause.onChange((on) => { if (on) stopClock(); else startClock(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { stopClock(); save(); } else startClock(); });
+  window.addEventListener("pagehide", () => { stopClock(); save(); });
 
   // ---------- Question view (play and review) ----------
   function addTag(body, icon, text) {
@@ -482,6 +601,7 @@
     S.index = i;
     renderPlay(true);
     startClock();
+    save();
   }
 
   function choose(orig) {
@@ -509,6 +629,7 @@
     }
     const again = $("choices").querySelector('[data-orig="' + orig + '"]');
     if (again) again.focus({ preventScroll: true });
+    save();
   }
 
   $("choices").addEventListener("click", (e) => {
@@ -527,6 +648,7 @@
     const it = cur()[S.index];
     it.hintUsed = true;
     renderPlay(false);
+    save();
     say("Hint: " + it.q.hint);
     $("nextBtn").disabled ? $("choices").querySelector("button.choice").focus() : $("nextBtn").focus();
   });
@@ -544,6 +666,7 @@
     S.index = S.items.length - 1;
     renderPlay(true);
     startClock();
+    save();
   }
 
   // ---------- Question list dialog ----------
@@ -642,10 +765,11 @@
     } else if (S.mode === "endless") {
       const last = S.items[S.items.length - 1];
       if (last && last.pick == null) S.items.pop();   // the question on screen wasn't answered
-      if (!S.items.length) { S = null; show("setup"); updateSetup(); $("startBtn").focus(); return; }
+      if (!S.items.length) { setS(null); show("setup"); updateSetup(); $("startBtn").focus(); return; }
       S.exhausted = !S.queue.length;
     }
     S.phase = "results";
+    save();
     renderResults();
     show("results");
     $("resH").focus({ preventScroll: true });
@@ -705,10 +829,12 @@
     S.index = i;
     show("play");
     renderPlay(true);
+    save();
   }
   $("reviewBtn").addEventListener("click", () => startReview(0));
   $("backBtn").addEventListener("click", () => {
     S.phase = "results";
+    save();
     show("results");
     $("resH").focus({ preventScroll: true });
   });
@@ -722,9 +848,10 @@
     show("play");
     renderPlay(true);
     startClock();
+    save();
   });
   $("newBtn").addEventListener("click", () => {
-    S = null;
+    setS(null);
     show("setup");
     updateSetup();
     $("startBtn").focus();
@@ -750,6 +877,9 @@
     }
   });
 
+  load();
+  S = SESS[mode];
+  save();   // drops what didn't fit
   showMode();
-  updateSetup();
+  showSession();
 })();

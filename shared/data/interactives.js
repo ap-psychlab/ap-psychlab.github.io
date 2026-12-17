@@ -214,7 +214,8 @@ window.APPSYCH_INTERACTIVES = [
     howTo: [
       "Choose Quiz (scored when you submit) or Endless (feedback after each question) at the top, then your topics, and press Start.",
       "Pick an answer with a click or tap, or press 1–4 (or A–D). Once answers show, open each choice's feedback and the terms used in the question.",
-      "Retry missed replays only the questions you got wrong; your first score stays."
+      "Retry missed replays only the questions you got wrong; your first score stays.",
+      "Each mode's session is saved on this device, so you can switch modes or come back later and carry on. ↺ quits and starts over."
     ]
   },
   {
