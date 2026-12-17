@@ -391,7 +391,9 @@
   }
 
   // Algorithm-step highlight: a pulsing ring on every valid press (any order works), each with
-  // an arrow from the light it chases. Drawn on a layer above the cells; ignores the pointer.
+  // an arrow from the light it deals with: down from the light it chases, or (bottom-row phase)
+  // up from the bottom-row light being fixed to each of its top-row presses. Drawn on a layer
+  // above the cells; ignores the pointer.
   var guideLayer = null;
   // src: a bottom-row light being fixed (dashed ring, no pulse) in the bottom-row phase.
   function drawGuide(cellsToRing, from, src) {
@@ -407,13 +409,21 @@
       el('rect', { x: x + 13, y: y + 13, width: 74, height: 74, rx: 9, 'class': 'guide-case' }, g);
       el('rect', { x: x + 13, y: y + 13, width: 74, height: 74, rx: 9, 'class': 'guide-ring' }, g);
       var src = from && from[k];
-      if (src != null) {
-        var cx = x + 50, y0 = Math.floor(src / N) * 100 + 80, tip = y + 12;
-        el('line', { x1: cx, y1: y0, x2: cx, y2: tip - 8, 'class': 'guide-case' }, g);
-        el('line', { x1: cx, y1: y0, x2: cx, y2: tip - 8, 'class': 'guide-arrow' }, g);
-        el('polygon', { points: (cx - 8) + ',' + (tip - 11) + ' ' + (cx + 8) + ',' + (tip - 11) + ' ' + cx + ',' + tip, 'class': 'guide-head' }, g);
-      }
+      if (src != null) drawArrow(g, src, i);
     });
+  }
+
+  // An arrow from cell a to cell b: it leaves a's light on the side facing b and its tip touches
+  // b's ring (top edge going down, bottom edge going up), so diagonal arrows work too.
+  function drawArrow(g, a, b) {
+    var down = Math.floor(b / N) > Math.floor(a / N);
+    var x0 = (a % N) * 100 + 50, y0 = Math.floor(a / N) * 100 + (down ? 80 : 20);
+    var x1 = (b % N) * 100 + 50, y1 = Math.floor(b / N) * 100 + (down ? 12 : 88);
+    var len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+    var ex = x1 - 8 * ux, ey = y1 - 8 * uy, bx = x1 - 11 * ux, by = y1 - 11 * uy;
+    el('line', { x1: x0, y1: y0, x2: ex, y2: ey, 'class': 'guide-case' }, g);
+    el('line', { x1: x0, y1: y0, x2: ex, y2: ey, 'class': 'guide-arrow' }, g);
+    el('polygon', { points: (bx - 8 * uy) + ',' + (by + 8 * ux) + ' ' + (bx + 8 * uy) + ',' + (by - 8 * ux) + ' ' + x1 + ',' + y1, 'class': 'guide-head' }, g);
   }
 
   var focusIdx = 0;
@@ -480,6 +490,10 @@
     var c = results && results.available && results.count('practice.' + practiceLevel);
     return c ? 'Puzzles solved (Practice · ' + LEVELS[practiceLevel].label + '): ' + c.n + (c.hints ? ' (' + c.hints + ' with hints)' : '') : null;
   }
+  // How many of the player's moves were algorithm steps (a solve that mixed in other presses).
+  function followedLine(n) {
+    return '<p class="compare">' + (n === moves ? 'All' : n === 0 ? 'None' : n) + ' of your moves followed the algorithm.</p>';
+  }
   function lineHtml(t) { return t ? '<p class="result-line">' + esc(t) + '</p>' : ''; }
   // Guided mode and the stuck alert (Practice)
   var stepper = makeStepper(['shortcut']), curStep = null, prevStep = null;
@@ -527,10 +541,12 @@
     $('legendGuide').classList.toggle('show', showRings);
     if (DEV) devRender();
   }
-  // Source light for each ringed press (null for top-row presses, which chase nothing).
+  // Source light for each ringed press: the light it chases, or for a top-row press the
+  // bottom-row light it's fixing (null when the guide isn't on one light: "Keep going").
   function stepFrom(st, ringed) {
     if (st.phase === 'chase') return st.from;
-    var out = ringed.map(function () { return null; });
+    var fix = st.group ? (N - 1) * N + st.group.col : null;
+    var out = ringed.map(function (c) { return c < N ? fix : null; });
     if (st.chase) st.chase.cells.forEach(function (c, k) { var at = ringed.indexOf(c); if (at >= 0) out[at] = st.chase.from[k]; });
     return out;
   }
@@ -541,19 +557,11 @@
   function hideMsg() { $('pMsg').hidden = true; $('tMsg').hidden = true; $('uMsg').hidden = true; }
   // Narrow screens (panel below the board): a copy of the current step's text right under the
   // board. Hidden from 1000px wide (style.css) and from screen readers (the live region says it).
-  // btn: a button label (The bottom row's Got it). It's for touch and mouse on narrow screens: the
-  // note is hidden from screen readers and the button is left out of the Tab order, since the
-  // panel has the same button.
-  function setBoardNote(t, lead, btn) {
+  function setBoardNote(t, lead) {
     var n = $('boardNote');
     n.textContent = '';
     if (lead) { var b = document.createElement('strong'); b.textContent = lead + ' '; n.appendChild(b); }
     n.appendChild(document.createTextNode(t || ''));
-    if (btn) {
-      var k = document.createElement('button');
-      k.type = 'button'; k.className = 'btn'; k.tabIndex = -1; k.textContent = btn;
-      n.appendChild(k);
-    }
     n.hidden = !t && !lead;
   }
 
@@ -608,7 +616,7 @@
           ? '<p class="compare">Algorithm: <strong>' + moves + '</strong> moves · Fewest possible: <strong>' + puzzleFewest + '</strong></p>' +
             '<p>Following the algorithm step by step guaranteed a solution' +
             (moves > puzzleFewest ? ', but it took ' + (moves - puzzleFewest) + ' more press' + (moves - puzzleFewest === 1 ? '' : 'es') + ' than the fewest possible. That\'s the cost of certainty: an algorithm always works, but it isn\'t always the shortest path.</p>' : ', and this time it matched the fewest possible.</p>')
-          : '<p class="compare">You: <strong>' + moves + '</strong> moves (' + guidedPresses + ' following the algorithm) · Fewest possible: <strong>' + puzzleFewest + '</strong></p>' +
+          : '<p class="compare">You: <strong>' + moves + '</strong> moves · Fewest possible: <strong>' + puzzleFewest + '</strong></p>' + followedLine(guidedPresses) +
             '<p>The algorithm picked up from the board as it was and still reached a solution. Press <strong>Restart this puzzle</strong> and then <strong>Guide me</strong> to see the algorithm on its own.</p>') + line);
       say('Solved in ' + moves + ' moves. The fewest possible was ' + puzzleFewest + '.');
     } else if (mode === 'practice') {
@@ -850,14 +858,13 @@
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   // The guide card (one prompt or the step text for the current press) and its copy under the
-  // board. gotIt adds a Got it button to both (The bottom row's skip note).
-  function tutPrompt(text, note, gotIt) {
+  // board.
+  function tutPrompt(text, note) {
     $('tutGuide').hidden = !text;
     $('tutNote').hidden = !note;
     $('tutNote').textContent = note || '';
     $('tutGuideText').textContent = text || '';
-    $('tutGotIt').hidden = !gotIt;
-    setBoardNote(text, note, gotIt ? 'Got it' : '');
+    setBoardNote(text, note);
     say((note ? note + ' ' : '') + (text || ''));
   }
   function tutGuideRefresh(note) {
@@ -908,7 +915,7 @@
   function compareLine(pure) {
     return pure
       ? '<p class="compare">Algorithm: <strong>' + moves + '</strong> moves · Fewest possible: <strong>' + puzzleFewest + '</strong></p>'
-      : '<p class="compare">You: <strong>' + moves + '</strong> moves (' + tut.good + ' following the algorithm) · Fewest possible: <strong>' + puzzleFewest + '</strong></p>';
+      : '<p class="compare">You: <strong>' + moves + '</strong> moves · Fewest possible: <strong>' + puzzleFewest + '</strong></p>' + followedLine(tut.good);
   }
   function tutLoad(b) {
     tut.good = 0; tut.off = 0; tut.log = []; tut.peek = false;
@@ -1000,7 +1007,7 @@
     tutGuideRefresh(null);
   }
   function showBottom() {
-    setBody('<p>This board needs the second part of the algorithm. Start with the chase, following the rings, and see what happens at the bottom. The dashed ring marks the bottom-row light being fixed.</p>');
+    setBody('<p>This board needs the second part of the algorithm. Start with the chase, following the rings, and see what happens at the bottom. The dashed ring marks the bottom-row light being fixed, and arrows run from it to the top-row presses it needs.</p>');
     tut.strict = true; tut.rings = true; tut.text = true;
     tut.bottom = 'chase'; tut.fixCols = []; tut.skipped = []; tut.skip = null;
     tutLoad(boardFrom(TUT_BOARD_BOTTOM));
@@ -1008,17 +1015,20 @@
   }
   // The bottom row: when a column among 1–3 that's off comes up in column order (before the next
   // lit one, or before the second chase), the board holds and a dashed ring marks it until Got it.
-  // Tutorial only: Practice's guidance and the stepper don't change. The note sits in the panel
-  // (and under the board on narrow screens), not a popup: a popup would cover the ringed light on
-  // phones.
+  // Tutorial only: Practice's guidance and the stepper don't change. The note sits over the board
+  // (#boardPop, over rows 1 to 3, so the dashed ring in row 5 stays in view; no rings show while
+  // it holds), with Got it focused; the panel's guide card hides meanwhile.
   function skipCheck() {
     if (tut.step !== 'bottom' || tut.bottom !== 'fix' || locked) return false;
     var upTo = curStep && curStep.phase === 'bottom' && curStep.group ? curStep.group.col : 3;
     for (var c = 0; c < upTo; c++) {
       if (tut.fixCols.indexOf(c) < 0 && tut.skipped.indexOf(c) < 0) {
-        tut.skip = c; tut.hold = true; render();
-        tutPrompt('Column ' + (c + 1) + ' of the bottom row is off, so it needs no top-row presses. Skip it.', '', true);
-        $('tutGotIt').focus({ preventScroll: true });
+        tut.skip = c; tut.hold = true; clearPreview(); render();
+        var t = 'Column ' + (c + 1) + ' of the bottom row is off, so it needs no top-row presses. Skip it.';
+        $('tutGuide').hidden = true; $('tutNote').hidden = true; setBoardNote('');
+        $('boardPopText').textContent = t; $('boardPop').hidden = false;
+        say(t);
+        $('boardPopBtn').focus({ preventScroll: true });
         return true;
       }
     }
@@ -1027,12 +1037,11 @@
   function skipGotIt() {
     if (tut.skip == null) return;
     tut.skipped.push(tut.skip); tut.skip = null; tut.hold = false;
-    $('tutGotIt').hidden = true;
+    $('boardPop').hidden = true;
     render();
     if (!skipCheck()) { tutGuideRefresh(null); setRoving(); cells[focusIdx].focus({ preventScroll: true }); }
   }
-  $('tutGotIt').addEventListener('click', skipGotIt);
-  $('boardNote').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button')) skipGotIt(); });
+  $('boardPopBtn').addEventListener('click', skipGotIt);
 
   function showMental() {
     setBody('<p>Solve this one.</p>');
@@ -1055,7 +1064,7 @@
 
   function tutShow(id) {
     devStopAll(); tryStop(); hideMsg(); setExtra(''); setBoardNote('');
-    $('tutGuide').hidden = true; $('tutNote').hidden = true; $('tutGotIt').hidden = true;
+    $('tutGuide').hidden = true; $('tutNote').hidden = true; $('boardPop').hidden = true;
     tut.step = id; tut.hold = false; tut.strict = false; tut.rings = false; tut.text = false;
     tut.peek = false; tut.hideFewest = false; tut.target = null; tut.sandbox = false; tut.skip = null;
     var k = stepIndex(id), total = TUT_STEPS.length, bar = $('tutProgress');

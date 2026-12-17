@@ -96,6 +96,21 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
   user-select: none;
 }
 .board.locked { filter: grayscale(.5) brightness(.7); }
+/* A note over the board (The bottom row's skip note): over rows 1 to 3, so the dashed ring in
+   row 5 stays in view. */
+.board-wrap { position: relative; max-width: 480px; margin: 0 auto; }
+.board-pop {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(86%, 360px);
+  margin: 0;
+  border-left: 6px solid var(--honey);
+  text-align: left;
+  box-shadow: var(--shadow-pop);
+}
+.board-pop p { margin: 0 0 12px; color: var(--heading); }
 .board.locked .cell { cursor: not-allowed; }
 .board-hint { max-width: 480px; margin-left: auto; margin-right: auto; }
 /* Copy of the current step's text under the board, for narrow screens only (the panel is
@@ -111,7 +126,6 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
   text-align: left;
 }
 @media (min-width: 1000px) { .board-note { display: none; } }
-.board-note .btn { display: block; margin-top: 8px; }
 
 /* Gradient stops use classes, so the glow variables recolor every bulb and the legend. The
    legend's SVGs use the board's gradient ids, so the board SVG must never be display: none. */

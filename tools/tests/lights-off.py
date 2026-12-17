@@ -6,7 +6,8 @@ Prints one PASS / FAIL line per check and saves screenshots to --out (outside th
 Covers (from step 7e1): the default mode and ?mode in the address; How to play (strict rings, the
 empty-board presses, the easy board); Try a harder one's hidden limit (30 s, not while a popover
 is open or the tab is hidden; 15 presses; the solved message instead when solved first); The
-bottom row's skip note and Got it (also under the board on a phone); a walkthrough of every
+bottom row's arrows (bottom-row light to its top-row presses) and its skip note over the board
+with Got it (desktop and phone); a walkthrough of every
 tutorial step with the dev buttons at 1280px and 375px, light and dark; the board's colors
 against the page in both modes; no console errors or outside requests.
 From step 7f: Practice's puzzle per difficulty across reloads, difficulty and mode switches and a
@@ -178,27 +179,41 @@ with sync_playwright() as p:
         page = new_page(ctx, errors)
         page.goto(URL + "?dev")
         jump(page, "bottom")
-        dev_solve(page)   # runs the algorithm until the skip note holds the board
         tag = "phone" if phone else "desktop"
-        check("bottom (%s): skip note for column 2" % tag, "Column 2 of the bottom row is off" in page.locator("#tutGuideText").inner_text() and visible(page, "#tutGotIt"))
+        if not phone:
+            # Step to column 1 of the bottom-row phase: arrows from row 5 column 1 up to top-row 4 and 5.
+            for k in range(30):
+                if "of the bottom row is on" in page.locator("#tutGuideText").inner_text(): break
+                page.click("#devStep"); page.wait_for_timeout(30)
+            arrows = page.evaluate("() => [...document.querySelectorAll('.guide-layer .guide line.guide-arrow')].map(l => [l.getAttribute('x1'), l.getAttribute('y1'), Math.round(l.getAttribute('x2'))])")
+            check("bottom: two arrows from row 5 column 1 toward top-row 4 and 5", sorted(a[2] for a in arrows) == [345, 444] and all(a[:2] == ["50", "420"] for a in arrows), arrows)
+            page.screenshot(path=os.path.join(args.out, "bottom-arrows.png"))
+        dev_solve(page)   # runs the algorithm until the skip note holds the board
+        check("bottom (%s): skip note over the board for column 2" % tag, "Column 2 of the bottom row is off" in text(page, "#boardPop") and visible(page, "#boardPopBtn")
+              and not visible(page, "#tutGuide") and not visible(page, "#boardNote"))
+        check("bottom (%s): Got it focused" % tag, page.evaluate("document.activeElement.id") == "boardPopBtn")
+        pop, brd = page.locator("#boardPop").bounding_box(), page.locator("#board").bounding_box()
+        check("bottom (%s): note over rows 1 to 3, inside the board" % tag, pop["x"] >= brd["x"] and pop["x"] + pop["width"] <= brd["x"] + brd["width"]
+              and pop["y"] >= brd["y"] and pop["y"] + pop["height"] <= brd["y"] + brd["height"] * 0.8, (pop, brd))
         check("bottom (%s): part 2 of the reference shows" % tag, page.locator(".ref-card").count() == 1)
         check("bottom (%s): dashed ring on row 5 column 2, no pulsing rings" % tag,
               page.evaluate("() => { const r = document.querySelector('.guide-layer .guide-src'); return r && r.getAttribute('x') === '113' && r.getAttribute('y') === '413'; }")
               and page.locator(".guide-layer .guide").count() == 0)
         before = page.inner_text("#uMoves")
-        cell(page, 3).click()
+        cell(page, 20).click()   # row 5, out from under the note
         check("bottom (%s): board holds" % tag, page.inner_text("#uMoves") == before)
         if phone:
-            check("bottom (phone): Got it under the board", visible(page, "#boardNote button"))
             page.screenshot(path=os.path.join(args.out, "bottom-skip-phone.png"))
-            page.locator("#boardNote button").tap()
+            page.locator("#boardPopBtn").tap()
         else:
             page.screenshot(path=os.path.join(args.out, "bottom-skip.png"))
-            page.click("#tutGotIt")
+            page.click("#boardPopBtn")
         page.wait_for_timeout(50)
-        check("bottom (%s): Got it moves on to column 3 (top-row 4)" % tag,
-              "column 3 of the bottom row is on" in page.locator("#tutGuideText").inner_text()
-              and page.evaluate("() => [...document.querySelectorAll('.guide-layer .guide .guide-ring')].map(r => r.getAttribute('x')).join()") == "313")
+        check("bottom (%s): Got it moves on to column 3 (top-row 4, arrow from row 5 column 3)" % tag,
+              "column 3 of the bottom row is on" in page.locator("#tutGuideText").inner_text() and not visible(page, "#boardPop")
+              and page.evaluate("() => [...document.querySelectorAll('.guide-layer .guide .guide-ring')].map(r => r.getAttribute('x')).join()") == "313"
+              and page.evaluate("() => [...document.querySelectorAll('.guide-layer .guide line.guide-arrow')].map(l => l.getAttribute('x1') + ',' + l.getAttribute('y1')).join()") == "250,420")
+        if not phone: page.screenshot(path=os.path.join(args.out, "bottom-col3.png"))
         dev_solve(page)
         check("bottom (%s): solved" % tag, "Solved!" in text(page, "#uMsg"))
         ctx.close()
@@ -220,7 +235,7 @@ with sync_playwright() as p:
                             if b < 2: page.click("[data-act=next-board]")
                     else:
                         dev_solve(page)
-                        if sid == "bottom": page.click("#tutGotIt"); dev_solve(page)
+                        if sid == "bottom": page.click("#boardPopBtn"); dev_solve(page)
                     if sid != "try" and not visible(page, "#uMsg"): ok = False; print("  not solved:", sid, w, scheme)
                 over = page.evaluate("document.documentElement.scrollWidth > innerWidth")
                 if over: ok = False; print("  overflow:", sid, w, scheme)
@@ -353,7 +368,7 @@ with sync_playwright() as p:
                     if b < 2: page.click("[data-act=next-board]")
             else:
                 dev_solve(page)
-                if sid == "bottom": page.click("#tutGotIt"); dev_solve(page)
+                if sid == "bottom": page.click("#boardPopBtn"); dev_solve(page)
         if sid == "wrap": wrap = page.inner_text("#tutBody")
         page.reload()
         if page.inner_text("#tutTitle") != title: ok = False; print("  reload left", sid, "for", page.inner_text("#tutTitle"))

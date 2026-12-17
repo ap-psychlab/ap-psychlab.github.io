@@ -48,20 +48,27 @@
 <main class="wide">
   <div class="split">
     <div class="play">
-      <svg class="board locked" id="board" viewBox="0 0 500 500" role="group" aria-label="Lights Off board, 5 by 5">
-        <defs>
-          <radialGradient id="gOn" cx="45%" cy="42%" r="60%">
-            <stop offset="0" class="s-on-core"/><stop offset=".38" class="s-on-mid"/><stop offset="1" class="s-on-edge"/>
-          </radialGradient>
-          <radialGradient id="gOff" cx="40%" cy="36%" r="70%">
-            <stop offset="0" class="s-off-hi"/><stop offset="1" class="s-off-lo"/>
-          </radialGradient>
-          <radialGradient id="gHalo" cx="50%" cy="50%" r="50%">
-            <stop offset="0" class="s-halo-in"/><stop offset=".6" class="s-halo-mid"/><stop offset="1" class="s-halo-out"/>
-          </radialGradient>
-        </defs>
-        <rect class="board-bg" x="0" y="0" width="500" height="500" rx="16"/>
-      </svg>
+      <div class="board-wrap">
+        <svg class="board locked" id="board" viewBox="0 0 500 500" role="group" aria-label="Lights Off board, 5 by 5">
+          <defs>
+            <radialGradient id="gOn" cx="45%" cy="42%" r="60%">
+              <stop offset="0" class="s-on-core"/><stop offset=".38" class="s-on-mid"/><stop offset="1" class="s-on-edge"/>
+            </radialGradient>
+            <radialGradient id="gOff" cx="40%" cy="36%" r="70%">
+              <stop offset="0" class="s-off-hi"/><stop offset="1" class="s-off-lo"/>
+            </radialGradient>
+            <radialGradient id="gHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="0" class="s-halo-in"/><stop offset=".6" class="s-halo-mid"/><stop offset="1" class="s-halo-out"/>
+            </radialGradient>
+          </defs>
+          <rect class="board-bg" x="0" y="0" width="500" height="500" rx="16"/>
+        </svg>
+        <!-- A note over the board with its own button (The bottom row's skip note; script.js, boardPop) -->
+        <div class="card board-pop" id="boardPop" hidden>
+          <p id="boardPopText"></p>
+          <button class="btn" type="button" id="boardPopBtn">Got it</button>
+        </div>
+      </div>
       <p class="board-note" id="boardNote" aria-hidden="true" hidden></p>
       <p class="hint board-hint">Press a light to flip it and its up, down, left and right neighbors. Turn every light off. Tap a light, or use the arrow keys and Space or Enter. Hovering or focusing a light outlines what will flip.</p>
       <div class="legend" aria-label="Legend">
@@ -97,7 +104,7 @@
           <h2>Following the algorithm</h2>
           <p class="guide-note" id="guideNote" hidden>That wasn't one of the algorithm's steps. No problem: the algorithm works from any board.</p>
           <p id="guideText"></p>
-          <p class="hint">Ringed cells are the algorithm's next presses. The arrow shows which light each one turns off.</p>
+          <p class="hint">Ringed cells are the algorithm's next presses. Each arrow runs from a light to the press it needs.</p>
           <button class="btn ghost" type="button" id="stopGuide">Stop guiding</button>
         </div>
         <div class="card msg stuck" id="stuckMsg" role="status" hidden>
@@ -128,7 +135,6 @@
         <div class="card guide-card" id="tutGuide" hidden>
           <p class="guide-note" id="tutNote" hidden></p>
           <p id="tutGuideText"></p>
-          <button class="btn" type="button" id="tutGotIt" hidden>Got it</button>
         </div>
         <div class="tut-extra" id="tutExtra"></div>
         <div class="card msg" id="uMsg" role="status" hidden></div>
