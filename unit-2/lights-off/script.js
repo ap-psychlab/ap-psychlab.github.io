@@ -10,6 +10,11 @@
  *             Choosing a mode writes it to the address, so teachers can copy the address bar
  *             to share a mode.
  *
+ * Saved on this device (APPSYCH_UI.store; see "Saved progress" below): "lights-off.progress"
+ * (Practice's puzzle per difficulty and the last difficulty; the tutorial's step, done steps,
+ * mental set result and challenge) and "lights-off.color" (the light color). Under ?seed nothing
+ * is restored or saved, so a seeded run repeats and doesn't overwrite real progress.
+ *
  * Title bar, ⓘ, sound and the settings popover come from ../../shared/ui.js (APPSYCH_UI).
  * Sound is off on every page load; tone() checks APPSYCH_UI.sound.on.
  *
@@ -433,7 +438,11 @@
   /* ---------- Game state ---------- */
   var board = emptyBoard(), startBoard = [], moves = 0, locked = true, puzzleFewest = 0;
   var mode = 'practice', practiceLevel = 'easy';
-  var running = false, endTime = 0, timer = null, solved = 0, totalMoves = 0, totalFewest = 0;
+  // Timed: msLeft counts down only while the clock runs (stopped under the pause hook);
+  // nextWait is the 0.9 s before the next puzzle, counted on the same clock.
+  var running = false, msLeft = 0, lastTick = 0, nextWait = 0, timer = null, solved = 0, totalMoves = 0, totalFewest = 0;
+  // Practice: each difficulty's puzzle (see "Saved progress"); hinted: Guide me used on this one.
+  var pSlots = { easy: null, medium: null, hard: null }, hinted = false;
   // Guided mode and the stuck alert (Practice)
   var stepper = makeStepper(['shortcut']), curStep = null, prevStep = null;
   var guiding = false, guideStartMoves = 0, guidedPresses = 0, offScript = 0, devSteps = false;
@@ -510,11 +519,12 @@
     n.hidden = !t && !lead;
   }
 
-  function loadBoard(b) {
-    board = b; startBoard = b.slice(); moves = 0; locked = false;
+  // cur, mv: a restored puzzle's current board and moves (Practice); otherwise from the start.
+  function loadBoard(b, cur, mv) {
+    board = cur ? cur.slice() : b; startBoard = b.slice(); moves = mv || 0; locked = false;
     puzzleFewest = fewest(b);
-    endGuide(); hideStuck(); devStopAll();
-    lowestLit = litCount(b); flatPresses = 0;
+    endGuide(); hideStuck(); devStopAll(); hinted = false;
+    lowestLit = litCount(board); flatPresses = 0;
     stepper.reset(); prevStep = null; curStep = stepper.step(board);
     clearPreview(); render();
   }
@@ -538,6 +548,7 @@
     clearPreview(); render();
     // How to play's first presses are on an empty board, so all off there isn't a solve.
     if (allOff(board) && !(mode === 'tutorial' && tut.sandbox)) { onSolved(); return; }
+    save();
     preview(i);
     if (mode === 'practice') {
       if (guiding) updateGuideText(!ok);
@@ -571,11 +582,25 @@
       showMsg('<p><strong>Puzzle ' + solved + ' solved in ' + moves + ' move' + (moves === 1 ? '' : 's') +
         '</strong> (fewest possible: ' + puzzleFewest + '). Next puzzle loading.</p>');
       say('Solved. Next puzzle.');
-      setTimeout(function () {
-        if (running) { var lv = timedLevel(); hideMsg(); loadPuzzle(lv); say('New ' + LEVELS[lv].label.toLowerCase() + ' puzzle.'); }
-      }, 900);
+      nextWait = 900; // counted by tick(), so it waits while the clock is paused
     }
+    save();
   }
+  // A Practice puzzle restored already solved: the result, without the approach-specific text
+  // (guidance isn't saved).
+  function restoredSolvedMsg() {
+    showMsg('<h2>Solved in ' + plural(moves, 'move') + '!</h2>' +
+      '<p class="compare">You: <strong>' + moves + '</strong> · Fewest possible: <strong>' + puzzleFewest + '</strong></p>' +
+      '<p>Press <strong>New puzzle</strong> for another, or <strong>Restart this puzzle</strong> to try this one again.</p>');
+  }
+  // Work in hand: a board with moves that isn't solved. Untouched and solved boards reset at once.
+  function hasProgress() { return moves > 0 && !locked && !allOff(board); }
+  // Ask before a reset that would lose moves (APPSYCH_UI.confirm), then run go().
+  function askFirst(opts, go) {
+    if (!hasProgress() || !UI) { go(); return; }
+    UI.confirm({ title: opts.title, text: opts.text, ok: opts.ok, onAnswer: function (yes) { if (yes) go(); } });
+  }
+  var LOSE_MOVES = 'Your moves will be lost and the board will go back to the start.';
 
   /* ---------- Practice ---------- */
   // The Algorithm reference: Practice (under its buttons) and Practice with less help show all
@@ -597,20 +622,41 @@
   function newPractice() {
     stuckShown = false;
     hideMsg(); loadPuzzle(practiceLevel);
+    save();
     say('New ' + LEVELS[practiceLevel].label.toLowerCase() + ' puzzle. ' + litCount(board) + ' lights on.');
   }
-  $('newBtn').addEventListener('click', newPractice);
+  // Show the current difficulty's puzzle (kept or restored, solved ones drawn solved), or deal one.
+  function showPractice() {
+    var s = pSlots[practiceLevel];
+    diffBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-level') === practiceLevel ? 'true' : 'false'); });
+    if (!s) { newPractice(); return; }
+    stuckShown = false; hideMsg();
+    loadBoard(s.start, s.board, s.moves);
+    hinted = s.hinted;
+    if (allOff(board)) { locked = true; render(); restoredSolvedMsg(); }
+  }
+  $('newBtn').addEventListener('click', function () {
+    askFirst({ title: 'Start a new puzzle?', text: 'Your moves on this puzzle will be lost.', ok: 'New puzzle' }, newPractice);
+  });
   $('restartBtn').addEventListener('click', function () {
     if (!startBoard.length) return;
-    hideMsg(); loadBoard(startBoard.slice());
-    say('Puzzle restarted.');
+    askFirst({ title: 'Restart this puzzle?', text: LOSE_MOVES, ok: 'Restart' }, function () {
+      hideMsg(); loadBoard(startBoard.slice());
+      save();
+      say('Puzzle restarted.');
+    });
   });
+  // Each difficulty keeps its own puzzle, so switching never asks.
   var diffBtns = Array.prototype.slice.call(document.querySelectorAll('#diffSeg button'));
   diffBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      practiceLevel = btn.getAttribute('data-level');
-      diffBtns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
-      newPractice();
+      var lv = btn.getAttribute('data-level');
+      if (lv === practiceLevel) return;
+      var had = !!pSlots[lv];
+      practiceLevel = lv;
+      showPractice();
+      save();
+      if (had) say(LEVELS[lv].label + ' puzzle' + (locked ? ', solved.' : '. ' + litCount(board) + ' lights on.'));
     });
   });
 
@@ -673,6 +719,7 @@
     if (locked || mode !== 'practice') return;
     hideStuck(); hideMsg();
     guiding = true; guideStartMoves = moves; guidedPresses = 0; offScript = 0;
+    hinted = true; save();
     stepper.reset(); prevStep = null; curStep = stepper.step(board);
     $('guideBtn').hidden = true;
     $('guideCard').hidden = false;
@@ -979,6 +1026,7 @@
     stepper = makeStepper(id === 'challenge' ? ANY_METHOD : ['shortcut']);
     TUT_STEPS[k].show();
     tutNav();
+    save();
   }
   function tutNav() {
     var id = tut.step, k = stepIndex(id), summary = id === 'challenge' && tut.ch && tut.ch.results.length >= CHALLENGE_LEVELS.length;
@@ -1047,6 +1095,7 @@
     hideMsg();
     tutLoad(ch.boards[k].slice());
     ch.t0 = Date.now();
+    save();
     setBoardNote('Puzzle ' + (k + 1) + ' of 6 (' + LEVELS[level].label.toLowerCase() + '). Solve it however you like.');
   }
   function chRecord(level, start, presses, seconds) {
@@ -1109,6 +1158,7 @@
     locked = true; render();
     setBoardNote('');
     tutNav();
+    save();
   }
 
   // Wrap-up.
@@ -1202,11 +1252,15 @@
     } else if (id === 'challenge') {
       chSolved();
     }
+    save();
   }
 
   $('tutNext').addEventListener('click', function () { var k = stepIndex(tut.step); if (TUT_STEPS[k + 1]) tutGo(TUT_STEPS[k + 1].id); });
   $('tutBack').addEventListener('click', function () { var k = stepIndex(tut.step); if (k > 0) tutGo(TUT_STEPS[k - 1].id); });
   $('tutRestart').addEventListener('click', function () {
+    askFirst({ title: 'Restart this board?', text: LOSE_MOVES, ok: 'Restart' }, tutRestart);
+  });
+  function tutRestart() {
     var id = tut.step;
     if (id === 'play') { playLoadEasy(); say('Board restarted.'); return; } // ↺ shows only on the easy board
     if (id === 'try') { // same board; the hidden limit keeps counting, and a shown note stays
@@ -1220,7 +1274,7 @@
     if (id === 'challenge') { chLoad(tut.ch.results.length); tutNav(); say('Puzzle restarted.'); return; }
     tutShow(id);
     say('Board restarted.');
-  });
+  }
   function tutRestartBoard() {
     // Practice with less help: same board, same help level.
     var k = tut.less, b = startBoard.slice();
@@ -1249,25 +1303,48 @@
 
   /* ---------- Timed ---------- */
   function timedLevel() { return solved < 3 ? 'easy' : (solved < 6 ? 'medium' : 'hard'); }
-  function secondsLeft() { return Math.max(0, Math.ceil((endTime - Date.now()) / 1000)); }
-  function tick() {
-    $('tTime').textContent = secondsLeft();
-    if (Date.now() >= endTime) endRound();
+  // m:ss (the site's time format)
+  function fmtTime(s) { return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
+  function showTime() { $('tTime').textContent = fmtTime(Math.max(0, Math.ceil(msLeft / 1000))); }
+  // The clock runs only while a round is on and nothing covers the page (APPSYCH_UI.pause):
+  // the seconds left are kept, not an end time, so a pause loses nothing.
+  function startClock() {
+    stopClock();
+    if (!running || (UI && UI.pause.active())) return;
+    lastTick = Date.now();
+    timer = setInterval(tick, 100);
   }
+  function stopClock() {
+    if (timer && running) tick();
+    clearInterval(timer); timer = null;
+  }
+  function tick() {
+    var now = Date.now(), dt = now - lastTick;
+    lastTick = now;
+    if (!running) return;
+    msLeft -= dt;
+    showTime();
+    if (msLeft <= 0) { endRound(); return; }
+    if (nextWait > 0) {
+      nextWait -= dt;
+      if (nextWait <= 0) { var lv = timedLevel(); hideMsg(); loadPuzzle(lv); say('New ' + LEVELS[lv].label.toLowerCase() + ' puzzle.'); }
+    }
+  }
+  if (UI) UI.pause.onChange(function (on) { if (on) stopClock(); else if (running && !timer) startClock(); });
   $('startBtn').addEventListener('click', function () {
-    solved = 0; totalMoves = 0; totalFewest = 0; running = true; hideMsg();
-    endTime = Date.now() + ROUND * 1000;
+    solved = 0; totalMoves = 0; totalFewest = 0; running = true; nextWait = 0; hideMsg();
+    msLeft = ROUND * 1000;
     $('startBtn').hidden = true;
-    loadPuzzle(timedLevel()); tick();
-    timer = setInterval(tick, 200);
+    loadPuzzle(timedLevel()); showTime();
+    startClock();
     say('Round started. 90 seconds.');
   });
   function endRound() {
-    clearInterval(timer); running = false; locked = true;
+    running = false; clearInterval(timer); timer = null; locked = true; nextWait = 0;
     endTone();
     var avg = solved ? (totalMoves / solved).toFixed(1) : 'none';
     render();
-    $('tTime').textContent = '0';
+    msLeft = 0; showTime();
     showMsg('<h2>Time is up!</h2><p>Puzzles solved: <strong>' + solved + '</strong>. Moves on solved puzzles: <strong>' + totalMoves +
       '</strong>. Average moves per solved puzzle: <strong>' + avg + '</strong>.</p>' +
       (solved ? '<p class="compare">Your moves: <strong>' + totalMoves + '</strong> · Fewest possible for those puzzles: <strong>' + totalFewest + '</strong></p>' : '') +
@@ -1275,6 +1352,91 @@
     $('startBtn').textContent = 'Play again';
     $('startBtn').hidden = false;
     say('Time is up. You solved ' + solved + ' puzzles.');
+  }
+
+  /* ---------- Saved progress ("lights-off.progress"; recipe Saving and Resetting) ---------- */
+  // { version, level, practice: { easy|medium|hard: { start, board, moves, fewest, hinted } },
+  //   tutorial: { step, done: [ids], mental, mentalTries, ch: { order, boards, results } | null } }
+  // Boards are 25-character strings of 0 and 1. Not saved: the mode (the address decides), a Timed
+  // round, guidance and the stuck alert, a tutorial step's own state (a restored step reopens
+  // from its start, as Back does), anything under ?seed. Not per course: nothing depends on it.
+  // A save that doesn't fit (another version, a bad value) is dropped without asking.
+  var PROGRESS_KEY = 'lights-off.progress', PROGRESS_VERSION = 1, SAVING = !!UI && !params.has('seed');
+  function enc(b) { return b.map(function (x) { return x ? '1' : '0'; }).join(''); }
+  function dec(s) {
+    if (typeof s !== 'string' || !/^[01]{25}$/.test(s)) throw new Error('board');
+    return s.split('').map(function (c) { return c === '1'; });
+  }
+  function count(n, max) { if (typeof n !== 'number' || n !== Math.floor(n) || n < 0 || n > max) throw new Error('count'); return n; }
+  function num(n) { if (typeof n !== 'number' || !isFinite(n) || n < 0) throw new Error('number'); return n; }
+  function save() {
+    if (!SAVING || !tut) return;
+    if (mode === 'practice' && startBoard.length) {
+      pSlots[practiceLevel] = { start: startBoard.slice(), board: board.slice(), moves: moves, fewest: puzzleFewest, hinted: hinted };
+    }
+    var practice = {};
+    Object.keys(pSlots).forEach(function (lv) {
+      var s = pSlots[lv];
+      if (s) practice[lv] = { start: enc(s.start), board: enc(s.board), moves: s.moves, fewest: s.fewest, hinted: s.hinted };
+    });
+    var ch = tut.ch ? { order: tut.ch.order, boards: tut.ch.boards.map(enc), results: tut.ch.results } : null;
+    UI.store.set(PROGRESS_KEY, {
+      version: PROGRESS_VERSION, level: practiceLevel, practice: practice,
+      tutorial: {
+        step: tut.step, done: Object.keys(tut.done).filter(function (k) { return tut.done[k]; }),
+        mental: tut.mental, mentalTries: tut.mentalTries, ch: ch
+      }
+    });
+  }
+  // Check every value before using any of it; throws on the first that doesn't fit.
+  function readSave(d) {
+    if (!d || d.version !== PROGRESS_VERSION || !LEVELS[d.level] || !d.practice || !d.tutorial) throw new Error('format');
+    var out = { level: d.level, slots: { easy: null, medium: null, hard: null } }, t = d.tutorial;
+    Object.keys(d.practice).forEach(function (lv) {
+      var s = d.practice[lv];
+      if (!LEVELS[lv] || !s) throw new Error('level');
+      var start = dec(s.start), cur = dec(s.board);
+      if (allOff(start) || !allSolutions(start).length || !allSolutions(cur).length || s.fewest !== fewest(start)) throw new Error('puzzle');
+      out.slots[lv] = { start: start, board: cur, moves: count(s.moves, 100000), fewest: s.fewest, hinted: s.hinted === true };
+    });
+    if (stepIndex(t.step) < 0 || !Array.isArray(t.done)) throw new Error('step');
+    out.step = t.step;
+    out.done = {};
+    t.done.forEach(function (id) { if (stepIndex(id) >= 0) out.done[id] = true; });
+    out.mentalTries = count(t.mentalTries, 100000);
+    out.mental = null;
+    if (t.mental) {
+      if (!APPROACH[t.mental.label]) throw new Error('mental');
+      out.mental = { moves: count(t.mental.moves, 100000), matched: t.mental.matched === true, label: t.mental.label };
+    }
+    out.ch = null;
+    if (t.ch) {
+      var c = t.ch;
+      if (!Array.isArray(c.order) || c.order.slice().sort().join() !== CHALLENGE_LEVELS.slice().sort().join() ||
+          !Array.isArray(c.boards) || !Array.isArray(c.results) ||
+          c.results.length > CHALLENGE_LEVELS.length || c.boards.length < c.results.length || c.boards.length > c.results.length + 1) throw new Error('challenge');
+      out.ch = {
+        order: c.order.slice(), t0: 0,
+        boards: c.boards.map(dec),
+        results: c.results.map(function (r, k) {
+          if (!r || r.level !== c.order[k] || !APPROACH[r.label] || typeof r.evidence !== 'string' || !Array.isArray(r.presses)) throw new Error('result');
+          return {
+            level: r.level, presses: r.presses.map(function (i) { return count(i, TOTAL - 1); }), moves: count(r.moves, 100000),
+            fewest: count(r.fewest, TOTAL), algoMoves: count(r.algoMoves, 100000), seconds: num(r.seconds),
+            label: r.label, evidence: r.evidence.slice(0, 500)
+          };
+        })
+      };
+    }
+    return out;
+  }
+  function restore() {
+    if (!SAVING) return;
+    var d = UI.store.get(PROGRESS_KEY, null), s;
+    if (!d) return;
+    try { s = readSave(d); } catch (e) { UI.store.remove(PROGRESS_KEY); return; }
+    practiceLevel = s.level; pSlots = s.slots;
+    tut.step = s.step; tut.done = s.done; tut.mental = s.mental; tut.mentalTries = s.mentalTries; tut.ch = s.ch;
   }
 
   /* ---------- Modes ---------- */
@@ -1291,7 +1453,8 @@
     } catch (e) { /* some browsers block this on file://; the mode still changes */ }
   }
   function setMode(m, fromStart) {
-    clearInterval(timer); running = false; devStopAll(); tryStop();
+    // A Timed round ends without asking (90 seconds; never saved).
+    running = false; clearInterval(timer); timer = null; nextWait = 0; devStopAll(); tryStop();
     mode = m;
     if (!fromStart) writeModeParam(m);
     hideMsg(); clearPreview(); endGuide(); hideStuck(); stuckShown = false; setBoardNote('');
@@ -1306,12 +1469,12 @@
     if (m === 'tutorial') {
       tutShow(tut.step);
     } else if (m === 'practice') {
-      loadPuzzle(practiceLevel);
+      showPractice();
     } else {
       solved = 0; totalMoves = 0; totalFewest = 0; moves = 0;
       board = scramble('easy'); startBoard = board.slice(); locked = true; puzzleFewest = fewest(board);
       $('tLevel').textContent = LEVELS.easy.label;
-      $('tTime').textContent = ROUND;
+      msLeft = ROUND * 1000; showTime();
       $('startBtn').textContent = 'Start timed round';
       $('startBtn').hidden = false;
       render();
@@ -1328,10 +1491,12 @@
   if (UI) UI.sound.onChange(function (on) { if (on) clickSound(); });
 
   // Light color: hand-tuned presets in style.css (body.glow-<name>); yellow is the default.
-  var COLORS = ['yellow', 'green', 'blue', 'pink', 'purple'];
+  // A comfort setting, saved on the device ("lights-off.color"), never in the address.
+  var COLORS = ['yellow', 'green', 'blue', 'pink', 'purple'], COLOR_KEY = 'lights-off.color';
   function setLightColor(name) {
     COLORS.forEach(function (c) { document.body.classList.toggle('glow-' + c, c === name && c !== 'yellow'); });
     swatchBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-color') === name ? 'true' : 'false'); });
+    if (UI) { if (name === 'yellow') UI.store.remove(COLOR_KEY); else UI.store.set(COLOR_KEY, name); }
   }
   // The settings popover must sit directly in the title bar's .tools (ui.js finds it there); don't
   // add an aria-controls that targets a .popover elsewhere.
@@ -1431,7 +1596,7 @@
       board = emptyBoard(); moves++; render(); onSolved();
     });
     $('devTime').addEventListener('click', function () {
-      if (running) endTime = Date.now() + 10000;
+      if (running) { msLeft = 10000; showTime(); }
     });
     $('devSolve').textContent = 'Turn all off (dev)';
     $('devSteps').addEventListener('click', function () {
@@ -1466,7 +1631,7 @@
       devStopAll(); stuckShown = false; hideMsg();
       var b = emptyBoard();
       MENTAL_SET_PRESSES.forEach(function (i) { applyPress(b, i); });
-      loadBoard(b);
+      loadBoard(b); save();
       say('Mental set board loaded.');
     });
   }
@@ -1478,5 +1643,8 @@
   if (DEV) initDev();
   var startMode = params.get('mode');
   $('practiceRef').innerHTML = algoRefHtml();
+  var savedColor = UI ? UI.store.get(COLOR_KEY, 'yellow') : 'yellow';
+  if (savedColor !== 'yellow' && COLORS.indexOf(savedColor) >= 0) setLightColor(savedColor);
+  restore();
   setMode(startMode === 'timed' || startMode === 'practice' ? startMode : DEFAULT_MODE, true);
 })();

@@ -9,6 +9,13 @@ is open or the tab is hidden; 15 presses; the solved message instead when solved
 bottom row's skip note and Got it (also under the board on a phone); a walkthrough of every
 tutorial step with the dev buttons at 1280px and 375px, light and dark; the board's colors
 against the page in both modes; no console errors or outside requests.
+From step 7f: Practice's puzzle per difficulty across reloads, difficulty and mode switches and a
+course change; a solved puzzle restored solved; New puzzle and ↺ (Practice and tutorial) asking
+only with moves (focus, Escape, Keep playing); reload on every tutorial step (reopens at its
+start, Next kept, the challenge's boards and results and the wrap-up's numbers kept); ?seed
+repeating without touching the real save; a save that doesn't fit dropped; the Timed clock in
+m:ss, the Level tile, the clock and the next-puzzle wait stopping under the ⓘ, settings and a
+hidden tab, a mode switch ending a round; the light color kept; storage blocked.
 """
 import argparse, os, re, sys
 from playwright.sync_api import sync_playwright
@@ -216,6 +223,188 @@ with sync_playwright() as p:
         for col in ("yellow", "green", "blue", "pink", "purple"):
             t = page.evaluate("c => getComputedStyle(document.body).getPropertyValue('--preset-' + c + '-tile').trim()", col)
             check("lit %s tile vs unlit tile: %.2f:1" % (col, ratio(t, v["tile"])), ratio(t, v["tile"]) >= 1.3)
+    ctx.close()
+
+    # ---- Saving, resetting and pausing (step 7f) ----
+    KEY = "appsych.lights-off.progress"
+    def moves(pg): return pg.inner_text("#pMoves")
+    def confirm_open(pg): return pg.evaluate("() => { const d = document.getElementById('appsych-confirm'); return d && d.open ? document.getElementById('appsych-confirm-title').textContent : ''; }")
+    def confirm(pg, yes):
+        pg.click("#appsych-confirm [data-confirm=%s]" % ("ok" if yes else "cancel")); pg.wait_for_timeout(100)
+    def saved(pg): return pg.evaluate("k => { const v = localStorage.getItem(k); return v && JSON.parse(v).data; }", KEY)
+    def hide(pg, on):
+        pg.evaluate("""on => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => on });
+                       document.dispatchEvent(new Event('visibilitychange')); }""", on)
+        pg.wait_for_timeout(150)
+
+    # Practice: progress per difficulty, reload, asking before a reset
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = new_page(ctx, errors)
+    page.goto(URL + "?mode=practice")
+    cell(page, 0).click(); cell(page, 6).click()
+    easy = lit(page)
+    page.reload()
+    check("practice: reload restores the puzzle and moves, no ask", lit(page) == easy and moves(page) == "2" and not confirm_open(page))
+    page.click("#diffSeg [data-level=medium]")
+    medium = lit(page)
+    cell(page, 12).click()
+    page.click("#diffSeg [data-level=easy]")
+    check("practice: back to Easy keeps its puzzle, no ask", lit(page) == easy and moves(page) == "2" and not confirm_open(page))
+    page.click("#diffSeg [data-level=medium]")
+    check("practice: Medium kept too", moves(page) == "1" and lit(page) != medium)
+    page.reload()
+    check("practice: reload opens the last difficulty", page.get_attribute("#diffSeg [data-level=medium]", "aria-pressed") == "true" and moves(page) == "1")
+    page.click("#newBtn")
+    check("practice: New puzzle with moves asks", confirm_open(page) == "Start a new puzzle?", confirm_open(page))
+    check("practice: focus starts on Keep playing", page.evaluate("document.activeElement.dataset.confirm") == "cancel")
+    page.keyboard.press("Escape"); page.wait_for_timeout(100)
+    check("practice: Escape keeps playing", moves(page) == "1" and page.evaluate("document.activeElement.id") == "newBtn")
+    page.click("#newBtn"); confirm(page, True)
+    check("practice: New puzzle deals a fresh board", moves(page) == "0")
+    page.click("#newBtn"); page.wait_for_timeout(100)
+    check("practice: New puzzle with no moves doesn't ask", not confirm_open(page))
+    start = lit(page)
+    cell(page, 3).click(); page.click("#restartBtn")
+    check("practice: ↺ asks", confirm_open(page) == "Restart this puzzle?")
+    confirm(page, True)
+    check("practice: ↺ goes back to the start", lit(page) == start and moves(page) == "0")
+    page.click("#modeTutorial"); page.click("#modePractice")
+    check("practice: a mode switch keeps the puzzle", lit(page) == start)
+    ctx.close()
+
+    # Practice: a solved puzzle is restored solved; a New puzzle there doesn't ask
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = new_page(ctx, errors)
+    page.goto(URL + "?mode=practice&dev")
+    cell(page, 0).click(); dev_solve(page)
+    page.reload()
+    check("practice: a solved puzzle comes back solved", "Solved in" in text(page, "#pMsg") and page.evaluate("document.getElementById('board').classList.contains('locked')"))
+    page.click("#newBtn"); page.wait_for_timeout(100)
+    check("practice: New puzzle on a solved board doesn't ask", not confirm_open(page) and moves(page) == "0")
+    # Course change keeps everything
+    cell(page, 1).click(); before = lit(page)
+    page.evaluate("APPSYCH_UI.course.set('reg')"); page.wait_for_timeout(200)
+    check("course change keeps the puzzle", lit(page) == before and moves(page) == "1")
+    page.reload()
+    check("course change: still restored after reload", lit(page) == before and moves(page) == "1")
+    page.evaluate("APPSYCH_UI.course.set('ap')")
+    ctx.close()
+
+    # ?seed repeats and doesn't touch the real save
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = new_page(ctx, errors)
+    page.goto(URL + "?mode=practice")
+    cell(page, 4).click(); real = lit(page)
+    page.goto(URL + "?mode=practice&seed=7"); seeded = lit(page)
+    cell(page, 0).click()
+    page.reload()
+    check("?seed repeats (nothing restored)", lit(page) == seeded and moves(page) == "0")
+    page.goto(URL + "?mode=practice")
+    check("?seed leaves the real save alone", lit(page) == real and moves(page) == "1")
+    # A save that doesn't fit is dropped without asking
+    page.evaluate("k => localStorage.setItem(k, JSON.stringify({ v: 1, data: { version: 99 } }))", KEY)
+    page.reload()
+    check("a save from another version is dropped, fresh start", moves(page) == "0" and saved(page)["version"] == 1 and not confirm_open(page))
+    page.evaluate("k => { const d = JSON.parse(localStorage.getItem(k)); d.data.practice.easy.board = 'xyz'; localStorage.setItem(k, JSON.stringify(d)); }", KEY)
+    page.reload()
+    check("a bad value drops the save", moves(page) == "0" and not visible(page, "#pMsg"))
+    ctx.close()
+
+    # Tutorial: reload on each step reopens it at its start; done steps keep Next
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = new_page(ctx, errors)
+    page.goto(URL + "?dev")
+    ok = True
+    titles = {}
+    for sid in STEPS:
+        page.select_option("#devJump", sid); page.wait_for_timeout(50)
+        title = page.inner_text("#tutTitle")
+        if sid == "challenge":
+            dev_solve(page)
+            page.click("[data-act=ch-next]"); page.wait_for_timeout(50)
+            ch2 = lit(page)
+            page.reload()
+            if "Puzzle 2 of 6" not in page.inner_text("#tutBody") or lit(page) != ch2: ok = False; print("  challenge board not kept")
+            page.click("#devFill"); page.wait_for_timeout(50)
+            table = page.inner_text("#tutBody table")
+        elif sid not in ("ways", "wrap"):
+            if sid == "less":
+                for b in range(3):
+                    dev_solve(page)
+                    if b < 2: page.click("[data-act=next-board]")
+            else:
+                dev_solve(page)
+                if sid == "bottom": page.click("#tutGotIt"); dev_solve(page)
+        if sid == "wrap": wrap = page.inner_text("#tutBody")
+        page.reload()
+        if page.inner_text("#tutTitle") != title: ok = False; print("  reload left", sid, "for", page.inner_text("#tutTitle"))
+        if sid not in ("ways", "wrap", "challenge") and (page.inner_text("#uMoves") != "0" or visible(page, "#uMsg")): ok = False; print("  not at its start:", sid)
+        if sid != "wrap" and page.locator("#tutNext").is_disabled(): ok = False; print("  Next locked after reload:", sid)
+        if sid == "challenge" and page.inner_text("#tutBody table") != table: ok = False; print("  challenge results changed")
+        if sid == "wrap" and page.inner_text("#tutBody") != wrap: ok = False; print("  wrap-up numbers changed")
+    check("tutorial: reload on each step reopens it at its start, done steps unlocked", ok)
+    check("tutorial: wrap-up shows the saved numbers", "you solved it in" in wrap and "Challenge:" in wrap and "not finished" not in wrap)
+    page.select_option("#devJump", "chase"); page.wait_for_timeout(50)
+    page.click("#devStep")
+    page.click("#tutRestart")
+    check("tutorial: ↺ with moves asks", confirm_open(page) == "Restart this board?")
+    confirm(page, False)
+    check("tutorial: Keep playing keeps the moves", page.inner_text("#uMoves") == "1")
+    page.click("#tutRestart"); confirm(page, True)
+    check("tutorial: Restart goes back to the start", page.inner_text("#uMoves") == "0")
+    page.click("#tutRestart"); page.wait_for_timeout(100)
+    check("tutorial: ↺ without moves doesn't ask", not confirm_open(page))
+    ctx.close()
+
+    # Timed: m:ss, Level, the clock stops under popovers, dialogs and a hidden tab
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = new_page(ctx, errors)
+    page.clock.install()
+    page.goto(URL + "?mode=timed&dev")
+    check("timed: 1:30 before the round, Level tile", page.inner_text("#tTime") == "1:30" and page.locator("#panelTimed .stat span").nth(1).inner_text() == "Level")
+    page.click("#startBtn")
+    page.clock.run_for(10000)
+    check("timed: m:ss while running", page.inner_text("#tTime") == "1:20", page.inner_text("#tTime"))
+    for name, sel in (("ⓘ", ".brand .icon-btn.info"), ("settings", "[data-ui=settings]")):
+        page.click(sel); page.clock.run_for(20000)
+        t = page.inner_text("#tTime")
+        page.keyboard.press("Escape"); page.wait_for_timeout(150)
+        check("timed: clock stops while the %s popover is open" % name, t == "1:20", t)
+    hide(page, True); page.clock.run_for(20000); t = page.inner_text("#tTime"); hide(page, False)
+    check("timed: clock stops while the tab is hidden", t == "1:20", t)
+    page.clock.run_for(5000)
+    check("timed: clock carries on afterward", page.inner_text("#tTime") == "1:15", page.inner_text("#tTime"))
+    dev_solve(page)
+    page.click("[data-ui=settings]"); page.clock.run_for(3000)
+    waiting = "Next puzzle loading" in text(page, "#tMsg")
+    page.keyboard.press("Escape"); page.wait_for_timeout(150); page.clock.run_for(1100)
+    check("timed: the wait before the next puzzle pauses too", waiting and not visible(page, "#tMsg") and page.inner_text("#tSolved") == "1")
+    page.click("#modePractice"); page.click("#modeTimed")
+    check("timed: a mode switch ends the round without asking", visible(page, "#startBtn") and page.inner_text("#tTime") == "1:30" and not confirm_open(page))
+    page.click("#startBtn"); page.click("#devTime"); page.clock.run_for(11000)
+    check("timed: the round ends at 0:00", page.inner_text("#tTime") == "0:00" and "Time is up" in text(page, "#tMsg"))
+    ctx.close()
+
+    # Light color is kept between visits
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = new_page(ctx, errors)
+    page.goto(URL)
+    page.click("[data-ui=settings]"); page.click(".swatch[data-color=blue]"); page.keyboard.press("Escape")
+    page.goto(URL + "?mode=practice&seed=3")
+    check("light color restored (also under ?seed)", page.evaluate("document.body.classList.contains('glow-blue')") and page.get_attribute(".swatch[data-color=blue]", "aria-pressed") == "true")
+    page.click("[data-ui=settings]"); page.click(".swatch[data-color=yellow]")
+    check("yellow (the default) clears the saved color", page.evaluate("localStorage.getItem('appsych.lights-off.color')") is None)
+    ctx.close()
+
+    # Storage blocked: plays as usual, nothing restores
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });")
+    page = new_page(ctx, errors)
+    page.goto(URL + "?mode=practice")
+    cell(page, 0).click(); page.reload()
+    check("storage blocked: plays, nothing restores", moves(page) == "0")
+    page.goto(URL)
+    check("storage blocked: tutorial opens at step 1", page.inner_text("#tutCount") == "Step 1 of 9")
     ctx.close()
 
     check("no console errors or outside requests", not errors, errors[:5])
