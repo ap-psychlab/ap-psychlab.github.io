@@ -3,7 +3,7 @@
    barrel-vaulted nave whose floor joints run its length (the Ponzo corridor uses them), the
    apse and its sealed doorway, 38 m from the centre. Exhibits register their own nooks:
    bay 1 west the hollow mask, bay 1 east the hollow dragon, bay 2 the spinning silhouette (west)
-   and the depth cue switchboard (east), bay 3 the Ames window (west, later) and a spare (east). */
+   and the depth cue switchboard (east), bay 3 the Shepard tables (west, later) and the statue track (east, a deep nook, later). */
 (function () {
   'use strict';
   var M = APPSYCH_MUSEUM, F = M.frame(0);

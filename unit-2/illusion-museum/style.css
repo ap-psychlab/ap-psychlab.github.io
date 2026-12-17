@@ -35,6 +35,10 @@
      letters' ink, the board's frame, the drum and the table it all stands on */
   --art-checker-light: #CDCDCD; --art-checker-same: #787878; --art-checker-ink: #1E1B19;
   --art-checker-frame: #8C735C; --art-checker-drum: #C9825B; --art-checker-table: #4B423B;
+  /* The zoetrope (exhibits/zoetrope.js): its painted drum and gilt bands, and the strip of pictures inside: paper,
+     the horse's ink (its far legs paler) and the ground line */
+  --art-zoe-drum: #36506C; --art-zoe-trim: #C9A24B; --art-zoe-paper: #EAD9B4;
+  --art-zoe-ink: #33261B; --art-zoe-ink-far: #8A7355; --art-zoe-line: #B49A68;
   /* The Gestalt Garden (rooms/gestalt-garden.js) and its exhibits: lawn, cypress and bush green, the dark
      stone of the figure-ground columns and the Kanizsa stones against pale plaster, the pool, and the petals */
   --art-garden-lawn: #93B262; --art-garden-lawn-deep: #6C9146; --art-garden-hedge: #4E7244;

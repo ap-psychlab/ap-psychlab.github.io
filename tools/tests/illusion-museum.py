@@ -2,7 +2,7 @@
 
 Run against a served repo root:
     python3 tools/tests/illusion-museum.py --base http://localhost:8000 --out /tmp/museum-shots
-    (--only engine,cape,garden,light,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
+    (--only engine,cape,garden,light,motion,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
     sight group's sweep four times as dense, for after a new room; --file <repo root> adds the
     file:// check. To compare with a worktree of the last commit, run it against both servers with
     their own --out and diff the screenshots; shadows' edges move by a texel when a room is added.)
@@ -36,18 +36,28 @@ Groups:
            pixels on screen (the colour sampler's reading), from both views; the sampler by
            mouse and arrow keys; the 3D view stays whole under the loupe (engine/sampler.js,
            pitfalls: needs Pillow, skipped without it); Back puts everything away.
+  motion   step 10e: walking in through the south arch, the wing's walls, the drum and the table
+           stop you, the zoetrope's views and placard, its controls by mouse and keyboard
+           (Pause winds it down to a solid drum; Next picture and the arrow keys step it; the
+           slider and its line; a drag turns it by hand), and what it's for: through the slits
+           a picture's place holds still between one slit and the next while From above shows
+           the strip sliding; at every speed nothing flashes more than three times a second
+           over more than a quarter of any 10 degree field (the WCAG limit: the picture's
+           brightness is read back frame by frame for a second at each speed). The ?dev
+           turning cube stands in this wing's west nook.
   sight    step 12a: only the rooms in sight are drawn (engine/sight.js), and that changes nothing
            you can see: from places and directions all through every room, along a walk in and
            out of each wing with the camera that follows you, and from every full-size
            exhibit's views, the frame drawn with and without hiding is the same in every pixel
            (shadows too); the heaviest views stay within the draw-call budget; the Traveler is
            eight meshes; the page draws about 30 frames a second while nothing happens.
-  phone    375 x 740 with touch: no page scroll, See it of each garden exhibit and the checker
-           shadow, a tap and a touch drag on pieces, a touch on the sampler, touch targets in
+  phone    375 x 740 with touch: no page scroll, See it of each garden exhibit, the checker
+           shadow and the zoetrope, a tap and a touch drag on pieces, a touch on the sampler, touch targets in
            the view bar.
   reduced  reduced motion: turns, swaps and shards are instant; the view bar still works; the
-           checker shadow's bars appear at once.
-  low      Low quality: the garden draws, no errors; the checker shadow's squares still match.
+           checker shadow's bars appear at once; the zoetrope stands still until you press Turn.
+  low      Low quality: the garden draws, no errors; the checker shadow's squares still match;
+           the Motion wing and the zoetrope draw.
   blocked  storage blocked: the museum still builds.
   file     from file:// (needs --file).
 By eye (screenshots in --out): the Ames room's See it at 375 px and 1920 x 1080 (both statues
@@ -615,6 +625,142 @@ SWEEP = """([id, step, ys, yaws, pitches]) => { const M = APPSYCH_MUSEUM, r = M.
     for (const yaw of yaws) { __museum.view(x, y, z, yaw, pitch); const d = __museum.sightDiff(); out.n++; out.max = Math.max(out.max, d.calls[0]); out.sum += d.calls[0]; out.all += d.calls[1];
       if (d.pixels) out.bad.push([+x.toFixed(1), y, +z.toFixed(1), yaw, pitch, d.pixels, d.drawn.join()]); } }
   return out; }"""
+# ---------------------------------------------------------------- the Motion wing and the zoetrope (step 10e)
+# the picture's brightness (relative luminance, 0 to 1) in a grid of cells, after a fresh frame
+GRID = """const grid = (cols, rows) => { const E = APPSYCH_MUSEUM.engine, gl = E.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  if (!window.__lut) { window.__lut = new Float32Array(256); for (let i = 0; i < 256; i++) { const c = i / 255; window.__lut[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); } }
+  __museum.render(); const b = new Uint8Array(w * h * 4), L = window.__lut; gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b);
+  const out = new Float32Array(cols * rows), n = new Float32Array(cols * rows);
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const i = (y * w + x) * 4, c = Math.min(cols - 1, Math.floor(x / w * cols)) + cols * Math.min(rows - 1, Math.floor((h - 1 - y) / h * rows));
+    out[c] += 0.2126 * L[b[i]] + 0.7152 * L[b[i + 1]] + 0.0722 * L[b[i + 2]]; n[c]++; }
+  for (let c = 0; c < out.length; c++) out[c] /= n[c] || 1;
+  return out; };"""
+# flashes a second in each cell over some seconds of the game at 60 frames a second: a flash is a pair of opposite
+# changes in brightness of at least 0.1 where the darker side is below 0.8 (WCAG 2.3.1's general flash)
+FLASH = "([seconds, cols, rows, keys]) => { " + GRID + """
+  const frames = Math.round(seconds * 60), first = grid(cols, rows), ext = Array.from(first), dir = new Int8Array(cols * rows), changes = new Int16Array(cols * rows);
+  for (let f = 0; f < frames; f++) { __museum.tick(1 / 60, keys || []); const g = grid(cols, rows);
+    for (let c = 0; c < g.length; c++) { const v = g[c], e = ext[c];
+      if (dir[c] >= 0 && v > e && dir[c] > 0) ext[c] = v;
+      else if (dir[c] <= 0 && v < e && dir[c] < 0) ext[c] = v;
+      else if (Math.abs(v - e) >= 0.1 && Math.min(v, e) < 0.8 && (dir[c] === 0 || Math.sign(v - e) !== dir[c])) { dir[c] = Math.sign(v - e); changes[c]++; ext[c] = v; } } }
+  return Array.from(changes).map(n => Math.floor(n / 2) / seconds); }"""
+# the middle of the picture as a list of brightnesses (a crop cols x rows cells wide round the centre), for "did it change?"
+CROP = "([cols, rows]) => { " + GRID + " const g = grid(cols, rows), out = []; for (let r = Math.floor(rows * 0.3); r < rows * 0.6; r++) for (let c = Math.floor(cols * 0.3); c < cols * 0.7; c++) out.push(+g[c + cols * r].toFixed(3)); return out; }"
+def worst_field(counts, cols, rows, cell):
+    """The largest share of any 10 degree field (341 x 256 px, WCAG's) whose cells flash more than three times a second."""
+    fw, fh = max(1, round(341 / cell)), max(1, round(256 / cell)); worst = 0.0
+    hot = [[1 if counts[c + cols * r] > 3 else 0 for c in range(cols)] for r in range(rows)]
+    for r0 in range(0, max(1, rows - fh + 1)):
+        for c0 in range(0, max(1, cols - fw + 1)):
+            n = sum(sum(row[c0:c0 + fw]) for row in hot[r0:r0 + fh]); worst = max(worst, n / float(fw * fh))
+    return worst
+
+def motion(pw):
+    mu = Museum(pw, args.base)
+    probs = mu.m("problems()")
+    check("motion: registry has no problems", not probs, probs[:3])
+    # on foot through the south arch
+    mu.m("place(0, 0, 12, 180)"); inside = 0
+    for i in range(6):
+        mu.tick(0.5, ["KeyW"])
+        s = mu.state(); inside += 1 if mu.m("probe(%s, %s, %s)" % tuple(s["camPos"]))["inside"] else 0
+    s = mu.state()
+    check("motion: you can walk in from the rotunda", s["room"] == "motion" and inside == 0, "%s at %s" % (s["room"], s["pos"]))
+    mu.shot("motion-walked-in")
+    # what stops you (run at each for 3 s): the drum, the table of pictures, the hall's east wall, the sealed doorway, a nook's back wall
+    for place, label, ok in (("place(0, 0, 24.5, 180)", "the zoetrope's plinth", lambda p: p[2] < 27.0),
+                             ("place(-2.6, 0, 29.25, 270)", "the table of pictures", lambda p: p[0] > -3.75),
+                             ("place(3, 0, 31.5, 90)", "the hall's east wall", lambda p: p[0] < 6.0),
+                             ("place(0, 0, 33, 180)", "the sealed doorway", lambda p: p[2] < 38.6),
+                             ("place(0, 0, 20, 90)", "a nook's back wall", lambda p: p[0] < 6.0)):
+        mu.m(place); mu.tick(3, ["KeyW"]); s = mu.state()
+        check("motion: stopped at " + label, s["room"] == "motion" and ok(s["pos"]), s["pos"])
+    ok = mu.m("warp('motion')"); mu.tick(0.6); s = mu.state()
+    check("motion: warp point", bool(ok) and s["room"] == "motion" and not mu.m("probe(%s, %s, %s)" % tuple(s["camPos"]))["inside"], s["pos"])
+    mu.shot("motion-warp")
+    for name, v in (("motion-in", (0, 2.6, 17.4, 180, -4)), ("motion-back", (1.3, 2.2, 37.2, 358, -2)), ("motion-hall", (4.6, 3.2, 24.6, 222, -14)), ("motion-outside", (-30, 16, 44, 62, -22))):
+        mu.m("view(%s, %s, %s, %s, %s)" % v); mu.shot(name)
+        s = mu.state(); print("     %s: %d draw calls, %d triangles (with the ?dev test exhibits)" % (name, s["calls"], s["triangles"]))
+    mu.m("follow()")
+
+    # the zoetrope, as a player meets it: it's turning in the hall; step into its ring and press E
+    ring = [e for e in mu.state()["exhibits"] if e["id"] == "zoetrope"]
+    check("zoetrope: registered, with its ring north of the drum", bool(ring) and abs(ring[0]["ring"][0]) < 0.01 and abs(ring[0]["ring"][2] - 26.2) < 0.01, ring)
+    d0 = mu.debug("zoetrope"); mu.tick(0.5); d1 = mu.debug("zoetrope")
+    check("zoetrope: it turns in the hall, 12 pictures a second", d1["turning"] and abs((d1["theta"] - d0["theta"]) - 12 * math.pi / 6 * 0.5) < 0.02 and d1["blend"] == 1, [d0["theta"], d1["theta"]])
+    mu.m("place(%s, 0, %s, 20)" % (ring[0]["ring"][0], ring[0]["ring"][2])); mu.tick(0.1)
+    check("zoetrope: the prompt offers it", "Zoetrope" in (mu.state()["prompt"] or ""), mu.state()["prompt"])
+    mu.m("act()"); mu.tick(1.9); s = mu.state()
+    check("zoetrope: E takes you to See it", s["exhibit"] == "zoetrope" and not s["inside"] and s["exhibitView"] == "see", [s["exhibit"], s["inside"], s["exhibitView"]])
+    for v in ("see", "above", "strip", "both"):
+        mu.show(v); mu.shot("zoetrope-" + v)
+    mu.show("see")
+    mu.m("placard()")
+    pl = mu.js("""() => ({ open: document.getElementById('placard').open, title: document.getElementById('placardTitle').textContent, main: !document.getElementById('placardMain').hidden,
+      terms: document.querySelectorAll('#placardTerms details, #placardTerms .th-term, #placardTerms li').length })""")
+    check("zoetrope: the placard explains it, with its term", pl["open"] and pl["title"] == "Zoetrope" and pl["main"] and pl["terms"] >= 1, pl)
+    mu.page.screenshot(path=os.path.join(args.out, "zoetrope-placard.png")); mu.page.keyboard.press("Escape"); mu.page.wait_for_timeout(200)
+    read = lambda: mu.page.locator(".view-read").inner_text()
+    check("zoetrope: the line says how fast", read() == "12 pictures a second", read())
+
+    # what it's for. Through the slits, a picture's place holds still from one slit to the next, then shows the next picture;
+    # over the rim the strip just slides
+    def until_next():   # step to the frame on which the next slit lines up
+        p = mu.debug("zoetrope")["picture"]
+        for i in range(12):
+            mu.tick(1 / 60)
+            if mu.debug("zoetrope")["picture"] != p: return True
+        return False
+    until_next(); a = mu.js(CROP, [48, 36]); mu.tick(2 / 60); b = mu.js(CROP, [48, 36]); until_next(); c = mu.js(CROP, [48, 36])
+    held = max(abs(x - y) for x, y in zip(a, b)); stepped = max(abs(x - y) for x, y in zip(a, c))
+    check("zoetrope: through the slits a picture holds still until the next slit, then changes", held < 0.004 and stepped > 0.03, "changed by %.3f between slits, %.3f at the next" % (held, stepped))
+    mu.show("above"); until_next(); a = mu.js(CROP, [48, 36]); mu.tick(2 / 60); b = mu.js(CROP, [48, 36])
+    slid = max(abs(x - y) for x, y in zip(a, b))
+    check("zoetrope: from above the strip slides all the time", slid > 0.1, "changed by %.3f between slits" % slid)
+    mu.show("see")
+
+    # its controls
+    mu.press("Pause"); mu.tick(3.0); d = mu.debug("zoetrope")
+    check("zoetrope: Pause winds it down to a standstill and a solid drum", not d["turning"] and d["now"] == 0 and d["band"] == 1 and d["veil"] == 0 and read() == "Paused"
+          and mu.page.get_by_role("button", name="Turn", exact=True).count() == 1, d)
+    mu.shot("zoetrope-paused")
+    t0 = mu.debug("zoetrope"); mu.tick(0.5); t1 = mu.debug("zoetrope")
+    check("zoetrope: paused, it stays put", t0["theta"] == t1["theta"], [t0["theta"], t1["theta"]])
+    mu.press("Next picture"); n1 = mu.debug("zoetrope")["picture"]; mu.page.locator("#view").focus(); mu.page.keyboard.press("ArrowRight"); n2 = mu.debug("zoetrope")["picture"]
+    mu.page.keyboard.press("ArrowLeft"); mu.page.keyboard.press("ArrowLeft"); n3 = mu.debug("zoetrope")["picture"]
+    check("zoetrope: Next picture and the arrow keys step it one picture at a time", n1 == (t1["picture"] + 1) % 12 and n2 == (n1 + 1) % 12 and n3 == t1["picture"], [t1["picture"], n1, n2, n3])
+    th = mu.debug("zoetrope")["theta"]; mu.drag([-0.5, 1.5, 27.5], [0.5, 1.5, 27.5]); th2 = mu.debug("zoetrope")["theta"]
+    check("zoetrope: a drag turns it by hand", abs(th2 - th) > 0.2 and not mu.debug("zoetrope")["turning"], [th, th2])
+    mu.page.locator("#view").focus(); mu.page.keyboard.press("Space"); mu.tick(3.5); d = mu.debug("zoetrope")
+    check("zoetrope: Space starts it again, up to speed", d["turning"] and d["now"] == 12 and d["blend"] == 1 and d["band"] == 0, d)
+    def speed(v): mu.js("(v) => { const r = document.querySelector('#viewControls input[type=range]'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }", v)
+    speed(5); mu.tick(2.5); d5 = mu.debug("zoetrope"); r5 = read(); speed(1); r1 = read(); mu.tick(2.5); d1 = mu.debug("zoetrope"); mu.shot("zoetrope-slow"); speed(0); r0 = read()
+    check("zoetrope: the slider sets the speed, and the line follows", d5["rate"] == 5 and d5["now"] == 5 and r5 == "5 pictures a second" and r1 == "1 picture a second" and d1["band"] == 1 and r0 == "Still", [d5, r5, r1, d1, r0])
+    speed(12); mu.tick(2.0)
+    mu.leave(); mu.tick(1.5); d = mu.debug("zoetrope")
+    check("zoetrope: leaving leaves it turning at its usual speed", d["turning"] and d["rate"] == 12 and d["now"] == 12, d)
+    quiet(mu, "motion")
+    mu.close()
+
+    # nothing flashes: a second at each speed in See it, and from the hall, on a small picture (every frame is read back).
+    # A spot on the strip changes with the stride, once or twice a second, not with every picture, so it's the slits that could flash
+    mu = Museum(pw, args.base, w=760, h=560)
+    cols, rows, cell = 152, 92, 5
+    mu.enter("zoetrope"); mu.tick(0.5); worst = []
+    def speed2(v): mu.js("(v) => { const r = document.querySelector('#viewControls input[type=range]'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }", v)
+    for v in (1, 2, 3, 4, 6, 9, 12, 16, 20):
+        speed2(v); mu.tick(2.0)
+        f = worst_field(mu.js(FLASH, [1, cols, rows, []]), cols, rows, cell); worst.append((v, round(f, 3)))
+    speed2(12); mu.press("Pause"); f = worst_field(mu.js(FLASH, [2.5, cols, rows, []]), cols, rows, cell); worst.append(("winding down", round(f, 3)))
+    mu.press("Turn"); f = worst_field(mu.js(FLASH, [2.5, cols, rows, []]), cols, rows, cell); worst.append(("starting up", round(f, 3)))
+    mu.leave(); mu.tick(1.5)
+    # in the hall, standing still (walking makes any textured wall flicker from cell to cell, which says nothing about the drum)
+    mu.m("place(0, 0, 24.5, 180)"); mu.tick(1.0); f = worst_field(mu.js(FLASH, [1.5, cols, rows, []]), cols, rows, cell); worst.append(("from the hall", round(f, 3)))
+    check("zoetrope: nothing flashes more than three times a second over a quarter of any 10 degree field", max(w[1] for w in worst) <= 0.25, "largest share of a field, by pictures a second: %s" % worst)
+    quiet(mu, "motion flashes")
+    mu.close()
+
 def sight(pw):
     mu = Museum(pw, args.base, w=760, h=560)   # a small picture: every pixel of two frames is compared at each stop
     unmapped = [p for p in mu.m("problems()") if "no portals" in p["text"]]
@@ -630,7 +776,7 @@ def sight(pw):
               % (r["n"], len(r["bad"]), " " + str(r["bad"][:3]) if r["bad"] else "", r["sum"] / max(1, r["n"]), r["all"] / max(1, r["n"]), r["max"]))
     # on foot, with the camera that follows you: out of the rotunda to the end of each wing and back
     bad, stops = [], 0
-    for start, keys_s in (("place(0, 0, 9, 0)", 7), ("place(9, 0, 0, 270)", 7), ("place(6, 0, -6, 225)", 8), ("place(-9, 0, 0, 90)", 14)):
+    for start, keys_s in (("place(0, 0, 9, 0)", 7), ("place(9, 0, 0, 270)", 7), ("place(6, 0, -6, 225)", 8), ("place(-9, 0, 0, 90)", 14), ("place(0, 0, -9, 180)", 8)):
         mu.m(start); mu.tick(0.3)
         for turn in (0, 1):
             for i in range(int(keys_s / 0.5)):
@@ -648,7 +794,7 @@ def sight(pw):
         mu.leave(settle=1.0)
     check("sight: nothing in an exhibit's views is hidden", n > 10 and not bad, "%d views, %d differ %s" % (n, len(bad), bad[:3]))
     # what it's for: the heaviest views (with the ?dev test exhibits, about 23 calls that players don't have)
-    for name, v in (("the garden's far end, looking back", (-24.2, 2.4, 24.2, 45, 2)), ("Light and Color's apse, looking back", (-28.6, 2.2, 1.3, 88, -2)), ("Depth's apse, looking back", (0, 2.2, -34, 180, -2))):
+    for name, v in (("the garden's far end, looking back", (-24.2, 2.4, 24.2, 45, 2)), ("Light and Color's apse, looking back", (-28.6, 2.2, 1.3, 88, -2)), ("Depth's apse, looking back", (0, 2.2, -34, 180, -2)), ("Motion's apse, looking back", (1.3, 2.2, 37.2, 358, -2))):
         mu.m("view(%s, %s, %s, %s, %s)" % v); d = mu.m("sightDiff()")
         check("sight: draw calls from " + name, d["calls"][0] <= 150 and d["pixels"] == 0, "%d (%d with every room drawn); drawn: %s" % (d["calls"][0], d["calls"][1], ", ".join(d["drawn"])))
     mu.m("follow()"); mu.m("warp('rotunda')"); mu.tick(0.5); mu.m("render()"); s = mu.state()
@@ -672,7 +818,7 @@ def phone(pw):
     check("phone: no page scroll", scroll[0] <= scroll[1] + 1 and scroll[2] <= scroll[3], scroll)
     mu.m("warp('gestalt-garden')"); mu.tick(0.6); mu.shot("phone-garden")
     small = []
-    for ex in GARDEN + ["checker-shadow"]:
+    for ex in GARDEN + ["checker-shadow", "zoetrope"]:
         mu.enter(ex); mu.shot("phone-" + ex)
         small += mu.js("""() => [...document.querySelectorAll('#viewBar button, #viewBar input')].filter(e => e.offsetParent).map(e => [e.textContent || e.type, Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(r => r[1] < 40 || r[2] < 40)""")
         sc = mu.js("[document.documentElement.scrollHeight, window.innerHeight]")
@@ -734,6 +880,15 @@ def reduced(pw):
     mu.enter("checker-shadow", settle=0.6); mu.press("Join the squares"); mu.tick(1 / 60)
     check("reduced: the checker shadow's bars appear at once", mu.debug("checker-shadow")["bars"] == 1, mu.debug("checker-shadow")["bars"])
     mu.leave(settle=0.6)
+    # the zoetrope stands still in the hall and when you open it, turns when asked, and stops when you leave
+    d0 = mu.debug("zoetrope"); mu.tick(1.0); d1 = mu.debug("zoetrope")
+    mu.enter("zoetrope", settle=0.6); mu.tick(1.0); d2 = mu.debug("zoetrope")
+    check("reduced: the zoetrope stands still until asked", d0["theta"] == d1["theta"] == d2["theta"] and not d2["turning"] and d2["band"] == 1
+          and mu.page.get_by_role("button", name="Turn", exact=True).count() == 1, [d0["theta"], d1["theta"], d2])
+    mu.shot("reduced-zoetrope")
+    mu.press("Turn"); mu.tick(3.0); d3 = mu.debug("zoetrope")
+    mu.leave(settle=0.6); d4 = mu.debug("zoetrope"); mu.tick(1.0); d5 = mu.debug("zoetrope")
+    check("reduced: Turn turns it, and leaving stops it", d3["turning"] and d3["theta"] > d2["theta"] + 10 and d3["blend"] == 1 and not d4["turning"] and d4["theta"] == d5["theta"] and d5["now"] == 0, [d3, d5])
     mu.m("warp('gestalt-garden')"); mu.tick(0.5); mu.shot("reduced-garden")
     quiet(mu, "reduced")
     mu.close()
@@ -753,6 +908,9 @@ def low(pw):
     mu.press("Square A"); a = mu.sample(); mu.press("Square B"); b = mu.sample(); mu.shot("low-checker-shadow")
     check("Low: the checker shadow's squares still match", a["rgb"] == d["same"] and b["rgb"] == d["same"], [a, b])
     mu.leave()
+    mu.m("warp('motion')"); mu.tick(0.6); mu.shot("low-motion")
+    mu.enter("zoetrope"); mu.shot("low-zoetrope"); d = mu.debug("zoetrope"); mu.leave()
+    check("Low: the Motion wing and the zoetrope draw", d["turning"] and d["veil"] > 0, d)
     mu.m("quality('high')")
     quiet(mu, "low")
     mu.close()
@@ -772,7 +930,7 @@ def from_file(pw):
     quiet(mu, "file://")
     mu.close()
 
-GROUPS = [("engine", engine), ("cape", cape), ("garden", garden), ("light", light), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
+GROUPS = [("engine", engine), ("cape", cape), ("garden", garden), ("light", light), ("motion", motion), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
 with sync_playwright() as pw:
     for name, fn in GROUPS:
         if ONLY and name not in ONLY: continue

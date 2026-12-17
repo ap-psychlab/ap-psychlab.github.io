@@ -1,0 +1,45 @@
+/* Room: Wing 4, Motion (south). Registers with APPSYCH_MUSEUM (format: registry.js).
+   Built with the wing kit (kit.js): the entry arch, one bay with a nook on each side, an open
+   hall 12 × 12 m (walls 9 m high, a flat coffered ceiling, sconces and a hanging lamp over its
+   middle), the apse and its sealed doorway, 38.5 m from the centre. Roofed and lit by its lamps.
+   Sides as you walk in (south): your left is east. Bay 1: drifting shapes (left nook, later) and
+   a spare nook (right; the ?dev turning cube borrows it: exhibits/test.js). The open hall: the
+   zoetrope in its middle, under the lamp, with the table of its twelve pictures by the west
+   wall (exhibits/zoetrope.js); the chasing lights will hang over the hub side of the arch. */
+(function () {
+  'use strict';
+  var M = window.APPSYCH_MUSEUM;
+  if (!M) return;
+  var F = M.frame(180);
+  var NAVE = 3, NOOK_D = 3, HALL = { length: 12, width: 12 };
+  var BAYS = [{ u: 17, left: 'nook', right: 'nook' }];
+  var END = BAYS[BAYS.length - 1].u + 6;   // where the bays end and the hall begins (23)
+
+  function rect(u0, u1, v0, v1) { return [F.at(u0, v0), F.at(u1, v0), F.at(u1, v1), F.at(u0, v1)]; }
+  var outline = [rect(16.2, END, -NAVE, NAVE), rect(END, END + HALL.length + 0.5, -HALL.width / 2, HALL.width / 2),
+    rect(END + HALL.length + 0.5, END + HALL.length + 3.5, -2.5, 2.5)];
+  BAYS.forEach(function (b) {
+    if (b.left === 'nook') outline.push(rect(b.u + 1, b.u + 5, -NAVE - NOOK_D, -NAVE));
+    if (b.right === 'nook') outline.push(rect(b.u + 1, b.u + 5, NAVE, NAVE + NOOK_D));
+  });
+  function at(u, v) { var p = F.at(u, v); return [p[0], 0, p[1]]; }
+
+  M.room({
+    id: 'motion',
+    name: 'Motion',
+    sub: 'wing 4',
+    order: 50,
+    kind: 'wing',
+    bearing: 180,
+    portals: [{ to: 'hub', at: 16.2, w: 4.8, h: 8 }],   // its arch, where the drum meets the wing
+    bays: BAYS,
+    hall: HALL,
+    outline: outline,
+    // just inside the wing, on your left, as in the other wings: clear of the centre line and of the nooks' rings
+    warps: [{ id: 'motion', name: 'Motion', at: at(18.8, -1.6), facing: 180, stone: at(17.7, -2.5) }],
+
+    build: function (ctx) {
+      ctx.kit.wing(ctx);
+    }
+  });
+})();

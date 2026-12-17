@@ -68,7 +68,7 @@
  *   Bays: "nook" (an arched recess 4 × 3 m, 4.5 m high, for a pedestal), "wall" (plain), "door"
  *   (the wall with the bay's openings: doorways, windows, a peephole; registry.js, ROOM bays);
  *   the side room behind a door is its exhibit's to build. room.hall adds an open hall after
- *   the bays: walls 9 m high, a flat coffered ceiling, a sconce pair a third and two thirds along
+ *   the bays: walls 9 m high, a flat coffered ceiling under a roof slab, a sconce pair a third and two thirds along
  *   and a hanging lamp; its entry wall is cut to the nave's cross-section. Deep nooks come with
  *   the first exhibit that needs one.
  *   The apse ends in a sealed doorway, closed by a slab unless an annex names this room as its
@@ -90,7 +90,11 @@
  *   Arched walls: a hole touching the outline breaks the triangulation, so outlines start 5 cm
  *   below the floor and floor-level openings 2 cm below (the open hall's entry wall cuts the
  *   nave's cross-section with its foot at −2 cm for the same reason).
- *   Shadows: walls and stone cast from both sides (shadowSide: DoubleSide; the sun leaked round
+ *   Shadows: every casting mesh is a draw call in the sun's shadow map on every frame, wherever you are (engine/sight.js),
+ *   so what can't shadow anything doesn't cast: an upright wing's floors (wing(), FLOOR), a pedestal exhibit's pieces
+ *   (script.js, build()), and anything a build passes { shadow: false }. A flat ceiling needs a roof slab over it (the
+ *   open hall's): it faces down and casts from its front only.
+ *   Walls and stone cast from both sides (shadowSide: DoubleSide; the sun leaked round
  *   thin pieces) and niche backs are 0.6 m thick; the dome and vaults cast from their front faces
  *   only, or they shadow themselves.
  *   Materials patched with onBeforeCompile that write a value per material need their own
@@ -430,12 +434,14 @@
       var apseEnd = hallEnd + T + APSE;
       var outer = naveOutline(NAVE + T, WALL_H, VAULT_R + T), TOP = WALL_H + VAULT_R + T;
 
-      // Floors: the nave (long joints), nooks and apse (and the hall's slabs)
-      if (!hall) k.wbox(start, apseEnd, -NAVE, NAVE, -0.3, 0, mat.nave);
+      // Floors: the nave (long joints), nooks and apse (and the hall's slabs). An upright room's floors don't cast: nothing
+      // is under them, and each is a draw call in the sun's shadow map on every frame (an inverted room's floor is its roof)
+      var FLOOR = typeof room.inverted === 'number' ? undefined : { shadow: false };
+      if (!hall) k.wbox(start, apseEnd, -NAVE, NAVE, -0.3, 0, mat.nave, FLOOR);
       else {
-        k.wbox(start, end, -NAVE, NAVE, -0.3, 0, mat.nave);
-        k.wbox(end, hallEnd, -HALL_HW, HALL_HW, -0.3, 0, mat.floor);
-        k.wbox(hallEnd, apseEnd, -NAVE, NAVE, -0.3, 0, mat.nave);
+        k.wbox(start, end, -NAVE, NAVE, -0.3, 0, mat.nave, FLOOR);
+        k.wbox(end, hallEnd, -HALL_HW, HALL_HW, -0.3, 0, mat.floor, FLOOR);
+        k.wbox(hallEnd, apseEnd, -NAVE, NAVE, -0.3, 0, mat.nave, FLOOR);
       }
       // Entry wall: the arch into the nave (its passage runs from the drum's outer face)
       k.panel({ across: 'v', at: start, depth: inner - start, outline: outer, holes: [o.entryH ? rectOutline(ENTRY_W, -0.02, ENTRY_TOP) : archOutline(ENTRY_W, ENTRY_SPRING)] });
@@ -461,7 +467,7 @@
             k.wbox(u0, u0 + 1, vi, vo, 0, WALL_H, null); k.wbox(u0 + 5, u0 + BAY, vi, vo, 0, WALL_H, null);
             k.wbox(u0 + 1, u0 + 5, vi, vo, NOOK_H, WALL_H, null);
             var vb = s * (NAVE + NOOK_D);
-            k.wbox(u0 + 1, u0 + 5, vi, vb, -0.3, 0, mat.floor);                                     // nook floor
+            k.wbox(u0 + 1, u0 + 5, vi, vb, -0.3, 0, mat.floor, FLOOR);                              // nook floor
             k.wbox(u0 + 1, u0 + 5, vb, vb + s * T, 0, WALL_H, mat.wall);                             // back wall
             k.wbox(u0 + 1 - T, u0 + 1, vo, vb + s * T, 0, WALL_H, mat.wall);                         // side walls
             k.wbox(u0 + 5, u0 + 5 + T, vo, vb + s * T, 0, WALL_H, mat.wall);
@@ -544,7 +550,9 @@
         for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * hw, uv.getY(i) * (h1 - h0) / 2);
         c.rotateX(Math.PI / 2); c.translate(0, HALL_H, -(h0 + h1) / 2);
         k.add(c, mat.coffer);
-        k.wbox(h0, h1, -hw - T, hw + T, HALL_H, top, null);
+        // the roof over it: a real slab, not only a shape for the camera. The ceiling faces down and casts from its front
+        // only (PITFALLS, Shadows), so without the slab the sun shines straight into an upright hall (the Motion wing's)
+        k.wbox(h0, h1, -hw - T, hw + T, HALL_H, top, mat.wall);
         // light: a sconce pair a third and two thirds along, and a lamp hanging in the middle
         [h0 + (h1 - h0) / 3, h0 + 2 * (h1 - h0) / 3].forEach(function (u) { sconcePair(u, hw); });
         hangingLamp((h0 + h1) / 2, HALL_H, 5.2);

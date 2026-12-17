@@ -1,7 +1,7 @@
 /* Test exhibits, registered only with ?dev (format: registry.js, EXHIBIT and PUZZLES).
    They prove the exhibit system (step 8) and stay as fixtures for later checks; they aren't part
    of the museum, so players never see them.
-   - test-cube (pedestal, Depth bay 3 east, the spare nook): a wire cube turning in its own
+   - test-cube (pedestal, Motion bay 1 west, a spare nook; in Depth bay 3 east until step 10e): a wire cube turning in its own
      space. Seen straight on through a narrow lens it can be seen turning either way (a Necker
      cube); From above (a wide lens, so perspective shows the near edges) and Walk around settle
      it. Its controls: Pause / Turn; drag or ← → turns it by hand; Space starts and stops it.
@@ -36,9 +36,9 @@
   M.exhibit({
     id: 'test-cube',
     title: 'Test: turning cube',
-    room: 'depth',
+    room: 'motion',
     kind: 'pedestal',
-    slot: { bay: 3, side: 'right' },
+    slot: { bay: 1, side: 'right' },
     terms: ['monocular-depth-cues', 'top-down-processing'],
     ced: ['2.1.B.2', '2.1.A.1'],
     placard: {
