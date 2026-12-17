@@ -48,10 +48,8 @@
             "up", speed, the fox, lamps lit, collision shapes, registry problems), the registry's
             problems in the console, C shows the collision shapes, V switches to a free camera
             and back (W A S D or ↑ ↓ to fly, ← → to turn, Q / E down and up, Shift faster), Home
-            puts you back at the start; until step 8e, 1 to 6 switch the cape options being
-            compared (traveler.js, CAPE_TRY: 1 is the cape as it is) and T steps through slow
-            motion (×1, ×0.25, ×0.1), both shown in the readout and scripted as .cape(id or
-            0 to 5), .capes() and .slow(f); and window.__museum for scripted checks and screenshots:
+            puts you back at the start, T steps through slow motion (×1, ×0.25, ×0.1; shown in
+            the readout, scripted as .slow(f)), and window.__museum for scripted checks and screenshots:
             .view(x, y, z, yawDeg, pitchDeg) (free camera there), .follow() (back to the
             character), .place(x, y, z, facingDeg), .warp(id), .tick(seconds, keyCodes, dt)
             (steps the game with keys held, e.g. ["KeyW"]), .cam(yawDeg, pitchDeg, zoom),
