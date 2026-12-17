@@ -10,7 +10,7 @@ with real clicks (Drop 20, the path buttons, the prediction sketch by mouse, key
 the beads, a choice question, the quiz and its review buttons); saved progress across a reload and
 Start over; the Chapters list; a walk through every slide with the dev tools at 1366 and 375 in
 light and dark (screenshots); the Sandbox; narration audio (sound off at first, Start with sound, pausing, the next line,
-sound off and on, the quick check (no recording), pace, the spoken Your turn and a later prompt in it); the 1,000 beads
+sound off and on, the quick check (no recording), pace, the spoken Your turn (its tag, then its prompt) and a later prompt in it); the 1,000 beads
 being a typical batch; storage blocked; reduced motion; file://; sideways
 overflow from 320 to 1000; touch targets; no console errors or outside requests.
 The lesson's clock is stepped by hand with __nd.player.advance(ms) (?dev), so the walk is fast.
@@ -266,6 +266,7 @@ with sync_playwright() as p:
     want = json.loads(subprocess.check_output(["node", os.path.join(REPO, "tools/narration/lines.js"), os.path.join(REPO, "unit-0/normal-distributions")]))
     def rec(l):
         n = str(l["n"])
+        if l["id"] == "tag": return nar.get("tags", {}).get(n)
         if n == "turn": return nar["turns"].get(l["id"])
         if n.startswith("turn-"): return (nar.get("more", {}).get(l["id"]) or [None] * 9)[int(n[5:]) - 2]
         return (nar["lines"].get(l["id"]) or [None] * 9)[int(n) - 1]
@@ -277,9 +278,11 @@ with sync_playwright() as p:
     check("the pace setting is the recording's speed", state(page)["audio"]["rate"] == 1.35)
     page.wait_for_function("(s => s.audio.src === '1-2-2.mp3' && s.audio.ended)(__nd.player.state())", timeout=20000); page.wait_for_timeout(1000)
     check("a longer gap before Your turn (still waiting 1 s after the last line)", state(page)["phase"] == "lines", state(page)["phase"])
-    page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(500)
+    page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(250)
     st = state(page)
-    check("the Your turn prompt is spoken as it appears", st["audio"]["src"] == "1-2-turn.mp3" and not st["audio"]["paused"], st["audio"])
+    check("a Your turn starts with its tag's own recording", st["audio"]["src"] == "tag-your-turn.mp3" and not st["audio"]["paused"], st["audio"])
+    page.wait_for_function("__nd.player.state().audio.src === '1-2-turn.mp3'", timeout=8000); page.wait_for_timeout(300)
+    check("then, after a short gap, the prompt is spoken", not state(page)["audio"]["paused"], state(page)["audio"])
     goto(page, "3-2"); page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(300)
     page.locator("#lExtra button.bead").nth(4).click(); page.wait_for_timeout(500)
     st = state(page)

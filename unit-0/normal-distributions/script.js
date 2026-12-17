@@ -49,7 +49,7 @@
   const player = window.APPSYCH_LESSON.create({
     key: 'normal-distributions.progress', chapters: lesson.chapters, slides: lesson.slides, stage: lesson.stage,
     card: $('lCard'), bar: $('lBar'), start: $('lStart'), dev: DEV,
-    audio: ND.narration ? { base: 'assets/narration/', lines: ND.narration.lines, turns: ND.narration.turns || {}, more: ND.narration.more || {} } : null
+    audio: ND.narration ? { base: 'assets/narration/', lines: ND.narration.lines, turns: ND.narration.turns || {}, more: ND.narration.more || {}, tags: ND.narration.tags || {} } : null
   });
   lesson.hooks.go = id => player.go(player.indexOf(id));
   lesson.hooks.sandbox = () => setMode('sandbox');

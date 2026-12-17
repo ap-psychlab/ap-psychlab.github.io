@@ -23,8 +23,10 @@
  *   audio      optional narration: { base: "assets/narration/", lines: { "1-1": [4935, null, …] } }:
  *              for each slide, each line's recording length in ms (null: none). Line n of slide
  *              1-1 is <base>1-1-<n>.mp3, n from 1. turns: { "1-2": 2900 } lists the slides whose
- *              Your turn has a recording (<base>1-2-turn.mp3: the tag, then the prompt), spoken
- *              as the turn appears; nothing waits for it. more: { "3-2": [1500, 1200] } lists the
+ *              Your turn has a recording (<base>1-2-turn.mp3: the prompt), spoken as the turn
+ *              appears, after its tag's recording when tags has one (tags: { "your-turn": 700 },
+ *              <base>tag-your-turn.mp3; the tag is recorded alone so its pitch falls; see
+ *              tools/narration/lines.js) and a LINE_GAP; nothing waits for them. more: { "3-2": [1500, 1200] } lists the
  *              recordings of turn.more's prompts (<base>3-2-turn-2.mp3, -turn-3.mp3 …), each
  *              spoken when the stage shows that prompt.
  *   dev        true adds a jump menu and "Complete this Your turn" under the card
@@ -85,16 +87,29 @@ window.APPSYCH_LESSON = (function () {
     // Narration: speaking = this line has a recording that is playing (or about to)
     const aud = cfg.audio && window.Audio ? new Audio() : null, ahead = aud ? new Audio() : null;
     let speaking = false, tAfter = 0, tWait = 0, part = 1;   // part: which prompt of a Your turn shows
+    let queued = null;   // a turn's prompt recording, waiting for its tag's to finish
     const running = () => playing && active && !covered;
     const clip = (id, n) => cfg.audio.lines[id] && cfg.audio.lines[id][n] ? cfg.audio.base + id + '-' + (n + 1) + '.mp3' : null;
     function playAudio() { const p = aud.play(); if (p && p.catch) p.catch(function () { /* still loading, or refused: step() falls back after AUDIO_WAIT */ }); }
-    function stopAudio() { if (aud) aud.pause(); speaking = false; }
+    function stopAudio() { if (aud) aud.pause(); speaking = false; queued = null; }
     // Part 1 of a Your turn is <id>-turn.mp3; part n (turn.more[n - 2]) is <id>-turn-<n>.mp3
     const turnClip = function (id, n) {
       const A = cfg.audio;
       if (!n || n === 1) return A.turns && A.turns[id] ? A.base + id + '-turn.mp3' : null;
       return A.more && A.more[id] && A.more[id][n - 2] ? A.base + id + '-turn-' + n + '.mp3' : null;
     };
+    const tagSlug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const tagClip = function () {
+      const s = tagSlug(cur.turn.tag || 'Your turn');
+      return cfg.audio.tags && cfg.audio.tags[s] ? cfg.audio.base + 'tag-' + s + '.mp3' : null;
+    };
+    // Part 1 of a turn: the tag, then (after a LINE_GAP) the prompt; part n: that prompt alone
+    function sayTurn(n) {
+      const p = turnClip(cur.id, n), t = n === 1 && p ? tagClip() : null;
+      say(t || p);
+      queued = t ? p : null;   // after say(), which clears it
+      fetchAhead(t ? p : turnClip(cur.id, n + 1));
+    }
     function fetchAhead(src) { if (src) { ahead.preload = 'auto'; ahead.src = src; } }
     function say(src) {
       stopAudio();
@@ -108,7 +123,7 @@ window.APPSYCH_LESSON = (function () {
       say(clip(cur.id, line));
       // Fetch what comes next now (the next line, this slide's Your turn, or the next slide's first
       // line), so it starts without a wait
-      fetchAhead(line + 1 < cur.lines.length ? clip(cur.id, line + 1) : (turnClip(cur.id) || (slides[i + 1] ? clip(slides[i + 1].id, 0) : null)));
+      fetchAhead(line + 1 < cur.lines.length ? clip(cur.id, line + 1) : cur.turn && turnClip(cur.id) ? (tagClip() || turnClip(cur.id)) : (slides[i + 1] ? clip(slides[i + 1].id, 0) : null));
     }
     if (aud) {
       aud.preload = 'auto';
@@ -116,7 +131,7 @@ window.APPSYCH_LESSON = (function () {
       UI.sound.onChange(function (on) {
         if (!on) { if (speaking) tLine = aud.currentTime * 1000; stopAudio(); }
         else if (phase === 'lines' && line >= 0) { tLine = 0; speak(); }
-        else if (phase === 'turn') say(turnClip(cur.id, part));
+        else if (phase === 'turn') sayTurn(part);
       });
     }
 
@@ -216,7 +231,7 @@ window.APPSYCH_LESSON = (function () {
         if (typeof x !== 'number') { el.prompt.textContent = x; return; }
         const m = (cur.turn.more || [])[x - 2] || '';
         part = x; el.prompt.textContent = typeof m === 'string' ? m : m.t;
-        if (aud) { say(turnClip(cur.id, x)); fetchAhead(turnClip(cur.id, x + 1)); }
+        if (aud) sayTurn(x);
       },
       wake: function () { if (!playing) play(); },
       // Choice buttons: a wrong one is crossed out with its feedback and the student tries again;
@@ -259,7 +274,7 @@ window.APPSYCH_LESSON = (function () {
         api.choices(el.body, t.choices);
         turnCtl = { auto: function () { const b = q(el.body, '[data-ok]'); if (b) b.click(); } };
       } else turnCtl = stage.turn(cur, el.body, api) || null;
-      if (aud) { say(turnClip(cur.id)); fetchAhead(turnClip(cur.id, 2)); }
+      if (aud) sayTurn(1);
     }
     el.turn.addEventListener('click', function () { api.wake(); }, true);
     el.cont.addEventListener('click', function () { go(i + 1); });
@@ -300,6 +315,10 @@ window.APPSYCH_LESSON = (function () {
         }
         tLine += dt * pace;
         if (tLine >= L.ms && !(L.wait && busy)) nextLine();
+      } else if (phase === 'turn' && queued) {
+        // The tag has been said: a short gap, then the prompt
+        if (!speaking) queued = null;
+        else if (aud.ended) { tAfter += dt; if (tAfter >= LINE_GAP) { const p = queued; queued = null; say(p); } }
       } else if (phase === 'done') {
         tEnd += dt;
         if (tEnd >= END_PAUSE && !busy) go(i + 1);
