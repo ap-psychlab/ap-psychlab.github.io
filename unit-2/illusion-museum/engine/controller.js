@@ -111,8 +111,10 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
   }
 
   /* Passages that move you as you walk (registry.js, ROOM carry): the first that answers wins.
-     "you" moves the character (its position and velocity); "all" moves the fox, its trail and
-     the character's frame (so the camera) too, a jump that can't be seen. */
+     "you" moves the character (its position and velocity); "all" moves the fox, its motes, its
+     trail and the character's frame (so the camera) too, a jump that can't be seen: nothing
+     else that's drawn keeps a place in the world from one frame to the next (the camera, the
+     model and the cape are worked out afresh from the character each frame). */
   E.carryRooms = [];
   var _prev = new V3(), _cm = new THREE.Matrix4(), _cq = new Q();
   function carry(prev) {
@@ -125,6 +127,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
         E.fox.pos.applyMatrix4(_cm); E.fox.vel.applyQuaternion(_cq);
         if (E.fox.blinkTo) E.fox.blinkTo.applyMatrix4(_cm);
         for (var j = 0; j < trail.length; j++) trail[j].applyMatrix4(_cm);
+        E.foxModel.carry(_cm);   // its motes already in the air
         ctl.frameQ.premultiply(_cq); ctl.upS.applyQuaternion(_cq); ctl.up.applyQuaternion(_cq);
       }
       return how;

@@ -12,9 +12,10 @@
  *   new Cyl(x, z, radius, y0, y1)                    a solid upright cylinder: columns, statues
  *   new Ring(cx, cz, R, T, y0, y1, openings)         the inside face of a round wall R from its
  *        centre and T thick, with openings [{ b: bearing°, half: half-width°, y0, y1 }]: towers
- *   new Stair({ cx, cz, r0, r1, b0, sweep, turnRise, turns, thick })   a spiral stair worked out
- *        from angles (boxes for wedge-shaped steps leave lips near the column). The first turn
- *        is solid down to the ground except over the doorway (the last sector of the turn).
+ *   new Stair({ cx, cz, r0, r1, b0, sweep, turnRise, turns, thick, open })   a spiral stair worked
+ *        out from angles (boxes for wedge-shaped steps leave lips near the column). It rises
+ *        clockwise from bearing b0, a step every `sweep` degrees. The first turn is solid down
+ *        to the ground except over the doorway: its last `open` sectors (default 1).
  *
  * WORLD — new World(): .add(shape), .build() (after the last add: a 4 m grid over the ground
  *   plan, so each test only looks at the shapes nearby), .push(sphere, r, out) (adds to out the
@@ -118,12 +119,13 @@
     for (var k in o) this[k] = o[k];
     this.c = new V3(o.cx, o.turns * o.turnRise / 2, o.cz); this.br = Math.hypot(o.r1, o.turns * o.turnRise / 2);
     this.n = Math.round(360 / o.sweep); this.rise = o.turnRise / this.n;
+    this.open = o.open || 1;
   }
   Stair.prototype.kind = 'stair';
   Stair.prototype.sectorOf = function (b) { return Math.floor((((b - this.b0) % 360) + 360) % 360 / this.sweep); };
   Stair.prototype.span = function (s, k) {   // step k (absolute index) in sector s: [bottom, top]
     var top = this.rise * (k + 1);
-    var solid = k < this.n && s !== this.n - 1;
+    var solid = k < this.n && s < this.n - this.open;
     return [solid ? 0 : top - this.thick, top];
   };
   Stair.prototype.floorRay = function (o, dir, maxT) {

@@ -17,19 +17,21 @@
   if (!M) return;
   var D2R = Math.PI / 180;
 
-  // twelve edges of a cube of side s, as thin boxes (uniform width: no thickness cue)
+  // twelve edges of a cube of side s, as thin boxes (uniform width: no thickness cue), merged into one mesh (as twelve
+  // they were 11 draw calls more wherever the nook was in sight, which no player's museum has)
   function wireCube(THREE, s, w, mat) {
-    var g = new THREE.Group(), h = s / 2;
+    var g = new THREE.Group(), h = s / 2, edges = [];
     [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach(function (ax) {
       [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (c) {
         var size = ax.map(function (a) { return a ? s + w : w; });
-        var m = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), mat);
+        var e = new THREE.BoxGeometry(size[0], size[1], size[2]);
         var pos = [0, 0, 0], k = 0;
         for (var i = 0; i < 3; i++) if (!ax[i]) pos[i] = c[k++] * h;
-        m.position.fromArray(pos);
-        g.add(m);
+        e.translate(pos[0], pos[1], pos[2]);
+        edges.push(e);
       });
     });
+    g.add(new THREE.Mesh(THREE.mergeGeometries(edges, false), mat));
     return g;
   }
 

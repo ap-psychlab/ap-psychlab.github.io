@@ -16,10 +16,13 @@
    - A room open to the sky (kind "space", unless roofed: true) sees other rooms' outsides over
      its walls: while it is in sight, every room is drawn except those in its unseen list. A
      room seen only from outside is drawn with its full-size exhibits (one can stand outside its
-     room's walls, as the Ames room does) but without its pedestals' models, which never show.
+     room's walls, as the Ames room does) but without its pedestals' models, which never show,
+     and (a roofed wing or gallery) without its lamps' flames and glows (INNER, at setup()).
    - The exhibit that's open, and its room, are always drawn. So is any piece a room marks
      userData.always (the ground outside, rooms/hub.js: walls meet floors with hairline gaps
-     here and there, and a pixel of sky through one shows where a pixel of ground doesn't).
+     here and there, and a pixel of sky through one shows where a pixel of ground doesn't;
+     the outside of the spiral stair's tower, which shows through the hole in the dome and
+     through such gaps).
    Shadows don't depend on any of it: script.js draws the sun's shadow map first with every room
    showing (shadowPass() here, which says how), then hides what's out of sight for the picture. A hidden room
    that stopped casting would let the sun through its arch onto the rotunda's floor.
@@ -46,6 +49,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
   var NEAR = 3;        // m: closer than this to an opening, the camera counts as on both sides of it
   var MARGIN = 0.15;   // m added round every portal's rectangle
   var DEPTH = 6;       // openings in a row it will look through
+  var INNER = ['flame', 'glow'];   // the kit's materials that only ever show inside a roofed room (not its floors: a slab's edge shows at the foot of the wall outside)
   E.sight = { on: true };
   E.sightDrawn = [];
 
@@ -71,6 +75,14 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
         link.normal = new V3().crossVectors(_a.subVectors(link.quad[1], link.quad[0]), _b.subVectors(link.quad[3], link.quad[0])).normalize();
         links.push(link); n.links.push(link); to.links.push(link);
       });
+    });
+    // a roofed room seen only from outside, over an open room's walls (state 1): what's inside it can't show, so its
+    // lamps' flames and glows (the kit's merged meshes, by their material) are left undrawn then.
+    // Not an upside-down room (its floor is its roof), a passage or the hub (built their own way)
+    rooms.forEach(function (n) {
+      var d = n.def;
+      n.inner = n.open || typeof d.inverted === 'number' || ['wing', 'annex', 'space'].indexOf(d.kind) < 0 ? [] :
+        n.group.children.filter(function (o) { return o.isMesh && !o.userData.quality && !o.userData.always && INNER.indexOf(o.material.name) >= 0; });
     });
     exhibits = exhibitGroups.map(function (x) { return { room: byId[x.room], group: x.group, show: x.show }; }).filter(function (x) { return x.room; });
     // a piece marked userData.always moves out of its room's group, so it's drawn whatever is in sight
@@ -202,7 +214,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
       if (E.open && E.viewing && byId[E.open.def.room]) byId[E.open.def.room].state = 2;
     }
     E.sightDrawn.length = 0;
-    for (i = 0; i < rooms.length; i++) { rooms[i].group.visible = rooms[i].state > 0; if (rooms[i].state > 0) E.sightDrawn.push(rooms[i].id); }
+    for (i = 0; i < rooms.length; i++) {
+      n = rooms[i];
+      n.group.visible = n.state > 0; if (n.state > 0) E.sightDrawn.push(n.id);
+      for (var q = 0; q < n.inner.length; q++) n.inner[q].visible = n.state !== 1;
+    }
     for (i = 0; i < exhibits.length; i++) {
       var x = exhibits[i];
       x.group.visible = x.room.state === 2 || (x.room.state === 1 && x.show.kind === 'full') || (E.viewing && E.open === x.show);

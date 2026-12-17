@@ -32,6 +32,9 @@
  *   .place(obj)                the same, but obj is moved into the builder's frame first (a model
  *                              that moves, on a pedestal: obj's own position and turn are then
  *                              in the nook frame's terms)
+ *   .shade(geo)                frame-local geometry that only casts the sun's shadow and is never drawn (the
+ *                              block that keeps the sun out of the spiral stair's two doors); it joins the
+ *                              build's casters (PITFALLS, Shadows)
  *   .collide(shape)            a collision shape (collision.js), world coordinates
  *   .toWorld(x, y, z)          a frame-local point as a THREE.Vector3 in world coordinates
  *   .flush()                   merge and add everything (script.js calls it after build)
@@ -330,12 +333,16 @@
     }
 
     function builder(ctx) {
-      var lists = new Map();   // key → { mat, shadow, geos }
-      var objects = [];
+      var lists = new Map();   // key → { mat, own, geos, casts }
+      var objects = [], shades = [];
+      // a material whose mesh casts its own shadow: every one outside a room's or exhibit's build (CASTERS, below), and a cut-out
+      // anywhere (its shadow has its shape). Those keep casting and non-casting pieces in separate meshes; the rest are one
+      // mesh a material, since their shadows come from the unseen caster mesh, not from them
+      function ownShadow(matl) { return !ctx.casters || matl.alphaTest > 0 || matl.transparent || !!matl.alphaMap; }
       function push(geo, matl, shadow) {
-        var key = matl.uuid + (shadow ? ':s' : ':n'), e = lists.get(key);
-        if (!e) { e = { mat: matl, shadow: shadow, geos: [] }; lists.set(key, e); }
-        e.geos.push(clean(geo));
+        var own = ownShadow(matl), key = matl.uuid + (own ? (shadow ? ':s' : ':n') : ''), e = lists.get(key);
+        if (!e) { e = { mat: matl, own: own, geos: [], casts: [] }; lists.set(key, e); }
+        e.geos.push(clean(geo)); e.casts.push(shadow);
       }
       function casts(matl, opts) { return !(opts && opts.shadow === false) && UNLIT.indexOf(matl) < 0; }
       /* CASTERS: every mesh that casts is a draw call in the sun's shadow map on every frame, from every room
@@ -344,7 +351,8 @@
          each side a shadow is drawn from (the materials' shadowSide: both for walls and stone, the front for vaults,
          the back for the rest), holding those pieces' positions only: named "caster", userData.caster, shown only
          while the shadow map is drawn (sight.js, shadowPass()). The same triangles from the same sides, so the
-         shadows are the same to the pixel; a wing costs 2 calls there instead of 4. */
+         shadows are the same to the pixel; a wing costs 2 calls there instead of 4. And since those meshes don't
+         cast, a material's casting and non-casting pieces are one mesh, not two (ownShadow(), above). */
       var _m = new THREE.Matrix4(), _r = new THREE.Matrix4(), casterMat = {};
       function make(F) {
         var b = {
@@ -364,6 +372,7 @@
           toWorld: function (x, y, z) { return new THREE.Vector3(x, y, z).applyMatrix4(F); },
           add: function (geo, matl, opts) { geo.applyMatrix4(F); push(geo, matl, casts(matl, opts)); },
           addWorld: function (geo, matl, opts) { push(geo, matl, casts(matl, opts)); },
+          shade: function (geo) { geo.applyMatrix4(F); shades.push(clean(geo).attributes.position); },
           object: function (o) { objects.push(o); return o; },
           place: function (o) {
             var wrap = new THREE.Group();
@@ -413,16 +422,18 @@
           var g = e.geos.length === 1 ? e.geos[0] : THREE.mergeGeometries(e.geos, false);
           var mesh = new THREE.Mesh(g, e.mat);
           mesh.name = e.mat.name || '';
-          var own = !ctx.casters || e.mat.alphaTest > 0 || e.mat.transparent || !!e.mat.alphaMap;   // a cut-out casts its own shape
-          mesh.castShadow = e.shadow && own;
-          if (e.shadow && !own) {
+          mesh.castShadow = e.own && e.casts[0];
+          if (!e.own && e.casts.indexOf(true) >= 0) {
             var side = e.mat.shadowSide != null ? e.mat.shadowSide : e.mat.side === THREE.FrontSide ? THREE.BackSide : e.mat.side === THREE.BackSide ? THREE.FrontSide : THREE.DoubleSide;
-            (cast[side] || (cast[side] = [])).push(g.attributes.position);
+            var into = cast[side] || (cast[side] = []);
+            if (e.casts.indexOf(false) < 0) into.push(g.attributes.position);
+            else e.geos.forEach(function (piece, i) { if (e.casts[i]) into.push(piece.attributes.position); });   // only the pieces that cast
           }
           mesh.receiveShadow = UNLIT.indexOf(e.mat) < 0;
           if (e.mat.blending === THREE.AdditiveBlending) mesh.renderOrder = 2;
           ctx.group.add(mesh);
         });
+        if (ctx.casters && shades.length) cast[THREE.DoubleSide] = (cast[THREE.DoubleSide] || []).concat(shades);   // pieces that only cast (shade())
         Object.keys(cast).forEach(function (side) {
           var list = cast[side], attr = list[0];
           if (list.length > 1) {
@@ -439,7 +450,7 @@
           ctx.group.add(cm);
         });
         objects.forEach(function (o) { ctx.group.add(o); });
-        lists.clear(); objects = [];
+        lists.clear(); objects = []; shades = [];
       };
       return root;
     }

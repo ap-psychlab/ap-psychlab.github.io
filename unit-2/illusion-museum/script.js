@@ -353,7 +353,8 @@
       rng: M.rng(SCENERY_SEED + M.seedFor(job.def.id)),
       collide: function (s) { shapes.push(s); return s; },
       lamp: function (o) {
-        lamps.push({ at: o.at.slice(), color: o.color ? new THREE.Color(o.color) : pal.lamp.clone(), power: o.power || 10, range: o.range || 10, d: 0, room: room.id });
+        var range = o.range || 10;
+        lamps.push({ at: o.at.slice(), color: o.color ? new THREE.Color(o.color) : pal.lamp.clone(), power: o.power || 10, range: range, far: o.far || range + 26, d: 0, room: room.id });
       },
       animate: function (fn) { animations.push(fn); },
       reduced: reducedMotion,

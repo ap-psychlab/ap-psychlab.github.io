@@ -2,7 +2,7 @@
 
 Run against a served repo root:
     python3 tools/tests/illusion-museum.py --base http://localhost:8000 --out /tmp/museum-shots
-    (--only engine,cape,garden,light,motion,attention,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
+    (--only engine,cape,garden,light,motion,attention,stair,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
     sight group's sweep four times as dense, for after a new room; --file <repo root> adds the
     file:// check. To compare with a worktree of the last commit, run it against both servers with
     their own --out and diff the screenshots; shadows' edges move by a texel when a room is added.)
@@ -50,6 +50,19 @@ Groups:
            to the other while birds are still flying, the stepper, Yes / No, the line that
            tells you), the replay with the ring under the penguin, by button and by view;
            it waits for Start; leaving resets it.
+  stair    step 10h: the spiral stair and the balcony. Walking in through the north-east door,
+           climbing with W and the right arrow (the camera never in a shape, the Traveler in
+           view), out of the upper door onto the balcony (its rail, its ends, the columns
+           through it, its warp point, "you're in"), and the loop: you never get more than a step past
+           12.8 m however long you climb, the fox and its footsteps come down with you, and
+           the stair one turn down is the same picture: with the loop switched off, the
+           Traveler and the camera are put at each end of the jump in turn, from 48 camera
+           angles at each of nine spots, and the two pictures compared pixel by pixel (they
+           differ only by rounding along edges; with Prototype v13's loop, 8.0 to 11.2 m, the
+           balcony door's edge showed, which the last check keeps proving). The frame the
+           jump happens in changes no more than the frames either side of it. Coming back
+           down there is no jump and the door is where it was. Nothing in view is hidden on
+           the climb, from the balcony or through the hole in the dome.
   sight    step 12a: only the rooms in sight are drawn (engine/sight.js), and that changes nothing
            you can see: from places and directions all through every room, along a walk in and
            out of each wing with the camera that follows you, and from every full-size
@@ -58,11 +71,13 @@ Groups:
            eight meshes; the page draws about 30 frames a second while nothing happens.
   phone    375 x 740 with touch: no page scroll, See it of each garden exhibit, the checker
            shadow and the zoetrope, a tap and a touch drag on pieces, a touch on the sampler, touch targets in
-           the view bar.
+           the view bar; the balcony and the stair (the camera on the narrow screen).
   reduced  reduced motion: turns, swaps and shards are instant; the view bar still works; the
-           checker shadow's bars appear at once; the zoetrope stands still until you press Turn.
+           checker shadow's bars appear at once; the zoetrope stands still until you press Turn;
+           the stair still loops.
   low      Low quality: the garden draws, no errors; the checker shadow's squares still match;
-           the Motion wing and the zoetrope draw.
+           the Motion wing and the zoetrope draw; the balcony and the stair draw, and the stair's loop
+           still can't be seen.
   blocked  storage blocked: the museum still builds.
   file     from file:// (needs --file).
 By eye (screenshots in --out): the Ames room's See it at 375 px and 1920 x 1080 (both statues
@@ -851,8 +866,9 @@ def sight(pw):
     deep = args.deep
     for rid, inverted, kind in rooms:
         # camera heights: the follow camera is 2 to 3 m up (to 9.5 m zoomed out and looking down, which matters where there's no roof)
-        ys = [2.3, 1.2] if inverted else [2.0, 1.2, 2.9] if kind == "passage" else [3.0, 9.5, 6.0] if kind == "space" else [1.7, 3.4]
-        step = 2.5 if kind == "passage" else (3 if deep else 5)
+        # (the stair's tower at four heights; the balcony from the deck and from under it)
+        ys = [1.7, 4.6, 8.1, 11.4] if rid == "spiral-stair" else [8.1, 9.2, 1.8] if kind == "upper" else [2.3, 1.2] if inverted else [2.0, 1.2, 2.9] if kind == "passage" else [3.0, 9.5, 6.0] if kind == "space" else [1.7, 3.4]
+        step = 1.6 if rid == "spiral-stair" else 2.5 if kind in ("passage", "upper") else (3 if deep else 5)
         r = mu.js(SWEEP, [rid, step, ys, [0, 45, 90, 135, 180, 225, 270, 315] if deep else [20, 110, 200, 290], [-12, 14, -35] if kind == "space" else [-12, 14]])
         check("sight: nothing in view is hidden from %s" % rid, r["n"] > 0 and not r["bad"], "%d views, %d differ%s; %d draw calls on average (%d with every room drawn), %d at most"
               % (r["n"], len(r["bad"]), " " + str(r["bad"][:3]) if r["bad"] else "", r["sum"] / max(1, r["n"]), r["all"] / max(1, r["n"]), r["max"]))
@@ -876,7 +892,8 @@ def sight(pw):
         mu.leave(settle=1.0)
     check("sight: nothing in an exhibit's views is hidden", n > 10 and not bad, "%d views, %d differ %s" % (n, len(bad), bad[:3]))
     # what it's for: the heaviest views (with the ?dev test exhibits, about 23 calls that players don't have)
-    for name, v in (("the garden's far end, looking back", (-24.2, 2.4, 24.2, 45, 2)), ("Light and Color's apse, looking back", (-28.6, 2.2, 1.3, 88, -2)), ("Depth's apse, looking back", (0, 2.2, -34, 180, -2)), ("Motion's apse, looking back", (1.3, 2.2, 37.2, 358, -2)), ("the Attention gallery's apse, looking back", (-18.3, 2.0, -17.6, 150, -3))):
+    for name, v in (("the garden's far end, looking back", (-24.2, 2.4, 24.2, 45, 2)), ("Light and Color's apse, looking back", (-28.6, 2.2, 1.3, 88, -2)), ("Depth's apse, looking back", (0, 2.2, -34, 180, -2)), ("Motion's apse, looking back", (1.3, 2.2, 37.2, 358, -2)), ("the Attention gallery's apse, looking back", (-18.3, 2.0, -17.6, 150, -3)),
+                    ("the balcony, looking across the rotunda", (9.0, 8.2, -9.0, 225, -8)), ("the stair's loop, looking down it", (14.31, 13.4, -12.87, 110, -20))):
         mu.m("view(%s, %s, %s, %s, %s)" % v); d = mu.m("sightDiff()")
         check("sight: draw calls from " + name, d["calls"][0] <= 150 and d["pixels"] == 0, "%d (%d with every room drawn); drawn: %s" % (d["calls"][0], d["calls"][1], ", ".join(d["drawn"])))
     mu.m("follow()"); mu.m("warp('rotunda')"); mu.tick(0.5); mu.m("render()"); s = mu.state()
@@ -891,6 +908,137 @@ def sight(pw):
     mu.page.keyboard.down("KeyW"); mu.page.wait_for_timeout(600); moving = mu.state()["idle"]; mu.page.keyboard.up("KeyW")
     check("idle: the frame rate drops after 1.5 s with nothing happening, and comes back with a key", idle is True and moving is False, [idle, moving])
     quiet(mu, "idle")
+    mu.close()
+
+# ---------------------------------------------------------------- the spiral stair and the balcony (step 10h)
+TOWER = (21.4 * math.sqrt(0.5), -21.4 * math.sqrt(0.5))
+def on_stair(r, a, y): return (TOWER[0] + r * math.sin(math.radians(a)), y, TOWER[1] - r * math.cos(math.radians(a)))
+def round_tower(pos): return (math.hypot(pos[0] - TOWER[0], pos[2] - TOWER[1]), math.degrees(math.atan2(pos[0] - TOWER[0], -(pos[2] - TOWER[1]))) % 360)
+# the same pose at both ends of the loop's jump (the loop switched off, the fox on the steps behind), from each camera
+# angle: how many pixels are off by more than 8 levels, and the largest difference
+ENDS = """([poses, cams, turn]) => {
+  const M = __museum, E = APPSYCH_MUSEUM.engine, gl = E.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  const TC = [21.4 * Math.SQRT1_2, -21.4 * Math.SQRT1_2], D = Math.PI / 180, on = (r, a, y) => [TC[0] + r * Math.sin(a * D), y, TC[1] - r * Math.cos(a * D)];
+  const carry = E.carryRooms; E.carryRooms = [];
+  function grab(a, r, y, c) {
+    const p = on(r, a, y), f = on(r, a - 30, y);
+    M.place(p[0], p[1], p[2], a + 90); E.fox.pos.set(f[0], f[1], f[2]); M.cam(c[0], c[1], c[2]); M.render();
+    const b = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); return b;
+  }
+  const out = [];
+  for (const q of poses) for (const c of cams) {
+    const A = grab(q[0], q[1], q[2], c), B = grab(q[0], q[1], q[2] - turn, c); let n = 0, mx = 0;
+    for (let i = 0; i < A.length; i += 4) { const d = Math.max(Math.abs(A[i] - B[i]), Math.abs(A[i + 1] - B[i + 1]), Math.abs(A[i + 2] - B[i + 2])); if (d > 8) n++; if (d > mx) mx = d; }
+    out.push([n / (w * h), mx, q, c]);
+  }
+  E.carryRooms = carry;
+  return out;
+}"""
+# how much of the picture changes from one frame to the next (the mean difference, in levels), over n frames with keys held
+FILM = """([n, keys]) => { const M = __museum, E = APPSYCH_MUSEUM.engine, gl = E.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  let prev = null; const out = [];
+  for (let f = 0; f < n; f++) { M.tick(1 / 60, keys); M.render(); const b = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b);
+    let d = 0; if (prev) { for (let i = 0; i < b.length; i += 16) d += Math.abs(b[i] - prev[i]) + Math.abs(b[i + 1] - prev[i + 1]) + Math.abs(b[i + 2] - prev[i + 2]); }
+    out.push([E.ctl.pos.y, d / (b.length / 16) / 3]); prev = b; }
+  return out; }"""
+TRAIL = "() => { const E = APPSYCH_MUSEUM.engine, y = E.ctl.pos.y, t = E.trail; return [t.length, Math.max.apply(null, t.map(p => p.y - y)), Math.max.apply(null, t.slice(-8).map(p => Math.abs(p.y - y)))]; }"
+def stair(pw):
+    mu = Museum(pw, args.base, w=760, h=560)
+    probs = mu.m("problems()")
+    check("stair: registry has no problems", not probs, probs[:3])
+    inside = lambda: mu.m("probe(%s, %s, %s)" % tuple(mu.state()["camPos"]))["inside"]
+    # on foot through the rotunda's north-east door
+    mu.m("place(8.5, 0, -8.5, 45)"); cam_in = 0
+    for i in range(4):
+        mu.tick(0.4, ["KeyW"]); cam_in += 1 if inside() else 0
+    s = mu.state(); r, a = round_tower(s["pos"])
+    check("stair: you can walk in from the rotunda", r < 3.6 and s["pos"][1] == 0 and cam_in == 0 and "spiral-stair" in s["drawn"], "%.1f m from the tower's axis; drawn %s" % (r, s["drawn"]))
+    mu.shot("stair-walked-in")
+    # the climb: W with the right arrow, from the first step
+    mu.m("place(%s, %s, %s, 348)" % on_stair(2.5, 258, 0.2)); mu.tick(0.2)
+    ys, cam_in, hidden, far, bad, jumps = [], 0, 0, 0, [], []
+    for i in range(96):
+        mu.tick(0.25, ["KeyW", "ArrowRight"]); s = mu.state(); y = s["pos"][1]
+        if ys and y < ys[-1] - 1: jumps.append((ys[-1], y, s["foxDist"], s["foxBlink"]))
+        ys.append(y); cam_in += 1 if inside() else 0; hidden += 0 if s["characterShown"] else 1; far += 1 if s["foxDist"] > 5 or s["foxBlink"] else 0
+        if i % 3 == 0:
+            d = mu.m("sightDiff()")
+            if d["pixels"]: bad.append([s["pos"], d["pixels"], d["drawn"]])
+        if i in (6, 21, 40): mu.shot("stair-climb-%d" % i)
+    door = next((i for i, y in enumerate(ys) if y >= 6.4), None)
+    check("stair: W and the right arrow climb it (two turns to the balcony door in about 6 s)", door is not None and door < 30 and all(b >= a or b < a - 2.5 for a, b in zip(ys, ys[1:])), "6.4 m after %s s" % (None if door is None else (door + 1) * 0.25))
+    check("stair: the camera is never in a shape and the Traveler stays in view", cam_in == 0 and hidden == 0, "%d in a shape, %d hidden of %d" % (cam_in, hidden, len(ys)))
+    check("stair: nothing appears or vanishes on the climb", not bad, "%d of 32 stops differ %s" % (len(bad), bad[:2]))
+    check("loop: you never get past the step after 12.8 m (24 s of climbing: %d jumps down a turn)" % len(jumps), len(jumps) >= 3 and max(ys) <= 13.01 and all(abs(a - b - 3.0) < 0.45 for a, b, _, _ in jumps), "highest %.2f; jumps %s" % (max(ys), [(round(a, 1), round(b, 1)) for a, b, _, _ in jumps]))
+    check("loop: the fox comes down with you (never left behind, never blinking to catch up)", far == 0, "%d of %d" % (far, len(ys)))
+    n, above, off = mu.js(TRAIL)
+    check("loop: its footsteps come down too", n > 100 and above < 0.25 and off < 0.8, "of %d footsteps none is above you (the highest %.2f m), the last eight within %.2f m" % (n, above, off))
+    # the frame the jump happens in is like the frames round it
+    film = mu.js(FILM, [200, ["KeyW", "ArrowRight"]]); at = [i for i in range(1, len(film)) if film[i][0] < film[i - 1][0] - 1]
+    if at and 6 <= at[0] < len(film) - 6:
+        j = at[0]; near = [film[i][1] for i in range(j - 6, j + 7) if i != j]
+        check("loop: the jump's frame changes no more than the frames either side of it", film[j][1] <= max(near) * 1.25, "%.2f levels a pixel at the jump; %.2f to %.2f in the six frames before and after" % (film[j][1], min(near), max(near)))
+    else: check("loop: a jump was filmed", False, at)
+    # the stair is the same picture one turn down, from every angle (the loop switched off for it)
+    mu.m("motion(true)")
+    cams = [(yaw, pitch, zoom) for zoom in (0.45, 1.7) for pitch in (-20, 16, 50) for yaw in range(0, 360, 45)]
+    res = mu.js(ENDS, [[(a, r, y) for (a, y) in ((232, 12.8), (246, 12.8), (262, 13.0)) for r in (1.5, 2.4, 3.2)], cams, 3.2])
+    worst = max(res)
+    check("loop: both ends of the jump are the same picture (9 spots, 48 camera angles each)", len(res) == 432 and worst[0] < 0.002,
+          "at most %.3f%% of pixels off by more than 8 levels (at %s, camera %s); the largest difference anywhere %d levels" % (worst[0] * 100, worst[2], worst[3], max(x[1] for x in res)))
+    res = mu.js(ENDS, [[(52, 1.5, 11.2), (66, 1.5, 11.2)], cams, 3.2])
+    seen = [x for x in res if x[0] > 0.01]
+    check("loop: the comparison can tell (Prototype v13's loop, 8.0 to 11.2 m, shows the balcony door from some angles)", len(seen) > 0, "%d of %d angles differ over more than 1%% of the picture" % (len(seen), len(res)))
+    mu.m("motion(null)")
+    # back down: no jump, and the balcony's door is where it was
+    mu.m("place(%s, %s, %s, 150)" % on_stair(2.4, 240, 12.8)); mu.tick(0.2); ys = [12.8]
+    for i in range(40):
+        mu.tick(0.25, ["KeyW", "ArrowLeft"]); ys.append(mu.state()["pos"][1])
+        if ys[-1] <= 6.4: break
+    check("stair: turning round, the balcony door is two turns down, with no jump on the way", ys[-1] <= 6.4 and all(b <= a + 0.01 and a - b < 1 for a, b in zip(ys, ys[1:])), "%.1f m after %.1f s" % (ys[-1], (len(ys) - 1) * 0.25))
+    # out of the upper door onto the balcony
+    out = lambda p: (p[0] - p[2]) / math.sqrt(2)       # metres out along bearing 45
+    mu.m("place(%s, %s, %s, 225)" % on_stair(2.6, 232, 6.4)); mu.tick(0.2); cam_in = 0
+    for i in range(3):
+        mu.tick(0.4, ["KeyW"]); cam_in += 1 if inside() else 0
+    s = mu.state()
+    check("balcony: you can walk out of the stair's upper door onto it", s["room"] == "balcony" and abs(s["pos"][1] - 6.4) < 0.01 and cam_in == 0, "%s at %s" % (s["room"], s["pos"]))
+    mu.tick(2, ["KeyW"]); s = mu.state()
+    check("balcony: the rail stops you", s["room"] == "balcony" and 11.6 < math.hypot(s["pos"][0], s["pos"][2]) < 12.2 and abs(s["pos"][1] - 6.4) < 0.01, s["pos"])
+    mu.shot("balcony-at-rail")
+    bearing = lambda p: math.degrees(math.atan2(p[0], -p[2])) % 360
+    for face, label, ok in ((315, "its north end", lambda p: 14 < bearing(p) < 20), (135, "its east end", lambda p: 70 < bearing(p) < 76)):
+        mu.m("place(%s, 6.4, %s, %s)" % (12.3 * math.sin(math.radians(45)), -12.3 * math.cos(math.radians(45)), face))
+        mu.tick(5, ["KeyW"]); s = mu.state()   # along the deck: the wall turns you along it
+        check("balcony: stopped at " + label, ok(s["pos"]) and abs(s["pos"][1] - 6.4) < 0.01, "bearing %.1f, %s" % (bearing(s["pos"]), s["pos"]))
+    col = (13.7 * math.sin(math.radians(33.75)), -13.7 * math.cos(math.radians(33.75)))
+    mu.m("place(%s, 6.4, %s, 33.75)" % (11.9 * math.sin(math.radians(33.75)), -11.9 * math.cos(math.radians(33.75)))); mu.tick(2, ["KeyW"]); s = mu.state()
+    check("balcony: a column through the deck stops you", math.hypot(s["pos"][0] - col[0], s["pos"][2] - col[1]) > 0.95 and abs(s["pos"][1] - 6.4) < 0.01, s["pos"])
+    ok = mu.m("warp('balcony')"); mu.tick(0.6); s = mu.state()
+    check("balcony: warp point", bool(ok) and s["room"] == "balcony" and not inside() and s["camDist"] > 2, "%s, camera %.1f m back" % (s["pos"], s["camDist"]))
+    mu.shot("balcony-warp")
+    bad = []
+    for yaw in range(0, 360, 30):
+        mu.m("cam(%d, 12, 1)" % yaw); d = mu.m("sightDiff()")
+        if d["pixels"]: bad.append([yaw, d["pixels"], d["drawn"]])
+    check("balcony: nothing in view is hidden, looking every way from it", not bad, bad[:3])
+    mu.m("place(9.3, 0, -9.3, 45)"); mu.tick(0.3); s = mu.state()
+    check("balcony: under it you're in the rotunda", s["room"] == "hub", s["room"])
+    mu.m("directory()"); mu.page.wait_for_timeout(200)
+    listed = mu.js("() => Array.from(document.querySelectorAll('#dirList button, #dirList a, #dirList li')).map(e => e.textContent).join(' | ')")
+    check("balcony: in the fox's directory", "Balcony" in listed and "Spiral stair" not in listed, listed[:120])
+    mu.page.keyboard.press("Escape"); mu.page.wait_for_timeout(200)
+    # the tower's top through the hole in the dome, and the two doors from the rotunda
+    bad = []
+    for v in ((0, 1.8, 0, 45, 65), (-8, 1.8, 8, 45, 50), (5, 1.8, 5, 65, 65), (-13.5, 1.8, 0.5, 25, 50), (-2, 1.8, 9, 65, 50), (4, 1.8, -4, 45, 5), (2, 8.5, -2, 45, 0), (9.5, 8.0, -9.5, 45, 0), (9.5, 1.7, -9.5, 45, 0)):
+        mu.m("view(%s, %s, %s, %s, %s)" % v); d = mu.m("sightDiff()")
+        if d["pixels"]: bad.append([v, d["pixels"], d["drawn"]])
+    check("stair: the tower through the dome's hole and both doors from the rotunda", not bad, bad[:3])
+    for name, v in (("stair-tower-through-hole", (0, 1.8, 0, 45, 65)), ("balcony-from-the-floor", (-7, 2.2, 7, 45, 14)), ("balcony-under", (7.5, 2, -4.5, 40, 25)), ("stair-outside", (40, 14, -40, 225, -8))):
+        mu.m("view(%s, %s, %s, %s, %s)" % v); mu.shot(name)
+        s = mu.state(); print("     %s: %d draw calls, %d triangles (with the ?dev test exhibits)" % (name, s["calls"], s["triangles"]))
+    mu.m("follow()")
+    quiet(mu, "stair")
     mu.close()
 
 # ---------------------------------------------------------------- phone
@@ -929,6 +1077,12 @@ def phone(pw):
     box = mu.js("(() => { const l = document.getElementById('loupe').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(), b = document.getElementById('viewBar').getBoundingClientRect(); return l.left >= s.left && l.right <= s.right && l.top >= s.top && l.bottom <= b.top; })()")
     check("phone: sampling, its buttons are at least 40 px, the loupe stays in the picture and nothing scrolls", not small and sc[0] <= sc[1] + 1 and box, [small, sc, box])
     mu.leave()
+    mu.m("warp('balcony')"); mu.tick(0.6); mu.shot("phone-balcony")
+    mu.m("place(%s, %s, %s, 290)" % on_stair(2.4, 200, 9.2)); cam_in = 0
+    for i in range(12):
+        mu.tick(0.25, ["KeyW", "ArrowRight"]); s = mu.state(); cam_in += 1 if mu.m("probe(%s, %s, %s)" % tuple(s["camPos"]))["inside"] or not s["characterShown"] else 0
+    mu.shot("phone-stair")
+    check("phone: on the stair the camera stays out of the walls and the Traveler in view", cam_in == 0, cam_in)
     quiet(mu, "phone")
     mu.close()
 
@@ -978,6 +1132,12 @@ def reduced(pw):
     check("reduced: the run still ends with all nine landed", d["state"] == "count" and d["landed"] == 9, d)
     mu.leave(settle=0.6)
     mu.m("warp('gestalt-garden')"); mu.tick(0.5); mu.shot("reduced-garden")
+    # the spiral stair's loop is a move you can't see, so it's the same under reduced motion
+    mu.m("place(%s, %s, %s, 290)" % on_stair(2.4, 200, 9.2)); mu.tick(0.2); ys = []
+    for i in range(40):
+        mu.tick(0.25, ["KeyW", "ArrowRight"]); ys.append(mu.state()["pos"][1])
+    check("reduced: the stair still loops", max(ys) <= 13.01 and sum(1 for a, b in zip(ys, ys[1:]) if b < a - 2.5) >= 2, "highest %.1f" % max(ys))
+    mu.shot("reduced-stair")
     quiet(mu, "reduced")
     mu.close()
 
@@ -999,6 +1159,10 @@ def low(pw):
     mu.m("warp('motion')"); mu.tick(0.6); mu.shot("low-motion")
     mu.enter("zoetrope"); mu.shot("low-zoetrope"); d = mu.debug("zoetrope"); mu.leave()
     check("Low: the Motion wing and the zoetrope draw", d["turning"] and d["veil"] > 0, d)
+    mu.m("warp('balcony')"); mu.tick(0.6); mu.shot("low-balcony")
+    mu.m("place(%s, %s, %s, 290)" % on_stair(2.4, 200, 9.2)); mu.tick(0.4); mu.shot("low-stair")
+    mu.m("motion(true)"); res = mu.js(ENDS, [[(246, 2.4, 12.8)], [(yaw, 16, 1) for yaw in range(0, 360, 45)], 3.2]); mu.m("motion(null)")
+    check("Low: both ends of the stair's loop are the same picture", len(res) == 8 and max(res)[0] < 0.002, "at most %.3f%% of pixels off by more than 8 levels" % (max(res)[0] * 100))
     mu.m("quality('high')")
     quiet(mu, "low")
     mu.close()
@@ -1018,7 +1182,7 @@ def from_file(pw):
     quiet(mu, "file://")
     mu.close()
 
-GROUPS = [("engine", engine), ("cape", cape), ("garden", garden), ("light", light), ("motion", motion), ("attention", attention), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
+GROUPS = [("engine", engine), ("cape", cape), ("garden", garden), ("light", light), ("motion", motion), ("attention", attention), ("stair", stair), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
 with sync_playwright() as pw:
     for name, fn in GROUPS:
         if ONLY and name not in ONLY: continue

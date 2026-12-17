@@ -48,6 +48,9 @@
  *   outline   required except passages (optional there: drawn on the map, under the rooms,
  *             but never listed or used for "you're in"): floor outline polygons for the directory's map,
  *             [[[x, z], [x, z], …], …]; the map draws whatever rooms are registered
+ *   floor     optional, a number: the height of the room's floor (m) when it lies over another
+ *             room's (the balcony, 6.4, over the rotunda): "you're in" (the directory, the rooms
+ *             visited) is then the room whose floor is nearest under you
  *   warps     [{ id, name, at: [x, y, z], facing, stone }], facing in compass degrees; stone: where
  *             its glowing marker stands, [x, y, z] (default: 1.1 m to the left of at). The engine
  *             builds the stones. Every room but a passage has at least one. Warp ids are unique
@@ -97,7 +100,7 @@
  *   Room ids so far (the hub's arches and doors name them; a door stays sealed until its room is
  *   registered): hub, balcony, depth, expectations, light-and-color, motion, gestalt-garden,
  *   attention; passages twisting-hall and spiral-stair. Directory order: hub 0, balcony 10,
- *   depth 20, twisting-hall 25, expectations 30, light-and-color 40, motion 50,
+ *   spiral-stair 15, depth 20, twisting-hall 25, expectations 30, light-and-color 40, motion 50,
  *   gestalt-garden 60, attention 70 (passages aren't listed, but their up() and carry() are
  *   asked in this order too).
  *
@@ -242,9 +245,12 @@
  *               and arched walls with their collision shapes, the wing kit); the engine merges
  *               what it collected after build()
  *   ctx.collide(shape)   adds a collision shape (collision.js), in world coordinates
- *   ctx.lamp({ at: [x, y, z], color, power, range })   a lamp's light (world coordinates;
+ *   ctx.lamp({ at: [x, y, z], color, power, range, far })   a lamp's light (world coordinates;
  *               color defaults to the palette's lamp). The room builds the lamp's fixture;
- *               the engine lights the few lamps nearest the camera with real lights
+ *               the engine lights the few lamps nearest the camera with real lights. far: how
+ *               far the camera can be before the lamp gives up its light (default range + 26 m;
+ *               less for lamps packed close together in a small closed place, the spiral
+ *               stair's, so they don't take the lights from every lamp within 30 m)
  *   ctx.animate(fn)  fn(seconds, dt) runs on each frame drawn (drifting dust); never under
  *               reduced motion, so the scene must look right without it
  *   ctx.reduced()    whether to keep still (reduced motion), asked each time: for a full-size
@@ -373,6 +379,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (r.up != null && typeof r.up !== 'function') p('error', w, 'up must be a function (p, out)', r);
       if (r.carry != null && typeof r.carry !== 'function') p('error', w, 'carry must be a function (prev, next, m)', r);
       if (r.inverted != null && (typeof r.inverted !== 'number' || !r.mirrored)) p('error', w, 'inverted must be the floor\'s height, with mirrored: true', r);
+      if (r.floor != null && typeof r.floor !== 'number') p('error', w, 'floor must be a height in metres', r);
       if (r.hall != null && !(r.hall && r.hall.length > 0 && r.hall.width > 0)) p('error', w, 'hall must be { length, width } in metres', r);
       if (r.below != null && !(Array.isArray(r.below) && r.below.every(function (poly) { return Array.isArray(poly) && poly.length >= 3 && poly.every(function (q) { return isPoint(q, 2); }); })))
         p('error', w, 'below must be a list of polygons of [x, z] points', r);

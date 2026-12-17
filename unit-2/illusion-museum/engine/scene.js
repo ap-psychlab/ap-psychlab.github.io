@@ -109,7 +109,7 @@ sun.layers.enable(1);   // they light an exhibit's own view too (alone views: la
   function byDistance(a, b) { return a.d - b.d; }
   function updateLamps(eye) {
     lamps.forEach(function (l) { l.d = _lp.fromArray(l.at).distanceTo(eye); });
-    var near = lamps.filter(function (l) { return l.d < l.range + 26; }).sort(byDistance);
+    var near = lamps.filter(function (l) { return l.d < l.far; }).sort(byDistance);   // far: range + 26 unless the lamp says (ctx.lamp)
     E.lampsLit = Math.min(LAMP_SLOTS, near.length);
     lampLights.forEach(function (light, i) {
       var l = near[i];
@@ -117,7 +117,7 @@ sun.layers.enable(1);   // they light an exhibit's own view too (alone views: la
       light.position.fromArray(l.at);
       light.color.copy(l.color);
       light.distance = l.range;
-      light.intensity = l.power * Math.min(1, (l.range + 26 - l.d) / 8);   // fades out before it's dropped
+      light.intensity = l.power * Math.min(1, (l.far - l.d) / Math.min(8, l.far - l.range));   // fades out before it's dropped
     });
   }
 
@@ -139,14 +139,16 @@ sun.layers.enable(1);   // they light an exhibit's own view too (alone views: la
     }
     return inside;
   }
+  // (where two rooms' outlines overlap, one above the other, it's the one whose floor is nearest under the point:
+  // ROOM floor, the balcony's)
   function roomAt(p) {
-    var rs = M.rooms();
+    var rs = M.rooms(), best = null;
     for (var i = 0; i < rs.length; i++) {
-      var r = rs[i];
-      if (r._bad || !r.outline || r.kind === 'passage') continue;
-      for (var k = 0; k < r.outline.length; k++) if (inPoly(p.x, p.z, r.outline[k])) return r;
+      var r = rs[i], f = r.floor || 0;
+      if (r._bad || !r.outline || r.kind === 'passage' || (r.floor != null && f > p.y + 1) || (best && f <= (best.floor || 0))) continue;
+      for (var k = 0; k < r.outline.length; k++) if (inPoly(p.x, p.z, r.outline[k])) { best = r; break; }
     }
-    return null;
+    return best;
   }
 
   /* ---------- Quality: High = real sun and shadows; Low = no shadow map, sun pools, pixel ratio 1 ---------- */

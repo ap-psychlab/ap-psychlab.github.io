@@ -6,7 +6,9 @@
    in the beam, the light shafts and (at Low quality) the sun pools.
    The hole decides where the sun shines from: build() aims the sun through it (ctx.aimSun).
    Each arch and door leads to a room; until that room is registered its opening is closed by
-   a slab, so a new section only has to register itself (Design, Extending). The ground outside
+   a slab, so a new section only has to register itself (Design, Extending). The north-east
+   panel has two doors, one over the other: the spiral stair's on the ground and the balcony's
+   6.4 m up (OPENINGS, upper), which the stair comes back to. The ground outside
    has holes where a room reaches below it (ROOM below).
    The moon circle at the centre is named here (moon) and built by script.js; the broken square
    south-east of the start is its own exhibit (exhibits/broken-square.js).
@@ -38,7 +40,11 @@
     90:  { kind: 'arch', to: 'twisting-hall' },
     180: { kind: 'arch', to: 'motion' },
     270: { kind: 'arch', to: 'light-and-color' },
-    45:  { kind: 'door', w: 2.4, spring: 1.8, to: 'spiral-stair' },
+    // the stair's door, and over it the balcony's (cut once both rooms are registered): each 2.6 m high, under the
+    // stair's own steps (rooms/spiral-stair.js, DOOR; rooms/balcony.js, DECK: keep the three in step).
+    // shade: the stair casts no shadow (its file says why), so an unseen block behind these doors, the size of the
+    // stair's neck ([half its width, its height, its depth]) and no taller than the drum, keeps the sun out of them
+    45:  { kind: 'door', w: 2.4, spring: 1.4, to: 'spiral-stair', upper: { y: 6.4, to: 'balcony' }, shade: [1.9, 9.5, 1.8] },
     135: { kind: 'door', w: 3, spring: 2.5, to: null },
     225: { kind: 'door', w: 3, spring: 2.5, to: 'gestalt-garden' },
     315: { kind: 'door', w: 3, spring: 2.5, to: 'attention' }
@@ -114,12 +120,24 @@
         if (op && op.kind === 'arch') { w = ARCH_W; spring = ARCH_SPRING; }
         else if (op) { w = op.w; spring = op.spring; }
         else { w = NICHE.w; spring = NICHE.spring; base = NICHE.base; }
-        f.panel({ across: 'v', at: R, depth: DRUM_T, outline: outline, holes: [k.archOutline(w, spring, w / 2, 0, base)] });
+        // a second door over the first (the balcony's, over the stair's), once both rooms are there
+        var up = op && op.upper && ctx.hasRoom(op.to) && ctx.hasRoom(op.upper.to) ? op.upper : null;
+        var holes = [k.archOutline(w, spring, w / 2, 0, base)];
+        if (up) holes.push(k.archOutline(w, up.y + spring, w / 2, 0, up.y));
+        f.panel({ across: 'v', at: R, depth: DRUM_T, outline: outline, holes: holes });
         // collision: the wall either side of the opening and above it (a niche is solid)
         if (op) {
           f.wbox(R, R + DRUM_T, -HW, -w / 2, 0, WALL_H, null);
           f.wbox(R, R + DRUM_T, w / 2, HW, 0, WALL_H, null);
-          f.wbox(R, R + DRUM_T, -w / 2, w / 2, spring + w / 2, WALL_H, null);
+          if (up) {   // the wall between the two doors is the upper one's floor
+            f.wbox(R, R + DRUM_T, -w / 2, w / 2, spring + w / 2, up.y, null);
+            f.wbox(R, R + DRUM_T, -w / 2, w / 2, up.y + spring + w / 2, WALL_H, null);
+          } else f.wbox(R, R + DRUM_T, -w / 2, w / 2, spring + w / 2, WALL_H, null);
+          if (op.shade && ctx.hasRoom(op.to)) {
+            var plug = new THREE.BoxGeometry(2 * op.shade[0], op.shade[1], op.shade[2]);
+            plug.translate(0, op.shade[1] / 2, -(R + DRUM_T + op.shade[2] / 2));
+            f.shade(plug);   // only casts (kit.js): part of the hub's own shadow mesh, so no draw call more
+          }
           if (!op.to || !ctx.hasRoom(op.to)) seal(f, w, spring);
           else for (var sk = 0; sk < 20; sk++) rnd();   // what seal() would draw, so the ruins don't move when a room opens
         } else {

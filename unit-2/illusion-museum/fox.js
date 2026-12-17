@@ -11,6 +11,8 @@
  *   update(dt, s)   once per frame, after root is placed: s = { speed (m/s), sit (0 standing to
  *             1 sitting), reduced (reduced motion: no motes, no glow pulse, no tail sway) }
  *   fade(a)   how visible it is, 0 to 1 (the engine fades it when it blinks to you)
+ *   carry(m)  the world moved by m (a rigid THREE.Matrix4) and the fox with it, in one frame (a
+ *             passage's carry() returning "all": the spiral stair's loop): moves the motes too
  * }
  * opts.glowTex: a soft round texture for the halo, the floor glow and the motes (kit.tex.glow).
  * opts.tails: how many tails, 1 to 9 (default TAILS; script.js passes ?dev&tails=<n>).
@@ -612,8 +614,18 @@
       }
       mg.attributes.position.needsUpdate = true;
     }
+    // the world moved under the fox (the spiral stair's loop): the motes already in the air move with it
+    function carry(m) {
+      for (var q = 0; q < NM; q++) {
+        if (mlife[q] <= 0) continue;
+        _t.set(mpos[q * 3], mpos[q * 3 + 1], mpos[q * 3 + 2]).applyMatrix4(m);
+        mpos[q * 3] = _t.x; mpos[q * 3 + 1] = _t.y; mpos[q * 3 + 2] = _t.z;
+        var sp = mvel[q].length(); mvel[q].transformDirection(m).multiplyScalar(sp);
+      }
+      mg.attributes.position.needsUpdate = true;
+    }
     update(0, { speed: 0, sit: 0, reduced: true });
-    return { root: root, extras: [motes], update: update, fade: fade };
+    return { root: root, extras: [motes], update: update, fade: fade, carry: carry };
   }
 
   // two small geometries as one (if BufferGeometryUtils isn't exposed)
