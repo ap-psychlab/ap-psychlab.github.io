@@ -16,6 +16,10 @@ start, Next kept, the challenge's boards and results and the wrap-up's numbers k
 repeating without touching the real save; a save that doesn't fit dropped; the Timed clock in
 m:ss, the Level tile, the clock and the next-puzzle wait stopping under the ⓘ, settings and a
 hidden tab, a mode switch ending a round; the light color kept; storage blocked.
+From step 7g: a Practice solve per difficulty counts (one guided: with hints), a reload on a
+solved puzzle keeps the count; Timed solves (time on the pausable clock, New best!, a slower
+one keeps it), a round running out and the tutorial record nothing; the results window; ?seed's
+Test run line; storage blocked (no icon, no line). Solves here use solve(), not ?dev.
 """
 import argparse, os, re, sys
 from playwright.sync_api import sync_playwright
@@ -54,6 +58,21 @@ def dev_solve(page):
     page.click("#devSolve")
     page.wait_for_timeout(50)
 
+def solution(b):
+    """Presses that turn every light off (a top-row choice, then the chase), or None."""
+    def flip(bd, i):
+        r, c = divmod(i, 5)
+        for rr, cc in ((r, c), (r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+            if 0 <= rr < 5 and 0 <= cc < 5: bd[rr * 5 + cc] ^= 1
+    for top in range(32):
+        bd, presses = list(b), [c for c in range(5) if top >> c & 1]
+        for i in presses: flip(bd, i)
+        for i in range(5, 25):
+            if bd[i - 5]: flip(bd, i); presses.append(i)
+        if not any(bd): return presses
+    return None
+def solve(page):
+    for i in solution(lit(page)): cell(page, i).click()
 def lum(hexc):
     c = [int(hexc[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
@@ -405,6 +424,69 @@ with sync_playwright() as p:
     check("storage blocked: plays, nothing restores", moves(page) == "0")
     page.goto(URL)
     check("storage blocked: tutorial opens at step 1", page.inner_text("#tutCount") == "Step 1 of 9")
+    ctx.close()
+
+    # ---- Finished results (step 7g) ----
+    RKEY = "appsych.results.lights-off"
+    def rdata(pg): return pg.evaluate("k => { const v = localStorage.getItem(k); return v && JSON.parse(v).data; }", RKEY)
+    def counts(pg): return (rdata(pg) or {}).get("counts", {})
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = new_page(ctx, errors)
+    page.goto(URL + "?mode=practice")
+    for lv in ("easy", "medium", "hard"):
+        page.click("#diffSeg [data-level=%s]" % lv); solve(page)
+        label = {"easy": "Easy", "medium": "Medium", "hard": "Hard"}[lv]
+        line = text(page, "#pMsg .result-line")
+        check("practice %s: a solve counts, with the line" % lv, line == "Puzzles solved (Practice · %s): 1" % label and counts(page).get("practice." + lv) == {"n": 1}, line)
+    page.click("#diffSeg [data-level=easy]"); page.click("#newBtn")
+    page.click("#guideBtn"); solve(page)
+    line = text(page, "#pMsg .result-line")
+    check("practice: a guided solve counts with hints", line == "Puzzles solved (Practice · Easy): 2 (1 with hints)", line)
+    page.reload()
+    line = text(page, "#pMsg .result-line")
+    check("practice: reload on a solved puzzle shows the line, count unchanged", line == "Puzzles solved (Practice · Easy): 2 (1 with hints)" and counts(page)["practice.easy"]["n"] == 2, line)
+    check("practice: no best for Practice solves", not (rdata(page).get("bests") or {}))
+    # Timed: seconds from the deal on the pausable clock; a faster solve is a new best
+    page.clock.install()
+    page.goto(URL + "?mode=timed")
+    page.clock.pause_at(page.evaluate("Date.now()") / 1000 + 1)   # seconds; only run_for moves the clock now
+    page.click("#startBtn")
+    page.clock.run_for(5000); mv = len(solution(lit(page))); solve(page)
+    first = text(page, "#tMsg .result-line")
+    check("timed: first solve's line (no New best!)", first == "Fastest Timed solve (Timed · Easy): 0:05 (%d moves) · Puzzles solved (Timed · Easy): 1" % mv, first)
+    page.clock.run_for(1000)
+    page.click("[data-ui=settings]"); page.clock.run_for(30000); page.keyboard.press("Escape"); page.wait_for_timeout(150)
+    page.clock.run_for(3000); mv = len(solution(lit(page))); solve(page)
+    second = text(page, "#tMsg .result-line")
+    check("timed: a faster solve says New best! (paused time not counted)", second.startswith("Fastest Timed solve (Timed · Easy): 0:03 (%d moves) · New best!" % mv), second)
+    page.clock.run_for(1000); page.clock.run_for(9000); solve(page)
+    third = text(page, "#tMsg .result-line")
+    check("timed: a slower solve keeps the best", "0:03" in third and "New best!" not in third and third.endswith("Puzzles solved (Timed · Easy): 3"), third)
+    before = counts(page)
+    page.clock.run_for(1000); cell(page, 0).click(); page.clock.run_for(91000)
+    check("timed: a round running out records nothing", "Time is up" in text(page, "#tMsg") and counts(page) == before)
+    page.click("[data-ui=results]"); page.wait_for_timeout(200)
+    win = page.inner_text("#appsych-results")
+    check("results window lists the settings", page.evaluate("document.getElementById('appsych-results').open") and "Timed · Easy" in win and "Practice · Hard" in win and "with hints" in win, win[:120])
+    page.keyboard.press("Escape"); page.wait_for_timeout(200)
+    check("results window: Escape returns focus to the icon", page.evaluate("document.activeElement.dataset.ui") == "results")
+    # The tutorial records nothing (a free-play step reached through a saved step)
+    page.evaluate("""k => localStorage.setItem(k, JSON.stringify({ v: 1, data: { version: 1, level: 'easy', practice: {},
+        tutorial: { step: 'try', done: [], mental: null, mentalTries: 0, ch: null } } }))""", KEY)
+    page.goto(URL)
+    before = counts(page); solve(page)
+    check("tutorial: a solve records nothing", page.inner_text("#tutTitle") != "" and counts(page) == before and not page.locator("#uMsg .result-line").count())
+    ctx.close()
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = new_page(ctx, errors)
+    page.goto(URL + "?mode=practice&seed=5"); solve(page)
+    check("?seed: the Test run line, nothing saved", text(page, "#pMsg .result-line") == "Test run: results not saved." and rdata(page) is None)
+    ctx.close()
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });")
+    page = new_page(ctx, errors)
+    page.goto(URL + "?mode=practice"); solve(page)
+    check("storage blocked: no results icon, no line", not visible(page, "[data-ui=results]") and "Solved in" in text(page, "#pMsg") and not page.locator("#pMsg .result-line").count())
     ctx.close()
 
     check("no console errors or outside requests", not errors, errors[:5])

@@ -8,10 +8,12 @@
 <link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
 <link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/results.css">
 <link rel="stylesheet" href="style.css">
 <script src="../../shared/data/topics.js" defer></script>
 <script src="../../shared/data/interactives.js" defer></script>
 <script src="../../shared/ui.js" defer></script>
+<script src="../../shared/results.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
@@ -25,6 +27,7 @@
       <button class="mode" type="button" id="modeTimed" aria-pressed="false">Timed<span class="mode-extra"> (90 s)</span></button>
     </div>
     <div class="tools">
+      <button class="icon-btn" type="button" data-ui="results"></button>
       <button class="icon-btn" type="button" data-ui="sound"></button>
       <button class="icon-btn" type="button" data-ui="settings" aria-controls="settings"></button>
       <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>

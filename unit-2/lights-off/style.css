@@ -267,3 +267,6 @@ body.glow-purple { --glow-core: var(--preset-purple-core); --glow-mid: var(--pre
   .tile, .halo, .will-ring, .strategy summary::before { transition: none; }
   .guide { animation: none; }
 }
+
+/* Finished results: the summary line in the solved messages */
+.result-line { margin: 8px 0 0; font-weight: 700; color: var(--heading); }

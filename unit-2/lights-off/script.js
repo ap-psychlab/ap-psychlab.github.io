@@ -14,6 +14,8 @@
  * (Practice's puzzle per difficulty and the last difficulty; the tutorial's step, done steps,
  * mental set result and challenge) and "lights-off.color" (the light color). Under ?seed nothing
  * is restored or saved, so a seeded run repeats and doesn't overwrite real progress.
+ * Finished results ("appsych.results.lights-off", shared/results.js; see "Finished results"
+ * below): nothing is recorded under ?seed or ?dev.
  *
  * Title bar, ⓘ, sound and the settings popover come from ../../shared/ui.js (APPSYCH_UI).
  * Sound is off on every page load; tone() checks APPSYCH_UI.sound.on.
@@ -443,6 +445,42 @@
   var running = false, msLeft = 0, lastTick = 0, nextWait = 0, timer = null, solved = 0, totalMoves = 0, totalFewest = 0;
   // Practice: each difficulty's puzzle (see "Saved progress"); hinted: Guide me used on this one.
   var pSlots = { easy: null, medium: null, hard: null }, hinted = false;
+  // Timed: the level of the puzzle on the board and the clock when it was dealt (for its time).
+  var puzzleLevel = 'easy', dealMsLeft = 0;
+
+  /* ---------- Finished results (shared/results.js; recipe Finished Results) ---------- */
+  // A run is one solved puzzle in Practice or Timed; the tutorial, a round running out, New
+  // puzzle and ↺ record nothing. Bests and counts are split by mode and difficulty (setting keys
+  // never change once used). Only Timed solves have a best (seconds from the deal, on the
+  // pausable clock); Practice solves only count, "with hints" when Guide me was used.
+  var results = window.APPSYCH_RESULTS ? window.APPSYCH_RESULTS.create({
+    settings: ['practice', 'timed'].reduce(function (list, m) {
+      return list.concat(Object.keys(LEVELS).map(function (lv) {
+        return { key: m + '.' + lv, label: (m === 'practice' ? 'Practice' : 'Timed') + ' · ' + LEVELS[lv].label };
+      }));
+    }, []),
+    best: {
+      label: 'Fastest Timed solve', better: 'lower',
+      format: function (v, info) { return fmtTime(v) + (typeof info.moves === 'number' ? ' (' + plural(info.moves, 'move') + ')' : ''); }
+    },
+    count: { label: 'Puzzles solved' },
+    empty: 'Solve a puzzle to see your results here.'
+  }) : null;
+  // Called once, from onSolved, at the moment of the solve; returns the summary line (or null).
+  function recordSolve() {
+    if (!results) return null;
+    if (mode === 'practice') return results.finish({ setting: 'practice.' + practiceLevel, hints: hinted }).text;
+    var left = msLeft - (timer ? Date.now() - lastTick : 0); // the clock up to this moment
+    var secs = Math.max(1, Math.round((dealMsLeft - left) / 1000));
+    return results.finish({ setting: 'timed.' + puzzleLevel, value: secs, info: { moves: moves } }).text;
+  }
+  // A Practice puzzle restored already solved shows its difficulty's count without recording
+  // (same wording as results.js's line).
+  function practiceCountLine() {
+    var c = results && results.available && results.count('practice.' + practiceLevel);
+    return c ? 'Puzzles solved (Practice · ' + LEVELS[practiceLevel].label + '): ' + c.n + (c.hints ? ' (' + c.hints + ' with hints)' : '') : null;
+  }
+  function lineHtml(t) { return t ? '<p class="result-line">' + esc(t) + '</p>' : ''; }
   // Guided mode and the stuck alert (Practice)
   var stepper = makeStepper(['shortcut']), curStep = null, prevStep = null;
   var guiding = false, guideStartMoves = 0, guidedPresses = 0, offScript = 0, devSteps = false;
@@ -530,6 +568,7 @@
   }
   function loadPuzzle(level) {
     loadBoard(scramble(level));
+    puzzleLevel = level; dealMsLeft = msLeft;
     $('tLevel').textContent = LEVELS[level].label;
   }
 
@@ -561,6 +600,7 @@
     var wasGuiding = guiding;
     endGuide(); hideStuck();
     locked = true; render(); chime();
+    var line = lineHtml(recordSolve());
     if (mode === 'practice' && wasGuiding) {
       var pure = guideStartMoves === 0 && offScript === 0;
       showMsg('<h2>Solved in ' + moves + ' move' + (moves === 1 ? '' : 's') + '!</h2>' +
@@ -569,18 +609,18 @@
             '<p>Following the algorithm step by step guaranteed a solution' +
             (moves > puzzleFewest ? ', but it took ' + (moves - puzzleFewest) + ' more press' + (moves - puzzleFewest === 1 ? '' : 'es') + ' than the fewest possible. That\'s the cost of certainty: an algorithm always works, but it isn\'t always the shortest path.</p>' : ', and this time it matched the fewest possible.</p>')
           : '<p class="compare">You: <strong>' + moves + '</strong> moves (' + guidedPresses + ' following the algorithm) · Fewest possible: <strong>' + puzzleFewest + '</strong></p>' +
-            '<p>The algorithm picked up from the board as it was and still reached a solution. Press <strong>Restart this puzzle</strong> and then <strong>Guide me</strong> to see the algorithm on its own.</p>'));
+            '<p>The algorithm picked up from the board as it was and still reached a solution. Press <strong>Restart this puzzle</strong> and then <strong>Guide me</strong> to see the algorithm on its own.</p>') + line);
       say('Solved in ' + moves + ' moves. The fewest possible was ' + puzzleFewest + '.');
     } else if (mode === 'practice') {
       showMsg('<h2>Solved in ' + moves + ' move' + (moves === 1 ? '' : 's') + '!</h2>' +
         '<p class="compare">You: <strong>' + moves + '</strong> · Fewest possible: <strong>' + puzzleFewest + '</strong>' +
         (moves === puzzleFewest ? ' · You matched it!' : '') + '</p>' +
-        '<p>Did you rely on hunches and trial and error (a heuristic) or follow a step-by-step procedure (an algorithm)? Press <strong>Restart this puzzle</strong> to try the other way on the same board.</p>');
+        '<p>Did you rely on hunches and trial and error (a heuristic) or follow a step-by-step procedure (an algorithm)? Press <strong>Restart this puzzle</strong> to try the other way on the same board.</p>' + line);
       say('Solved in ' + moves + ' moves. The fewest possible was ' + puzzleFewest + '.');
     } else {
       solved++; totalMoves += moves; totalFewest += puzzleFewest; render();
       showMsg('<p><strong>Puzzle ' + solved + ' solved in ' + moves + ' move' + (moves === 1 ? '' : 's') +
-        '</strong> (fewest possible: ' + puzzleFewest + '). Next puzzle loading.</p>');
+        '</strong> (fewest possible: ' + puzzleFewest + '). Next puzzle loading.</p>' + line);
       say('Solved. Next puzzle.');
       nextWait = 900; // counted by tick(), so it waits while the clock is paused
     }
@@ -591,7 +631,7 @@
   function restoredSolvedMsg() {
     showMsg('<h2>Solved in ' + plural(moves, 'move') + '!</h2>' +
       '<p class="compare">You: <strong>' + moves + '</strong> · Fewest possible: <strong>' + puzzleFewest + '</strong></p>' +
-      '<p>Press <strong>New puzzle</strong> for another, or <strong>Restart this puzzle</strong> to try this one again.</p>');
+      '<p>Press <strong>New puzzle</strong> for another, or <strong>Restart this puzzle</strong> to try this one again.</p>' + lineHtml(practiceCountLine()));
   }
   // Work in hand: a board with moves that isn't solved. Untouched and solved boards reset at once.
   function hasProgress() { return moves > 0 && !locked && !allOff(board); }
