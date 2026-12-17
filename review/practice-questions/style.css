@@ -28,6 +28,12 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* ---------- Progress tiles and Quit (↺), shown only while playing ---------- */
+.stat-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; margin-bottom: 16px; }
+.stat-row:has(> .icon-btn[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.stat-row .stats { margin-bottom: 0; }
+.stat-row .icon-btn { height: auto; border-radius: var(--radius-card); }
+
 /* ---------- Question card ---------- */
 .toolbar { margin-bottom: 8px; }
 .qcard { margin-bottom: 16px; }

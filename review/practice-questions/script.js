@@ -9,6 +9,10 @@
 // Modes are the title bar's pills. Switching mode goes back to setup in the new mode; if a
 // session has answers or results, a modal asks first (the clock is paused while it's open).
 //
+// Quit (↺ beside the progress tiles, both modes, while playing): back to setup with the same
+// topics, mode and count; nothing is scored. Asks first (APPSYCH_UI.confirm) only when something
+// is answered or a retry round is under way.
+//
 // Timing rule: a question's time is all the time it was on screen (across visits, not
 // counting time while the page is hidden or a dialog is open) up to the student's last
 // answer change. In endless mode the first pick is final, so the clock stops there.
@@ -189,6 +193,32 @@
   }));
   countInput.addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("startBtn").disabled) $("startBtn").click(); });
 
+  // ---------- Quit (↺ beside the progress tiles, while playing) ----------
+  // Back to setup with the same topics, mode and count; nothing is scored. Asks first when
+  // anything is answered or a retry round is under way (APPSYCH_UI.confirm, clock paused).
+  const inProgress = () => !!S && S.phase === "play" && (!!S.round || S.items.some((it) => it.pick != null));
+  function backToSetup() {
+    stopClock();
+    S = null;
+    show("setup");
+    updateSetup();
+    $("startBtn").focus();
+    say("Quit. Choose your topics and press Start.");
+  }
+  $("quitBtn").addEventListener("click", () => {
+    if (!S || S.phase !== "play") return;
+    if (!inProgress()) { backToSetup(); return; }
+    stopClock();
+    const asked = UI.confirm({
+      title: S.mode === "quiz" ? "Quit this quiz?" : "Quit this session?",
+      text: "Your answers won't be kept.",
+      ok: "Quit",
+      cancel: "Keep working",
+      onAnswer: (yes) => { if (yes) backToSetup(); else startClock(); }
+    });
+    if (asked === false) startClock();
+  });
+
   $("startBtn").addEventListener("click", () => {
     const mode = chosenMode();
     const pool = shuffle(picker.pool());
@@ -361,6 +391,7 @@
     }
 
     // Buttons for this phase
+    $("quitBtn").hidden = review;
     $("listBtn").hidden = !(quiz || review);
     $("submitBtn").hidden = !(quiz && !review);
     $("submitBtn").textContent = retry ? "Submit retry" : "Submit quiz";
