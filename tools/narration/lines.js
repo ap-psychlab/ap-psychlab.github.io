@@ -2,8 +2,7 @@
  *   node tools/narration/lines.js unit-0/normal-distributions
  * Loads the activity's board.js, charts.js and lesson.js (whichever exist) with a stub window,
  * then reads APPSYCH_ND.SLIDES. Output: [{ id: "1-1", n: 1, text: "…" }, …]; n counts a slide's
- * lines from 1; text is the line's `say` if it has one (a string, or a list of pieces render.py
- * records one by one), else its `t`. A slide whose Your turn has
+ * lines from 1; text is the line's `say` if it has one, else its `t`. A slide whose Your turn has
  * a prompt also gets { id, n: "turn", text: "<prompt>" } (its `say` if it has one), and each tag
  * once ("Your turn", or a turn's own tag) as { id: "tag", n: "your-turn", text: "Your turn." }:
  * a recording of its own, ended with a period. Said in one breath with the prompt, Kokoro raised

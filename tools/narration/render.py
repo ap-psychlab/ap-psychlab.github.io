@@ -21,9 +21,6 @@ The words come from the activity's lesson.js through tools/narration/lines.js (n
 phonemes() below already reads – as "to", − as "minus" and ÷ as "divided by"; misaki reads
 "1,000" and "99.7" correctly; check anything else with --dry. Nothing in the workspace can
 listen, so a new `say` is judged by ear on the site.
-A `say` may also be a list of pieces, each recorded alone and joined with JOIN_GAP of quiet
-(plus the pieces' own 0.05 s pads), for words said one by one: Normal Distributions' "Left-right."
-is say: ["Left.", "Right."], since said as one word the voice drew out the first ("rrright-right").
 
 Setup (redo in each new workspace, about two minutes; Python 3.12, because misaki[en] needs
 spaCy, which has no 3.13 wheel; everything comes from PyPI and GitHub, which the workspace can
@@ -70,9 +67,7 @@ if not lines: sys.exit("No lines to render (check --slides).")
 
 from misaki import en, espeak
 g2p = en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False))
-JOIN_GAP = 0.1   # seconds of quiet between the pieces of a list `say`
 def phonemes(text):
-    if isinstance(text, list): return " | ".join(phonemes(t) for t in text)
     text = text.replace("’", "'").replace("–", " to ").replace("−", "minus ").replace("÷", " divided by ")
     return g2p(text)[0]
 
@@ -102,19 +97,9 @@ def trim(x, sr, pad=0.05, floor=0.004):
     a, b = max(0, loud[0] - int(pad * sr)), min(len(x), loud[-1] + int(pad * sr))
     return x[a:b]
 
-pieces = {}
-def piece(text):
-    """One recording of text, trimmed (kept, since a list `say` repeats its pieces)."""
-    if text not in pieces:
-        x, sr = kokoro.create(phonemes(text), voice=args.voice, speed=args.speed, is_phonemes=True)
-        pieces[text] = (trim(np.asarray(x, dtype=np.float32), sr), sr)
-    return pieces[text]
-
 for l in lines:
-    parts = [piece(t) for t in (l["text"] if isinstance(l["text"], list) else [l["text"]])]
-    sr = parts[0][1]
-    gap = np.zeros(int(JOIN_GAP * sr), dtype=np.float32)
-    samples = np.concatenate([x for k, (p, _) in enumerate(parts) for x in ([gap, p] if k else [p])])
+    samples, sr = kokoro.create(phonemes(l["text"]), voice=args.voice, speed=args.speed, is_phonemes=True)
+    samples = trim(np.asarray(samples, dtype=np.float32), sr)
     name = "%s-%s.mp3" % (l["id"], l["n"])
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f: wav = f.name
     sf.write(wav, samples, sr)
@@ -131,7 +116,7 @@ for l in lines:
         row = done.setdefault(l["id"], [])
         while len(row) < l["n"]: row.append(None)
         row[l["n"] - 1] = ms
-    print("%-12s %5d ms  %s" % (name, ms, str(l["text"])[:70]))
+    print("%-12s %5d ms  %s" % (name, ms, l["text"][:70]))
 
 key = lambda k: [int(p) for p in k.split("-")]
 body = json.dumps({"voice": args.voice, "speed": args.speed, "lines": {k: done[k] for k in sorted(done, key=key)}, "turns": {k: turns[k] for k in sorted(turns, key=key)}, "more": {k: more[k] for k in sorted(more, key=key)}, "tags": tags}, indent=2)

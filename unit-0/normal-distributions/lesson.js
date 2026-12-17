@@ -104,11 +104,11 @@
       turn: { prompt: 'Drop 20 beads and see how they split.', custom: true } },
     { id: '1-3', chapter: 1, title: 'Two rows, four paths', scene: 'two', lines: [
       'Now add a second row. There are three bins, but four possible paths:',
-      // One line per path, so each name is spoken (with the usual gap) as its path is drawn. Each
-      // word is recorded alone and the pair joined (render.py, a list `say`): said as one word,
-      // the voice drew out the first ("rrright-right").
-      { t: 'Left-left.', say: ['Left.', 'Left.'], ms: 1300 }, { t: 'Left-right.', say: ['Left.', 'Right.'], ms: 1300 },
-      { t: 'Right-left.', say: ['Right.', 'Left.'], ms: 1300 }, { t: 'Right-right.', say: ['Right.', 'Right.'], ms: 1800 }],
+      // One line per path, so each name is spoken (with the usual gap) as its path is drawn. The
+      // voice says "Right, then right.": with the hyphen it made one word of it ("rrright-right"),
+      // and each word recorded alone sounded clipped.
+      { t: 'Left-left.', say: 'Left, then left.', ms: 1500 }, { t: 'Left-right.', say: 'Left, then right.', ms: 1500 },
+      { t: 'Right-left.', say: 'Right, then left.', ms: 1500 }, { t: 'Right-right.', say: 'Right, then right.', ms: 1900 }],
       turn: { prompt: 'Choose every path that ends in the middle bin.', custom: true } },
     { id: '1-4', chapter: 1, title: 'Counting paths', scene: 'pascal', lines: [
       { t: 'Each new row doubles the number of paths.', ms: 6200, wait: true },
