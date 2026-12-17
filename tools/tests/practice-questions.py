@@ -4,7 +4,7 @@ Run against a served repo root:  python3 tools/tests/practice-questions.py --bas
 Prints one PASS / FAIL line per check and saves screenshots to --out (outside the repo).
 --only step1,step1b,… runs some groups only. The page's state is private, so everything goes
 through the page itself (buttons, keys, the address and localStorage).
-Covers quitting (step 1).
+Covers quitting (step 1), saved sessions (step 1b) and the results buttons and m:ss times (step 1c).
 """
 import argparse, os, re, sys, json
 from playwright.sync_api import sync_playwright
@@ -227,7 +227,8 @@ with sync_playwright() as p:
         page.click("#modeQuiz")
         page.click("#quitBtn"); page.wait_for_timeout(100); page.click("#appsych-confirm .modal-actions .btn")
         page.click("#modeEndless"); page.click("#backBtn")   # Endless at its results
-        page.click("#newBtn")                                 # Endless to setup, no session
+        page.click("#changeBtn"); page.wait_for_selector("dialog.tp-dialog[open]")   # Endless to setup, no session
+        page.keyboard.press("Escape"); page.wait_for_timeout(200)
         page.click("#modeQuiz"); start(page, "quiz"); pick(page, 0)
         page.click("#modeEndless")                            # Quiz in progress; on Endless setup
         def change_topics(page):
@@ -312,6 +313,63 @@ with sync_playwright() as p:
         check("works from file:// (and reopens there)", st(pg)["play"], st(pg))
         c.close()
         check("step 1b: no console errors or outside requests", not errors, errors[:5])
+
+    # ---------- Step 1c: results buttons and m:ss ----------
+    def results_buttons(page):
+        return page.evaluate("""() => [...document.querySelectorAll('#results > .row button')].filter(b => !b.hidden)
+          .map(b => b.textContent.replace(/ \\(\\d+\\)$/, '') + '|' + b.className)""")
+    if want("step1c"):
+        errors = []
+        for w, h in ((375, 800), (1366, 768)):
+            for scheme in ("light", "dark"):
+                ctx = browser.new_context(viewport={"width": w, "height": h}); page = new_page(ctx, errors)
+                page.emulate_media(color_scheme=scheme)
+                page.goto(URL + "?seed=3"); page.wait_for_selector("#startBtn:not([disabled])")
+                # keyboard only: Start, answer with keys, submit
+                page.click("#countSeg [data-count='10']")
+                page.focus("#startBtn"); page.keyboard.press("Enter")
+                page.wait_for_selector("#play:not([hidden])")
+                for i in range(3):
+                    page.keyboard.press("1"); page.wait_for_timeout(50)
+                page.click("#submitBtn"); page.wait_for_selector("#submitDialog[open]")
+                page.keyboard.press("Tab"); page.keyboard.press("Tab")   # Keep working → ✕? find Submit anyway
+                page.focus("#submitAnywayBtn"); page.keyboard.press("Enter")
+                page.wait_for_selector("#results:not([hidden])")
+                btns = results_buttons(page)
+                check(f"results buttons in order ({w}, {scheme})",
+                      btns == ["Play again|btn", "Review answers|btn alt", "Retry missed|btn alt", "Change topics|btn ghost"], btns)
+                tiles = page.locator("#resStats .stat strong").all_text_contents()
+                check(f"avg time in m:ss ({w}, {scheme})", bool(re.match(r"^\d+:\d\d$", tiles[2])), tiles)
+                times = [t for t in st(page)["resTimes"] if t != "–"]
+                check(f"question times in m:ss ({w}, {scheme})", all(re.match(r"^\d+:\d\d$", t) for t in times), times)
+                page.screenshot(path=os.path.join(args.out, f"step1c-results-{w}-{scheme}.png"), full_page=False)
+                if w == 1366 and scheme == "light":
+                    # Tab order through the results buttons
+                    page.focus("#againBtn")
+                    order = []
+                    for i in range(4):
+                        order.append(page.evaluate("document.activeElement.id")); page.keyboard.press("Tab")
+                    check("Tab moves through the buttons", order == ["againBtn", "reviewBtn", "retryBtn", "changeBtn"], order)
+                    page.focus("#againBtn"); page.keyboard.press("Enter")
+                    s = st(page)
+                    check("Play again: a new 10-question quiz at once, no ask", s["play"] and s["qNum"] == "Question 1 of 10" and "Answered0 / 10" in s["stats"] and not s["confirm"], s)
+                    # Endless: Play again stays in Endless
+                    page.click("#modeEndless"); start(page, "endless"); pick(page, 0); page.click("#finishBtn")
+                    page.wait_for_selector("#results:not([hidden])")
+                    page.click("#againBtn")
+                    s = st(page)
+                    check("Endless Play again starts a new Endless session", s["play"] and s["mode"] == "Endless" and "Answered0" in s["stats"], s)
+                    page.click("#finishBtn"); page.wait_for_timeout(100)   # nothing answered: back to setup
+                    page.click("#modeQuiz"); page.click("#quitBtn")
+                    start(page, "quiz", 25); page.keyboard.press("1"); page.click("#submitBtn"); page.click("#submitAnywayBtn")
+                    page.wait_for_selector("#results:not([hidden])")
+                    page.click("#changeBtn"); page.wait_for_timeout(300)
+                    s = st(page)
+                    check("Change topics: setup with the picker open", s["setup"] and page.is_visible("dialog.tp-dialog[open]"), s)
+                    page.keyboard.press("Escape"); page.wait_for_timeout(200)
+                    check("closing the picker leaves focus on Choose topics", page.evaluate("document.activeElement.id") == "topicsBtn")
+                ctx.close()
+        check("step 1c: no console errors or outside requests", not errors, errors[:5])
 
     browser.close()
 

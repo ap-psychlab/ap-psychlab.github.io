@@ -80,13 +80,12 @@
     }
     return a;
   }
+  // m:ss, h:mm:ss past an hour (the site's time format)
   function fmtTime(ms) {
     if (ms == null) return "–";
-    const s = ms / 1000;
-    if (s < 10) return s.toFixed(1) + " s";
-    if (s < 59.5) return Math.round(s) + " s";
-    const r = Math.round(s);
-    return Math.floor(r / 60) + ":" + String(r % 60).padStart(2, "0");
+    const r = Math.round(ms / 1000), h = Math.floor(r / 3600), m = Math.floor(r % 3600 / 60);
+    const ss = String(r % 60).padStart(2, "0");
+    return h ? h + ":" + String(m).padStart(2, "0") + ":" + ss : m + ":" + ss;
   }
   const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
   const say = (msg) => { if (UI) UI.announce(msg); };
@@ -850,11 +849,19 @@
     startClock();
     save();
   });
-  $("newBtn").addEventListener("click", () => {
+  // Play again: a new session with the same mode, topics and count (finished work: no ask)
+  $("againBtn").addEventListener("click", () => {
+    const pool = shuffle(picker.pool());
+    if (!pool.length) { setS(null); show("setup"); updateSetup(); $("startBtn").focus(); return; }
+    if (S.mode === "quiz") startSession("quiz", pool.slice(0, Math.min(S.count || chosenCount() || 10, pool.length)), S.count);
+    else startSession("endless", pool, null);
+  });
+  // Change topics: back to setup with the picker open (the finished session is cleared)
+  $("changeBtn").addEventListener("click", () => {
     setS(null);
     show("setup");
     updateSetup();
-    $("startBtn").focus();
+    picker.open();
   });
 
   // ---------- Keyboard shortcuts ----------
