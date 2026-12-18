@@ -254,6 +254,7 @@
       });
     });
     const clip = p < 1 ? ' clip-path="url(#' + id + 'cp)"' : '';
+    let shadeLabel = '';
     out += '<path d="' + area(lo, hi) + '" fill="url(#' + id + 'r)" opacity="' + f1x(o.fill != null ? o.fill : 0.12) + '"' + clip + '/>';
     if (o.bands) for (let k = 3; k >= 1; k--) {
       const a = o.bands[k - 1];
@@ -263,10 +264,11 @@
     }
     if (o.shade && o.shade.alpha > 0) {
       const s = o.shade, a = Math.max(lo, s.from), b = Math.min(hi, s.to);
-      // The label is centered on the area, or ends at the area's edge when it would cross it
+      // The label is centered on the area, or ends at the area's edge when it would cross it. It
+      // is drawn later, on top of the curve: under it, the curve's line cut through the words.
       const half = s.text ? s.text.length * FS * 0.29 + 5 : 0, mid = clamp(X((a + b) / 2), half + 4, W - half - 4), over = mid + half > X(b) - 12;
-      out += '<g opacity="' + f1x(s.alpha) + '"><path d="' + area(a, b) + '" fill="var(--art-veil)" stroke="var(--latest)" stroke-width="1.5"/>' +
-        (s.text ? plate(over ? Math.max(s.text.length * FS * 0.5 + 6, X(b) - 10) : mid, base - ph * 0.2, s.text, { anchor: over ? 'end' : 'middle' }) : '') + '</g>';
+      out += '<path d="' + area(a, b) + '" fill="var(--art-veil)" stroke="var(--latest)" stroke-width="1.5" opacity="' + f1x(s.alpha) + '"/>';
+      if (s.text) shadeLabel = plate(over ? Math.max(s.text.length * FS * 0.5 + 6, X(b) - 10) : mid, base - ph * 0.2, s.text, { anchor: over ? 'end' : 'middle', alpha: s.alpha });
     }
     if (o.grains && o.grains.p > 0) {
       const gs = grainSet(o.grains.n), r = clamp(pw / 150, 1.6, 3);
@@ -291,6 +293,7 @@
         out += text(X(v), y, PART[i], { size: size, bold: true, alpha: a });
       });
     });
+    out += shadeLabel;
     if (o.marks) o.marks.forEach(function (m) {
       if (!(m.alpha > 0)) return;
       out += '<g opacity="' + f1x(m.alpha) + '"><line x1="' + f1(X(m.v)) + '" x2="' + f1(X(m.v)) + '" y1="' + (top + 4) + '" y2="' + f1(base) + '" stroke="' + TXT + '" stroke-width="2"' + (m.dash ? ' stroke-dasharray="' + m.dash + '"' : '') + ' stroke-linecap="round"/>' +

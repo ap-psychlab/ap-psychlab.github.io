@@ -176,8 +176,8 @@ with sync_playwright() as p:
     page.evaluate("__nd.player.pause()")
     goto(page, "2-1")
     check("a slide with a lead-in shows the stage first: no line yet", state(page)["phase"] == "lead" and page.locator(".ls-line").count() == 0 and page.locator("#lChart path, #lChart rect").count() > 5)
-    adv(page, 2900); still = state(page)["phase"]; adv(page, 200)
-    check("the first line comes after the lead (3 s)", still == "lead" and state(page)["phase"] == "lines" and state(page)["line"] == 0)
+    adv(page, 2250); still = state(page)["phase"]; adv(page, 200)
+    check("the first line comes after the lead (2.35 s when the slide is opened paused)", still == "lead" and state(page)["phase"] == "lines" and state(page)["line"] == 0)
     check("later slides reuse the saved beads", page.evaluate("__nd.lesson.stage.getData().big.bins.join()") == ",".join(str(x) for x in saved["data"]["big"]["bins"]))
 
     # ---------- Stopping at a slide's end, the idle nudge, a line's pause ----------
@@ -208,7 +208,7 @@ with sync_playwright() as p:
     page.evaluate("delete __nd.lesson.slides[__nd.player.indexOf('3-3')].lines[0].pause")
     slides = page.evaluate("__nd.lesson.slides.map(s => [s.id, s.lead || 0, s.lines.map(l => l.pause || 0)])")
     got = {s[0]: [s[1]] + s[2] for s in slides if s[1] or any(s[2])}
-    want = {"1-1": [1500, 0, 0, 1200, 0], "1-2": [1000, 0, 0], "1-3": [800, 0, 0, 0, 0, 0], "1-4": [0, 800, 0, 0, 0, 0], "2-1": [3000, 0, 0, 0, 0, 0], "2-2": [0, 800, 0, 0, 800, 0],
+    want = {"1-1": [1500, 0, 0, 1200, 0], "1-2": [1000, 0, 0], "1-3": [800, 0, 0, 0, 0, 0], "1-4": [0, 800, 0, 0, 0, 0], "2-1": [2350, 0, 0, 0, 0, 0], "2-2": [0, 800, 0, 0, 800, 0],
             "3-3": [0, 0, 1000, 0], "3-4": [0, 0, 0, 1200, 0], "3-5": [800, 0, 600, 600, 0], "3-6": [0, 0, 1200, 0, 0], "3-7": [0, 0, 800, 800, 0], "4-1": [800, 0], "4-2": [0, 0, 1000, 0, 0], "4-3": [1200, 0, 800, 1000]}
     check("the approved leads and pauses are set (3-1 and 3-2 wait for step 7e)", got == want, {k: v for k, v in got.items() if want.get(k) != v})
 
@@ -234,8 +234,8 @@ with sync_playwright() as p:
     check("a board fades out and the chart fades in; then the first line (3-4 has no lead)", 0 < op1 < 1 and op2 < 0.5 and page.evaluate("getComputedStyle(document.querySelector('#lChart')).opacity") == "1" and state(page)["phase"] == "lines", (op1, op2))
     goto(page, "1-5"); live_go(page, "2-1"); adv(page, 450); g1 = bars(page, "#lChart"); adv(page, 400); g2 = bars(page, "#lChart")
     check("a histogram's bars grow as it comes in", len(g1) >= 9 and max(g1) < max(g2) * 0.7, (max(g1) if g1 else 0, max(g2)))
-    adv(page, 2600); still = state(page)["phase"]; adv(page, 400)   # 0.65 s to change over, then 3 s
-    check("the lead counts from when the stage is idle (2-1: 3 s after the bars have grown)", still == "lead" and state(page)["phase"] == "lines")
+    adv(page, 2000); still = state(page)["phase"]; adv(page, 300)   # 0.65 s to change over, then the 2.35 s lead
+    check("the lead counts from when the stage is idle (2-1: the first line about 3 s after Next)", still == "lead" and state(page)["phase"] == "lines")
     def boxes(): return page.locator("#lChart path[pathLength]").count()
     def zone_words(): return page.evaluate("[...document.querySelectorAll('#lChart text')].filter(t => /^(Common|Rare)$/.test(t.textContent)).map(t => t.textContent).sort().join()")
     while state(page)["line"] < 2: adv(page, 250)
@@ -249,6 +249,9 @@ with sync_playwright() as p:
     adv(page, 6000); k0 = bars(page, "#lChart")
     live_go(page, "2-2"); adv(page, 150); k1 = bars(page, "#lChart"); adv(page, 200)
     check("a slide that keeps the last picture leaves its bars alone (2-2 after 2-1) and takes back the highlights", k1 == k0 and bars(page, "#lChart") == k0 and zone_words() == "" and state(page)["phase"] == "lines", (max(k0), max(k1) if k1 else 0))
+    to_turn(page, "3-7")
+    over = page.evaluate("""() => { const t = [...document.querySelectorAll('#lChart text')].filter(x => x.textContent === '84% of scores')[0], c = document.querySelector('#lChart path[stroke^="url"]'); return !!t && !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); }""")
+    check("3-7: the shaded area's label is drawn over the curve, not under it", over)
 
     to_turn(page, "3-2")
     beads = page.locator("#lExtra button.bead")

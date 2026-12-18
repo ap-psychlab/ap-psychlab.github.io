@@ -141,8 +141,9 @@
       'Before dropping 1,000 beads, predict the result.'],
       turn: { prompt: 'Drag across the empty bins under the board to draw how full you think each one will be. Then drop the beads.', custom: true } },
 
-    // lead: the histogram alone for 3 s before the voice names it
-    { id: '2-1', chapter: 2, title: 'Reading a histogram', scene: 'histo', lead: 3000, lines: [
+    // lead: the voice starts about 3 s after Next (your call): the change-over from the board takes
+    // about 0.65 s (OUT_MS + IN_MS), and a lead counts from when the stage is idle, so 2.35 s
+    { id: '2-1', chapter: 2, title: 'Reading a histogram', scene: 'histo', lead: 2350, lines: [
       'This graph is called a histogram.',
       'It shows a distribution: how often each result happened.',
       'The bottom of the histogram shows each possible result. Here, that’s the bin number.',
