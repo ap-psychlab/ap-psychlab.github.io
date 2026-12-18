@@ -438,13 +438,14 @@ const HULL_SHAPE = {
 const HULL_BUMPS = [[.65, 4], [1, 16], [.75, 2], [1.15, 17], [.8, 2], [1.2, 16], [.8, 2], [1.1, 17], [.75, 3], [.6, 12]];
 
 // --- Trace style ---
-// The hull's outline (the edge of the outer layer), top half, back → front, as x, y pairs. Up to 1417, 312.5 it
+// The hull's outline (the edge of the outer layer), top half, back → front, as x, y pairs. Up to 1405, 296 it
 // is the silhouette of the ship drawing "1dfd84a6-Outline.svg" (a brain-shaped ship on its side, bridge to the
 // right), with nothing redrawn: the top half of its outer edge, mirrored for the bottom half (the drawing's own
 // halves differ by a few pixels), scaled by 1.095 both ways and placed with its center line on the ship's. The
 // bump at the back center is the drawing's main engine; this ship's main engine sits on it. The front (the last
-// two rows) is not from the drawing: its bridge bump was cut off, and one smooth curve runs from the shoulder
-// to the center line instead. Keep the outline 58 or more from every floor, so the middle layer clears the wall
+// three rows) is not from the drawing: its bridge bump was cut off, and a shallow bump takes its place, one smooth
+// curve from a fold at the shoulder to the center line (fitted to shapes sketched on screenshots of the ship).
+// Keep the outline 58 or more from every floor, so the middle layer clears the wall
 // tops (?dev warns in the console when it doesn't); at this size the tightest spot is the planter alcove.
 const HULL_TRACE = [
   158.5, 512, 159, 477.5, 160.5, 470, 163.5, 464, 166.5, 461, 172.5, 456.5, 177, 448.5, 183, 442, 194.5, 435,
@@ -459,25 +460,26 @@ const HULL_TRACE = [
   1083.5, 117.5, 1088, 116.5, 1109, 116.5, 1128, 118.5, 1134.5, 120, 1139, 123, 1162, 145.5, 1200, 146,
   1212.5, 148.5, 1221.5, 152.5, 1229.5, 157.5, 1237, 164, 1256, 186.5, 1280.5, 196.5, 1288, 201, 1295, 207,
   1302, 217, 1305.5, 224.5, 1309.5, 237, 1313, 242, 1368.5, 258.5, 1376.5, 262, 1384.5, 269, 1390.5, 276,
-  1417, 312.5, 1423.5, 323.5, 1429, 335, 1434.5, 346.5, 1439, 358.5, 1443.5, 370, 1447, 382, 1450, 394.5,
-  1452.5, 407, 1455, 419.5, 1456.5, 432, 1457.5, 444.5, 1458.5, 457, 1459, 469.5, 1459.5, 482.5, 1460, 495.5,
-  1460, 512];
+  1405, 296, 1418, 300, 1429, 307.5, 1438.5, 316.5, 1446, 327, 1453, 338.5, 1458.5, 350.5, 1463.5, 363,
+  1467, 375, 1470.5, 387, 1473.5, 399.5, 1476.5, 412, 1478.5, 425, 1480.5, 437.5, 1482, 451, 1483.5, 464,
+  1484.5, 477.5, 1485.5, 491, 1486, 512];
 const TRACE = {
   ARMOR: 9,           // armor rim past the outline (thinner than the plates', so the layers fit past the planter alcove)
   FOLD: 12,           // a bend inward of this many degrees or more (over 24 along the outline) is a fold
   DIVIDE: 28,         // length of the line across the outer layer at each fold
   RIM: 5.5, SEAM: 13, // the light rim and the seam inside the outer layer's edge
   HATCH: [1106, 204], // the top hatch on the middle layer (the plates style has it at 1166, 206)
-  NOSE: null,         // no bridge nose: the hull's front is a plain curve (a number draws the nose, moved that far forward; 6 fits)
+  NOSE: null,         // no bridge nose: the hull's front is a plain curve (a number draws the nose, moved that far forward; 32 fits)
   PODS: 387,          // the side engines sit on the drawing's side-engine bumps (the top one's center line)
-  BOX: { x: 70, y: 30, w: 1426, h: 972 }   // this hull is taller than the plated one and ends sooner at the front
+  FRONT: [[1384, 376], [1396, 420], [1406, 512]],   // the inner layer around the command center also wraps these points (top half), so it reaches the middle layer's edge all along the front bump
+  BOX: { x: 70, y: 30, w: 1452, h: 972 }   // this hull is taller than the plated one and ends sooner at the front
 };
 
 // shapes the inner layer wraps: [shape (top half), symmetric already?]; each room's convex outline, offset by HUG
 const HUG_SHAPES = [
   [() => ROOMS[0].poly.concat(ROOMS[2].poly.map(mirror)), false],   // engine room and reactor
   [() => ROOMS[1].poly.concat(ROOMS[3].poly.map(mirror)), false],   // life support and shield bay
-  [() => CC_POLY, true],
+  [() => (HULL_STYLE === 'trace' ? CC_POLY.concat(TRACE.FRONT, TRACE.FRONT.map(mirror)) : CC_POLY), true],
   [() => [[300, 462], [1080, 462], [1080, 562], [300, 562]], true]   // corridor
 ];
 function convexHull(points) {        // monotone chain; clockwise on screen (y down)
