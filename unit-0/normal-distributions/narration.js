@@ -1,7 +1,8 @@
 /* Narration audio for this lesson: which lines have a recording (assets/narration/<slide>-<line>.mp3)
  * and how long each is, in ms (null: no recording; the line is shown as text only); turns: the
  * Your-turn prompts (<slide>-turn.mp3); more: a turn's later prompts (<slide>-turn-2.mp3 …);
- * tags: the tags spoken before a turn's prompt (tag-your-turn.mp3).
+ * intros: what is spoken before a turn's prompt (<slide>-intro.mp3); dones: a turn's
+ * conclusions (<slide>-done.mp3, -done-2.mp3 …).
  * Written by tools/narration/render.py; don't edit by hand. */
 window.APPSYCH_ND = window.APPSYCH_ND || {};
 window.APPSYCH_ND.narration = {
@@ -44,8 +45,21 @@ window.APPSYCH_ND.narration = {
     "3-2": [1233, 1045],
     "4-1": [2932, 1705]
   },
-  "tags": {
-    "your-turn": 1778,
-    "what-next": 845
+  "intros": {
+    "1-2": 1267,
+    "1-3": 1546,
+    "3-4": 1308,
+    "3-6": 1076,
+    "3-7": 1685,
+    "5-2": 845
+  },
+  "dones": {
+    "1-3": [9638],
+    "1-5": [6392, 7027],
+    "3-2": [5619],
+    "3-4": [8138],
+    "3-6": [7316],
+    "3-7": [13373],
+    "4-3": [12441]
   }
 };

@@ -14,9 +14,13 @@
  *                 note: "<b>html</b>",                 optional box under the narration
  *                 turn: { prompt, choices: [{ t, ok, fb }] }      a multiple-choice Your turn, or
  *                 turn: { prompt, custom: true, tag,               one the stage builds (tag
- *                         more: ["Now tap the median.", …] } }]      replaces the words "Your turn";
- *                                                                  more: the prompts that follow,
- *                                                                  shown with api.prompt(2), (3) …)
+ *                         more: ["Now tap the median.", …],          replaces the words "Your turn";
+ *                         intro: "Look at the two charts.",          more: the prompts that follow,
+ *                         done: "…" or ["…", "…"] } }]               shown with api.prompt(2), (3) …)
+ *              intro: what the voice says before the prompt, in the tag's place (never shown; a
+ *              turn without one goes straight to its prompt). done: the turn's conclusions in
+ *              fixed words, shown and spoken by api.done(n) (1 is done or done[0]); a choices
+ *              turn's conclusion is its right choice's fb (the voice says its fbSay if it has one).
  *   stage      { enter(slide, moving) → changing, cue(slide, i), tick(dt) → busy, leave(slide),
  *                turn(slide, body, api) → { auto() }, getData(), setData(d) }
  *              enter's `moving` is true while the lesson's clock is running; a stage that takes
@@ -30,11 +34,13 @@
  *              for each slide, each line's recording length in ms (null: none). Line n of slide
  *              1-1 is <base>1-1-<n>.mp3, n from 1. turns: { "1-2": 2900 } lists the slides whose
  *              Your turn has a recording (<base>1-2-turn.mp3: the prompt), spoken as the turn
- *              appears, after its tag's recording when tags has one (tags: { "your-turn": 700 },
- *              <base>tag-your-turn.mp3; the tag is recorded alone so its pitch falls; see
- *              tools/narration/lines.js) and a LINE_GAP; nothing waits for them. more: { "3-2": [1500, 1200] } lists the
+ *              appears, after its intro's recording when intros has one (intros: { "1-2": 1500 },
+ *              <base>1-2-intro.mp3; recorded alone so its pitch falls, see tools/narration/lines.js)
+ *              and a LINE_GAP; nothing waits for them. more: { "3-2": [1500, 1200] } lists the
  *              recordings of turn.more's prompts (<base>3-2-turn-2.mp3, -turn-3.mp3 …), each
- *              spoken when the stage shows that prompt.
+ *              spoken when the stage shows that prompt. dones: { "1-5": [6000, 6500] } lists the
+ *              recordings of the conclusions (<base>1-5-done.mp3, -done-2.mp3), spoken by
+ *              api.done(n); a new api.done or leaving the slide cuts one off.
  *   dev        true adds a jump menu and "Complete this Your turn" under the card
  * })  →  { go(i), play(), pause(), setActive(bool), setPace(x), restart(), index(), count(),
  *          advance(ms), indexOf(id), wake(), state() }
@@ -60,8 +66,8 @@
  * Next (or Continue when a turn has just finished); in a turn, the control the stage names with
  * api.nudge(el) (its Drop or Count button), or api.nudge(el, { question: true }) for NUDGE_Q ms
  * when the student has something to think about first. The wait starts once the turn's recording
- * has finished and the stage is idle, restarts on any input, and is longer by the reading time of
- * feedback or of a prompt that isn't spoken. A hidden or disabled control doesn't pulse. Answer
+ * has finished (and a spoken conclusion's, at a slide's end) and the stage is idle, restarts on any
+ * input, and is longer by the reading time of feedback or of a prompt that isn't spoken. A hidden or disabled control doesn't pulse. Answer
  * choices are never nudged.
  *
  * Narration audio plays only while the title bar's sound is on (APPSYCH_UI.sound, the site-wide
@@ -79,7 +85,9 @@
  * The lead-in, the pauses and the nudge's wait run on it too, in real ms (the pace setting changes
  * only a line's own time).
  *
- * The api a custom turn gets: api.done(text) finishes the turn (feedback, then Continue);
+ * The api a custom turn gets: api.done(n) finishes the turn with conclusion n (turn.done) and
+ * speaks its recording; api.done(text) finishes it with any text, unspoken (the student's own
+ * results); either way feedback, then Continue;
  * api.say(text, tone) shows feedback without finishing ("bad" marks a wrong answer);
  * api.prompt(n) shows prompt n of a multi-part turn (2 is turn.more[0]) and speaks its recording;
  * api.prompt(text) shows any text, unspoken (the quiz's questions); api.choices(el, list, { onRight })
@@ -99,8 +107,8 @@ window.APPSYCH_LESSON = (function () {
   'use strict';
   // LINE_GAP: the wait after a line's recording ends. With the 0.05 s of quiet left at each end of
   // a recording, lines are about 0.8 s apart, enough to take a sentence in before the next.
-  // TURN_GAP replaces it after a slide's last line when a Your turn follows, so "Your turn" stands
-  // apart from the narration (about 1.6 s).
+  // TURN_GAP replaces it after a slide's last line when a Your turn follows, so the turn's intro
+  // (or its prompt) stands apart from the narration (about 1.6 s).
   // NUDGE, NUDGE_Q: how long the forward control waits without input before it pulses (the
   // longer one when the student has something to think about first).
   const VERSION = 1, LINE_GAP = 700, TURN_GAP = 1500, AUDIO_WAIT = 6000, NUDGE = 5000, NUDGE_Q = 15000;
@@ -126,7 +134,7 @@ window.APPSYCH_LESSON = (function () {
     // Narration: speaking = this line has a recording that is playing (or about to)
     const aud = cfg.audio && window.Audio ? new Audio() : null, ahead = aud ? new Audio() : null;
     let speaking = false, tAfter = 0, tWait = 0, part = 1;   // part: which prompt of a Your turn shows
-    let queued = null;   // a turn's prompt recording, waiting for its tag's to finish
+    let queued = null;   // a turn's prompt recording, waiting for its intro's to finish
     let blessed = false, priming = false;   // blessed: the audio element has played once (prime(), below)
     let nudge = null;    // the idle nudge: { el, wait, t, on }
     const running = () => playing && active && !covered;
@@ -151,17 +159,23 @@ window.APPSYCH_LESSON = (function () {
       if (!n || n === 1) return A.turns && A.turns[id] ? A.base + id + '-turn.mp3' : null;
       return A.more && A.more[id] && A.more[id][n - 2] ? A.base + id + '-turn-' + n + '.mp3' : null;
     };
-    const tagSlug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const tagClip = function () {
-      const s = tagSlug(cur.turn.tag || 'Your turn');
-      return cfg.audio.tags && cfg.audio.tags[s] ? cfg.audio.base + 'tag-' + s + '.mp3' : null;
+    const introClip = function () { const A = cfg.audio; return A.intros && A.intros[cur.id] ? A.base + cur.id + '-intro.mp3' : null; };
+    // Conclusion k (from 0) is <id>-done.mp3, then <id>-done-2.mp3 …
+    const doneClip = function (k) {
+      const A = cfg.audio, r = A.dones && A.dones[cur.id];
+      return r && r[k] ? A.base + cur.id + '-done' + (k ? '-' + (k + 1) : '') + '.mp3' : null;
     };
-    // Part 1 of a turn: the tag, then (after a LINE_GAP) the prompt; part n: that prompt alone
+    // Part 1 of a turn: the intro, then (after a LINE_GAP) the prompt; part n: that prompt alone
     function sayTurn(n) {
-      const p = turnClip(cur.id, n), t = n === 1 && p ? tagClip() : null;
+      const p = turnClip(cur.id, n), t = n === 1 && p ? introClip() : null;
       say(t || p);
       queued = t ? p : null;   // after say(), which clears it
-      fetchAhead(t ? p : turnClip(cur.id, n + 1));
+      fetchAhead(t ? p : (turnClip(cur.id, n + 1) || doneClip(0)));
+    }
+    // A turn's conclusions in fixed words: turn.done, or a choices turn's right answer
+    function dones(t) {
+      const ok = t.choices && t.choices.filter(c => c.ok)[0];
+      return t.done != null ? [].concat(t.done) : ok ? [ok.fb] : [];
     }
     function fetchAhead(src) { if (src) { ahead.preload = 'auto'; ahead.src = src; } }
     function say(src) {
@@ -177,7 +191,7 @@ window.APPSYCH_LESSON = (function () {
       say(clip(cur.id, line));
       // Fetch what comes next now (the next line, this slide's Your turn, or the next slide's first
       // line), so it starts without a wait
-      fetchAhead(line + 1 < cur.lines.length ? clip(cur.id, line + 1) : cur.turn && turnClip(cur.id) ? (tagClip() || turnClip(cur.id)) : (slides[i + 1] ? clip(slides[i + 1].id, 0) : null));
+      fetchAhead(line + 1 < cur.lines.length ? clip(cur.id, line + 1) : cur.turn && turnClip(cur.id) ? (introClip() || turnClip(cur.id)) : (slides[i + 1] ? clip(slides[i + 1].id, 0) : null));
     }
     if (aud) {
       aud.preload = 'auto';
@@ -302,10 +316,13 @@ window.APPSYCH_LESSON = (function () {
 
     /* ---------- Your turn ---------- */
     const api = {
-      done: function (text, tone) {
+      done: function (x, tone) {
+        const k = typeof x === 'number' ? x - 1 : -1;
         el.cont.hidden = i === slides.length - 1;
         atEnd();
-        api.say(text, tone || 'good');
+        api.say(k < 0 ? x : dones(cur.turn)[k], tone || 'good');
+        // A spoken conclusion: the nudge waits for its end instead of its reading time
+        if (aud) { say(k < 0 ? null : doneClip(k)); if (speaking && nudge) nudge.t = 0; }
         if (!el.cont.hidden && (!document.activeElement || document.activeElement === document.body || document.activeElement.disabled)) el.cont.focus({ preventScroll: true });
       },
       say: function (text, tone) {
@@ -359,7 +376,7 @@ window.APPSYCH_LESSON = (function () {
       q(card, '.ls-tag').textContent = t.tag || 'Your turn';
       turnCtl = null;
       if (t.choices) {
-        api.choices(el.body, t.choices);
+        api.choices(el.body, t.choices, { onRight: function () { api.done(1); } });
         turnCtl = { auto: function () { const b = q(el.body, '[data-ok]'); if (b) b.click(); } };
       } else turnCtl = stage.turn(cur, el.body, api) || null;
       if (aud) sayTurn(1);

@@ -14,7 +14,7 @@ with real clicks (Drop 20, the path buttons, the prediction sketch by mouse, key
 the number tiles, a choice question, the quiz and its review buttons); saved progress across a reload and
 Start over; the Chapters list; a walk through every slide with the dev tools at 1366 and 375 in
 light and dark (screenshots); the Sandbox; narration audio (sound off at first, Turn sound on in the dialog, pausing, the next line, a lead-in slide,
-sound off and on, the quick check (no recording), pace, the spoken Your turn (its tag, then its prompt) and a later prompt in it); the 1,000 beads
+sound off and on, the quick check (no recording), pace, the spoken Your turn (its intro, then its prompt; one without an intro goes straight to its prompt), a later prompt in it and a spoken conclusion (the nudge waits for it; leaving the slide cuts it off)); the 1,000 beads
 being a typical batch; storage blocked; reduced motion; file://; sideways
 overflow from 320 to 1000; touch targets; no console errors or outside requests.
 The stage's motion: the old picture goes out before the new one is set (bars shrink, a board's
@@ -439,12 +439,15 @@ with sync_playwright() as p:
     want = json.loads(subprocess.check_output(["node", os.path.join(REPO, "tools/narration/lines.js"), os.path.join(REPO, "unit-0/normal-distributions")]))
     def rec(l):
         n = str(l["n"])
-        if l["id"] == "tag": return nar.get("tags", {}).get(n)
         if n == "turn": return nar["turns"].get(l["id"])
+        if n == "intro": return nar.get("intros", {}).get(l["id"])
+        if n.startswith("done"): return (nar.get("dones", {}).get(l["id"]) or [None] * 9)[int(n[5:] or 1) - 1]
         if n.startswith("turn-"): return (nar.get("more", {}).get(l["id"]) or [None] * 9)[int(n[5:]) - 2]
         return (nar["lines"].get(l["id"]) or [None] * 9)[int(n) - 1]
     missing = [l["id"] + "-" + str(l["n"]) for l in want if l["id"] != "5-1" and not rec(l)]
-    check("every line, Your turn and later prompt but the quick check's has a recording", not missing and "5-1" not in nar["lines"], missing)
+    check("every line, Your turn, intro, later prompt and conclusion but the quick check's has a recording", not missing and "5-1" not in nar["lines"], missing)
+    left = sorted(f for f in os.listdir(os.path.join(REPO, "unit-0/normal-distributions/assets/narration")) if f.startswith("tag-"))
+    check("no shared tag recordings are left", not left and "tags" not in nar, left)
     check("and every recording is in assets/narration/", all(os.path.exists(os.path.join(REPO, "unit-0/normal-distributions/assets/narration", l["id"] + "-" + str(l["n"]) + ".mp3")) for l in want if l["id"] != "5-1"))
     page.click("[data-ui=settings]"); page.click("[data-pace='1.35']"); page.keyboard.press("Escape")
     page.evaluate("__nd.player.go(1)"); page.wait_for_timeout(500)
@@ -453,12 +456,23 @@ with sync_playwright() as p:
     check("a longer gap before Your turn (still waiting 1 s after the last line)", state(page)["phase"] == "lines", state(page)["phase"])
     page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(250)
     st = state(page)
-    check("a Your turn starts with its tag's own recording", st["audio"]["src"] == "tag-your-turn.mp3" and not st["audio"]["paused"], st["audio"])
+    check("a Your turn starts with its own intro's recording (1-2: Now see for yourself)", st["audio"]["src"] == "1-2-intro.mp3" and not st["audio"]["paused"], st["audio"])
     page.wait_for_function("__nd.player.state().audio.src === '1-2-turn.mp3'", timeout=8000); page.wait_for_timeout(300)
     check("then, after a short gap, the prompt is spoken", not state(page)["audio"]["paused"], state(page)["audio"])
     page.wait_for_function("__nd.player.state().speaking === false", timeout=8000); early = nudged(page)
     page.wait_for_selector(".ls-body .btn.ls-nudge", timeout=7000)
     check("with sound, the action button pulses 5 s after the prompt has been said", early == [] and nudged(page) == ["Drop 20"])
+    goto(page, "3-5"); page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=40000); page.wait_for_timeout(250)
+    check("a turn without an intro goes straight to its prompt (3-5)", state(page)["audio"]["src"] == "3-5-turn.mp3" and not state(page)["audio"]["paused"], state(page)["audio"])
+    goto(page, "3-4"); page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=40000); page.wait_for_timeout(250)
+    page.get_by_role("button", name="Class B").click(); page.wait_for_timeout(400)
+    st = state(page)
+    check("a conclusion in fixed words is spoken as it appears, cutting off the prompt (3-4)", st["audio"]["src"] == "3-4-done.mp3" and not st["audio"]["paused"] and st["phase"] == "end" and page.inner_text(".ls-fb").startswith("Class B’s scores"), st["audio"])
+    adv(page, 6000); page.wait_for_timeout(200)
+    check("the nudge waits for a spoken conclusion to finish", nudged(page) == [] and state(page)["speaking"], nudged(page))
+    page.wait_for_function("__nd.player.state().speaking === false", timeout=12000)
+    page.wait_for_selector(".ls-nudge", timeout=7000)
+    check("then Continue pulses 5 s after it", nudged(page) == ["Continue"], nudged(page))
     goto(page, "3-2"); page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(300)
     page.locator("#lExtra button.tile").nth(1).click(); page.wait_for_timeout(500)
     st = state(page)

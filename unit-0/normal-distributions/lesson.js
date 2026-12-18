@@ -114,7 +114,12 @@
 
   /* ---------- The slides ---------- */
   const SLIDES = [
-    // Pacing (player.js: lead, pause). The test for each: what is new on the stage, and does it
+    // A Your turn's intro is spoken in its tag's place (the card still shows "Your turn"), written
+    // to point at what to look at or do; a turn without one goes straight to its prompt, because
+    // the last line or the prompt already sets it up. Its done: the conclusion(s) in fixed words,
+    // shown and spoken when the turn ends (the scene calls api.done(n)); a conclusion built from
+    // the student's own results stays in the scene, unspoken (1-2, 3-5, 4-1). player.js's header.
+  // Pacing (player.js: lead, pause). The test for each: what is new on the stage, and does it
     // get time alone? A lead is the rest after the stage is set and idle, before line 1; a pause
     // is added to the usual gap after its line. A slide with neither shows nothing new that the
     // words don't introduce themselves (1-5, 5-1, 5-2).
@@ -126,7 +131,7 @@
     { id: '1-2', chapter: 1, title: 'One peg', scene: 'peg', lead: 1000, lines: [   // one peg, two bins
       'Each time a bead hits a peg, it bounces left or right.',
       'Both directions are equally likely, like flipping a coin.'],
-      turn: { prompt: 'Drop 20 beads and see how they split.', custom: true } },
+      turn: { intro: 'Now see for yourself.', prompt: 'Drop 20 beads and see how they split.', custom: true } },
     { id: '1-3', chapter: 1, title: 'Two rows, four paths', scene: 'two', lead: 800, lines: [   // the second row and the four faint paths
       'Now add a second row. There are three bins, but four possible paths:',
       // One line per path, so each name is spoken (with the usual gap) as its path is drawn. The
@@ -134,7 +139,8 @@
       // and each word recorded alone sounded clipped.
       { t: 'Left-left.', say: 'Left, then left.', ms: 1500 }, { t: 'Left-right.', say: 'Left, then right.', ms: 1500 },
       { t: 'Right-left.', say: 'Right, then left.', ms: 1500 }, { t: 'Right-right.', say: 'Right, then right.', ms: 1900 }],
-      turn: { prompt: 'Choose every path that ends in the middle bin.', custom: true } },
+      turn: { intro: 'Look at the four paths again.', prompt: 'Choose every path that ends in the middle bin.', custom: true,
+        done: 'Two paths lead to the middle bin. Only one path leads to each outside bin. So the middle bin should get about twice as many beads as each outside bin.' } },
     { id: '1-4', chapter: 1, title: 'Counting paths', scene: 'pascal', lines: [
       { t: 'Each new row doubles the number of paths.', ms: 6200, wait: true, pause: 800 },   // all ten rows in place
       'With 10 rows, there are 1,024 paths.',
@@ -143,7 +149,9 @@
       'The middle bin isn’t special. More paths simply lead there.'] },
     { id: '1-5', chapter: 1, title: 'Predict, then drop', scene: 'predict', lines: [
       'Before dropping 1,000 beads, predict the result.'],
-      turn: { prompt: 'Drag across the empty bins under the board to draw how full you think each one will be. Then drop the beads.', custom: true } },
+      turn: { prompt: 'Drag across the empty bins under the board to draw how full you think each one will be. Then drop the beads.', custom: true,
+        done: ['Your prediction matches the result: the middle bins are tallest, and the outside bins are nearly empty.',   // the sketch decides which
+          'In the result, the middle bins are tallest and the outside bins are nearly empty, because more paths lead to the middle.'] } },
 
     // lead: the voice starts about 3 s after Next (your call): the change-over from the board takes
     // about 0.65 s (OUT_MS + IN_MS), and a lead counts from when the stage is idle, so 2.35 s
@@ -178,7 +186,8 @@
       note: '<b>Mode:</b> the most common score<br><b>Median:</b> the middle score, in order<br><b>Mean:</b> add the scores, then divide<br>With an even number of scores, the median is halfway between the two middle scores.' },
     { id: '3-2', chapter: 3, title: 'Find the center', scene: 'center7', lines: [
       'Here are seven scores, in order.'],
-      turn: { prompt: 'Tap the mode.', more: ['Now tap the median.', 'Which is the mean?'], custom: true } },
+      turn: { prompt: 'Tap the mode.', more: ['Now tap the median.', 'Which is the mean?'], custom: true,
+        done: 'The mode is 2, the median is 3 and the mean is 4. The three measures don’t have to match.' } },
     { id: '3-3', chapter: 3, title: 'In a normal curve, all three match', scene: 'match', lines: [
       'Here are your 1,000 beads again.',
       { t: 'In a normal distribution, the mean, median and mode are all at the center.', ms: 6000, pause: 1000 },   // three lines landing in one place
@@ -188,7 +197,8 @@
       'Variation is how spread out the scores are.',
       { t: 'The range is the simplest measure of variation: the highest score minus the lowest score.', pause: 1200 },   // the two brackets and their arithmetic
       'Standard deviation is another. It measures how far the scores typically are from the mean.'],
-      turn: { prompt: 'Both classes have a mean of 75. Which class has the larger standard deviation?', custom: true } },
+      turn: { intro: 'Look at the two charts.', prompt: 'Both classes have a mean of 75. Which class has the larger standard deviation?', custom: true,
+        done: 'Class B’s scores are farther from the mean, so its standard deviation is larger: 8 points, compared with 4 points for Class A.' } },
     { id: '3-5', chapter: 3, title: 'The 68–95–99.7 rule', scene: 'rule', lead: 800, lines: [   // the curve draws in as the slide opens
       'In a normal distribution, the standard deviation works like a ruler. It marks off equal steps on each side of the mean.',
       { t: 'About 68 percent of scores are within 1 standard deviation of the mean.', ms: 5600, pause: 600 },   // each band and its percent
@@ -200,13 +210,15 @@
       { t: 'Intelligence tests, or IQ tests, are designed so that scores form a normal curve with a mean of 100 and a standard deviation of 15.', pause: 1200 },   // the axis: seven scores with their SD labels
       'Scores on long, well-designed tests and personality trait scores are also close to normal.',
       { t: 'These measurements are affected by many small factors, such as many genes and many experiences. That is similar to a bead’s path, which is affected by many pegs.', ms: 9000 }],
-      turn: { prompt: 'IQ scores have a mean of 100 and a standard deviation of 15. About what percent of people score between 85 and 115?', custom: true } },
+      turn: { intro: 'Now use the rule.', prompt: 'IQ scores have a mean of 100 and a standard deviation of 15. About what percent of people score between 85 and 115?', custom: true,
+        done: '85 to 115 is 1 standard deviation below and above the mean, so about 68 percent.' } },
     { id: '3-7', chapter: 3, title: 'Percentile rank', scene: 'pct', lines: [
       'A percentile rank is the percent of scores at or below a given score.',
       { t: 'The mean of a normal curve is at the 50th percentile. Half of the scores are at or below it.', pause: 800 },   // the shaded half
       { t: 'An IQ of 115 is 1 standard deviation above the mean. The part of the curve from 100 to 115 holds another 34 percent of the scores.', ms: 8200, pause: 800 },   // the shading reaching 115
       '50 plus 34 is 84. So an IQ of 115 is at about the 84th percentile.'],
-      turn: { prompt: 'An IQ of 85 is 1 standard deviation below the mean. About what is its percentile rank?', custom: true } },
+      turn: { intro: 'Now try a score below the mean.', prompt: 'An IQ of 85 is 1 standard deviation below the mean. About what is its percentile rank?', custom: true,
+        done: 'Half of the scores are below the mean. Take away the 34 percent between 85 and 100: 50 minus 34 is 16. An IQ of 85 is at about the 16th percentile.' } },
 
     { id: '4-1', chapter: 4, title: 'More beads, steadier results', scene: 'sample', lead: 800, lines: [   // the dashed expected curve on the empty board
       'How does the number of beads change the shape? The dashed line shows the shape we expect.'],
@@ -222,7 +234,8 @@
       { t: 'Those 20 students use a calming app for a week. Then they take the questionnaire again, and their scores are lower.', pause: 1000 }],   // the second row to compare
       turn: { prompt: 'Why should the researcher be careful about saying the app worked?', choices: [
         { t: 'The app must have worked, because the scores dropped.', fb: 'The scores might have dropped even without the app. Students chosen for extreme scores usually score closer to average the next time.' },
-        { t: 'Their scores might have dropped anyway, because extreme scores tend to move toward the mean.', ok: true, fb: 'Correct. Students chosen because of extreme scores usually score closer to average the next time. To test the app, the researcher needs a control group: students with similar scores who don’t use the app.' },
+        { t: 'Their scores might have dropped anyway, because extreme scores tend to move toward the mean.', ok: true, fb: 'Correct. Students chosen because of extreme scores usually score closer to average the next time. To test the app, the researcher needs a control group: students with similar scores who don’t use the app.',
+          fbSay: 'Students chosen because of extreme scores usually score closer to average the next time. To test the app, the researcher needs a control group: students with similar scores who don’t use the app.' },   // step 7g says its opener in place of "Correct."
         { t: 'Anxiety can’t be measured.', fb: 'Anxiety can be measured, for example with a questionnaire. The problem is how the students were chosen.' },
         { t: '20 students is too many.', fb: 'A group of 20 isn’t too many. The problem is how the students were chosen.' }] } },
 
@@ -235,16 +248,12 @@
       'It is symmetric, and its mean, median and mode are at the center.',
       'Its standard deviation tells you how spread out the scores are: about 68 percent are within 1 standard deviation of the mean, and about 95 percent are within 2.',
       'Small samples often differ from the expected shape, and extreme results tend to be followed by results closer to the mean.'],
-      turn: { prompt: 'Try the board yourself, with as many rows and beads as you like.', tag: 'What next?', custom: true } }
+      turn: { intro: 'What next.', prompt: 'Try the board yourself, with as many rows and beads as you like.', tag: 'What next?', custom: true } }
   ];
 
   // For tools/narration/lines.js, which reads the words to speak (a line's `say` replaces its `t`
   // for the voice only, e.g. to spell out a number)
   ND.SLIDES = SLIDES;
-  // What the voice says for a turn's tag (the card shows the tag itself). "Your turn." alone came
-  // out flat and stiff; [x](-2) and [x](+2) take a word's stress away or give it full stress
-  // (misaki's markup), so "your" carries it rather than "Now". A tag not listed is spoken as written.
-  ND.TAG_SAY = { 'Your turn': "[Now](-2), it's [your](+2) turn to try." };
 
   ND.createLesson = function (dom, opt) {
     const rand = opt.rand, reduced = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -547,7 +556,7 @@
                     board.view.counts = true; board.view.title = 'Paths to each bin'; board.fillAllPaths();
                     v.gw = 0; v.ik = 0; tw('gw', 1, 400); tw('ik', 1, 400); dress(); board.redraw();
                   });
-                  api.done('Two paths lead to the middle bin. Only one path leads to each outside bin. So the middle bin should get about twice as many beads as each outside bin.');
+                  api.done(1);
                 } else api.say('Yes. One more path ends in the middle bin.', 'good');
               } else { b.classList.add('wrong'); b.setAttribute('aria-label', PATH_NAMES[j] + ' (ends in an outside bin)'); api.say('That path ends in an outside bin.', 'bad'); }
             });
@@ -632,9 +641,7 @@
               data = { big: board.snapshot() };
               if (hooks.save) hooks.save();
               const s = F.sketch.map(x => x || 0), mx = Math.max.apply(null, s), peak = s.indexOf(mx), edge = (s[0] + s[1] + s[9] + s[10]) / 4;
-              api.done(mx > 0 && peak >= 4 && peak <= 6 && edge < mx * 0.35
-                ? 'Your prediction matches the result: the middle bins are tallest, and the outside bins are nearly empty.'
-                : 'In the result, the middle bins are tallest and the outside bins are nearly empty, because more paths lead to the middle.');
+              api.done(mx > 0 && peak >= 4 && peak <= 6 && edge < mx * 0.35 ? 1 : 2);   // the prediction matches, or not
             };
             dropTypical();
           };
@@ -713,7 +720,7 @@
             F.box = api.choices(body, [{ t: '3', fb: wrong }, { t: '3.5', fb: wrong }, { t: '4', ok: true }, { t: '4.5', fb: wrong }],
               { onRight: function () {
                 step = 4; T.eq(1, '28 ' + DIV + ' 7 = 4'); T.res('mean', true, '4'); T.res('mode', true); T.res('median', true);
-                api.done('The mode is 2, the median is 3 and the mean is 4. The three measures don’t have to match.');
+                api.done(1);
               } });
           };
           const tap = function (k) {
@@ -759,7 +766,7 @@
             { t: 'Class A', fb: 'Class A’s scores are bunched close to the mean, so its standard deviation is smaller.' },
             { t: 'Class B', ok: true },
             { t: 'They are the same', fb: 'The means are the same, but the spread is not. Compare how far the scores reach from 75.' }
-          ], { onRight: function () { F.sd = true; dirty = true; api.done('Class B’s scores are farther from the mean, so its standard deviation is larger: 8 points, compared with 4 points for Class A.'); } });
+          ], { onRight: function () { F.sd = true; dirty = true; api.done(1); } });
           return { auto: () => box.querySelector('[data-ok]').click() };
         }
       },
@@ -837,7 +844,7 @@
             { t: '68%', ok: true },
             { t: '95%', fb: '95 percent is the share within 2 standard deviations: 70 to 130.' },
             { t: '99.7%', fb: '99.7 percent is the share within 3 standard deviations: 55 to 145.' }
-          ], { onRight: function () { tw('b1', 1, 500); tw('p1', 1, 500); api.done('85 to 115 is 1 standard deviation below and above the mean, so about 68 percent.'); } });
+          ], { onRight: function () { tw('b1', 1, 500); tw('p1', 1, 500); api.done(1); } });
           return { auto: () => box.querySelector('[data-ok]').click() };
         }
       },
@@ -860,7 +867,7 @@
             { t: '68th percentile', fb: '68 percent is the share within 1 standard deviation of the mean, from 85 to 115.' }
           ], { onRight: function () {
             F.shade = '16% of scores'; F.mark = 'IQ 85: 16th percentile'; tw('sa', 1, 300); tw('mk', 1, 300); tw('to', 85, 1100); tw('mv', 85, 1100);
-            api.done('Half of the scores are below the mean. Take away the 34 percent between 85 and 100: 50 minus 34 is 16. An IQ of 85 is at about the 16th percentile.');
+            api.done(1);
           } });
           return { auto: () => box.querySelector('[data-ok]').click() };
         }
