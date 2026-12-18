@@ -4,7 +4,7 @@
    lamps, which is what its exhibits need (constancy and context: plan, Design).
    Sides as you walk in (west): your left is south. Bay 1: the checker shadow (left nook,
    exhibits/checker-shadow.js) and the afterimage (right nook, later). Bay 2: the blind spot
-   (left nook, later); its right side is a plain wall until the colored-light room is built
+   (left nook, exhibits/blind-spot.js); its right side is a plain wall until the colored-light room is built
    behind it (step 10v: it becomes a "door" side with a wide doorway, and this room's outline
    gains the room). The annex beyond the sealed doorway: the shadow sculpture and Measure the
    illusion. */

@@ -47,6 +47,13 @@
      the horse's ink (its far legs paler) and the ground line */
   --art-zoe-drum: #36506C; --art-zoe-trim: #C9A24B; --art-zoe-paper: #EAD9B4;
   --art-zoe-ink: #33261B; --art-zoe-ink-far: #8A7355; --art-zoe-line: #B49A68;
+  /* The blind spot (exhibits/blind-spot.js): the card (one flat paper, the + in ink, the red dot, which is also the dot's
+     ray) on its board; the model eye in section: its white, the retina, the fovea (darker than the retina, not just another
+     hue), the visual nerve and the blind spot where it leaves, the iris, the pupil (the hall's small model), the cornea and
+     lens glass, and the light from the + */
+  --art-blind-paper: #F1EADC; --art-blind-ink: #1F1B18; --art-blind-dot: #C83A2C; --art-blind-board: #5B4A3C;
+  --art-blind-sclera: #F2ECE2; --art-blind-retina: #DB8A66; --art-blind-fovea: #7C3A2C; --art-blind-nerve: #EBCF86;
+  --art-blind-iris: #4F7C8A; --art-blind-pupil: #15161A; --art-blind-lens: #CFE3EA; --art-blind-ray: #FFF0B8;
   /* Count the doves (exhibits/inattentional-blindness.js): the birds to count and the ones to ignore, the wall behind
      them (a tone both show against), and the penguin with its umbrella */
   --art-attn-dove: #FBF8F0; --art-attn-crow: #2B2A31; --art-attn-wall: #A98F6C;
@@ -338,6 +345,8 @@ main > .hint { margin-bottom: 0; }
 .view-controls[hidden] { display: none; }
 .view-range { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--text); }
 .view-range input { width: 120px; height: 40px; accent-color: var(--btn); }
+.view-key { font-size: .85rem; color: var(--text); }   /* a legend among an exhibit's controls (the blind spot's rays) */
+.view-key[hidden] { display: none; }
 .view-read { font-size: .9rem; font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; }   /* an exhibit's own readout among its controls */
 .attn-num { min-width: 1.8em; text-align: center; font-size: 1.1rem; }   /* Count the doves: the number between its − and + */
 .view-note { margin: 8px 0 0; color: var(--heading); font-weight: 700; }
