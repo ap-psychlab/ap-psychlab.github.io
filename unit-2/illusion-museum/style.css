@@ -19,6 +19,14 @@
   --art-gallery: #2B2621; /* a pedestal exhibit's own space: the dark gallery behind the illusion */
   --art-fade: #17130F;   /* the fade when you jump into an exhibit or warp */
   --art-moon: #EEF3FF; --art-moon-glow: #A9C4F5;   /* moon shards and the moon circle's lit notches (moon.js) */
+  /* Night (engine/scene.js, applyTime(): the day's lights and sky recoloured): the sky (chosen by how it looks on
+     screen: the sky isn't tone mapped), the sky light and what bounces back from the ground, the moon's light, the
+     fog, the rotunda's shafts and dust, the moon's disc, the stars, and the glow of the cape's motif in moonlight */
+  --art-night-sky-top: #2B3A6B; --art-night-sky-horizon: #5A6F9E; --art-night-sky-light: #A9BEEE; --art-night-bounce: #6F7FA8;
+  --art-night-moon: #C9DAFF; --art-night-haze: #3C4A6E; --art-night-shaft: #BFD3FF;
+  --art-night-disc: #F4F7FF; --art-night-star: #E6EEFF; --art-night-motif: #C2D9FF;
+  /* The day and night dial in the rotunda (dial.js): its two fields; its sun, moon and rim are the twisting hall's */
+  --art-dial-day: #A9CBE8; --art-dial-night: #27375F;
   --art-beam: #9A5B3E;   /* the broken square's beams: painted, plainly made by hand */
   /* The hollow mask (exhibits/hollow-mask.js): matte plaster on a dark rod, and its gallery's lights */
   --art-plaster: #EDE6DA; --art-mask-stand: #2E2925;

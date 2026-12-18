@@ -12,6 +12,14 @@
    has holes where a room reaches below it (ROOM below).
    The moon circle at the centre is named here (moon) and built by script.js; the broken square
    south-east of the start is its own exhibit (exhibits/broken-square.js).
+   Day and night (step 11b): the dial hangs in the west-north-west niche (DIAL; dial names its
+   place for the engine, which builds the disc and its ring: dial.js, engine/time.js; this file
+   builds the bracket behind it and the marker over it, part of the drum's own dark stone). The
+   shafts, the dust and Low's pools turn pale blue with the night (ctx.time, at the end of
+   build()). lit() says whether the sun's or the moon's light reaches a point through the hole or
+   the oculus, for the glow of the Traveler's cape: it asks about the dome's panels exactly as the
+   mesh is cut (isBroken() at a panel's middle), so its answer ends where the lit patch does; the
+   columns' shadows are left to the shadow map (engine/time.js).
    Pitfalls: seal() draws 20 random numbers, so an opening whose room exists draws 20 too (or each
    new room would move the ruins: broken columns, the dome's edge, rubble, grass). The ground is a
    220 m shape with a hole for each room's below polygons, drawn in (x, −z) because the shape is
@@ -32,6 +40,40 @@
   var HEAPS = [[-10.4, 3.6, 2.4], [-3.6, 10.4, 2.4]];         // ruins: [x, z, radius], either side of that path (and clear of the
                                                               // west and south arches' approaches)
   var D2R = Math.PI / 180;
+  // the day and night dial: in the niche at this bearing, its centre y m up and `out` m beyond the drum's inner face; its ring `ring` m from the centre
+  var DIAL = { bearing: 292.5, y: 2.25, out: 0.4, ring: 13.1 };
+  function onBearing(b, r, y) { return [+(Math.sin(b * D2R) * r).toFixed(3), y, +(-Math.cos(b * D2R) * r).toFixed(3)]; }
+
+  /* The dome's surface and where it has fallen in (shared by build() and lit()): the dome is NA × NE panels, each
+     whole or missing, and a panel is missing if isBroken() says so at its middle */
+  var NA = 128, NE = 40, EL_TOP = Math.asin(1 - 1.6 / DOME_H), DOME_R = R + 0.2;   // stop short of the top: the oculus
+  var holeAz = HOLE.b * D2R;
+  function isBroken(az, el) {
+    var a = az - Math.PI / 2;   // the style test's angle, so the hole keeps its ragged outline
+    var dAz = Math.atan2(Math.sin(az - holeAz), Math.cos(az - holeAz)) * Math.cos(el);
+    var d = Math.hypot(dAz, (el - HOLE.el) * 1.1);
+    var edge = HOLE.size * (1 + 0.28 * Math.sin(a * 7 + 1.3) + 0.18 * Math.sin(el * 13 + 0.4) + 0.12 * Math.sin(a * 23));
+    return d < edge;
+  }
+  // whether light from dir (a unit vector toward the sun or the moon) reaches the point p in the rotunda: the ray from
+  // p leaves through the hole or the oculus, not through the drum's wall or a panel of the dome (ROOM lit)
+  function lit(p, dir) {
+    if (dir.y <= 0 || p.y >= WALL_H) return false;
+    var t13 = (WALL_H - p.y) / dir.y;   // at the top of the drum it must still be inside it
+    if (Math.hypot(p.x + dir.x * t13, p.z + dir.z * t13) > R) return false;
+    // where it leaves the dome: an ellipsoid DOME_R wide and DOME_H high standing on the drum (y is scaled to make it a sphere)
+    var s = DOME_R / DOME_H, oy = (p.y - WALL_H) * s, dy = dir.y * s;
+    var a = dir.x * dir.x + dy * dy + dir.z * dir.z, b = 2 * (p.x * dir.x + oy * dy + p.z * dir.z), c = p.x * p.x + oy * oy + p.z * p.z - DOME_R * DOME_R;
+    var disc = b * b - 4 * a * c;
+    if (disc < 0) return false;
+    var t = (-b + Math.sqrt(disc)) / (2 * a), y = p.y + dir.y * t;
+    if (t <= 0 || y < WALL_H) return false;
+    var el = Math.asin(Math.min(1, (y - WALL_H) / DOME_H));
+    if (el >= EL_TOP) return true;   // the oculus
+    var az = Math.atan2(p.x + dir.x * t, -(p.z + dir.z * t));
+    if (az < 0) az += Math.PI * 2;
+    return isBroken((Math.floor(az / (Math.PI * 2) * NA) + 0.5) / NA * Math.PI * 2, (Math.floor(el / EL_TOP * NE) + 0.5) / NE * EL_TOP);
+  }
 
   // The 16 drum panels, by bearing: arches on the compass axes, doors on the diagonals, niches between.
   // to: the room the opening leads to (sealed until it's registered; null: always sealed)
@@ -72,6 +114,9 @@
     warps: [{ id: 'rotunda', name: 'Rotunda', at: [1.2, 0, 0], facing: 0, stone: [2.3, 0, 0.9] }],
     start: 'rotunda',
     moon: [0, 0],   // the moon circle, set in the floor at the centre (moon.js; script.js builds it)
+    // the day and night dial in the west-north-west niche, facing the middle of the hall, and where you stand to turn it
+    dial: { at: onBearing(DIAL.bearing, R + DIAL.out, DIAL.y), facing: (DIAL.bearing + 180) % 360, ring: onBearing(DIAL.bearing, DIAL.ring, 0) },
+    lit: lit,
 
     build: function (ctx) {
       var THREE = ctx.THREE, pal = ctx.pal, k = ctx.kit, mat = k.mat, rnd = ctx.rng;
@@ -146,6 +191,19 @@
           f.wbox(R + DRUM_T - 0.1, R + DRUM_T + 0.5, -w / 2 - 0.6, w / 2 + 0.6, base - 0.4, spring + w / 2 + 0.5, mat.stone, { collide: false });
         }
       }
+      // the dial's niche: a bracket from the niche's back to the disc, and over the disc an arm with a marker pointing
+      // down at whichever half is at the top (the disc itself is the engine's: dial.js). No random numbers here
+      (function () {
+        var f = k.frame(DIAL.bearing), DR = APPSYCH_MUSEUM.dial ? APPSYCH_MUSEUM.dial.DIAL : { R: 0.7, T: 0.14 };
+        var face = R + DIAL.out - DR.T / 2, back = R + DRUM_T - 0.1, top = DIAL.y + DR.R, NO = { shadow: false };
+        var axle = new THREE.CylinderGeometry(0.16, 0.24, back - face - DR.T, 16);
+        axle.rotateX(Math.PI / 2); axle.translate(0, DIAL.y, -(face + DR.T + (back - face - DR.T) / 2));
+        f.add(axle, mat.stoneDark, NO);
+        f.wbox(face - 0.05, back, -0.06, 0.06, top + 0.3, top + 0.42, mat.stoneDark, { collide: false, shadow: false });
+        var tip = new THREE.ConeGeometry(0.1, 0.24, 4);
+        tip.rotateX(Math.PI); tip.rotateY(Math.PI / 4); tip.translate(0, top + 0.18, -(face + 0.01));
+        f.add(tip, mat.stoneDark, NO);
+      })();
       function seal(f, w, spring) {
         // a slab set into the opening, a little back from the hall, and some fallen stone at its foot
         // (20 draws from rnd: an open arch skips as many, above)
@@ -188,17 +246,8 @@
 
       /* ---------- The dome: coffered, with an oculus and the fallen-in hole ---------- */
       function domePoint(az, el, out) {   // az: bearing in radians
-        return out.set(Math.sin(az) * Math.cos(el) * (R + 0.2), WALL_H + Math.sin(el) * DOME_H, -Math.cos(az) * Math.cos(el) * (R + 0.2));
+        return out.set(Math.sin(az) * Math.cos(el) * DOME_R, WALL_H + Math.sin(el) * DOME_H, -Math.cos(az) * Math.cos(el) * DOME_R);
       }
-      var holeAz = HOLE.b * D2R;
-      function isBroken(az, el) {
-        var a = az - Math.PI / 2;   // the style test's angle, so the hole keeps its ragged outline
-        var dAz = Math.atan2(Math.sin(az - holeAz), Math.cos(az - holeAz)) * Math.cos(el);
-        var d = Math.hypot(dAz, (el - HOLE.el) * 1.1);
-        var edge = HOLE.size * (1 + 0.28 * Math.sin(a * 7 + 1.3) + 0.18 * Math.sin(el * 13 + 0.4) + 0.12 * Math.sin(a * 23));
-        return d < edge;
-      }
-      var NA = 128, NE = 40, EL_TOP = Math.asin(1 - 1.6 / DOME_H);   // stop short of the top: the oculus
       var dPos = [], dUv = [], dIdx = [], v3 = new V3(), edgeSpots = [], e;
       for (e = 0; e <= NE; e++) for (q = 0; q <= NA; q++) {
         domePoint(q / NA * Math.PI * 2, e / NE * EL_TOP, v3);
@@ -389,6 +438,16 @@
           dustPos[n * 3 + 2] = dustHome[n * 3 + 2] + Math.cos(t * 0.17 + s * 0.6) * 0.35;
         }
         dustGeo.attributes.position.needsUpdate = true;
+      });
+
+      /* ---------- Night: the shafts, the dust in them and Low's pools turn pale blue and a little fainter (k: 0 by day, 1 at night) ---------- */
+      ctx.time(function (night) {
+        shaftMat.uniforms.col.value.copy(pal.shaft).lerp(pal.nightShaft, night);
+        shaftMat.uniforms.strength.value = 0.22 - 0.07 * night;
+        dust.material.color.copy(pal.shaft).lerp(pal.nightShaft, night);
+        dust.material.opacity = 0.8 - 0.25 * night;
+        poolMat.color.copy(pal.sun).lerp(pal.nightMoon, night);
+        poolMat.opacity = 0.85 - 0.3 * night;
       });
     }
   });

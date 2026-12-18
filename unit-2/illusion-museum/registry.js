@@ -5,7 +5,7 @@
  * whatever is registered. A new one is a new file plus one <script> line in index.html, in this
  * order:
  *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, traveler.js, fox.js,
- *   moon.js, directory.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
+ *   moon.js, directory.js, dial.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
  *   PARTS in script.js), script.js
  * (topics.js, terms.js, ui.js and term-help.js come first: the placards' term help.)
  * (Classic scripts, not ES modules, because pages must work from file://.)
@@ -58,6 +58,16 @@
  *   start     the hub only: the id of the warp point where a visit starts
  *   moon      the hub only: [x, z], where the moon circle is set in the floor (moon.js; the engine
  *             builds it and places the shards)
+ *   dial      the hub only: { at: [x, y, z], facing, ring: [x, y, z] }: the day and night dial
+ *             (dial.js; engine/time.js builds it and its ring): the centre of its disc, the compass
+ *             bearing it faces, and where you stand to turn it
+ *   lit       optional: function (p, dir) for a room the sun's and the moon's light can reach (the
+ *             rotunda, through the hole in its dome): whether light from dir (a unit
+ *             THREE.Vector3 pointing toward the sun or the moon) reaches the world point p, as
+ *             far as the room's own roof and walls go. The engine asks the room the Traveler is
+ *             in, at night, for the glow of her cape's motif (engine/time.js); at High the shadow
+ *             map is counted in as well, so lit() needn't know about columns and the like. A room
+ *             without one is never lit (a roofed wing). Runs every frame at night: keep it cheap
  *   build     required: function (ctx) that adds the room to ctx.group and its collision shapes
  *             (walls, floors, columns, anything to walk on or bump into) through ctx.kit's
  *             box()/wbox() or ctx.collide (ctx: below). Colliders are made in build(), not listed
@@ -253,6 +263,14 @@
  *               stair's, so they don't take the lights from every lamp within 30 m)
  *   ctx.animate(fn)  fn(seconds, dt) runs on each frame drawn (drifting dust); never under
  *               reduced motion, so the scene must look right without it
+ *   ctx.time(fn)     fn(night, tint) runs when the museum is built and on every step of a change
+ *               between day and night, with night from 0 (day) to 1 (night): for unlit pieces
+ *               that should follow the light (the rotunda's shafts, dust and pools turn pale
+ *               blue). tint is a THREE.Color (copy it, don't keep it): what the night's sky light
+ *               is of the day's, white by day; an unlit piece's day colour times tint sits beside
+ *               lit stone in shade at night as it does by day (the Faces or vase piers). Set
+ *               colours and uniforms only, nothing that recompiles a shader. Lit materials need
+ *               nothing: the lights themselves change (engine/scene.js, applyTime())
  *   ctx.reduced()    whether to keep still (reduced motion), asked each time: for a full-size
  *               exhibit's own moves (a piece gliding to its place); ctx.animate already stops
  *   ctx.hasRoom(id)  whether a room is registered (and has no errors): the hub seals the door
@@ -285,8 +303,8 @@
  *                                               so a new entry never moves another's scenery
  *   Added by the other files: .collision (collision.js), .kit (kit.js), .traveler (traveler.js,
  *   the character's model), .fox (fox.js, the fox's model), .moon (moon.js, the moon shards and
- *   the moon circle) and .directory (directory.js, the fox's directory: map and list); each
- *   documents itself at its top.
+ *   the moon circle), .directory (directory.js, the fox's directory: map and list) and .dial
+ *   (dial.js, the day and night dial); each documents itself at its top.
  *   APPSYCH_MUSEUM.engine: the engine's parts (engine/<part>.js call .part(name, fn)) and the
  *   state they share; script.js's header says which part does what.
  */
@@ -378,6 +396,8 @@ window.APPSYCH_MUSEUM = (function () {
       if (typeof r.build !== 'function') p('error', w, 'missing build()', r);
       if (r.up != null && typeof r.up !== 'function') p('error', w, 'up must be a function (p, out)', r);
       if (r.carry != null && typeof r.carry !== 'function') p('error', w, 'carry must be a function (prev, next, m)', r);
+      if (r.lit != null && typeof r.lit !== 'function') p('error', w, 'lit must be a function (p, dir)', r);
+      if (r.dial != null && (r.kind !== 'hub' || !isPoint(r.dial.at, 3) || !isPoint(r.dial.ring, 3) || typeof r.dial.facing !== 'number')) p('warn', w, 'dial should be { at: [x, y, z], facing, ring: [x, y, z] }, on the hub (the day and night dial)');
       if (r.inverted != null && (typeof r.inverted !== 'number' || !r.mirrored)) p('error', w, 'inverted must be the floor\'s height, with mirrored: true', r);
       if (r.floor != null && typeof r.floor !== 'number') p('error', w, 'floor must be a height in metres', r);
       if (r.hall != null && !(r.hall && r.hall.length > 0 && r.hall.width > 0)) p('error', w, 'hall must be { length, width } in metres', r);

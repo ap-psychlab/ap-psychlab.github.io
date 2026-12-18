@@ -4,7 +4,7 @@
    what it owns), then one frame of the game (step()), drawing (draw(): a pedestal's own space or
    the museum, split views, alone views, hfov), the draw loop and pausing, resizing, and building
    whatever is registered (build(): each room's and exhibit's build() with its context,
-   contextFor(); a pedestal's surroundings, buildPedestal(); the warp stones; then the rings,
+   contextFor(); a pedestal's surroundings, buildPedestal(); the warp stones; then the dial, rings,
    skips and moon circle from the parts) before starting.
    Drawing order (the museum): the sun's shadow map with every room showing, then the rooms out of
    sight are hidden, then the picture (engine/sight.js says why); the renderer's own shadow pass is
@@ -26,7 +26,8 @@
    mirror way (fixed in e1a6c7b).
    Which part does what:
      engine/scene.js       palette, quality, reduced motion, scene, sky, sun, lamps, kit, collision
-                           world, "up" (upAt), roomAt, the sun's shadow box
+                           world, "up" (upAt), roomAt, the sun's shadow box, what night looks
+                           like (applyTime)
      engine/sight.js       which rooms are drawn: only those the camera can see through the
                            openings between them (see()); the sun's shadow map, drawn first with
                            every room showing (shadowPass())
@@ -35,6 +36,8 @@
      engine/exhibits.js    rings, the prompt and E, viewing an exhibit, the view bar and placard,
                            the hint, skips (mode, open, seq live here)
      engine/puzzles.js     pieces, solving, find-the-spot, moon shards, the moon circle, the counter
+     engine/time.js        day and night: the switch (saved), the change-over, the dial in the
+                           rotunda, the bubble's button, the moonlight on the Traveler's cape
      engine/sampler.js     the colour sampler: a loupe showing the real colour of the pixel under
                            the pointer, for exhibits that ask (ctx.sampler)
      engine/input.js       keys, pointer, joystick and wheel
@@ -44,7 +47,8 @@
    registry.js's header (change both, and check() there); one frame's order, step().
 
    Test options (listed here and in the plan):
-     ?dev   readout (frame time, draw calls, triangles, size, quality, camera, where you are,
+     ?dev   readout (frame time, draw calls, triangles, size, quality, day or night and the
+            moonlight on the cape, camera, where you are,
             "up", speed, the fox, lamps lit, collision shapes, registry problems), the registry's
             problems in the console, C shows the collision shapes, V switches to a free camera
             and back (W A S D or ↑ ↓ to fly, ← → to turn, Q / E down and up, Shift faster), Home
@@ -63,7 +67,10 @@
             colour sampler's reading, { x, y, rgb }, or null); what's drawn: .sight(on) (false
             draws every room, to compare), state().drawn (the rooms drawn in the last frame) and
             .sightDiff() (draws the frame with and without hiding and counts the pixels that
-            differ: { pixels, drawn, calls: [hiding, all] })
+            differ: { pixels, drawn, calls: [hiding, all] }); day and night: .time("night" or
+            "day", instant) (as the dial does; instant: true skips the change-over; no argument:
+            what it is) and state().time, .night (0 by day to 1 at night) and .moonlight ({ glow,
+            ray }: the cape's glow before the shadow map's share, and what the ray to the moon said)
             The test exhibits (exhibits/test.js) register only with ?dev.
      ?still (with ?dev) no draw loop: nothing moves until a script calls .tick() and .render()
      ?tails=<n> (with ?dev) the fox with n tails, 1 to 9, to compare (fox.js's TAILS is the default)
@@ -103,8 +110,8 @@
   $('reloadBtn').addEventListener('click', function () { location.reload(); });
 
   /* ---------- Can this device draw it? ---------- */
-  var PARTS = ['scene', 'sight', 'controller', 'companion', 'exhibits', 'puzzles', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
-  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.engine ||
+  var PARTS = ['scene', 'sight', 'controller', 'companion', 'exhibits', 'puzzles', 'time', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
+  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.dial || !M.engine ||
     PARTS.some(function (p) { return !M.engine.parts[p]; })) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
     return;
@@ -131,8 +138,8 @@
   E.TAILS = TAILS; E.THREE = THREE; E.UI = UI; E.V3 = V3; E.canvas = canvas; E.renderer = renderer;
   E.stage = stage;
   PARTS.forEach(function (p) { E.parts[p](E, M); });
-  var CAM = E.CAM, MOVE = E.MOVE, SUN = E.SUN, WORLD_UP = E.WORLD_UP, aimSun = E.aimSun,
-    applyQuality = E.applyQuality, buildMoonCircle = E.buildMoonCircle, buildRings = E.buildRings,
+  var CAM = E.CAM, MOVE = E.MOVE, WORLD_UP = E.WORLD_UP, aimSun = E.aimSun,
+    applyQuality = E.applyQuality, buildDial = E.buildDial, buildMoonCircle = E.buildMoonCircle, buildRings = E.buildRings,
     buildSkips = E.buildSkips, byId = E.byId, callHook = E.callHook, cam = E.cam,
     camera = E.camera, camera2 = E.camera2, checkSpots = E.checkSpots, ctl = E.ctl,
     curView = E.curView, devFly = E.devFly, findTarget = E.findTarget, fitShadow = E.fitShadow,
@@ -144,7 +151,7 @@
     setHint = E.setHint, setPrompt = E.setPrompt, showFor = E.showFor, shows = E.shows,
     sky = E.sky, solvePuzzle = E.solvePuzzle, solved = E.solved, stepCamera = E.stepCamera,
     stepController = E.stepController, stepFox = E.stepFox, stepSeq = E.stepSeq,
-    stepShards = E.stepShards, stepView = E.stepView, sun = E.sun, traveler = E.traveler,
+    stepShards = E.stepShards, stepTime = E.stepTime, stepView = E.stepView, sun = E.sun, traveler = E.traveler,
     upAt = E.upAt, updateCounter = E.updateCounter, updateLamps = E.updateLamps, viewOf = E.viewOf,
     visited = E.visited, world = E.world;
   var _fq = new Q(), _fq2 = new Q(), _t = new V3();   // scratch
@@ -189,9 +196,11 @@
     if (E.viewing && !E.seq) callHook(E.open, 'update', dt, curView().id);
     if (E.mode === 'walk' && !E.seq && !E.free && E.ready) checkSpots();
     stepShards(dt);
-    // the sky light follows the player's "up"; the sun fades as that "up" tilts away from the sky
+    stepTime(dt);        // day and night changing over (engine/time.js)
+    E.moonlight(dt);     // the cape's motif in moonlight
+    // the sky light follows the player's "up"; the sun (the moon at night: E.sunPower) fades as that "up" tilts away from the sky
     hemi.position.copy(ctl.upS);
-    sun.intensity = SUN * Math.max(0, ctl.upS.y);
+    sun.intensity = E.sunPower * Math.max(0, ctl.upS.y);
     // the rings pulse gently (still under reduced motion); E's prompt; the rooms you've been in
     kit.mat.ring.opacity = reduced ? 0.8 : 0.68 + 0.2 * Math.sin(E.clock * 2.4);
     if (E.skipMesh) E.skipMesh.visible = reduced;
@@ -289,7 +298,7 @@
   var IDLE_AFTER = 1.5, IDLE_FPS = 30;
   E.busyAt = 0; E.idle = false;
   function busy() {
-    return E.mode !== 'walk' || !!E.seq || E.free || E.bubbleOpen || !!E.filling || ctl.speed > 0.02 || !ctl.grounded || fox.speed > 0.05 || E.fadeA > 0;
+    return E.mode !== 'walk' || !!E.seq || E.free || E.bubbleOpen || !!E.filling || E.timeMoving || ctl.speed > 0.02 || !ctl.grounded || fox.speed > 0.05 || E.fadeA > 0;
   }
   ['keydown', 'keyup', 'pointerdown', 'pointermove', 'wheel', 'touchstart'].forEach(function (ev) {
     window.addEventListener(ev, function () { E.busyAt = performance.now(); }, { passive: true, capture: true });
@@ -357,6 +366,7 @@
         lamps.push({ at: o.at.slice(), color: o.color ? new THREE.Color(o.color) : pal.lamp.clone(), power: o.power || 10, range: range, far: o.far || range + 26, d: 0, room: room.id });
       },
       animate: function (fn) { animations.push(fn); },
+      time: function (fn) { E.timeHooks.push(fn); },
       reduced: reducedMotion,
       hasRoom: function (id) { var r = M.getRoom(id); return !!(r && !r._bad); },
       annexes: M.rooms().filter(function (r) { return r.kind === 'annex' && r.parent === room.id && !r._bad; }),
@@ -427,7 +437,7 @@
         var group = new THREE.Group();
         group.name = job.type + ':' + job.def.id;
         scene.add(group);
-        var shapes = [], nLamps = lamps.length, nAnims = animations.length;
+        var shapes = [], nLamps = lamps.length, nAnims = animations.length, nTimes = E.timeHooks.length;
         try {
           var ctx = contextFor(job, group, shapes);
           ctx.casters = true;   // its casting pieces become one unseen mesh a side (kit.js, CASTERS)
@@ -445,7 +455,7 @@
           else roomGroups[job.def.id] = group;
         } catch (err) {
           scene.remove(group);
-          lamps.length = nLamps; animations.length = nAnims;
+          lamps.length = nLamps; animations.length = nAnims; E.timeHooks.length = nTimes;
           job.def._bad = true;
           E.problems.push({ level: 'error', where: job.type + ' ' + job.def.id, text: 'build() failed: ' + err.message });
           console.error('[museum] ' + job.type + ' ' + job.def.id + ': build() failed', err);
@@ -459,6 +469,7 @@
       E.upRooms = M.rooms().filter(function (r) { return !r._bad && typeof r.up === 'function'; });
       E.carryRooms = M.rooms().filter(function (r) { return !r._bad && typeof r.carry === 'function'; });
       buildWarpStones();
+      buildDial(roomGroups.hub);   // before the rings: its ring is one of theirs
       buildRings();
       buildSkips();
       buildMoonCircle();
@@ -471,6 +482,7 @@
   build().then(function () {
     progress(1, 1);
     applyQuality();
+    E.setTime(E.time, true);   // day or night as saved, with the rooms' own pieces (ctx.time) now built
     goToStart();
     step(0);
     renderer.compile(scene, camera);
@@ -481,7 +493,7 @@
     show(null);
     updateCounter();
     canvas.setAttribute('role', 'application');
-    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold Shift to walk); the left and right arrow keys turn the camera. E steps into an exhibit when you stand in its ring, takes a moon shard and, on the moon circle in the middle of the rotunda, places your shards; F talks to the fox, who can warp you to any room.' +
+    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold Shift to walk); the left and right arrow keys turn the camera. E steps into an exhibit when you stand in its ring, takes a moon shard, turns the day and night dial in the rotunda and, on the moon circle in the middle of the rotunda, places your shards; F talks to the fox, who can warp you to any room or change day to night.' +
       (DEV ? ' Dev: V switches to a free camera, C shows the collision shapes, Home goes back to the start.' : ''));
     if (DEV) {
       $('readout').hidden = false;

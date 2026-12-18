@@ -9,6 +9,7 @@
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
+   The bubble's second button (day and night) is engine/time.js's.
    Where to change what: following and talking distances, FOX; the bubble's wording, index.html;
    what the directory lists, openDirectory(). */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function (E, M) {

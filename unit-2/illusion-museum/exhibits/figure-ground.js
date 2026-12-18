@@ -12,7 +12,8 @@
    they look the same at High and Low and whatever the sun does. At High the dome's shadow ends
    on this wall in a slanting line (the upper right of the panel is in raking sun), and real
    light made one pier's inner side bright and the other's dark: a depth cue that settles which
-   is the object. The panel's tone is the plaster's in shade, to sit with the wall beside it.
+   is the object. The panel's tone is the plaster's in shade, to sit with the wall beside it; at
+   night both tones follow the sky light (ctx.time), as the wall beside them does.
    The profile (PROF) is our own drawing: [height, how far it stands out], bottom to top, splined.
    The right pier is the same outline mirrored point by point (scaling a mesh by −1 would turn its
    faces inside out). The pieces move in the room's frame (ctx.kit.place: x = v, z = −u). */
@@ -136,12 +137,15 @@
         bars.forEach(function (b) { b.visible = t === 'vase'; });
         (ui.trace || []).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-trace') === t ? 'true' : 'false'); });
       }
+      var tint = new THREE.Color(1, 1, 1);   // what the night's sky light is of the day's (ctx.time): white by day
       function setTones(sw) {
         swapped = sw;
-        dark.color.copy(sw ? PLASTER : STONE);
-        pale.color.copy(sw ? STONE : PLASTER);
+        dark.color.copy(sw ? PLASTER : STONE).multiply(tint);
+        pale.color.copy(sw ? STONE : PLASTER).multiply(tint);
         if (ui.tones) ui.tones.setAttribute('aria-pressed', sw ? 'true' : 'false');
       }
+      // at night the stone and the panel are toned as lit stone in shade is, or they would glow in a moonlit garden
+      ctx.time(function (night, t) { tint.copy(t); setTones(swapped); });
       layout();
 
       function button(text, cls, fn) {

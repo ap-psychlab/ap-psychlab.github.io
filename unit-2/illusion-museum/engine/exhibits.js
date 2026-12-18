@@ -4,7 +4,8 @@
    fox's fade during a full-size view, and bubbleOpen. Entering (enterExhibit(): a pedestal's lean
    and its own space, buildSpace(); a full-size exhibit's glide), views (openView(), stepView(),
    viewPose(): orbit, split, glides), leaving (leaveExhibit()), the view bar and the placard (term
-   help), what E does now and its prompt (findTarget(), setPrompt(), act()), the hint under the
+   help), what E does now and its prompt (findTarget(), setPrompt(), act(): an exhibit's ring, a
+   shard, the moon circle, the day and night dial's ring, a skip, the fox), the hint under the
    stage (setHint()), the rings (buildRings()), the reduced-motion skips through passages
    (buildSkips(), skipThrough()) and a built exhibit's record (showFor()). Also seen and visited.
    RING (in a ring: distance) and TIME (the jump in, fades, glides).
@@ -56,7 +57,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   var orbit = { yaw: 0, pitch: 0, dist: 5, d0: 5, min: 0, max: 0 };
   var camera2 = new THREE.PerspectiveCamera(50, 1, 0.05, 600);   // a split view's second camera
   var seen = new Set(), visited = new Set();
-  var target = null;   // what E does now: { kind: "shard" | "moon" | "exhibit" | "fox", … }
+  var target = null;   // what E does now: { kind: "shard" | "moon" | "exhibit" | "dial" | "skip" | "fox", … }
   E.promptKey = '';   // the prompt's text
   E.bubbleOpen = false;
 
@@ -348,7 +349,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   }
   function findTarget() {
     if (!walking() || E.free || !E.ready) return null;
-    // a moon shard you can reach, then the moon circle (with shards to place), then a ring, then the fox
+    // a moon shard you can reach, then the moon circle (with shards to place), then a ring (an exhibit's, the dial's), then the fox
     for (var j = 0; j < E.shardList.length; j++) {
       var sh = E.shardList[j];
       if (sh.state !== 'hover' && sh.state !== 'rise') continue;
@@ -367,6 +368,10 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       _rd.addScaledVector(ctl.up, -dy);
       if (_rd.lengthSq() < RING.r * RING.r && Math.abs(dy) < RING.dy) return { kind: 'exhibit', show: s };
     }
+    if (E.dial) {   // the day and night dial's ring (engine/time.js)
+      var ty = flat(E.dial.ring, _rd);
+      if (_rd.lengthSq() < RING.r * RING.r && Math.abs(ty) < RING.dy) return { kind: 'dial' };
+    }
     if (skips.length && reducedMotion()) for (var q = 0; q < skips.length; q++) {
       var sy = flat(skips[q].at, _rd);
       if (_rd.lengthSq() < RING.r * RING.r && Math.abs(sy) < RING.dy) return { kind: 'skip', skip: skips[q] };
@@ -384,7 +389,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   }
   function setPrompt(t) {
     target = t;
-    var text = !t ? '' : t.kind === 'fox' ? 'Talk to the fox' : t.kind === 'shard' ? 'Take the moon shard' : t.kind === 'moon' ? 'Place shards' : t.kind === 'skip' ? t.skip.label :
+    var text = !t ? '' : t.kind === 'fox' ? 'Talk to the fox' : t.kind === 'shard' ? 'Take the moon shard' : t.kind === 'moon' ? 'Place shards' : t.kind === 'skip' ? t.skip.label : t.kind === 'dial' ? E.dialPrompt() :
       (t.show.kind === 'pedestal' ? 'Jump in: ' : 'Look: ') + t.show.def.title;
     if (text === E.promptKey) return;
     E.promptKey = text;
@@ -397,6 +402,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     if (target.kind === 'shard') { E.takeShard(target.shard); return true; }
     if (target.kind === 'moon') { E.placeShards(); return true; }
     if (target.kind === 'skip') return skipThrough(target.skip);
+    if (target.kind === 'dial') return E.turnDial();   // acts at once: no view to step into
     return enterExhibit(target.show);
   }
   $('prompt').addEventListener('click', function () { act(); });
@@ -416,9 +422,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     return ' ' + d.innerHTML;
   }
   // The exhibits' rings: one mesh for them all (kit.mat.ring pulses in step()), except a
-  // find-the-spot puzzle's, its own mesh, hidden until the spot is found
+  // find-the-spot puzzle's, its own mesh, hidden until the spot is found. The dial's ring is one of them
   function buildRings() {
-    if (!shows.length) return;
+    if (!shows.length && !E.dial) return;
     var group = new THREE.Group();
     group.name = 'exhibit-rings';
     scene.add(group);
@@ -432,6 +438,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
         group.add(s.ringMesh);
       } else b.addWorld(ringGeo(s), kit.mat.ring);
     });
+    if (E.dial) b.addWorld(floorDisc(E.dial.ring, RING.r * 2.3, 0.025), kit.mat.ring);
     b.flush();
   }
 

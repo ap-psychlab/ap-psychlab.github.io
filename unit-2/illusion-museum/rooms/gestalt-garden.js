@@ -21,6 +21,9 @@
    up it ends sooner), which is why the figure-ground piers are unlit (exhibits/figure-ground.js).
    At Low there is no sun and the whole garden is evenly lit. If the ring path or an exhibit
    moves, check it against the edge again (tools/tests/illusion-museum.py saves a view from above).
+   At night the moon shines from where the sun did, so the shadow's edge is the same; lit() says
+   the whole garden is open to it (the Traveler's cape glows in moonlight: engine/time.js), and
+   at High the shadow map takes the dome's and the walls' shadows out of that.
    Walls: each is one extruded panel whose top steps down where it has fallen (HEIGHTS, one number
    per metre), with a collision box per run of equal height, only as tall as the stone, so the
    camera can rise over a low stretch. Corners: the long walls (v ±7) run the full length and the
@@ -68,6 +71,7 @@
     // on the path a few metres in, so the camera behind you is in the middle of the passage (beside
     // a wall it fills with ivy); the stone on the lawn to your right
     warps: [{ id: ID, name: 'Gestalt Garden', at: P(24.6, 0), facing: BEARING, stone: P(24.0, 1.6) }],
+    lit: function () { return true; },   // open to the sky everywhere; shadows are the shadow map's (registry.js, ROOM lit)
 
     build: function (ctx) {
       var THREE = ctx.THREE, pal = ctx.pal, k = ctx.kit, mat = k.mat, rnd = ctx.rng;
@@ -323,6 +327,7 @@
       wings.frustumCulled = false;
       k.object(wings);
       ctx.animate(function (t) { butterflies(t); });
+      ctx.time(function (night, tint) { wings.material.color.copy(tint); });   // unlit: at night they take the sky light's tone, like the lawn under them
     }
   });
 })();

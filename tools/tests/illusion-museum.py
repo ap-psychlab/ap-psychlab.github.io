@@ -2,7 +2,7 @@
 
 Run against a served repo root:
     python3 tools/tests/illusion-museum.py --base http://localhost:8000 --out /tmp/museum-shots
-    (--only engine,cape,garden,light,motion,attention,stair,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
+    (--only engine,cape,garden,light,motion,attention,stair,night,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
     sight group's sweep four times as dense, for after a new room; --file <repo root> adds the
     file:// check. To compare with a worktree of the last commit, run it against both servers with
     their own --out and diff the screenshots; shadows' edges move by a texel when a room is added.)
@@ -63,6 +63,18 @@ Groups:
            jump happens in changes no more than the frames either side of it. Coming back
            down there is no jump and the door is where it was. Nothing in view is hidden on
            the climb, from the balcony or through the hole in the dome.
+  night    step 11b: day and night. Day is the start; the dial's ring, its prompt and E (the
+           change takes about 3 s, the disc turns half a turn with it, a second press turns it
+           back from where it is, and what was chosen is saved and comes back on a reload);
+           the fox's bubble offers the same; night is the day's lights recoloured (the same
+           lights, no shader compiled, the moon where the sun was) and the rotunda is 70 to
+           90% as bright on screen as by day (needs Pillow); the cape's motif glows in the
+           moonlit patch and in the open garden, never by day, in a wing or on the balcony,
+           and the shadow map puts it out at High (its points moved into a roofed wing) but
+           not at Low; under reduced motion the change is a half-second fade and the disc is
+           the other way up at once; on a phone the prompt and the bubble's buttons are 40 px
+           and a tap turns the dial; hiding rooms out of sight still changes no pixel at
+           night. By eye: night-*.png (every room at night, High and Low).
   sight    step 12a: only the rooms in sight are drawn (engine/sight.js), and that changes nothing
            you can see: from places and directions all through every room, along a walk in and
            out of each wing with the camera that follows you, and from every full-size
@@ -858,6 +870,140 @@ def attention(pw):
     quiet(mu, "attention")
     mu.close()
 
+# ---------------------------------------------------------------- night (step 11b)
+DIAL_RING = [-12.103, 0, -5.013]   # rooms/hub.js, DIAL: 13.1 m out on bearing 292.5
+LIGHTS = """() => { const E = APPSYCH_MUSEUM.engine, hex = c => c.getHexString(); let n = 0; E.scene.traverse(o => { if (o.isLight) n++; });
+  return { lights: n, programs: E.renderer.info.programs.length, sun: hex(E.sun.color), sunPower: +E.sunPower.toFixed(3), hemi: hex(E.hemi.color), fog: hex(E.scene.fog.color),
+    pal: { sun: hex(E.pal.sun), moon: hex(E.pal.nightMoon), haze: hex(E.pal.haze), nightHaze: hex(E.pal.nightHaze) }, disc: +E.dial.model.root.children[0].rotation.z.toFixed(3) }; }"""
+# the brightest pixels of the cape's motif on screen (the camera close behind her), as [r, g, b]
+MOTIF_AT = """() => { const E = APPSYCH_MUSEUM.engine, c = E.camera, r = E.canvas.getBoundingClientRect();
+  const v = new E.THREE.Vector3().copy(E.ctl.vis).addScaledVector(E.ctl.upS, 0.95).project(c); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }"""
+def motif(mu, name):
+    mu.shot(name); x, y = mu.js(MOTIF_AT)
+    im = Image.open(os.path.join(args.out, name + ".png")).convert("RGB").crop((int(x - 22), int(y - 70), int(x + 22), int(y + 40)))
+    px = sorted(im.getdata(), key=lambda q: -sum(q))[:40]
+    return [sum(q[i] for q in px) // len(px) for i in range(3)]
+def luma(name):   # the stage's mean brightness on screen, 0 to 1
+    im = Image.open(os.path.join(args.out, name + ".png")).convert("RGB").crop((20, 117, 1346, 714)).resize((166, 75), Image.BOX)
+    px = list(im.getdata())
+    return sum(0.2126 * r + 0.7152 * g + 0.0722 * b for r, g, b in px) / len(px) / 255
+NIGHT_VIEWS = [("start", "warp('rotunda')"), ("patch", "place(-4.5, 0, 3.5, 225)"), ("west", "view(0, 1.7, 0, 270, 0)"), ("east", "view(0, 1.7, 0, 90, 0)"),
+    ("hole", "view(-6.5, 1.5, 5.5, 52, 50)"), ("dial", "view(-6, 1.7, -2.5, 292.5, 5)"), ("balcony", "warp('balcony')"), ("garden", "warp('gestalt-garden')"),
+    ("garden-above", "view(-25.5, 9, 25.5, 45, -25)"), ("depth", "warp('depth')"), ("light", "warp('light-and-color')"), ("motion", "warp('motion')"),
+    ("expectations", "warp('expectations')"), ("attention", "warp('attention')")]
+def night_views(mu, prefix, names=None):
+    for name, call in NIGHT_VIEWS:
+        if names and name not in names: continue
+        if call.startswith("view"): mu.m(call)
+        else: mu.m("follow()"); mu.m(call); mu.tick(0.6)
+        mu.shot(prefix + name)
+    mu.m("follow()")
+def night(pw):
+    mu = Museum(pw, args.base)
+    s = mu.state(); l0 = mu.js(LIGHTS)
+    check("night: the museum starts by day, with nothing saved", s["time"] == "day" and s["night"] == 0 and l0["sun"] == l0["pal"]["sun"] and l0["disc"] == 0 and not mu.m("problems()"), [s["time"], s["night"], l0])
+    if Image: night_views(mu, "day-", ["start", "patch", "west", "east"])
+    # the motif never glows by day
+    mu.m("place(-4.5, 0, 3.5, 225)"); mu.tick(0.6)
+    check("night: by day the cape's motif doesn't glow, even in the sunlit patch", mu.state()["moonlight"] == {"glow": 0, "ray": False}, mu.state()["moonlight"])
+    # the dial: its ring, the prompt, E
+    mu.m("place(%s, 0, %s, 292.5)" % (DIAL_RING[0], DIAL_RING[2])); mu.tick(0.3)
+    check("night: in the dial's ring the prompt offers night", mu.state()["prompt"] == "Turn the dial to night", mu.state()["prompt"])
+    mu.m("render()"); mu.page.keyboard.press("e"); mu.tick(1.5)
+    s = mu.state(); l = mu.js(LIGHTS)
+    check("night: E starts the change, and half way the hall and the disc are half way", s["time"] == "night" and s["timeMoving"] and abs(s["night"] - 0.5) < 0.02 and abs(l["disc"] - math.pi / 2) < 0.05 and s["prompt"] == "Turn the dial to day", [s["night"], l["disc"], s["prompt"]])
+    mu.shot("night-changing")
+    mu.tick(1.6); s = mu.state(); l1 = mu.js(LIGHTS); mu.shot("night-dial-ring")
+    saved = mu.js("() => APPSYCH_UI.store.get('illusion-museum.time', null)")
+    check("night: after 3 s it's night, the disc has turned half a turn, and the choice is saved", s["night"] == 1 and not s["timeMoving"] and abs(l1["disc"] - math.pi) < 0.001 and saved == "night", [s["night"], l1["disc"], saved])
+    check("night: the same lights recoloured (the moon where the sun was, the fog dark), and no shader compiled", l1["lights"] == l0["lights"] and l1["programs"] == l0["programs"] and l1["sun"] == l1["pal"]["moon"] and l1["fog"] == l1["pal"]["nightHaze"] and l1["sunPower"] < l0["sunPower"], [l0, l1])
+    # a second press while it changes turns it back from where it is
+    mu.page.keyboard.press("e"); mu.tick(1.0); a = mu.state()["night"]; mu.page.keyboard.press("e"); mu.tick(0.5); b = mu.state()
+    check("night: a second press turns it back from where it was", 0.4 < a < 0.95 and b["night"] > a and b["time"] == "night", [a, b["night"], b["time"]])
+    mu.tick(1.0)
+    # the fox's bubble
+    mu.m("fox()"); mu.tick(0.4)
+    words = mu.js("() => [document.getElementById('bubbleText').textContent, document.getElementById('timeBtn').textContent, document.activeElement.id]")
+    check("night: the fox's bubble offers day", words[1] == "Make it day" and "night to day" in words[0] and words[2] == "warpBtn", words)
+    mu.shot("night-bubble")
+    mu.press("Make it day"); s = mu.state(); foc = mu.js("() => document.activeElement.id")
+    check("night: its button closes the bubble and starts the change", s["time"] == "day" and s["timeMoving"] and not s["bubble"] and foc == "view", [s["time"], s["bubble"], foc])
+    mu.tick(3.1); s = mu.state()
+    check("night: and it's day again", s["night"] == 0 and mu.js(LIGHTS)["sun"] == l0["pal"]["sun"] and mu.js("() => document.getElementById('timeBtn').textContent") == "Make it night", s["night"])
+    # every room at night, and how bright the rotunda is beside day
+    mu.m("time('night', true)")
+    night_views(mu, "night-")
+    mu.m("place(%s, %s, %s, 290)" % on_stair(2.4, 200, 9.2)); mu.tick(0.4); mu.shot("night-stair")
+    if Image:
+        ratios = dict((v, round(luma("night-" + v) / luma("day-" + v), 2)) for v in ["start", "patch", "west", "east"])
+        check("night: the rotunda is 70 to 90% as bright on screen as by day", all(0.7 <= r <= 0.9 for r in ratios.values()), ratios)
+    else: print("SKIP night: brightness and the motif's pixels (no Pillow)")
+    for view in ["view(-23.3, 2.2, 23.3, 45, -2)", "view(4, 2, -4, 200, -5)", "view(-6, 1.7, -2.5, 292.5, 5)"]:
+        mu.m(view); d = mu.m("sightDiff()")
+        check("night: hiding rooms out of sight changes no pixel (%s)" % view, d["pixels"] == 0 and d["calls"][0] <= 150, [d["pixels"], d["calls"]])
+    mu.m("follow()")
+    # the cape's motif: in the moonlit patch, in the open garden; not in a wing, on the balcony or in the twisting hall
+    def glow_at(call, settle=0.8):
+        mu.m(call); mu.tick(settle); return mu.state()["moonlight"]
+    g = glow_at("place(-4.5, 0, 3.5, 225)")
+    check("night: the motif glows in the moonlit patch", g == {"glow": 1, "ray": True}, g)
+    for name, call in [("under the dome away from the hole", "place(8, 0, -6, 0)"), ("on the balcony", "warp('balcony')"), ("in Depth", "warp('depth')"), ("in the twisting hall", "place(20, 0, 0, 90)")]:
+        g = glow_at(call)
+        check("night: the motif doesn't glow " + name, g == {"glow": 0, "ray": False}, g)
+    g = glow_at("place(%s, 0, %s, 225)" % (-33.0 * math.sin(math.radians(45)), 33.0 * math.cos(math.radians(45))))
+    check("night: the garden is open to the moon", g["ray"] and g["glow"] == 1, g)
+    # it fades over about 0.4 s, not at once
+    mu.m("place(-4.5, 0, 3.5, 225)"); mu.tick(0.8); mu.m("place(8, 0, -6, 0)"); mu.tick(0.2); g = mu.state()["moonlight"]
+    check("night: the glow fades over about 0.4 s", 0.3 < g["glow"] < 0.7 and not g["ray"], g)
+    if Image:
+        # its pixels: bright in the patch; put out by the shadow map when its points are moved into a roofed wing (High only)
+        FORCE = "() => { const E = APPSYCH_MUSEUM.engine, V = E.THREE.Vector3; E.moonlight = function () {}; E.traveler.moonlight(1, [0, 1, 2, 3, 4].map(i => new V(0.2 * i, 1.6, -25))); }"
+        mu.m("place(-5, 0, 3, 45)"); mu.m("cam(45, 12, 0.45)"); mu.tick(1.0)   # facing the moon: her back is in her own shadow, and it still glows
+        lit = motif(mu, "night-motif-lit")
+        mu.js("() => { window.__ml = APPSYCH_MUSEUM.engine.moonlight; }"); mu.js(FORCE); shaded = motif(mu, "night-motif-shaded")
+        mu.m("quality('low')"); low = motif(mu, "night-motif-low"); mu.m("quality('high')")
+        mu.js("() => { APPSYCH_MUSEUM.engine.moonlight = window.__ml; }")
+        check("night: the motif's pixels are bright in moonlight; the shadow map puts them out at High, not at Low", min(lit) > 215 and max(shaded) < min(lit) - 20 and min(low) > 215, [lit, shaded, low])
+    # saved: a reload opens at night
+    mu.page.reload(); mu.page.wait_for_function("window.__museum && window.__museum.state().ready", timeout=240000)
+    s = mu.state(); l = mu.js(LIGHTS)
+    check("night: a reload opens at night, the disc already turned", s["time"] == "night" and s["night"] == 1 and abs(l["disc"] - math.pi) < 0.001 and l["sun"] == l["pal"]["moon"], [s["time"], s["night"], l["disc"]])
+    mu.m("time('day', true)")
+    quiet(mu, "night")
+    mu.close()
+    # Low at night
+    mu = Museum(pw, args.base)
+    mu.m("quality('low')"); mu.m("time('night', true)")
+    night_views(mu, "night-low-", ["start", "patch", "garden", "depth"])
+    mu.m("place(-4.5, 0, 3.5, 225)"); mu.tick(0.8)
+    check("night: Low draws at night, and the motif glows by the ray alone", mu.state()["moonlight"] == {"glow": 1, "ray": True}, mu.state()["moonlight"])
+    mu.m("time('day', true)"); mu.m("quality('high')")
+    quiet(mu, "night at Low")
+    mu.close()
+    # reduced motion: a half-second fade, the disc the other way up at once
+    mu = Museum(pw, args.base, reduced=True)
+    mu.m("place(%s, 0, %s, 292.5)" % (DIAL_RING[0], DIAL_RING[2])); mu.tick(0.3)
+    mu.m("render()"); mu.page.keyboard.press("e"); mu.tick(0.1); a = mu.state(); l = mu.js(LIGHTS)
+    mu.tick(0.45); b = mu.state()
+    check("night, reduced motion: a half-second fade, and the disc is the other way up from the start", 0 < a["night"] < 0.3 and abs(l["disc"] - math.pi) < 0.001 and b["night"] == 1 and not b["timeMoving"], [a["night"], l["disc"], b["night"]])
+    mu.m("time('day', true)")
+    quiet(mu, "night under reduced motion")
+    mu.close()
+    # a phone: the prompt and the bubble's buttons
+    mu = Museum(pw, args.base, w=375, h=740, touch=True)
+    mu.m("place(%s, 0, %s, 292.5)" % (DIAL_RING[0], DIAL_RING[2])); mu.tick(0.5); mu.shot("night-phone-dial")
+    box = mu.page.locator("#prompt").bounding_box()
+    mu.page.locator("#prompt").tap(); s = mu.state()
+    check("night, phone: the prompt is 40 px and a tap turns the dial", box["height"] >= 40 and s["time"] == "night", [box, s["time"]])
+    mu.tick(3.1); mu.page.locator("#foxBtn").tap(); mu.tick(0.5); mu.shot("night-phone-bubble")
+    small = mu.js("() => [...document.querySelectorAll('#bubble button')].map(e => [e.textContent, Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(r => r[1] < 40 || r[2] < 40)")
+    scroll = mu.js("[document.documentElement.scrollHeight, window.innerHeight, document.documentElement.scrollWidth, window.innerWidth]")
+    check("night, phone: the bubble's three buttons are at least 40 px and nothing scrolls", not small and scroll[0] <= scroll[1] + 1 and scroll[2] <= scroll[3], [small, scroll])
+    mu.page.locator("#timeBtn").tap(); s = mu.state()
+    check("night, phone: a tap on the bubble's button changes it back", s["time"] == "day" and not s["bubble"], [s["time"], s["bubble"]])
+    quiet(mu, "night on a phone")
+    mu.close()
+
 def sight(pw):
     mu = Museum(pw, args.base, w=760, h=560)   # a small picture: every pixel of two frames is compared at each stop
     unmapped = [p for p in mu.m("problems()") if "no portals" in p["text"]]
@@ -904,7 +1050,8 @@ def sight(pw):
     mu.close()
     # the real draw loop: about 30 frames a second while nothing happens, the full rate as soon as something does
     mu = Museum(pw, args.base, w=760, h=560, still=False)
-    mu.page.wait_for_timeout(3500); idle = mu.state()["idle"]
+    try: mu.page.wait_for_function("window.__museum.state().idle", timeout=9000); idle = True   # the fox takes a couple of seconds to settle first
+    except Exception: idle = False
     mu.page.keyboard.down("KeyW"); mu.page.wait_for_timeout(600); moving = mu.state()["idle"]; mu.page.keyboard.up("KeyW")
     check("idle: the frame rate drops after 1.5 s with nothing happening, and comes back with a key", idle is True and moving is False, [idle, moving])
     quiet(mu, "idle")
@@ -1182,7 +1329,7 @@ def from_file(pw):
     quiet(mu, "file://")
     mu.close()
 
-GROUPS = [("engine", engine), ("cape", cape), ("garden", garden), ("light", light), ("motion", motion), ("attention", attention), ("stair", stair), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
+GROUPS = [("engine", engine), ("cape", cape), ("garden", garden), ("light", light), ("motion", motion), ("attention", attention), ("stair", stair), ("night", night), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
 with sync_playwright() as pw:
     for name, fn in GROUPS:
         if ONLY and name not in ONLY: continue

@@ -109,6 +109,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       (E.fps && !STILL ? Math.round(E.fps) + ' fps' + (E.idle ? ' (idle)' : '') + ' · ' : '') + E.frameMs.toFixed(1) + ' ms to submit' + (E.slow !== 1 ? ' · slow motion ×' + E.slow + ' (T)' : '') + '\n' +
       info.calls + ' draw calls · ' + (info.triangles / 1000).toFixed(1) + 'k triangles\n' +
       size.x + '×' + size.y + ' px (ratio ' + renderer.getPixelRatio().toFixed(2) + ') · ' + (E.quality === 'high' ? 'High' : 'Low') + (reducedMotion() ? ' · reduced motion' : '') + '\n' +
+      E.time + (E.timeMoving ? ' (changing, ' + E.night.toFixed(2) + ')' : '') + ' · moonlight on the cape ' + E.moonGlow.toFixed(2) + (E.night > 0.5 ? (E.moonRay ? ' (the ray reaches the moon)' : ' (the ray is blocked)') : '') + '\n' +
       (E.free ? 'free camera (V: back) ' : 'camera (V: free) ') + f1(camera.position.x) + ', ' + f1(camera.position.y) + ', ' + f1(camera.position.z) + ' facing ' + Math.round(deg) + '°' + (E.free ? '' : ' · ' + cam.cur.toFixed(1) + ' m back') + '\n' +
       'you: ' + (room ? room.name : 'outside the rooms') + ' · ' + f1(ctl.pos.x) + ', ' + ctl.pos.y.toFixed(2) + ', ' + f1(ctl.pos.z) + ' · up ' + ctl.up.toArray().map(function (v) { return v.toFixed(2); }).join(', ') + '\n' +
       ctl.speed.toFixed(1) + ' m/s' + (ctl.grounded ? '' : ' · in the air') + ' · fox (' + foxModel.root.userData.fox.tails + ' tails) ' + fox.pos.distanceTo(ctl.pos).toFixed(1) + ' m away' + (fox.sit > 0.5 ? ', sitting' : '') + '\n' +
@@ -171,7 +172,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
           shards: { found: E.shardsFound, carried: E.shardsCarried, placed: E.shardsPlaced, filling: !!E.filling,
             out: shardList.map(function (sh) { return { id: sh.id, state: sh.state, pos: r3(sh.pos), alpha: +sh.model.root.children[0].material.opacity.toFixed(2) }; }) },
           counter: $('shardCount').hidden ? null : $('shardNum').textContent,
-          sampler: E.sampler.value(), drawn: E.sightDrawn.slice(), idle: E.idle
+          sampler: E.sampler.value(), drawn: E.sightDrawn.slice(), idle: E.idle,
+          time: E.time, night: +E.night.toFixed(3), timeMoving: E.timeMoving, moonlight: { glow: +E.moonGlow.toFixed(3), ray: E.moonRay }
         };
       },
       sight: function (on) { E.sight.on = on !== false; return E.sight.on; },
@@ -212,6 +214,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       solve: function (id) { return solvePuzzle(byId(id)); },
       piece: function (i) { setPieceFocus(i); return E.pieceI; },
       quality: setQuality,
+      // day and night, as the dial does (instant: no change-over); with no argument, what it is
+      time: function (t, instant) { if (t) { E.setTime(t, !!instant); if (instant) E.step(0); } return E.time; },
       // slow(f) sets how fast the game's clock runs in the draw loop (1 is normal; T steps through ×1, ×0.25, ×0.1)
       slow: function (f) { if (f > 0) E.slow = f; return E.slow; },
       shapes: function (on) { showShapes(on !== false); },

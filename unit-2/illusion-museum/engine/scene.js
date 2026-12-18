@@ -4,7 +4,9 @@
    sky light, the lamps sharing LAMP_SLOTS real lights (updateLamps()), the kit (kit.js) and the
    collision world (collision.js), "up" for each place (upAt(), from the rooms' up(); floorDisc()
    lays a disc on the floor along it), which room a point is in (roomAt()), and the sun's shadow
-   box (fitShadow() once built, followShadow() each frame once the rooms outgrow SHADOW_MAX).
+   box (fitShadow() once built, followShadow() each frame once the rooms outgrow SHADOW_MAX), and
+   what day and night look like (applyTime(k): the same lights, fog and sky recoloured, k from 0
+   by day to 1 at night; engine/time.js owns the switch and eases k).
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine).
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
@@ -14,7 +16,16 @@
    everything is sunlit, so a roofed room outside it would be lit through its roof. Once the rooms
    outgrow it, the box keeps its size and follows the camera in light space, snapped to whole
    texels so edges don't crawl (the sun stays put); an axis that still fits stays centred.
+   Night is the day's lights recoloured, never a new light or shadow map (a new light recompiles
+   every shader): the sun becomes the moon from the same direction, the sky light turns cool and
+   a little stronger, the fog and the sky go dark blue, and the sky's shader swaps the sun's glare
+   for the moon's disc and stars. A room's or an exhibit's own unlit pieces follow through
+   ctx.time (the rotunda's shafts, dust and pools). Lamps, rings, the fox and shards don't change.
+   The sky's shader isn't tone mapped and writes its colours as they are, so the sky's palette
+   colours (day and night) are chosen by how they look on screen, not by their hex values.
    Where to change what: a new art colour, PAL_NAMES (and style.css); light strengths, SUN, HEMI;
+   how strong the moon and the night's sky light are, NIGHT; the stars and the moon's disc, the
+   sky's shader (STARS);
    pixel ratios, PIXEL_RATIO; what High and Low change, applyQuality() (and userData.quality tags
    in rooms and spaces); the shadow box, fitShadow(), followShadow(), SHADOW_MAX. */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E, M) {
@@ -23,11 +34,12 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
   E.aimSun = aimSun; E.applyQuality = applyQuality; E.fitShadow = fitShadow;
   E.floorDisc = floorDisc; E.followShadow = followShadow; E.qualityOf = qualityOf;
   E.reducedMotion = reducedMotion; E.roomAt = roomAt; E.setQuality = setQuality; E.upAt = upAt;
-  E.updateLamps = updateLamps;
+  E.updateLamps = updateLamps; E.applyTime = applyTime;
 
   var PIXEL_RATIO = { high: 1.5, low: 1 };   // caps
   var HEMI = { high: 0.95, low: 1.15 };      // Low has no sun, so the sky light makes up for it
   var SUN = 3.4;
+  var NIGHT = { sun: 0.5, hemi: 1.12 };   // at night: the moon's strength as a share of the sun's, and the sky light's of its own by day
   var LAMP_SLOTS = 4;         // real lights for the lamps nearest the camera (a fixed number: no shader recompiles)
   var SHADOW_MAX = 90;        // the sun's shadow box grows to fit the rooms, up to this size (m); past it, it follows the camera
   var QUALITY_KEY = 'illusion-museum.quality';
@@ -44,7 +56,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     'zoe-drum', 'zoe-trim', 'zoe-paper', 'zoe-ink', 'zoe-ink-far', 'zoe-line',
     'attn-dove', 'attn-crow', 'attn-wall', 'attn-penguin', 'attn-belly', 'attn-beak', 'attn-umbrella',
     'garden-lawn', 'garden-lawn-deep', 'garden-hedge', 'garden-basalt', 'garden-plaster', 'garden-pebble', 'garden-soil',
-    'garden-water', 'garden-water-deep', 'garden-petal-moon', 'garden-petal-dusk', 'garden-petal-sun', 'garden-petal-rose'];
+    'garden-water', 'garden-water-deep', 'garden-petal-moon', 'garden-petal-dusk', 'garden-petal-sun', 'garden-petal-rose',
+    'night-sky-top', 'night-sky-horizon', 'night-sky-light', 'night-bounce', 'night-moon', 'night-haze', 'night-shaft',
+    'night-disc', 'night-star', 'night-motif', 'dial-day', 'dial-night'];
   var pal = {};
   (function () {
     var cs = getComputedStyle(document.documentElement);
@@ -68,14 +82,34 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
   scene.background = pal.skyHorizon.clone();
   scene.fog = new THREE.Fog(pal.haze, 32, 115);
 
-  var sunDir = new V3(0.6, 0.66, -0.45).normalize();   // toward the sun; the hub aims it through the dome
+  var sunDir = new V3(0.6, 0.66, -0.45).normalize();   // toward the sun (at night, the moon); the hub aims it through the dome
+  /* The sky: a gradient with the sun's glare by day; at night (night: 0 to 1) the moon's disc where the sun was and
+     stars. Stars: the sky is cut into squares like the faces of a cube (STARS.n a face's side), each square has at most
+     one star, somewhere in its middle (so a star never crosses a square's edge), more often where a cube's squares are
+     bigger on the sky, so the stars are spread evenly. A star is at least a pixel and a bit wide (fwidth), or it would
+     flicker as the camera turns; none twinkle */
+  var STARS = { n: 48, share: 0.2, size: 0.0016 };   // squares across a face; the share of them with a star (at a face's middle); a star's radius (radians)
+  var skyU = { top: { value: pal.skyTop.clone() }, horizon: { value: pal.skyHorizon.clone() }, sunDir: { value: sunDir }, sunCol: { value: pal.sun },
+    night: { value: 0 }, moonCol: { value: pal.nightDisc }, starCol: { value: pal.nightStar } };
   var sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, fog: false, depthWrite: false,
-    uniforms: { top: { value: pal.skyTop }, horizon: { value: pal.skyHorizon }, sunDir: { value: sunDir }, sunCol: { value: pal.sun } },
+    uniforms: skyU,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 horizon; uniform vec3 sunDir; uniform vec3 sunCol; varying vec3 vDir;' +
-      'void main(){ float h = clamp(vDir.y,0.0,1.0); vec3 c = mix(horizon, top, pow(h,0.55));' +
-      ' float s = max(dot(normalize(vDir), normalize(sunDir)),0.0); c += sunCol * (pow(s,600.0)*2.0 + pow(s,12.0)*0.35);' +
+    fragmentShader: 'uniform vec3 top; uniform vec3 horizon; uniform vec3 sunDir; uniform vec3 sunCol; uniform float night; uniform vec3 moonCol; uniform vec3 starCol; varying vec3 vDir;' +
+      'float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }' +
+      'float stars(vec3 d){ vec3 a = abs(d); float m = max(a.x, max(a.y, a.z)); vec2 uv; float face; float sg;' +
+      ' if (m == a.y) { uv = d.xz / a.y; sg = sign(d.y); face = 0.0; } else if (m == a.x) { uv = d.yz / a.x; sg = sign(d.x); face = 2.0; } else { uv = d.xy / a.z; sg = sign(d.z); face = 4.0; }' +
+      ' float n = ' + (STARS.n / 2).toFixed(1) + '; vec2 cell = floor(uv * n); vec2 id = cell + (face + 0.5 - 0.5 * sg) * 71.0;' +
+      ' vec2 suv = (cell + 0.2 + 0.6 * vec2(hash(id + 1.7), hash(id + 9.2))) / n; float w = 1.0 + dot(suv, suv);' +
+      ' if (hash(id) > ' + STARS.share.toFixed(3) + ' * pow(w, -1.5)) return 0.0;' +
+      ' vec3 sd = normalize(face < 1.0 ? vec3(suv.x, sg, suv.y) : face < 3.0 ? vec3(sg, suv.x, suv.y) : vec3(suv.x, suv.y, sg));' +
+      ' float b = 0.22 + 0.78 * pow(hash(id + 3.1), 3.0); float r = max(' + STARS.size.toFixed(5) + ' * (0.75 + 0.8 * b), length(fwidth(d)) * 1.15);' +
+      ' return smoothstep(r, r * 0.3, length(d - sd)) * b; }' +
+      'void main(){ vec3 d = normalize(vDir); float h = clamp(vDir.y,0.0,1.0); vec3 c = mix(horizon, top, pow(h,0.55));' +
+      ' vec3 sn = normalize(sunDir); float s = max(dot(d, sn),0.0); c += sunCol * (pow(s,600.0)*2.0 + pow(s,12.0)*0.35) * (1.0 - night);' +
+      ' if (night > 0.0) { float ang = length(d - sn);' +
+      '  c += starCol * stars(d) * night * smoothstep(0.0, 0.14, d.y) * smoothstep(0.07, 0.16, ang);' +
+      '  c += moonCol * (pow(s, 140.0) * 0.32 + pow(s, 16.0) * 0.07) * night; c = mix(c, moonCol, smoothstep(0.041, 0.037, ang) * night); }' +
       ' gl_FragColor = vec4(c,1.0); }'
   }));
   sky.renderOrder = -1;
@@ -89,7 +123,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
   sun.shadow.normalBias = 0.04;
   scene.add(hemi, sun, sun.target);
   hemi.layers.enable(1);
-sun.layers.enable(1);   // they light an exhibit's own view too (alone views: layer 1)
+  sun.layers.enable(1);   // they light an exhibit's own view too (alone views: layer 1)
   function aimSun(dir, target) {
     sunDir.copy(dir).normalize();
     sun.target.position.copy(target);
@@ -159,7 +193,7 @@ sun.layers.enable(1);   // they light an exhibit's own view too (alone views: la
     renderer.shadowMap.enabled = high;
     sun.castShadow = high;
     sun.visible = high;
-    hemi.intensity = HEMI[E.quality];
+    hemi.intensity = HEMI[E.quality] * (1 + (NIGHT.hemi - 1) * E.night);
     qualityOf(scene);
     E.shows.forEach(function (s) { if (s.space) qualityOf(s.space.scene); });
     qualityBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-quality') === E.quality ? 'true' : 'false'); });
@@ -183,6 +217,31 @@ sun.layers.enable(1);   // they light an exhibit's own view too (alone views: la
     b.addEventListener('click', function () { setQuality(b.getAttribute('data-quality')); });
   });
   qualityBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-quality') === E.quality ? 'true' : 'false'); });
+
+  /* ---------- Day and night: the same lights, fog and sky, recoloured (k: 0 by day, 1 at night) ----------
+     Called with every step of the change-over (engine/time.js eases k) and once at the start: colours and uniforms
+     only, so nothing recompiles. script.js's step() sets the sun's strength from E.sunPower each frame. Rooms and
+     exhibits with unlit pieces of their own that should follow register a function (ctx.time: E.timeHooks) */
+  E.night = 0; E.sunPower = SUN; E.timeHooks = [];
+  // what the sky light at night is of the day's, channel by channel: an unlit piece's day colour times this sits
+  // beside lit stone in shade at night as it does by day (given to ctx.time's functions, eased from white)
+  var NIGHT_TINT = pal.nightSkyLight.clone().multiplyScalar(NIGHT.hemi), _tint = new THREE.Color();
+  NIGHT_TINT.r /= pal.skyLight.r; NIGHT_TINT.g /= pal.skyLight.g; NIGHT_TINT.b /= pal.skyLight.b;
+  function applyTime(k) {
+    E.night = k;
+    sun.color.copy(pal.sun).lerp(pal.nightMoon, k);
+    E.sunPower = SUN * (1 + (NIGHT.sun - 1) * k);
+    hemi.color.copy(pal.skyLight).lerp(pal.nightSkyLight, k);
+    hemi.groundColor.copy(pal.bounce).lerp(pal.nightBounce, k);
+    hemi.intensity = HEMI[E.quality] * (1 + (NIGHT.hemi - 1) * k);
+    scene.fog.color.copy(pal.haze).lerp(pal.nightHaze, k);
+    scene.background.copy(pal.skyHorizon).lerp(pal.nightSkyHorizon, k);   // changed in place: script.js keeps it as the sky's background
+    skyU.top.value.copy(pal.skyTop).lerp(pal.nightSkyTop, k);
+    skyU.horizon.value.copy(pal.skyHorizon).lerp(pal.nightSkyHorizon, k);
+    skyU.night.value = k;
+    _tint.setRGB(1, 1, 1).lerp(NIGHT_TINT, k);
+    for (var i = 0; i < E.timeHooks.length; i++) E.timeHooks[i](k, _tint);
+  }
 
   // a square plane lying on the floor at p (along "up" there), raised by lift
   var _fq2 = new Q(), _fu2 = new V3();
@@ -234,5 +293,5 @@ sun.layers.enable(1);   // they light an exhibit's own view too (alone views: la
   }
 
   E.SUN = SUN; E.WORLD_UP = WORLD_UP; E.hemi = hemi; E.kit = kit; E.lamps = lamps; E.pal = pal;
-  E.scene = scene; E.sky = sky; E.sun = sun; E.world = world;
+  E.scene = scene; E.sky = sky; E.sun = sun; E.sunDir = sunDir; E.world = world;
 });

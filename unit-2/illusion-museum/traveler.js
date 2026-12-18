@@ -14,6 +14,13 @@
  *   capeVerts   the back cape's vertex positions as they are now (x, y, z for each of its
  *            25 × 17 vertices), for the saved test script
  *   sleeveVerts   the same for each sleeve (her left, then her right; 19 × 17 vertices each)
+ *   moonlight(glow, points)   the cape's motif glows in moonlight (engine/time.js decides when):
+ *            glow from 0 (none: by day, in a wing) to 1; points, five THREE.Vector3s in world
+ *            coordinates round her back, a little toward the moon. Where the sun's (the moon's)
+ *            shadow map is on (High), the glow is dimmed by the share of those points that are
+ *            in shadow, so it fades as she walks into a column's shadow; where it's off (Low),
+ *            glow alone decides. Only the motif's own pixels glow (the rest of its strip is cut
+ *            away by alphaTest), in --art-night-motif
  * }
  * Colours: the --art-robe-*, --art-legs, --art-hood-shade and --art-eyes group in style.css
  * (pal, camelCase without the prefix).
@@ -118,9 +125,23 @@
 
     /* ---------- Materials ---------- */
     var motifMat = new THREE.MeshLambertMaterial({ map: motifTex, alphaTest: 0.5 });
+    // its glow in moonlight (header, moonlight()): the uniforms are shared by every program the material gets (a
+    // quality change compiles a new one). The shadow map is read at five points the engine gives, not at the motif's
+    // own pixels: her back is in her own shadow whenever she faces the moon
+    var GLOW_N = 5, GLOW_POWER = 1.35;   // points read in the shadow map; how bright the glow is at its fullest (the tone mapping squeezes what's over 1)
+    var glowU = { glow: { value: 0 }, glowCol: { value: (pal.nightMotif || pal.robeMotif).clone().multiplyScalar(GLOW_POWER) }, glowPts: { value: [] } };
+    for (var gi = 0; gi < GLOW_N; gi++) glowU.glowPts.value.push(new V3());
+    var SHADED = '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0';
     motifMat.onBeforeCompile = function (sh) {   // cut off along the cape's angled edge: vertices carry their height above that line
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float cut; varying float vCut;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vCut = cut;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCut;').replace('#include <map_fragment>', 'if (vCut < 0.0) discard;\n#include <map_fragment>');
+      sh.uniforms.glow = glowU.glow; sh.uniforms.glowCol = glowU.glowCol; sh.uniforms.glowPts = glowU.glowPts;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float cut; varying float vCut;\n' + SHADED + '\nuniform vec3 glowPts[' + GLOW_N + ']; varying vec4 vGlow[' + GLOW_N + '];\n#endif')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n vCut = cut;')
+        .replace('#include <shadowmap_vertex>', '#include <shadowmap_vertex>\n' + SHADED + '\n for (int gi = 0; gi < ' + GLOW_N + '; gi++) vGlow[gi] = directionalShadowMatrix[0] * vec4(glowPts[gi], 1.0);\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCut; uniform float glow; uniform vec3 glowCol;\n' + SHADED + '\nvarying vec4 vGlow[' + GLOW_N + '];\n#endif')
+        .replace('#include <map_fragment>', 'if (vCut < 0.0) discard;\n#include <map_fragment>')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if (glow > 0.0) { float gk = glow;\n' + SHADED + '\n float gs = 0.0;' +
+          ' for (int gi = 0; gi < ' + GLOW_N + '; gi++) gs += getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, 1.0, directionalLightShadows[0].shadowBias, directionalLightShadows[0].shadowRadius, vGlow[gi]);' +
+          ' gk *= gs / ' + GLOW_N + '.0;\n#endif\n totalEmissiveRadiance += glowCol * gk; }');
     };
     motifMat.customProgramCacheKey = function () { return 'traveler-motif'; };
     function shadedInside(mat, key) {   // the insides of the robe, sleeves, hood and capes are in shadow
@@ -668,7 +689,11 @@
 
     // capeVerts: the back cape's positions (x, y, z for each of its 25 × 17 vertices), for the saved test script
     return { root: root, height: 1.6, update: update, capeVerts: cape[0].geo.attributes.position.array,
-      sleeveVerts: sleeves.map(function (sl) { return sl.geo.attributes.position.array; }) };
+      sleeveVerts: sleeves.map(function (sl) { return sl.geo.attributes.position.array; }),
+      moonlight: function (glow, points) {
+        glowU.glow.value = glow;
+        if (points) for (var i = 0; i < GLOW_N; i++) glowU.glowPts.value[i].copy(points[i]);
+      } };
   }
 
   /* A statue of the Traveler (header, statue()): a fresh copy posed at rest, merged, then disposed */

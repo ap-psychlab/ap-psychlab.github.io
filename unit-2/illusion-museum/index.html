@@ -23,6 +23,7 @@
 <script src="fox.js" defer></script>
 <script src="moon.js" defer></script>
 <script src="directory.js" defer></script>
+<script src="dial.js" defer></script>
 <script src="rooms/hub.js" defer></script>
 <script src="rooms/depth.js" defer></script>
 <script src="rooms/twisting-hall.js" defer></script>
@@ -49,6 +50,7 @@
 <script src="engine/companion.js" defer></script>
 <script src="engine/exhibits.js" defer></script>
 <script src="engine/puzzles.js" defer></script>
+<script src="engine/time.js" defer></script>
 <script src="engine/sampler.js" defer></script>
 <script src="engine/input.js" defer></script>
 <script src="engine/dev.js" defer></script>
@@ -119,9 +121,10 @@
     <button class="btn prompt" type="button" id="prompt" hidden><kbd class="key-chip" aria-hidden="true">E</kbd><span id="promptText"></span></button>
 
     <div class="bubble" id="bubble" role="dialog" aria-labelledby="bubbleText" hidden>
-      <p id="bubbleText">Need a shortcut? I can take you to any room in the hall.</p>
+      <p id="bubbleText">Need a shortcut? I can take you to any room in the hall, or change <span id="bubbleTime">day to night</span>.</p>
       <div class="row">
         <button class="btn" type="button" id="warpBtn">Warp…</button>
+        <button class="btn alt" type="button" id="timeBtn">Make it night</button>
         <button class="btn ghost" type="button" id="bubbleClose">Never mind</button>
       </div>
     </div>

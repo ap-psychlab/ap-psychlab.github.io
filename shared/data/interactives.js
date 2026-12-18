@@ -123,7 +123,7 @@ window.APPSYCH_INTERACTIVES = [
     howTo: [
       "Walk with W A S D or the arrow keys (on a touch screen, drag on the left half). Drag to turn the camera.",
       "Step into a glowing ring and press E (or tap the prompt) to see an illusion from the spot where it works, then Reveal it to see what's really going on.",
-      "Talk to the fox (F) to warp to any room.",
+      "Talk to the fox (F) to warp to any room or to change day to night.",
       "Some spots hide puzzles. Solve one to earn a moon shard, then place your shards in the moon circle in the middle of the rotunda."
     ]
   },
