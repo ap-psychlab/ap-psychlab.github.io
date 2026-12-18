@@ -8,8 +8,7 @@
  *   normal(o)  a normal curve: the 68–95–99.7 bands, the share in each part, shaded areas (for a
  *              percentile rank), marks, and grains (dots that fall in under the curve).
  *   dots(o)    one or more rows of stacked dots on a shared number line, with the looks for a
- *              mode (a column of light), a mean (a pivot under the line), a range (a bracket) and
- *              a standard deviation (a whisker).
+ *              mean (a dashed line), a range (a bracket) and a standard deviation (a whisker).
  *   line(o)    scores over time (regression toward the mean).
  *
  * Every animated value is a number in the options (an opacity or a progress from 0 to 1), so the
@@ -318,9 +317,7 @@
 
   /* ---------- Rows of stacked dots on a number line ----------
      o: id, W, H, min, max, step (a stack per step), ticks [v], xTitle, r (largest dot radius),
-        pivot { v, alpha, text } (the mean as a balance point, under the line),
         rows [{ label, values, alpha, lit(v, i) → opacity, fill(v, i) → color,
-                shimmer { v, alpha, text }   a column of light on one stack (the mode)
                 line { v, alpha, text }      a dashed line through the row (a mean)
                 bracket { a, b, alpha, text } under the row (the range)
                 whisker { mu, sd, alpha, text } one sd either side of the mean }] */
@@ -328,9 +325,9 @@
     const W = o.W, H = o.H, id = o.id || 'd', mL = 16, mR = 16, pw = W - mL - mR;
     const X = v => mL + (v - o.min) / (o.max - o.min) * pw;
     const foot = o.rows.map(r => (r.bracket ? 40 : 0) + (r.whisker ? 24 : 0));
-    const bottom = 26 + (o.pivot ? 32 : 0) + (o.xTitle ? 22 : 0) + 4, topPad = 6;
+    const bottom = 26 + (o.xTitle ? 22 : 0) + 4, topPad = 6;
     const rowH = (H - bottom - topPad - foot.reduce((a, b) => a + b, 0)) / o.rows.length;
-    let out = '<defs>' + glow(id + 'g', 3) + '<linearGradient id="' + id + 's" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--latest);stop-opacity:0"/><stop offset=".55" style="stop-color:var(--latest);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--latest);stop-opacity:.06"/></linearGradient></defs>';
+    let out = '<defs>' + glow(id + 'g', 3) + '</defs>';
     let y0 = topPad, lastBase = 0;
     o.rows.forEach(function (row, ri) {
       const base = y0 + rowH, stacks = {};
@@ -347,10 +344,6 @@
       });
       const ra = row.alpha != null ? row.alpha : 1;
       out += '<g opacity="' + f1x(ra) + '">';
-      if (row.shimmer && row.shimmer.alpha > 0) {
-        const s = row.shimmer, x = X(s.v);
-        out += '<g opacity="' + f1x(s.alpha) + '"><rect x="' + f1(x - r - 5) + '" y="' + f1(y0 + head) + '" width="' + f1(2 * r + 10) + '" height="' + f1(rowH - head) + '" rx="' + f1(r + 5) + '" fill="url(#' + id + 's)"/>' + plate(x, y0 + head - 2, s.text) + '</g>';
-      }
       out += '<line x1="' + mL + '" x2="' + (W - mR) + '" y1="' + f1(base) + '" y2="' + f1(base) + '" stroke="' + LINE + '" stroke-width="2"/>';
       out += '<g filter="url(#' + id + 'g)">' + g + '</g>';
       if (row.label) out += text(mL, y0 + 15, row.label, { anchor: 'start', bold: true });
@@ -380,11 +373,6 @@
     (o.ticks || []).forEach(function (v) {
       out += '<line x1="' + f1(X(v)) + '" x2="' + f1(X(v)) + '" y1="' + f1(lastBase) + '" y2="' + f1(lastBase + 4) + '" stroke="' + MUTED + '" stroke-width="1.5"/>' + text(X(v), ty, v, { size: FS_S, fill: MUTED });
     });
-    if (o.pivot && o.pivot.alpha > 0) {
-      const x = X(o.pivot.v), y = ty + 6;
-      out += '<g opacity="' + f1x(o.pivot.alpha) + '"><path d="M' + f1(x) + ' ' + y + 'l10 16h-20z" fill="' + ND.ramp(1, 0.35) + '" stroke="' + ND.ramp(1) + '" stroke-width="2" stroke-linejoin="round" filter="url(#' + id + 'g)"/>' +
-        text(x + 16, y + 15, o.pivot.text, { anchor: 'start', size: x + 16 + o.pivot.text.length * 7.4 > W ? 12 : 14, bold: true }) + '</g>';
-    }
     if (o.xTitle) out += text(W / 2, H - 6, o.xTitle, { fill: MUTED });
     return { html: out, H: H, X: X };
   }

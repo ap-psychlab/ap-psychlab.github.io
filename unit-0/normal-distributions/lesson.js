@@ -12,8 +12,9 @@
  * api). A turn with one button that moves it forward (Drop, Count, Next question) names it with
  * api.nudge(btn) so the player can pulse it when the student waits; answer choices are never named.
  * Pacing: a slide's lead and a line's pause (player.js) give new information on the stage time
- * alone before the next words. Scenes draw either on the board (useBoard: board.js, with its histogram underneath) or as
- * a chart (useChart: a function that returns charts.js markup from the scene's numbers).
+ * alone before the next words. Scenes draw either on the board (useBoard: board.js, with its histogram underneath), as
+ * a chart (useChart: a function that returns charts.js markup from the scene's numbers) or as
+ * number tiles (useTiles: HTML in the extras strip; see TILES below).
  *
  * Animation: v holds a scene's numbers (opacities, progress). tw(key, to, ms) eases one, after(ms,
  * fn) runs something later, and both run on the stage clock (tick(dt), driven by the player), so
@@ -51,7 +52,10 @@
 
   /* ---------- Made-up data sets ---------- */
   const rep = o => Object.keys(o).reduce((a, k) => a.concat(new Array(o[k]).fill(+k)), []).sort((a, b) => a - b);
-  const CENTER7 = [3, 4, 5, 5, 5, 6, 7], CENTER9 = [3, 4, 4, 5, 5, 5, 6, 6, 7];
+  // Slides 3-1 and 3-2: plain scores on tiles, not a chart. In each set the mode, median and mean
+  // are three different numbers (1, 2, 3 and 2, 3, 4): in the first version all three were 5, so
+  // students couldn't tell them apart. Each set has an odd number of scores (one middle score).
+  const CENTER5 = [1, 1, 2, 4, 7], CENTER7 = [1, 2, 2, 3, 4, 6, 10];
   // Two classes with the same mean (75): standard deviations of exactly 4 and 8, ranges 16 and 32
   const CLASS_A = rep({ 67: 1, 69: 2, 71: 3, 73: 4, 75: 5, 77: 4, 79: 3, 81: 2, 83: 1 });
   const CLASS_B = rep({ 59: 1, 63: 2, 67: 3, 71: 4, 75: 5, 79: 4, 83: 3, 87: 2, 91: 1 });
@@ -157,14 +161,23 @@
       { t: 'It is symmetric, which means the left side mirrors the right side.', ms: 5600, pause: 800 },   // the fold
       'Scores far from the middle are rare on both sides.'] },
 
+    // 3-1: one line per step, so each is spoken as the tiles show it. Pauses: the tiles before the
+    // first term; each result once it is found (the lit or ringed tile and its number).
     { id: '3-1', chapter: 3, title: 'Mean, median and mode', scene: 'center', lines: [
       'Three numbers describe the center of a distribution. They are called measures of central tendency.',
-      'The mode is the most common score. Here, that’s 5.',
-      { t: 'The median is the middle score when the scores are in order. Here, the fourth of seven scores is 5.', ms: 7400 },
-      'The mean is the average. Add the scores and divide by how many there are. 35 divided by 7 is 5.'],
-      note: '<b>Mode:</b> the most common score<br><b>Median:</b> the middle score, in order<br><b>Mean:</b> add the scores, then divide' },
-    { id: '3-2', chapter: 3, title: 'Find the center', scene: 'center9', lines: [
-      'Now you try. Here are nine scores, in order.'],
+      { t: 'Here are five scores, in order.', pause: 800 },
+      'The mode is the most common score.',
+      { t: 'Here, the score 1 appears twice, so the mode is 1.', pause: 800 },
+      'The median is the middle score when the scores are in order.',
+      { t: 'To find it, cross off one score from each end until one is left.', ms: 4600, wait: true },   // two pairs, one after the other
+      { t: 'The score that is left is the median. Here, the median is 2.', pause: 800 },
+      'The mean is the average. Add the scores, then divide by how many there are.',
+      { t: 'These scores add up to 15.', ms: 3000 },
+      { t: 'There are 5 scores, and 15 divided by 5 is 3. So the mean is 3.', ms: 6400, pause: 800 },
+      'For these scores, the mode, median and mean are three different numbers.'],
+      note: '<b>Mode:</b> the most common score<br><b>Median:</b> the middle score, in order<br><b>Mean:</b> add the scores, then divide<br>With an even number of scores, the median is halfway between the two middle scores.' },
+    { id: '3-2', chapter: 3, title: 'Find the center', scene: 'center7', lines: [
+      'Here are seven scores, in order.'],
       turn: { prompt: 'Tap the mode.', more: ['Now tap the median.', 'Which is the mean?'], custom: true } },
     { id: '3-3', chapter: 3, title: 'In a normal curve, all three match', scene: 'match', lines: [
       'Here are your 1,000 beads again.',
@@ -346,6 +359,12 @@
       dom.extra.innerHTML = extraHtml || ''; dom.extra.hidden = !extraHtml;
       dirty = true;
     }
+    // A picture made of HTML in the extras strip, with no chart above it (the number tiles)
+    function useTiles(html) {
+      mode = 'chart'; render = null;
+      show(dom.canvas, false); show(dom.hist, false); show(dom.chart, false);
+      dom.chart.innerHTML = ''; dom.extra.innerHTML = html; dom.extra.hidden = false;
+    }
     function drawChart() {
       dirty = false;
       if (mode !== 'chart' || !render) return;
@@ -404,6 +423,42 @@
     }
     // The areas of the 1,000-bead histogram that slides 2-1 and 2-2 name
     const zones = (common, rare) => [{ lo: 4, hi: 6, t: 1, text: 'Common', alpha: common }, { lo: 0, hi: 2, t: 0.12, text: 'Rare', alpha: rare }, { lo: 8, hi: 10, t: 0.12, text: 'Rare', alpha: rare }];
+    // Number tiles (slides 3-1 and 3-2, the quick check's median question): the scores in a row;
+    // with o.results, two lines of arithmetic for the mean and a results row (Mode, Median, Mean)
+    // that fills in as each is found. HTML, not a chart, because on 3-2 the tiles are buttons
+    // (o.buttons). The motion is CSS (style.css: a tile slides in, lights, is crossed off or
+    // ringed; a line of arithmetic writes itself); the stage's clock only says when, so pausing
+    // holds the next step but not a transition under way. o.wait: the tiles start out of sight.
+    function tilesHtml(values, o) {
+      o = o || {};
+      const cell = (s, k) => o.buttons
+        ? '<button class="tile" type="button" aria-label="Score ' + s + ', number ' + (k + 1) + ' in order">' + s + '</button>'
+        : '<span class="tile' + (o.wait ? ' wait' : '') + '">' + s + '</span>';
+      return '<div class="tiles"><div class="tile-row" role="group" aria-label="The scores in order">' + values.map(cell).join('') + '</div>' +
+        (o.results ? '<p class="eq" data-eq="0">&nbsp;</p><p class="eq" data-eq="1">&nbsp;</p><div class="results">' +
+          ['Mode', 'Median', 'Mean'].map(n => '<div class="res" data-r="' + n.toLowerCase() + '"><span class="res-k">' + n + '</span><span class="res-v">?</span></div>').join('') + '</div>' : '') + '</div>';
+    }
+    const TILES = {
+      all: () => Array.prototype.slice.call(dom.extra.querySelectorAll('.tile')),
+      // Marks: hot (lit), off (crossed off), mid (ringed); wait is a tile not yet slid in
+      add: function (cls, list) { const t = this.all(); list.forEach(k => { if (t[k]) t[k].classList.add(cls); }); },
+      show: function (k) { const t = this.all()[k]; if (t) t.classList.remove('wait'); },
+      rest: function () { this.all().forEach(t => t.classList.remove('hot', 'off', 'mid')); },
+      // Line n (0 or 1) of the arithmetic writes itself
+      eq: function (n, s) {
+        const e = dom.extra.querySelector('[data-eq="' + n + '"]');
+        if (!e) return;
+        e.classList.remove('write'); e.textContent = s || '\u00a0';
+        if (s) { void e.offsetWidth; e.classList.add('write'); }
+      },
+      // A result: lit while it is the one being found; val fills it in
+      res: function (name, on, val) {
+        const e = dom.extra.querySelector('[data-r="' + name + '"]');
+        if (!e) return;
+        e.classList.toggle('on', !!on);
+        if (val != null) { e.querySelector('.res-v').textContent = val; e.classList.add('set'); }
+      }
+    };
     function button(body, label, cls) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = cls || 'btn'; b.textContent = label;
@@ -621,28 +676,65 @@
         }
       },
 
+      // 3-1: the tiles slide in, then each measure in turn: its result lights, the tiles show how
+      // it is found, and the result fills in as the voice reaches it (worked out from the
+      // recordings' lengths; the voice wasn't timed word by word)
       center: {
-        legend: ['dots'], values: CENTER7,
-        chart: function (W, H) {
-          return CH.dots({ id: 'lc', W: W, H: Math.min(H, W * 0.62 + 60), min: 2, max: 8, step: 1, ticks: [2, 3, 4, 5, 6, 7, 8], xTitle: 'Score', r: 16,
-            pivot: { v: 5, alpha: v.mn || 0, text: 'Mean: the balance point' },
-            rows: [{ values: this.values, shimmer: { v: 5, alpha: v.mo || 0, text: 'Mode' } }] });
-        },
-        beads: function (tag) {
-          return '<div class="bead-row" role="group" aria-label="The scores in order">' + this.values.map((s, k) => '<' + tag + ' class="bead" data-i="' + k + '"' + (tag === 'button' ? ' type="button" aria-label="Score ' + s + ', number ' + (k + 1) + ' in order"' : '') + '>' + s + '</' + tag + '>').join('') + '</div><p class="eq" id="lsEq">&nbsp;</p>';
-        },
-        mark: function (cls, list) { Array.prototype.forEach.call(dom.extra.querySelectorAll('.bead'), (b, k) => { ['hot', 'off', 'mid'].forEach(c => b.classList.remove(c)); if (list && list.indexOf(k) >= 0) b.classList.add(cls); }); },
-        eq: function (s) { const e = document.getElementById('lsEq'); if (e) e.textContent = s || ' '; },
-        enter: function () { useChart(this.chart.bind(this), this.beads('span')); },
+        legend: [], values: CENTER5,
+        enter: function () { useTiles(tilesHtml(this.values, { wait: true, results: true })); },
         cue: function (i) {
-          const me = this, bead = k => dom.extra.querySelectorAll('.bead')[k];
-          if (i === 1) { tw('mo', 1, 500); me.mark('hot', [2, 3, 4]); me.eq('Mode: 5 appears three times'); }
-          if (i === 2) {
-            tw('mo', 0.3, 300); me.mark(); me.eq('Median: cross off pairs from both ends');
-            [[0, 6], [1, 5], [2, 4]].forEach((pr, j) => after(900 + j * 900, () => pr.forEach(k => bead(k).classList.add('off'))));
-            after(3700, function () { bead(3).classList.add('mid'); me.eq('Median: the middle score is 5'); });
-          }
-          if (i === 3) { me.mark(); me.eq('Mean: 3 + 4 + 5 + 5 + 5 + 6 + 7 = 35, and 35 ' + DIV + ' 7 = 5'); tw('mn', 1, 600); }
+          const T = TILES, n = this.values.length;
+          if (i === 1) for (let k = 0; k < n; k++) after(k * 160, () => T.show(k));
+          if (i === 2) T.res('mode', true);
+          if (i === 3) { T.add('hot', [0, 1]); after(1900, () => T.res('mode', true, '1')); }
+          if (i === 4) { T.rest(); T.res('mode', false); T.res('median', true); }
+          if (i === 5) { after(900, () => T.add('off', [0, n - 1])); after(2200, () => T.add('off', [1, n - 2])); }
+          if (i === 6) { T.add('mid', [2]); after(2400, () => T.res('median', true, '2')); }
+          if (i === 7) { T.rest(); T.res('median', false); T.res('mean', true); }
+          if (i === 8) T.eq(0, this.values.join(' + ') + ' = 15');
+          if (i === 9) { after(1200, () => T.eq(1, '15 ' + DIV + ' 5 = 3')); after(3800, () => T.res('mean', true, '3')); }
+          if (i === 10) { T.res('mode', true); T.res('median', true); }
+        }
+      },
+
+      // 3-2: the same tiles as buttons. A lit result is the one being asked for.
+      center7: {
+        legend: [], values: CENTER7,
+        enter: function () { useTiles(tilesHtml(this.values, { buttons: true, results: true })); },
+        cue: function () {},
+        turn: function (body, api) {
+          const T = TILES, vals = this.values, tiles = T.all(), mid = (vals.length - 1) / 2;
+          let step = 0;
+          const mean = function () {
+            step = 3; T.rest(); T.res('median', false); T.res('mean', true);
+            api.prompt(3); T.eq(0, vals.join(' + ') + ' = 28');
+            after(1000, () => { if (step === 3) T.eq(1, 'There are 7 scores'); });
+            const wrong = 'Divide the total, 28, by the number of scores, 7.';
+            F.box = api.choices(body, [{ t: '3', fb: wrong }, { t: '3.5', fb: wrong }, { t: '4', ok: true }, { t: '4.5', fb: wrong }],
+              { onRight: function () {
+                step = 4; T.eq(1, '28 ' + DIV + ' 7 = 4'); T.res('mean', true, '4'); T.res('mode', true); T.res('median', true);
+                api.done('The mode is 2, the median is 3 and the mean is 4. The three measures don’t have to match.');
+              } });
+          };
+          const tap = function (k) {
+            api.wake();
+            if (step === 0) {
+              if (vals[k] !== 2) { api.say('Look for the score that appears most often.', 'bad'); return; }
+              step = 1; T.add('hot', [1, 2]); T.res('mode', false, '2'); T.res('median', true);
+              api.say('Mode: 2 appears twice, more than any other score.', 'good'); api.prompt(2);
+            } else if (step === 1) {
+              T.rest();
+              if (k !== mid) { api.say('Cross off one score from each end until one is left.', 'bad'); return; }
+              // The ring and its number get a moment before the mean is asked for
+              step = 2; T.add('mid', [mid]); T.res('median', true, '3');
+              tiles.forEach(b => b.setAttribute('aria-disabled', 'true'));   // not disabled: focus stays where the student is
+              api.say('Median: 3 is the middle score. Three scores are below it and three are above it.', 'good');
+              after(1200, mean);
+            }
+          };
+          T.res('mode', true);
+          tiles.forEach((b, k) => b.addEventListener('click', () => tap(k)));
+          return { auto: function () { if (step === 0) tap(1); else if (step === 1) tap(mid); else if (step === 3) F.box.querySelector('[data-ok]').click(); } };
         }
       },
 
@@ -843,7 +935,7 @@
         pics: {
           hist: (W, H) => bigHist(W, H, { counts: false }),
           curve: (W, H) => CH.normal({ id: 'q2', W: W, H: Math.min(H, W * 0.6 + 60), mu: 0, sd: 1 }),
-          five: (W, H) => CH.dots({ id: 'q3', W: W, H: Math.min(H, W * 0.4 + 60), min: 1, max: 10, step: 1, ticks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], xTitle: 'Score', r: 14, rows: [{ values: [2, 4, 5, 7, 9], fill: () => ND.ramp(0.6) }] }),
+          five: { tiles: [2, 4, 5, 7, 9] },   // number tiles, as on 3-1, where the median is taught
           range: (W, H) => CH.dots({ id: 'q4', W: W, H: Math.min(H, W * 0.4 + 60), min: 55, max: 100, step: 1, ticks: [60, 70, 80, 90, 100], xTitle: 'Score', r: 10, rows: [{ values: [62, 70, 75, 81, 94], fill: () => ND.ramp(0.6) }] }),
           one: (W, H) => CH.normal({ id: 'q5', W: W, H: Math.min(H, W * 0.6 + 60), mu: 0, sd: 1, bands: [1, 0, 0], ticks: SD_TICKS.filter(t => Math.abs(t.v) <= 1) }),
           test: (W, H) => CH.normal({ id: 'q6', W: W, H: Math.min(H, W * 0.6 + 80), mu: 500, sd: 100, xTitle: 'Test score', bands: [1, 1, 0], ticks: [200, 300, 400, 500, 600, 700, 800].map(x => ({ v: x, label: String(x) })) }),
@@ -863,7 +955,7 @@
             head.textContent = 'Question ' + (qi + 1) + ' of ' + QUIZ.length;
             api.prompt(Q.q); api.say('');
             // The first question's graph is already up; later ones change over
-            const set = function () { v = {}; tweens = {}; useChart(me.pics[Q.pic]); };
+            const set = function () { const pic = me.pics[Q.pic]; v = {}; tweens = {}; if (pic.tiles) useTiles(tilesHtml(pic.tiles)); else useChart(pic); };
             if (qi === 0) set(); else { swapped = true; change(set); }
             box = api.choices(body, Q.choices, {
               onWrong: function () { tries++; },
@@ -910,39 +1002,6 @@
         }
       }
     };
-    // Slide 3-2 reuses the center scene with nine scores and tappable beads
-    SCENES.center9 = Object.assign({}, SCENES.center, {
-      values: CENTER9,
-      enter: function () { useChart(this.chart.bind(this), this.beads('button')); },
-      cue: function () {},
-      turn: function (body, api) {
-        const me = this, beads = dom.extra.querySelectorAll('.bead');
-        let step = 0;
-        const mean = function () {
-          api.prompt(3); me.eq('3 + 4 + 4 + 5 + 5 + 5 + 6 + 6 + 7 = 45, and there are 9 scores');
-          Array.prototype.forEach.call(beads, b => { b.disabled = true; });
-          const wrong = 'Divide the total, 45, by the number of scores, 9.';
-          F.box = api.choices(body, [{ t: '4', fb: wrong }, { t: '4.5', fb: wrong }, { t: '5', ok: true }, { t: '5.5', fb: wrong }],
-            { onRight: function () { tw('mn', 1, 600); me.eq('Mean: 45 ' + DIV + ' 9 = 5'); api.done('The mean, median and mode are all 5. These scores are balanced around the middle.'); } });
-        };
-        const tap = function (k) {
-          api.wake();
-          if (step === 0) {
-            if (me.values[k] !== 5) { api.say('Look for the score that appears most often.', 'bad'); return; }
-            step = 1; tw('mo', 1, 500); me.mark('hot', [3, 4, 5]);
-            api.say('Mode: 5 appears three times, more than any other score.', 'good'); api.prompt(2);
-          } else if (step === 1) {
-            if (k !== 4) { api.say('Count in from both ends until you reach the middle.', 'bad'); return; }
-            step = 2; tw('mo', 0.3, 300); me.mark('mid', [4]);
-            api.say('Median: the fifth of nine scores is 5. Four scores are below it and four are above it.', 'good');
-            mean();
-          }
-        };
-        Array.prototype.forEach.call(beads, (b, k) => b.addEventListener('click', () => tap(k)));
-        return { auto: function () { if (step === 0) tap(4); else if (step === 1) tap(4); else F.box.querySelector('[data-ok]').click(); } };
-      }
-    });
-
     /* ---------- What the player calls ---------- */
     const stage = {
       // moving: the lesson's clock is running, so the old picture can go out before this one

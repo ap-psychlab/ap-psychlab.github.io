@@ -11,7 +11,7 @@ real-time play, pausing under a popover, Space and the arrow keys; stopping at e
 never answer choices, the longer wait on the prediction, the steady ring under reduced motion), a
 slide's lead-in and a line's pause; each kind of Your turn
 with real clicks (Drop 20, the path buttons, the prediction sketch by mouse, keyboard and touch,
-the beads, a choice question, the quiz and its review buttons); saved progress across a reload and
+the number tiles, a choice question, the quiz and its review buttons); saved progress across a reload and
 Start over; the Chapters list; a walk through every slide with the dev tools at 1366 and 375 in
 light and dark (screenshots); the Sandbox; narration audio (sound off at first, Turn sound on in the dialog, pausing, the next line, a lead-in slide,
 sound off and on, the quick check (no recording), pace, the spoken Your turn (its tag, then its prompt) and a later prompt in it); the 1,000 beads
@@ -21,7 +21,7 @@ The stage's motion: the old picture goes out before the new one is set (bars shr
 rows change only once they're gone, a chart fades and the next one's bars grow), the first line
 waits for it, a slide opened while paused or under reduced motion is set at once, a slide that
 keeps the last picture (2-2 after 2-1) leaves its bars alone; 2-1's boxes and its Common and Rare
-areas; in the walks, stage labels of at least 13px on a laptop (11px on a phone), none overlapping
+areas; 3-1's number tiles (sliding in, lit, crossed off, ringed, the results and the arithmetic); in the walks, stage labels of at least 13px on a laptop (11px on a phone), none overlapping
 and none outside the stage.
 The lesson's clock is stepped by hand with __nd.player.advance(ms) (?dev), so the walk is fast.
 """
@@ -37,9 +37,10 @@ os.makedirs(args.out, exist_ok=True)
 URL = args.base.rstrip("/") + "/unit-0/normal-distributions/"
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
-# Known and fine: the sketch's columns (one drag surface; each bin is a slider for the keyboard) and,
-# on a phone, the nine score beads of slide 3-2 (44px tall, about 32px wide, so they stay in one row)
-KNOWN_SMALL = re.compile(r"^(sk-col \d+ \d+|bead( \w+)* 3\d 44)$")
+# Known and fine: the sketch's columns (one drag surface; each bin is a slider for the keyboard).
+# (At 375px slide 3-2's seven score tiles are 42px wide; only at 320px are they narrower, about
+# 34px by 48px, to stay in one row. The walks below don't go that narrow.)
+KNOWN_SMALL = re.compile(r"^(sk-col \d+ \d+)$")
 fails = 0
 def check(name, ok, detail=""):
     global fails
@@ -77,7 +78,7 @@ def live_go(page, sid):
 def bars(page, svg="#lHist"):
     """The height of each bar drawn in a histogram (the lesson's under the board, or #lChart)."""
     return page.evaluate("s => [...document.querySelectorAll(s + ' g[filter] > path[fill^=rgba]')].map(p => Math.round(p.getBBox().height))", svg)
-# Stage labels: the smallest size, pairs that overlap, and any outside the stage (3-1's balance-point label, which step 7e replaces, sticks out on a 320px phone only)
+# Stage labels: the smallest size, pairs that overlap, and any outside the stage
 LABELS = """() => {
   const els = [...document.querySelectorAll('#lChart text, #lHist text')].filter(t => { if (!t.textContent.trim()) return false; let a = 1; for (let e = t; e && e.tagName !== 'svg'; e = e.parentNode) a *= +(e.getAttribute('opacity') ?? 1); const s = t.closest('svg'); return a > 0.05 && !s.hasAttribute('hidden') && s.getBoundingClientRect().width > 0; });
   const b = els.map(t => { const r = t.getBoundingClientRect(); return { s: t.textContent, x0: r.left, x1: r.right, y0: r.top + 2, y1: r.bottom - 2, fs: +t.getAttribute('font-size') }; });
@@ -209,8 +210,8 @@ with sync_playwright() as p:
     slides = page.evaluate("__nd.lesson.slides.map(s => [s.id, s.lead || 0, s.lines.map(l => l.pause || 0)])")
     got = {s[0]: [s[1]] + s[2] for s in slides if s[1] or any(s[2])}
     want = {"1-1": [1500, 0, 0, 1200, 0], "1-2": [1000, 0, 0], "1-3": [800, 0, 0, 0, 0, 0], "1-4": [0, 800, 0, 0, 0, 0], "2-1": [2350, 0, 0, 0, 0, 0], "2-2": [0, 800, 0, 0, 800, 0],
-            "3-3": [0, 0, 1000, 0], "3-4": [0, 0, 0, 1200, 0], "3-5": [800, 0, 600, 600, 0], "3-6": [0, 0, 1200, 0, 0], "3-7": [0, 0, 800, 800, 0], "4-1": [800, 0], "4-2": [0, 0, 1000, 0, 0], "4-3": [1200, 0, 800, 1000]}
-    check("the approved leads and pauses are set (3-1 and 3-2 wait for step 7e)", got == want, {k: v for k, v in got.items() if want.get(k) != v})
+            "3-1": [0, 0, 800, 0, 800, 0, 0, 800, 0, 0, 800, 0], "3-3": [0, 0, 1000, 0], "3-4": [0, 0, 0, 1200, 0], "3-5": [800, 0, 600, 600, 0], "3-6": [0, 0, 1200, 0, 0], "3-7": [0, 0, 800, 800, 0], "4-1": [800, 0], "4-2": [0, 0, 1000, 0, 0], "4-3": [1200, 0, 800, 1000]}
+    check("the leads and pauses are set", got == want, {k: v for k, v in got.items() if want.get(k) != v})
 
     # ---------- The stage's motion between slides ----------
     page.evaluate("__nd.player.pause()")
@@ -253,17 +254,53 @@ with sync_playwright() as p:
     over = page.evaluate("""() => { const t = [...document.querySelectorAll('#lChart text')].filter(x => x.textContent === '84% of scores')[0], c = document.querySelector('#lChart path[stroke^="url"]'); return !!t && !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); }""")
     check("3-7: the shaded area's label is drawn over the curve, not under it", over)
 
+    # 3-1: the number tiles. The marks are CSS classes (their transitions run in real time).
+    TILES = "() => ({ t: [...document.querySelectorAll('#lExtra .tile')].map(e => e.textContent + (['wait', 'hot', 'off', 'mid'].filter(c => e.classList.contains(c))[0] || '')).join(' '), r: [...document.querySelectorAll('#lExtra .res')].map(e => e.textContent + (e.classList.contains('on') ? '*' : '')).join(' '), eq: [...document.querySelectorAll('#lExtra .eq')].map(e => e.textContent.trim()).join(' | '), chart: document.querySelector('#lChart').hasAttribute('hidden') })"
+    def line(n):
+        for _ in range(400):
+            if state(page)["line"] >= n or state(page)["phase"] != "lines": break
+            adv(page, 100)
+    page.evaluate("__nd.player.pause()"); goto(page, "3-1"); t0 = page.evaluate(TILES)
+    check("3-1 opens with the tiles out of sight, three empty results and no chart", t0["t"] == "1wait 1wait 2wait 4wait 7wait" and t0["r"] == "Mode? Median? Mean?" and t0["chart"], t0)
+    line(1); adv(page, 300); part = page.evaluate(TILES)["t"]; adv(page, 600); t1 = page.evaluate(TILES)
+    check("3-1: the tiles slide in one after another", part.count("wait") in (2, 3, 4) and "wait" not in t1["t"], part)
+    line(3); adv(page, 100); t3 = page.evaluate(TILES); adv(page, 2000); t3b = page.evaluate(TILES)
+    check("3-1: the two 1s light, then Mode fills in", t3["t"] == "1hot 1hot 2 4 7" and t3["r"] == "Mode?* Median? Mean?" and t3b["r"] == "Mode1* Median? Mean?", (t3, t3b["r"]))
+    line(5); adv(page, 1000); t5 = page.evaluate(TILES)["t"]; adv(page, 1300); t5b = page.evaluate(TILES)["t"]
+    check("3-1: one pair is crossed off, then the next", t5 == "1off 1 2 4 7off" and t5b == "1off 1off 2 4off 7off", (t5, t5b))
+    line(6); adv(page, 100); t6 = page.evaluate(TILES)["t"]; adv(page, 2500); t6b = page.evaluate(TILES)["r"]
+    check("3-1: the score left is ringed, then Median fills in", t6 == "1off 1off 2mid 4off 7off" and t6b == "Mode1 Median2* Mean?", (t6, t6b))
+    line(8); adv(page, 100); t8 = page.evaluate(TILES); line(9); adv(page, 1300); t9 = page.evaluate(TILES)["eq"]
+    check("3-1: the tiles rest and the sum is written, then the division", t8["t"] == "1 1 2 4 7" and t8["eq"].strip() == "1 + 1 + 2 + 4 + 7 = 15 |" and t9 == "1 + 1 + 2 + 4 + 7 = 15 | 15 ÷ 5 = 3", (t8, t9))
+    line(10); adv(page, 100)
+    check("3-1 ends with all three results lit", page.evaluate(TILES)["r"] == "Mode1* Median2* Mean3*", page.evaluate(TILES)["r"])
+    page.wait_for_timeout(500); page.screenshot(path=os.path.join(args.out, "tiles-3-1.png"))
+
     to_turn(page, "3-2")
-    beads = page.locator("#lExtra button.bead")
-    beads.nth(0).click()
-    check("beads: a wrong mode tap gives a hint", "most often" in fb(page))
-    beads.nth(3).click(); beads.nth(2).click()
-    check("beads: a wrong median tap gives a hint", "Count in from both ends" in fb(page))
-    beads.nth(4).click()
+    tiles = page.locator("#lExtra button.tile")
+    check("3-2: seven tiles, Mode is the lit result", tiles.count() == 7 and page.evaluate(TILES)["r"] == "Mode?* Median? Mean?", page.evaluate(TILES)["r"])
+    tiles.nth(0).click()
+    check("tiles: a wrong mode tap gives a hint", "most often" in fb(page))
+    tiles.nth(2).click(); t = page.evaluate(TILES)
+    check("tiles: the right mode tap lights both 2s and fills in Mode", t["t"] == "1 2hot 2hot 3 4 6 10" and t["r"] == "Mode2 Median?* Mean?" and page.inner_text(".ls-prompt") == "Now tap the median.", t)
+    tiles.nth(5).click()
+    check("tiles: a wrong median tap gives a hint, and the tiles rest", "Cross off one score from each end" in fb(page) and page.evaluate(TILES)["t"] == "1 2 2 3 4 6 10")
+    tiles.nth(3).focus(); page.keyboard.press("Enter"); t = page.evaluate(TILES); early = page.locator(".ls-choice").count()
+    check("tiles: the right median tap rings the 3 and keeps focus there; the mean isn't asked yet", t["t"] == "1 2 2 3mid 4 6 10" and t["r"] == "Mode2 Median3* Mean?" and early == 0 and page.evaluate("document.activeElement.textContent") == "3", (t, early))
+    page.evaluate("__nd.player.pause()"); adv(page, 1300); adv(page, 1100); t = page.evaluate(TILES)
+    check("then the mean is asked: the tiles rest and the sum is written", page.inner_text(".ls-prompt") == "Which is the mean?" and t["t"] == "1 2 2 3 4 6 10" and t["eq"] == "1 + 2 + 2 + 3 + 4 + 6 + 10 = 28 | There are 7 scores" and t["r"] == "Mode2 Median3 Mean?*", t)
     page.click(".ls-choice >> text='4.5'")
     check("mean: a wrong choice is crossed out with a hint", "Divide the total" in fb(page) and page.locator(".ls-choice.wrong").count() == 1)
-    page.click(".ls-choice[data-ok]"); adv(page, 800)
-    check("mean: the right choice finishes the turn", state(page)["phase"] == "end" and "all 5" in fb(page))
+    page.click(".ls-choice[data-ok]"); adv(page, 800); t = page.evaluate(TILES)
+    check("mean: the right choice finishes the turn", state(page)["phase"] == "end" and "don’t have to match" in fb(page) and t["r"] == "Mode2* Median3* Mean4*" and t["eq"].endswith("28 ÷ 7 = 4"), t)
+    page.wait_for_timeout(500); page.screenshot(path=os.path.join(args.out, "tiles-3-2.png"))
+
+    to_turn(page, "5-1"); page.evaluate("__nd.player.play()")
+    for _ in range(2): page.click(".ls-choice[data-ok]"); page.click(".ls-body > .btn"); page.wait_for_timeout(900)
+    t = page.evaluate(TILES)
+    check("the quick check's median question shows five tiles, not a chart", t["t"] == "2 4 5 7 9" and t["chart"] and t["r"] == "", t)
+    page.click(".ls-choice[data-ok]"); page.click(".ls-body > .btn"); page.wait_for_timeout(900)
+    check("and the next question's chart comes back", not page.evaluate(TILES)["chart"] and page.locator("#lExtra .tile").count() == 0)
 
     to_turn(page, "5-1")
     page.click(".ls-choice >> nth=1"); page.click(".ls-choice[data-ok]"); page.click(".ls-body > .btn")
@@ -423,10 +460,10 @@ with sync_playwright() as p:
     page.wait_for_selector(".ls-body .btn.ls-nudge", timeout=7000)
     check("with sound, the action button pulses 5 s after the prompt has been said", early == [] and nudged(page) == ["Drop 20"])
     goto(page, "3-2"); page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(300)
-    page.locator("#lExtra button.bead").nth(4).click(); page.wait_for_timeout(500)
+    page.locator("#lExtra button.tile").nth(1).click(); page.wait_for_timeout(500)
     st = state(page)
     check("a later prompt in a turn is spoken as it appears (3-2: Now tap the median)", st["audio"]["src"] == "3-2-turn-2.mp3" and not st["audio"]["paused"] and page.inner_text(".ls-prompt") == "Now tap the median.", st["audio"])
-    page.locator("#lExtra button.bead").nth(4).click(); page.wait_for_timeout(500)
+    page.locator("#lExtra button.tile").nth(3).click(); page.wait_for_timeout(1900)   # the mean is asked 1.2 s after the median is found
     check("and the next one (Which is the mean?)", state(page)["audio"]["src"] == "3-2-turn-3.mp3" and page.inner_text(".ls-prompt") == "Which is the mean?", state(page)["audio"])
     # Several openings without the saved beads: each makes a typical batch
     odd = []
