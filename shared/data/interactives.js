@@ -49,7 +49,7 @@ window.APPSYCH_INTERACTIVES = [
     status: "unlisted",
     image: "", alt: "",
     howTo: [
-      "Lesson: press play. It moves on by itself and waits at each Your turn; the arrows step back or ahead.",
+      "Lesson: press play. It stops at the end of each step; select Next (or click the board or graph) to go on. The arrows step back or ahead.",
       "Sandbox: drop 1 to 1,000 beads, change the rows of pegs, and choose what to show.",
       "Your place in the lesson is saved on this device. The settings gear changes the path colors and the lesson's pace."
     ]

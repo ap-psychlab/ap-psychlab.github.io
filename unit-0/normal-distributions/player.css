@@ -1,11 +1,15 @@
 /* Lesson player — styles for player.js (the control bar, the side card, Your turn, the chapter
-   list, the start button). Built on theme.css tokens. Copy it with player.js; the activity's
+   list, the start button, the sound dialog, the idle nudge). Built on theme.css tokens. Copy it with player.js; the activity's
    style.css gives the start button's colors over its stage: --ls-scrim and --ls-on-scrim. */
 
 /* ---------- Control bar (above the side card, so it stays in view; under the stage on a phone) ---------- */
 .ls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
-.ls-bar .ls-play { width: 56px; background: var(--btn); color: var(--bg); }
-.ls-bar .ls-play:hover { background: var(--btn-hover); }
+/* The wide, filled button is the one to press next: play, or at a slide's end (.ls-end) Next */
+.ls-bar .ls-play, .ls-bar [data-act=next] { transition: width .2s, background-color .2s, color .2s, transform .1s; }
+.ls-bar .ls-play, .ls-bar.ls-end [data-act=next] { width: 56px; background: var(--btn); color: var(--bg); }
+.ls-bar .ls-play:hover, .ls-bar.ls-end [data-act=next]:hover { background: var(--btn-hover); }
+.ls-bar.ls-end .ls-play { width: 40px; background: transparent; color: var(--heading); }
+.ls-bar.ls-end .ls-play:hover { background: var(--card); }
 .ls-bar .ls-play svg { fill: currentColor; }
 .ls-bar .icon-btn:disabled { opacity: .4; cursor: default; }
 .ls-progress { position: relative; order: 9; flex: 1 1 100%; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
@@ -75,10 +79,30 @@
 .ls-start-icon svg { width: 44px; height: 44px; fill: currentColor; }
 .ls-start-main:hover .ls-start-icon { transform: scale(1.06); }
 .ls-start-sub { font-size: .95rem; font-weight: 400; }
+.ls-start-note { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .95rem; }
+.ls-start-note svg, .ls-sound-icon svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ls-start :focus-visible { outline-color: var(--ls-on-scrim); }
 
+/* ---------- Sound dialog (asked at the first play until a choice is saved) ---------- */
+.ls-sound h2 { display: flex; align-items: center; gap: 12px; }
+.ls-sound-icon { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--btn2); color: var(--heading); }
+.ls-sound-icon svg { width: 22px; height: 22px; }
+.ls-sound .modal-actions { margin-top: 16px; }
+
+/* ---------- Waiting at a slide's end, and the idle nudge ---------- */
+.ls-go { cursor: pointer; }
+/* A ring that fades in and out around the one control that moves things forward (player.js adds
+   .ls-nudge after a few seconds without input); under reduced motion it stays on */
+.ls-nudge { position: relative; }
+.ls-nudge::after {
+  content: ''; position: absolute; inset: -6px; border: 3px solid var(--accent); border-radius: calc(var(--radius-btn) + 6px);
+  opacity: 0; pointer-events: none; animation: ls-nudge 2s ease-in-out infinite;
+}
+@keyframes ls-nudge { 0%, 100% { opacity: 0; transform: scale(.94); } 50% { opacity: 1; transform: scale(1); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .ls-progress i, .ls-start-icon { transition: none; }
+  .ls-progress i, .ls-start-icon, .ls-bar .ls-play, .ls-bar [data-act=next] { transition: none; }
   .ls-start-main:hover .ls-start-icon { transform: none; }
+  .ls-nudge::after { animation: none; opacity: 1; }
 }
 @media print { .ls-bar, .ls-start, .ls-dev { display: none !important; } }

@@ -118,12 +118,12 @@ with sync_playwright() as p:
         check(name + ": no autoplay warning", not warn, warn)
         ctx.close()
 
-    # Normal Distributions: with sound on, the start cover's "Start with sound" is hidden, and the
-    # play button narrates
+    # Normal Distributions: with sound saved on, the first play doesn't ask about sound (its dialog
+    # shows only until a choice is saved), and the play button narrates
     ctx = br.new_context(); logs = []
     page = new_page(ctx, logs, [SAVE_ON, SPY]); page.goto(B + PAGES["normal-distributions"]); page.wait_for_timeout(500)
-    check("normal-distributions: sound on hides Start with sound", page.locator("[data-start=sound]").is_hidden())
-    page.click("[data-start=quiet]"); page.wait_for_timeout(5000)
+    page.click("[data-start]"); page.wait_for_timeout(5000)
+    check("normal-distributions: sound saved on, so the first play doesn't ask", page.locator("#lsSound").count() == 0 or not page.locator("#lsSound").is_visible())
     check("normal-distributions: the play button narrates", any(a["kind"] == "play" for a in page.evaluate("window.__audio")))
     ctx.close()
     br.close()

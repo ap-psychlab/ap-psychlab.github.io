@@ -1,4 +1,5 @@
-/* Lesson player — plays a list of slides like a video with Your-turn steps: window.APPSYCH_LESSON
+/* Lesson player — plays a list of slides one at a time, narrated, with Your-turn steps:
+ * window.APPSYCH_LESSON
  *
  * It knows nothing about normal distributions, so a sister lesson (Skewed Distributions) can copy
  * player.js and player.css unchanged and supply its own slides and stage.
@@ -7,7 +8,9 @@
  *   key        storage key for progress, e.g. "normal-distributions.progress" (APPSYCH_UI.store)
  *   chapters   ["The board", …]                       chapter n is chapters[n - 1]
  *   slides     [{ id, chapter, title,
- *                 lines: ["A sentence of narration.", { t: "…", ms: 4000, wait: true }, …],
+ *                 lead: 3000,                          optional lead-in, ms: the stage is set, then
+ *                                                      rests this long before the first line
+ *                 lines: ["A sentence of narration.", { t: "…", ms: 4000, wait: true, pause: 800 }, …],
  *                 note: "<b>html</b>",                 optional box under the narration
  *                 turn: { prompt, choices: [{ t, ok, fb }] }      a multiple-choice Your turn, or
  *                 turn: { prompt, custom: true, tag,               one the stage builds (tag
@@ -17,9 +20,10 @@
  *   stage      { enter(slide), cue(slide, i), tick(dt) → busy, leave(slide),
  *                turn(slide, body, api) → { auto() }, getData(), setData(d) }
  *   card, bar, start      elements: the side card, the control bar, and the start cover over the
- *                         stage: its [data-start="quiet"] button starts the lesson, and its
- *                         [data-start="sound"] button (shown only when there is audio) turns the
- *                         title bar's sound on first
+ *                         stage: its [data-start] button starts the lesson. When there is audio
+ *                         the player adds a note under the button that the lesson is narrated.
+ *   panel      optional element (the stage's panel): a click on it goes to the next slide while
+ *              the lesson is waiting at a slide's end
  *   audio      optional narration: { base: "assets/narration/", lines: { "1-1": [4935, null, …] } }:
  *              for each slide, each line's recording length in ms (null: none). Line n of slide
  *              1-1 is <base>1-1-<n>.mp3, n from 1. turns: { "1-2": 2900 } lists the slides whose
@@ -33,11 +37,30 @@
  * })  →  { go(i), play(), pause(), setActive(bool), setPace(x), restart(), index(), count(),
  *          advance(ms), indexOf(id), wake(), state() }
  *
- * How a slide plays: enter(slide) sets the stage; each line shows for its time (worked out from
- * its length unless it gives ms) and cue(slide, i) runs as line i appears; a line with wait: true
- * also waits until the stage is idle. After the last line a slide with a turn waits for the
- * student (api.done) and then shows Continue; one without moves on by itself. Next, Back and
- * Replay always work.
+ * How a slide plays: enter(slide) sets the stage; a slide with a lead-in then waits until the
+ * stage is idle and for its lead (new information gets time alone before the voice starts). Each
+ * line shows for its time (worked out from its length unless it gives ms) and cue(slide, i) runs
+ * as line i appears; a line with wait: true also waits until the stage is idle, and a line's
+ * pause is added to the gap after it (after its recording, or after its worked-out time; counted
+ * once the stage is idle when the line has wait). After the last line a slide with a turn waits
+ * for the student (api.done). Then the lesson stops: nothing moves on by itself (phase "end").
+ * Next takes the play button's look, and Next, Continue (after a turn), the right arrow or a
+ * click on the panel goes on. Next, Back and Replay always work.
+ *
+ * The sound dialog: the first play (the start cover, the play button or Space) while there is
+ * audio and APPSYCH_UI.sound.chosen() is false opens a dialog that says the lesson is narrated:
+ * "Turn sound on" or "Continue without sound". Either answer is saved through sound.set(), so it
+ * shows only until a choice is made; Escape closes it with no choice and the lesson doesn't start.
+ * (Site step 5h moves this dialog into ui.js.)
+ *
+ * The idle nudge: the one control that moves things forward pulses gently (.ls-nudge; a steady
+ * ring under reduced motion) after NUDGE ms without a click, tap or key press: at a slide's end,
+ * Next (or Continue when a turn has just finished); in a turn, the control the stage names with
+ * api.nudge(el) (its Drop or Count button), or api.nudge(el, { question: true }) for NUDGE_Q ms
+ * when the student has something to think about first. The wait starts once the turn's recording
+ * has finished and the stage is idle, restarts on any input, and is longer by the reading time of
+ * feedback or of a prompt that isn't spoken. A hidden or disabled control doesn't pulse. Answer
+ * choices are never nudged.
  *
  * Narration audio plays only while the title bar's sound is on (APPSYCH_UI.sound, the site-wide
  * saved setting; playable() waits for the page's first click) and only for lines that have a recording. A spoken line lasts as long as its
@@ -45,17 +68,25 @@
  * still show on the card. Pausing, a cover and leaving the mode pause the audio; the pace setting
  * is its playback speed. A recording that fails to load falls back to the worked-out time. One
  * <audio> element is reused for every line (a phone lets it play again only because the first
- * play came from a tap).
+ * play came from a tap; when a tap leads into a lead-in, prime() plays the coming line muted for
+ * a moment inside the tap, since the line itself starts later, outside it).
  *
  * One clock: the player's frame loop calls stage.tick(dt) and advances the lines, and stops while
  * paused, while APPSYCH_UI.pause reports a cover (a popover, a dialog, a hidden tab) and while
  * the lesson isn't the mode showing (setActive). advance(ms) steps the same clock by hand (tests).
+ * The lead-in, the pauses and the nudge's wait run on it too, in real ms (the pace setting changes
+ * only a line's own time).
  *
  * The api a custom turn gets: api.done(text) finishes the turn (feedback, then Continue);
  * api.say(text, tone) shows feedback without finishing ("bad" marks a wrong answer);
  * api.prompt(n) shows prompt n of a multi-part turn (2 is turn.more[0]) and speaks its recording;
  * api.prompt(text) shows any text, unspoken (the quiz's questions); api.choices(el, list, { onRight })
- * builds the same choice buttons the player uses; api.wake() resumes a paused lesson.
+ * builds the same choice buttons the player uses; api.nudge(el, { question }) names the turn's
+ * forward control for the idle nudge (above); api.wake() resumes a paused lesson.
+ *
+ * Keys: Space or K plays and pauses; the arrow keys step. A focused control keeps the keys for
+ * itself (K still works, except in a field or menu), but the bar's own buttons let the arrows
+ * through too: after the start cover or a click on Next, focus is there.
  *
  * Saved progress: { version, slide, data }, where data is whatever stage.getData() returns
  * (results later slides reuse). Reopening carries on at the saved slide, paused, without asking;
@@ -68,30 +99,50 @@ window.APPSYCH_LESSON = (function () {
   // a recording, lines are about 0.8 s apart, enough to take a sentence in before the next.
   // TURN_GAP replaces it after a slide's last line when a Your turn follows, so "Your turn" stands
   // apart from the narration (about 1.6 s).
-  const VERSION = 1, END_PAUSE = 1300, LINE_GAP = 700, TURN_GAP = 1500, AUDIO_WAIT = 6000;
+  // NUDGE, NUDGE_Q: how long the forward control waits without input before it pulses (the
+  // longer one when the student has something to think about first).
+  const VERSION = 1, LINE_GAP = 700, TURN_GAP = 1500, AUDIO_WAIT = 6000, NUDGE = 5000, NUDGE_Q = 15000;
   const ICON = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14"/><path d="M16 5v14"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     right: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    wrong: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>'
+    wrong: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>',
+    sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>'
   };
+  // How long a text that isn't spoken takes to read (the same rule as a line's worked-out time)
+  const readMs = t => t ? Math.max(1800, String(t).split(/\s+/).length * 340 + 600) : 0;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
   function create(cfg) {
     const UI = window.APPSYCH_UI, slides = cfg.slides, stage = cfg.stage, card = cfg.card, bar = cfg.bar;
     const params = new URLSearchParams(location.search);
-    let i = 0, cur = null, line = -1, tLine = 0, tEnd = 0, phase = 'lines';
+    // phase: 'lead' (a slide's lead-in), 'lines', 'turn', 'end' (waiting at the slide's end)
+    let i = 0, cur = null, line = -1, tLine = 0, tLead = 0, phase = 'lines';
     let playing = false, started = false, active = true, covered = UI.pause.active(), pace = 1, raf = 0, last = 0, turnCtl = null;
     // Narration: speaking = this line has a recording that is playing (or about to)
     const aud = cfg.audio && window.Audio ? new Audio() : null, ahead = aud ? new Audio() : null;
     let speaking = false, tAfter = 0, tWait = 0, part = 1;   // part: which prompt of a Your turn shows
     let queued = null;   // a turn's prompt recording, waiting for its tag's to finish
+    let blessed = false, priming = false;   // blessed: the audio element has played once (prime(), below)
+    let nudge = null;    // the idle nudge: { el, wait, t, on }
     const running = () => playing && active && !covered;
     const clip = (id, n) => cfg.audio.lines[id] && cfg.audio.lines[id][n] ? cfg.audio.base + id + '-' + (n + 1) + '.mp3' : null;
     function playAudio() { const p = aud.play(); if (p && p.catch) p.catch(function () { /* still loading, or refused: step() falls back after AUDIO_WAIT */ }); }
     function stopAudio() { if (aud) aud.pause(); speaking = false; queued = null; }
+    // A phone lets an audio element play outside a tap only once it has played inside one. A tap
+    // that leads into a lead-in plays nothing itself (the first line comes later, from the frame
+    // loop), so play that line muted for a moment now.
+    function prime() {
+      if (!aud || blessed || speaking || !UI.sound.playable()) return;
+      const src = clip(cur.id, 0);
+      if (!src) return;
+      priming = true; aud.muted = true; aud.src = src;
+      const done = function () { if (priming) { priming = false; aud.pause(); aud.muted = false; } };
+      const p = aud.play();
+      if (p && p.then) p.then(done, done); else done();
+    }
     // Part 1 of a Your turn is <id>-turn.mp3; part n (turn.more[n - 2]) is <id>-turn-<n>.mp3
     const turnClip = function (id, n) {
       const A = cfg.audio;
@@ -115,6 +166,7 @@ window.APPSYCH_LESSON = (function () {
       stopAudio();
       if (!src || !aud || !UI.sound.playable()) return;
       speaking = true; tAfter = 0; tWait = 0;
+      priming = false; aud.muted = false;
       aud.src = src; aud.playbackRate = pace;
       if (running()) playAudio();
     }
@@ -128,10 +180,12 @@ window.APPSYCH_LESSON = (function () {
     if (aud) {
       aud.preload = 'auto';
       aud.addEventListener('error', function () { speaking = false; });
+      aud.addEventListener('playing', function () { blessed = true; });
       UI.sound.onChange(function (on) {
         if (!on) { if (speaking) tLine = aud.currentTime * 1000; stopAudio(); }
         else if (phase === 'lines' && line >= 0) { tLine = 0; speak(); }
         else if (phase === 'turn') sayTurn(part);
+        else if (phase === 'lead') prime();
       });
     }
 
@@ -165,7 +219,7 @@ window.APPSYCH_LESSON = (function () {
     const el = {
       kicker: q(card, '.ls-kicker'), title: q(card, '.ls-title'), lines: q(card, '.ls-lines'), note: q(card, '.ls-note'),
       turn: q(card, '.ls-turn'), prompt: q(card, '.ls-prompt'), body: q(card, '.ls-body'), fb: q(card, '.ls-fb'), cont: q(card, '.ls-continue'),
-      play: q(bar, '.ls-play'), fill: q(bar, '.ls-progress i'), prog: q(bar, '.ls-progress'), count: q(bar, '.ls-count')
+      play: q(bar, '.ls-play'), next: q(bar, '[data-act=next]'), fill: q(bar, '.ls-progress i'), prog: q(bar, '.ls-progress'), count: q(bar, '.ls-count')
     };
     // The chapter list: a modal, so it pauses the lesson and can't open off the bottom of the page
     const menu = document.createElement('dialog');
@@ -205,34 +259,66 @@ window.APPSYCH_LESSON = (function () {
       el.lines.appendChild(p);
     }
     function nextLine() {
-      line++; tLine = 0;
+      phase = 'lines'; line++; tLine = 0; tAfter = 0;
       if (line < cur.lines.length) { showLine(); stage.cue(cur, line); speak(); return; }
       stopAudio();
       Array.prototype.forEach.call(el.lines.children, p => p.classList.remove('now'));
       if (cur.note) el.note.hidden = false;
       if (cur.turn) { phase = 'turn'; showTurn(); }
-      else if (i < slides.length - 1) { phase = 'done'; tEnd = 0; }
-      else phase = 'hold';
+      else { atEnd(); if (i < slides.length - 1) UI.announce('End of this step. Select Next to go on.'); }
     }
+    // The slide's end: the lesson waits here. Next takes the play button's look, the panel goes
+    // on when clicked, and the forward control (Continue after a turn, else Next) is nudged.
+    function atEnd() {
+      phase = 'end';
+      const more = i < slides.length - 1;
+      endUI(more);
+      if (more) setNudge(el.cont.hidden ? el.next : el.cont, NUDGE); else setNudge(null);
+    }
+    function endUI(on) {
+      bar.classList.toggle('ls-end', on);
+      if (cfg.panel) cfg.panel.classList.toggle('ls-go', on);
+    }
+
+    /* ---------- The idle nudge ---------- */
+    function showNudge(on) { if (nudge && nudge.on !== on) { nudge.on = on; nudge.el.classList.toggle('ls-nudge', on); } }
+    function setNudge(elm, wait) { showNudge(false); nudge = elm ? { el: elm, wait: wait, t: 0, on: false } : null; }
+    // Something new to read (feedback, an unspoken prompt): the wait starts after its reading time
+    function quiet(ms) { if (nudge) { nudge.t = Math.min(nudge.t, -ms); showNudge(false); } }
+    function tickNudge(dt, busy) {
+      if (!nudge) return;
+      const e = nudge.el;
+      if (speaking || queued || busy) return;
+      // Not ready (a Drop button while its beads fall): reading time still runs out, the wait doesn't start
+      if (e.disabled || e.hidden || !e.isConnected) { nudge.t = Math.min(nudge.t + dt, 0); showNudge(false); return; }
+      nudge.t += dt;
+      showNudge(nudge.t >= nudge.wait);
+    }
+    ['pointerdown', 'keydown'].forEach(function (t) {
+      document.addEventListener(t, function () { if (nudge) { nudge.t = Math.min(nudge.t, 0); showNudge(false); } }, true);
+    });
 
     /* ---------- Your turn ---------- */
     const api = {
       done: function (text, tone) {
-        phase = 'hold';
-        api.say(text, tone || 'good');
         el.cont.hidden = i === slides.length - 1;
+        atEnd();
+        api.say(text, tone || 'good');
         if (!el.cont.hidden && (!document.activeElement || document.activeElement === document.body || document.activeElement.disabled)) el.cont.focus({ preventScroll: true });
       },
       say: function (text, tone) {
         el.fb.hidden = !text; el.fb.textContent = text || '';
         el.fb.className = 'ls-fb' + (tone ? ' ' + tone : '');
+        quiet(readMs(text));
       },
       prompt: function (x) {
         if (typeof x !== 'number') { el.prompt.textContent = x; return; }
         const m = (cur.turn.more || [])[x - 2] || '';
         part = x; el.prompt.textContent = typeof m === 'string' ? m : m.t;
         if (aud) sayTurn(x);
+        if (!speaking) quiet(readMs(el.prompt.textContent));
       },
+      nudge: function (elm, o) { if (phase === 'turn') setNudge(elm, o && o.question ? NUDGE_Q : NUDGE); },
       wake: function () { if (!playing) play(); },
       // Choice buttons: a wrong one is crossed out with its feedback and the student tries again;
       // the right one is ticked and the rest are locked. Marks are icons plus words, not color alone.
@@ -275,6 +361,7 @@ window.APPSYCH_LESSON = (function () {
         turnCtl = { auto: function () { const b = q(el.body, '[data-ok]'); if (b) b.click(); } };
       } else turnCtl = stage.turn(cur, el.body, api) || null;
       if (aud) sayTurn(1);
+      if (!speaking) quiet(readMs(t.prompt));
     }
     el.turn.addEventListener('click', function () { api.wake(); }, true);
     el.cont.addEventListener('click', function () { go(i + 1); });
@@ -285,9 +372,10 @@ window.APPSYCH_LESSON = (function () {
       if (cur) stage.leave(cur);
       stopAudio();
       i = k; cur = slides[i]; line = -1; phase = 'lines'; turnCtl = null;
+      setNudge(null); endUI(false);
       renderSlide();
       stage.enter(cur);
-      nextLine();
+      if (cur.lead) { phase = 'lead'; tLead = 0; prime(); } else nextLine();
       stage.tick(0);
       save();
       UI.announce(cur.title);
@@ -301,34 +389,69 @@ window.APPSYCH_LESSON = (function () {
       if (cfg.start) cfg.start.hidden = started;
     }
     function play() {
+      if (!started && aud && !UI.sound.chosen()) { askSound(); return; }
+      begin();
+    }
+    function begin() {
+      const a = document.activeElement, first = !started && (!a || a === document.body || (cfg.start && cfg.start.contains(a)));
       playing = true; started = true; playUI();
+      if (first) el.play.focus({ preventScroll: true });   // the start cover has gone
       // A line entered before sound could play (the page opened with sound on, before its first
       // click) starts again, spoken
       if (aud && !speaking && phase === 'lines' && line >= 0 && clip(cur.id, line) && UI.sound.playable()) { tLine = 0; speak(); }
+      if (phase === 'lead') prime();
       kick();
+    }
+    // The sound dialog (header). Built here until Site step 5h moves it into ui.js.
+    let soundBox = null, soundAns = null;
+    function askSound() {
+      if (!soundBox) {
+        soundBox = document.createElement('dialog');
+        soundBox.className = 'modal confirm ls-sound'; soundBox.id = 'lsSound'; soundBox.setAttribute('aria-labelledby', 'lsSoundTitle');
+        soundBox.innerHTML = '<div class="modal-head"><h2 id="lsSoundTitle"><span class="ls-sound-icon" aria-hidden="true">' + ICON.sound + '</span>This lesson is narrated</h2></div>' +
+          '<div class="modal-body"><p>A voice reads each step aloud, so it works best with sound. You can turn sound on or off at any time with the speaker button at the top of the page.</p>' +
+          '<div class="row modal-actions"><button class="btn" type="button" data-sound="on">Turn sound on</button>' +
+          '<button class="btn ghost" type="button" data-sound="off">Continue without sound</button></div></div>';
+        soundBox.addEventListener('click', function (e) {
+          const b = e.target.closest('[data-sound]');
+          if (!b) return;
+          soundAns = b.getAttribute('data-sound') === 'on';
+          UI.sound.set(soundAns);
+          // Inside the tap (see prime): the first line's recording starts here, or is primed
+          if (soundAns) { if (speaking) playAudio(); else prime(); }
+          UI.closeModal('lsSound');
+        });
+        document.body.appendChild(soundBox);
+      }
+      if (soundBox.open) return;
+      soundAns = null;
+      UI.openModal('lsSound', { backdropClose: false, onClose: function () { if (soundAns !== null) begin(); } });
+      soundBox.querySelector('[data-sound=on]').focus();
     }
     function pause() { playing = false; playUI(); if (aud) aud.pause(); }
     function step(dt) {
       const busy = stage.tick(dt);
-      if (phase === 'lines') {
-        const L = cur.lines[line];
+      if (phase === 'lead') {
+        // The stage has been set: once it's idle, it rests for the slide's lead before line 1
+        if (!busy) { tLead += dt; if (tLead >= cur.lead) nextLine(); }
+      } else if (phase === 'lines') {
+        const L = cur.lines[line], held = L.wait && busy;
         if (speaking) {
-          // The recording sets the pace: wait for its end, then a short gap
-          const gap = line === cur.lines.length - 1 && cur.turn ? TURN_GAP : LINE_GAP;
-          if (aud.ended) { tAfter += dt; if (tAfter >= gap && !(L.wait && busy)) nextLine(); }
+          // The recording sets the pace: wait for its end, then a short gap (plus the line's pause)
+          const gap = (line === cur.lines.length - 1 && cur.turn ? TURN_GAP : LINE_GAP) + (L.pause || 0);
+          if (aud.ended) { if (!held) { tAfter += dt; if (tAfter >= gap) nextLine(); } }
           else if (aud.currentTime === 0) { tWait += dt; if (tWait > AUDIO_WAIT) { stopAudio(); tLine = 0; } }
-          return;
+        } else {
+          tLine += dt * pace;
+          if (tLine >= L.ms && !held) { tAfter += dt; if (tAfter >= (L.pause || 0)) nextLine(); }
         }
-        tLine += dt * pace;
-        if (tLine >= L.ms && !(L.wait && busy)) nextLine();
-      } else if (phase === 'turn' && queued) {
-        // The tag has been said: a short gap, then the prompt
-        if (!speaking) queued = null;
-        else if (aud.ended) { tAfter += dt; if (tAfter >= LINE_GAP) { const p = queued; queued = null; say(p); } }
-      } else if (phase === 'done') {
-        tEnd += dt;
-        if (tEnd >= END_PAUSE && !busy) go(i + 1);
-      }
+      } else if (!speaking) queued = null;
+      else if (aud.ended) {
+        // A turn's tag has been said: a short gap, then the prompt. After the prompt, quiet.
+        if (!queued) speaking = false;
+        else { tAfter += dt; if (tAfter >= LINE_GAP) { const p = queued; queued = null; say(p); } }
+      } else if (aud.currentTime === 0) { tWait += dt; if (tWait > AUDIO_WAIT) stopAudio(); }
+      tickNudge(dt, busy);
     }
     function frame(now) {
       raf = 0;
@@ -367,22 +490,30 @@ window.APPSYCH_LESSON = (function () {
       }
     });
     if (cfg.start) {
-      const snd = q(cfg.start, '[data-start=sound]');
-      if (snd) { snd.hidden = !aud || UI.sound.on; UI.sound.onChange(function (on) { snd.hidden = !aud || on; }); }   // sound already on: the play button is enough
-      cfg.start.addEventListener('click', function (e) {
-        const b = e.target.closest('[data-start]');
-        if (!b) return;
-        if (b.getAttribute('data-start') === 'sound') UI.sound.set(true);
-        play(); el.play.focus({ preventScroll: true });
-      });
+      if (aud) {
+        const n = document.createElement('p');
+        n.className = 'ls-start-note'; n.innerHTML = ICON.sound + '<span>This lesson is narrated.</span>';
+        cfg.start.appendChild(n);
+      }
+      cfg.start.addEventListener('click', function (e) { if (e.target.closest('[data-start]')) play(); });
     }
+    // A click on the stage's panel goes on, only while the lesson waits at a slide's end (several
+    // Your turns use the stage) and never from one of its controls
+    if (cfg.panel) cfg.panel.addEventListener('click', function (e) {
+      if (phase !== 'end' || !started || i >= slides.length - 1) return;
+      const c = e.target.closest('button, a, input, select, [role=slider], [tabindex]');
+      if (c && cfg.panel.contains(c)) return;   // (the page's <main> has a tabindex too)
+      go(i + 1);
+    });
     // Space or K plays and pauses, the arrow keys step, unless a control has the keys
     document.addEventListener('keydown', function (e) {
       if (!active || covered || e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target, tag = t && t.tagName;
       if (t && t !== document.body && (/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(tag) || (t.getAttribute && (t.getAttribute('role') === 'slider' || t.isContentEditable)))) {
-        if (e.key !== 'k' && e.key !== 'K') return;
+        // A field or menu keeps every key; any other control keeps all but K, except that the
+        // bar's own buttons (where focus sits after starting) also let the arrows through
         if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) return;
+        if (e.key !== 'k' && e.key !== 'K' && !((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && bar.contains(t))) return;
       }
       if (e.key === ' ' || e.key === 'k' || e.key === 'K') { e.preventDefault(); if (playing) pause(); else play(); }
       else if (e.key === 'ArrowRight' && i < slides.length - 1) go(i + 1);
@@ -423,6 +554,7 @@ window.APPSYCH_LESSON = (function () {
       advance: function (ms) { for (let t = 0; t < ms; t += 50) step(Math.min(50, ms - t)); },
       auto: function () { if (phase === 'turn' && turnCtl && turnCtl.auto) turnCtl.auto(); },
       state: () => ({ slide: cur.id, line: line, phase: phase, playing: playing, started: started, covered: covered, speaking: speaking,
+        nudge: nudge ? { on: nudge.on, t: Math.round(nudge.t), wait: nudge.wait, el: nudge.el.className } : null,
         audio: aud ? { src: aud.src.split('/').pop(), time: aud.currentTime, paused: aud.paused, ended: aud.ended, rate: aud.playbackRate } : null })
     };
   }

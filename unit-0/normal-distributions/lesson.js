@@ -9,7 +9,10 @@
  *
  * A slide names a scene (SCENES below). A scene has enter() (set the stage for the slide's first
  * moment), cue(i) (what happens as narration line i starts) and, for a custom Your turn, turn(body,
- * api). Scenes draw either on the board (useBoard: board.js, with its histogram underneath) or as
+ * api). A turn with one button that moves it forward (Drop, Count, Next question) names it with
+ * api.nudge(btn) so the player can pulse it when the student waits; answer choices are never named.
+ * Pacing: a slide's lead and a line's pause (player.js) give new information on the stage time
+ * alone before the next words. Scenes draw either on the board (useBoard: board.js, with its histogram underneath) or as
  * a chart (useChart: a function that returns charts.js markup from the scene's numbers).
  *
  * Animation: v holds a scene's numbers (opacities, progress). tw(key, to, ms) eases one, after(ms,
@@ -120,7 +123,8 @@
       'Before dropping 1,000 beads, predict the result.'],
       turn: { prompt: 'Drag across the empty bins under the board to draw how full you think each one will be. Then drop the beads.', custom: true } },
 
-    { id: '2-1', chapter: 2, title: 'Reading a histogram', scene: 'histo', lines: [
+    // lead: the histogram alone for 3 s before the voice names it (new information gets time alone)
+    { id: '2-1', chapter: 2, title: 'Reading a histogram', scene: 'histo', lead: 3000, lines: [
       'This graph is called a histogram.',
       'It shows a distribution: how often each result happened.',
       'The bottom of the histogram shows each possible result. Here, that’s the bin number.',
@@ -327,6 +331,7 @@
         },
         turn: function (body, api) {
           const btn = button(body, 'Drop 20');
+          api.nudge(btn);
           const run = function () {
             btn.disabled = true;
             board.view.tags = null; board.clear();
@@ -420,6 +425,7 @@
         turn: function (body, api) {
           const row = document.createElement('div'); row.className = 'ls-actions'; body.appendChild(row);
           const go = button(row, 'Drop 1,000'), reset = button(row, 'Reset', 'btn ghost'), sk = dom.sketch;
+          api.nudge(go, { question: true });   // disabled until three bins are drawn; then time to finish the sketch
           const sync = function () {
             go.disabled = F.locked || F.sketch.filter(s => s != null).length < 3;
             sk.toggleAttribute('data-empty', !F.sketch.some(s => s != null));
@@ -565,6 +571,7 @@
         },
         turn: function (body, api) {
           const btn = button(body, 'Count'), s = binStats(big().bins);
+          api.nudge(btn);
           let lo = 10, hi = 0, inside = 0;
           big().bins.forEach(function (c, k) { if (Math.abs(k - s.mean) <= s.sd) { lo = Math.min(lo, k); hi = Math.max(hi, k); inside += c; } });
           const pct = Math.round(inside / s.total * 100);
@@ -641,6 +648,7 @@
         cue: function () {},
         turn: function (body, api) {
           const btn = button(body, 'Drop 10'), steps = [[10, 10], [90, 100], [900, 1000]];
+          api.nudge(btn);
           let at = 0;
           const run = function () {
             btn.disabled = true;
@@ -713,6 +721,7 @@
           let qi = 0, first = 0, tries = 0, box = null;
           const head = document.createElement('p'); head.className = 'ls-qn'; body.appendChild(head);
           const next = button(body, 'Next question'); next.hidden = true;
+          api.nudge(next);   // hidden until a question is answered
           const ask = function () {
             const Q = QUIZ[qi];
             tries = 0; next.hidden = true; if (box) box.remove();

@@ -5,11 +5,15 @@ Run against a served repo root:
 Prints one PASS / FAIL line per check and saves screenshots to --out (outside the repo).
 
 Covers: the default mode and the address (?mode, ?rows, ?chapter taken out after use); the start
-button, real-time play, pausing under a popover, Space and the arrow keys; each kind of Your turn
+cover and the sound dialog (asked at the first play until a choice is saved; Escape; both answers),
+real-time play, pausing under a popover, Space and the arrow keys; stopping at each slide's end
+(Next highlighted, a click on the stage goes on), the idle nudge (Next, a turn's action button,
+never answer choices, the longer wait on the prediction, the steady ring under reduced motion), a
+slide's lead-in and a line's pause; each kind of Your turn
 with real clicks (Drop 20, the path buttons, the prediction sketch by mouse, keyboard and touch,
 the beads, a choice question, the quiz and its review buttons); saved progress across a reload and
 Start over; the Chapters list; a walk through every slide with the dev tools at 1366 and 375 in
-light and dark (screenshots); the Sandbox; narration audio (sound off at first, Start with sound, pausing, the next line,
+light and dark (screenshots); the Sandbox; narration audio (sound off at first, Turn sound on in the dialog, pausing, the next line, a lead-in slide,
 sound off and on, the quick check (no recording), pace, the spoken Your turn (its tag, then its prompt) and a later prompt in it); the 1,000 beads
 being a typical batch; storage blocked; reduced motion; file://; sideways
 overflow from 320 to 1000; touch targets; no console errors or outside requests.
@@ -48,12 +52,19 @@ def new_page(ctx, errors):
 def state(page): return page.evaluate("__nd.player.state()")
 def adv(page, ms): page.evaluate(f"__nd.player.advance({ms})")
 def goto(page, sid): page.evaluate(f"__nd.player.go(__nd.player.indexOf('{sid}'))")
+def start(page, sound=False, tap=False):
+    """Press the start cover's play button and answer the sound dialog if it asks."""
+    press = page.tap if tap else page.click
+    press("#lStart [data-start]"); page.wait_for_timeout(150)
+    if page.locator("#lsSound").is_visible():
+        press("#lsSound [data-sound=%s]" % ("on" if sound else "off")); page.wait_for_timeout(150)
 def to_turn(page, sid):
-    """Open a slide and step its narration to the Your turn (or the end)."""
+    """Open a slide and step its lead-in and narration to the Your turn (or the slide's end)."""
     goto(page, sid)
-    for _ in range(120):
-        if state(page)["phase"] != "lines": break
+    for _ in range(160):
+        if state(page)["phase"] not in ("lead", "lines"): break
         adv(page, 500)
+def nudged(page): return page.evaluate("[...document.querySelectorAll('.ls-nudge')].map(e => e.textContent.trim() || e.getAttribute('aria-label'))")
 def fb(page): return page.inner_text(".ls-fb") if page.locator(".ls-fb").is_visible() else ""
 def total(page): return page.evaluate("__nd.lesson.board.state().total")
 
@@ -67,9 +78,21 @@ with sync_playwright() as p:
     page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
     check("opens in the Lesson with no ?mode", "mode=" not in page.url and page.locator("#lessonView").is_visible() and not page.locator("#sandboxView").is_visible())
     check("start button shows, lesson not playing", page.locator("#lStart").is_visible() and not state(page)["playing"], page.inner_text(".ls-start-text"))
+    check("the start cover has one button and a note that the lesson is narrated", page.locator("#lStart button").count() == 1 and page.inner_text(".ls-start-note") == "This lesson is narrated.")
     box = page.locator("#lPanel").bounding_box()
     check("the stage panel fits a 768px-tall window", box["y"] + box["height"] <= 768, round(box["y"] + box["height"]))
-    page.click("#lStart [data-start=quiet]"); page.wait_for_timeout(2500)
+    page.click("#lStart [data-start]"); page.wait_for_timeout(300)
+    check("the first play asks about sound: a dialog, focus on Turn sound on, lesson not started", page.locator("#lsSound").is_visible() and page.evaluate("document.activeElement.textContent") == "Turn sound on" and not state(page)["started"] and state(page)["covered"])
+    page.screenshot(path=os.path.join(args.out, "sound-dialog.png"))
+    page.keyboard.press("Escape"); page.wait_for_timeout(300)
+    check("Escape closes it with no choice: not started, nothing saved, focus back on the play button", not page.locator("#lsSound").is_visible() and page.locator("#lStart").is_visible() and not state(page)["started"]
+          and page.evaluate("APPSYCH_UI.sound.chosen()") is False and page.evaluate("document.activeElement.hasAttribute('data-start')"))
+    page.click("#lStart [data-start]"); page.wait_for_timeout(300); page.click("#lsSound [data-sound=off]"); page.wait_for_timeout(300)
+    check("Continue without sound: saved as off, the lesson plays, focus on the bar's play button", page.evaluate("JSON.parse(localStorage.getItem('appsych.sound')).data") is False and page.get_attribute("[data-ui=sound]", "aria-pressed") == "false"
+          and state(page)["playing"] and page.evaluate("document.activeElement.classList.contains('ls-play')"))
+    page.keyboard.press("ArrowRight"); page.wait_for_timeout(100)
+    check("the right arrow works with focus on the play button", state(page)["slide"] == "1-2")
+    page.keyboard.press("ArrowLeft"); page.wait_for_timeout(2200)
     check("the opening drop never shows the latest bead's path", page.evaluate("__nd.lesson.board.view.latest") is False)
     check("plays in real time after Start (beads fall)", state(page)["playing"] and total(page) > 0 and not page.locator("#lStart").is_visible(), total(page))
     page.click("[data-ui=settings]"); page.wait_for_timeout(300)
@@ -99,10 +122,10 @@ with sync_playwright() as p:
     chips.nth(0).click(); adv(page, 1200)
     check("path buttons: an outside path is marked wrong", "outside bin" in fb(page) and "wrong" in chips.nth(0).get_attribute("class"))
     chips.nth(1).click(); adv(page, 1200); chips.nth(2).click(); adv(page, 2500)
-    check("path buttons: both middle paths finish the turn", state(page)["phase"] == "hold" and "Two paths lead to the middle bin" in fb(page))
+    check("path buttons: both middle paths finish the turn", state(page)["phase"] == "end" and "Two paths lead to the middle bin" in fb(page))
     check("then the bins show 1, 2, 1 paths", page.evaluate("__nd.lesson.board.state().bins.join()") == "1,2,1")
 
-    to_turn(page, "1-5")
+    to_turn(page, "1-5"); adv(page, 10000)   # the prompt's reading time
     sk = page.locator("#lSketch").bounding_box()
     check("sketch area sits over the histogram's plot", sk is not None and sk["width"] > 200 and sk["height"] >= 100, sk)
     check("Drop 1,000 waits for a sketch", page.locator(".ls-actions .btn").first.is_disabled())
@@ -113,6 +136,8 @@ with sync_playwright() as p:
     page.mouse.up()
     n_set = page.evaluate("[...document.querySelectorAll('#lSketch .sk-col')].filter(c => +c.getAttribute('aria-valuenow') > 0).length")
     check("dragging across the bins sets every bar", n_set == 11 and not page.locator(".ls-actions .btn").first.is_disabled(), n_set)
+    page.evaluate("__nd.player.pause()"); adv(page, 13000); early = nudged(page); adv(page, 2600)
+    check("the prediction's Drop button waits 15 s before it pulses", early == [] and nudged(page) == ["Drop 1,000"], (early, nudged(page)))
     page.locator("#lSketch .sk-col").nth(5).focus(); page.keyboard.press("Home"); page.keyboard.press("ArrowUp")
     check("a bar can be set from the keyboard", page.locator("#lSketch .sk-col").nth(5).get_attribute("aria-valuenow") == "13", page.locator("#lSketch .sk-col").nth(5).get_attribute("aria-valuenow"))
     page.keyboard.press("End")
@@ -125,9 +150,40 @@ with sync_playwright() as p:
     check("progress saved with the 1,000 beads", saved["data"]["big"]["total"] == 1000 and saved["slide"] == "1-5", saved["slide"])
     page.reload(); page.wait_for_timeout(400)
     check("reload carries on at the saved slide, paused, no ask", state(page)["slide"] == "1-5" and not state(page)["playing"] and page.inner_text(".ls-start-text") == "Continue the lesson")
-    page.click("#lStart [data-start=quiet]"); page.evaluate("__nd.player.pause()")
-    goto(page, "2-1"); adv(page, 600)
+    page.click("#lStart [data-start]"); page.wait_for_timeout(200)
+    check("a saved sound choice isn't asked again", not page.locator("#lsSound").is_visible() and state(page)["playing"])
+    page.evaluate("__nd.player.pause()")
+    goto(page, "2-1")
+    check("a slide with a lead-in shows the stage first: no line yet", state(page)["phase"] == "lead" and page.locator(".ls-line").count() == 0 and page.locator("#lChart path, #lChart rect").count() > 5)
+    adv(page, 2900); still = state(page)["phase"]; adv(page, 200)
+    check("the first line comes after the lead (3 s)", still == "lead" and state(page)["phase"] == "lines" and state(page)["line"] == 0)
     check("later slides reuse the saved beads", page.evaluate("__nd.lesson.stage.getData().big.bins.join()") == ",".join(str(x) for x in saved["data"]["big"]["bins"]))
+
+    # ---------- Stopping at a slide's end, the idle nudge, a line's pause ----------
+    to_turn(page, "2-2")
+    check("a slide stops at its end: Next takes the play button's look", state(page)["phase"] == "end" and "ls-end" in page.get_attribute("#lBar", "class") and "ls-go" in page.get_attribute("#lPanel", "class"))
+    adv(page, 4500); early = nudged(page); adv(page, 30000); page.wait_for_timeout(350)
+    w = page.evaluate("[document.querySelector('#lBar .ls-play').offsetWidth, document.querySelector('#lBar [data-act=next]').offsetWidth]")
+    check("nothing moves on by itself (30 s later, same slide); Next is the wide button", state(page)["slide"] == "2-2" and w == [40, 56], w)
+    check("Next pulses after 5 s without input, not before", early == [] and nudged(page) == ["Next step"], (early, nudged(page)))
+    page.screenshot(path=os.path.join(args.out, "slide-end.png"))
+    page.keyboard.press("Shift"); off = nudged(page); adv(page, 5200)
+    check("a key press stops the pulse and restarts the wait", off == [] and nudged(page) == ["Next step"])
+    box = page.locator("#lPanel").bounding_box()
+    page.mouse.click(box["x"] + 30, box["y"] + 30); page.wait_for_timeout(100)
+    check("a click on the stage goes on from a slide's end", state(page)["slide"] == "3-1" and "ls-end" not in page.get_attribute("#lBar", "class"))
+    page.mouse.click(box["x"] + 30, box["y"] + 30); page.wait_for_timeout(100)
+    check("but does nothing in the middle of a slide", state(page)["slide"] == "3-1")
+    to_turn(page, "1-2"); adv(page, 7500); early = nudged(page); adv(page, 1200)
+    check("a turn's action button pulses after its prompt's reading time and 5 s", early == [] and nudged(page) == ["Drop 20"], (early, nudged(page)))
+    to_turn(page, "4-3"); adv(page, 60000)
+    check("answer choices never pulse", state(page)["phase"] == "turn" and nudged(page) == [])
+    page.evaluate("__nd.player.auto()"); adv(page, 100); early = nudged(page); adv(page, 40000)
+    check("after a turn, Continue pulses once its feedback has had its reading time", early == [] and nudged(page) == ["Continue"] and state(page)["phase"] == "end", nudged(page))
+    ms = page.evaluate("(s => { s.lines[0].pause = 2000; return s.lines[0].ms; })(__nd.lesson.slides[__nd.player.indexOf('3-3')])")
+    goto(page, "3-3"); adv(page, ms + 1900); still = state(page)["line"]; adv(page, 200)
+    check("a line's pause is added after its time", still == 0 and state(page)["line"] == 1, ms)
+    page.evaluate("delete __nd.lesson.slides[__nd.player.indexOf('3-3')].lines[0].pause")
 
     to_turn(page, "3-2")
     beads = page.locator("#lExtra button.bead")
@@ -139,7 +195,7 @@ with sync_playwright() as p:
     page.click(".ls-choice >> text='4.5'")
     check("mean: a wrong choice is crossed out with a hint", "Divide the total" in fb(page) and page.locator(".ls-choice.wrong").count() == 1)
     page.click(".ls-choice[data-ok]"); adv(page, 800)
-    check("mean: the right choice finishes the turn", state(page)["phase"] == "hold" and "all 5" in fb(page))
+    check("mean: the right choice finishes the turn", state(page)["phase"] == "end" and "all 5" in fb(page))
 
     to_turn(page, "5-1")
     page.click(".ls-choice >> nth=1"); page.click(".ls-choice[data-ok]"); page.click(".ls-body > .btn")
@@ -186,7 +242,7 @@ with sync_playwright() as p:
     ctx = browser.new_context(viewport={"width": 375, "height": 800}, has_touch=True, is_mobile=True)
     page = new_page(ctx, errors)
     page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
-    page.tap("#lStart [data-start=quiet]"); page.evaluate("__nd.player.pause()")
+    start(page, tap=True); page.evaluate("__nd.player.pause()")
     to_turn(page, "1-5")
     page.locator("#lSketch").scroll_into_view_if_needed()
     sk = page.locator("#lSketch").bounding_box()
@@ -206,12 +262,12 @@ with sync_playwright() as p:
         ctx = browser.new_context(viewport={"width": w, "height": h}, color_scheme=scheme, has_touch=w < 500, is_mobile=w < 500)
         page = new_page(ctx, errors)
         page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
-        page.click("#lStart [data-start=quiet]"); page.evaluate("__nd.player.pause()")
+        start(page); page.evaluate("__nd.player.pause()")
         over, stuck, small = [], [], set()
         for i in range(page.evaluate("__nd.player.count()")):
             page.evaluate(f"__nd.player.go({i})"); sid = state(page)["slide"]
             for _ in range(200):
-                if state(page)["phase"] != "lines": break
+                if state(page)["phase"] not in ("lead", "lines"): break
                 adv(page, 500)
             page.wait_for_timeout(40)
             page.screenshot(path=os.path.join(args.out, f"{tag}-{sid}-a.png"), full_page=w < 500)
@@ -238,10 +294,10 @@ with sync_playwright() as p:
     page.on("requestfailed", lambda r: failed.append(r.url))
     page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
     page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
-    check("sound is off when the page opens; the start cover offers sound", page.get_attribute("[data-ui=sound]", "aria-pressed") == "false" and page.locator("[data-start=sound]").is_visible())
-    page.click("#lStart [data-start=sound]"); page.wait_for_timeout(1800)
+    check("sound is off when the page opens", page.get_attribute("[data-ui=sound]", "aria-pressed") == "false" and page.evaluate("APPSYCH_UI.sound.chosen()") is False)
+    page.click("#lStart [data-start]"); page.wait_for_timeout(300); page.click("#lsSound [data-sound=on]"); page.wait_for_timeout(1800)
     st = state(page)
-    check("Start with sound turns sound on and plays line 1's recording", page.get_attribute("[data-ui=sound]", "aria-pressed") == "true" and st["speaking"] and st["audio"]["src"] == "1-1-1.mp3" and st["audio"]["time"] > 0.8 and not st["audio"]["paused"], st["audio"])
+    check("Turn sound on (the dialog) saves it, turns sound on and plays line 1's recording", page.get_attribute("[data-ui=sound]", "aria-pressed") == "true" and st["speaking"] and st["audio"]["src"] == "1-1-1.mp3" and st["audio"]["time"] > 0.8 and not st["audio"]["paused"], st["audio"])
     page.click("[data-ui=settings]"); page.wait_for_timeout(300)
     t0 = state(page)["audio"]["time"]; page.wait_for_timeout(600)
     check("a popover pauses the recording", state(page)["audio"]["paused"] and state(page)["audio"]["time"] == t0)
@@ -258,6 +314,11 @@ with sync_playwright() as p:
     check("turning sound off stops the voice and the lesson carries on as text", not st["speaking"] and st["audio"]["paused"] and st["playing"])
     page.click("[data-ui=sound]"); page.wait_for_timeout(500)
     check("turning it on again speaks the current line from its start", state(page)["speaking"] and not state(page)["audio"]["paused"])
+    goto(page, "2-1"); page.wait_for_timeout(1500)
+    st = state(page)
+    check("a lead-in slide says nothing during its lead", st["phase"] == "lead" and not st["speaking"], st["audio"])
+    page.wait_for_function("(s => s.phase === 'lines' && s.audio.src === '2-1-1.mp3' && s.audio.time > 0.3)(__nd.player.state())", timeout=6000)
+    check("then its first line is spoken", not state(page)["audio"]["paused"])
     goto(page, "5-1"); page.wait_for_timeout(600)
     st = state(page)
     check("the quick check, which has no recording, plays as text with sound on", st["slide"] == "5-1" and not st["speaking"] and st["audio"]["paused"])
@@ -283,6 +344,9 @@ with sync_playwright() as p:
     check("a Your turn starts with its tag's own recording", st["audio"]["src"] == "tag-your-turn.mp3" and not st["audio"]["paused"], st["audio"])
     page.wait_for_function("__nd.player.state().audio.src === '1-2-turn.mp3'", timeout=8000); page.wait_for_timeout(300)
     check("then, after a short gap, the prompt is spoken", not state(page)["audio"]["paused"], state(page)["audio"])
+    page.wait_for_function("__nd.player.state().speaking === false", timeout=8000); early = nudged(page)
+    page.wait_for_selector(".ls-body .btn.ls-nudge", timeout=7000)
+    check("with sound, the action button pulses 5 s after the prompt has been said", early == [] and nudged(page) == ["Drop 20"])
     goto(page, "3-2"); page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(300)
     page.locator("#lExtra button.bead").nth(4).click(); page.wait_for_timeout(500)
     st = state(page)
@@ -304,15 +368,19 @@ with sync_playwright() as p:
     ctx.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });")
     page = new_page(ctx, errors)
     page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
-    page.click("#lStart [data-start=quiet]"); page.evaluate("__nd.player.pause()"); to_turn(page, "1-2"); page.click(".ls-body .btn"); adv(page, 6000)
-    check("storage blocked: the lesson still runs", total(page) == 20 and page.inner_text(".ls-start-text") == "Start the lesson")
+    start(page); page.evaluate("__nd.player.pause()"); to_turn(page, "1-2"); page.click(".ls-body .btn"); adv(page, 6000)
+    check("storage blocked: the lesson still runs, and the sound answer counts for this page", total(page) == 20 and page.inner_text(".ls-start-text") == "Start the lesson" and page.evaluate("APPSYCH_UI.sound.chosen()") is True)
     ctx.close()
 
     ctx = browser.new_context(viewport={"width": 1366, "height": 768}, reduced_motion="reduce")
     page = new_page(ctx, errors)
     page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
-    page.click("#lStart [data-start=quiet]"); page.evaluate("__nd.player.pause()"); adv(page, 100)
+    start(page); page.evaluate("__nd.player.pause()"); adv(page, 100)
     check("reduced motion: beads land at once", total(page) == 300, total(page))
+    to_turn(page, "2-2"); adv(page, 6000)
+    ring = page.evaluate("(c => [c.animationName, c.opacity])(getComputedStyle(document.querySelector('.ls-nudge'), '::after'))")
+    check("reduced motion: the nudge is a steady ring", ring == ["none", "1"], ring)
+    goto(page, "1-1"); adv(page, 100)
     goto(page, "2-2"); adv(page, 100)
     check("reduced motion: the curve is drawn whole", page.locator("#lChart clipPath").count() == 0)
     page.click("#modeSandbox"); check("reduced motion: Animate beads starts off", not page.is_checked("#optAnim"))
@@ -321,7 +389,7 @@ with sync_playwright() as p:
     ctx = browser.new_context(viewport={"width": 1366, "height": 768})
     page = new_page(ctx, errors)
     page.goto("file://" + os.path.join(REPO, "unit-0/normal-distributions/index.html") + "?dev&seed=3"); page.wait_for_timeout(500)
-    page.click("#lStart [data-start=quiet]"); page.wait_for_timeout(3000)
+    start(page); page.wait_for_timeout(3000)
     check("file://: loads and plays", total(page) > 0 and page.locator(".icon-btn.info").count() == 1, total(page))
     page.click(".icon-btn.info"); page.wait_for_timeout(200)
     check("the ⓘ shows the description", "falling beads" in page.inner_text(".topbar .popover"))

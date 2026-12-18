@@ -48,7 +48,7 @@
   const lesson = ND.createLesson({ wrap: $('lWrap'), canvas: $('lBoard'), hist: $('lHist'), chart: $('lChart'), extra: $('lExtra'), sketch: $('lSketch'), legend: $('lLegend') }, { rand: rand });
   const player = window.APPSYCH_LESSON.create({
     key: 'normal-distributions.progress', chapters: lesson.chapters, slides: lesson.slides, stage: lesson.stage,
-    card: $('lCard'), bar: $('lBar'), start: $('lStart'), dev: DEV,
+    card: $('lCard'), bar: $('lBar'), start: $('lStart'), panel: $('lPanel'), dev: DEV,
     audio: ND.narration ? { base: 'assets/narration/', lines: ND.narration.lines, turns: ND.narration.turns || {}, more: ND.narration.more || {}, tags: ND.narration.tags || {} } : null
   });
   lesson.hooks.go = id => player.go(player.indexOf(id));
