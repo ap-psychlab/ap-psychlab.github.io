@@ -471,6 +471,8 @@ const TRACE = {
   HATCH: [1106, 204], // the top hatch on the middle layer (the plates style has it at 1166, 206)
   NOSE: null,         // no bridge nose: the hull's front is a plain curve (a number draws the nose, moved that far forward; 32 fits)
   PODS: 387,          // the side engines sit on the drawing's side-engine bumps (the top one's center line)
+  BAND: { DEPTH: 52,  // details on the front bump's wide inner band, this far inside the outline:
+    MARKS: [[18, 3, true], [52, 1], [86, 0], [120, 2], [154, 3], [196, 1]] },   // [back from the center line along the outline, kind (see detailSet), cyan light?]
   FRONT: [[1384, 376], [1396, 420], [1406, 512]],   // the inner layer around the command center also wraps these points (top half), so it reaches the middle layer's edge all along the front bump
   BOX: { x: 70, y: 30, w: 1452, h: 972 }   // this hull is taller than the plated one and ends sooner at the front
 };
@@ -650,25 +652,39 @@ function hugUnion(hugs) {
     `<g fill="${fill}">${hugs.map(P).join('')}</g></g>`;
   return union(C.hullside, HULL.DROP) + union(C.hull, 0);
 }
+// A set of hull details, gathered by kind so each kind shares one group. mark(kind, v, c, seam, cyan) adds one at
+// c and at its mirror, turned to the outline at arc length v: kind 0 a seam between the two points in seam,
+// 1 a slot, 2 three rivets, 3 a light (pink unless cyan). markup() continues an open <g> of line settings.
+function detailSet(K) {
+  const { flip, both, d, tilt } = K, o = C.outline;
+  let mSeams = '', slots = '', dots = '', rivets = '';
+  const mark = (kind, v, c, seam, cyan) => {
+    both((m) => {
+      const q = flip([c], m)[0], tr = `translate(${f1(q[0])} ${f1(q[1])}) rotate(${tilt(v, m)})`;
+      if (kind === 0) mSeams += `<path d="${d(flip(seam, m), false)}"/>`;
+      else if (kind === 1) slots += `<g transform="${tr}"><rect x="-11" y="-3.2" width="22" height="6.4" rx="3.2"/><rect x="-7.5" y="-1" width="15" height="2" rx="1" fill="${C.armorlit}" stroke="none"/></g>`;
+      else if (kind === 2) rivets += `<g transform="${tr}"><circle cx="-7" r="1.6"/><circle r="1.6"/><circle cx="7" r="1.6"/></g>`;
+      else dots += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="2.6" fill="${cyan ? C.cyan : C.pink}"/>`;
+      return '';
+    });
+  };
+  const markup = () => `<g stroke="${C.hullseam}" stroke-width="2.2">${mSeams}</g></g>
+    <g fill="${C.armor}" stroke="${o}" stroke-width="1.4">${slots}</g>
+    <g fill="${C.hullrivet}">${rivets}</g>
+    <g stroke="${o}" stroke-width="1.3">${dots}</g>`;
+  return { mark, markup };
+}
 // Details on the middle layer, every 40 along the outline where the layer is open (not under the inner layer or
 // near a floor): seams, slots, rivets and lights in turn, then the two hatches. spot(v, dd) is the point dd
 // inside the middle layer's edge at arc length v. The markup continues an open <g> of line settings.
 function hullDetails(K, hugs, spot, total, hatchAt) {
-  const { flip, both, d, tilt } = K, o = C.outline;
+  const o = C.outline, S = detailSet(K);
   const underHug = (x, y) => hugs.some((q) => inPoly(x, y, q));
-  let mSeams = '', slots = '', dots = '', rivets = '', k = 0;
-  for (let v = 30; v < total - 30; v += 40) {
+  for (let v = 30, k = 0; v < total - 30; v += 40) {
     const c = spot(v, -16);
     if (!c || underHug(c[0], c[1]) || nearFloor(c[0], c[1], W_BAND + 14)) continue;
     const kind = k++ % 4;
-    both((m) => {
-      const q = flip([c], m)[0], tr = `translate(${f1(q[0])} ${f1(q[1])}) rotate(${tilt(v, m)})`;
-      if (kind === 0) mSeams += `<path d="${d(flip([spot(v, -4), spot(v, -30)], m), false)}"/>`;
-      else if (kind === 1) slots += `<g transform="${tr}"><rect x="-11" y="-3.2" width="22" height="6.4" rx="3.2"/><rect x="-7.5" y="-1" width="15" height="2" rx="1" fill="${C.armorlit}" stroke="none"/></g>`;
-      else if (kind === 2) rivets += `<g transform="${tr}"><circle cx="-7" r="1.6"/><circle r="1.6"/><circle cx="7" r="1.6"/></g>`;
-      else dots += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="2.6" fill="${k % 8 === 0 ? C.cyan : C.pink}"/>`;
-      return '';
-    });
+    S.mark(kind, v, c, kind === 0 && [spot(v, -4), spot(v, -30)], k % 8 === 0);
   }
   // hull hatches in the open stretch between life support and the command center
   const [hx, hy] = hatchAt || [1166, 206];
@@ -677,10 +693,7 @@ function hullDetails(K, hugs, spot, total, hatchAt) {
       <rect x="-34" y="-9" width="42" height="18" rx="3" fill="url(#eh-grate)" stroke="${o}" stroke-width="1.5"/>
       <rect x="13" y="-9" width="21" height="18" rx="3" fill="${C.armor}" stroke="${o}" stroke-width="1.5"/>
       <circle cx="19" cy="0" r="2.6" fill="${C.cyan}"/><circle cx="28" cy="0" r="2.6" fill="${C.pink}"/></g>`;
-  return `<g stroke="${C.hullseam}" stroke-width="2.2">${mSeams}</g></g>
-    <g fill="${C.armor}" stroke="${o}" stroke-width="1.4">${slots}</g>
-    <g fill="${C.hullrivet}">${rivets}</g>
-    <g stroke="${o}" stroke-width="1.3">${dots}</g>
+  return `${S.markup()}
     ${hatch(hy)}${hatch(SHIP_H - hy)}`;
 }
 
@@ -757,6 +770,17 @@ function drawHullTrace(K, gLow, gHigh) {
       ${hullDetails({ ...K, tilt: tiltS }, hugs, spot, total, T.HATCH)}`);
   // 4. Inner layer: hugs the rooms, kept inside the middle layer's edge
   add(gHigh, `<g mask="url(#eh-in${inside[3]})">${hugUnion(hugs)}</g>`);
+  // 5. The front bump: there the inner layer shows as a wide band between the middle layer's edge and the command
+  //    center's wall top, so it carries the same details, set out from the center line (TRACE.BAND). One that
+  //    wouldn't sit on the band with room to spare is left out.
+  const S = detailSet({ ...K, tilt: tiltS }), B = T.BAND, edge = inside[3] + 4;   // the inner layer's edge, from the outline
+  const onBand = (c, r) => far(c, edge + r) && !nearFloor(c[0], c[1], W_BAND + 3.5 + r) && hugs.some((q) => inPoly(c[0], c[1], q));
+  B.MARKS.forEach(([back, kind, cyan]) => {
+    const v = total - back, c = inward(v, B.DEPTH);
+    if (onBand(c, 7)) S.mark(kind, v, c, [inward(v, B.DEPTH - 11), inward(v, B.DEPTH + 11)], cyan);
+    else if (DEV) console.warn('Event Horizon: a front band detail was left out (TRACE.BAND)', back);
+  });
+  add(gHigh, `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${S.markup()}`);
 }
 
 /* ==== SECTION: Wall tops, floors and wall faces ==== */
