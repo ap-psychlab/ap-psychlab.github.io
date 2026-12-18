@@ -41,7 +41,7 @@ window.APPSYCH_INTERACTIVES = [
     title: "Normal Distributions",
     description: "Watch falling beads build a normal curve, then learn to describe it with the mean, median, mode and standard deviation.",
     path: "unit-0/normal-distributions/",
-    courses: ["ap"],
+    courses: ["ap", "dc-intro"],
     ced: ["0.5"], groups: ["statistics"],
     review: false,
     template: "split",

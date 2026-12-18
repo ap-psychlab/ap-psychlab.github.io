@@ -134,7 +134,7 @@
     { id: '1-4', chapter: 1, title: 'Counting paths', scene: 'pascal', lines: [
       { t: 'Each new row doubles the number of paths.', ms: 6200, wait: true, pause: 800 },   // all ten rows in place
       'With 10 rows, there are 1,024 paths.',
-      'Only one path reaches the far-left bin: left, ten times in a row. That’s like flipping a coin and getting heads ten times in a row.',
+      'Only one path reaches the far-left bin: left, ten times in a row. There is less than a 0.1 percent chance of that happening.',
       'In contrast, 252 paths lead to the middle bin.',
       'The middle bin isn’t special. More paths simply lead there.'] },
     { id: '1-5', chapter: 1, title: 'Predict, then drop', scene: 'predict', lines: [

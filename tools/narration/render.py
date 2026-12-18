@@ -9,7 +9,10 @@ later prompts in its turn.more and tag-<tag>.mp3 for each tag ("Your turn.", "Wh
 alone so it ends on a falling pitch; see lines.js), and rewrites <activity>/narration.js (APPSYCH_ND.narration: the
 voice, each rendered line's length in ms, and the turns' and later prompts' lengths), keeping
 the lines rendered before. --slides limits it to some slides (after a wording change, re-render
-only that slide); without it every slide is rendered. --skip leaves slides out (Normal
+only that slide); without it every slide is rendered. A slide rendered whole (by --slides or with
+no option) gets a new row in narration.js and loses any recording it no longer has a line for, so
+a slide that lost lines, its turn or a later prompt leaves nothing behind; --lines replaces single
+recordings and never deletes. --skip leaves slides out (Normal
 Distributions: --skip 5-1, the quick check, which isn't narrated). --lines renders single
 recordings by file name without .mp3 (--lines 1-3-2,1-2-turn; "turn" alone means every slide's
 Your-turn prompt; "tag" every tag), after a change to one line or to how turns are spoken. --voice (default af_heart) and
@@ -90,6 +93,10 @@ if os.path.exists(manifest_path):
         if old.get("voice") == args.voice and old.get("speed") == args.speed: done, turns, more, tags = old.get("lines", {}), old.get("turns", {}), old.get("more", {}), old.get("tags", {})
         else: print("Voice or speed changed: lines rendered before are dropped from narration.js; render every slide again.")
 
+# A slide rendered whole starts from an empty row, so nothing is left of a longer earlier version
+whole = set() if only else set(l["id"] for l in lines if l["id"] != "tag")
+for sid in whole: done.pop(sid, None); turns.pop(sid, None); more.pop(sid, None)
+
 def trim(x, sr, pad=0.05, floor=0.004):
     """Cut the silence at both ends, leaving a short pad, so lines follow each other evenly."""
     loud = np.where(np.abs(x) > floor)[0]
@@ -117,6 +124,13 @@ for l in lines:
         while len(row) < l["n"]: row.append(None)
         row[l["n"] - 1] = ms
     print("%-12s %5d ms  %s" % (name, ms, l["text"][:70]))
+
+# ... and loses the recordings it no longer has a line for
+keep = set("%s-%s.mp3" % (l["id"], l["n"]) for l in lines)
+for f in sorted(os.listdir(out_dir)):
+    m = re.match(r"(\d+-\d+)-(\d+|turn(-\d+)?)\.mp3$", f)
+    if m and m.group(1) in whole and f not in keep:
+        os.unlink(os.path.join(out_dir, f)); print("Deleted", f, "(no line for it now)")
 
 key = lambda k: [int(p) for p in k.split("-")]
 body = json.dumps({"voice": args.voice, "speed": args.speed, "lines": {k: done[k] for k in sorted(done, key=key)}, "turns": {k: turns[k] for k in sorted(turns, key=key)}, "more": {k: more[k] for k in sorted(more, key=key)}, "tags": tags}, indent=2)
