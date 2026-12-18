@@ -17,8 +17,10 @@
  *                         more: ["Now tap the median.", …] } }]      replaces the words "Your turn";
  *                                                                  more: the prompts that follow,
  *                                                                  shown with api.prompt(2), (3) …)
- *   stage      { enter(slide), cue(slide, i), tick(dt) → busy, leave(slide),
+ *   stage      { enter(slide, moving) → changing, cue(slide, i), tick(dt) → busy, leave(slide),
  *                turn(slide, body, api) → { auto() }, getData(), setData(d) }
+ *              enter's `moving` is true while the lesson's clock is running; a stage that takes
+ *              time to change from the last slide's picture (and only then) returns true
  *   card, bar, start      elements: the side card, the control bar, and the start cover over the
  *                         stage: its [data-start] button starts the lesson. When there is audio
  *                         the player adds a note under the button that the lesson is narrated.
@@ -37,8 +39,10 @@
  * })  →  { go(i), play(), pause(), setActive(bool), setPace(x), restart(), index(), count(),
  *          advance(ms), indexOf(id), wake(), state() }
  *
- * How a slide plays: enter(slide) sets the stage; a slide with a lead-in then waits until the
- * stage is idle and for its lead (new information gets time alone before the voice starts). Each
+ * How a slide plays: enter(slide) sets the stage; a slide with a lead-in, or one whose stage is
+ * still changing over (enter returned true), then waits until the stage is idle and for its lead
+ * (new information gets time alone before the voice starts, and the words never start over a
+ * picture that is still changing). Each
  * line shows for its time (worked out from its length unless it gives ms) and cue(slide, i) runs
  * as line i appears; a line with wait: true also waits until the stage is idle, and a line's
  * pause is added to the gap after it (after its recording, or after its worked-out time; counted
@@ -372,8 +376,8 @@ window.APPSYCH_LESSON = (function () {
       i = k; cur = slides[i]; line = -1; phase = 'lines'; turnCtl = null;
       setNudge(null); endUI(false);
       renderSlide();
-      stage.enter(cur);
-      if (cur.lead) { phase = 'lead'; tLead = 0; prime(); } else nextLine();
+      const changing = stage.enter(cur, running());
+      if (cur.lead || changing) { phase = 'lead'; tLead = 0; prime(); } else nextLine();
       stage.tick(0);
       save();
       UI.announce(cur.title);
@@ -413,7 +417,7 @@ window.APPSYCH_LESSON = (function () {
       const busy = stage.tick(dt);
       if (phase === 'lead') {
         // The stage has been set: once it's idle, it rests for the slide's lead before line 1
-        if (!busy) { tLead += dt; if (tLead >= cur.lead) nextLine(); }
+        if (!busy) { tLead += dt; if (tLead >= (cur.lead || 0)) nextLine(); }
       } else if (phase === 'lines') {
         const L = cur.lines[line], held = L.wait && busy;
         if (speaking) {

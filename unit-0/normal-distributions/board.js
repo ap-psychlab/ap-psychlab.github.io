@@ -14,7 +14,12 @@
  *                   or maxBinW): paths, latest, curve, center, anim, counts, percent, binNames,
  *                   title, sketch, tags, band, hideHist, devCounts, overlay(ctx, G, board);
  *                   refRows keeps the canvas as tall as a board with that many rows (the smaller
- *                   board sits at the bottom); maxBinW caps a small board's bin width
+ *                   board sits at the bottom); maxBinW caps a small board's bin width.
+ *                   For motion (the lesson tweens them; all 1 at rest): grow (the bars' height,
+ *                   0–1, from zero or from growFrom: charts.js, hist), ink (opacity of what the
+ *                   beads left: paths, lit pegs, counts, and of beads and the overlay), curveP
+ *                   (how much of the expected curve is drawn), centerA (the center lines drawing
+ *                   up), latestP (how much of the latest bead's path is drawn)
  *   drop(k, speed, pathFn)   queue k beads (speed: { d: ms per segment, gap: ms between beads },
  *                   default SPEEDS[k]); instant when view.anim is false. pathFn(i) gives a bead a
  *                   fixed path (path(dirs))
@@ -22,6 +27,8 @@
  *                   The owner calls it every frame (the lesson player's clock, or the Sandbox's),
  *                   so a pause stops the beads too
  *   clear(), setRows(n), setTilt(p), fillAllPaths() (every possible path once: bin k gets C(n, k))
+ *   halt()          stop a drop where it is: beads in the air and those waiting are dropped, and
+ *                   onIdle isn't called (the lesson, before it takes a picture off the stage)
  *   snapshot() / restore(s)   the counts, to keep a result between slides or in saved progress
  *   stats()         { mean, med, modes, sd, skew } of the beads so far, or null
  *   trace(dirs, p)  for view.overlay: draw the first share p of a path, return its tip [x, y]
@@ -33,6 +40,9 @@
  *   70 ms during a drop); the glow is one blurred copy of that layer.
  * - Thickness from overlap: with a 24-line cap, busy segments differ by color only. A palette's
  *   first color has extra weight because, on the log scale, only the few edge paths use it.
+ * - The histogram is drawn again only when a bead lands or the view is touched. A drop that starts
+ *   in the same frame as a clear must still draw the cleared histogram (tick: `dirty` first), or
+ *   the old bars stay until the first bead lands.
  * - Resizing: the owner watches the wrap's width only and calls relayout() one frame later;
  *   redrawing inside a ResizeObserver callback changes the height and the browser reports a loop.
  */
@@ -120,7 +130,7 @@
     const view = Object.assign({
       paths: true, latest: false, curve: true, center: false, anim: true, counts: true, percent: false,
       binNames: null, title: null, sketch: null, tags: null, band: null, hideHist: false, devCounts: false,
-      refRows: 0, maxBinW: 0, overlay: null
+      refRows: 0, maxBinW: 0, overlay: null, grow: 1, growFrom: null, ink: 1, curveP: 1, centerA: 1, latestP: 1
     }, o.view);
     let n = o.rows || 10, pRight = 0.5;
     let bins, seg, dropCount, total, beads, queue, lastQueued, latest, simNow = 0, busy = false, pendingIdle = false;
@@ -261,12 +271,15 @@
       ctx.stroke();
 
       // Path strands (rebuilt at most every 70 ms while beads fall), plus a blurred copy for the glow
-      if (view.paths && dropCount) {
+      const ink = clamp(view.ink, 0, 1);
+      if (view.paths && dropCount && ink > 0) {
         if (layerDirty && (!busy || performance.now() - layerAt > 70)) buildLayer();
+        ctx.globalAlpha = ink;
         ctx.globalCompositeOperation = 'lighter';
         if (FILTER_OK) { ctx.filter = 'blur(' + LOOK.glow + 'px)'; ctx.drawImage(layer, 0, 0, W, H); ctx.filter = 'none'; }
         ctx.drawImage(layer, 0, 0, W, H);
         ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
         if (view.devCounts) {
           ctx.font = '10px Lato, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           for (const s of segList()) { const g = s.g, x = (g.x0 + 2 * g.cx + g.x1) / 4, y = (g.y0 + 2 * g.cy + g.y1) / 4; ctx.fillStyle = C.casing; ctx.fillRect(x - 11, y - 6, 22, 12); ctx.fillStyle = C.latest; ctx.fillText(s.c, x, y); }
@@ -274,14 +287,18 @@
       }
 
       // The latest bead's whole path, with a casing so it reads on top of the strands
-      if (view.latest && latest) trace(latest.dirs, 1);
+      if (view.latest && latest && view.latestP > 0) { ctx.globalAlpha = ink; trace(latest.dirs, view.latestP); ctx.globalAlpha = 1; }
 
-      // Pegs as nodes, lit by how many beads hit them
+      // Pegs as nodes, lit by how many beads hit them (the light fades with the ink)
       ctx.lineWidth = 1.5;
       for (let r = 0; r < n; r++) for (let k = 0; k <= r; k++) {
-        const v = view.paths ? pegVisits(r, k) : 0, col = v ? ND.ramp(ND.logT(v, dropCount)) : C.peg;
-        ctx.fillStyle = col; ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = v ? LOOK.glow * 1.5 : 0;
+        const v = view.paths && ink > 0 ? pegVisits(r, k) : 0;
+        if (!v || ink < 1) { ctx.fillStyle = ctx.strokeStyle = C.peg; ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(pegX(r, k), pegY(r), pegR, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        if (!v) continue;
+        const col = ND.ramp(ND.logT(v, dropCount));
+        ctx.globalAlpha = ink; ctx.fillStyle = col; ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = LOOK.glow * 1.5;
         ctx.beginPath(); ctx.arc(pegX(r, k), pegY(r), pegR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.globalAlpha = 1;
       }
       ctx.shadowBlur = 0;
 
@@ -289,6 +306,7 @@
       ctx.strokeStyle = C.peg; ctx.lineWidth = 2; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(W / 2 - 10, G.funnelY - 6); ctx.lineTo(W / 2 - 3, G.funnelY); ctx.moveTo(W / 2 + 10, G.funnelY - 6); ctx.lineTo(W / 2 + 3, G.funnelY); ctx.stroke();
 
+      ctx.globalAlpha = ink;
       if (view.overlay) view.overlay(ctx, G, api);
 
       // Beads in flight
@@ -297,6 +315,7 @@
         for (const b of beads) { const p = beadPos(b); ctx.moveTo(p[0] + G.beadR, p[1]); ctx.arc(p[0], p[1], G.beadR, 0, Math.PI * 2); }
         ctx.fill(); ctx.shadowBlur = 0;
       }
+      ctx.globalAlpha = 1;
     }
     // A bead follows the same curve as the strands
     function beadPos(b) {
@@ -329,9 +348,10 @@
       HG = ND.charts.hist({
         id: uid, W: G.W, x0: G.x0, binW: G.binW, bins: bins, total: total, colorMax: Math.max(1, dropCount),
         counts: view.counts, percent: view.percent, binNames: view.binNames, sketch: view.sketch, tags: view.tags, band: view.band,
+        grow: view.grow, from: view.growFrom, fade: view.ink,
         title: view.title != null ? view.title : 'Bin: times the bead went right · count above',
-        curve: view.curve && (total > 0 || view.percent) ? { mu: expMean(), sd: Math.max(0.05, expSD()), dash: true } : null,
-        lines: cs ? [{ name: 'Mean', v: cs.mean }, { name: 'Median', v: cs.med, dash: '6 4' }].concat(cs.modes.slice(0, 3).map(m => ({ name: 'Mode', v: m, dash: '1.5 4' }))) : null,
+        curve: view.curve && (total > 0 || view.percent) ? { mu: expMean(), sd: Math.max(0.05, expSD()), dash: true, p: view.curveP } : null,
+        lines: cs ? [{ name: 'Mean', v: cs.mean }, { name: 'Median', v: cs.med, dash: '6 4' }].concat(cs.modes.slice(0, 3).map(m => ({ name: 'Mode', v: m, dash: '1.5 4' }))).map(l => Object.assign(l, { alpha: view.centerA })) : null,
         hits: !!tip
       });
       hist.setAttribute('viewBox', '0 0 ' + G.W + ' ' + HG.H);
@@ -387,8 +407,7 @@
         }
         if (landed && o.onChange) o.onChange();   // first, so a title the owner changes is drawn
         if (!beads.length && !queue.length) { busy = false; drawAll(); if (o.onIdle) o.onIdle(); return false; }
-        drawBoard();
-        if (landed) drawHist();
+        if (dirty) drawAll(); else { drawBoard(); if (landed) drawHist(); }
         return true;
       }
       if (pendingIdle && o.onChange) o.onChange();
@@ -413,6 +432,7 @@
       view: view, path: path, trace: trace, stats: stats, drop: drop, tick: tick, fillAllPaths: fillAllPaths,
       expMean: expMean, expSD: expSD, binX: binX,
       clear: clear,
+      halt: function () { queue = []; beads = []; busy = false; pendingIdle = false; lastQueued = -Infinity; dirty = true; },
       setRows: function (rows) { n = rows; clear(); layout(); },
       setTilt: function (p) { pRight = p; clear(); },
       setLatest: function (dirs) { latest = dirs ? path(dirs) : null; dirty = true; },

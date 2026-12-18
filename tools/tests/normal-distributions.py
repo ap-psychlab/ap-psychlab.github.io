@@ -17,6 +17,12 @@ light and dark (screenshots); the Sandbox; narration audio (sound off at first, 
 sound off and on, the quick check (no recording), pace, the spoken Your turn (its tag, then its prompt) and a later prompt in it); the 1,000 beads
 being a typical batch; storage blocked; reduced motion; file://; sideways
 overflow from 320 to 1000; touch targets; no console errors or outside requests.
+The stage's motion: the old picture goes out before the new one is set (bars shrink, a board's
+rows change only once they're gone, a chart fades and the next one's bars grow), the first line
+waits for it, a slide opened while paused or under reduced motion is set at once, a slide that
+keeps the last picture (2-2 after 2-1) leaves its bars alone; 2-1's boxes and its Common and Rare
+areas; in the walks, stage labels of at least 13px on a laptop (11px on a phone), none overlapping
+and none outside the stage.
 The lesson's clock is stepped by hand with __nd.player.advance(ms) (?dev), so the walk is fast.
 """
 import argparse, json, os, re, subprocess, sys
@@ -64,6 +70,21 @@ def to_turn(page, sid):
     for _ in range(160):
         if state(page)["phase"] not in ("lead", "lines"): break
         adv(page, 500)
+def live_go(page, sid):
+    """Go to a slide the way a playing lesson does (the stage changes over), then hold the clock so
+    only adv() moves it."""
+    page.evaluate(f"__nd.player.play(); __nd.player.go(__nd.player.indexOf('{sid}')); __nd.player.pause()")
+def bars(page, svg="#lHist"):
+    """The height of each bar drawn in a histogram (the lesson's under the board, or #lChart)."""
+    return page.evaluate("s => [...document.querySelectorAll(s + ' g[filter] > path[fill^=rgba]')].map(p => Math.round(p.getBBox().height))", svg)
+# Stage labels: the smallest size, pairs that overlap, and any outside the stage (3-1's balance-point label, which step 7e replaces, sticks out on a 320px phone only)
+LABELS = """() => {
+  const els = [...document.querySelectorAll('#lChart text, #lHist text')].filter(t => { if (!t.textContent.trim()) return false; let a = 1; for (let e = t; e && e.tagName !== 'svg'; e = e.parentNode) a *= +(e.getAttribute('opacity') ?? 1); const s = t.closest('svg'); return a > 0.05 && !s.hasAttribute('hidden') && s.getBoundingClientRect().width > 0; });
+  const b = els.map(t => { const r = t.getBoundingClientRect(); return { s: t.textContent, x0: r.left, x1: r.right, y0: r.top + 2, y1: r.bottom - 2, fs: +t.getAttribute('font-size') }; });
+  const hits = [], W = document.querySelector('.wrap.stage').getBoundingClientRect();
+  for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) if (b[i].x0 < b[j].x1 - 1 && b[j].x0 < b[i].x1 - 1 && b[i].y0 < b[j].y1 && b[j].y0 < b[i].y1) hits.push(b[i].s + ' | ' + b[j].s);
+  return { min: b.length ? Math.min(...b.map(x => x.fs)) : 99, hits, out: b.filter(x => x.x0 < W.left - 1 || x.x1 > W.right + 1).map(x => x.s) };
+}"""
 def nudged(page): return page.evaluate("[...document.querySelectorAll('.ls-nudge')].map(e => e.textContent.trim() || e.getAttribute('aria-label'))")
 def fb(page): return page.inner_text(".ls-fb") if page.locator(".ls-fb").is_visible() else ""
 def total(page): return page.evaluate("__nd.lesson.board.state().total")
@@ -92,7 +113,7 @@ with sync_playwright() as p:
           and state(page)["playing"] and page.evaluate("document.activeElement.classList.contains('ls-play')"))
     page.keyboard.press("ArrowRight"); page.wait_for_timeout(100)
     check("the right arrow works with focus on the play button", state(page)["slide"] == "1-2")
-    page.keyboard.press("ArrowLeft"); page.wait_for_timeout(2200)
+    page.keyboard.press("ArrowLeft"); page.wait_for_timeout(4800)   # the change-over, 1-1's lead (1.5 s), then the first beads' fall
     check("the opening drop never shows the latest bead's path", page.evaluate("__nd.lesson.board.view.latest") is False)
     check("plays in real time after Start (beads fall)", state(page)["playing"] and total(page) > 0 and not page.locator("#lStart").is_visible(), total(page))
     page.click("[data-ui=settings]"); page.wait_for_timeout(300)
@@ -181,9 +202,53 @@ with sync_playwright() as p:
     page.evaluate("__nd.player.auto()"); adv(page, 100); early = nudged(page); adv(page, 40000)
     check("after a turn, Continue pulses once its feedback has had its reading time", early == [] and nudged(page) == ["Continue"] and state(page)["phase"] == "end", nudged(page))
     ms = page.evaluate("(s => { s.lines[0].pause = 2000; return s.lines[0].ms; })(__nd.lesson.slides[__nd.player.indexOf('3-3')])")
+    page.evaluate("__nd.player.pause()")   # paused: the slide is set at once, so the line starts now
     goto(page, "3-3"); adv(page, ms + 1900); still = state(page)["line"]; adv(page, 200)
     check("a line's pause is added after its time", still == 0 and state(page)["line"] == 1, ms)
     page.evaluate("delete __nd.lesson.slides[__nd.player.indexOf('3-3')].lines[0].pause")
+    slides = page.evaluate("__nd.lesson.slides.map(s => [s.id, s.lead || 0, s.lines.map(l => l.pause || 0)])")
+    got = {s[0]: [s[1]] + s[2] for s in slides if s[1] or any(s[2])}
+    want = {"1-1": [1500, 0, 0, 1200, 0], "1-2": [1000, 0, 0], "1-3": [800, 0, 0, 0, 0, 0], "1-4": [0, 800, 0, 0, 0, 0], "2-1": [3000, 0, 0, 0, 0, 0], "2-2": [0, 800, 0, 0, 800, 0],
+            "3-3": [0, 0, 1000, 0], "3-4": [0, 0, 0, 1200, 0], "3-5": [800, 0, 600, 600, 0], "3-6": [0, 0, 1200, 0, 0], "3-7": [0, 0, 800, 800, 0], "4-1": [800, 0], "4-2": [0, 0, 1000, 0, 0], "4-3": [1200, 0, 800, 1000]}
+    check("the approved leads and pauses are set (3-1 and 3-2 wait for step 7e)", got == want, {k: v for k, v in got.items() if want.get(k) != v})
+
+    # ---------- The stage's motion between slides ----------
+    page.evaluate("__nd.player.pause()")
+    goto(page, "1-1"); adv(page, 14000)
+    h0 = bars(page)
+    live_go(page, "5-2")
+    st0 = state(page); adv(page, 150); h1 = bars(page); rows1 = page.evaluate("__nd.lesson.board.state().n")
+    check("leaving a slide, the old bars shrink first and the first line waits", st0["phase"] == "lead" and page.locator(".ls-line").count() == 0 and len(h1) == len(h0) and 0 < max(h1) < max(h0) * 0.8, (max(h0), max(h1)))
+    adv(page, 200)
+    check("then they are gone, before a new bead lands (5-2 drops at once)", bars(page) == [] and total(page) == 0, bars(page))
+    adv(page, 100)
+    check("and the first line starts (5-2 has no lead)", state(page)["phase"] == "lines" and state(page)["line"] == 0)
+    goto(page, "1-1"); adv(page, 14000)
+    live_go(page, "1-2"); adv(page, 150); mid = page.evaluate("__nd.lesson.board.state().n"); adv(page, 200)
+    check("the rows change only once the bars are gone (1-1 to 1-2)", mid == 10 and page.evaluate("__nd.lesson.board.state().n") == 1 and bars(page) == [], mid)
+    goto(page, "1-1"); adv(page, 14000)
+    goto(page, "1-2")
+    check("a slide opened while the lesson is paused is set at once", page.evaluate("__nd.lesson.board.state().n") == 1 and bars(page) == [])
+    live_go(page, "3-4"); adv(page, 150); op1 = page.evaluate("+getComputedStyle(document.querySelector('#lBoard')).opacity"); adv(page, 200)
+    op2 = page.evaluate("+getComputedStyle(document.querySelector('#lChart')).opacity"); adv(page, 400)
+    check("a board fades out and the chart fades in; then the first line (3-4 has no lead)", 0 < op1 < 1 and op2 < 0.5 and page.evaluate("getComputedStyle(document.querySelector('#lChart')).opacity") == "1" and state(page)["phase"] == "lines", (op1, op2))
+    goto(page, "1-5"); live_go(page, "2-1"); adv(page, 450); g1 = bars(page, "#lChart"); adv(page, 400); g2 = bars(page, "#lChart")
+    check("a histogram's bars grow as it comes in", len(g1) >= 9 and max(g1) < max(g2) * 0.7, (max(g1) if g1 else 0, max(g2)))
+    adv(page, 2600); still = state(page)["phase"]; adv(page, 400)   # 0.65 s to change over, then 3 s
+    check("the lead counts from when the stage is idle (2-1: 3 s after the bars have grown)", still == "lead" and state(page)["phase"] == "lines")
+    def boxes(): return page.locator("#lChart path[pathLength]").count()
+    def zone_words(): return page.evaluate("[...document.querySelectorAll('#lChart text')].filter(t => /^(Common|Rare)$/.test(t.textContent)).map(t => t.textContent).sort().join()")
+    while state(page)["line"] < 2: adv(page, 250)
+    adv(page, 800); b_axis = boxes(); lit = page.evaluate("[...document.querySelectorAll('#lChart text')].filter(t => t.textContent === 'Bin number')[0].getAttribute('font-weight')")
+    while state(page)["line"] < 3: adv(page, 250)
+    adv(page, 800); b_bar = boxes(); label = page.evaluate("[...document.querySelectorAll('#lChart text')].filter(t => /^[\\d,]+ beads$/.test(t.textContent)).map(t => t.textContent).join()")
+    check("2-1: a box draws around the bottom axis, then around one bar with its count", b_axis == 1 and lit == "700" and b_bar == 1 and label == page.evaluate("__nd.lesson.stage.getData().big.bins[4].toLocaleString('en-US')") + " beads", (b_axis, lit, b_bar, label))
+    while state(page)["line"] < 4: adv(page, 250)
+    adv(page, 1500); z0 = zone_words(); adv(page, 900); z1 = zone_words(); adv(page, 1200); z2 = zone_words()
+    check("2-1: the areas light up as they're named: Common, then Rare on both sides", (z0, z1, z2) == ("", "Common", "Common,Rare,Rare") and boxes() == 0, (z0, z1, z2))
+    adv(page, 6000); k0 = bars(page, "#lChart")
+    live_go(page, "2-2"); adv(page, 150); k1 = bars(page, "#lChart"); adv(page, 200)
+    check("a slide that keeps the last picture leaves its bars alone (2-2 after 2-1) and takes back the highlights", k1 == k0 and bars(page, "#lChart") == k0 and zone_words() == "" and state(page)["phase"] == "lines", (max(k0), max(k1) if k1 else 0))
 
     to_turn(page, "3-2")
     beads = page.locator("#lExtra button.bead")
@@ -263,26 +328,33 @@ with sync_playwright() as p:
         page = new_page(ctx, errors)
         page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
         start(page); page.evaluate("__nd.player.pause()")
-        over, stuck, small = [], [], set()
+        over, stuck, small, tiny, hits, outside = [], [], set(), 99, set(), set()
+        def labels(sid):
+            nonlocal tiny
+            r = page.evaluate(LABELS); tiny = min(tiny, r["min"])
+            hits.update(sid + ": " + x for x in r["hits"]); outside.update(sid + ": " + x for x in r["out"])
         for i in range(page.evaluate("__nd.player.count()")):
             page.evaluate(f"__nd.player.go({i})"); sid = state(page)["slide"]
             for _ in range(200):
                 if state(page)["phase"] not in ("lead", "lines"): break
-                adv(page, 500)
+                adv(page, 500); labels(sid)
+            adv(page, 3000); labels(sid)   # what a line's later cues add (2-1's areas)
             page.wait_for_timeout(40)
             page.screenshot(path=os.path.join(args.out, f"{tag}-{sid}-a.png"), full_page=w < 500)
             if state(page)["phase"] == "turn":
                 small.update([x for x in page.evaluate("""() => [...document.querySelectorAll('#lessonView button, #lessonView [role=slider], #lessonView select')].filter(e => e.offsetParent && !e.closest('.ls-dev')).map(e => [e.className || e.tagName, Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] < 40 || x[2] < 40).map(x => x.join(' '))""") if not KNOWN_SMALL.match(x)])
                 for _ in range(40):
-                    page.evaluate("__nd.player.auto()"); adv(page, 4000)
+                    page.evaluate("__nd.player.auto()"); adv(page, 2000); labels(sid); adv(page, 2000); labels(sid)
                     if state(page)["phase"] != "turn": break
-                adv(page, 3000); page.wait_for_timeout(40)
+                adv(page, 3000); labels(sid); page.wait_for_timeout(40)
                 if state(page)["phase"] == "turn" and sid != "5-2": stuck.append(sid)
                 page.screenshot(path=os.path.join(args.out, f"{tag}-{sid}-b.png"), full_page=w < 500)
             if page.evaluate("document.documentElement.scrollWidth - innerWidth") > 0: over.append(sid)
         check(f"walk {tag}: every Your turn completes", not stuck, stuck)
         check(f"walk {tag}: nothing overflows sideways", not over, over)
         check(f"walk {tag}: lesson controls are at least 40px", not small, sorted(small))
+        check(f"walk {tag}: stage labels are at least {13 if w > 500 else 11}px", tiny >= (13 if w > 500 else 11), tiny)
+        check(f"walk {tag}: no stage labels overlap or leave the stage", not hits and not outside, sorted(hits | outside)[:6])
         ctx.close()
     if not args.quick:
         walk(1366, 768, "light", "w1366"); walk(1366, 768, "dark", "d1366"); walk(375, 800, "light", "w375"); walk(375, 800, "dark", "d375")
@@ -295,7 +367,7 @@ with sync_playwright() as p:
     page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
     page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
     check("sound is off when the page opens", page.get_attribute("[data-ui=sound]", "aria-pressed") == "false" and page.evaluate("APPSYCH_UI.sound.chosen()") is False)
-    page.click("#lStart [data-start]"); page.wait_for_timeout(300); page.click("#appsych-sound [data-sound=on]"); page.wait_for_timeout(1800)
+    page.click("#lStart [data-start]"); page.wait_for_timeout(300); page.click("#appsych-sound [data-sound=on]"); page.wait_for_timeout(3300)   # 1-1's lead (1.5 s) comes first
     st = state(page)
     check("Turn sound on (the dialog) saves it, turns sound on and plays line 1's recording", page.get_attribute("[data-ui=sound]", "aria-pressed") == "true" and st["speaking"] and st["audio"]["src"] == "1-1-1.mp3" and st["audio"]["time"] > 0.8 and not st["audio"]["paused"], st["audio"])
     page.click("[data-ui=settings]"); page.wait_for_timeout(300)
@@ -375,8 +447,10 @@ with sync_playwright() as p:
     ctx = browser.new_context(viewport={"width": 1366, "height": 768}, reduced_motion="reduce")
     page = new_page(ctx, errors)
     page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
-    start(page); page.evaluate("__nd.player.pause()"); adv(page, 100)
+    start(page); page.evaluate("__nd.player.pause()"); adv(page, 1700)
     check("reduced motion: beads land at once", total(page) == 300, total(page))
+    live_go(page, "1-2")
+    check("reduced motion: a new slide's stage is set at once, old bars gone", page.evaluate("__nd.lesson.board.state().n") == 1 and bars(page) == [] and page.evaluate("getComputedStyle(document.querySelector('#lBoard')).opacity") == "1")
     to_turn(page, "2-2"); adv(page, 6000)
     ring = page.evaluate("(c => [c.animationName, c.opacity])(getComputedStyle(document.querySelector('.ls-nudge'), '::after'))")
     check("reduced motion: the nudge is a steady ring", ring == ["none", "1"], ring)
@@ -389,7 +463,7 @@ with sync_playwright() as p:
     ctx = browser.new_context(viewport={"width": 1366, "height": 768})
     page = new_page(ctx, errors)
     page.goto("file://" + os.path.join(REPO, "unit-0/normal-distributions/index.html") + "?dev&seed=3"); page.wait_for_timeout(500)
-    start(page); page.wait_for_timeout(3000)
+    start(page); page.wait_for_timeout(5000)
     check("file://: loads and plays", total(page) > 0 and page.locator(".icon-btn.info").count() == 1, total(page))
     page.click(".icon-btn.info"); page.wait_for_timeout(200)
     check("the ⓘ shows the description", "falling beads" in page.inner_text(".topbar .popover"))

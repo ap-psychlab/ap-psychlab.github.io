@@ -54,9 +54,10 @@
 }
 .wrap { position: relative; margin: 0 auto; width: 100%; max-width: max(320px, min(760px, calc(100vh - 250px))); }
 /* The lesson's stage is sized so the whole panel fits a 768px-tall window without scrolling. Its
-   height is a 10-row board (0.773 × width + 52) plus the histogram (110 to 190 tall, + 66), and
-   209px goes to the bars, padding and legend; lesson.js sets the min-height. */
-.wrap.stage { display: flex; flex-direction: column; justify-content: center; max-width: max(300px, min(760px, calc((100vh - 437px) / 0.773), calc((100vh - 327px) / 1.013))); }
+   height is a 10-row board (0.773 × width + 52) plus the histogram (110 to 190 tall, + 74 for the
+   rows of text under it: charts.js, histFoot), and 211px goes to the bars, padding and legend;
+   lesson.js sets the min-height. */
+.wrap.stage { display: flex; flex-direction: column; justify-content: center; max-width: max(300px, min(760px, calc((100vh - 447px) / 0.773), calc((100vh - 337px) / 1.013))); }
 .wrap canvas, .wrap svg { display: block; width: 100%; flex: none; }
 .wrap svg { overflow: visible; }
 .panel :focus-visible { outline-color: var(--latest); }
@@ -66,7 +67,7 @@
   box-shadow: var(--shadow-pop); font-size: .85rem; font-variant-numeric: tabular-nums;
 }
 
-.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; min-height: 24px; margin-top: 12px; font-size: .88rem; color: var(--art-text); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; min-height: 24px; margin-top: 12px; font-size: .95rem; color: var(--art-text); }
 .legend .item { display: inline-flex; align-items: center; gap: 8px; }
 .ramp { display: inline-grid; grid-template-columns: auto 96px auto; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .ramp i { display: block; height: 10px; border-radius: 5px; background: var(--art-line); }
