@@ -14,7 +14,7 @@ with real clicks (Drop 20, the path buttons, the prediction sketch by mouse, key
 the number tiles, a choice question, the quiz and its review buttons); saved progress across a reload and
 Start over; the Chapters list; a walk through every slide with the dev tools at 1366 and 375 in
 light and dark (screenshots); the Sandbox; narration audio (sound off at first, Turn sound on in the dialog, pausing, the next line, a lead-in slide,
-sound off and on, the quick check (no recording), pace, the spoken Your turn (its intro, then its prompt; one without an intro goes straight to its prompt), a later prompt in it and a spoken conclusion (the nudge waits for it; leaving the slide cuts it off)); the 1,000 beads
+sound off and on, pace, the spoken Your turn (its intro, then its prompt; one without an intro goes straight to its prompt), a later prompt in it and a spoken conclusion (the nudge waits for it; leaving the slide cuts it off); spoken feedback (every question and feedback text has a recording; an answer speaks its opener, then its feedback; a new answer cuts it off; a prompt waits for feedback; the quick check's questions, and its last feedback before the score)); the 1,000 beads
 being a typical batch; storage blocked; reduced motion; file://; sideways
 overflow from 320 to 1000; touch targets; no console errors or outside requests.
 The stage's motion: the old picture goes out before the new one is set (bars shrink, a board's
@@ -58,6 +58,9 @@ def new_page(ctx, errors):
 
 def state(page): return page.evaluate("__nd.player.state()")
 def adv(page, ms): page.evaluate(f"__nd.player.advance({ms})")
+def is_op(src, kind): return re.match(r"^opener-%s(-\d+)?\.mp3$" % kind, src or "") is not None
+def wait_op(page, kind, ms=2000): page.wait_for_function("/^opener-%s(-\\d+)?\\.mp3$/.test(__nd.player.state().audio.src)" % kind, timeout=ms); page.wait_for_timeout(100); return state(page)["audio"]["src"]
+def wait_src(page, src, ms=8000): page.wait_for_function("__nd.player.state().audio.src === '%s'" % src, timeout=ms); page.wait_for_timeout(150)
 def goto(page, sid): page.evaluate(f"__nd.player.go(__nd.player.indexOf('{sid}'))")
 def start(page, sound=False, tap=False):
     """Press the start cover's play button and answer the sound dialog if it asks."""
@@ -431,11 +434,8 @@ with sync_playwright() as p:
     check("a lead-in slide says nothing during its lead", st["phase"] == "lead" and not st["speaking"], st["audio"])
     page.wait_for_function("(s => s.phase === 'lines' && s.audio.src === '2-1-1.mp3' && s.audio.time > 0.3)(__nd.player.state())", timeout=6000)
     check("then its first line is spoken", not state(page)["audio"]["paused"])
-    goto(page, "5-1"); page.wait_for_timeout(600)
-    st = state(page)
-    check("the quick check, which has no recording, plays as text with sound on", st["slide"] == "5-1" and not st["speaking"] and st["audio"]["paused"])
     nar = json.loads(re.search(r"narration = (\{.*\});", open(os.path.join(REPO, "unit-0/normal-distributions/narration.js")).read(), re.S).group(1))
-    # Every line, turn and later prompt from lesson.js (through the renderer's own reader) has a recording, but the quick check's
+    # Every recording lesson.js asks for (through the renderer's own reader) is in narration.js
     want = json.loads(subprocess.check_output(["node", os.path.join(REPO, "tools/narration/lines.js"), os.path.join(REPO, "unit-0/normal-distributions")]))
     def rec(l):
         n = str(l["n"])
@@ -443,12 +443,20 @@ with sync_playwright() as p:
         if n == "intro": return nar.get("intros", {}).get(l["id"])
         if n.startswith("done"): return (nar.get("dones", {}).get(l["id"]) or [None] * 9)[int(n[5:] or 1) - 1]
         if n.startswith("turn-"): return (nar.get("more", {}).get(l["id"]) or [None] * 9)[int(n[5:]) - 2]
+        if l["id"] == "opener":
+            row = nar.get("openers", {}).get(re.sub(r"-\d+$", "", n)) or []
+            k = int((re.findall(r"-(\d+)$", n) or [1])[0]) - 1
+            return row[k][1] if k < len(row) and row[k] and row[k][0] == l["text"] else None
+        if n[0] in "qf":
+            row = nar.get("questions" if n[0] == "q" else "feedback", {}).get(l["id"]) or []
+            k = int(re.findall(r"(\d+)$", n)[0]) - 1
+            return row[k][1] if k < len(row) and row[k] and row[k][0] == l["card"] else None   # keyed by the card's text
         return (nar["lines"].get(l["id"]) or [None] * 9)[int(n) - 1]
-    missing = [l["id"] + "-" + str(l["n"]) for l in want if l["id"] != "5-1" and not rec(l)]
-    check("every line, Your turn, intro, later prompt and conclusion but the quick check's has a recording", not missing and "5-1" not in nar["lines"], missing)
+    missing = [l["id"] + "-" + str(l["n"]) for l in want if not rec(l)]
+    check("every line, Your turn, intro, later prompt, conclusion, question, feedback text and opener has a recording", not missing and len([l for l in want if str(l["n"]).startswith("fb")]) == 45, missing)   # 45 feedback texts (step 7g)
     left = sorted(f for f in os.listdir(os.path.join(REPO, "unit-0/normal-distributions/assets/narration")) if f.startswith("tag-"))
     check("no shared tag recordings are left", not left and "tags" not in nar, left)
-    check("and every recording is in assets/narration/", all(os.path.exists(os.path.join(REPO, "unit-0/normal-distributions/assets/narration", l["id"] + "-" + str(l["n"]) + ".mp3")) for l in want if l["id"] != "5-1"))
+    check("and every recording is in assets/narration/", all(os.path.exists(os.path.join(REPO, "unit-0/normal-distributions/assets/narration", l["id"] + "-" + str(l["n"]) + ".mp3")) for l in want))
     page.click("[data-ui=settings]"); page.click("[data-pace='1.35']"); page.keyboard.press("Escape")
     page.evaluate("__nd.player.go(1)"); page.wait_for_timeout(500)
     check("the pace setting is the recording's speed", state(page)["audio"]["rate"] == 1.35)
@@ -465,20 +473,58 @@ with sync_playwright() as p:
     goto(page, "3-5"); page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=40000); page.wait_for_timeout(250)
     check("a turn without an intro goes straight to its prompt (3-5)", state(page)["audio"]["src"] == "3-5-turn.mp3" and not state(page)["audio"]["paused"], state(page)["audio"])
     goto(page, "3-4"); page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=40000); page.wait_for_timeout(250)
-    page.get_by_role("button", name="Class B").click(); page.wait_for_timeout(400)
+    page.get_by_role("button", name="Class A").click(); page.wait_for_timeout(300)
     st = state(page)
-    check("a conclusion in fixed words is spoken as it appears, cutting off the prompt (3-4)", st["audio"]["src"] == "3-4-done.mp3" and not st["audio"]["paused"] and st["phase"] == "end" and page.inner_text(".ls-fb").startswith("Class B’s scores"), st["audio"])
+    first_op = st["audio"]["src"]
+    check("a wrong answer cuts off the prompt and says a wrong opener (3-4)", is_op(first_op, "wrong") and not st["audio"]["paused"] and st["phase"] == "turn", st["audio"])
+    wait_src(page, "3-4-fb-1.mp3")
+    check("then, after a short gap, that answer's feedback", not state(page)["audio"]["paused"] and page.inner_text(".ls-fb").startswith("Class A’s scores"), state(page)["audio"])
+    page.get_by_role("button", name="They are the same").click(); page.wait_for_timeout(300)
+    check("a new answer cuts it off and starts again with the next opener (they take turns)", is_op(state(page)["audio"]["src"], "wrong") and state(page)["audio"]["src"] != first_op, (first_op, state(page)["audio"]["src"]))
+    wait_src(page, "3-4-fb-2.mp3")
+    page.get_by_role("button", name="Class B").click(); page.wait_for_timeout(300)
+    check("the right answer says a right opener", is_op(state(page)["audio"]["src"], "right") and state(page)["phase"] == "end", state(page)["audio"])
+    wait_src(page, "3-4-done.mp3")
+    st = state(page)
+    check("then its conclusion in fixed words, as the card shows it (3-4)", not st["audio"]["paused"] and page.inner_text(".ls-fb").startswith("Class B’s scores"), st["audio"])
     adv(page, 6000); page.wait_for_timeout(200)
     check("the nudge waits for a spoken conclusion to finish", nudged(page) == [] and state(page)["speaking"], nudged(page))
     page.wait_for_function("__nd.player.state().speaking === false", timeout=12000)
     page.wait_for_selector(".ls-nudge", timeout=7000)
     check("then Continue pulses 5 s after it", nudged(page) == ["Continue"], nudged(page))
     goto(page, "3-2"); page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000); page.wait_for_timeout(300)
-    page.locator("#lExtra button.tile").nth(1).click(); page.wait_for_timeout(500)
-    st = state(page)
-    check("a later prompt in a turn is spoken as it appears (3-2: Now tap the median)", st["audio"]["src"] == "3-2-turn-2.mp3" and not st["audio"]["paused"] and page.inner_text(".ls-prompt") == "Now tap the median.", st["audio"])
-    page.locator("#lExtra button.tile").nth(3).click(); page.wait_for_timeout(1900)   # the mean is asked 1.2 s after the median is found
+    page.locator("#lExtra button.tile").nth(1).click(); page.wait_for_timeout(300)
+    check("a right tap says a right opener, then its message (3-2: the mode)", is_op(state(page)["audio"]["src"], "right") and page.inner_text(".ls-prompt") == "Now tap the median.", state(page)["audio"])
+    wait_src(page, "3-2-fb-1.mp3")
+    wait_src(page, "3-2-turn-2.mp3", 12000)
+    check("the later prompt waits for the message, then is spoken (3-2: Now tap the median)", not state(page)["audio"]["paused"], state(page)["audio"])
+    page.locator("#lExtra button.tile").nth(3).click()
+    wait_src(page, "3-2-fb-3.mp3")
+    wait_src(page, "3-2-turn-3.mp3", 12000)   # the mean is asked 1.2 s after the median is found, and spoken after the message
     check("and the next one (Which is the mean?)", state(page)["audio"]["src"] == "3-2-turn-3.mp3" and page.inner_text(".ls-prompt") == "Which is the mean?", state(page)["audio"])
+    # The quick check: its line, each question as it appears, then feedback by the card's text
+    goto(page, "5-1"); wait_src(page, "5-1-1.mp3", 4000)
+    check("the quick check's opening line is spoken", not state(page)["audio"]["paused"], state(page)["audio"])
+    wait_src(page, "5-1-q1.mp3", 15000)
+    check("then its first question, as it appears", page.inner_text(".ls-prompt").startswith("Which description"), state(page)["audio"])
+    # "Not quite. Look again." is passed over before "Look again: …", whichever opener is next
+    nw = len(nar["openers"]["wrong"])
+    for other in ["Every score is equally common", "It has two separate peaks"]:   # until "Look again" is next
+        if state(page)["openers"].get("wrong", 0) % nw == 1: break
+        page.get_by_role("button", name=other).click(); wait_op(page, "wrong")
+    check("(the test reached the turn of \"Not quite. Look again.\")", state(page)["openers"].get("wrong", 0) % nw == 1, state(page)["openers"])
+    page.get_by_role("button", name="Most scores are at one end").click(); op = wait_op(page, "wrong"); wait_src(page, "5-1-fb-2.mp3")
+    check("a wrong choice: a wrong opener, then its hint, never \"Look again\" twice", page.inner_text(".ls-fb").startswith("Look again") and op != "opener-wrong-2.mp3", op)
+    page.locator(".ls-choice[data-ok]").click(); wait_op(page, "right"); wait_src(page, "5-1-fb-1.mp3")
+    check("the right choice: a right opener, then its explanation (the card keeps \"Correct.\")", page.inner_text(".ls-fb").startswith("Correct. The bars"), state(page)["audio"])
+    for k in range(2, 8):
+        page.get_by_role("button", name="Next question").click(); wait_src(page, "5-1-q%d.mp3" % k, 4000)
+        page.locator(".ls-choice[data-ok]").click(); page.wait_for_timeout(200)
+    wait_src(page, "5-1-fb-27.mp3")
+    check("the last question's explanation is spoken, and the score after it stays text", "correctly on the first try" in page.inner_text(".ls-fb") and state(page)["phase"] == "end", page.inner_text(".ls-fb"))
+    goto(page, "1-5"); page.wait_for_function("__nd.player.state().phase === 'turn'", timeout=20000)
+    page.click(".ls-dev .ls-auto"); page.wait_for_function("__nd.player.state().phase === 'end'", timeout=30000); page.wait_for_timeout(300)
+    check("a conclusion with no right answer gets no opener (1-5)", state(page)["audio"]["src"].startswith("1-5-done"), state(page)["audio"])
     # Several openings without the saved beads: each makes a typical batch
     odd = []
     for sd in range(1, 9):

@@ -6,16 +6,20 @@
 Writes <activity>/assets/narration/<slide>-<line>.mp3 (48 kbps mono, 24 kHz), plus, for a
 slide's Your turn, <slide>-intro.mp3 (its spoken intro, recorded alone so it ends on a falling
 pitch; see lines.js), <slide>-turn.mp3 (the prompt), <slide>-turn-2.mp3, -turn-3.mp3 … (the later
-prompts in its turn.more) and <slide>-done.mp3, -done-2.mp3 … (its conclusions), and rewrites
-<activity>/narration.js (APPSYCH_ND.narration: the voice and each recording's length in ms),
-keeping the lines rendered before. --slides limits it to some slides (after a wording change, re-render
+prompts in its turn.more), <slide>-done.mp3, -done-2.mp3 … (its conclusions), <slide>-q1.mp3 …
+(the quick check's questions) and <slide>-fb-1.mp3 … (its feedback texts), plus opener-right.mp3,
+opener-wrong.mp3 (then opener-right-2.mp3 … when openers take turns), and rewrites
+<activity>/narration.js (APPSYCH_ND.narration: the voice and each recording's length in ms; for
+questions and feedback also the card's text, which the player looks them up by), keeping the
+lines rendered before. What each kind is: lines.js's header. --slides limits it to some slides (after a wording change, re-render
 only that slide); without it every slide is rendered. A slide rendered whole (by --slides or with
 no option) gets a new row in narration.js and loses any recording it no longer has a line for, so
-a slide that lost lines, its turn or a later prompt leaves nothing behind; --lines replaces single
-recordings and never deletes. --skip leaves slides out (Normal
-Distributions: --skip 5-1, the quick check, which isn't narrated). --lines renders single
-recordings by file name without .mp3 (--lines 1-3-2,1-2-turn; "turn", "intro" or "done" alone
-means every slide's prompt, intro or conclusions), after a change to one line. --voice (default af_heart) and
+a slide that lost any recording (or whose feedback changed, which renumbers its fb files) leaves
+nothing behind; --lines replaces single recordings and never deletes. --skip leaves slides out.
+--lines renders single
+recordings by file name without .mp3 (--lines 1-3-2,1-2-turn,opener-right; "turn", "intro",
+"done", "q", "fb" or "opener" alone means every recording of that kind), after a change to one
+line. --voice (default af_heart) and
 --speed (default 1.0) are recorded in narration.js. --dry prints the words and their phonemes.
 Normal Distributions and Skewed Distributions use --speed 0.9.
 
@@ -65,8 +69,11 @@ skip = set(x for x in args.skip.split(",") if x)
 if want: lines = [l for l in lines if l["id"] in want]
 lines = [l for l in lines if l["id"] not in skip]
 only = set(x for x in args.lines.split(",") if x)
-kind = lambda n: re.sub(r"-\d+$", "", str(n)) if not str(n).isdigit() else "line"   # "turn-2" → "turn"
-if only: lines = [l for l in lines if "%s-%s" % (l["id"], l["n"]) in only or (l["n"] in ("turn", "intro") and l["n"] in only) or (kind(l["n"]) == "done" and "done" in only)]
+def kind(l):   # "turn-2" → "turn", "fb-3" → "fb", "q4" → "q"; an opener's id is its kind
+    if l["id"] == "opener": return "opener"
+    n = str(l["n"])
+    return "line" if n.isdigit() else re.sub(r"-?\d+$", "", n)
+if only: lines = [l for l in lines if "%s-%s" % (l["id"], l["n"]) in only or kind(l) in only]
 if not lines: sys.exit("No lines to render (check --slides).")
 
 from misaki import en, espeak
@@ -86,18 +93,23 @@ os.makedirs(out_dir, exist_ok=True)
 
 # Keep what was rendered before
 manifest_path = os.path.join(act, "narration.js")
-done, turns, more, intros, dones = {}, {}, {}, {}, {}
+done, turns, more, intros, dones, questions, feedback, openers = {}, {}, {}, {}, {}, {}, {}, {}
 if os.path.exists(manifest_path):
     m = re.search(r"narration = (\{.*\});", open(manifest_path).read(), re.S)
     if m:
         old = json.loads(m.group(1))
-        if old.get("voice") == args.voice and old.get("speed") == args.speed: done, turns, more, intros, dones = old.get("lines", {}), old.get("turns", {}), old.get("more", {}), old.get("intros", {}), old.get("dones", {})
+        if old.get("voice") == args.voice and old.get("speed") == args.speed:
+            done, turns, more, intros, dones = old.get("lines", {}), old.get("turns", {}), old.get("more", {}), old.get("intros", {}), old.get("dones", {})
+            questions, feedback, openers = old.get("questions", {}), old.get("feedback", {}), old.get("openers", {})
         else: print("Voice or speed changed: lines rendered before are dropped from narration.js; render every slide again.")
 
 # A slide rendered whole starts from an empty row, so nothing is left of a longer earlier version
-whole = set() if only else set(l["id"] for l in lines)
+whole = set() if only else set(l["id"] for l in lines if l["id"] != "opener")
 for sid in whole:
-    for d in (done, turns, more, intros, dones): d.pop(sid, None)
+    for d in (done, turns, more, intros, dones, questions, feedback): d.pop(sid, None)
+def put(row, k, val):
+    while len(row) <= k: row.append(None)
+    row[k] = val
 
 def trim(x, sr, pad=0.05, floor=0.004):
     """Cut the silence at both ends, leaving a short pad, so lines follow each other evenly."""
@@ -115,15 +127,14 @@ for l in lines:
     subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-codec:a", "libmp3lame", "-b:a", "48k", os.path.join(out_dir, name)])
     os.unlink(wav)
     ms = int(round(len(samples) / sr * 1000))
-    n = str(l["n"])
-    if n == "turn": turns[l["id"]] = ms
-    elif n == "intro": intros[l["id"]] = ms
-    elif n.startswith("turn-") or kind(n) == "done":
-        # later prompts start at turn-2 (row[0]); conclusions at done (row[0]), done-2 …
-        row = (more if n.startswith("turn-") else dones).setdefault(l["id"], [])
-        k = int(n[5:]) - 2 if n.startswith("turn-") else (int(n[5:]) - 1 if n != "done" else 0)
-        while len(row) <= k: row.append(None)
-        row[k] = ms
+    n, K = str(l["n"]), kind(l)
+    num = lambda: int(re.search(r"(\d+)$", n).group(1)) if re.search(r"\d$", n) else 1   # "done" is 1
+    if K == "opener": put(openers.setdefault(re.sub(r"-\d+$", "", n), []), num() - 1, [l["text"], ms])
+    elif K == "turn" and n == "turn": turns[l["id"]] = ms
+    elif K == "turn": put(more.setdefault(l["id"], []), num() - 2, ms)   # turn-2 is row[0]
+    elif K == "intro": intros[l["id"]] = ms
+    elif K == "done": put(dones.setdefault(l["id"], []), num() - 1, ms)
+    elif K in ("q", "fb"): put((questions if K == "q" else feedback).setdefault(l["id"], []), num() - 1, [l["card"], ms])
     else:
         row = done.setdefault(l["id"], [])
         while len(row) < l["n"]: row.append(None)
@@ -133,19 +144,21 @@ for l in lines:
 # ... and loses the recordings it no longer has a line for
 keep = set("%s-%s.mp3" % (l["id"], l["n"]) for l in lines)
 for f in sorted(os.listdir(out_dir)):
-    m = re.match(r"(\d+-\d+)-(\d+|turn(-\d+)?|intro|done(-\d+)?)\.mp3$", f)
+    m = re.match(r"(\d+-\d+)-(\d+|turn(-\d+)?|intro|done(-\d+)?|q\d+|fb-\d+)\.mp3$", f)
     if m and m.group(1) in whole and f not in keep:
         os.unlink(os.path.join(out_dir, f)); print("Deleted", f, "(no line for it now)")
 
 key = lambda k: [int(p) for p in k.split("-")]
-body = json.dumps({"voice": args.voice, "speed": args.speed, "lines": {k: done[k] for k in sorted(done, key=key)}, "turns": {k: turns[k] for k in sorted(turns, key=key)}, "more": {k: more[k] for k in sorted(more, key=key)}, "intros": {k: intros[k] for k in sorted(intros, key=key)}, "dones": {k: dones[k] for k in sorted(dones, key=key)}}, indent=2)
+body = json.dumps({"voice": args.voice, "speed": args.speed, "lines": {k: done[k] for k in sorted(done, key=key)}, "turns": {k: turns[k] for k in sorted(turns, key=key)}, "more": {k: more[k] for k in sorted(more, key=key)}, "intros": {k: intros[k] for k in sorted(intros, key=key)}, "dones": {k: dones[k] for k in sorted(dones, key=key)},
+                   "questions": {k: questions[k] for k in sorted(questions, key=key)}, "feedback": {k: feedback[k] for k in sorted(feedback, key=key)}, "openers": openers}, indent=2)
 body = re.sub(r"\[\s+([^\]]+?)\s+\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", body)
 with open(manifest_path, "w") as f:
     f.write("/* Narration audio for this lesson: which lines have a recording (assets/narration/<slide>-<line>.mp3)\n"
             " * and how long each is, in ms (null: no recording; the line is shown as text only); turns: the\n"
             " * Your-turn prompts (<slide>-turn.mp3); more: a turn's later prompts (<slide>-turn-2.mp3 …);\n"
             " * intros: what is spoken before a turn's prompt (<slide>-intro.mp3); dones: a turn's\n"
-            " * conclusions (<slide>-done.mp3, -done-2.mp3 …).\n"
+            " * conclusions (<slide>-done.mp3, -done-2.mp3 …); questions and feedback: [the card's text, ms]\n"
+            " * for <slide>-q1.mp3 … and <slide>-fb-1.mp3 …; openers: [words, ms] for opener-right.mp3 ….\n"
             " * Written by tools/narration/render.py; don't edit by hand. */\n"
             "window.APPSYCH_ND = window.APPSYCH_ND || {};\n"
             "window.APPSYCH_ND.narration = " + body + ";\n")

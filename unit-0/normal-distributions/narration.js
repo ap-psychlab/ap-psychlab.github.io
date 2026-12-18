@@ -2,7 +2,8 @@
  * and how long each is, in ms (null: no recording; the line is shown as text only); turns: the
  * Your-turn prompts (<slide>-turn.mp3); more: a turn's later prompts (<slide>-turn-2.mp3 …);
  * intros: what is spoken before a turn's prompt (<slide>-intro.mp3); dones: a turn's
- * conclusions (<slide>-done.mp3, -done-2.mp3 …).
+ * conclusions (<slide>-done.mp3, -done-2.mp3 …); questions and feedback: [the card's text, ms]
+ * for <slide>-q1.mp3 … and <slide>-fb-1.mp3 …; openers: [words, ms] for opener-right.mp3 ….
  * Written by tools/narration/render.py; don't edit by hand. */
 window.APPSYCH_ND = window.APPSYCH_ND || {};
 window.APPSYCH_ND.narration = {
@@ -26,6 +27,7 @@ window.APPSYCH_ND.narration = {
     "4-1": [5031],
     "4-2": [10703, 7123, 6805, 5380],
     "4-3": [2569, 6444, 6678],
+    "5-1": [2158],
     "5-2": [3636, 5442, 4007, 10994, 7422]
   },
   "turns": {
@@ -61,5 +63,80 @@ window.APPSYCH_ND.narration = {
     "3-6": [7316],
     "3-7": [13373],
     "4-3": [12441]
+  },
+  "questions": {
+    "5-1": [[ "Which description best fits this distribution?", 2553],
+      ["In a normal distribution, how do the mean, median and mode compare?", 4154],
+      ["Find the median of these scores: 2, 4, 5, 7, 9.", 3748],
+      ["Find the range of these scores: 62, 70, 75, 81, 94.", 5791],
+      ["In a normal distribution, about what percent of scores are within 1 standard deviation of the mean?", 5992],
+      ["Scores on a test form a normal curve with a mean of 500 and a standard deviation of 100. About what percent of scores are between 300 and 700?", 10961],
+      ["A basketball player has the best game of her career. In her next game, she scores about her usual number of points. Which concept best explains this?", 9616]
+    ]
+  },
+  "feedback": {
+    "1-3": [[ "Yes. One more path ends in the middle bin.", 2099],
+      ["That path ends in an outside bin.", 1937]
+    ],
+    "3-2": [[ "Mode: 2 appears twice, more than any other score.", 2988],
+      ["Look for the score that appears most often.", 2192],
+      ["Median: 3 is the middle score. Three scores are below it and three are above it.", 4894],
+      ["Cross off one score from each end until one is left.", 3192],
+      ["Divide the total, 28, by the number of scores, 7.", 3407]
+    ],
+    "3-4": [[ "Class A\u2019s scores are bunched close to the mean, so its standard deviation is smaller.", 4882],
+      ["The means are the same, but the spread is not. Compare how far the scores reach from 75.", 6131]
+    ],
+    "3-6": [[ "Half of all scores are below the mean and half are above it. 85 to 115 covers more than half.", 7032],
+      ["95 percent is the share within 2 standard deviations: 70 to 130.", 6339],
+      ["99.7 percent is the share within 3 standard deviations: 55 to 145.", 7932]
+    ],
+    "3-7": [[ "34 percent is the share between 85 and 100, not the share at or below 85.", 6927],
+      ["The 50th percentile is the mean, 100. A score of 85 is below the mean.", 5786],
+      ["68 percent is the share within 1 standard deviation of the mean, from 85 to 115.", 7209]
+    ],
+    "4-3": [[ "The scores might have dropped even without the app. Students chosen for extreme scores usually score closer to average the next time.", 8161],
+      ["Anxiety can be measured, for example with a questionnaire. The problem is how the students were chosen.", 6031],
+      ["A group of 20 isn\u2019t too many. The problem is how the students were chosen.", 4482]
+    ],
+    "5-1": [[ "Correct. The bars rise to one peak in the middle and fall the same way on both sides.", 4455],
+      ["Look again: the tallest bars are in the middle, not at one end.", 3534],
+      ["If every score were equally common, the bars would all be about the same height.", 4462],
+      ["Count the peaks: there is one, in the middle.", 2266],
+      ["That can happen in other shapes. A normal distribution is symmetric, so nothing pulls the mean to one side.", 6743],
+      ["Correct. In a normal distribution, all three are at the center.", 3185],
+      ["The mode is at the peak, and in a normal distribution the peak is in the center.", 4587],
+      ["They can. All three describe the center, on the same scale as the scores.", 4380],
+      ["Count in from both ends until you reach the middle score.", 3213],
+      ["Correct. With five scores in order, the third one is in the middle.", 3194],
+      ["5.4 is the mean (27 \u00f7 5). The median is the middle score.", 5776],
+      ["The range uses only the highest and lowest scores.", 2808],
+      ["Correct. The highest score minus the lowest score: 94 \u2212 62 = 32.", 5534],
+      ["75 is the median. The range is the highest score minus the lowest score.", 4966],
+      ["76.4 is the mean. The range is the highest score minus the lowest score.", 5216],
+      ["34 percent is the share on one side of the mean. Count both sides.", 4484],
+      ["50 percent is the share below the mean.", 2574],
+      ["Correct. About 68 percent are within 1 standard deviation, 95 percent within 2, and 99.7 percent within 3.", 9042],
+      ["95 percent is the share within 2 standard deviations.", 3992],
+      ["300 and 700 are each 2 standard deviations from the mean. Use the 68\u201395\u201399.7 rule.", 9260],
+      ["68 percent is within 1 standard deviation: 400 to 600.", 5380],
+      ["Correct. 300 and 700 are 2 standard deviations below and above the mean.", 5253],
+      ["99.7 percent is within 3 standard deviations: 200 to 800.", 6384],
+      ["Standard deviation measures how spread out scores are. It doesn\u2019t explain why an extreme score is followed by a typical one.", 7581],
+      ["The mode is the most common score. Look for the concept about extreme results.", 4767],
+      ["A percentile rank compares one score with all the others. Look for the concept about extreme results.", 6308],
+      ["Correct. An extreme result is usually followed by one closer to the average.", 4310]
+    ]
+  },
+  "openers": {
+    "right": [[ "Good job.", 855],
+      ["That's right.", 888],
+      ["Nice work.", 878],
+      ["You got it.", 855]
+    ],
+    "wrong": [[ "Not quite.", 891],
+      ["Not quite. Look again.", 1460],
+      ["Not quite. Try again.", 1561]
+    ]
   }
 };

@@ -101,7 +101,8 @@
       { t: '68%', ok: true, fb: 'Correct. About 68 percent are within 1 standard deviation, 95 percent within 2, and 99.7 percent within 3.' },
       { t: '95%', fb: '95 percent is the share within 2 standard deviations.' }] },
     { q: 'Scores on a test form a normal curve with a mean of 500 and a standard deviation of 100. About what percent of scores are between 300 and 700?', pic: 'test', review: '3-6', choices: [
-      { t: '50%', fb: '300 and 700 are each 2 standard deviations from the mean. Use the 68–95–99.7 rule.' },
+      { t: '50%', fb: '300 and 700 are each 2 standard deviations from the mean. Use the 68–95–99.7 rule.',
+        fbSay: '300 and 700 are each 2 standard deviations from the mean. Use the 68, 95, 99.7 rule.' },   // "–" would be read as "to"
       { t: '68%', fb: '68 percent is within 1 standard deviation: 400 to 600.' },
       { t: '95%', ok: true, fb: 'Correct. 300 and 700 are 2 standard deviations below and above the mean.' },
       { t: '99.7%', fb: '99.7 percent is within 3 standard deviations: 200 to 800.' }] },
@@ -113,12 +114,16 @@
   ];
 
   /* ---------- The slides ---------- */
+  const MEAN_HINT = 'Divide the total, 28, by the number of scores, 7.';   // 3-2: every wrong mean
   const SLIDES = [
     // A Your turn's intro is spoken in its tag's place (the card still shows "Your turn"), written
     // to point at what to look at or do; a turn without one goes straight to its prompt, because
     // the last line or the prompt already sets it up. Its done: the conclusion(s) in fixed words,
     // shown and spoken when the turn ends (the scene calls api.done(n)); a conclusion built from
-    // the student's own results stays in the scene, unspoken (1-2, 3-5, 4-1). player.js's header.
+    // the student's own results stays in the scene, unspoken (1-2, 3-5, 4-1). Every other text the
+    // voice reads is here too, so tools/narration/lines.js finds it: fb (a scene's messages, by
+    // name), options (answer choices a scene builds itself), questions (the quick check: QUIZ). A
+    // choice's fbSay, like a line's say, changes only what's heard. player.js's header.
   // Pacing (player.js: lead, pause). The test for each: what is new on the stage, and does it
     // get time alone? A lead is the rest after the stage is set and idle, before line 1; a pause
     // is added to the usual gap after its line. A slide with neither shows nothing new that the
@@ -140,6 +145,8 @@
       { t: 'Left-left.', say: 'Left, then left.', ms: 1500 }, { t: 'Left-right.', say: 'Left, then right.', ms: 1500 },
       { t: 'Right-left.', say: 'Right, then left.', ms: 1500 }, { t: 'Right-right.', say: 'Right, then right.', ms: 1900 }],
       turn: { intro: 'Look at the four paths again.', prompt: 'Choose every path that ends in the middle bin.', custom: true,
+        fb: { right: { t: 'Yes. One more path ends in the middle bin.', say: 'One more path ends in the middle bin.' },   // the opener says "yes"
+          wrong: 'That path ends in an outside bin.' },
         done: 'Two paths lead to the middle bin. Only one path leads to each outside bin. So the middle bin should get about twice as many beads as each outside bin.' } },
     { id: '1-4', chapter: 1, title: 'Counting paths', scene: 'pascal', lines: [
       { t: 'Each new row doubles the number of paths.', ms: 6200, wait: true, pause: 800 },   // all ten rows in place
@@ -187,6 +194,9 @@
     { id: '3-2', chapter: 3, title: 'Find the center', scene: 'center7', lines: [
       'Here are seven scores, in order.'],
       turn: { prompt: 'Tap the mode.', more: ['Now tap the median.', 'Which is the mean?'], custom: true,
+        fb: { mode: 'Mode: 2 appears twice, more than any other score.', modeWrong: 'Look for the score that appears most often.',
+          median: 'Median: 3 is the middle score. Three scores are below it and three are above it.', medianWrong: 'Cross off one score from each end until one is left.' },
+        options: [{ t: '3', fb: MEAN_HINT }, { t: '3.5', fb: MEAN_HINT }, { t: '4', ok: true }, { t: '4.5', fb: MEAN_HINT }],   // the mean
         done: 'The mode is 2, the median is 3 and the mean is 4. The three measures don’t have to match.' } },
     { id: '3-3', chapter: 3, title: 'In a normal curve, all three match', scene: 'match', lines: [
       'Here are your 1,000 beads again.',
@@ -198,6 +208,10 @@
       { t: 'The range is the simplest measure of variation: the highest score minus the lowest score.', pause: 1200 },   // the two brackets and their arithmetic
       'Standard deviation is another. It measures how far the scores typically are from the mean.'],
       turn: { intro: 'Look at the two charts.', prompt: 'Both classes have a mean of 75. Which class has the larger standard deviation?', custom: true,
+        options: [
+          { t: 'Class A', fb: 'Class A’s scores are bunched close to the mean, so its standard deviation is smaller.' },
+          { t: 'Class B', ok: true },
+          { t: 'They are the same', fb: 'The means are the same, but the spread is not. Compare how far the scores reach from 75.' }],
         done: 'Class B’s scores are farther from the mean, so its standard deviation is larger: 8 points, compared with 4 points for Class A.' } },
     { id: '3-5', chapter: 3, title: 'The 68–95–99.7 rule', scene: 'rule', lead: 800, lines: [   // the curve draws in as the slide opens
       'In a normal distribution, the standard deviation works like a ruler. It marks off equal steps on each side of the mean.',
@@ -211,6 +225,11 @@
       'Scores on long, well-designed tests and personality trait scores are also close to normal.',
       { t: 'These measurements are affected by many small factors, such as many genes and many experiences. That is similar to a bead’s path, which is affected by many pegs.', ms: 9000 }],
       turn: { intro: 'Now use the rule.', prompt: 'IQ scores have a mean of 100 and a standard deviation of 15. About what percent of people score between 85 and 115?', custom: true,
+        options: [
+          { t: '50%', fb: 'Half of all scores are below the mean and half are above it. 85 to 115 covers more than half.' },
+          { t: '68%', ok: true },
+          { t: '95%', fb: '95 percent is the share within 2 standard deviations: 70 to 130.' },
+          { t: '99.7%', fb: '99.7 percent is the share within 3 standard deviations: 55 to 145.' }],
         done: '85 to 115 is 1 standard deviation below and above the mean, so about 68 percent.' } },
     { id: '3-7', chapter: 3, title: 'Percentile rank', scene: 'pct', lines: [
       'A percentile rank is the percent of scores at or below a given score.',
@@ -218,6 +237,11 @@
       { t: 'An IQ of 115 is 1 standard deviation above the mean. The part of the curve from 100 to 115 holds another 34 percent of the scores.', ms: 8200, pause: 800 },   // the shading reaching 115
       '50 plus 34 is 84. So an IQ of 115 is at about the 84th percentile.'],
       turn: { intro: 'Now try a score below the mean.', prompt: 'An IQ of 85 is 1 standard deviation below the mean. About what is its percentile rank?', custom: true,
+        options: [
+          { t: '16th percentile', ok: true },
+          { t: '34th percentile', fb: '34 percent is the share between 85 and 100, not the share at or below 85.' },
+          { t: '50th percentile', fb: 'The 50th percentile is the mean, 100. A score of 85 is below the mean.' },
+          { t: '68th percentile', fb: '68 percent is the share within 1 standard deviation of the mean, from 85 to 115.' }],
         done: 'Half of the scores are below the mean. Take away the 34 percent between 85 and 100: 50 minus 34 is 16. An IQ of 85 is at about the 16th percentile.' } },
 
     { id: '4-1', chapter: 4, title: 'More beads, steadier results', scene: 'sample', lead: 800, lines: [   // the dashed expected curve on the empty board
@@ -234,14 +258,13 @@
       { t: 'Those 20 students use a calming app for a week. Then they take the questionnaire again, and their scores are lower.', pause: 1000 }],   // the second row to compare
       turn: { prompt: 'Why should the researcher be careful about saying the app worked?', choices: [
         { t: 'The app must have worked, because the scores dropped.', fb: 'The scores might have dropped even without the app. Students chosen for extreme scores usually score closer to average the next time.' },
-        { t: 'Their scores might have dropped anyway, because extreme scores tend to move toward the mean.', ok: true, fb: 'Correct. Students chosen because of extreme scores usually score closer to average the next time. To test the app, the researcher needs a control group: students with similar scores who don’t use the app.',
-          fbSay: 'Students chosen because of extreme scores usually score closer to average the next time. To test the app, the researcher needs a control group: students with similar scores who don’t use the app.' },   // step 7g says its opener in place of "Correct."
+        { t: 'Their scores might have dropped anyway, because extreme scores tend to move toward the mean.', ok: true, fb: 'Correct. Students chosen because of extreme scores usually score closer to average the next time. To test the app, the researcher needs a control group: students with similar scores who don’t use the app.' },
         { t: 'Anxiety can’t be measured.', fb: 'Anxiety can be measured, for example with a questionnaire. The problem is how the students were chosen.' },
         { t: '20 students is too many.', fb: 'A group of 20 isn’t too many. The problem is how the students were chosen.' }] } },
 
     { id: '5-1', chapter: 5, title: 'Quick check', scene: 'quiz', lines: [
       'Check what you’ve learned with seven questions.'],
-      turn: { prompt: '', custom: true } },
+      turn: { prompt: '', custom: true, questions: QUIZ } },
     { id: '5-2', chapter: 5, title: 'Wrap-up', scene: 'wrap', lines: [
       'A distribution shows which results are common and which are rare.',
       'When many small, random factors add up, the result is often a normal distribution.',
@@ -254,6 +277,12 @@
   // For tools/narration/lines.js, which reads the words to speak (a line's `say` replaces its `t`
   // for the voice only, e.g. to spell out a number)
   ND.SLIDES = SLIDES;
+  // Spoken before a recorded feedback text (player.js), one per answer, taking turns through the
+  // list so answers in a row start differently (your picks of 2026-12-18 from the samples). An
+  // opener whose last words start the feedback is skipped for that one ("Not quite. Look again."
+  // before "Look again: the tallest bars…").
+  ND.OPENERS = { right: ['Good job.', "That's right.", 'Nice work.', 'You got it.'],
+    wrong: ['Not quite.', 'Not quite. Look again.', 'Not quite. Try again.'] };
 
   ND.createLesson = function (dom, opt) {
     const rand = opt.rand, reduced = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -536,7 +565,7 @@
           if (i >= 1) me.show(i - 1);
           if (i === 4) after(1500, function () { F.hot = -1; board.touch(); });
         },
-        turn: function (body, api) {
+        turn: function (body, api, t) {
           const me = this, box = document.createElement('div');
           box.className = 'path-chips'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'The four paths');
           PATHS2.forEach(function (p, j) {
@@ -557,8 +586,8 @@
                     v.gw = 0; v.ik = 0; tw('gw', 1, 400); tw('ik', 1, 400); dress(); board.redraw();
                   });
                   api.done(1);
-                } else api.say('Yes. One more path ends in the middle bin.', 'good');
-              } else { b.classList.add('wrong'); b.setAttribute('aria-label', PATH_NAMES[j] + ' (ends in an outside bin)'); api.say('That path ends in an outside bin.', 'bad'); }
+                } else api.say(t.fb.right.t, 'good');
+              } else { b.classList.add('wrong'); b.setAttribute('aria-label', PATH_NAMES[j] + ' (ends in an outside bin)'); api.say(t.fb.wrong, 'bad'); }
             });
             box.appendChild(b);
           });
@@ -641,7 +670,7 @@
               data = { big: board.snapshot() };
               if (hooks.save) hooks.save();
               const s = F.sketch.map(x => x || 0), mx = Math.max.apply(null, s), peak = s.indexOf(mx), edge = (s[0] + s[1] + s[9] + s[10]) / 4;
-              api.done(mx > 0 && peak >= 4 && peak <= 6 && edge < mx * 0.35 ? 1 : 2);   // the prediction matches, or not
+              api.done(mx > 0 && peak >= 4 && peak <= 6 && edge < mx * 0.35 ? 1 : 2, { opener: false });   // matches, or not; not an answer, so no opener
             };
             dropTypical();
           };
@@ -709,15 +738,14 @@
         legend: [], values: CENTER7,
         enter: function () { useTiles(tilesHtml(this.values, { buttons: true, results: true })); },
         cue: function () {},
-        turn: function (body, api) {
+        turn: function (body, api, t) {
           const T = TILES, vals = this.values, tiles = T.all(), mid = (vals.length - 1) / 2;
           let step = 0;
           const mean = function () {
             step = 3; T.rest(); T.res('median', false); T.res('mean', true);
             api.prompt(3); T.eq(0, vals.join(' + ') + ' = 28');
             after(1000, () => { if (step === 3) T.eq(1, 'There are 7 scores'); });
-            const wrong = 'Divide the total, 28, by the number of scores, 7.';
-            F.box = api.choices(body, [{ t: '3', fb: wrong }, { t: '3.5', fb: wrong }, { t: '4', ok: true }, { t: '4.5', fb: wrong }],
+            F.box = api.choices(body, t.options,
               { onRight: function () {
                 step = 4; T.eq(1, '28 ' + DIV + ' 7 = 4'); T.res('mean', true, '4'); T.res('mode', true); T.res('median', true);
                 api.done(1);
@@ -726,16 +754,16 @@
           const tap = function (k) {
             api.wake();
             if (step === 0) {
-              if (vals[k] !== 2) { api.say('Look for the score that appears most often.', 'bad'); return; }
+              if (vals[k] !== 2) { api.say(t.fb.modeWrong, 'bad'); return; }
               step = 1; T.add('hot', [1, 2]); T.res('mode', false, '2'); T.res('median', true);
-              api.say('Mode: 2 appears twice, more than any other score.', 'good'); api.prompt(2);
+              api.say(t.fb.mode, 'good'); api.prompt(2);   // spoken after the message
             } else if (step === 1) {
               T.rest();
-              if (k !== mid) { api.say('Cross off one score from each end until one is left.', 'bad'); return; }
+              if (k !== mid) { api.say(t.fb.medianWrong, 'bad'); return; }
               // The ring and its number get a moment before the mean is asked for
               step = 2; T.add('mid', [mid]); T.res('median', true, '3');
               tiles.forEach(b => b.setAttribute('aria-disabled', 'true'));   // not disabled: focus stays where the student is
-              api.say('Median: 3 is the middle score. Three scores are below it and three are above it.', 'good');
+              api.say(t.fb.median, 'good');
               after(1200, mean);
             }
           };
@@ -761,12 +789,8 @@
           if (i === 2) tw('br', 1, 500);
           if (i === 3) tw('wh', 1, 500);
         },
-        turn: function (body, api) {
-          const box = api.choices(body, [
-            { t: 'Class A', fb: 'Class A’s scores are bunched close to the mean, so its standard deviation is smaller.' },
-            { t: 'Class B', ok: true },
-            { t: 'They are the same', fb: 'The means are the same, but the spread is not. Compare how far the scores reach from 75.' }
-          ], { onRight: function () { F.sd = true; dirty = true; api.done(1); } });
+        turn: function (body, api, t) {
+          const box = api.choices(body, t.options, { onRight: function () { F.sd = true; dirty = true; api.done(1); } });
           return { auto: () => box.querySelector('[data-ok]').click() };
         }
       },
@@ -838,13 +862,8 @@
           if (i === 2) { tw('c1', 1, 500); after(1500, () => tw('c2', 1, 500)); }
           if (i === 3) { tw('m0', 0, 300); v.ga = 1; tw('gr', 1, 4200); }
         },
-        turn: function (body, api) {
-          const box = api.choices(body, [
-            { t: '50%', fb: 'Half of all scores are below the mean and half are above it. 85 to 115 covers more than half.' },
-            { t: '68%', ok: true },
-            { t: '95%', fb: '95 percent is the share within 2 standard deviations: 70 to 130.' },
-            { t: '99.7%', fb: '99.7 percent is the share within 3 standard deviations: 55 to 145.' }
-          ], { onRight: function () { tw('b1', 1, 500); tw('p1', 1, 500); api.done(1); } });
+        turn: function (body, api, t) {
+          const box = api.choices(body, t.options, { onRight: function () { tw('b1', 1, 500); tw('p1', 1, 500); api.done(1); } });
           return { auto: () => box.querySelector('[data-ok]').click() };
         }
       },
@@ -859,13 +878,8 @@
           if (i === 2) { F.shade = '50% + 34%'; F.mark = 'IQ 115'; tw('to', 115, 1100); tw('mv', 115, 1100); tw('p1', 1, 500); }
           if (i === 3) { F.shade = '84% of scores'; F.mark = 'IQ 115: 84th percentile'; dirty = true; }
         },
-        turn: function (body, api) {
-          const box = api.choices(body, [
-            { t: '16th percentile', ok: true },
-            { t: '34th percentile', fb: '34 percent is the share between 85 and 100, not the share at or below 85.' },
-            { t: '50th percentile', fb: 'The 50th percentile is the mean, 100. A score of 85 is below the mean.' },
-            { t: '68th percentile', fb: '68 percent is the share within 1 standard deviation of the mean, from 85 to 115.' }
-          ], { onRight: function () {
+        turn: function (body, api, t) {
+          const box = api.choices(body, t.options, { onRight: function () {
             F.shade = '16% of scores'; F.mark = 'IQ 85: 16th percentile'; tw('sa', 1, 300); tw('mk', 1, 300); tw('to', 85, 1100); tw('mv', 85, 1100);
             api.done(1);
           } });
@@ -1027,7 +1041,7 @@
       },
       cue: function (s, i) { settle(); scene.cue(i); },
       leave: function () { timers = []; tweens = {}; idleFn = null; changeFn = null; placeFn = null; dom.sketch.hidden = true; },
-      turn: function (s, body, api) { settle(); return scene.turn ? scene.turn(body, api) : null; },
+      turn: function (s, body, api) { settle(); return scene.turn ? scene.turn(body, api, s.turn) : null; },
       tick: function (dt) {
         clock += dt;
         let moving = false;

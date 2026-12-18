@@ -40,7 +40,14 @@
  *              recordings of turn.more's prompts (<base>3-2-turn-2.mp3, -turn-3.mp3 …), each
  *              spoken when the stage shows that prompt. dones: { "1-5": [6000, 6500] } lists the
  *              recordings of the conclusions (<base>1-5-done.mp3, -done-2.mp3), spoken by
- *              api.done(n); a new api.done or leaving the slide cuts one off.
+ *              api.done(n). questions: { "5-1": [["Which …?", 3000], …] } and feedback: { "3-4":
+ *              [["Class A's scores …", 5000], …] } list recordings by the text the card shows
+ *              (<base>5-1-q1.mp3 …, <base>3-4-fb-1.mp3 …): a question is spoken when api.prompt
+ *              shows its text, feedback when api.say or api.done shows its text, or a text that
+ *              starts with it (the quick check's last feedback adds the score, which stays text).
+ *              openers: { right: [["Good job.", 900], …], wrong: […] } (<base>opener-right.mp3,
+ *              opener-right-2.mp3 …): one is said before recorded feedback, then a LINE_GAP. See
+ *              "Spoken feedback" below.
  *   dev        true adds a jump menu and "Complete this Your turn" under the card
  * })  →  { go(i), play(), pause(), setActive(bool), setPace(x), restart(), index(), count(),
  *          advance(ms), indexOf(id), wake(), state() }
@@ -85,12 +92,22 @@
  * The lead-in, the pauses and the nudge's wait run on it too, in real ms (the pace setting changes
  * only a line's own time).
  *
- * The api a custom turn gets: api.done(n) finishes the turn with conclusion n (turn.done) and
- * speaks its recording; api.done(text) finishes it with any text, unspoken (the student's own
- * results); either way feedback, then Continue;
+ * Spoken feedback: feedback with a recording is spoken after one opener: a right one for
+ * api.say(text, 'good') and for a conclusion (api.done; { opener: false } leaves it out where the
+ * turn had no right answer, as after a prediction), a wrong one for api.say(text, 'bad'). The
+ * openers of a kind take turns, so answers in a row start differently; one whose last words start
+ * the feedback is passed over for that answer ("Not quite. Look again." before "Look again: …"). A new
+ * answer (api.say with a tone, api.done) cuts off whatever is being said; api.prompt(n) while
+ * feedback is being said waits until it ends, so a message and the next prompt come in order.
+ * Feedback without a recording (built from the student's own results) is shown, not spoken, and
+ * gets no opener.
+ *
+ * The api a custom turn gets: api.done(n, o) finishes the turn with conclusion n (turn.done) and
+ * speaks its recording; api.done(text, o) finishes it with any text (spoken if it has a
+ * recording); either way feedback, then Continue. o is a tone ('good') or { tone, opener };
  * api.say(text, tone) shows feedback without finishing ("bad" marks a wrong answer);
  * api.prompt(n) shows prompt n of a multi-part turn (2 is turn.more[0]) and speaks its recording;
- * api.prompt(text) shows any text, unspoken (the quiz's questions); api.choices(el, list, { onRight })
+ * api.prompt(text) shows any text (spoken if it is a recorded question); api.choices(el, list, { onRight, onWrong })
  * builds the same choice buttons the player uses; api.nudge(el, { question }) names the turn's
  * forward control for the idle nudge (above); api.wake() resumes a paused lesson.
  *
@@ -134,13 +151,15 @@ window.APPSYCH_LESSON = (function () {
     // Narration: speaking = this line has a recording that is playing (or about to)
     const aud = cfg.audio && window.Audio ? new Audio() : null, ahead = aud ? new Audio() : null;
     let speaking = false, tAfter = 0, tWait = 0, part = 1;   // part: which prompt of a Your turn shows
-    let queued = null;   // a turn's prompt recording, waiting for its intro's to finish
+    let chain = [];      // recordings still to say, a LINE_GAP apart (an intro's prompt; feedback after its opener)
+    let fbOn = false;    // feedback is being said: a new prompt waits for it
+    const turnOf = {};   // which opener is next, by kind (they take turns)
     let blessed = false, priming = false;   // blessed: the audio element has played once (prime(), below)
     let nudge = null;    // the idle nudge: { el, wait, t, on }
     const running = () => playing && active && !covered;
     const clip = (id, n) => cfg.audio.lines[id] && cfg.audio.lines[id][n] ? cfg.audio.base + id + '-' + (n + 1) + '.mp3' : null;
     function playAudio() { const p = aud.play(); if (p && p.catch) p.catch(function () { /* still loading, or refused: step() falls back after AUDIO_WAIT */ }); }
-    function stopAudio() { if (aud) aud.pause(); speaking = false; queued = null; }
+    function stopAudio() { if (aud) aud.pause(); speaking = false; chain = []; fbOn = false; }
     // A phone lets an audio element play outside a tap only once it has played inside one. A tap
     // that leads into a lead-in plays nothing itself (the first line comes later, from the frame
     // loop), so play that line muted for a moment now.
@@ -165,12 +184,48 @@ window.APPSYCH_LESSON = (function () {
       const A = cfg.audio, r = A.dones && A.dones[cur.id];
       return r && r[k] ? A.base + cur.id + '-done' + (k ? '-' + (k + 1) : '') + '.mp3' : null;
     };
+    // Questions and feedback are found by the text the card shows; feedback also by a text that
+    // starts with a recorded one
+    const byText = function (kind, text, prefix) {
+      const A = cfg.audio, row = (A[kind] && A[kind][cur.id]) || [];
+      let best = -1;
+      row.forEach(function (e, k) {
+        if (e && e[1] && (e[0] === text || (prefix && String(text).indexOf(e[0] + ' ') === 0)) && (best < 0 || e[0].length > row[best][0].length)) best = k;
+      });
+      return best < 0 ? null : A.base + cur.id + (kind === 'questions' ? '-q' + (best + 1) : '-fb-' + (best + 1)) + '.mp3';
+    };
+    const opener = function (kind, text) {
+      const r = (cfg.audio.openers && cfg.audio.openers[kind]) || [];
+      const fb = String(text || '').toLowerCase();
+      for (let n = 0; n < r.length; n++) {
+        const k = ((turnOf[kind] || 0) + n) % r.length, e = r[k];
+        if (!e || !e[1]) continue;
+        const last = e[0].replace(/[.!?]+$/, '').split(/[.!?]\s+/).pop().toLowerCase();   // "look again"
+        if (e[0].indexOf('.') < e[0].length - 1 && fb.indexOf(last) === 0) continue;   // would say it twice
+        turnOf[kind] = k + 1;
+        return cfg.audio.base + 'opener-' + kind + (k ? '-' + (k + 1) : '') + '.mp3';
+      }
+      return null;
+    };
+    // Say several recordings in order, a LINE_GAP apart. Nothing to say leaves the audio alone.
+    function sayChain(list, fb) {
+      list = list.filter(Boolean);
+      if (!list.length) return;
+      say(list[0]); chain = list.slice(1); fbOn = !!fb && speaking;
+      fetchAhead(chain[0]);
+    }
     // Part 1 of a turn: the intro, then (after a LINE_GAP) the prompt; part n: that prompt alone
     function sayTurn(n) {
-      const p = turnClip(cur.id, n), t = n === 1 && p ? introClip() : null;
-      say(t || p);
-      queued = t ? p : null;   // after say(), which clears it
-      fetchAhead(t ? p : (turnClip(cur.id, n + 1) || doneClip(0)));
+      const p = turnClip(cur.id, n);
+      if (!p) return;
+      sayChain([n === 1 ? introClip() : null, p]);
+      if (!chain.length) fetchAhead(turnClip(cur.id, n + 1) || doneClip(0));
+    }
+    // Feedback: its opener, then its recording; a new answer cuts off what is being said
+    function sayFb(src, kind, text) {
+      if (!aud) return;
+      stopAudio();
+      if (src) sayChain([kind ? opener(kind, text) : null, src], true);
     }
     // A turn's conclusions in fixed words: turn.done, or a choices turn's right answer
     function dones(t) {
@@ -304,7 +359,7 @@ window.APPSYCH_LESSON = (function () {
     function tickNudge(dt, busy) {
       if (!nudge) return;
       const e = nudge.el;
-      if (speaking || queued || busy) return;
+      if (speaking || chain.length || busy) return;
       // Not ready (a Drop button while its beads fall): reading time still runs out, the wait doesn't start
       if (e.disabled || e.hidden || !e.isConnected) { nudge.t = Math.min(nudge.t + dt, 0); showNudge(false); return; }
       nudge.t += dt;
@@ -315,26 +370,46 @@ window.APPSYCH_LESSON = (function () {
     });
 
     /* ---------- Your turn ---------- */
+    // The feedback line under a turn; the nudge waits its reading time (spoken feedback resets that)
+    function show(text, tone) {
+      el.fb.hidden = !text; el.fb.textContent = text || '';
+      el.fb.className = 'ls-fb' + (tone ? ' ' + tone : '');
+      quiet(readMs(text));
+    }
     const api = {
-      done: function (x, tone) {
-        const k = typeof x === 'number' ? x - 1 : -1;
+      done: function (x, o) {
+        o = typeof o === 'string' ? { tone: o } : (o || {});
+        const k = typeof x === 'number' ? x - 1 : -1, text = k < 0 ? x : dones(cur.turn)[k];
         el.cont.hidden = i === slides.length - 1;
         atEnd();
-        api.say(k < 0 ? x : dones(cur.turn)[k], tone || 'good');
+        show(text, o.tone || 'good');
+        sayFb(k < 0 ? byText('feedback', text, true) : doneClip(k), o.opener === false ? null : 'right', text);
         // A spoken conclusion: the nudge waits for its end instead of its reading time
-        if (aud) { say(k < 0 ? null : doneClip(k)); if (speaking && nudge) nudge.t = 0; }
+        if (speaking && nudge) nudge.t = 0;
         if (!el.cont.hidden && (!document.activeElement || document.activeElement === document.body || document.activeElement.disabled)) el.cont.focus({ preventScroll: true });
       },
+      // A tone marks an answer: its feedback is spoken (after its opener) when it has a recording
       say: function (text, tone) {
-        el.fb.hidden = !text; el.fb.textContent = text || '';
-        el.fb.className = 'ls-fb' + (tone ? ' ' + tone : '');
-        quiet(readMs(text));
+        show(text, tone);
+        if (tone === 'good' || tone === 'bad') {
+          sayFb(text ? byText('feedback', text, true) : null, tone === 'good' ? 'right' : 'wrong', text);
+          if (speaking && nudge) nudge.t = 0;
+        }
       },
       prompt: function (x) {
-        if (typeof x !== 'number') { el.prompt.textContent = x; return; }
+        if (typeof x !== 'number') {
+          el.prompt.textContent = x;
+          const q = aud && x ? byText('questions', x) : null;
+          if (q) { stopAudio(); say(q); }
+          return;
+        }
         const m = (cur.turn.more || [])[x - 2] || '';
         part = x; el.prompt.textContent = typeof m === 'string' ? m : m.t;
-        if (aud) sayTurn(x);
+        if (aud) {
+          // After feedback that is still being said (3-2: "Mode: 2 appears twice…", then the next prompt)
+          if (fbOn && speaking) { const p = turnClip(cur.id, x); if (p) chain.push(p); }
+          else sayTurn(x);
+        }
         if (!speaking) quiet(readMs(el.prompt.textContent));
       },
       nudge: function (elm, o) { if (phase === 'turn') setNudge(elm, o && o.question ? NUDGE_Q : NUDGE); },
@@ -446,11 +521,11 @@ window.APPSYCH_LESSON = (function () {
           tLine += dt * pace;
           if (tLine >= L.ms && !held) { tAfter += dt; if (tAfter >= (L.pause || 0)) nextLine(); }
         }
-      } else if (!speaking) queued = null;
+      } else if (!speaking) { chain = []; fbOn = false; }
       else if (aud.ended) {
-        // A turn's tag has been said: a short gap, then the prompt. After the prompt, quiet.
-        if (!queued) speaking = false;
-        else { tAfter += dt; if (tAfter >= LINE_GAP) { const p = queued; queued = null; say(p); } }
+        // A recording in a chain has ended: a short gap, then the next. After the last, quiet.
+        if (!chain.length) { speaking = false; fbOn = false; }
+        else { tAfter += dt; if (tAfter >= LINE_GAP) { const rest = chain.slice(1), f = fbOn; say(chain[0]); chain = rest; fbOn = f && speaking; fetchAhead(rest[0]); } }
       } else if (aud.currentTime === 0) { tWait += dt; if (tWait > AUDIO_WAIT) stopAudio(); }
       tickNudge(dt, busy);
     }
@@ -555,6 +630,7 @@ window.APPSYCH_LESSON = (function () {
       advance: function (ms) { for (let t = 0; t < ms; t += 50) step(Math.min(50, ms - t)); },
       auto: function () { if (phase === 'turn' && turnCtl && turnCtl.auto) turnCtl.auto(); },
       state: () => ({ slide: cur.id, line: line, phase: phase, playing: playing, started: started, covered: covered, speaking: speaking,
+        openers: Object.assign({}, turnOf),   // which opener of each kind is next (tests)
         nudge: nudge ? { on: nudge.on, t: Math.round(nudge.t), wait: nudge.wait, el: nudge.el.className } : null,
         audio: aud ? { src: aud.src.split('/').pop(), time: aud.currentTime, paused: aud.paused, ended: aud.ended, rate: aud.playbackRate } : null })
     };
