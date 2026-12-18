@@ -56,8 +56,8 @@ def start(page, sound=False, tap=False):
     """Press the start cover's play button and answer the sound dialog if it asks."""
     press = page.tap if tap else page.click
     press("#lStart [data-start]"); page.wait_for_timeout(150)
-    if page.locator("#lsSound").is_visible():
-        press("#lsSound [data-sound=%s]" % ("on" if sound else "off")); page.wait_for_timeout(150)
+    if page.locator("#appsych-sound").is_visible():
+        press("#appsych-sound [data-sound=%s]" % ("on" if sound else "off")); page.wait_for_timeout(150)
 def to_turn(page, sid):
     """Open a slide and step its lead-in and narration to the Your turn (or the slide's end)."""
     goto(page, sid)
@@ -82,12 +82,12 @@ with sync_playwright() as p:
     box = page.locator("#lPanel").bounding_box()
     check("the stage panel fits a 768px-tall window", box["y"] + box["height"] <= 768, round(box["y"] + box["height"]))
     page.click("#lStart [data-start]"); page.wait_for_timeout(300)
-    check("the first play asks about sound: a dialog, focus on Turn sound on, lesson not started", page.locator("#lsSound").is_visible() and page.evaluate("document.activeElement.textContent") == "Turn sound on" and not state(page)["started"] and state(page)["covered"])
+    check("the first play asks about sound: a dialog, focus on Turn sound on, lesson not started", page.locator("#appsych-sound").is_visible() and page.evaluate("document.activeElement.textContent") == "Turn sound on" and not state(page)["started"] and state(page)["covered"])
     page.screenshot(path=os.path.join(args.out, "sound-dialog.png"))
     page.keyboard.press("Escape"); page.wait_for_timeout(300)
-    check("Escape closes it with no choice: not started, nothing saved, focus back on the play button", not page.locator("#lsSound").is_visible() and page.locator("#lStart").is_visible() and not state(page)["started"]
+    check("Escape closes it with no choice: not started, nothing saved, focus back on the play button", not page.locator("#appsych-sound").is_visible() and page.locator("#lStart").is_visible() and not state(page)["started"]
           and page.evaluate("APPSYCH_UI.sound.chosen()") is False and page.evaluate("document.activeElement.hasAttribute('data-start')"))
-    page.click("#lStart [data-start]"); page.wait_for_timeout(300); page.click("#lsSound [data-sound=off]"); page.wait_for_timeout(300)
+    page.click("#lStart [data-start]"); page.wait_for_timeout(300); page.click("#appsych-sound [data-sound=off]"); page.wait_for_timeout(300)
     check("Continue without sound: saved as off, the lesson plays, focus on the bar's play button", page.evaluate("JSON.parse(localStorage.getItem('appsych.sound')).data") is False and page.get_attribute("[data-ui=sound]", "aria-pressed") == "false"
           and state(page)["playing"] and page.evaluate("document.activeElement.classList.contains('ls-play')"))
     page.keyboard.press("ArrowRight"); page.wait_for_timeout(100)
@@ -151,7 +151,7 @@ with sync_playwright() as p:
     page.reload(); page.wait_for_timeout(400)
     check("reload carries on at the saved slide, paused, no ask", state(page)["slide"] == "1-5" and not state(page)["playing"] and page.inner_text(".ls-start-text") == "Continue the lesson")
     page.click("#lStart [data-start]"); page.wait_for_timeout(200)
-    check("a saved sound choice isn't asked again", not page.locator("#lsSound").is_visible() and state(page)["playing"])
+    check("a saved sound choice isn't asked again", not page.locator("#appsych-sound").is_visible() and state(page)["playing"])
     page.evaluate("__nd.player.pause()")
     goto(page, "2-1")
     check("a slide with a lead-in shows the stage first: no line yet", state(page)["phase"] == "lead" and page.locator(".ls-line").count() == 0 and page.locator("#lChart path, #lChart rect").count() > 5)
@@ -295,7 +295,7 @@ with sync_playwright() as p:
     page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
     page.goto(URL + "?dev&seed=3"); page.wait_for_timeout(400)
     check("sound is off when the page opens", page.get_attribute("[data-ui=sound]", "aria-pressed") == "false" and page.evaluate("APPSYCH_UI.sound.chosen()") is False)
-    page.click("#lStart [data-start]"); page.wait_for_timeout(300); page.click("#lsSound [data-sound=on]"); page.wait_for_timeout(1800)
+    page.click("#lStart [data-start]"); page.wait_for_timeout(300); page.click("#appsych-sound [data-sound=on]"); page.wait_for_timeout(1800)
     st = state(page)
     check("Turn sound on (the dialog) saves it, turns sound on and plays line 1's recording", page.get_attribute("[data-ui=sound]", "aria-pressed") == "true" and st["speaking"] and st["audio"]["src"] == "1-1-1.mp3" and st["audio"]["time"] > 0.8 and not st["audio"]["paused"], st["audio"])
     page.click("[data-ui=settings]"); page.wait_for_timeout(300)

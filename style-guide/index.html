@@ -403,13 +403,24 @@
       <li>The activity pauses before asking and carries on unchanged after Keep playing. Topic changes ask through the topic picker's <code>confirmChange</code> option.</li>
     </ul>
 
+    <h3>Sound dialog</h3>
+    <div class="row" style="justify-content:flex-start">
+      <button class="btn ghost" type="button" id="sgSoundAsk">Play a narrated activity (example)</button>
+    </div>
+    <p class="hint" id="sgSoundAskResult" aria-live="polite">Not answered yet.</p>
+    <ul class="notes">
+      <li>For an activity with narration only (sound that is only effects doesn't ask): <code>APPSYCH_UI.sound.ask({ title, onChoose, onAnswer })</code> at the first play, and the activity starts in <code>onAnswer</code>.</li>
+      <li>It opens only while no sound choice is saved on the device (this example opens it every time). Either button saves the choice, so students are asked once; focus starts on Turn sound on.</li>
+      <li>Escape makes no choice and the activity doesn't start (<code>onAnswer(null)</code>); there's no ✕, and a click outside does nothing.</li>
+    </ul>
+
     <h3>Pause</h3>
     <div class="stats sg-pause">
       <div class="stat"><span>Time</span><strong id="sgPauseClock">0:00</strong></div>
     </div>
     <p class="hint" id="sgPauseWhy" aria-live="off">Running.</p>
     <ul class="notes">
-      <li>This clock stops while anything covers the page: open the ⓘ or settings popover in the examples above, the example modal, the confirm example, or switch to another tab. It carries on when they close.</li>
+      <li>This clock stops while anything covers the page: open the ⓘ or settings popover in the examples above, the example modal, the confirm or sound dialog example, or switch to another tab. It carries on when they close.</li>
       <li><code>APPSYCH_UI.pause.active()</code>, <code>.why()</code> (e.g. <code>["popover:sgSettings"]</code>, <code>["dialog:appsych-confirm"]</code>, <code>["hidden"]</code>) and <code>.onChange(fn)</code>, called once per change. Counts popovers, dialogs opened through <code>openModal</code> or <code>confirm</code>, the topic picker, and the page being hidden.</li>
       <li>A dialog the activity opens with <code>showModal()</code> itself isn't counted; open it through <code>openModal</code>, or pass it to <code>APPSYCH_UI.pause.watch(dialog)</code>.</li>
     </ul>

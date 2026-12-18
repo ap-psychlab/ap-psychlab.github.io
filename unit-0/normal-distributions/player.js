@@ -47,11 +47,9 @@
  * Next takes the play button's look, and Next, Continue (after a turn), the right arrow or a
  * click on the panel goes on. Next, Back and Replay always work.
  *
- * The sound dialog: the first play (the start cover, the play button or Space) while there is
- * audio and APPSYCH_UI.sound.chosen() is false opens a dialog that says the lesson is narrated:
- * "Turn sound on" or "Continue without sound". Either answer is saved through sound.set(), so it
- * shows only until a choice is made; Escape closes it with no choice and the lesson doesn't start.
- * (Site step 5h moves this dialog into ui.js.)
+ * The sound dialog: the first play (the start cover, the play button or Space) when there is
+ * audio goes through APPSYCH_UI.sound.ask ("This lesson is narrated"; ui.js header, SOUND): while
+ * no choice is saved it asks first, and Escape there doesn't start the lesson.
  *
  * The idle nudge: the one control that moves things forward pulses gently (.ls-nudge; a steady
  * ring under reduced motion) after NUDGE ms without a click, tap or key press: at a slide's end,
@@ -389,7 +387,15 @@ window.APPSYCH_LESSON = (function () {
       if (cfg.start) cfg.start.hidden = started;
     }
     function play() {
-      if (!started && aud && !UI.sound.chosen()) { askSound(); return; }
+      if (!started && aud) {
+        UI.sound.ask({
+          title: 'This lesson is narrated',
+          // Inside the tap (see prime): the first line's recording starts here, or is primed
+          onChoose: function (on) { if (on) { if (speaking) playAudio(); else prime(); } },
+          onAnswer: function (on) { if (on !== null) begin(); }
+        });
+        return;
+      }
       begin();
     }
     function begin() {
@@ -401,32 +407,6 @@ window.APPSYCH_LESSON = (function () {
       if (aud && !speaking && phase === 'lines' && line >= 0 && clip(cur.id, line) && UI.sound.playable()) { tLine = 0; speak(); }
       if (phase === 'lead') prime();
       kick();
-    }
-    // The sound dialog (header). Built here until Site step 5h moves it into ui.js.
-    let soundBox = null, soundAns = null;
-    function askSound() {
-      if (!soundBox) {
-        soundBox = document.createElement('dialog');
-        soundBox.className = 'modal confirm ls-sound'; soundBox.id = 'lsSound'; soundBox.setAttribute('aria-labelledby', 'lsSoundTitle');
-        soundBox.innerHTML = '<div class="modal-head"><h2 id="lsSoundTitle"><span class="ls-sound-icon" aria-hidden="true">' + ICON.sound + '</span>This lesson is narrated</h2></div>' +
-          '<div class="modal-body"><p>A voice reads each step aloud, so it works best with sound. You can turn sound on or off at any time with the speaker button at the top of the page.</p>' +
-          '<div class="row modal-actions"><button class="btn" type="button" data-sound="on">Turn sound on</button>' +
-          '<button class="btn ghost" type="button" data-sound="off">Continue without sound</button></div></div>';
-        soundBox.addEventListener('click', function (e) {
-          const b = e.target.closest('[data-sound]');
-          if (!b) return;
-          soundAns = b.getAttribute('data-sound') === 'on';
-          UI.sound.set(soundAns);
-          // Inside the tap (see prime): the first line's recording starts here, or is primed
-          if (soundAns) { if (speaking) playAudio(); else prime(); }
-          UI.closeModal('lsSound');
-        });
-        document.body.appendChild(soundBox);
-      }
-      if (soundBox.open) return;
-      soundAns = null;
-      UI.openModal('lsSound', { backdropClose: false, onClose: function () { if (soundAns !== null) begin(); } });
-      soundBox.querySelector('[data-sound=on]').focus();
     }
     function pause() { playing = false; playUI(); if (aud) aud.pause(); }
     function step(dt) {

@@ -80,14 +80,8 @@
 .ls-start-main:hover .ls-start-icon { transform: scale(1.06); }
 .ls-start-sub { font-size: .95rem; font-weight: 400; }
 .ls-start-note { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .95rem; }
-.ls-start-note svg, .ls-sound-icon svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ls-start-note svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ls-start :focus-visible { outline-color: var(--ls-on-scrim); }
-
-/* ---------- Sound dialog (asked at the first play until a choice is saved) ---------- */
-.ls-sound h2 { display: flex; align-items: center; gap: 12px; }
-.ls-sound-icon { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--btn2); color: var(--heading); }
-.ls-sound-icon svg { width: 22px; height: 22px; }
-.ls-sound .modal-actions { margin-top: 16px; }
 
 /* ---------- Waiting at a slide's end, and the idle nudge ---------- */
 .ls-go { cursor: pointer; }

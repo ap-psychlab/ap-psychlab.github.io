@@ -62,6 +62,25 @@
  *   APPSYCH_UI.sound.set(bool)          turn it on or off and save it (updates every speaker
  *                                       button); for the player's own choices only
  *   APPSYCH_UI.sound.onChange(fn)       fn(on) after every change (e.g. to start Web Audio)
+ *   APPSYCH_UI.sound.ask(opts)          the sound dialog: an activity with narration calls it at
+ *     its first play (a start button, the play button, Space) and starts in onAnswer. While no
+ *     choice is saved (chosen() false) it opens dialog#appsych-sound: a speaker icon and title,
+ *     a line recommending sound, "Turn sound on" (.btn, focused) and "Continue without sound"
+ *     (.btn.ghost). Either button saves the choice through set(), so the dialog shows only until a
+ *     choice is made. Escape closes it with no choice (there's no ✕, and a click outside does
+ *     nothing), so a student who dismisses it is asked again at the next play. Activities whose
+ *     sound is only effects don't ask. Returns true if the dialog opened.
+ *       title     default "This activity is narrated" (a lesson: "This lesson is narrated")
+ *       text      default "A voice reads each step aloud, so it works best with sound. You can
+ *                 turn sound on or off at any time with the speaker button at the top of the page."
+ *       onChoose  fn(on) inside the click, after set(): start (or prime) the first recording here,
+ *                 since a phone plays an audio element outside a tap only once it has played
+ *                 inside one
+ *       onAnswer  fn(on) after it closes, with focus back on what opened it: true or false, or
+ *                 null after Escape (don't start). With a choice already saved no dialog opens and
+ *                 onAnswer(sound.on) runs at once (inside the caller's click). With the dialog
+ *                 already open, nothing happens.
+ *       always    true opens it even when a choice is saved (the style guide's example)
  *
  * LIGHT AND DARK — follows the device until the player uses the switch; the choice is then saved.
  *   Switching to the mode the device is already in removes the saved choice (follow the device).
@@ -502,8 +521,52 @@ window.APPSYCH_UI = (function () {
       });
       soundFns.forEach(function (fn) { fn(sound.on); });
     },
-    onChange: function (fn) { soundFns.push(fn); }
+    onChange: function (fn) { soundFns.push(fn); },
+    ask: askSound
   };
+  // The sound dialog (header, SOUND): built on first use, like the confirm
+  var askBox = null, askAns = null, askChoose = null;
+  function askSound(o) {
+    o = o || {};
+    var answer = typeof o.onAnswer === 'function' ? o.onAnswer : function () {};
+    if (sound.chosen() && !o.always) { answer(sound.on); return false; }
+    if (askBox && askBox.open) return false;
+    if (!askBox) {
+      askBox = el('dialog', {
+        'class': 'modal confirm sound-ask', id: 'appsych-sound',
+        'aria-labelledby': 'appsych-sound-title', 'aria-describedby': 'appsych-sound-text'
+      },
+        '<div class="modal-head"><h2><span class="sound-ask-icon" aria-hidden="true">' + ICONS.sound + '</span>' +
+        '<span id="appsych-sound-title"></span></h2></div>' +
+        '<div class="modal-body"><p id="appsych-sound-text"></p>' +
+        '<div class="row modal-actions"><button class="btn" type="button" data-sound="on">Turn sound on</button>' +
+        '<button class="btn ghost" type="button" data-sound="off">Continue without sound</button></div></div>');
+      askBox.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-sound]');
+        if (!b) return;
+        askAns = b.getAttribute('data-sound') === 'on';
+        sound.set(askAns);
+        if (askChoose) askChoose(askAns);  // inside the tap
+        askBox.close();
+      });
+      document.body.appendChild(askBox);
+    }
+    if (typeof askBox.showModal !== 'function') {  // very old browsers: no dialog, no choice saved
+      answer(sound.on);
+      return false;
+    }
+    askBox.querySelector('#appsych-sound-title').textContent = o.title || 'This activity is narrated';
+    askBox.querySelector('#appsych-sound-text').textContent = o.text ||
+      'A voice reads each step aloud, so it works best with sound. You can turn sound on or off at any time with the speaker button at the top of the page.';
+    askAns = null;
+    askChoose = typeof o.onChoose === 'function' ? o.onChoose : null;
+    openModal('appsych-sound', {
+      backdropClose: false,
+      onClose: function () { var a = askAns; askAns = null; askChoose = null; answer(a); }
+    });
+    askBox.querySelector('[data-sound="on"]').focus();
+    return true;
+  }
   function initSound(b) {
     soundBtns.push(b);
     if (!b.innerHTML.trim()) b.innerHTML = ICONS.sound;

@@ -525,7 +525,8 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
    </dialog>
    Open with APPSYCH_UI.openModal('rules') or a button with data-modal="rules".
    Buttons at the end of a modal: <div class="row modal-actions"> (the action first).
-   .modal.confirm is the narrower confirm dialog that APPSYCH_UI.confirm builds. */
+   .modal.confirm is the narrower confirm dialog that APPSYCH_UI.confirm builds; .sound-ask is the
+   sound dialog that APPSYCH_UI.sound.ask builds (a .modal.confirm with a speaker icon). */
 .modal {
   width: min(640px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
@@ -550,6 +551,11 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
 .modal-body > :last-child { margin-bottom: 0; }
 .modal-actions { justify-content: flex-start; margin-bottom: 0; }
 .modal.confirm { width: min(480px, calc(100vw - 32px)); }
+.sound-ask h2 { display: flex; align-items: center; gap: 12px; }
+.sound-ask-icon { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--btn2); color: var(--heading); }
+.sound-ask-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sound-ask-icon .snd-off { display: none; }
+.sound-ask .modal-actions { margin-top: 16px; }
 
 /* ---------- Full screen ---------- */
 /* <button class="icon-btn" data-ui="fullscreen"> in the title bar's tools (Stage and Column only).

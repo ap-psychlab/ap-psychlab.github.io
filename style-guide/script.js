@@ -97,6 +97,18 @@
     });
   });
 
+  // Sound dialog example (always: it opens even when a choice is saved)
+  var sBtn = document.getElementById('sgSoundAsk'), sOut = document.getElementById('sgSoundAskResult');
+  if (sBtn && UI && UI.sound && UI.sound.ask) sBtn.addEventListener('click', function () {
+    UI.sound.ask({
+      always: true,
+      onAnswer: function (on) {
+        sOut.textContent = on === null ? 'Closed with Escape: no choice, and the activity doesn\u2019t start.' :
+          on ? 'Sound on (saved). The activity starts, narrated.' : 'Sound off (saved). The activity starts without narration.';
+      }
+    });
+  });
+
   // Pause example: a clock that stops while anything covers the page
   var pClock = document.getElementById('sgPauseClock'), pWhy = document.getElementById('sgPauseWhy');
   if (pClock && UI && UI.pause) {

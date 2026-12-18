@@ -123,7 +123,7 @@ with sync_playwright() as p:
     ctx = br.new_context(); logs = []
     page = new_page(ctx, logs, [SAVE_ON, SPY]); page.goto(B + PAGES["normal-distributions"]); page.wait_for_timeout(500)
     page.click("[data-start]"); page.wait_for_timeout(5000)
-    check("normal-distributions: sound saved on, so the first play doesn't ask", page.locator("#lsSound").count() == 0 or not page.locator("#lsSound").is_visible())
+    check("normal-distributions: sound saved on, so the first play doesn't ask", page.locator("#appsych-sound").count() == 0 or not page.locator("#appsych-sound").is_visible())
     check("normal-distributions: the play button narrates", any(a["kind"] == "play" for a in page.evaluate("window.__audio")))
     ctx.close()
     br.close()
