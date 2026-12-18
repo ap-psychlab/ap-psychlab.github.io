@@ -5,9 +5,9 @@
    this is the one exhibit that works on the real screen rather than in the 3D scene.
    - See it: the card head-on, spanning the stage's width. Its controls: Spread (where the dot sits
      along its path; ← → or a drag in See it move it too, for a player who'd rather keep still and
-     move the dot), Show the line / Show the dot (a line along the dot's path with a gap where the
-     dot was: in the blind spot the gap closes up, the filling-in made plain), Other eye (the card
-     swaps round: the + on the right, for your left eye). A status line says what to do.
+     move the dot), Other eye (the card swaps round: the + on the right, for your left eye). A
+     status line says what to do. The red dot is the only target: a line with a gap (the
+     filling-in made plain) was tried and taken out.
    - Inside the eye (an orbit view): a model eye, cut through its middle, in front of the card and
      looking at the +, with the light from the + (pale yellow) reaching the fovea and the light
      from the dot (red) landing beside it. Its own buttons, Fovea, Blind spot and Visual nerve, put
@@ -15,8 +15,8 @@
      the status line says how far the dot is from the + in the model and whether its light lands
      on the blind spot, and a legend names the rays' colours. Spread works in every view, so the
      red ray can be moved on and off the spot. Only the controls that apply to the open view show
-     (Show the line and Other eye in See it, the part buttons in Inside the eye), so the view bar
-     stays short on a phone.
+     (Other eye in See it, the part buttons in Inside the eye), so the view bar stays short on a
+     phone. The rays are the same thickness in both Reveal views.
    The model is SPOT below, in units of the card: the paper is 10 by 3.3, x is to the right, y up,
    z toward the viewer, the card's face at z = 0. The model eye's nodal point (where the rays
    cross) is in front of the card's middle, NZ (about 17) out, where the player's eye is: See it's
@@ -81,7 +81,7 @@
     var PLUS = { x: 4.45, y: 0.4 };                               // the +: this far left of the middle (right eye), and up
     var DOT_X = 4.6;                                              // how far right of the middle the dot can go (left, for the left eye)
     var REF_PX = 600, REF_STAGE = 1326;                           // the dot's starting place, CSS px from the +; the stage's width on a 1366 × 768 laptop
-    var DOT_R = 0.25, CROSS = { arm: 0.24, t: 0.055 }, LINE = { t: 0.04, gap: 0.6, from: 0.45 };
+    var DOT_R = 0.25, CROSS = { arm: 0.24, t: 0.055 };
     var EYE_R = 1.25, NODAL = 0.42, RETINA = 0.9;                 // the eye's radius; its nodal point, in front of its centre (× radius); the retina (× radius)
     var disc = { x: 15.5, y: -1.5, w: 2.75, h: 3.75 };            // the blind spot in the field: centre (degrees out, up) and half width, half height
     var S_REF = REF_PX * VIEW_W / REF_STAGE;                      // the starting place on that laptop, along the path (card units)
@@ -143,7 +143,7 @@
     }
     S_MAX = (DOT_X + PLUS.x) / Math.cos(PHI);
     return { CARD: CARD, VIEW_W: VIEW_W, PLUS: PLUS, REF_PX: REF_PX, S_REF: S_REF, S_MIN: S_MIN, S_MAX: S_MAX, NZ: NZ, PHI: PHI,
-      DOT_R: DOT_R, CROSS: CROSS, LINE: LINE, EYE_R: EYE_R, NODAL: NODAL, RETINA: RETINA, disc: disc,
+      DOT_R: DOT_R, CROSS: CROSS, EYE_R: EYE_R, NODAL: NODAL, RETINA: RETINA, disc: disc,
       side: side, plus: plus, dotAt: dotAt, frame: frame, angles: angles, apart: apart, fieldPoint: fieldPoint, land: land,
       onSpot: onSpot, edges: edges, sub: sub, dot: dot, norm: norm };
   })();
@@ -234,9 +234,9 @@
       touch: 'Blind spot: in See it, drag to move the dot.'
     },
     placard: {
-      saw: 'A card with a + and a red dot. With one eye closed and the other on the +, there is a distance where the dot disappears, and the card looks blank and whole where it was. With the line, a gap where the dot was closes up the same way, and the line looks unbroken.',
-      why: 'The back of your eye is lined with the retina, whose rods and cones turn light into signals. The signals leave the eye along the visual nerve, and where its fibers gather to leave there is no room for rods or cones. Light that lands there isn’t seen at all. That is your blind spot. Inside the eye shows where the dot’s light lands in a model eye.\n\nYou never notice it. With both eyes open, each eye sees what falls in the other’s blind spot. With one eye, your brain fills the hole with what’s around it: here, plain card, or the line running on. You don’t see a hole. You see your brain’s best guess at what should be there.',
-      tryThis: 'Close your left eye (or cover it with your hand) and look straight at the + with your right eye. Keep looking at the + and slowly move your head nearer to the screen or farther away. At one distance the dot disappears. If you’d rather keep still, move the dot with Spread (or ← →) until it vanishes. On a phone, hold it about 20 cm (8 inches) from your eye and move the dot far out.\n\nPress Show the line. When the gap in the line lands in your blind spot, the line looks whole.\n\nPress Other eye to try your left eye. Then open both eyes: the dot comes back, because each eye covers the other’s blind spot.'
+      saw: 'A card with a + and a red dot. With one eye closed and the other on the +, there is a distance where the dot disappears, and the card looks blank and whole where it was.',
+      why: 'The back of your eye is lined with the retina, whose rods and cones turn light into signals. The signals leave the eye along the visual nerve, and where its fibers gather to leave there is no room for rods or cones. Light that lands there isn’t seen at all. That is your blind spot. Inside the eye shows where the dot’s light lands in a model eye.\n\nYou never notice it. With both eyes open, each eye sees what falls in the other’s blind spot. With one eye, your brain fills the hole with what’s around it: here, plain card. You don’t see a hole. You see your brain’s best guess at what should be there.',
+      tryThis: 'Close your left eye (or cover it with your hand) and look straight at the + with your right eye. Keep looking at the + and slowly move your head nearer to the screen or farther away. At one distance the dot disappears. If you’d rather keep still, move the dot with Spread (or ← →) until it vanishes. On a phone, hold it about 20 cm (8 inches) from your eye and move the dot far out.\n\nPress Other eye to try your left eye. Then open both eyes: the dot comes back, because each eye covers the other’s blind spot.'
     },
     views: [
       { id: 'see', label: 'See it', eye: [0, 0, SEE_D], look: [0, 0, 0], fov: 5, hfov: 2 * Math.atan(SPOT.VIEW_W / 2 / SEE_D) / D2R },
@@ -279,9 +279,6 @@
       var crossG = new THREE.Group(), x1 = new THREE.Mesh(new THREE.PlaneGeometry(2 * SPOT.CROSS.arm, 2 * SPOT.CROSS.t), inkMat), x2 = x1.clone();
       x2.rotation.z = Math.PI / 2; crossG.add(x1, x2); crossG.position.z = 0.004; sc.add(crossG);
       var dot = new THREE.Mesh(new THREE.CircleGeometry(SPOT.DOT_R, 64), dotMat); dot.position.z = 0.006; sc.add(dot);
-      // the line: two pieces along the dot's path, either side of a gap where the dot is
-      var lineA = new THREE.Mesh(new THREE.PlaneGeometry(1, 2 * SPOT.LINE.t), inkMat), lineB = lineA.clone();
-      lineA.position.z = lineB.position.z = 0.004; sc.add(lineA, lineB);
 
       /* the model eye, cut through its middle, built in its own frame (eyeG: x right, y up, −z toward the +): the white of
          the eye (sclera) open at the front for the cornea, the retina lining it, the cut face (a white band and the
@@ -334,7 +331,7 @@
       var ringAt = {};   // each part's place on the cut face (eye frame) and radius
 
       /* the rays: light from the + and from the dot, to the nodal point and on to the retina (drawn just above the cut) */
-      var RAY_Y = 0.04, rayW = 0.028;
+      var RAY_Y = 0.04, RAY_W = 0.028;   // the rays' height above the cut; their radius, the same in every view
       var rayMats = [basic(pal.blindRay, { transparent: true, opacity: 0 }), basic(pal.blindDot, { transparent: true, opacity: 0 })];
       var rayGeo = new THREE.CylinderGeometry(1, 1, 1, 10, 1, false); rayGeo.translate(0, 0.5, 0);
       var hitGeo = new THREE.SphereGeometry(1, 16, 10);
@@ -348,7 +345,7 @@
       function up(p) { return [p[0], p[1] + RAY_Y, p[2]]; }
       function segment(m, p, q) {
         _p.fromArray(p); _q.fromArray(q).sub(_p);
-        m.position.copy(_p); m.scale.set(rayW, _q.length(), rayW);
+        m.position.copy(_p); m.scale.set(RAY_W, _q.length(), RAY_W);
         m.quaternion.setFromUnitVectors(_up, _q.normalize());
       }
       function setRay(r, from, e) {
@@ -394,20 +391,11 @@
         return THREE.mergeGeometries([g.toNonIndexed(), tg, fan(cap, e1)], false);
       }
 
-      var state = { eye: 'right', line: false, s: SPOT.S_REF, moved: false, part: null }, fade = 0, grow = 0, ui = {}, viewId = 'see';
+      var state = { eye: 'right', s: SPOT.S_REF, moved: false, part: null }, fade = 0, grow = 0, ui = {}, viewId = 'see';
 
       function placeDot() {
-        var e = state.eye, s = SPOT.side(e), d = SPOT.dotAt(e, state.s), p = SPOT.plus(e);
-        dot.position.x = d[0]; dot.position.y = d[1]; dot.visible = !state.line;
-        // the line along the path, from just past the + to the card's edge, with a gap centred where the dot is
-        var dirX = s * Math.cos(SPOT.PHI), dirY = -Math.sin(SPOT.PHI), far = ((C.w / 2 - 0.3) * s - p[0]) / dirX;
-        function piece(m, a, b) {
-          m.visible = state.line && b - a > 0.02;
-          m.scale.x = Math.max(0.001, b - a);
-          m.position.x = p[0] + dirX * (a + b) / 2; m.position.y = p[1] + dirY * (a + b) / 2;
-          m.rotation.z = Math.atan2(dirY, dirX);
-        }
-        piece(lineA, SPOT.LINE.from, state.s - SPOT.LINE.gap / 2); piece(lineB, state.s + SPOT.LINE.gap / 2, far);
+        var e = state.eye, d = SPOT.dotAt(e, state.s);
+        dot.position.x = d[0]; dot.position.y = d[1];
         setRay(rays[1], [d[0], d[1], 0.006], e);
         read();
       }
@@ -443,7 +431,7 @@
 
       function instruction() {
         var other = state.eye === 'right' ? 'left' : 'right';
-        return 'Close your ' + other + ' eye and look at the + with your ' + state.eye + '. Move nearer or farther until the ' + (state.line ? 'gap in the line' : 'dot') + ' vanishes.';
+        return 'Close your ' + other + ' eye and look at the + with your ' + state.eye + '. Move nearer or farther until the dot vanishes.';
       }
       function deg() { return SPOT.apart(state.eye, SPOT.dotAt(state.eye, state.s)); }
       function read() {
@@ -456,10 +444,9 @@
         if (ui.range && Math.abs(+ui.range.value - state.s) > 0.005) ui.range.value = state.s;
       }
       function sync() {
-        if (ui.line) ui.line.textContent = state.line ? 'Show the dot' : 'Show the line';
         if (ui.parts) ui.parts.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.part === state.part ? 'true' : 'false'); });
         // only the controls that apply to the open view (Spread is in every one)
-        if (ui.line) { ui.line.hidden = ui.eye.hidden = viewId !== 'see'; }
+        if (ui.eye) ui.eye.hidden = viewId !== 'see';
         if (ui.parts) ui.parts.forEach(function (b) { b.hidden = viewId !== 'inside'; });
         if (ui.key) ui.key.hidden = viewId === 'see';
         read();
@@ -492,8 +479,6 @@
           viewId = id;
           if (sctx.reduced()) fade = id === 'see' ? 0 : 1;
           if (id !== 'inside' && state.part) { state.part = null; ring.visible = false; }
-          var w = id === 'above' ? 0.12 : 0.028;
-          if (w !== rayW) { rayW = w; place(); }
           sync();
         },
         update: function (dt, view) {
@@ -519,7 +504,6 @@
           r.addEventListener('input', function () { setS(+r.value, true); });
           lab.appendChild(r);
           ui.range = r;
-          ui.line = button('', 'btn alt', function () { state.line = !state.line; placeDot(); sync(); });
           ui.eye = button('Other eye', 'btn alt', function () { state.eye = state.eye === 'right' ? 'left' : 'right'; place(); });
           ui.parts = PARTS.map(function (q) {
             var b = button(q.label, 'btn ghost', function () { setPart(state.part === q.id ? null : q.id); });
@@ -531,7 +515,7 @@
           ui.key = document.createElement('span');
           ui.key.className = 'view-key';
           ui.key.textContent = 'Pale yellow: light from the +. Red: light from the dot.';
-          [lab, ui.line, ui.eye].concat(ui.parts, [ui.read, ui.key]).forEach(function (n) { el.appendChild(n); });
+          [lab, ui.eye].concat(ui.parts, [ui.read, ui.key]).forEach(function (n) { el.appendChild(n); });
           placeDot();
           sync();
         },
@@ -547,17 +531,17 @@
           }
           return false;
         },
-        // the eye and the dot stay as the player left them; the line and any ring go
-        leave: function () { ui = {}; viewId = 'see'; fade = 0; state.line = false; state.part = null; ring.visible = false; placeDot(); },
+        // the eye and the dot stay as the player left them; any ring goes
+        leave: function () { ui = {}; viewId = 'see'; fade = 0; state.part = null; ring.visible = false; placeDot(); },
         debug: function () {
           var e = state.eye, d = SPOT.dotAt(e, state.s), ed = SPOT.edges(e), f = SPOT.frame(e);
-          return { eye: e, line: state.line, s: state.s, moved: state.moved, range: [SPOT.S_MIN, SPOT.S_MAX], sRef: SPOT.S_REF, refPx: SPOT.REF_PX, viewW: SPOT.VIEW_W,
+          return { eye: e, s: state.s, moved: state.moved, range: [SPOT.S_MIN, SPOT.S_MAX], sRef: SPOT.S_REF, refPx: SPOT.REF_PX, viewW: SPOT.VIEW_W,
             deg: deg(), field: SPOT.angles(e, d), onSpot: SPOT.onSpot(e, state.s), edges: ed, rays: +fade.toFixed(2),
             plus: SPOT.plus(e).slice(0, 2).concat([0.004]), dot: [d[0], d[1], 0.006], dotR: SPOT.DOT_R, phi: SPOT.PHI, card: [C.w, C.h, C.border],
             centre: f.c, nodal: f.n, right: f.r, forward: f.f, eyeR: R, lands: SPOT.land(e, d), fovea: SPOT.land(e, SPOT.plus(e)),
             spotEdges: [SPOT.land(e, SPOT.dotAt(e, ed[0])), SPOT.land(e, SPOT.dotAt(e, ed[1]))],
             nerveTip: eyeG.localToWorld(new THREE.Vector3().fromArray(ringAt.nerve.tip)).toArray(),
-            part: state.part, ring: ring.visible ? +ring.scale.x.toFixed(4) / ring.userData.r : 0,
+            rayW: [rays[0].a.scale.x, rays[1].a.scale.x], part: state.part, ring: ring.visible ? +ring.scale.x.toFixed(4) / ring.userData.r : 0,
             ringAt: state.part ? eyeG.localToWorld(new THREE.Vector3().fromArray(ringAt[state.part].at)).toArray() : null,
             views: views.map(function (v) { return [v.eye.slice(), v.look.slice()]; }) };
         }

@@ -44,11 +44,11 @@ Groups:
            drops about 1.5° for every 15.5° out; it can go 85% of the stage's width from the +; the
            card round the dot is one flat colour in the pixels on screen; the dot's light lands in
            the drawn blind spot exactly when the status line says so (41 places along the range);
-           the controls that show in each view; the part buttons (a ring grows round the part, one
-           at a time, a second press takes it away); the whole model in Inside the eye and From
-           above; the rays fade out in See it; ← →, a drag and Spread; Show the line (a sloping line
-           with a gap where the dot was); Other eye mirrors the card and the eye with no view
-           changed; Back keeps the eye and the dot.
+           the controls that show in each view (no line: the dot is the only target); the part
+           buttons (a ring grows round the part, one at a time, a second press takes it away); the
+           whole model in Inside the eye and From above, the rays as thick in one as the other;
+           the rays fade out in See it; ← →, a drag and Spread; Other eye mirrors the card and the
+           eye with no view changed; Back keeps the eye and the dot.
   motion   step 10e: walking in through the south arch, the wing's walls, the drum and the table
            stop you, the zoetrope's views and placard, its controls by mouse and keyboard
            (Pause winds it down to a solid drum; Next picture and the arrow keys step it; the
@@ -755,7 +755,7 @@ def blind(pw):
     t = read_line(mu)
     check("blind: the status line says what to do", "Close your left eye" in t and "right" in t and "dot" in t, t)
     shown = mu.js(SHOWN)
-    check("blind: See it shows Spread, Show the line and Other eye, not the parts", shown == ["Spread", "Show the line", "Other eye"], shown)
+    check("blind: See it shows Spread and Other eye, not the parts (no line: the dot is the only target)", shown == ["Spread", "Other eye"] and mu.page.get_by_role("button", name="Show the line").count() == 0, shown)
     mu.m("placard()")
     pl = mu.js("""() => ({ open: document.getElementById('placard').open, title: document.getElementById('placardTitle').textContent, main: !document.getElementById('placardMain').hidden,
       terms: document.getElementById('placardTerms').innerText })""")
@@ -765,7 +765,8 @@ def blind(pw):
     mu.show("inside"); mu.tick(0.5); d = mu.debug("blind-spot"); box = mu.js(ABOVE_BAR)
     t = read_line(mu); shown = mu.js(SHOWN)
     check("blind: Inside the eye shows the rays and where the dot's light lands in the model", d["rays"] == 1 and t.startswith("In this model the dot is 15.5° from the +.") and "lands on the blind spot" in t, [d["rays"], t])
-    check("blind: ...with Spread, the part buttons and the legend, not Show the line or Other eye", shown == ["Spread", "Fovea", "Blind spot", "Visual nerve", "legend"], shown)
+    check("blind: ...with Spread, the part buttons and the legend, not Other eye", shown == ["Spread", "Fovea", "Blind spot", "Visual nerve", "legend"], shown)
+    w_inside = d["rayW"]
     pts = [mu.proj(p) for p in model_points(d, False)]
     check("blind: ...and the whole model eye, nerve and all", in_box(pts, box), [[round(v) for v in p] for p in pts])
     mu.shot("blind-inside")
@@ -800,6 +801,7 @@ def blind(pw):
     mu.press("Fovea"); mu.show("above"); d = mu.debug("blind-spot"); box = mu.js(ABOVE_BAR); shown = mu.js(SHOWN)
     pts = [mu.proj(p) for p in model_points(d, True)]; mu.shot("blind-above")
     check("blind: From above shows the whole model, card to nerve, with Spread and the legend only (the ring goes)", in_box(pts, box) and shown == ["Spread", "legend"] and d["part"] is None, [shown, d["part"]])
+    check("blind: the rays are as thick From above as Inside the eye", d["rayW"] == w_inside, [w_inside, d["rayW"]])
     s0 = d["s"]; mu.page.keyboard.press("ArrowRight"); d2 = mu.debug("blind-spot")
     check("blind: From above, → moves the dot out too", d2["s"] > s0 and d2["rays"] == 1, [s0, d2["s"]])
     mu.show("see"); mu.tick(0.6)
@@ -813,15 +815,8 @@ def blind(pw):
     check("blind: a drag in See it moves the dot under the pointer", abs(p1[0] - (p0[0] + 120)) < 2 and d["moved"], [round(p0[0]), round(p1[0])])
     v = mu.js("document.querySelector('#viewControls input[type=range]').value")
     check("blind: the slider follows", abs(float(v) - d["s"]) <= 0.01, [v, d["s"]])
-    # Show the line: the dot goes, and the line runs along the dot's path with a gap where the dot was
-    mu.press("Show the line"); d = mu.debug("blind-spot"); dx, dy = d["dot"][0], d["dot"][1]; ux, uy = math.cos(d["phi"]), -math.sin(d["phi"])
-    pts = [[dx, dy, 0], [dx - ux * 0.5, dy - uy * 0.5, 0], [dx + ux * 0.5, dy + uy * 0.5, 0], [dx, dy + 0.3, 0], [dx - ux * 2, dy - uy * 2, 0]]
-    cols = mu.js(PIX, [mu.proj(p) for p in pts]); t = read_line(mu); mu.shot("blind-line")
-    check("blind: Show the line: a sloping line along the dot's path, with a gap where the dot was", d["line"] and cols[0] == paper and cols[1] == ink and cols[2] == ink and cols[3] == paper and cols[4] == ink and "gap in the line" in t, [cols, t])
-    mu.press("Show the dot"); d = mu.debug("blind-spot")
-    check("blind: Show the dot brings it back", not d["line"] and mu.js(PIX, [mu.proj(d["dot"])])[0] == red, d["line"])
     # Other eye: the +, the path and the eye are mirrored round a nodal point that stays in front of the card's middle; no view changes
-    views0 = d["views"]; f0 = d["field"]
+    d = mu.debug("blind-spot"); views0 = d["views"]; f0 = d["field"]
     mu.press("Other eye"); d = mu.debug("blind-spot"); t = read_line(mu)
     ok, pts, bx = card_check(mu, d); mu.shot("blind-left-eye")
     check("blind: Other eye puts the + on the right and the dot to its left", d["eye"] == "left" and d["plus"][0] > 0 and d["dot"][0] < d["plus"][0] and ok and "Close your right eye" in t, [d["plus"], d["dot"], t])
@@ -830,10 +825,10 @@ def blind(pw):
     mu.show("inside"); mu.tick(0.5); d = mu.debug("blind-spot"); box = mu.js(ABOVE_BAR)
     pts = [mu.proj(p) for p in model_points(d, False)]; mu.shot("blind-inside-left")
     check("blind: ...and Inside the eye shows the left eye whole, its spot on the nose side (its right)", in_box(pts, box) and across(d, d["spotEdges"][0]) > 0 and across(d, d["spotEdges"][1]) > 0, [across(d, p) for p in d["spotEdges"]])
-    # Back, and the next visit: the eye and the dot as you left them, the dot showing (not the line), no ring
-    mu.press("Blind spot"); mu.show("see"); mu.press("Show the line"); s1 = d["s"]; mu.leave()
+    # Back, and the next visit: the eye and the dot as you left them, no ring
+    mu.press("Blind spot"); mu.show("see"); s1 = d["s"]; mu.leave()
     mu.enter("blind-spot"); d = mu.debug("blind-spot")
-    check("blind: the next visit keeps the eye and the dot's place, with the dot showing and no ring", d["eye"] == "left" and abs(d["s"] - s1) < 1e-9 and d["moved"] and not d["line"] and d["part"] is None and d["rays"] == 0, [d["eye"], d["s"], s1, d["line"], d["part"]])
+    check("blind: the next visit keeps the eye and the dot's place, with no ring", d["eye"] == "left" and abs(d["s"] - s1) < 1e-9 and d["moved"] and d["part"] is None and d["rays"] == 0, [d["eye"], d["s"], s1, d["part"]])
     mu.press("Other eye"); mu.leave()
     mu.m("directory()"); mu.page.wait_for_timeout(200)
     txt = mu.js("document.getElementById('dirList').innerText")
