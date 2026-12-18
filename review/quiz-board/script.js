@@ -2,7 +2,7 @@
 // Questions: ../../shared/data/questions.js through APPSYCH_TOPICS.questions() (skips omitted);
 // the shared topic picker (../../shared/topic-picker.js) keeps only the chosen course's questions
 // and calls updateSetup when the topics or the course change. Columns follow the course's units
-// (APPSYCH_TOPICS.unitsFor). Title bar, ⓘ, sound (off on load) and full screen (whole page, for
+// (APPSYCH_TOPICS.unitsFor). Title bar, ⓘ, sound (the site-wide saved setting) and full screen (whole page, for
 // the projector) come from ../../shared/ui.js. The question view is this page's own <dialog>.
 // URL options: ?groups=research-methods,ethics (class topic groups), ?ced=2.3,2.4 (CED topics,
 // AP only), ?all (Unit Exam Terms Only unchecked). ?dev only affects the site bar's course menu.
@@ -55,7 +55,7 @@
     return;
   }
 
-  // ---------- Sound (Web Audio; off until turned on in the title bar) ----------
+  // ---------- Sound (Web Audio; the site-wide setting; playable() waits for the first click) ----------
   let actx = null;
   const SOUNDS = {
     open: [[523, 0, .09]],
@@ -65,7 +65,7 @@
     end: [[392, 0, .12], [523, .12, .12], [659, .24, .12], [784, .36, .3]]
   };
   function sfx(name) {
-    if (!UI || !UI.sound.on) return;
+    if (!UI || !UI.sound.playable()) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;

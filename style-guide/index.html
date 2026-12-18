@@ -330,7 +330,7 @@
     </div>
     <ul class="notes">
       <li>Left: the page's <code>h1</code> and ⓘ (description, how to play, class unit and CED topic). Center: <code>.modes</code> with <code>.mode</code> buttons (<code>aria-pressed</code>), only for interactives with 2+ modes. Right: <code>data-ui="results"</code> (Finished results, below), then <code>data-ui="sound"</code>, then <code>data-ui="settings"</code>, then <code>data-ui="print"</code>, then <code>data-ui="fullscreen"</code>, each only if used.</li>
-      <li>Sound starts off on every page load. Scripts check <code>APPSYCH_UI.sound.on</code>.</li>
+      <li>Sound is one setting for the whole site, saved on the device and off until the player turns it on (try the speaker above, then reload). A page can open with sound on, but browsers allow audio only after the page's first click, tap or key press, so scripts check <code>APPSYCH_UI.sound.playable()</code> before making a sound.</li>
       <li>Popovers close with Escape (focus returns to the button) or a click outside.</li>
     </ul>
 

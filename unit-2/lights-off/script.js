@@ -18,7 +18,8 @@
  * below): nothing is recorded under ?seed or ?dev.
  *
  * Title bar, ⓘ, sound and the settings popover come from ../../shared/ui.js (APPSYCH_UI).
- * Sound is off on every page load; tone() checks APPSYCH_UI.sound.on.
+ * Sound is the site-wide saved setting; tone() checks APPSYCH_UI.sound.playable() (on, and the
+ * page has had a click), so no AudioContext is made before the browser allows one.
  *
  * Dev tools (?dev): Turn all off, Time left 10 s, Show fewest-moves solution, Show algorithm
  * steps, Solve one step, Solve all (algorithm), Load mental set board, tutorial Jump to step,
@@ -381,7 +382,7 @@
     return actx;
   }
   function tone(freq, delay, dur, vol) {
-    if (!UI || !UI.sound.on) return;
+    if (!UI || !UI.sound.playable()) return;
     var a = audio(); if (!a) return;
     var t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(freq, t);

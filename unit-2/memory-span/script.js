@@ -8,8 +8,9 @@
  *             every run exactly. Never written to the address.
  *
  * Title bar, ⓘ, sound, the restart question (APPSYCH_UI.confirm) and the pause hook come from
- * ../../shared/ui.js (APPSYCH_UI); finished results from ../../shared/results.js. Sound is off on every page load; tone() checks
- * APPSYCH_UI.sound.on, and no AudioContext is made until sound is turned on.
+ * ../../shared/ui.js (APPSYCH_UI); finished results from ../../shared/results.js. Sound is the site-wide saved setting; tone()
+ * checks APPSYCH_UI.sound.playable() (on, and the page has had a click), so no AudioContext is made
+ * before the browser allows one.
  * No saved progress (plan, Facts): a run lasts a minute or two, and resuming after a reload would
  * replay a sequence the player has already seen.
  *
@@ -74,7 +75,7 @@
     return ctx;
   }
   function tone(freq, dur, type, vol) {
-    if (!UI || !UI.sound.on) return;
+    if (!UI || !UI.sound.playable()) return;
     var a = audio(); if (!a) return;
     var o = a.createOscillator(), g = a.createGain(), t = a.currentTime, d = dur / 1000;
     o.type = type || 'triangle'; o.frequency.value = freq;
@@ -124,7 +125,7 @@
   }
 
   function startGame() {
-    if (UI && UI.sound.on) audio();
+    if (UI && UI.sound.playable()) audio();
     token++;
     seq = []; score = 0; pos = 0; entered = [];
     $('over').hidden = true;

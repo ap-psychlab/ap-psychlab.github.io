@@ -1,8 +1,8 @@
 /* Outguess the Robot — gambler's fallacy interactive
  *
  * Title bar, ⓘ, sound and the restart modal come from ../../shared/ui.js (APPSYCH_UI).
- * Sound is off on every page load; tone() checks APPSYCH_UI.sound.on, and no AudioContext is
- * made until sound is turned on.
+ * Sound is the site-wide saved setting; audio() and tone() check APPSYCH_UI.sound.playable() (on,
+ * and the page has had a click), so no AudioContext is made before the browser allows one.
  * States: intro (Chip's opening lines), play (waiting for a guess), busy (a guess animating,
  * about 0.8 s), debrief (Chip's closing lines), done (results shown; Next says Play again).
  * Nothing runs on a clock while waiting for the player, so the restart modal only has to keep
@@ -60,12 +60,12 @@
 
   /* ---------- Sound ---------- */
   function audio() {
-    if (!UI || !UI.sound.on) { return; }
+    if (!UI || !UI.sound.playable()) { return; }
     if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { ctx = new AC(); } }
     if (ctx && ctx.state === 'suspended') { ctx.resume(); }
   }
   function tone(freq, start, dur, type) {
-    if (!UI || !UI.sound.on || !ctx) { return; }
+    if (!UI || !UI.sound.playable() || !ctx) { return; }
     var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + start;
     o.type = type || 'square'; o.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, t);

@@ -39,8 +39,8 @@
  * student (api.done) and then shows Continue; one without moves on by itself. Next, Back and
  * Replay always work.
  *
- * Narration audio plays only while the title bar's sound is on (APPSYCH_UI.sound; off on every
- * page load) and only for lines that have a recording. A spoken line lasts as long as its
+ * Narration audio plays only while the title bar's sound is on (APPSYCH_UI.sound, the site-wide
+ * saved setting; playable() waits for the page's first click) and only for lines that have a recording. A spoken line lasts as long as its
  * recording (the audio's own "ended", then a short gap) instead of its worked-out time; the words
  * still show on the card. Pausing, a cover and leaving the mode pause the audio; the pace setting
  * is its playback speed. A recording that fails to load falls back to the worked-out time. One
@@ -113,7 +113,7 @@ window.APPSYCH_LESSON = (function () {
     function fetchAhead(src) { if (src) { ahead.preload = 'auto'; ahead.src = src; } }
     function say(src) {
       stopAudio();
-      if (!src || !aud || !UI.sound.on) return;
+      if (!src || !aud || !UI.sound.playable()) return;
       speaking = true; tAfter = 0; tWait = 0;
       aud.src = src; aud.playbackRate = pace;
       if (running()) playAudio();
@@ -300,7 +300,13 @@ window.APPSYCH_LESSON = (function () {
       el.play.classList.toggle('paused', !playing);
       if (cfg.start) cfg.start.hidden = started;
     }
-    function play() { playing = true; started = true; playUI(); kick(); }
+    function play() {
+      playing = true; started = true; playUI();
+      // A line entered before sound could play (the page opened with sound on, before its first
+      // click) starts again, spoken
+      if (aud && !speaking && phase === 'lines' && line >= 0 && clip(cur.id, line) && UI.sound.playable()) { tLine = 0; speak(); }
+      kick();
+    }
     function pause() { playing = false; playUI(); if (aud) aud.pause(); }
     function step(dt) {
       const busy = stage.tick(dt);
@@ -362,7 +368,7 @@ window.APPSYCH_LESSON = (function () {
     });
     if (cfg.start) {
       const snd = q(cfg.start, '[data-start=sound]');
-      if (snd) snd.hidden = !aud;
+      if (snd) { snd.hidden = !aud || UI.sound.on; UI.sound.onChange(function (on) { snd.hidden = !aud || on; }); }   // sound already on: the play button is enough
       cfg.start.addEventListener('click', function (e) {
         const b = e.target.closest('[data-start]');
         if (!b) return;

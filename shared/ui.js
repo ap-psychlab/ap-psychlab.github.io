@@ -50,9 +50,17 @@
  *     icon, label and title. The results icon ("Your results") is hidden when storage is blocked;
  *     shared/results.js opens its window (that file's header).
  *
- * SOUND — off on every page load.
- *   APPSYCH_UI.sound.on                 true or false; check before playing a sound
- *   APPSYCH_UI.sound.set(bool)          turn it on or off from code (updates the button)
+ * SOUND — one setting for the whole site, saved on the device ("sound"), off until the player
+ *   turns it on. So a page can open with sound on: browsers block audio until the page has had a
+ *   click, tap or key press, and audio started earlier fails (an AudioContext made then stays
+ *   suspended, with a console warning), so check playable(), not on, before making a sound.
+ *   APPSYCH_UI.sound.on                 true or false: the setting
+ *   APPSYCH_UI.sound.playable()         on, and the page has had a click, tap or key press
+ *   APPSYCH_UI.sound.chosen()           true once a choice is saved (or made on this page when
+ *                                       storage is blocked); an activity with narration asks
+ *                                       about sound only until then
+ *   APPSYCH_UI.sound.set(bool)          turn it on or off and save it (updates every speaker
+ *                                       button); for the player's own choices only
  *   APPSYCH_UI.sound.onChange(fn)       fn(on) after every change (e.g. to start Web Audio)
  *
  * LIGHT AND DARK — follows the device until the player uses the switch; the choice is then saved.
@@ -79,7 +87,7 @@
  *   as { v: 1, data }. Every call is safe when storage is blocked (get returns the fallback).
  *   APPSYCH_UI.store.get(key, fallback), .set(key, value) (true if saved), .remove(key)
  *   APPSYCH_UI.store.available()        false when storage is blocked (set would always fail)
- *   Keys: "theme", "course", "topics" (the topic picker), "coursePrompt" (the home page's
+ *   Keys: "theme", "course", "sound", "topics" (the topic picker), "coursePrompt" (the home page's
  *   first-visit course question), "results.<interactive-id>" (shared/results.js), and an
  *   activity's own "<interactive-id>.<name>".
  *
@@ -472,12 +480,22 @@ window.APPSYCH_UI = (function () {
     onChange: function (fn) { fsFns.push(fn); }
   };
 
-  /* ---------- Sound (off by default) ---------- */
-  var soundFns = [], soundBtns = [];
+  /* ---------- Sound (saved site-wide; off by default) ---------- */
+  var soundFns = [], soundBtns = [], soundSaved = store.get('sound', null), soundSet = false, touched = false;
+  // navigator.userActivation is the browser's own answer; the listeners stand in where it's missing
+  ['pointerdown', 'keydown', 'touchend'].forEach(function (t) {
+    window.addEventListener(t, function () { touched = true; }, { capture: true, passive: true });
+  });
   var sound = {
-    on: false,
+    on: soundSaved === true,
+    playable: function () {
+      var ua = navigator.userActivation;
+      return sound.on && (ua ? ua.hasBeenActive : touched);
+    },
+    chosen: function () { return typeof soundSaved === 'boolean' || soundSet; },
     set: function (v) {
-      sound.on = !!v;
+      sound.on = !!v; soundSet = true;
+      if (store.set('sound', sound.on)) soundSaved = sound.on;
       soundBtns.forEach(function (b) {
         b.setAttribute('aria-pressed', sound.on ? 'true' : 'false');
         b.title = sound.on ? 'Sound on' : 'Sound off';
@@ -490,8 +508,8 @@ window.APPSYCH_UI = (function () {
     soundBtns.push(b);
     if (!b.innerHTML.trim()) b.innerHTML = ICONS.sound;
     b.setAttribute('aria-label', 'Sound');
-    b.setAttribute('aria-pressed', 'false');
-    b.title = 'Sound off';
+    b.setAttribute('aria-pressed', sound.on ? 'true' : 'false');
+    b.title = sound.on ? 'Sound on' : 'Sound off';
     b.addEventListener('click', function () {
       sound.set(!sound.on);
       announce(sound.on ? 'Sound on.' : 'Sound off.');
