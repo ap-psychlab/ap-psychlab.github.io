@@ -119,7 +119,7 @@ window.APPSYCH_INTERACTIVES = [
     template: "stage",
     type: "experiment",
     status: "unlisted",
-    image: "", alt: "",
+    image: "assets/card.webp", alt: "A hooded traveler in a green cloak and a glowing white fox stand in a sunlit sandstone hall, facing a long arched corridor.",
     howTo: [
       "Walk with W A S D or the arrow keys (on a touch screen, drag on the left half). Drag to turn the camera.",
       "Step into a glowing ring and press E (or tap the prompt) to see an illusion from the spot where it works, then Reveal it to see what's really going on.",
