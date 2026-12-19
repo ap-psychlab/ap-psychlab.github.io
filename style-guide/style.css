@@ -165,3 +165,10 @@ code {
 /* Finished results example: two short switches and a button on one row */
 #sgResultsLevel, #sgResultsHints { margin-bottom: 0; }
 #sgResultsHints button { white-space: nowrap; padding: 0 12px; }
+
+/* States grid (Buttons) and the fade-through example (Motion) */
+.st-grid { display: grid; grid-template-columns: auto repeat(5, minmax(96px, auto)); gap: 12px 16px; align-items: center; justify-items: center; padding: 8px 0; }
+.st-grid .st-h { font-size: .85rem; color: var(--muted); text-align: center; }
+.st-grid .st-r { justify-self: start; font-size: .9rem; font-weight: 700; color: var(--heading); }
+.st-grid .st-seg { display: inline-flex; margin: 0; }
+.sg-through { max-width: 360px; }

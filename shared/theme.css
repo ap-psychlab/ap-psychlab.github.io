@@ -64,7 +64,7 @@
   --text: #5A4636;       /* body text */
   --muted: #6B5B4E;      /* captions, helper text */
   --btn: #6F4E37;        /* primary button (text: --bg) */
-  --btn-hover: #5A3E2B;  /* primary hover */
+  --btn-hover: #5A3E2B;  /* an activity's own filled control under the pointer (shared buttons use the state layer) */
   --btn2: #C8A27C;       /* secondary button (text: --heading) */
   --link: #7D5536;       /* links */
   --accent: #B9835A;     /* highlights, badges */
@@ -103,6 +103,7 @@
   --shadow-pop: 0 8px 24px rgba(59, 42, 32, .18);  /* popovers and modals */
   --shadow-hover: 0 6px 16px rgba(59, 42, 32, .14);  /* a card link under the pointer */
   --scrim: rgba(59, 42, 32, .45);                  /* behind a modal */
+  --shine: rgba(255, 255, 255, .5);                /* a band of light crossing a control (the idle nudge's shimmer) */
 }
 
 /* ---------- Tokens: dark ---------- */
@@ -150,6 +151,7 @@
   --shadow-pop: 0 8px 24px rgba(0, 0, 0, .5);
   --shadow-hover: 0 6px 16px rgba(0, 0, 0, .45);
   --scrim: rgba(8, 9, 12, .6);
+  --shine: rgba(255, 255, 255, .75);
 }
 
 /* ---------- Tokens: sizes and fonts (same in both modes) ---------- */
@@ -163,7 +165,20 @@
   --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-site: 'Fraunces', Georgia, 'Times New Roman', serif;  /* the site name only */
+
+  /* Motion (DESIGN, Motion and pacing): four named speeds and three curves for the shared pieces.
+     ui.js reads the speeds for the moves it runs in script (APPSYCH_UI.motion). An activity's longer
+     moves (a curve drawing in, a marker sliding) are ranges in the rules, not tokens. */
+  --t-quick: .1s;    /* hover, focus and press; a view's old contents going out */
+  --t-short: .15s;   /* things leaving: a popover or dialog closing; the dimmed page */
+  --t-medium: .25s;  /* things arriving: a popover or dialog opening, a view coming in, the mode fill */
+  --t-long: .35s;    /* a picture arriving on an activity's stage */
+  --ease-move: cubic-bezier(.2, 0, 0, 1);      /* moving on screen: starts at speed, lands softly */
+  --ease-arrive: cubic-bezier(.05, .7, .1, 1); /* coming in */
+  --ease-leave: cubic-bezier(.3, 0, 1, 1);     /* going out: speeds up as it leaves */
 }
+/* The state layer's strength, so it can fade (Control states, below) */
+@property --sl { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -224,19 +239,35 @@ a { color: var(--link); }
   cursor: pointer;
   background: var(--btn);
   color: var(--bg);
-  transition: background-color .15s, transform .1s;
+  position: relative;  /* holds the press ripple */
+  transition: --sl var(--t-quick), background-color var(--t-quick), color var(--t-quick);
 }
-.btn:hover { background: var(--btn-hover); }
-.btn:active { transform: scale(.97); }
 
 .btn.alt { background: var(--btn2); color: var(--heading); }
-.btn.alt:hover { background: var(--btn2); filter: brightness(.95); }
-[data-theme="dark"] .btn.alt:hover { filter: brightness(1.2); }
 
 .btn.ghost { background: transparent; color: var(--heading); border-color: var(--btn); }
-.btn.ghost:hover { background: var(--bg-alt); }
 
-.btn:disabled { opacity: .5; cursor: default; transform: none; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Control states ---------- */
+/* One treatment on every shared control (.btn, .icon-btn, .segmented button, .mode, and any
+   other control given class "state-layer"): a see-through layer in the control's own text color
+   over its fill, 8% under the pointer, 10% with keyboard focus (beside the outline) and 10% while
+   pressed, when ui.js also spreads a ripple from the press. States combine: a chosen part or an
+   open icon button shows them over its fill. Under reduced motion there is no ripple and a press
+   shows a stronger 16% layer, so a press is still seen. Disabled controls show none.
+   The layer is a background-image, so an activity that sets its own `background` on a control
+   in a more specific rule (its own hover look) replaces it there. */
+:is(.btn, .icon-btn, .segmented button, .mode, .state-layer):not(:disabled) {
+  background-image: linear-gradient(color-mix(in srgb, currentColor var(--sl), transparent), color-mix(in srgb, currentColor var(--sl), transparent));
+}
+.state-layer { position: relative; transition: --sl var(--t-quick), background-color var(--t-quick), color var(--t-quick); }
+:is(.btn, .icon-btn, .segmented button, .mode, .state-layer):hover { --sl: 8%; }
+:is(.btn, .icon-btn, .segmented button, .mode, .state-layer):focus-visible { --sl: 10%; }
+:is(.btn, .icon-btn, .segmented button, .mode, .state-layer):active { --sl: 10%; }
+/* The ripple (added by ui.js on a press): a circle that spreads from the pointer and fades */
+.ripple { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.ripple i { position: absolute; border-radius: 50%; background: currentColor; opacity: 0; }
 
 /* Centered row of buttons/controls */
 .row {
@@ -350,7 +381,6 @@ a { color: var(--link); }
   .sb-name { font-size: 15px; }
 }
 .sitebar .icon-btn { width: 36px; height: 36px; border-color: var(--sitebar-line); color: var(--sitebar-text); }
-.sitebar .icon-btn:hover { background: var(--sitebar-line); }
 .sitebar :focus-visible { outline-color: var(--sitebar-text); }
 /* "Skip to activity": hidden until it has keyboard focus */
 .sb-skip {
@@ -403,6 +433,8 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
   border-radius: 10px;
 }
 .mode {
+  position: relative;
+  z-index: 1;  /* above the sliding fill */
   min-height: 40px;
   padding: 0 18px;
   border: 0;
@@ -411,9 +443,25 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
   color: var(--heading);
   font: 700 1rem var(--font-body);
   cursor: pointer;
+  transition: --sl var(--t-quick), color var(--t-medium) var(--ease-move);
 }
-.mode:hover { background: var(--bg-alt); }
 .mode[aria-pressed="true"] { background: var(--btn); color: var(--bg); }
+/* The sliding fill: ui.js adds <span class="mode-thumb"> to every .modes and the class "thumbed",
+   and moves it under the pressed mode, so the fill slides there instead of jumping. */
+.modes.thumbed { position: relative; }
+.modes.thumbed .mode[aria-pressed="true"] { background-color: transparent; }
+.mode-thumb {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  bottom: 3px;
+  width: 0;
+  border-radius: var(--radius-btn);
+  background: var(--btn);
+  pointer-events: none;
+  transition: transform var(--t-medium) var(--ease-move), width var(--t-medium) var(--ease-move);
+}
+.mode-thumb.still { transition: none; }
 
 @media (max-width: 760px) {
   .topbar-inner { grid-template-columns: 1fr auto; grid-template-areas: "brand tools" "modes modes"; }
@@ -440,10 +488,9 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
   background: transparent;
   color: var(--heading);
   cursor: pointer;
-  transition: background-color .15s, transform .1s;
+  position: relative;  /* holds the press ripple */
+  transition: --sl var(--t-quick), background-color var(--t-quick), color var(--t-quick);
 }
-.icon-btn:hover { background: var(--card); }
-.icon-btn:active { transform: scale(.97); }
 .icon-btn[aria-expanded="true"] { background: var(--btn); color: var(--bg); }
 .icon-btn svg {
   width: 20px;
@@ -482,9 +529,10 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
   color: var(--heading);
   font: 700 1rem var(--font-body);
   cursor: pointer;
+  position: relative;  /* holds the press ripple */
+  transition: --sl var(--t-quick), background-color var(--t-quick), color var(--t-quick);
 }
 .segmented button:first-child { border-left: 0; }
-.segmented button:hover { background: var(--bg-alt); }
 .segmented button[aria-pressed="true"] { background: var(--btn); color: var(--bg); }
 .segmented button:focus-visible { outline-offset: -5px; }
 
@@ -506,8 +554,20 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
   text-align: left;
+  /* Grows out of its button and fades in; closes faster, shrinking a little as it fades.
+     ui.js sets transform-origin to its button; these are the fallbacks. */
+  transform-origin: 20px -8px;
+  transition: opacity var(--t-medium) var(--ease-arrive), scale var(--t-medium) var(--ease-arrive), display var(--t-medium) allow-discrete;
 }
-.tools .popover { left: auto; right: 0; width: 300px; }
+.popover[hidden] {
+  opacity: 0;
+  scale: .95;
+  pointer-events: none;
+  transition-duration: var(--t-short);
+  transition-timing-function: var(--ease-leave);
+}
+@starting-style { .popover:not([hidden]) { opacity: 0; scale: .85; } }
+.tools .popover { left: auto; right: 0; width: 300px; transform-origin: calc(100% - 20px) -8px; }
 .popover > :first-child { margin-top: 0; }
 .popover > :last-child { margin-bottom: 0; }
 .popover h2 { font-size: 1.1rem; }
@@ -538,6 +598,29 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
   box-shadow: var(--shadow-pop);
 }
 .modal::backdrop { background: var(--scrim); }
+/* Opening, the page dims and the dialog rises 16px and fades in; closing is faster. The same
+   motion serves the topic and term pickers' dialog (.tp-dialog). Where a browser can't keep a
+   closing dialog on screen (no transition of overlay), it just disappears. */
+dialog:is(.modal, .tp-dialog) {
+  opacity: 0;
+  scale: .98;
+  transition: opacity var(--t-short) var(--ease-leave), scale var(--t-short) var(--ease-leave), translate var(--t-short) var(--ease-leave),
+    overlay var(--t-short) allow-discrete, display var(--t-short) allow-discrete;
+}
+dialog:is(.modal, .tp-dialog)[open] {
+  opacity: 1;
+  scale: none;
+  translate: none;
+  transition-duration: var(--t-medium);
+  transition-timing-function: var(--ease-arrive);
+}
+@starting-style { dialog:is(.modal, .tp-dialog)[open] { opacity: 0; scale: .96; translate: 0 16px; } }
+dialog:is(.modal, .tp-dialog)::backdrop {
+  opacity: 0;
+  transition: opacity var(--t-short), overlay var(--t-short) allow-discrete, display var(--t-short) allow-discrete;
+}
+dialog:is(.modal, .tp-dialog)[open]::backdrop { opacity: 1; }
+@starting-style { dialog:is(.modal, .tp-dialog)[open]::backdrop { opacity: 0; } }
 .modal.wide { width: min(1000px, calc(100vw - 32px)); }
 .modal-head {
   display: flex;
@@ -568,7 +651,6 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
 .fs-target:-webkit-full-screen { background: var(--bg); color: var(--text); overflow: auto; width: 100%; height: 100%; }
 .fs-target::backdrop { background: var(--bg); }
 .fs-exit { position: absolute; top: 8px; right: 8px; z-index: 30; background: var(--bg); }
-.fs-exit:hover { background: var(--card); }
 
 /* ---------- Print ---------- */
 /* Printing always uses the light colors (ui.js switches to light for the print); no site bar. */
@@ -601,9 +683,13 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
 
 [hidden] { display: none !important; }
 
+/* Reduced motion: nothing grows, rises or slides; short fades stay (ACTIVITY BEHAVIOR, Motion) */
 @media (prefers-reduced-motion: reduce) {
-  .btn, .icon-btn { transition: none; }
-  .btn:active, .icon-btn:active { transform: none; }
+  :is(.btn, .icon-btn, .segmented button, .mode, .state-layer) { transition: none; }
+  :is(.btn, .icon-btn, .segmented button, .mode, .state-layer):active { --sl: 16%; }
+  .mode-thumb { transition: none; }
+  .popover, .popover[hidden], dialog:is(.modal, .tp-dialog), dialog:is(.modal, .tp-dialog)[open] { scale: none; translate: none; transition-duration: .1s; }
+  @starting-style { .popover:not([hidden]), dialog:is(.modal, .tp-dialog)[open] { scale: none; translate: none; } }
 }
 
 /* ---------- Small screens ---------- */

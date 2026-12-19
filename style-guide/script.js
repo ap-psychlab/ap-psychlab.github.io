@@ -161,6 +161,21 @@
   var f = document.getElementById('focusDemo');
   if (f) f.classList.add('show-focus');
 
+  // Fade-through example (Motion)
+  var thr = document.getElementById('sgThrough');
+  var VIEWS = [['Unit A · 3 activities', 'Science Practices'], ['Unit B · 4 activities', 'Cognition'], ['Any unit · 2 activities', 'Review Activities']];
+  function thrFill(i) { thr.innerHTML = '<p class="hint" style="margin:0">' + VIEWS[i][0] + '</p><h3 style="margin:0">' + VIEWS[i][1] + '</h3>'; }
+  if (thr) {
+    thrFill(0);
+    document.querySelector('.sg-through').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b || b.getAttribute('aria-pressed') === 'true') return;
+      this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      var i = +b.getAttribute('data-view');
+      if (UI && UI.motion) UI.motion.through(thr, function () { thrFill(i); }); else thrFill(i);
+    });
+  }
+
   // Example mode pills and segmented controls: pressing one marks it pressed.
   document.querySelectorAll('#ui .modes, #ui .segmented').forEach(function (group) {
     group.addEventListener('click', function (e) {

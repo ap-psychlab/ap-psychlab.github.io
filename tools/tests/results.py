@@ -186,7 +186,7 @@ with sync_playwright() as p:
     e5 = []
     pg = new_page(m, e5)
     for s, v, h in (("easy", 6, False), ("hard", 9, True), ("easy", 10, False)): fin(pg, s, v, h)
-    pg.click(ICON); pg.wait_for_timeout(150)
+    pg.click(ICON); pg.wait_for_timeout(400)  # the dialog rises in (0.25 s) before it's measured
     over = pg.evaluate("() => { const d = document.getElementById('appsych-results'); return d.scrollWidth - d.clientWidth; }")
     small = pg.evaluate("""() => [...document.querySelectorAll('#appsych-results button')].filter(b => b.offsetParent)
       .map(b => b.getBoundingClientRect()).filter(r => r.width < 40 || r.height < 40).length""")

@@ -30,7 +30,6 @@
 .tp-exam .tp-label { flex: none; }
 
 .tp-mode[aria-pressed="true"] { background: var(--btn); color: var(--bg); }
-.tp-mode[aria-pressed="true"]:hover { background: var(--btn-hover); }
 
 .tp-unit { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-btn); padding: 8px; }
 .tp-check {

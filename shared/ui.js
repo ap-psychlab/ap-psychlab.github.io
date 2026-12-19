@@ -1,5 +1,5 @@
 /* AP Psych Lab — site bar, title bar, light/dark, saved settings, sound, full screen, popovers,
- * modals, the confirm dialog and printing: window.APPSYCH_UI
+ * modals, the confirm dialog, printing and the shared motion: window.APPSYCH_UI
  * (Finished results and their window are in shared/results.js.)
  *
  * <head> of an interactive page, in this order:
@@ -43,6 +43,8 @@
  *       </div>
  *     </div>
  *   </header>
+ *   - The mode switch's fill slides to the pressed mode: ui.js adds <span class="mode-thumb"> to
+ *     every .modes and moves it whenever a mode's aria-pressed changes (no markup needed).
  *   - data-interactive is the interactive's id in interactives.js. The ⓘ popover shows its
  *     description, howTo, its class unit(s) in the chosen course, and (in AP only) its CED
  *     topic(s). Without a matching entry there is no ⓘ button.
@@ -120,10 +122,13 @@
  *
  * POPOVERS — any button with aria-controls="<id>" where #<id> has class "popover" toggles it.
  *   Escape or a click outside closes it; Escape returns focus to its button. One open at a time.
+ *   It grows out of its button as it opens (theme.css; ui.js points transform-origin at the
+ *   button) and fades as it closes; hidden is set at once, so code can read it straight away.
  *   APPSYCH_UI.openPopover(id), APPSYCH_UI.closePopovers()
  *
  * MODALS — native <dialog class="modal"> (markup in theme.css). Focus stays inside and Escape
- *   closes it (both built into <dialog>); focus returns to whatever opened it.
+ *   closes it (both built into <dialog>); focus returns to whatever opened it. Its motion
+ *   (rising in, fading out) is all CSS (theme.css), so open and close events come as before.
  *   APPSYCH_UI.openModal(id, { backdropClose: true, onClose: fn })
  *   APPSYCH_UI.closeModal(id)
  *   A button with data-modal="<id>" opens it; a button inside with data-ui="close" closes it.
@@ -179,13 +184,31 @@
  *   The print layout is its own element, shown only by the activity's @media print rules (black
  *   on white, US Letter, 0.5in margins); the screen layout never changes for printing.
  *
+ * MOTION — the speeds and curves are tokens in theme.css (--t-quick, --t-short, --t-medium,
+ *   --t-long; --ease-move, --ease-arrive, --ease-leave); the rules are in DESIGN, Motion and pacing.
+ *   APPSYCH_UI.motion.reduced()         true under the device's reduced-motion setting (live)
+ *   APPSYCH_UI.motion.ms("medium")      a speed token in milliseconds ("quick", "short", "medium",
+ *                                       "long"), read from theme.css
+ *   APPSYCH_UI.motion.through(el, change, { from })
+ *                                       fade through: el's contents fade out (quick), change() runs,
+ *                                       then they fade in (medium) from `from` (a transform, default
+ *                                       "scale(.98)"; none under reduced motion, when both fades are
+ *                                       shorter). For swapping a view's contents for unrelated ones
+ *                                       (the home page's units, a mode's view). A call made before
+ *                                       the last one's change() ran replaces that change, so
+ *                                       change() should draw the latest state, not a step.
+ *   Press feedback: a press on .btn, .icon-btn, .segmented button, .mode or .state-layer spreads a
+ *   ripple (<span class="ripple"> added inside the control for 0.45 s; not under reduced motion,
+ *   on a disabled control, or one whose CSS position is static). The state layers are theme.css's.
+ *
  * OTHER
  *   APPSYCH_UI.interactive              this page's interactives.js entry, or null
  *   APPSYCH_UI.homeUrl                  the home page's address (works from file:// too)
  *   APPSYCH_UI.announce(text)           read text aloud to screen readers (polite)
  *   APPSYCH_UI.icons                    SVG markup: info, results, sound, settings, print, restart,
  *                                       close, psi, moon, sun, fullscreen, fullscreenExit
- *   APPSYCH_UI.refresh()                wire popover buttons and results/sound/settings/print icons added later
+ *   APPSYCH_UI.refresh()                wire popover buttons, results/sound/settings/print icons and
+ *                                       mode switches added later
  *
  * SHARING A LINK — there are no teacher links in the ⓘ. An interactive keeps its shareable
  *   choices in the address (e.g. ?mode= when a mode is chosen, ?groups= when topics are chosen),
@@ -579,6 +602,93 @@ window.APPSYCH_UI = (function () {
     });
   }
 
+  /* ---------- Motion ---------- */
+  var rmq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reduced() { return !!(rmq && rmq.matches); }
+  function speed(name) {
+    var v = getComputedStyle(root).getPropertyValue('--t-' + String(name).replace(/^--t-/, '')).trim();
+    var n = parseFloat(v);
+    if (isNaN(n)) return 0;
+    return /ms$/.test(v) ? n : n * 1000;
+  }
+  function curve(name) { return getComputedStyle(root).getPropertyValue('--ease-' + name).trim() || 'ease'; }
+  function through(elm, change, o) {
+    o = o || {};
+    if (!elm || typeof elm.animate !== 'function' || !elm.isConnected || !elm.getClientRects().length) { change(); return; }
+    var st = elm._appsychThrough || (elm._appsychThrough = { n: 0, anims: [], pending: null });
+    var my = ++st.n, rm = reduced();
+    var outMs = rm ? 60 : speed('quick'), inMs = rm ? 100 : speed('medium');
+    if (st.pending) { st.pending = change; return; }  // still going out: the newer change wins
+    var from = getComputedStyle(elm).opacity;
+    st.anims.forEach(function (a) { a.cancel(); });
+    st.pending = change;
+    var out = elm.animate([{ opacity: from }, { opacity: 0 }], { duration: outMs, easing: curve('leave'), fill: 'forwards' });
+    st.anims = [out];
+    out.finished.then(function () {
+      if (st.n < my && !st.pending) return;
+      var fn = st.pending; st.pending = null;
+      fn();
+      var t = rm ? 'none' : (o.from || 'scale(.98)');
+      var inn = elm.animate([{ opacity: 0, transform: t }, { opacity: 1, transform: 'none' }], { duration: inMs, easing: curve('arrive') });
+      out.cancel();
+      st.anims = [inn];
+    }, function () { /* cancelled by a newer call */ });
+  }
+  var motion = {
+    reduced: reduced,
+    ms: speed,
+    through: through
+  };
+  // Press feedback: a ripple from the pointer (theme.css, Control states)
+  var RIPPLE = '.btn, .icon-btn, .segmented button, .mode, .state-layer';
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 || reduced() || !e.target.closest) return;
+    var b = e.target.closest(RIPPLE);
+    if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+    if (getComputedStyle(b).position === 'static') return;
+    var r = b.getBoundingClientRect(), w = b.clientWidth, h = b.clientHeight;
+    var x = e.clientX - r.left - b.clientLeft, y = e.clientY - r.top - b.clientTop;
+    var rad = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+    var box = el('span', { 'class': 'ripple', 'aria-hidden': 'true' }), dot = document.createElement('i');
+    dot.style.cssText = 'width:' + 2 * rad + 'px;height:' + 2 * rad + 'px;left:' + (x - rad) + 'px;top:' + (y - rad) + 'px';
+    box.appendChild(dot);
+    b.appendChild(box);
+    function gone() { if (box.parentNode) box.parentNode.removeChild(box); }
+    if (typeof dot.animate !== 'function') { gone(); return; }
+    dot.animate([{ transform: 'scale(0)', opacity: 0.24 }, { transform: 'scale(1)', opacity: 0 }],
+      { duration: 450, easing: curve('arrive') }).finished.then(gone, gone);
+  }, { passive: true });
+  // The mode switch's sliding fill (header, TITLE BAR)
+  function initModes(g) {
+    if (g.dataset.uiModes || !g.querySelector('.mode')) return;
+    g.dataset.uiModes = '1';
+    var thumb = el('span', { 'class': 'mode-thumb still', 'aria-hidden': 'true' });
+    g.insertBefore(thumb, g.firstChild);
+    g.classList.add('thumbed');
+    var shown = false;
+    function place(still) {
+      var b = g.querySelector('.mode[aria-pressed="true"]');
+      if (!b || !b.offsetWidth) { thumb.style.visibility = 'hidden'; shown = false; return; }
+      var jump = still || !shown || reduced();
+      if (jump) thumb.classList.add('still');
+      thumb.style.visibility = '';
+      thumb.style.width = b.offsetWidth + 'px';
+      thumb.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+      if (jump) { void thumb.offsetWidth; thumb.classList.remove('still'); }
+      shown = true;
+    }
+    place(true);
+    if (window.MutationObserver) {
+      new MutationObserver(function () { place(false); })
+        .observe(g, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+    }
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { place(true); });
+      ro.observe(g);
+      Array.prototype.forEach.call(g.querySelectorAll('.mode'), function (b) { ro.observe(b); });
+    }
+  }
+
   /* ---------- Popovers ---------- */
   var openPop = null;  // { pop, btn }
   function popButton(pop) { return document.querySelector('[aria-controls="' + pop.id + '"]'); }
@@ -588,12 +698,22 @@ window.APPSYCH_UI = (function () {
     closePopovers();
     var btn = popButton(pop);
     pop.hidden = false;
-    // Keep it on screen: shift sideways if it would cross either edge of the window.
+    // Keep it on screen: shift sideways if it would cross either edge of the window. Measured
+    // from layout, since it is still growing in (scaled) at this point.
     pop.style.transform = '';
-    var r = pop.getBoundingClientRect(), vw = document.documentElement.clientWidth, dx = 0;
-    if (r.right > vw - 8) dx = vw - 8 - r.right;
-    if (r.left + dx < 8) dx = 8 - r.left;
-    if (dx) pop.style.transform = 'translateX(' + Math.round(dx) + 'px)';
+    var op = pop.offsetParent, base = op ? op.getBoundingClientRect().left + op.clientLeft : 0;
+    var left = base + pop.offsetLeft, right = left + pop.offsetWidth;
+    var vw = document.documentElement.clientWidth, dx = 0;
+    if (right > vw - 8) dx = vw - 8 - right;
+    if (left + dx < 8) dx = 8 - left;
+    dx = Math.round(dx);
+    if (dx) pop.style.transform = 'translateX(' + dx + 'px)';
+    // Grow out of the button: the origin is its middle, just above the panel
+    if (btn) {
+      var br = btn.getBoundingClientRect();
+      var ox = Math.max(0, Math.min(pop.offsetWidth, br.left + br.width / 2 - (left + dx)));
+      pop.style.transformOrigin = Math.round(ox) + 'px -8px';
+    }
     if (btn) btn.setAttribute('aria-expanded', 'true');
     openPop = { pop: pop, btn: btn };
     pauseSoon();
@@ -856,6 +976,7 @@ window.APPSYCH_UI = (function () {
       if (!b.dataset.uiFs) { b.dataset.uiFs = '1'; initFullscreen(b); }
     });
     Array.prototype.forEach.call(document.querySelectorAll('[aria-controls]'), wirePopoverButton);
+    Array.prototype.forEach.call(document.querySelectorAll('.modes'), initModes);
   }
 
   /* ---------- Start ---------- */
@@ -876,6 +997,7 @@ window.APPSYCH_UI = (function () {
     theme: theme,
     fullscreen: fullscreen,
     course: course,
+    motion: motion,
     interactive: null
   };
   function init() {

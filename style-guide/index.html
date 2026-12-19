@@ -30,6 +30,7 @@
     <a href="#cards">Cards</a>
     <a href="#stats">Stat tiles</a>
     <a href="#layout">Layout &amp; spacing</a>
+    <a href="#motion">Motion</a>
     <a href="#ui">Site bar, title bar &amp; controls</a>
     <a href="#a11y">Accessibility</a>
   </nav>
@@ -50,11 +51,12 @@
       muted|Captions, helper text
       link|Links
       btn|Primary button
-      btn-hover|Primary button hover
+      btn-hover|An activity's own filled control under the pointer
       btn2|Secondary button
       accent|Highlights, badges
       sage|Positive / correct
-      error|Wrong answers, warnings"></div>
+      error|Wrong answers, warnings
+      shine|A band of light crossing a control (see-through white)"></div>
 
     <h3>Secondary accents</h3>
     <p class="hint">Only when <code>--accent</code>, <code>--sage</code>, and <code>--error</code> aren't enough categories.</p>
@@ -165,7 +167,7 @@
   <!-- ============ BUTTONS ============ -->
   <section id="buttons" class="sg">
     <h2>Buttons</h2>
-    <p class="hint">Hover, click, and Tab to each to see their states. One primary button per screen.</p>
+    <p class="hint">Hover, press, and Tab to each to see their states. One primary button per screen.</p>
     <div class="row">
       <div class="labeled"><button class="btn">Primary</button><code>.btn</code></div>
       <div class="labeled"><button class="btn alt">Secondary</button><code>.btn.alt</code></div>
@@ -177,12 +179,23 @@
       <div class="labeled"><button class="btn ghost" disabled>Outline</button><code>.btn.ghost disabled</code></div>
     </div>
     <ul class="notes">
-      <li>All buttons: 40px min height (36px in the site bar), 8px radius (<code>--radius-btn</code>), Lato 700, shrink to 97% when pressed.</li>
-      <li><code>.btn</code>: <code>--btn</code> fill, <code>--bg</code> text, hover <code>--btn-hover</code>.</li>
-      <li><code>.btn.alt</code>: <code>--btn2</code> fill, <code>--heading</code> text, hover darkens 5%.</li>
-      <li><code>.btn.ghost</code>: transparent, <code>--btn</code> border, hover <code>--bg-alt</code>.</li>
-      <li>Disabled: 50% opacity, no hover or press effect.</li>
+      <li>All buttons: 40px min height (36px in the site bar), 8px radius (<code>--radius-btn</code>), Lato 700.</li>
+      <li><code>.btn</code>: <code>--btn</code> fill, <code>--bg</code> text. <code>.btn.alt</code>: <code>--btn2</code> fill, <code>--heading</code> text. <code>.btn.ghost</code>: transparent, <code>--btn</code> border.</li>
+      <li>Hover, focus and press: the state layer below, on every shared control. Give any other control class <code>state-layer</code> to match (the home page's unit buttons do).</li>
+      <li>Disabled: 50% opacity, no layer or ripple.</li>
     </ul>
+    <h3>States</h3>
+    <p class="hint">Every shared control gets the same see-through layer in its own text color: 8% under the pointer, 10% with keyboard focus (beside the outline), 10% while pressed, with a ripple spreading from the press. Held still here; the buttons above are live. A chosen part shows the states over its fill.</p>
+    <div class="table-wrap">
+      <div class="st-grid" inert>
+        <span></span><span class="st-h">Enabled</span><span class="st-h">Hover</span><span class="st-h">Focus</span><span class="st-h">Pressed</span><span class="st-h">Pressed, reduced motion</span>
+        <span class="st-r">Primary</span><span><button class="btn" style="" tabindex="-1">Play</button></span><span><button class="btn" style="--sl:8%" tabindex="-1">Play</button></span><span><button class="btn show-focus" style="--sl:10%" tabindex="-1">Play</button></span><span><button class="btn" style="--sl:10%" tabindex="-1">Play</button></span><span><button class="btn" style="--sl:16%" tabindex="-1">Play</button></span>
+        <span class="st-r">Secondary</span><span><button class="btn alt" style="" tabindex="-1">Hint</button></span><span><button class="btn alt" style="--sl:8%" tabindex="-1">Hint</button></span><span><button class="btn alt show-focus" style="--sl:10%" tabindex="-1">Hint</button></span><span><button class="btn alt" style="--sl:10%" tabindex="-1">Hint</button></span><span><button class="btn alt" style="--sl:16%" tabindex="-1">Hint</button></span>
+        <span class="st-r">Outline</span><span><button class="btn ghost" style="" tabindex="-1">Rules</button></span><span><button class="btn ghost" style="--sl:8%" tabindex="-1">Rules</button></span><span><button class="btn ghost show-focus" style="--sl:10%" tabindex="-1">Rules</button></span><span><button class="btn ghost" style="--sl:10%" tabindex="-1">Rules</button></span><span><button class="btn ghost" style="--sl:16%" tabindex="-1">Rules</button></span>
+        <span class="st-r">Icon</span><span><button class="icon-btn" style="" tabindex="-1" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></span><span><button class="icon-btn" style="--sl:8%" tabindex="-1" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></span><span><button class="icon-btn show-focus" style="--sl:10%" tabindex="-1" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></span><span><button class="icon-btn" style="--sl:10%" tabindex="-1" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></span><span><button class="icon-btn" style="--sl:16%" tabindex="-1" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></span>
+        <span class="st-r">Chosen part</span><span><span class="segmented st-seg"><button class="" style="" tabindex="-1" aria-pressed="true">Easy</button></span></span><span><span class="segmented st-seg"><button class="" style="--sl:8%" tabindex="-1" aria-pressed="true">Easy</button></span></span><span><span class="segmented st-seg"><button class="show-focus" style="--sl:10%" tabindex="-1" aria-pressed="true">Easy</button></span></span><span><span class="segmented st-seg"><button class="" style="--sl:10%" tabindex="-1" aria-pressed="true">Easy</button></span></span><span><span class="segmented st-seg"><button class="" style="--sl:16%" tabindex="-1" aria-pressed="true">Easy</button></span></span>
+      </div>
+    </div>
 
     <h3>Button row</h3>
     <div class="outline-demo">
@@ -254,6 +267,28 @@
       <div><span class="rbox" style="border-radius:var(--radius-btn)"></span><code>--radius-btn</code> 8px</div>
       <div><span class="rbox" style="border-radius:var(--radius-card)"></span><code>--radius-card</code> 12px</div>
     </div>
+  </section>
+
+  <!-- ============ MOTION ============ -->
+  <section id="motion" class="sg">
+    <h2>Motion</h2>
+    <p class="hint">Things move between states instead of popping in. The rules are in the project instructions (DESIGN, Motion and pacing); these are the shared speeds and curves in <code>theme.css</code>. Script reads them through <code>APPSYCH_UI.motion</code> (<code>shared/ui.js</code>, MOTION).</p>
+    <ul class="notes">
+      <li><code>--t-quick</code> 0.1 s: hover, focus and press; a view's old contents going out.</li>
+      <li><code>--t-short</code> 0.15 s: things leaving (a popover or dialog closing; the dimmed page).</li>
+      <li><code>--t-medium</code> 0.25 s: things arriving (a popover or dialog opening, a view coming in, the mode fill sliding).</li>
+      <li><code>--t-long</code> 0.35 s: a picture arriving on an activity's stage.</li>
+      <li><code>--ease-move</code> (starts at speed, lands softly), <code>--ease-arrive</code> (coming in), <code>--ease-leave</code> (speeds up as it goes).</li>
+      <li>Popovers grow out of their button; dialogs rise in over the dimmed page and leave faster than they came; the mode switch's fill slides. Under reduced motion each is a short fade, and the fill jumps.</li>
+    </ul>
+    <h3>Fade through</h3>
+    <p class="hint"><code>APPSYCH_UI.motion.through(el, change)</code>: the old contents fade out, <code>change()</code> swaps them, the new ones fade in. For unrelated views, such as the home page's units.</p>
+    <div class="segmented sg-through" role="group" aria-label="Fade through (example)">
+      <button type="button" aria-pressed="true" data-view="0">Unit A</button>
+      <button type="button" aria-pressed="false" data-view="1">Unit B</button>
+      <button type="button" aria-pressed="false" data-view="2">Review</button>
+    </div>
+    <div class="card" id="sgThrough"></div>
   </section>
 
   <!-- ============ TITLE BAR & CONTROLS ============ -->
@@ -489,7 +524,7 @@
       <li>Focus outline: 3px <code>--heading</code>, 3px offset (<code>--sitebar-text</code> in the site bar). Shows on keyboard focus for buttons, links, and form fields.</li>
       <li>The first Tab on every page reaches "Skip to activity", which jumps past the site bar and title bar to <code>main</code>.</li>
       <li><code>hidden</code> attribute always hides an element, even one with its own <code>display</code> setting.</li>
-      <li>When a device has "reduce motion" on, button transitions and press-shrink are turned off.</li>
+      <li>When a device has "reduce motion" on, nothing grows, rises or slides: popovers and dialogs fade, the mode fill jumps, there is no ripple, and a press shows a stronger layer instead.</li>
       <li>Don't rely on color alone: pair colors with a label, icon, or pattern.</li>
     </ul>
   </section>

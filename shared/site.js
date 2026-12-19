@@ -88,7 +88,7 @@
       var name = v.letter ? '<span class="sr-only">Unit ' + v.letter + ': </span>' + esc(v.name) : esc(v.name);
       var count = v.count ? '<span aria-hidden="true">' + v.count + '</span><span class="sr-only">, ' + plural(v.count) + '</span>'
         : '<span aria-hidden="true">–</span><span class="sr-only">, no activities yet</span>';
-      return '<button type="button" class="unit-btn" data-view="' + v.id + '" aria-pressed="false">' + mark +
+      return '<button type="button" class="unit-btn state-layer" data-view="' + v.id + '" aria-pressed="false">' + mark +
         '<span class="unit-name">' + name + '</span><span class="unit-count">' + count + '</span></button>';
     }).join('');
     nav.hidden = false;
@@ -174,12 +174,16 @@
     return 'Unit ' + u.letter + ', ' + u.name + ': ' + plural(n) + '.';
   }
   function show(id, fromUser) {
+    var was = current;
     current = valid(id);
     Array.prototype.forEach.call(nav.querySelectorAll('.unit-btn'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-view') === current ? 'true' : 'false');
     });
     pick.value = current;
-    main.innerHTML = '<div class="view">' + viewHtml(current) + '</div>';
+    // A view chosen by the player fades through (DESIGN, Motion and pacing); others just change
+    function fill() { main.innerHTML = '<div class="view">' + viewHtml(current) + '</div>'; }
+    if (fromUser && was !== current && UI.motion) UI.motion.through(main, fill);
+    else fill();
     writeHash();
     if (fromUser) UI.announce(describe(current));
   }
