@@ -166,6 +166,11 @@ window.APPSYCH_TOPICS = (function () {
     { id: "social-personality", name: "Social Psychology & Personality", groups: SOCIAL.concat(PERSONALITY) },
     { id: "personality-social", name: "Personality & Social Psychology", groups: PERSONALITY.concat(SOCIAL) },
     { id: "personality", name: "Personality", groups: PERSONALITY },
+    // DC Intro: Heredity is taught with personality (Ch. 8), so its Neuroscience and Personality units differ
+    { id: "neuroscience-brain", name: "Neuroscience",
+      groups: ["neurons", "neurotransmitters", "drugs", "brain-structures", "brain-research", "sleep"] },
+    { id: "personality-social-heredity", name: "Personality & Social Psychology",
+      groups: ["personality-trait", "heredity", "personality-psychodynamic"].concat(SOCIAL) },
     { id: "social", name: "Social Psychology", groups: SOCIAL },
     { id: "mes", name: "Positive Psychology (MES)", groups: ["motivation", "emotion", "stress", "positive-psychology"] },
     { id: "clinical", name: "Clinical Psychology",
@@ -191,8 +196,8 @@ window.APPSYCH_TOPICS = (function () {
   var courses = [
     { id: "ap", name: "AP", offered: true, units: ["perspectives-methods", "neuroscience", "sensation-perception", "cognition",
       "learning", "development", "social-personality", "mes", "clinical"] },
-    { id: "dc-intro", name: "DC Intro", offered: false, units: ["perspectives-methods", "neuroscience", "learning-cognition",
-      "intelligence-development", "personality-social", "clinical"] },
+    { id: "dc-intro", name: "DC Intro", offered: false, units: ["perspectives-methods", "neuroscience-brain", "learning-cognition",
+      "intelligence-development", "personality-social-heredity", "clinical"] },
     { id: "dc-life", name: "DC Lifespan", offered: false, units: ["life-foundations", "life-childhood",
       "life-adolescence-emerging", "life-adulthood-aging"] },
     { id: "reg", name: "On-Level", offered: false, units: ["personality", "perspectives-methods", "development", "neuroscience",
