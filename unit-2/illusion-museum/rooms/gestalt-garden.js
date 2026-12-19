@@ -66,7 +66,7 @@
     // open to the sky: which rooms can't be seen over its walls from anywhere in it (engine/sight.js; the
     // rest are drawn while the garden is in sight, so a new room next door is never missing). Checked by
     // the saved test script's sight group, from the ground and from its exhibits' views above
-    unseen: ['depth', 'balcony', 'spiral-stair'],
+    unseen: ['depth', 'depth-annex', 'balcony', 'spiral-stair'],
     outline: [rect(P_END, C_END, -C_HW, C_HW), rect(START, P_END, -P_HW, P_HW)],   // the courtyard first: the map's label sits on it
     // on the path a few metres in, so the camera behind you is in the middle of the passage (beside
     // a wall it fills with ivy); the stone on the lawn to your right

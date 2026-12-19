@@ -2,7 +2,7 @@
 
 Run against a served repo root:
     python3 tools/tests/illusion-museum.py --base http://localhost:8000 --out /tmp/museum-shots
-    (--only engine,cape,garden,light,blind,motion,attention,stair,night,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
+    (--only engine,cape,garden,light,blind,motion,attention,annex,stair,night,sight,phone,reduced,low,blocked,file runs some groups; --deep makes the
     sight group's sweep four times as dense, for after a new room; --file <repo root> adds the
     file:// check. To compare with a worktree of the last commit, run it against both servers with
     their own --out and diff the screenshots; shadows' edges move by a texel when a room is added.)
@@ -63,6 +63,19 @@ Groups:
            to the other while birds are still flying, the stepper, Yes / No, the line that
            tells you), the replay with the ring under the penguin, by button and by view;
            it waits for Start; leaving resets it.
+  annex    step 10i: Depth's annex and the Ames window. The annex kit's numbers (it starts at
+           the outer face of Depth's back wall, through Depth's doorway); walking in from
+           Depth's nave over the doorway's threshold, the annex's walls and its own sealed
+           doorway, back out again; a wing with no annex keeps its doorway sealed; the warp
+           point (the camera inside the annex too) and the directory. The Ames window as a
+           player meets it (its ring and prompt, E), its small model in the hall (one mesh),
+           and what makes it work: on screen the tall side is the taller at every angle (15°
+           steps all the way round), while the board really goes all the way round (its tall
+           side behind the axis for half of it) and always the same way; the line that counts
+           full turns; Pause / Turn, Speed, Space, ← →, a drag; the rod slides in through the
+           pane with an end on either side of the board; See it and From above keep the whole
+           board and rod in the picture all the way round; the placard and its three terms;
+           leaving takes the rod out and starts the count again.
   stair    step 10h: the spiral stair and the balcony. Walking in through the north-east door,
            climbing with W and the right arrow (the camera never in a shape, the Traveler in
            view), out of the upper door onto the balcony (its rail, its ends, the columns
@@ -95,23 +108,27 @@ Groups:
            (shadows too); the heaviest views stay within the draw-call budget; the Traveler is
            eight meshes; the page draws about 30 frames a second while nothing happens.
   phone    375 x 740 with touch: no page scroll, See it of each garden exhibit, the checker
-           shadow, the zoetrope and the blind spot (its card spans the stage and stays in the
+           shadow, the zoetrope, the Ames window (the board and its rod in the picture all
+           the way round, from See it and From above; a touch drag turns it) and the blind spot (its card spans the stage and stays in the
            picture, its dot reaches 85% of the width, the models fit, a touch drag moves its dot), a tap and a touch drag on pieces, a touch on the sampler, touch targets in
            the view bar; the balcony and the stair (the camera on the narrow screen).
   reduced  reduced motion: turns, swaps and shards are instant; the view bar still works; the
            checker shadow's bars appear at once; the zoetrope stands still until you press Turn; the
-           blind spot's rays and part rings appear at once;
+           blind spot's rays and part rings appear at once; the Ames window stands still until
+           you press Turn and its rod is there at once;
            the stair still loops.
   low      Low quality: the garden draws, no errors; the checker shadow's squares still match; the
            blind spot's card is still one flat colour round the dot;
-           the Motion wing and the zoetrope draw; the balcony and the stair draw, and the stair's loop
-           still can't be seen.
+           the Motion wing and the zoetrope draw; the annex and the Ames window draw; the balcony and
+           the stair draw, and the stair's loop still can't be seen.
   blocked  storage blocked: the museum still builds.
   file     from file:// (needs --file).
 By eye (screenshots in --out): the Ames room's See it at 375 px and 1920 x 1080 (both statues
 whole), each garden view, the garden at Low, the Light and Color wing (light-*: no sunlight
 inside it), the checker shadow's views, the blind spot's views (blind-*: the card from See it,
-the cut-away eye, from above; the line; the other eye) and its model in the hall (blind-hall).
+the cut-away eye, from above; the line; the other eye) and its model in the hall (blind-hall),
+the annex (annex-*: from Depth's nave, inside, looking back, the nook with the small model, the
+directory) and the Ames window (window-*: See it every 45°, the rod, From above, Side by side).
 """
 import argparse, json, math, os, re, sys, time
 from playwright.sync_api import sync_playwright
@@ -1062,6 +1079,121 @@ def attention(pw):
     quiet(mu, "attention")
     mu.close()
 
+# ---------------------------------------------------------------- Depth's annex and the Ames window (step 10i)
+AMES = "ames-window"
+HOOK_KEY = "(code) => { const E = APPSYCH_MUSEUM.engine; return E.hooksOf(E.open).key(code); }"   # the exhibit's key hook, without the keyboard
+def window_points(d): return [d["tall"], d["tallFoot"], d["short"], d["shortFoot"]] + (d["rodEnds"] if d["rodIn"] else [])
+def window_round(mu, shots=None):
+    """Turn the paused window all the way round by hand, 15° at a time. Returns the angles at which part of the board
+    (or its rod) is outside the picture, and at each step the two sides' heights on screen and how far the tall side
+    is in front of the axis."""
+    box = mu.js(ABOVE_BAR); out, sides, front = [], [], []
+    for i in range(24):
+        d = mu.debug(AMES); pts = [mu.proj(p) for p in window_points(d)]
+        if not in_box(pts, box): out.append(i * 15)
+        sides.append((math.dist(pts[0], pts[1]), math.dist(pts[2], pts[3]))); front.append(d["tall"][2])
+        if shots and i % 3 == 0: mu.shot("%s-%03d" % (shots, i * 15))
+        mu.js(HOOK_KEY, "ArrowRight")
+    return out, sides, front
+def annex(pw):
+    mu = Museum(pw, args.base)
+    probs = mu.m("problems()")
+    check("annex: registry has no problems", not probs, probs[:3])
+    k = mu.js("""() => { const M = APPSYCH_MUSEUM, r = M.getRoom('depth-annex'), a = M.kit.annexEntry(r), e = M.kit.wingEnds(r, a.start);
+      return { door: M.kit.wingEnds(M.getRoom('depth')).door, start: a.start, w: a.w, top: a.top, bay: r.bays[0].u, apse: e.apseEnd, portal: r.portals[0], parent: r.parent }; }""")
+    check("annex: it starts at the outer face of Depth's back wall (39 m out), through Depth's doorway", k["parent"] == "depth" and k["door"] == 39 and k["start"] == 39 and k["w"] == 3 and k["top"] == 4
+          and k["portal"] == {"to": "depth", "at": 39, "w": 3, "h": 4} and abs(k["bay"] - 40.8) < 1e-9 and abs(k["apse"] - 50.3) < 1e-9, k)
+    # on foot from Depth's nave, through its far doorway (no longer sealed) and over the threshold
+    mu.m("place(0, 0, -30, 0)"); inside, off, rooms = 0, 0, []
+    for i in range(8):
+        mu.tick(0.5, ["KeyW"]); s = mu.state(); rooms.append(s["room"])
+        inside += 1 if mu.m("probe(%s, %s, %s)" % tuple(s["camPos"]))["inside"] else 0
+        off += 1 if abs(s["pos"][1]) > 0.02 else 0
+    check("annex: you can walk in from Depth, over the doorway's threshold", s["room"] == "depth-annex" and "depth" in rooms and inside == 0 and off == 0, "%s at %s" % (rooms, s["pos"]))
+    check("annex: stopped at its own sealed doorway", 49.5 < -s["pos"][2] < 50.1, s["pos"])
+    mu.shot("annex-walked-in")
+    for place, label, ok in (("place(1, 0, -43.8, 90)", "the spare nook's back wall", lambda p: 5 < p[0] < 6.0),
+                             ("place(-1, 0, -43.8, 270)", "the Ames window's pedestal", lambda p: -4.7 < p[0] < -3.5),
+                             ("place(1.5, 0, -40.4, 90)", "the plain wall beside the doorway", lambda p: p[0] < 3.0)):
+        mu.m(place); mu.tick(3, ["KeyW"]); s = mu.state()
+        check("annex: stopped at " + label, s["room"] == "depth-annex" and ok(s["pos"]), s["pos"])
+    mu.m("place(0, 0, -44, 180)"); mu.tick(2.5, ["KeyW"]); s = mu.state()
+    check("annex: and you can walk back out into Depth", s["room"] == "depth" and s["pos"][2] > -36, s["pos"])
+    mu.m("place(-28, 0, 0, 270)"); mu.tick(3, ["KeyW"]); s = mu.state()
+    check("annex: a wing with no annex keeps its doorway sealed", s["room"] == "light-and-color" and -s["pos"][0] < 32.6, s["pos"])
+    ok = mu.m("warp('depth-annex')"); mu.tick(0.6); s = mu.state()
+    check("annex: warp point, with the camera inside the annex too", bool(ok) and s["room"] == "depth-annex" and -s["camPos"][2] > 39.8 and not mu.m("probe(%s, %s, %s)" % tuple(s["camPos"]))["inside"], [s["pos"], s["camPos"]])
+    mu.shot("annex-warp")
+    mu.m("directory()"); mu.page.wait_for_timeout(500)
+    rows = mu.js("() => [...document.querySelectorAll('#dirList .dir-room')].map(li => [li.querySelector('.dir-name strong').textContent, !!li.querySelector('.dir-here'), [...li.querySelectorAll('.dir-exhibits li')].map(x => x.firstChild.textContent)])")
+    names = [r[0] for r in rows]; here = [r for r in rows if r[1]]
+    check("annex: the directory lists it after Depth, with the Ames window, and says you're here", "Depth annex" in names and names.index("Depth annex") == names.index("Depth") + 1
+          and bool(here) and here[0][0] == "Depth annex" and here[0][2] == ["Ames window"], rows[:4])
+    mu.page.screenshot(path=os.path.join(args.out, "annex-directory.png")); mu.page.keyboard.press("Escape"); mu.page.wait_for_timeout(300)
+    for name, v in (("annex-from-depth", (0, 2.2, -30, 0, -2)), ("annex-in", (0, 2.2, -40.2, 0, -2)), ("annex-back", (0, 2.0, -46.4, 180, -2)), ("annex-hall", (0.6, 1.8, -42.6, 284, -5))):
+        mu.m("view(%s, %s, %s, %s, %s)" % v); mu.shot(name)
+        s = mu.state(); print("     %s: %d draw calls, %d triangles (with the ?dev test exhibits)" % (name, s["calls"], s["triangles"]))
+    model = mu.js("(() => { let n = 0; APPSYCH_MUSEUM.engine.scene.traverse(o => { if (o.isMesh && o.name === 'ames-window-model') n++; }); return n; })()")
+    check("window: its small model in the hall is one mesh", model == 1, model)
+    mu.m("follow()")
+
+    # the Ames window, as a player meets it
+    ring = [e for e in mu.state()["exhibits"] if e["id"] == AMES]
+    check("window: registered in the annex's left nook", bool(ring) and ring[0]["kind"] == "pedestal" and abs(ring[0]["ring"][0] + 3.35) < 0.01 and abs(ring[0]["ring"][2] + 43.8) < 0.01, ring)
+    mu.m("place(%s, 0, %s, 20)" % (ring[0]["ring"][0], ring[0]["ring"][2])); mu.tick(0.1)
+    check("window: the prompt offers it", mu.state()["prompt"] == "Jump in: Ames window", mu.state()["prompt"])
+    mu.m("act()"); mu.tick(1.9); s = mu.state()
+    check("window: E jumps into its own space", s["exhibit"] == AMES and s["inside"] and s["exhibitView"] == "see", [s["exhibit"], s["inside"]])
+    mu.m("render()"); s = mu.state(); print("     window-see (its own space): %d draw calls, %d triangles" % (s["calls"], s["triangles"]))
+    read = lambda: mu.page.locator("#viewControls .view-read").inner_text()
+    d0 = mu.debug(AMES); mu.tick(2.0); d1 = mu.debug(AMES)
+    check("window: it turns by itself, 30° a second", d0["turning"] and abs((d0["angle"] - d1["angle"]) - 60) < 0.01 and read() == "Full turns: 0", [d0["angle"], d1["angle"], read()])
+    # what makes it work: paused and turned by hand all the way round, the tall side is the taller on screen at every
+    # angle (so it always looks like the near one), though it spends half the turn behind the axis
+    mu.press("Pause"); a0 = mu.debug(AMES)["angle"]
+    out, sides, front = window_round(mu, shots="window-see"); d = mu.debug(AMES)
+    ratios = [t / max(1e-6, sh) for t, sh in sides]
+    check("window: See it keeps the whole board in the picture all the way round", not out and abs(d["angle"] - a0 - 360) < 1e-6, out)
+    check("window: on screen the tall side is the taller at every angle (painted %.2f times the short one; %.2f to %.2f on screen)" % (d["ratio"], min(ratios), max(ratios)),
+          1.7 < d["ratio"] < 1.8 and min(ratios) > 1.5 and min(ratios) > d["ratio"] / 1.13 and max(ratios) < d["ratio"] * 1.13, [round(r, 2) for r in ratios])
+    check("window: yet the tall side really goes all the way round, behind the axis for half the turn", sum(1 for z in front if z < -0.3) >= 10 and sum(1 for z in front if z > 0.3) >= 10, [round(z, 1) for z in front])
+    mu.press("Turn"); angles = []
+    for i in range(25):
+        mu.tick(0.5); angles.append(mu.debug(AMES)["angle"])
+    d = mu.debug(AMES)
+    check("window: it never turns back, and after 12.5 s more the line counts one full turn", all(b < a for a, b in zip(angles, angles[1:])) and d["turns"] == 1 and read() == "Full turns: 1", [d["turns"], read()])
+    mu.js(SPREAD, 90); a = mu.debug(AMES)["angle"]; mu.tick(1.0); b = mu.debug(AMES)["angle"]; mu.js(SPREAD, 30)
+    check("window: Speed sets how fast it turns", abs((a - b) - 90) < 0.01, a - b)
+    mu.page.locator("#view").focus(); mu.page.keyboard.press("Space"); d = mu.debug(AMES); a = d["angle"]
+    mu.page.keyboard.press("ArrowLeft"); b = mu.debug(AMES)["angle"]; mu.page.keyboard.press("ArrowRight"); mu.page.keyboard.press("ArrowRight"); c = mu.debug(AMES)["angle"]
+    check("window: Space stops it, and the arrow keys turn it 15° by hand", not d["turning"] and abs((a - b) - 15) < 1e-6 and abs((c - b) - 30) < 1e-6 and mu.page.get_by_role("button", name="Turn", exact=True).count() == 1, [a, b, c])
+    mu.page.keyboard.press("Space"); on = mu.debug(AMES)["turning"]
+    mu.drag([-0.6, 0, 0], [0.6, 0, 0]); d = mu.debug(AMES)
+    check("window: Space starts it again; a drag turns it by hand and stops it", on and not d["turning"] and abs(d["angle"] - c) > 5, [c, d["angle"]])
+    # the rod: pushed in through the upper middle pane, an end on either side of the board
+    mu.press("Add the rod"); mu.tick(0.35); mid = mu.debug(AMES); mu.tick(0.5); d = mu.debug(AMES)
+    check("window: Add the rod slides it in through the pane", mid["rod"] and 0 < mid["rodIn"] < 1 and d["rodIn"] == 1 and mu.page.get_by_role("button", name="Remove the rod", exact=True).count() == 1, [mid["rodIn"], d["rodIn"]])
+    a = math.radians(d["angle"]); n = (math.sin(a), 0, math.cos(a)); side = [sum(e[i] * n[i] for i in range(3)) for e in d["rodEnds"]]
+    check("window: ...with an end on either side of the board", side[0] < -1 and side[1] > 1, [round(x, 2) for x in side])
+    out, _, _ = window_round(mu, shots="window-rod")
+    check("window: See it keeps the rod in the picture all the way round too", not out, out)
+    mu.show("above"); out, _, _ = window_round(mu, shots="window-above")
+    check("window: From above keeps the whole board and rod in the picture all the way round", not out, out)
+    mu.show("both"); mu.shot("window-both")
+    check("window: Side by side shows both", mu.state()["exhibitView"] == "both", mu.state()["exhibitView"])
+    mu.show("see"); mu.press("Remove the rod"); mu.tick(0.35); mid = mu.debug(AMES); mu.tick(0.5); d = mu.debug(AMES)
+    check("window: Remove the rod slides it out again", not d["rod"] and 0 < mid["rodIn"] < 1 and d["rodIn"] == 0 and mu.page.get_by_role("button", name="Add the rod", exact=True).count() == 1, [mid["rodIn"], d["rodIn"]])
+    mu.m("placard()")
+    pl = mu.js("""() => ({ open: document.getElementById('placard').open, title: document.getElementById('placardTitle').textContent, main: !document.getElementById('placardMain').hidden,
+      terms: document.querySelectorAll('#placardTerms details, #placardTerms .th-term, #placardTerms li').length })""")
+    check("window: the placard explains it, with its three terms", pl["open"] and pl["title"] == "Ames window" and pl["main"] and pl["terms"] >= 3, pl)
+    mu.page.screenshot(path=os.path.join(args.out, "window-placard.png")); mu.page.keyboard.press("Escape"); mu.page.wait_for_timeout(200)
+    mu.press("Add the rod"); mu.press("Turn"); mu.tick(13.0); before = mu.debug(AMES)
+    mu.leave(); d = mu.debug(AMES); mu.tick(1.0); d2 = mu.debug(AMES)
+    check("window: leaving takes the rod out and starts the count again; its angle stays", before["turns"] >= 1 and not d["rod"] and d["rodIn"] == 0 and d["turns"] == 0 and d["angle"] == d2["angle"] and d["speed"] == 30, [before["turns"], d])
+    quiet(mu, "annex")
+    mu.close()
+
 # ---------------------------------------------------------------- night (step 11b)
 DIAL_RING = [-12.103, 0, -5.013]   # rooms/hub.js, DIAL: 13.1 m out on bearing 292.5
 LIGHTS = """() => { const E = APPSYCH_MUSEUM.engine, hex = c => c.getHexString(); let n = 0; E.scene.traverse(o => { if (o.isLight) n++; });
@@ -1082,7 +1214,7 @@ def luma(name):   # the stage's mean brightness on screen, 0 to 1
 NIGHT_VIEWS = [("start", "warp('rotunda')"), ("patch", "place(-4.5, 0, 3.5, 225)"), ("west", "view(0, 1.7, 0, 270, 0)"), ("east", "view(0, 1.7, 0, 90, 0)"),
     ("hole", "view(-6.5, 1.5, 5.5, 52, 50)"), ("dial", "view(-6, 1.7, -2.5, 292.5, 5)"), ("balcony", "warp('balcony')"), ("garden", "warp('gestalt-garden')"),
     ("garden-above", "view(-25.5, 9, 25.5, 45, -25)"), ("depth", "warp('depth')"), ("light", "warp('light-and-color')"), ("motion", "warp('motion')"),
-    ("expectations", "warp('expectations')"), ("attention", "warp('attention')")]
+    ("expectations", "warp('expectations')"), ("attention", "warp('attention')"), ("annex", "warp('depth-annex')")]
 def night_views(mu, prefix, names=None):
     for name, call in NIGHT_VIEWS:
         if names and name not in names: continue
@@ -1212,7 +1344,8 @@ def sight(pw):
               % (r["n"], len(r["bad"]), " " + str(r["bad"][:3]) if r["bad"] else "", r["sum"] / max(1, r["n"]), r["all"] / max(1, r["n"]), r["max"]))
     # on foot, with the camera that follows you: out of the rotunda to the end of each wing and back
     bad, stops = [], 0
-    for start, keys_s in (("place(0, 0, 9, 0)", 7), ("place(9, 0, 0, 270)", 7), ("place(6, 0, -6, 225)", 8), ("place(-9, 0, 0, 90)", 14), ("place(0, 0, -9, 180)", 8), ("place(6, 0, 6, 315)", 7)):
+    # (north goes on through Depth into its annex)
+    for start, keys_s in (("place(0, 0, 9, 0)", 12), ("place(9, 0, 0, 270)", 7), ("place(6, 0, -6, 225)", 8), ("place(-9, 0, 0, 90)", 14), ("place(0, 0, -9, 180)", 8), ("place(6, 0, 6, 315)", 7)):
         mu.m(start); mu.tick(0.3)
         for turn in (0, 1):
             for i in range(int(keys_s / 0.5)):
@@ -1230,7 +1363,7 @@ def sight(pw):
         mu.leave(settle=1.0)
     check("sight: nothing in an exhibit's views is hidden", n > 10 and not bad, "%d views, %d differ %s" % (n, len(bad), bad[:3]))
     # what it's for: the heaviest views (with the ?dev test exhibits, about 23 calls that players don't have)
-    for name, v in (("the garden's far end, looking back", (-24.2, 2.4, 24.2, 45, 2)), ("Light and Color's apse, looking back", (-28.6, 2.2, 1.3, 88, -2)), ("Depth's apse, looking back", (0, 2.2, -34, 180, -2)), ("Motion's apse, looking back", (1.3, 2.2, 37.2, 358, -2)), ("the Attention gallery's apse, looking back", (-18.3, 2.0, -17.6, 150, -3)),
+    for name, v in (("the garden's far end, looking back", (-24.2, 2.4, 24.2, 45, 2)), ("Light and Color's apse, looking back", (-28.6, 2.2, 1.3, 88, -2)), ("Depth's apse, looking back", (0, 2.2, -34, 180, -2)), ("Depth's annex, looking back", (0, 2.0, -46.4, 180, -2)), ("Motion's apse, looking back", (1.3, 2.2, 37.2, 358, -2)), ("the Attention gallery's apse, looking back", (-18.3, 2.0, -17.6, 150, -3)),
                     ("the balcony, looking across the rotunda", (9.0, 8.2, -9.0, 225, -8)), ("the stair's loop, looking down it", (14.31, 13.4, -12.87, 110, -20))):
         mu.m("view(%s, %s, %s, %s, %s)" % v); d = mu.m("sightDiff()")
         check("sight: draw calls from " + name, d["calls"][0] <= 150 and d["pixels"] == 0, "%d (%d with every room drawn); drawn: %s" % (d["calls"][0], d["calls"][1], ", ".join(d["drawn"])))
@@ -1387,7 +1520,7 @@ def phone(pw):
     check("phone: no page scroll", scroll[0] <= scroll[1] + 1 and scroll[2] <= scroll[3], scroll)
     mu.m("warp('gestalt-garden')"); mu.tick(0.6); mu.shot("phone-garden")
     small = []
-    for ex in GARDEN + ["checker-shadow", "zoetrope", "inattentional-blindness", "blind-spot"]:
+    for ex in GARDEN + ["checker-shadow", "zoetrope", "inattentional-blindness", "blind-spot", AMES]:
         mu.enter(ex); mu.shot("phone-" + ex)
         small += mu.js("""() => [...document.querySelectorAll('#viewBar button, #viewBar input')].filter(e => e.offsetParent).map(e => [e.textContent || e.type, Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter(r => r[1] < 40 || r[2] < 40)""")
         sc = mu.js("[document.documentElement.scrollHeight, window.innerHeight]")
@@ -1433,6 +1566,15 @@ def phone(pw):
     sc = mu.js("[document.documentElement.scrollHeight, window.innerHeight]")
     check("phone: Inside the eye and From above show the whole model; their controls are 40 px and nothing scrolls", fits == [True, True] and not small and sc[0] <= sc[1] + 1, [fits, small, sc])
     mu.leave()
+    # the Ames window: the board and its rod in the picture all the way round, and a finger turns it
+    mu.enter(AMES); mu.page.get_by_role("button", name="Pause", exact=True).tap(); mu.page.get_by_role("button", name="Add the rod", exact=True).tap(); mu.tick(1.0)
+    out, _, _ = window_round(mu); a = mu.debug(AMES)["angle"]
+    p0 = mu.proj([0, 0, 0]); mu.page.wait_for_timeout(500)
+    mu.touch([p0] + [[p0[0] + 8 * k, p0[1]] for k in range(1, 9)]); mu.tick(0.2); b = mu.debug(AMES)["angle"]; mu.shot("phone-window-rod")
+    mu.show("above"); out2, _, _ = window_round(mu); mu.shot("phone-window-above")
+    sc = mu.js("[document.documentElement.scrollHeight, window.innerHeight]")
+    check("phone: the Ames window and its rod stay in the picture all the way round, from See it and From above; a touch drag turns it", not out and not out2 and abs(b - a) > 10 and sc[0] <= sc[1] + 1, [out, out2, round(b - a, 1), sc])
+    mu.leave()
     mu.m("warp('balcony')"); mu.tick(0.6); mu.shot("phone-balcony")
     mu.m("place(%s, %s, %s, 290)" % on_stair(2.4, 200, 9.2)); cam_in = 0
     for i in range(12):
@@ -1477,6 +1619,14 @@ def reduced(pw):
     mu.m("show('see')"); mu.tick(1 / 60); b = mu.debug("blind-spot")["rays"]
     check("reduced: the blind spot's rays appear and go at once, and a part's ring is there at once", a == 1 and b == 0 and g == 1, [a, b, g])
     mu.leave(settle=0.6)
+    # the Ames window stands still until asked; its rod is simply there
+    mu.enter(AMES, settle=0.6); d0 = mu.debug(AMES); mu.tick(1.0); d1 = mu.debug(AMES)
+    mu.press("Add the rod"); mu.tick(1 / 60); d2 = mu.debug(AMES)
+    mu.press("Turn"); mu.tick(1.0); d3 = mu.debug(AMES)
+    check("reduced: the Ames window stands still until you press Turn, and its rod is there at once", not d0["turning"] and d0["angle"] == d1["angle"] and d2["rodIn"] == 1
+          and d3["turning"] and abs((d1["angle"] - d3["angle"]) - 30) < 0.01, [d0["angle"], d1["angle"], d2["rodIn"], d3["angle"]])
+    mu.leave(settle=0.6); d4 = mu.debug(AMES)
+    check("reduced: ...and it's still again after you leave", not d4["turning"], d4["turning"])
     # the zoetrope stands still in the hall and when you open it, turns when asked, and stops when you leave
     d0 = mu.debug("zoetrope"); mu.tick(1.0); d1 = mu.debug("zoetrope")
     mu.enter("zoetrope", settle=0.6); mu.tick(1.0); d2 = mu.debug("zoetrope")
@@ -1523,6 +1673,9 @@ def low(pw):
     mu.m("warp('motion')"); mu.tick(0.6); mu.shot("low-motion")
     mu.enter("zoetrope"); mu.shot("low-zoetrope"); d = mu.debug("zoetrope"); mu.leave()
     check("Low: the Motion wing and the zoetrope draw", d["turning"] and d["veil"] > 0, d)
+    mu.m("warp('depth-annex')"); mu.tick(0.6); mu.shot("low-annex"); room = mu.state()["room"]
+    mu.enter(AMES); mu.shot("low-ames-window"); d = mu.debug(AMES); mu.leave()
+    check("Low: the annex and the Ames window draw", room == "depth-annex" and d["turning"], [room, d["turning"]])
     mu.m("warp('balcony')"); mu.tick(0.6); mu.shot("low-balcony")
     mu.m("place(%s, %s, %s, 290)" % on_stair(2.4, 200, 9.2)); mu.tick(0.4); mu.shot("low-stair")
     mu.m("motion(true)"); res = mu.js(ENDS, [[(246, 2.4, 12.8)], [(yaw, 16, 1) for yaw in range(0, 360, 45)], 3.2]); mu.m("motion(null)")
@@ -1546,7 +1699,7 @@ def from_file(pw):
     quiet(mu, "file://")
     mu.close()
 
-GROUPS = [("engine", engine), ("cape", cape), ("garden", garden), ("light", light), ("blind", blind), ("motion", motion), ("attention", attention), ("stair", stair), ("night", night), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
+GROUPS = [("engine", engine), ("cape", cape), ("garden", garden), ("light", light), ("blind", blind), ("motion", motion), ("attention", attention), ("annex", annex), ("stair", stair), ("night", night), ("sight", sight), ("phone", phone), ("reduced", reduced), ("low", low), ("blocked", blocked)]
 with sync_playwright() as pw:
     for name, fn in GROUPS:
         if ONLY and name not in ONLY: continue

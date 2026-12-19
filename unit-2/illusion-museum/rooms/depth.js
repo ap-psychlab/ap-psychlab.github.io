@@ -1,7 +1,8 @@
 /* Room: Wing 1, Depth (north). Registers with APPSYCH_MUSEUM (format: registry.js).
    Built with the wing kit (kit.js): the entry arch, three bays with a nook on each side, the
    barrel-vaulted nave whose floor joints run its length (the Ponzo corridor uses them), the
-   apse and its sealed doorway, 38 m from the centre. Exhibits register their own nooks:
+   apse and its doorway, 38.5 m from the centre: sealed until an annex names this wing as its
+   parent (rooms/depth-annex.js does). Exhibits register their own nooks:
    bay 1 west the hollow mask, bay 1 east the hollow dragon, bay 2 the spinning silhouette (west)
    and the depth cue switchboard (east), bay 3 the Shepard tables (west, later) and the statue track (east, a deep nook, later). */
 (function () {
@@ -11,7 +12,7 @@
   var BAYS = [17, 23, 29];
 
   function rect(u0, u1, v0, v1) { return [F.at(u0, v0), F.at(u1, v0), F.at(u1, v1), F.at(u0, v1)]; }
-  var outline = [rect(16.2, 38, -NAVE, NAVE)];
+  var outline = [rect(16.2, 38.5, -NAVE, NAVE)];
   BAYS.forEach(function (u) { outline.push(rect(u + 1, u + 5, -NAVE - NOOK_D, -NAVE), rect(u + 1, u + 5, NAVE, NAVE + NOOK_D)); });
 
   M.room({

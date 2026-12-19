@@ -31,6 +31,11 @@
   /* The hollow mask (exhibits/hollow-mask.js): matte plaster on a dark rod, and its gallery's lights */
   --art-plaster: #EDE6DA; --art-mask-stand: #2E2925;
   --art-mask-key: #FFF1E0; --art-mask-fill: #DDE6FF; --art-mask-ground: #5A4E44;
+  /* The Ames window (exhibits/ames-window.js): a flat board painted as a window seen from one side: the front of its
+     bars, the sides of the bars that would show (in shade), the sills (catching the light) and the undersides (the
+     darkest), the board's cut edge, and the rod pushed through a pane; its stand and its gallery's lights are the mask's */
+  --art-trap-face: #F3EEDF; --art-trap-side: #7C95AB; --art-trap-sill: #FFFDF5; --art-trap-under: #4B5E73;
+  --art-trap-edge: #3B3A3D; --art-trap-rod: #C8553A;
   /* The twisting hall (rooms/twisting-hall.js): a tint for each face, so the roll is plain to see */
   --art-tube-floor: #E2CFAE; --art-tube-a: #E9D2C6; --art-tube-ceil: #BFC8D6; --art-tube-b: #CFDCC4;
   /* …and its ends: a gold sun with warm banners at the rotunda end, a pale moon with blue ones at the far end */

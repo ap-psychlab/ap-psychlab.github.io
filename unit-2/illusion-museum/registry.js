@@ -33,6 +33,7 @@
  *             this height (world y; 4 for Expectations). Needs mirrored: true, so that v + is
  *             still the player's right once upside down. roomFrame(id) gives its world points
  *   parent    annexes: the section whose sealed doorway (and future-hallway strip) it opens
+ *             (kit.js, THE ANNEX KIT: the parent's doorway opens once the annex is registered)
  *   bays      wings and annexes with nooks: [{ u: 17, left: "nook", right: "wall" }, …], one per
  *             6 m bay from the hub outward; each side is "nook", "wall" or "door" (a wall with
  *             openings into a side room that an exhibit builds behind it). A "door" side lists
@@ -109,8 +110,9 @@
  *             times a frame.
  *   Room ids so far (the hub's arches and doors name them; a door stays sealed until its room is
  *   registered): hub, balcony, depth, expectations, light-and-color, motion, gestalt-garden,
- *   attention; passages twisting-hall and spiral-stair. Directory order: hub 0, balcony 10,
- *   spiral-stair 15, depth 20, twisting-hall 25, expectations 30, light-and-color 40, motion 50,
+ *   attention; the annex depth-annex (an annex is <its parent's id>-annex and comes 2 after its
+ *   parent in the directory); passages twisting-hall and spiral-stair. Directory order: hub 0,
+ *   balcony 10, spiral-stair 15, depth 20, depth-annex 22, twisting-hall 25, expectations 30, light-and-color 40, motion 50,
  *   gestalt-garden 60, attention 70 (passages aren't listed, but their up() and carry() are
  *   asked in this order too).
  *

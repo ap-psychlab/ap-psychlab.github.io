@@ -39,6 +39,7 @@
  *   .toWorld(x, y, z)          a frame-local point as a THREE.Vector3 in world coordinates
  *   .flush()                   merge and add everything (script.js calls it after build)
  *   .wing(o)                   the wing kit (below)
+ *   .annex(o)                  the annex kit (below)
  *   .pedestal()                a pedestal exhibit's stone pedestal with its collision shape, in
  *                              the nook frame (the exhibit's own builder: script.js calls it)
  *   .metreUVs(geo)             UVs in metres from a geometry's positions, by each face's main axis
@@ -65,7 +66,9 @@
  *   the viewer (so a model facing +z faces the player in the ring), +x to the viewer's right.
  *
  * WING KIT — ctx.kit.wing(o) builds a wing or an annex from its room entry's bays, along its
- *   frame from o.start (default 16.2, the drum's outer face) and returns { end, hallEnd, apseEnd }.
+ *   frame from o.start (default 16.2, the drum's outer face) and returns where it begins and ends:
+ *   { start, inner, end, hallEnd, apseEnd, door } (door: the outer face of its back wall). The same
+ *   numbers come from kit.wingEnds(room, start) before anything is built, for a room's own file.
  *   The entry is an arch (o.entryW, o.entrySpring; 4.8 m and 5.6 m) or, with o.entryH, a
  *   flat-topped opening o.entryW wide (the twisting hall's 4 × 4 m mouth).
  *   The first bay may start beyond the entry wall (plain wall fills the gap: the Attention gallery).
@@ -78,6 +81,27 @@
  *   The apse ends in a sealed doorway, closed by a slab unless an annex names this room as its
  *   parent. Wall sconces stand on the piers between bays, and their light is registered with
  *   ctx.lamp (the engine lights the nearest few: engine/scene.js, updateLamps()).
+ *
+ * THE ANNEX KIT — ctx.kit.annex(o) builds an annex: a short wing that begins where its parent
+ *   (ROOM parent; a section built with the wing kit) ends, down the parent's future-hallway
+ *   strip. It is wing(o) with its start and entry taken from the parent: the entry wall begins
+ *   at the outer face of the parent's back wall and its arch is the parent's doorway (3 m wide,
+ *   springing at 2.5 m), so the passage between the two rooms is 1.3 m deep, and the annex lays
+ *   the doorway's threshold (the parent's floor stops at its back wall). The parent's own kit
+ *   leaves its slab and rubble out once the annex is registered (ctx.annexes): nothing in the
+ *   parent's file changes. o: as for wing(), plus parentStart if the parent's build gives wing()
+ *   a start of its own (Expectations: 47).
+ *   Everything after the entry is the wing kit's (bays, nooks, door sides, an open hall, the apse
+ *   and a sealed doorway of its own, so an annex can have an annex). Its nave is the hallway down
+ *   the strip: start the first bay beyond the entry wall (plain wall fills the gap) for as long
+ *   as a nook, which reaches 3.5 m out from the nave's wall on either side, wouldn't be clear of
+ *   the parent's own nooks and side rooms and of the neighbouring sections' strips (the plan,
+ *   Layout); nothing of it may stand in another section's strip.
+ *   For the room's own file (its bays, outline, portal and warp point), before anything is built:
+ *   kit.annexEntry(room, parentStart) → { start, w, spring, top }, the parent's doorway, and
+ *   kit.wingEnds(room, start). rooms/depth-annex.js is the example.
+ *   A parent not built with the wing kit (the garden's gate, the stair's far door) has no doorway
+ *   to work out: its annex calls wing({ start, entryW, entrySpring, threshold }) itself.
  *
  * TEXTURES AND MATERIALS (kit.tex, kit.mat) — all drawn on canvases at load; Lambert only.
  *   wall (ashlar courses, 1 m), stone, stoneDark, column (columns and their fallen drums), floor (slabs, 2.25 m), nave (slabs in long
@@ -106,6 +130,10 @@
  *   customProgramCacheKey (the mask's eye cut and the tube's grid have one). Flames and glows use
  *   toneMapped: false to keep their palette colour. A quality change recompiles materials (a
  *   short hitch).
+ *   Annexes: a warp point just inside, as in the wings, puts the camera (5 m behind you) in the
+ *   parent's apse with that apse's hanging lamp in its face: stand it at least 5 m in. An annex is
+ *   seen from the rotunda through its parent's doorway, so it adds to the start's draw calls, and
+ *   its two caster meshes (CASTERS) are drawn in every view at High like any room's.
  *   Inverted rooms: roomMatrix() is applied before anything is built, so ctx.kit, collision and
  *   lamps come out rolled; a nook is worked out before the roll (its frame not mirrored) and then
  *   rolled (nook(…, rollOf(room))), and the lean into it takes its "up" from the nook's matrix, or
@@ -117,7 +145,7 @@
   if (!M || !window.THREE || !M.collision) return;
   var C = M.collision;
   // the wing kit's sizes (m), shared with kit.nook
-  var WING = { NAVE: 3, BAY: 6, NOOK_D: 3, NOOK_W: 4, NOOK_H: 4.5 };
+  var WING = { NAVE: 3, BAY: 6, NOOK_D: 3, NOOK_W: 4, NOOK_H: 4.5, START: 16.2, ENTRY: 0.8, WALL: 0.5, APSE: 3, DOOR_W: 3, DOOR_SPRING: 2.5 };
   var PEDESTAL = { top: 1.05, back: 0.95, ring: 0.35 };   // top height; centre this far from the nook's back wall; ring this far inside the mouth
 
   /* A pedestal's place in a nook (NOOK FRAME, header). In an inverted room, frame is the room's
@@ -133,6 +161,23 @@
     if (roll) { m.premultiply(roll); ped.applyMatrix4(roll); ring.applyMatrix4(roll); }
     var f = Math.atan2(ped.x - ring.x, -(ped.z - ring.z)) * 180 / Math.PI;
     return { matrix: m, pedestal: ped.toArray(), ring: ring.toArray(), facing: (f + 360) % 360, top: PEDESTAL.top };
+  }
+  /* Where a section built with the wing kit begins and ends along its bearing (WING KIT, header), from its room
+     entry alone, so a room's file can work out its outline and an annex its parent's doorway before anything is
+     built. start: where its entry wall begins (default 16.2, the drum's outer face; whatever its build gives wing()). */
+  function wingEnds(room, start) {
+    start = start == null ? WING.START : start;
+    var bays = room.bays || [], inner = start + WING.ENTRY;
+    var end = bays.length ? bays[bays.length - 1].u + WING.BAY : inner;
+    var hallEnd = room.hall ? end + room.hall.length : end, apseEnd = hallEnd + WING.WALL + WING.APSE;
+    return { start: start, inner: inner, end: end, hallEnd: hallEnd, apseEnd: apseEnd, door: apseEnd + WING.WALL };
+  }
+  /* An annex's way in (THE ANNEX KIT, header): its parent's sealed doorway. start is the outer face of the parent's
+     back wall, where the annex's own entry wall begins; w, spring and top are the doorway's (an arch). parentStart:
+     the parent's own start, if its build gives wing() one (Expectations: 47). */
+  function annexEntry(room, parentStart) {
+    var parent = M.getRoom(room.parent);
+    return { start: wingEnds(parent || {}, parentStart).door, w: WING.DOOR_W, spring: WING.DOOR_SPRING, top: WING.DOOR_SPRING + WING.DOOR_W / 2 };
   }
   /* An inverted room's roll (registry.js, ROOM inverted): half a turn about its outward axis,
      its floor raised to the room's inverted height; null for any other room. roomMatrix(room) is
@@ -359,6 +404,7 @@
           tex: tex, mat: mat, F: F,
           metreUVs: metreUVs, archOutline: archOutline, rectOutline: rectOutline, naveOutline: naveOutline,
           wing: function (o) { return wing(ctx, o); },
+          annex: function (o) { return annex(ctx, o); },
           pedestal: function () {
             // plinth, shaft and cap, the cap's top at y = 0 (the nook frame's origin)
             var t = PEDESTAL.top;
@@ -455,24 +501,32 @@
       return root;
     }
 
-    return { tex: tex, mat: mat, builder: builder, archOutline: archOutline, rectOutline: rectOutline, naveOutline: naveOutline, metreUVs: metreUVs, wing: wing, nook: nook, rollOf: rollOf, roomMatrix: roomMatrix };
+    return { tex: tex, mat: mat, builder: builder, archOutline: archOutline, rectOutline: rectOutline, naveOutline: naveOutline, metreUVs: metreUVs, wing: wing, annex: annex, nook: nook, rollOf: rollOf, roomMatrix: roomMatrix };
+
+    /* ---------- The annex kit: a short wing beyond its parent's doorway (THE ANNEX KIT, header) ---------- */
+    function annex(ctx, o) {
+      o = o || {};
+      var e = annexEntry(ctx.room, o.parentStart), w = { start: e.start, entryW: e.w, entrySpring: e.spring, threshold: WING.WALL };
+      Object.keys(o).forEach(function (key) { if (key !== 'parentStart') w[key] = o[key]; });
+      return wing(ctx, w);
+    }
 
     /* ---------- The wing kit ---------- */
     function wing(ctx, o) {
       o = o || {};
       var k = ctx.kit, room = ctx.room;
-      var NAVE = WING.NAVE, BAY = WING.BAY, NOOK_D = WING.NOOK_D, NOOK_H = WING.NOOK_H, NOOK_SPRING = 2.5, WALL_H = 5, VAULT_R = 3, T = 0.5;
-      var APSE = 3, APSE_HW = 2.5, APSE_H = 4, DOOR_W = 3, DOOR_SPRING = 2.5;
+      var NAVE = WING.NAVE, BAY = WING.BAY, NOOK_D = WING.NOOK_D, NOOK_H = WING.NOOK_H, NOOK_SPRING = 2.5, WALL_H = 5, VAULT_R = 3, T = WING.WALL;
+      var APSE_HW = 2.5, APSE_H = 4, DOOR_W = WING.DOOR_W, DOOR_SPRING = WING.DOOR_SPRING;
       var ENTRY_W = o.entryW || 4.8, ENTRY_SPRING = o.entrySpring || 5.6;
       // o.entryH: a flat-topped entry ENTRY_W wide and entryH high (the twisting hall's square mouth) instead of the arch
       var ENTRY_TOP = o.entryH ? o.entryH : ENTRY_SPRING + ENTRY_W / 2;
-      var start = o.start == null ? 16.2 : o.start, inner = start + 0.8;
+      var ends = wingEnds(room, o.start), start = ends.start, inner = ends.inner;
       var bays = room.bays || [];
-      var end = bays.length ? bays[bays.length - 1].u + BAY : inner;
+      var end = ends.end;
       // an open hall after the bays (room.hall): its entry wall at end, its far wall at hallEnd
       var hall = room.hall || null, HALL_HW = hall ? hall.width / 2 : 0, HALL_H = 9;
-      var hallEnd = hall ? end + hall.length : end;
-      var apseEnd = hallEnd + T + APSE;
+      var hallEnd = ends.hallEnd;
+      var apseEnd = ends.apseEnd;
       var outer = naveOutline(NAVE + T, WALL_H, VAULT_R + T), TOP = WALL_H + VAULT_R + T;
 
       // Floors: the nave (long joints), nooks and apse (and the hall's slabs). An upright room's floors don't cast: nothing
@@ -484,7 +538,9 @@
         k.wbox(end, hallEnd, -HALL_HW, HALL_HW, -0.3, 0, mat.floor, FLOOR);
         k.wbox(hallEnd, apseEnd, -NAVE, NAVE, -0.3, 0, mat.nave, FLOOR);
       }
-      // Entry wall: the arch into the nave (its passage runs from the drum's outer face)
+      // an annex's threshold (o.threshold m deep): the floor of its parent's doorway, which the parent's own floor stops short of
+      if (o.threshold) k.wbox(start - o.threshold, start, -ENTRY_W / 2, ENTRY_W / 2, -0.3, 0, mat.nave, FLOOR);
+      // Entry wall: the arch into the nave (its passage runs from the drum's outer face, or an annex's from its parent's back wall)
       k.panel({ across: 'v', at: start, depth: inner - start, outline: outer, holes: [o.entryH ? rectOutline(ENTRY_W, -0.02, ENTRY_TOP) : archOutline(ENTRY_W, ENTRY_SPRING)] });
       k.wbox(start, inner, -NAVE - T, -ENTRY_W / 2, 0, TOP, null);
       k.wbox(start, inner, ENTRY_W / 2, NAVE + T, 0, TOP, null);
@@ -571,7 +627,7 @@
       // The apse's hanging lamp: the warm light at the far end that beckons from the hub
       hangingLamp((hallEnd + T + apseEnd) / 2, APSE_H + APSE_HW - 0.1, 2.6);
 
-      return { end: end, hallEnd: hallEnd, apseEnd: apseEnd, inner: inner };
+      return ends;
 
       /* the open hall: an entry wall round the nave's cross-section, side walls, a flat coffered
          ceiling, sconces on its side walls and a hanging lamp in the middle */
@@ -655,5 +711,5 @@
     }
   }
 
-  M.kit = { create: create, archOutline: archOutline, rectOutline: rectOutline, naveOutline: naveOutline, nook: nook, rollOf: rollOf, roomMatrix: roomMatrix, WING: WING, PEDESTAL: PEDESTAL };
+  M.kit = { create: create, archOutline: archOutline, rectOutline: rectOutline, naveOutline: naveOutline, nook: nook, rollOf: rollOf, roomMatrix: roomMatrix, wingEnds: wingEnds, annexEntry: annexEntry, WING: WING, PEDESTAL: PEDESTAL };
 })();
