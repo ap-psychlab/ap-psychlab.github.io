@@ -1,0 +1,132 @@
+/* Lesson player — styles for lesson-player.js (the control bar, the side card, Your turn, the step
+   menu, the start button, the idle nudge). Built on theme.css tokens; loaded after theme.css and
+   before the lesson's style.css, which gives the start button's colors over its stage:
+   --ls-scrim and --ls-on-scrim. */
+
+/* The lesson's curve: it speeds up gently, is fastest in the middle and slows to its end (the stage's
+   own moves in lesson.js use the same one). The site's shared pieces have curves of their own (theme.css). */
+:root { --ls-ease: cubic-bezier(.3333, 0, .6667, 1); }
+
+/* ---------- Control bar (above the side card, so it stays in view; under the stage on a phone) ---------- */
+.ls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+/* The wide, filled button is the one to press next: play, or at a slide's end (.ls-end) Next */
+/* (background-color, never background: hover, focus and press are theme.css's state layer, a background-image) */
+.ls-bar .ls-play, .ls-bar [data-act=next] { transition: --sl var(--t-quick), width .3s var(--ls-ease), background-color .3s var(--ls-ease), color .3s var(--ls-ease); }
+.ls-bar .ls-play, .ls-bar.ls-end [data-act=next] { width: 56px; background-color: var(--btn); color: var(--bg); }
+.ls-bar.ls-end .ls-play { width: 40px; background-color: transparent; color: var(--heading); }
+.ls-bar .ls-play svg { fill: currentColor; }
+.ls-bar .icon-btn:disabled { opacity: .4; cursor: default; }
+.ls-progress { position: relative; order: 9; flex: 1 1 100%; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.ls-progress i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--btn); transition: width .3s var(--ls-ease); }
+.ls-progress b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--bg); }  /* chapter marks */
+/* The step menu's button ("7 / 21" and a down arrow) and the list it drops down */
+.ls-pick { position: relative; flex: none; margin-left: auto; }
+.ls-menu { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px 0 12px; }
+.ls-count { min-width: 5ch; text-align: center; font-variant-numeric: lining-nums tabular-nums; }
+.ls-menu svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ls-ease); }
+.ls-menu[aria-expanded="true"] svg { transform: rotate(180deg); }
+.ls-pop { left: auto; right: 0; padding: 12px; overscroll-behavior: contain; }
+
+/* ---------- Side card: the words ---------- */
+/* Going to another slide (lesson-player.js, slideWords): .ls-ghost is a copy of the old words, going out */
+.ls-card { position: relative; }
+.ls-card.ls-moving { overflow: clip; }
+.ls-ghost { position: absolute; pointer-events: none; }
+.ls-ghost, .ls-ghost * { animation: none !important; }
+/* What arrives while a slide plays: a line, its note and the Your turn box rise in; feedback and
+   Continue slide in from the left */
+.ls-rise, .ls-note { animation: ls-rise .4s var(--ls-ease) backwards; }
+.ls-turn { animation: ls-turn .45s var(--ls-ease) backwards; transform-origin: 50% 0; }
+.ls-slide, .ls-continue { animation: ls-slide .35s var(--ls-ease) backwards; }
+@keyframes ls-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ls-turn { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+@keyframes ls-slide { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes ls-fade { from { opacity: 0; } }
+.ls-kicker { margin: 0 0 4px; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.ls-card .ls-title { margin: 0 0 12px; font-size: 1.4rem; }
+/* What a slide opened out of order needs to say (stage.notice) */
+.ls-notice { margin: 0 0 12px; padding: 8px 12px; border: 1px dashed var(--btn); border-radius: 8px; background: var(--bg); font-size: .95rem; }
+.ls-line { margin: 0 0 8px; padding-left: 10px; border-left: 3px solid transparent; }
+.ls-line.now { color: var(--heading); border-left-color: var(--accent); }
+.ls-note { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: .95rem; }
+
+/* ---------- Your turn ---------- */
+.ls-turn { margin-top: 16px; padding: 12px; border: 1px solid var(--btn); border-radius: var(--radius-card); background: var(--bg); }
+.ls-tag { display: inline-block; margin: 0 0 8px; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .85rem; font-weight: 700; }
+.ls-prompt { margin: 0 0 12px; font-weight: 700; color: var(--heading); }
+.ls-prompt:empty { display: none; }
+.ls-qn { margin: 0 0 4px; font-size: .85rem; color: var(--muted); }
+.ls-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.ls-choices, .path-chips { display: grid; gap: 8px; margin-bottom: 8px; }
+.ls-choice {
+  display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 12px;
+  border: 1px solid var(--btn); border-radius: var(--radius-btn); background: transparent;
+  color: var(--heading); font: 700 1rem/1.3 var(--font-body); text-align: left; cursor: pointer;
+}
+.ls-choice:hover { background: var(--bg-alt); }
+.ls-choice[aria-disabled="true"] { cursor: default; }
+.ls-choice[aria-disabled="true"]:hover { background: transparent; }
+.ls-mark { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border: 1.5px solid var(--btn); border-radius: 50%; }
+.ls-mark svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ls-choice.right, .ls-choice.right:hover { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
+.ls-choice.right .ls-mark { border-color: var(--on-accent); }
+.ls-choice.wrong { border-style: dashed; border-color: var(--error); color: var(--text); font-weight: 400; text-decoration: line-through; }
+.ls-choice.wrong .ls-mark { border-color: var(--error); color: var(--error); }
+.ls-choice[aria-disabled="true"]:not(.right):not(.wrong) { opacity: .6; }
+.ls-fb { margin: 8px 0; padding: 8px 12px; border-left: 4px solid var(--sage); border-radius: 4px; background: var(--bg-alt); color: var(--heading); }
+.ls-fb.bad { border-left-color: var(--error); }
+.ls-continue { margin-top: 4px; }
+.ls-review { margin: 12px 0 8px; font-weight: 700; color: var(--heading); }
+.ls-review-btn { display: block; width: 100%; margin-bottom: 8px; text-align: left; }
+.ls-dev { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border); display: grid; gap: 8px; font-size: .9rem; }
+.ls-dev select { min-height: 40px; max-width: 100%; }
+
+/* ---------- The step menu's list (in the dropdown, or in a dialog where the page is stacked) ---------- */
+.ls-ch, .popover .ls-ch { margin: 16px 0 4px; padding: 0 8px; font: 700 .95rem var(--font-body); color: var(--muted); }
+.ls-list .ls-ch:first-child { margin-top: 0; }
+#lsMenu .modal-head { position: sticky; top: 0; z-index: 2; background: var(--bg); }  /* the close button stays when it opens at a later step */
+.ls-step { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 8px; border: 0; border-radius: var(--radius-btn); background-color: transparent; color: var(--heading); font: 400 1rem var(--font-body); text-align: left; cursor: pointer; }
+.ls-num { flex: none; width: 2.2ch; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.ls-step[aria-current] { background-color: var(--btn); color: var(--bg); font-weight: 700; }
+.ls-menu-end { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+/* ---------- Start cover (over the stage until the lesson is first played) ---------- */
+.ls-start {
+  position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: 16px; border-radius: inherit; background: var(--ls-scrim); color: var(--ls-on-scrim); text-align: center;
+}
+.ls-start-main { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 24px; border: 0; border-radius: 16px; background: transparent; color: inherit; font: 700 1.3rem var(--font-body); cursor: pointer; }
+.ls-start-icon { width: 88px; height: 88px; display: grid; place-items: center; border: 3px solid currentColor; border-radius: 50%; transition: transform .15s; }
+.ls-start-icon svg { width: 44px; height: 44px; fill: currentColor; }
+.ls-start-main:hover .ls-start-icon { transform: scale(1.06); }
+.ls-start-sub { font-size: .95rem; font-weight: 400; }
+.ls-start-note { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .95rem; }
+.ls-start-note svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ls-start :focus-visible { outline-color: var(--ls-on-scrim); }
+
+/* ---------- Waiting at a slide's end, and the idle nudge ---------- */
+.ls-go { cursor: pointer; }
+/* A ring that fades in and out around the one control that moves things forward (lesson-player.js adds
+   .ls-nudge after a few seconds without input), with a band of light crossing the control as every
+   second ring comes in (4 s, twice the ring's 2); under reduced motion the ring stays on, alone */
+.ls-nudge { position: relative; }
+.ls-nudge::after {
+  content: ''; position: absolute; inset: -6px; border: 3px solid var(--accent); border-radius: calc(var(--radius-btn) + 6px);
+  opacity: 0; pointer-events: none; animation: ls-nudge 2s ease-in-out infinite;
+}
+.ls-shine { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.ls-shine i {
+  position: absolute; top: -20%; bottom: -20%; left: 0; width: 60%; background: linear-gradient(90deg, transparent, var(--shine) 50%, transparent);
+  transform: translateX(-130%) skewX(-18deg); animation: ls-shine 4s ease-in-out infinite;
+}
+@keyframes ls-shine { 0% { transform: translateX(-130%) skewX(-18deg); } 22.5%, 100% { transform: translateX(200%) skewX(-18deg); } }
+@keyframes ls-nudge { 0%, 100% { opacity: 0; transform: scale(.94); } 50% { opacity: 1; transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-progress i, .ls-start-icon, .ls-menu svg, .ls-bar .ls-play, .ls-bar [data-act=next] { transition: none; }
+  .ls-start-main:hover .ls-start-icon { transform: none; }
+  .ls-nudge::after { animation: none; opacity: 1; }
+  .ls-shine { display: none; }
+  .ls-rise, .ls-note, .ls-turn, .ls-slide, .ls-continue { animation: ls-fade .1s backwards; }
+}
+@media print { .ls-bar, .ls-start, .ls-dev { display: none !important; } }

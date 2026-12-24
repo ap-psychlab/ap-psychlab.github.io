@@ -1,0 +1,334 @@
+/* Big Five Reunion: the characters (art palette, rig, poses, room activities) and the ?dev gallery.
+   The page, room and dialogs are in style.css. */
+
+:root {
+  /* ---------- Art palette (characters and scene only) ---------- */
+  --a-ink: #3B2A20;
+  --a-cheek: #E8907E;
+  --a-mouth: #8A3E30;
+
+  --a-skin-1: #F8DCC8;
+  --a-skin-2: #F2C6A0;
+  --a-skin-2b: #E8B88D;
+  --a-skin-3: #DDA477;
+  --a-skin-4: #B97A4E;
+  --a-skin-5: #8D5A36;
+  --a-skin-6: #5E3B24;
+
+  --a-hair-black: #2B211C;
+  --a-hair-dkbrown: #4A3122;
+  --a-hair-espresso: #33231A;
+  --a-hair-lightbrown: #A9794A;
+  --a-hair-auburn: #A0522D;
+  --a-hair-blond: #E2C26E;
+  --a-hair-gray: #9E978E;
+
+  --a-white: #F7F4EE;
+  --a-cream: #EFE2C8;
+  --a-silver: #C9CDD2;
+  --a-gold: #D6A23A;
+  --a-black: #2E2B2D;
+  --a-gray: #8C8C8F;
+  --a-charcoal: #46424A;
+  --a-brown: #7A5234;
+  --a-navy: #34476B;
+  --a-sky: #A9C6E0;
+  --a-khaki: #C9B48A;
+  --a-khaki-dk: #9C8A63;
+  --a-red: #C2453A;
+  --a-scrub: #6FA7B8;
+  --a-plum: #6E4F6B;
+  --a-mustard: #D9A93C;
+  --a-denim: #5878A6;
+  --a-teal: #4F9A94;
+  --a-steel: #7F95A8;
+  --a-forest: #4B6043;
+  --a-jeans: #4D6A92;
+  --a-jeans-lt: #7590B6;
+  --a-coral: #E07A65;
+  --a-cobalt: #2F4E84;
+  --a-oxford: #CFDDEA;
+  --a-leather: #4B4A50;
+  --a-olive: #8A8F4E;
+  --a-straw: #E3C278;
+  --a-lanyard: #3E6FA8;
+  --a-tag: #BE4135;
+  --a-bandage: #F3DCC0;
+
+  /* Patterns */
+  --a-tropic: #2F8F83;
+  --a-flower-1: #F6E3A1;
+  --a-flower-2: #E98A6B;
+  --a-vest: #9DB08A;
+  --a-vest-dk: #7D9069;
+  --a-midnight: #26355A;
+  --a-star: #F2CF5B;
+
+  /* Props */
+  --a-phone: #2E3440;
+  --a-screen: #8FB3D9;
+  --a-cup: #F7F4EE;
+  --a-kraft: #B98B5E;
+  --a-board: #B07B4A;
+  --a-paper: #FFFDF7;
+  --a-honey: #E0A12E;
+  --a-pencil: #F2C14E;
+  --a-eraser: #E89AA0;
+  --a-paint-1: #E07A65;
+  --a-paint-2: #4F9A94;
+  --a-paint-3: #8C6BB0;
+
+  /* Chairs */
+  --a-chair: #B08A63;
+  --a-chair-dk: #8F6B48;
+
+  /* Gym scene */
+  --a-wall: #EADFCB;
+  --a-wall-trim: #D3BE9C;
+  --a-wall-line: #B89D78;
+  --a-floor: #DDB27C;
+  --a-floor-line: #C89A62;
+  --a-court: #F7F4EE;
+  --a-door: #9DB6C8;
+  --a-door-glass: #DCE8F0;
+  --a-moon: #F7F4EE;
+  --a-maroon: #8E3B46;
+  --a-curtain: #8E3B46;
+  --a-curtain-dk: #742E38;
+  --a-stage: #A8774C;
+  --a-stage-dk: #86592F;
+  --a-speaker: #2E2B2D;
+  --a-deck: #46424A;
+  --a-record: #1F1C1E;
+  --a-tile-1: #3E3550;
+  --a-tile-2: #5D4E78;
+  --a-light-1: #F2CF5B;
+  --a-light-2: #E98A6B;
+  --a-light-3: #8FD3E0;
+  --a-bleacher: #C99A62;
+  --a-bleacher-dk: #A97E4F;
+  --a-glass: #DCE8F0;
+  --a-punch: #E0606A;
+}
+
+/* ---------- Character rig ----------
+   One element can't run two transform animations, so each motion has its own nested group:
+     .hop > .lean > .seat > .upper        .headPose > .head        .eyes-open > .blink > .look
+   A new motion on a part that already moves needs another group in the builder (characters.js).
+
+   Arm angles: rotate(a) turns the hanging arm to point toward (-sin a, cos a). On the arm at the
+   viewer's left (.armL) a positive angle swings it outward; on .armR a negative one does.
+     At rest        .armL 12deg, .fore -6deg       .armR -12deg, .fore 6deg
+     Hand to chin   .armR 60deg, .fore 107deg      .armL -60deg, .fore -107deg
+   The arms are too short to reach the eyes. */
+.guest .o { stroke: var(--a-ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+/* The builder sets transform-origin inline, in local px, so groups use the view box. A part that
+   turns or scales about its own middle (blink, shadow, light spots) needs fill-box, in a rule more
+   specific than this one. */
+.guest g { transform-box: view-box; }
+
+/* Hidden by default; shown by base or pose */
+.guest .legs-sit,
+.guest .m-open, .guest .m-wavy, .guest .eyes-happy { display: none; }
+
+/* Arms at rest */
+.guest .arm, .guest .fore, .guest .headPose, .guest .brows, .guest .lean, .guest .legR {
+  transition: transform .35s ease;
+}
+.guest .armL { transform: rotate(12deg); }
+.guest .armR { transform: rotate(-12deg); }
+.guest .armL .fore { transform: rotate(-6deg); }
+.guest .armR .fore { transform: rotate(6deg); }
+
+/* Idle loops (delays desynced per guest with --d) */
+.guest .upper { animation: rb-breathe 3.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes rb-breathe { 50% { transform: translateY(2.5px); } }
+
+.guest .head { animation: rb-sway 6.2s ease-in-out infinite; animation-delay: calc(var(--d, 0s) * 1.6); }
+@keyframes rb-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+.guest .blink { transform-box: fill-box; transform-origin: center;
+  animation: rb-blink 4.8s infinite; animation-delay: calc(var(--d, 0s) * 2.3); }
+@keyframes rb-blink { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+
+.guest .look { animation: rb-look 9s ease-in-out infinite; animation-delay: calc(var(--d, 0s) * 3.1); }
+@keyframes rb-look { 0%, 38%, 70%, 100% { transform: translateX(0); } 42%, 66% { transform: translateX(3px); } }
+
+/* ---------- Bases ---------- */
+.guest[data-base="sit"] .seat { transform: translateY(var(--sit)); }
+.guest[data-base="sit"] .legs-stand,
+.guest[data-base="sit"] .coat-skirt { display: none; }
+.guest[data-base="sit"] .legs-sit { display: inline; }
+
+.guest[data-base="lean"] .lean { transform: rotate(4deg); }
+.guest[data-base="lean"] .legR { transform: rotate(13deg); }
+
+/* ---------- Poses ---------- */
+/* Wave: right arm up, forearm waving */
+.guest[data-pose="wave"] .armR { transform: rotate(-118deg); }
+.guest[data-pose="wave"] .armR .fore { animation: rb-wave .45s ease-in-out infinite alternate; }
+@keyframes rb-wave { from { transform: rotate(-22deg); } to { transform: rotate(-66deg); } }
+
+/* Shrug: elbows bent, palms out, head tilt, brows up, wavy mouth */
+.guest[data-pose="shrug"] .armL { transform: rotate(28deg); }
+.guest[data-pose="shrug"] .armL .fore { transform: rotate(72deg); }
+.guest[data-pose="shrug"] .armR { transform: rotate(-28deg); }
+.guest[data-pose="shrug"] .armR .fore { transform: rotate(-72deg); }
+.guest[data-pose="shrug"] .headPose { transform: rotate(-8deg); }
+.guest[data-pose="shrug"] .brows { transform: translateY(-5px); }
+.guest[data-pose="shrug"] .m-def { display: none; }
+.guest[data-pose="shrug"] .m-wavy { display: inline; }
+
+/* Cheer: both arms up and pumping, hopping, happy eyes, open mouth */
+.guest[data-pose="cheer"] .armL { transform: rotate(140deg); }
+.guest[data-pose="cheer"] .armR { transform: rotate(-140deg); }
+.guest[data-pose="cheer"] .armL .fore { animation: rb-pumpL .35s ease-in-out infinite alternate; }
+.guest[data-pose="cheer"] .armR .fore { animation: rb-pumpR .35s ease-in-out infinite alternate; }
+@keyframes rb-pumpL { from { transform: rotate(-4deg); } to { transform: rotate(22deg); } }
+@keyframes rb-pumpR { from { transform: rotate(4deg); } to { transform: rotate(-22deg); } }
+.guest[data-pose="cheer"] .hop { animation: rb-hop .7s ease-in-out infinite; }
+@keyframes rb-hop { 0%, 70%, 100% { transform: translateY(0); } 35% { transform: translateY(-28px); } }
+.guest .shadow { transform-box: fill-box; transform-origin: center; }
+.guest[data-pose="cheer"] .shadow { animation: rb-shadow .7s ease-in-out infinite; }
+@keyframes rb-shadow { 0%, 70%, 100% { transform: scale(1); } 35% { transform: scale(.7); opacity: .5; } }
+.guest[data-pose="cheer"] .brows { transform: translateY(-4px); }
+.guest[data-pose="cheer"] .m-def, .guest[data-pose="cheer"] .eyes-open { display: none; }
+.guest[data-pose="cheer"] .m-open, .guest[data-pose="cheer"] .eyes-happy { display: inline; }
+
+/* Cross: arms folded over the chest, hands tucked */
+.guest[data-pose="cross"] .armL { transform: rotate(8deg); }
+.guest[data-pose="cross"] .armL .fore { transform: rotate(-112deg); }
+.guest[data-pose="cross"] .armR { transform: rotate(-8deg); }
+.guest[data-pose="cross"] .armR .fore { transform: rotate(112deg); }
+.guest[data-pose="cross"] .hand, .guest[data-pose="cross"] .prop { display: none; }
+
+/* Jax's left arm stays in its sling whatever the pose */
+.guest[data-sling] .armL { transform: rotate(6deg) !important; }
+.guest[data-sling] .armL .fore { transform: rotate(-96deg) !important; animation: none !important; }
+.guest[data-sling] .armL .hand { display: inline !important; }
+
+/* ---------- Room activities (data-act) ----------
+   Each activity sets a still pose (used under reduced motion) and a loop. */
+
+/* Kim: waves at people coming in */
+.guest[data-act="greet"] .armR { transform: rotate(-118deg); animation: rb-greet-arm 4.5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.guest[data-act="greet"] .armR .fore { transform: rotate(-30deg); animation: rb-greet-fore 4.5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes rb-greet-arm { 0%, 55%, 100% { transform: rotate(-12deg); } 12%, 42% { transform: rotate(-118deg); } }
+@keyframes rb-greet-fore { 0%, 55%, 100% { transform: rotate(6deg); } 12%, 22%, 32%, 42% { transform: rotate(-22deg); } 17%, 27%, 37% { transform: rotate(-66deg); } }
+
+/* Benny: scratches with one hand, pumps the other, nods to the beat */
+.guest[data-act="dj"] .armR { transform: rotate(-15deg); }
+.guest[data-act="dj"] .armR .fore { transform: rotate(100deg); animation: rb-scratch .5s ease-in-out infinite alternate; }
+@keyframes rb-scratch { from { transform: rotate(86deg); } to { transform: rotate(114deg); } }
+.guest[data-act="dj"] .armL { transform: rotate(150deg); animation: rb-pump-arm .5s ease-in-out infinite alternate; }
+@keyframes rb-pump-arm { from { transform: rotate(138deg); } to { transform: rotate(160deg); } }
+.guest[data-act="dj"] .armL .fore { transform: rotate(15deg); }
+.guest[data-act="dj"] .headPose { animation: rb-nod .5s ease-in-out infinite alternate; }
+@keyframes rb-nod { from { transform: rotate(0); } to { transform: translateY(3px) rotate(3deg); } }
+
+/* Jax: disco point with his free arm, bouncing */
+.guest[data-act="dance-wild"] .armR { transform: rotate(-150deg); animation: rb-disco-arm 1s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.guest[data-act="dance-wild"] .armR .fore { transform: rotate(-8deg); animation: rb-disco-fore 1s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes rb-disco-arm { 0%, 40%, 100% { transform: rotate(-150deg); } 50%, 90% { transform: rotate(-30deg); } }
+@keyframes rb-disco-fore { 0%, 40%, 100% { transform: rotate(-8deg); } 50%, 90% { transform: rotate(60deg); } }
+.guest[data-act="dance-wild"] .hop { animation: rb-bounce .5s ease-in-out infinite alternate; }
+@keyframes rb-bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+.guest[data-act="dance-wild"] .headPose { animation: rb-headbob 1s ease-in-out infinite alternate; }
+@keyframes rb-headbob { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+
+/* June: sways with both arms up */
+.guest[data-act="free-dance"] .lean { animation: rb-sway-body 1.6s ease-in-out infinite alternate; }
+@keyframes rb-sway-body { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.guest[data-act="free-dance"] .armL { transform: rotate(135deg); animation: rb-flowL 1.6s ease-in-out infinite alternate; }
+.guest[data-act="free-dance"] .armR { transform: rotate(-135deg); animation: rb-flowR 1.6s ease-in-out infinite alternate; }
+@keyframes rb-flowL { from { transform: rotate(120deg); } to { transform: rotate(150deg); } }
+@keyframes rb-flowR { from { transform: rotate(-150deg); } to { transform: rotate(-120deg); } }
+.guest[data-act="free-dance"] .armL .fore { transform: rotate(25deg); animation: rb-flowFL .8s ease-in-out infinite alternate; }
+.guest[data-act="free-dance"] .armR .fore { transform: rotate(-25deg); animation: rb-flowFR .8s ease-in-out infinite alternate; }
+@keyframes rb-flowFL { from { transform: rotate(5deg); } to { transform: rotate(40deg); } }
+@keyframes rb-flowFR { from { transform: rotate(-40deg); } to { transform: rotate(-5deg); } }
+.guest[data-act="free-dance"] .headPose { transform: rotate(4deg); animation: rb-headbob 1.6s ease-in-out infinite alternate-reverse; }
+
+/* Marcus: talks with his free hand */
+.guest[data-act="pitch"] .armL { transform: rotate(32deg); animation: rb-talkA 1.3s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.guest[data-act="pitch"] .armL .fore { transform: rotate(80deg); animation: rb-talkF 1.3s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes rb-talkA { 0%, 100% { transform: rotate(25deg); } 30% { transform: rotate(42deg); } 60% { transform: rotate(30deg); } }
+@keyframes rb-talkF { 0%, 100% { transform: rotate(70deg); } 30% { transform: rotate(100deg); } 60% { transform: rotate(60deg); } }
+.guest[data-act="pitch"] .headPose { animation: rb-talkhead 2.6s ease-in-out infinite alternate; }
+@keyframes rb-talkhead { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+/* Gil: leans with arms crossed (base and pose set by the room), taps a foot */
+.guest[data-act="lean-cross"] .legL { animation: rb-tap 1.4s ease-in-out infinite; }
+@keyframes rb-tap { 0%, 30%, 60%, 100% { transform: translateY(0); } 15%, 45% { transform: translateY(-5px); } }
+
+/* Amara: hands clasped, gazing up */
+.guest[data-act="stargaze"] .armL { transform: rotate(-10deg); }
+.guest[data-act="stargaze"] .armL .fore { transform: rotate(-50deg); }
+.guest[data-act="stargaze"] .armR { transform: rotate(10deg); }
+.guest[data-act="stargaze"] .armR .fore { transform: rotate(50deg); }
+.guest[data-act="stargaze"] .look { transform: translate(1px, -3px); animation: rb-lookup 8s ease-in-out infinite; }
+@keyframes rb-lookup { 0%, 100% { transform: translate(-2px, -3px); } 50% { transform: translate(3px, -4px); } }
+.guest[data-act="stargaze"] .headPose { animation: rb-tilt 8s ease-in-out infinite; }
+@keyframes rb-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+/* Theo: keeps checking his watch */
+.guest[data-act="watch"] .armL { transform: rotate(50deg); animation: rb-watchA 5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.guest[data-act="watch"] .armL .fore { transform: rotate(-150deg); animation: rb-watchF 5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes rb-watchA { 0%, 52%, 100% { transform: rotate(12deg); } 12%, 40% { transform: rotate(50deg); } }
+@keyframes rb-watchF { 0%, 52%, 100% { transform: rotate(-6deg); } 12%, 40% { transform: rotate(-150deg); } }
+.guest[data-act="watch"] .headPose { transform: rotate(-7deg); animation: rb-watchH 5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes rb-watchH { 0%, 52%, 100% { transform: rotate(0); } 14%, 38% { transform: rotate(-7deg); } }
+
+/* Hannah: sips her coffee */
+.guest[data-act="sip"] .armR { transform: rotate(60deg); animation: rb-sipA 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.guest[data-act="sip"] .armR .fore { transform: rotate(107deg); animation: rb-sipF 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes rb-sipA { 0%, 48%, 100% { transform: rotate(-12deg); } 14%, 34% { transform: rotate(60deg); } }
+@keyframes rb-sipF { 0%, 48%, 100% { transform: rotate(6deg); } 14%, 34% { transform: rotate(107deg); } }
+
+/* Sam: listens and nods */
+.guest[data-act="nod"] .headPose { animation: rb-nodslow 3s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes rb-nodslow { 0%, 45%, 100% { transform: rotate(0); } 10%, 30% { transform: translateY(3px) rotate(2deg); } 20% { transform: rotate(0); } }
+
+/* Alex: watches the room, shifting between chin on one hand, hands folded, chin on the other */
+.guest[data-act="people-watch"] .armL { transform: rotate(-60deg); animation: rb-pwLA 13s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.guest[data-act="people-watch"] .armL .fore { transform: rotate(-107deg); animation: rb-pwLF 13s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.guest[data-act="people-watch"] .armR { animation: rb-pwRA 13s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.guest[data-act="people-watch"] .armR .fore { animation: rb-pwRF 13s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.guest[data-act="people-watch"] .headPose { transform: rotate(-5deg); animation: rb-pwH 13s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes rb-pwLA { 0%, 30%, 100% { transform: rotate(-60deg); } 36%, 58% { transform: rotate(-15deg); } 64%, 94% { transform: rotate(12deg); } }
+@keyframes rb-pwLF { 0%, 30%, 100% { transform: rotate(-107deg); } 36%, 58% { transform: rotate(-65deg); } 64%, 94% { transform: rotate(-6deg); } }
+@keyframes rb-pwRA { 0%, 30%, 100% { transform: rotate(-12deg); } 36%, 58% { transform: rotate(15deg); } 64%, 94% { transform: rotate(60deg); } }
+@keyframes rb-pwRF { 0%, 30%, 100% { transform: rotate(6deg); } 36%, 58% { transform: rotate(65deg); } 64%, 94% { transform: rotate(107deg); } }
+@keyframes rb-pwH { 0%, 30%, 100% { transform: rotate(-5deg); } 36%, 58% { transform: rotate(0deg); } 64%, 94% { transform: rotate(5deg); } }
+.guest[data-act="people-watch"] .look { animation: rb-scan 7s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes rb-scan { 0%, 18%, 100% { transform: translateX(-3px); } 28%, 52% { transform: translateX(3px); } 62%, 88% { transform: translate(0, 1px); } }
+
+/* Any container with .paused holds its guests still where they are (the gallery's "Animate" off,
+   the reunion photo; the room has its own .room.paused) */
+.paused .guest, .paused .guest * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .guest, .guest * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Dev gallery ---------- */
+.rb-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.gal-controls .row { margin-bottom: 8px; }
+.gal-controls .lbl { font-weight: 700; color: var(--heading); min-width: 56px; }
+.gal-controls .btn[aria-pressed="true"] { background-color: var(--btn); color: var(--bg); }
+.gal-controls label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+
+.gal {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.gcard { padding: 8px 8px 12px; text-align: center; }
+.gcard svg { display: block; width: 100%; height: auto; background: var(--bg-alt); border-radius: 8px; }
+.gcard h3 { margin: 8px 0 0; }
+.gcard p { margin: 0; font-size: .9rem; }
+.gcard .job { color: var(--muted); }
+.gcard .traits { font-variant-numeric: lining-nums tabular-nums; color: var(--text); }
+.gal:not([data-base="sit"]) .g-chair { display: none; }

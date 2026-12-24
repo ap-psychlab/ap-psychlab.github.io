@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Climb · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<meta property="og:image" content="https://ap-psychlab.github.io/review/sky-climb/assets/card.webp">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/results.css">
+<link rel="stylesheet" href="../../shared/topic-picker.css">
+<link rel="stylesheet" href="../../shared/question-extras.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/terms.js" defer></script>
+<script src="../../shared/data/questions.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="../../shared/results.js" defer></script>
+<script src="../../shared/topic-picker.js" defer></script>
+<script src="../../shared/figures.js" defer></script>
+<script src="../../shared/term-help.js" defer></script>
+<script src="../../shared/question-notice.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar" aria-label="Site"></nav>
+<header class="topbar" data-interactive="sky-climb">
+  <div class="topbar-inner">
+    <div class="brand"><h1>Sky Climb</h1></div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="results"></button>
+      <button class="icon-btn" type="button" data-ui="fullscreen" data-target="game"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p class="hint">Climb the floating islands from the forest floor to the treasure at 500 ft. Lanterns with a ? sign ask questions, and every lantern you light becomes your checkpoint. Click the scene, then use the left and right arrow keys (or A / D) to run and Space, W or the up arrow to jump: hold for a higher jump, tap for a hop. Hold Shift to walk, and press R to return to your last lantern. On a phone, use the buttons below the scene.</p>
+
+  <section class="card game" id="game" aria-label="Game">
+    <div class="hud">
+      <div class="hud-alt"><strong id="alt">0 ft</strong><span id="zone">Forest floor</span></div>
+      <div class="hud-right">
+        <ol class="pips" id="pips" aria-label="Questions: none answered yet"></ol>
+        <button class="icon-btn" type="button" id="restartBtn" aria-label="Start a new climb" title="Start a new climb" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      </div>
+    </div>
+    <div id="view" tabindex="0" role="application" aria-label="Sky Climb game. Left and right arrows run, space jumps, shift walks, R returns to the last lantern.">
+      <canvas id="cv" width="512" height="320"></canvas>
+      <div class="gate" id="gate"><span id="gateText">Loading art…</span></div>
+    </div>
+    <div class="touch" aria-label="Touch controls">
+      <div class="lr">
+        <button type="button" id="tl" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4.5 4.5 12 17 19.5z"/></svg></button>
+        <button type="button" id="tr" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 19.5 12 7 19.5z"/></svg></button>
+      </div>
+      <button type="button" id="tj" aria-label="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17 12 4.5 19.5 17z"/></svg></button>
+    </div>
+    <div class="row controls">
+      <span id="topicSummary">All topics</span>
+      <button class="btn alt" id="topicsBtn" type="button" aria-haspopup="dialog">Choose topics</button>
+      <button class="btn ghost" id="warpBtn" type="button">Back to last lantern</button>
+      <button class="btn ghost" id="resultsBtn" type="button" hidden>Climb results</button>
+    </div>
+    <div class="platforming">
+      <span id="levelL">Platforming difficulty</span>
+      <div class="segmented" id="levelSeg" role="group" aria-labelledby="levelL" aria-describedby="levelHint">
+        <button type="button" data-level="normal" aria-pressed="true">Normal</button>
+        <button type="button" data-level="hard" aria-pressed="false">Hard</button>
+      </div>
+      <p class="hint" id="levelHint">Changes only the jumps: Hard has wider gaps and smaller islands. The questions are the same on both, and each keeps its own climb.</p>
+    </div>
+    <p class="hint" id="note"></p>
+    <p class="hint center">Questions, grouped by lantern: a number is one you haven't reached, a check <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg></span> is answered correctly, a cross <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></span> is missed.</p>
+  </section>
+
+  <!-- Test tools: shown only with ?dev in the address -->
+  <section class="card dev" id="dev" aria-label="Test tools" hidden>
+    <div class="row" id="devJumps" aria-label="Jump to an altitude"></div>
+    <div class="row">
+      <label><input type="checkbox" id="devNoQ">Questions off</label>
+      <label><input type="checkbox" id="devBox">Collision box and physics</label>
+      <label><input type="checkbox" id="devRim" checked>Moonlit rim</label>
+    </div>
+    <fieldset class="dev-layout">
+      <legend>Questions at each lantern (0–3, at most 12)</legend>
+      <div class="row" id="devLayoutSel"></div>
+      <div class="row"><span id="devTotal"></span><button class="btn ghost" id="devApply" type="button">New climb with this layout</button></div>
+      <p class="dev-line" id="devLine"></p>
+    </fieldset>
+    <fieldset class="dev-layout dev-diff">
+      <legend>Platforming difficulty (Rebuild starts a new climb on the same seed)</legend>
+      <div class="row">
+        <label for="devPreset">Preset</label><select id="devPreset"></select>
+        <button class="btn ghost" id="devRebuild" type="button">Rebuild</button><span id="devPlaying"></span>
+      </div>
+      <div class="dev-tables">
+        <table><thead><tr><th scope="col">Setting</th><th scope="col">Ground</th><th scope="col">Summit</th></tr></thead><tbody id="devDiffRows"></tbody></table>
+      </div>
+      <p class="hint center" id="devSpare"></p>
+      <p class="dev-line" id="devDiffLine"></p>
+    </fieldset>
+    <div class="row" id="devStops" aria-label="Answer a lantern's questions correctly"></div>
+    <p class="dev-line" id="devOut"></p>
+  </section>
+
+  <!-- ---------- Question ---------- -->
+  <dialog class="sc-dialog" id="qDialog" aria-labelledby="qTitle">
+    <div class="sc-dlg-head">
+      <h2 id="qTitle" tabindex="-1">Question 1</h2>
+      <span id="qWhere"></span>
+    </div>
+    <div class="sc-dlg-body q-body">
+      <div class="q-main">
+        <p class="stem" id="stem"></p>
+        <div class="q-figure" id="qFigure" hidden></div>
+        <ol class="choices" id="choices" aria-label="Answer choices"></ol>
+        <p class="hint-box" id="hintBox" hidden></p>
+        <div class="explain" id="explain" hidden></div>
+        <p class="q-notice" id="qNotice" hidden></p>
+      </div>
+      <aside class="card term-help" id="termHelp" aria-label="Terms used in this question" hidden></aside>
+    </div>
+    <div class="sc-dlg-foot">
+      <div class="row">
+        <button class="btn ghost" id="hintBtn" type="button" aria-expanded="false" aria-controls="hintBox">Show hint</button>
+        <button class="btn" id="contBtn" type="button" disabled>Keep climbing</button>
+      </div>
+      <p class="hint" id="qTip"></p>
+    </div>
+  </dialog>
+
+  <!-- ---------- Summit results ---------- -->
+  <dialog class="sc-dialog" id="winDialog" aria-labelledby="winH">
+    <div class="sc-dlg-head">
+      <h2 id="winH" tabindex="-1">You reached the summit!</h2>
+    </div>
+    <div class="sc-dlg-body">
+      <p id="winText"></p>
+      <div class="stats" id="winStats" aria-label="Climb results"></div>
+      <p class="win-best" id="winBest" hidden></p>
+      <ol class="res-list" id="winList" aria-label="Your answers"></ol>
+    </div>
+    <div class="sc-dlg-foot">
+      <div class="row">
+        <button class="btn ghost" id="stayBtn" type="button">Stay at the summit</button>
+        <button class="btn alt" id="winTopicsBtn" type="button" aria-haspopup="dialog">Change topics</button>
+        <button class="btn" id="againBtn" type="button">Play again</button>
+      </div>
+    </div>
+  </dialog>
+
+</main>
+</body>
+</html>

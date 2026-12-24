@@ -1,0 +1,74 @@
+/* The Neuron — the two looks' art palettes (read by look.js), and the look buttons in the settings popover. Each look has
+   the same names; look.js lists what each is for. The page around the stage uses theme.css's tokens, never these. */
+
+:root {
+  /* art palette: Ink (a pen drawing on paper; the default) */
+  --ink-paper: #F1E6D0;
+  --ink-grain: #503214;      /* the paper's speckle, very faint */
+  --ink-vignette: #78501E;   /* darkens the paper toward its corners */
+  --ink-fade: #F1E6D0;       /* a part faded back goes toward this */
+  --ink-cell: #2A1C14;
+  --ink-my: #E6C988;         /* the myelin sheath's fill */
+  --ink-my-edge: #2A1C14;
+  --ink-nuc: #F1E6D0;
+  --ink-glia: #7C6A58;
+  --ink-signal: #D8432A;     /* the message; positive charge */
+  --ink-cool: #2D6A94;       /* rest; negative charge */
+  --ink-refr: #8D8779;       /* the refractory stretch (always hatched) */
+  --ink-gold: #B07A10;       /* the threshold */
+  --ink-pos-out: #D8432A;
+  --ink-neg-out: #2D6A94;
+  --ink-pos-in: #D8432A;
+  --ink-neg-in: #2D6A94;
+  --ink-tube: #FFFFFF;       /* the inside of the axon, close up */
+  --ink-wall: #2A1C14;
+  --ink-text: #2A1C14;
+  --ink-muted: #5E4A3A;
+  --ink-in-text: #2A1C14;    /* text inside the axon */
+  --ink-in-muted: #5E4A3A;
+  --ink-halo: #FFFFFF;       /* under a label, so it reads on top of lines */
+  --ink-chip: #FFFFFF;       /* the legend's swatches sit on this */
+
+  /* art palette: Stain (a dark cell on an amber slide) */
+  --stain-paper: #E3A944;
+  --stain-bg-1: #F4CA6A;     /* the slide's light, from its middle out */
+  --stain-bg-2: #DFA23C;
+  --stain-bg-3: #B87A22;
+  --stain-blot-dark: #783C00;
+  --stain-blot-light: #FFEBAA;
+  --stain-back: #603408;     /* the cells out of focus behind */
+  --stain-grain: #3C1E00;
+  --stain-fade: #D69C3C;
+  --stain-cell: #1D120A;
+  --stain-my: #5B3A17;
+  --stain-my-edge: #1D120A;
+  --stain-nuc: #C98F30;
+  --stain-glia: #6E4A1C;
+  --stain-signal: #FFF1BE;
+  --stain-cool: #2A7C86;
+  --stain-refr: #7B6E5A;
+  --stain-gold: #FFD467;
+  --stain-pos-out: #8A1C0C;
+  --stain-neg-out: #0F4350;
+  --stain-pos-in: #FFE08A;
+  --stain-neg-in: #8FD3D6;
+  --stain-tube: #2A1A0E;
+  --stain-wall: #150C06;
+  --stain-text: #1D120A;
+  --stain-muted: #3F2A14;
+  --stain-in-text: #FBEBC8;
+  --stain-in-muted: #D9BE8C;
+  --stain-halo: #ECB450;
+  --stain-chip: #2A1A0E;
+}
+
+/* ---------- Settings: the look buttons ---------- */
+.look-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.look-btn {
+  display: grid; gap: 6px; min-height: 40px; padding: 8px 10px; text-align: left;
+  border: 1px solid var(--btn); border-radius: var(--radius-btn); background-color: transparent;
+  color: var(--heading); font: 700 .95rem var(--font-body); cursor: pointer;
+}
+.look-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--btn); }
+.look-btn[aria-pressed="true"]::after { content: 'Selected'; font-size: .8rem; font-weight: 400; color: var(--text); }
+.look-swatch { display: block; height: 28px; border-radius: 6px; border: 1px solid var(--border); }

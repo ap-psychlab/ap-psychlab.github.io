@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Search · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<meta property="og:image" content="https://ap-psychlab.github.io/review/word-search/assets/card.webp">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/results.css">
+<link rel="stylesheet" href="../../shared/topic-picker.css">
+<link rel="stylesheet" href="../../shared/term-picker.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/terms.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="../../shared/results.js" defer></script>
+<script src="../../shared/topic-picker.js" defer></script>
+<script src="../../shared/term-picker.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar wide" aria-label="Site"></nav>
+<header class="topbar wide" data-interactive="word-search">
+  <div class="topbar-inner">
+    <div class="brand"><h1>Word Search</h1></div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="results"></button>
+      <button class="icon-btn" type="button" data-ui="print" aria-haspopup="dialog"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="hint">Use the clues to work out which terms are hidden in the grid. Drag across a word, or tap its first and last letter. On a keyboard, use the arrow keys and press Enter at each end (Esc cancels).</p>
+
+  <div class="summary">
+    <div class="summary-text">
+      <h2 class="summary-title" id="sumTitle" hidden></h2>
+      <span class="summary-setup" id="sumSetup"></span>
+    </div>
+    <div class="row">
+      <button class="btn alt" id="newBtn" type="button" aria-haspopup="dialog">New puzzle…</button>
+      <button class="btn ghost" id="giveUpBtn" type="button">Give up</button>
+    </div>
+  </div>
+  <p class="note" id="note" aria-live="polite"></p>
+
+  <div class="split" id="split">
+    <section class="card board" id="board" aria-label="Word search">
+      <div class="board-fit" id="boardFit">
+        <div class="grid-wrap" id="gridWrap">
+          <div class="grid" id="grid" role="grid" tabindex="0" aria-label="Letter grid. Use arrow keys to move, Enter or Space to mark the first and last letter, Escape to cancel."></div>
+          <svg class="overlay" id="overlay" aria-hidden="true"></svg>
+        </div>
+        <div class="stats" id="stats" aria-label="Progress">
+          <div class="stat"><span>Found</span><strong id="foundV">0 / 0</strong></div>
+          <div class="stat" id="hintsStat"><span>Hints</span><strong id="hintsV">0</strong></div>
+        </div>
+        <!-- Match the clue, when the clues are under the board (script.js, "Match the clue") -->
+        <div class="ask-bar" id="askBar" hidden><button class="btn" id="askBarBtn" type="button" aria-haspopup="dialog"></button></div>
+        <button class="btn ghost size-reset" id="sizeReset" type="button" hidden>Reset size</button>
+        <div class="done" id="done" hidden>
+          <h2 id="doneHead">Puzzle complete!</h2>
+          <p id="doneText"></p>
+          <p class="result-line" id="doneLine" hidden></p>
+          <div class="row">
+            <button class="btn" id="againBtn" type="button">Play again</button>
+            <button class="btn alt" id="changeBtn" type="button" aria-haspopup="dialog">Change topics</button>
+            <button class="btn ghost" id="mixBtn" type="button" aria-haspopup="dialog" hidden>Compare mix-ups</button>
+          </div>
+        </div>
+        <div class="sizer state-layer" id="sizer" role="slider" tabindex="0" aria-label="Board size" title="Drag to resize the board. Double-click for the automatic size." hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 4 4 14M14 9l-5 5"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card side clues-card" id="cluesCard" aria-labelledby="cluesHead">
+      <h2 id="cluesHead">Clues</h2>
+      <p class="hint" id="cluesHint">Each term you find is revealed here, colored to match its spot in the grid.</p>
+      <div class="ask" id="ask" tabindex="-1" hidden>
+        <p id="askQ"></p>
+        <p class="ask-msg" id="askMsg"></p>
+      </div>
+      <div class="clues" id="clues"></div>
+    </aside>
+  </div>
+
+  <!-- Too few terms fit the grid: takes the board's place (script.js, showBoard) -->
+  <section class="card empty-card" id="empty" aria-labelledby="emptyHead" hidden>
+    <h2 id="emptyHead">Not enough terms</h2>
+    <p id="emptyText"></p>
+    <button class="btn" id="emptyBtn" type="button" aria-haspopup="dialog">Choose topics</button>
+  </section>
+
+  <!-- ?dev only: test tools (script.js, "Developer tools") -->
+  <section class="card dev" id="devCard" aria-labelledby="devHead" hidden>
+    <h2 id="devHead">Developer tools</h2>
+    <p class="hint">Shown with ?dev only. Nothing here is saved or written to the address.</p>
+    <div class="ctl">
+      <span class="ctl-label" id="pvBigL">Clues</span>
+      <div class="segmented" role="group" aria-labelledby="pvBigL" data-pv="big">
+        <button type="button" data-v="auto" aria-pressed="true">Beside, below when letters get small</button>
+        <button type="button" data-v="beside" aria-pressed="false">Always beside</button>
+        <button type="button" data-v="below25" aria-pressed="false">Below for boards 25+ wide</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="pvMinL">Smallest letters</span>
+      <div class="segmented" role="group" aria-labelledby="pvMinL" data-pv="minFont">
+        <button type="button" data-v="14" aria-pressed="true">14px</button>
+        <button type="button" data-v="16" aria-pressed="false">16px</button>
+        <button type="button" data-v="18" aria-pressed="false">18px</button>
+        <button type="button" data-v="20" aria-pressed="false">20px</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="pvHlL">Found words in dark mode</span>
+      <div class="segmented" role="group" aria-labelledby="pvHlL" data-pv="darkHl">
+        <button type="button" data-v="pastel" aria-pressed="true">Soft pastels</button>
+        <button type="button" data-v="deep" aria-pressed="false">Deep colors (v1, v2)</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="pvSizesL">Size readout</span>
+      <div class="segmented" role="group" aria-labelledby="pvSizesL" data-pv="sizes">
+        <button type="button" data-v="on" aria-pressed="true">Show</button>
+        <button type="button" data-v="off" aria-pressed="false">Hide</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="pvLongL">Printed clues</span>
+      <div class="segmented" role="group" aria-labelledby="pvLongL" data-pv="longClues">
+        <button type="button" data-v="off" aria-pressed="true">The board's clues</button>
+        <button type="button" data-v="on" aria-pressed="false">Longest clues in the bank</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="pvSheetL">Print sheet</span>
+      <div class="segmented" role="group" aria-labelledby="pvSheetL" data-pv="sheet">
+        <button type="button" data-v="off" aria-pressed="true">Hide</button>
+        <button type="button" data-v="on" aria-pressed="false">Show print sheet</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="pvDirsL">Hidden words</span>
+      <div class="segmented" role="group" aria-labelledby="pvDirsL" data-pv="dirs">
+        <button type="button" data-v="off" aria-pressed="true">Hide</button>
+        <button type="button" data-v="on" aria-pressed="false">Outline with directions</button>
+      </div>
+    </div>
+
+    <p class="ctl-label">Quick boards (skip the dialog; same difficulty and topics)</p>
+    <div class="row" id="quick"></div>
+    <div class="row">
+      <button class="btn ghost" type="button" id="findOne">Find one word</button>
+      <button class="btn ghost" type="button" id="findAllButOne">Find all but one</button>
+      <button class="btn ghost" type="button" id="overlap3">Overlap test: 3 words</button>
+      <button class="btn ghost" type="button" id="overlap4">Overlap test: 4 words</button>
+    </div>
+    <div class="ctl">
+      <label class="ctl-label" for="codeIn">Deal a board code</label>
+      <input class="text-input code-input" id="codeIn" inputmode="numeric" autocomplete="off">
+      <button class="btn alt" type="button" id="codeGo">Deal</button>
+    </div>
+    <p class="ctl-label">The link this board writes</p>
+    <p class="readout" id="linkOut"></p>
+    <p class="ctl-label">Last deal</p>
+    <p class="readout" id="dealOut"></p>
+  </section>
+</main>
+
+<!-- Setup dialog: "New puzzle…" -->
+<dialog class="modal" id="setup" aria-labelledby="setupTitle">
+  <div class="modal-head">
+    <h2 id="setupTitle">New puzzle</h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"></button>
+  </div>
+  <div class="modal-body">
+    <div class="field">
+      <label class="field-label" for="titleIn">Title <span class="hint">(optional)</span></label>
+      <input class="text-input" id="titleIn" maxlength="60" autocomplete="off" aria-describedby="titleNote titleErr">
+      <p class="field-note" id="titleNote">Shown above the puzzle and on the printed sheet. Up to 60 characters.</p>
+      <p class="field-error" id="titleErr" hidden>Choose a different title.</p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="levelL">Difficulty</span>
+      <div class="segmented seg-fit" role="group" aria-labelledby="levelL" id="levelSeg">
+        <button type="button" data-level="easy" aria-pressed="false">Easy</button>
+        <button type="button" data-level="medium" aria-pressed="true">Medium</button>
+        <button type="button" data-level="hard" aria-pressed="false">Hard</button>
+      </div>
+      <p class="field-note" id="levelNote"></p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="sizeL">Size</span>
+      <div class="presets" role="group" aria-labelledby="sizeL" id="presets"></div>
+      <div class="custom-row" id="customRow" hidden>
+        <span class="stepper-field">Width
+          <span class="stepper"><button type="button" data-step="w:-1" aria-label="Narrower">−</button><input id="wIn" type="number" inputmode="numeric" aria-label="Width in letters"><button type="button" data-step="w:1" aria-label="Wider">+</button></span>
+        </span>
+        <span class="times" aria-hidden="true">×</span>
+        <span class="stepper-field">Height
+          <span class="stepper"><button type="button" data-step="h:-1" aria-label="Shorter">−</button><input id="hIn" type="number" inputmode="numeric" aria-label="Height in letters"><button type="button" data-step="h:1" aria-label="Taller">+</button></span>
+        </span>
+      </div>
+      <p class="field-note" id="sizeNote"></p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="countL">Number of terms</span>
+      <span class="stepper" role="group" aria-labelledby="countL"><button type="button" data-step="count:-1" aria-label="Fewer terms">−</button><input id="countIn" type="number" inputmode="numeric" aria-label="Number of terms" aria-describedby="countNote"><button type="button" data-step="count:1" aria-label="More terms">+</button></span>
+      <p class="field-note" id="countNote"></p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="hintsL">Hints</span>
+      <div class="segmented seg-fit" role="group" aria-labelledby="hintsL" id="hintsSeg">
+        <button type="button" data-hints="on" aria-pressed="true">On</button>
+        <button type="button" data-hints="off" aria-pressed="false">Off</button>
+      </div>
+      <p class="field-note">With hints on, each clue has a hint button: show the term, or show the area it's in.</p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="matchL">Match the clue</span>
+      <div class="segmented seg-fit" role="group" aria-labelledby="matchL" id="matchSeg">
+        <button type="button" data-match="on" aria-pressed="false">On</button>
+        <button type="button" data-match="off" aria-pressed="true">Off</button>
+      </div>
+      <p class="field-note">After finding each word, pick the clue it answers. For learning what the terms mean, not only spotting them.</p>
+    </div>
+    <div class="field">
+      <span class="field-label">Terms come from</span>
+      <div class="source-box">
+        <p id="srcLabel"></p>
+        <div class="row">
+          <button class="btn alt" type="button" id="srcTopicsBtn" aria-haspopup="dialog">Choose topics</button>
+          <button class="btn ghost" type="button" id="srcTermsBtn" aria-haspopup="dialog">Choose terms…</button>
+          <button class="btn ghost" type="button" id="srcUseTopicsBtn" hidden>Use topics instead</button>
+        </div>
+      </div>
+    </div>
+    <div class="row modal-actions">
+      <button class="btn" type="button" id="startBtn">Start puzzle</button>
+      <button class="btn ghost" type="button" data-ui="close">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Print options: the title bar's print icon (script.js, "Printing") -->
+<dialog class="modal" id="printOpts" aria-labelledby="printOptsTitle">
+  <div class="modal-head">
+    <h2 id="printOptsTitle">Print</h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"></button>
+  </div>
+  <div class="modal-body">
+    <p class="print-empty" id="printEmpty" hidden>There's no puzzle to print yet. Choose topics or terms that fit the grid first.</p>
+    <div class="field">
+      <span class="field-label" id="poBankL">Word bank</span>
+      <div class="segmented seg-fit" role="group" aria-labelledby="poBankL" data-opt="bank">
+        <button type="button" data-v="on" aria-pressed="false">On</button>
+        <button type="button" data-v="off" aria-pressed="true">Off</button>
+      </div>
+      <p class="field-note">An alphabetical list of the hidden terms at the bottom of the sheet.</p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="poKeyL">Answer key</span>
+      <div class="segmented seg-fit" role="group" aria-labelledby="poKeyL" data-opt="key">
+        <button type="button" data-v="on" aria-pressed="false">On</button>
+        <button type="button" data-v="off" aria-pressed="true">Off</button>
+      </div>
+      <p class="field-note">Adds a page with every word outlined and each clue's term.</p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="poNameL">Name, date and period line</span>
+      <div class="segmented seg-fit" role="group" aria-labelledby="poNameL" data-opt="name">
+        <button type="button" data-v="on" aria-pressed="true">On</button>
+        <button type="button" data-v="off" aria-pressed="false">Off</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="field-label" id="poLinesL">Grid lines</span>
+      <div class="segmented seg-fit" role="group" aria-labelledby="poLinesL" data-opt="lines">
+        <button type="button" data-v="on" aria-pressed="false">On</button>
+        <button type="button" data-v="off" aria-pressed="true">Off</button>
+      </div>
+      <p class="field-note">Light gray lines between the letters.</p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="poLargeL">Large print</span>
+      <div class="segmented seg-fit" role="group" aria-labelledby="poLargeL" data-opt="large">
+        <button type="button" data-v="on" aria-pressed="false">On</button>
+        <button type="button" data-v="off" aria-pressed="true">Off</button>
+      </div>
+      <p class="field-note">Bigger letters and clues. The clues may go on a second page.</p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="poBlanksL">Answer blanks</span>
+      <div class="segmented seg-fit" role="group" aria-labelledby="poBlanksL" data-opt="blanks">
+        <button type="button" data-v="on" aria-pressed="false">On</button>
+        <button type="button" data-v="off" aria-pressed="true">Off</button>
+      </div>
+      <p class="field-note">A line before each clue for writing the term. The answer key fills them in.</p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="poVersionsL">Different puzzles (class set)</span>
+      <span class="stepper" role="group" aria-labelledby="poVersionsL"><button type="button" data-versions="-1" aria-label="Fewer puzzles">−</button><input id="versionsIn" type="number" inputmode="numeric" min="1" max="40" aria-label="Number of different puzzles" aria-describedby="poVersionsNote"><button type="button" data-versions="1" aria-label="More puzzles">+</button></span>
+      <p class="field-note" id="poVersionsNote">Up to 40, so neighbors can't copy: the same clues and numbers, with the letters in different places. When each puzzle is one page, print on one side of the paper.</p>
+    </div>
+    <p class="field-note">Prints the puzzle on screen, without found words or hints, on US Letter paper.</p>
+    <div class="row modal-actions">
+      <button class="btn" type="button" id="printGo">Print</button>
+      <button class="btn ghost" type="button" data-ui="close">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="size-readout" id="sizes" aria-hidden="true" hidden></div>
+
+<!-- Hint menu: one popover, placed under the clue's hint button (script.js, "Hints") -->
+<!-- Match the clue: the question, when the clues are under the board -->
+<dialog class="modal" id="askDialog" aria-labelledby="askTitle">
+  <div class="modal-head">
+    <h2 id="askTitle"></h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"></button>
+  </div>
+  <div class="modal-body">
+    <p class="ask-msg" id="askDlgMsg"></p>
+    <ul class="ask-list" id="askList"></ul>
+  </div>
+</dialog>
+
+<!-- Match the clue: the terms the player mixed up, from the finished panel -->
+<dialog class="modal" id="mixDialog" aria-labelledby="mixTitle">
+  <div class="modal-head">
+    <h2 id="mixTitle">Compare mix-ups</h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"></button>
+  </div>
+  <div class="modal-body">
+    <p class="hint">You picked one term's clue for the other. How do they differ?</p>
+    <ul class="mix-list" id="mixList"></ul>
+  </div>
+</dialog>
+
+<div class="popover hint-menu" id="hintMenu" role="dialog" aria-labelledby="hintMenuTitle" hidden>
+  <p class="hint-menu-title" id="hintMenuTitle">Hint</p>
+  <button class="btn ghost" type="button" id="hmTerm">Show the term</button>
+  <button class="btn ghost" type="button" id="hmBox">Show where it is</button>
+</div>
+
+<!-- The printed sheet: built just before printing (script.js, "Printing"); shown only in print -->
+<div class="print-sheet" id="printSheet" aria-hidden="true" hidden></div>
+</body>
+</html>

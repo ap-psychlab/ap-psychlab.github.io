@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condition the Cat · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="config.js" defer></script>
+<script src="view.js" defer></script>
+<script src="engine.js" defer></script>
+<script src="machine.js" defer></script>
+<script src="cat.js" defer></script>
+<script src="tools.js" defer></script>
+<script src="props.js" defer></script>
+<script src="game.js" defer></script>
+<script src="meters.js" defer></script>
+<script src="coach.js" defer></script>
+<script src="checkpoint.js" defer></script>
+<script src="levels.js" defer></script>
+<script src="level-1.js" defer></script>
+<script src="flow.js" defer></script>
+<script src="bubbles.js" defer></script>
+<script src="debug.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar" aria-label="Site"></nav>
+<header class="topbar" data-interactive="condition-the-cat">
+  <div class="topbar-inner">
+    <div class="brand"><h1>Condition the Cat</h1></div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="sound"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <nav aria-label="Levels"><ol class="levels" id="levels"></ol></nav>
+  <p class="goal" id="goal" aria-live="polite"></p>
+
+  <div class="card">
+    <div class="scene" id="scene" data-theme="light">
+    <svg id="m" viewBox="0 0 900 660" tabindex="0" role="application" aria-roledescription="scene" aria-describedby="howLine" aria-label="A Rube Goldberg machine with a wall switch, switch pad, crank, see-saw with a cannon, a cuckoo clock that pops the balloon, and a padlocked cage door. The whole room is a cage. A cartoon cat wanders the floor in front, next to a potted plant and a cardboard box.">
+
+      <defs>
+        <g id="sail"><line x1="0" y1="0" x2="36" y2="0" style="stroke:var(--a-stock);stroke-width:3.4;stroke-linecap:round"/><rect x="9" y="-14" width="26" height="12.5" rx="1" style="fill:var(--a-sail);stroke:var(--a-frame);stroke-width:2"/><path d="M15.5 -14V-1.5M22 -14V-1.5M28.5 -14V-1.5M9 -7.7H35" style="fill:none;stroke:var(--a-frame);stroke-width:1.1"/></g>
+        <g id="sailD"><line x1="0" y1="0" x2="36" y2="0" style="stroke:var(--a-stock);stroke-width:3.4;stroke-linecap:round"/><rect x="9" y="-14" width="26" height="12.5" rx="1" style="fill:var(--a-sail-dk);stroke:var(--a-frame);stroke-width:2"/></g>
+        <g id="bolt"><circle r="8" style="fill:var(--a-spark);opacity:.4"/><polyline points="-10,0 -5,-4.5 -1,3.5 3,-4.5 7,2 11,0" style="fill:none;stroke:var(--a-ink);stroke-width:5.6;stroke-linejoin:round;stroke-linecap:round"/><polyline points="-10,0 -5,-4.5 -1,3.5 3,-4.5 7,2 11,0" style="fill:none;stroke:var(--a-spark);stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round"/></g>
+        <g id="flashG"><path d="M0-17V-10M0 10V17M-17 0H-10M10 0H17M-12-12L-7-7M12-12L7-7M-12 12L-7 7M12 12L7 7" style="fill:none;stroke:var(--a-ink);stroke-width:5;stroke-linecap:round"/><path d="M0-17V-10M0 10V17M-17 0H-10M10 0H17M-12-12L-7-7M12-12L7-7M-12 12L-7 7M12 12L7 7" style="fill:none;stroke:var(--a-spark);stroke-width:2.4;stroke-linecap:round"/><circle r="8" style="fill:var(--a-spark-hi);stroke:var(--a-ink);stroke-width:1.5"/><circle r="4" style="fill:var(--a-spark)"/></g>
+        <g id="pawsym"><ellipse cx="0" cy="4" rx="9" ry="7"/><circle cx="-10" cy="-5" r="3.6"/><circle cx="-3.5" cy="-11" r="3.6"/><circle cx="3.5" cy="-11" r="3.6"/><circle cx="10" cy="-5" r="3.6"/></g>
+        <filter id="catOutline" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="d"/><feFlood style="flood-color:var(--heading)" result="c"/><feComposite in="c" in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <pattern id="patCap" patternUnits="userSpaceOnUse" width="96" height="96"><rect width="96" height="96" style="fill:var(--bg)"/><path d="M6 10C22 -4 46 2 44 20C42 36 18 40 8 30C2 24 2 16 6 10Z" style="fill:var(--btn2)"/><path d="M60 52C76 44 96 54 92 70C88 86 66 90 58 78C52 70 52 58 60 52Z" style="fill:var(--btn2)"/><circle cx="64" cy="14" r="8" style="fill:var(--btn2)"/></pattern>
+      </defs>
+      <rect width="900" height="600" class="bgp"/>
+      <!-- the room is a cage: soft bars behind the machine -->
+      <g id="cageBars" aria-hidden="true" style="fill:none;stroke:var(--border);stroke-linecap:round">
+        <path d="M18 0V584M54 0V584M90 0V584M126 0V584M162 0V584M198 0V584M234 0V584M270 0V584M306 0V584M342 0V584M378 0V584M414 0V584M450 0V584M486 0V584M522 0V584M558 0V584M594 0V584M630 0V584M666 0V584M702 0V584M738 0V584M774 0V584M810 0V584M846 0V584M882 0V584" style="stroke-width:6.5;opacity:.55"/>
+        <path d="M0 8H900" style="stroke-width:12;opacity:.8"/><path d="M0 300H900" style="stroke-width:5;opacity:.45"/>
+      </g>
+      <rect y="584" width="900" height="76" style="fill:var(--card)"/>
+      <path d="M0 606H900M0 630H900M0 654H900" style="fill:none;stroke:var(--border);stroke-width:2"/>
+      <line x1="0" y1="584" x2="900" y2="584" stroke="var(--border)" stroke-width="2"/>
+
+      <!-- gear train from the ground crank up to the fan (behind the ramps) -->
+      <g id="gtrain"></g>
+
+      <!-- walls + ramps -->
+      <!-- ramp walls: same oblique slabs as the ramps (side, front, top) -->
+      <g id="rwalls">
+        <polygon class="se" points="37,98 44,87 44,289 37,300"/><polygon class="sf" points="31,98 37,98 37,300 31,300"/><polygon class="stp" points="31,98 37,98 44,87 38,87"/><line class="shl" x1="32.5" y1="101" x2="32.5" y2="297"/>
+        <polygon class="se" points="80,91 87,80 87,86 80,97"/>
+        <polygon class="sf" points="30,91 80,91 80,97 30,97"/>
+        <polygon class="stp" points="30,91 80,91 87,80 37,80"/>
+        <line class="shl" x1="32" y1="92.5" x2="78" y2="92.5"/>
+      </g>
+      <g id="ramps"></g>
+      <!-- right ramp wall: stands in front of the ramps (perspective); the left wall stays behind them -->
+      <g id="rwallR"><polygon class="se" points="340,98 347,87 347,349 340,360"/><polygon class="sf" points="334,98 340,98 340,360 334,360"/><polygon class="stp" points="334,98 340,98 347,87 341,87"/><line class="shl" x1="335.5" y1="101" x2="335.5" y2="357"/></g>
+      <g id="crk"><circle r="20.3" class="gt" style="stroke-dasharray:5.8 5.8"/><circle r="16.5" class="gb"/><line x1="0" y1="0" x2="11" y2="0" stroke="var(--heading)" stroke-width="5" stroke-linecap="round"/><circle cx="11" cy="0" r="5.5" style="fill:var(--accent);stroke:var(--heading);stroke-width:2"/><circle r="4" style="fill:var(--btn)"/><line class="spk" x1="0" y1="0" x2="0" y2="-12"/></g>
+
+      <!-- gate + lift column -->
+      <g id="gate">
+        <polygon class="obS" points="81,336 86,328 86,398 81,406"/>
+        <polygon class="obF" points="73,336 81,336 81,406 73,406"/>
+        <polygon class="obT" points="73,336 81,336 86,328 78,328"/>
+        <path d="M74.5 352H79.5M74.5 364H79.5M74.5 376H79.5M74.5 388H79.5" style="stroke:var(--heading);stroke-width:1.5;opacity:.4"/>
+        <line x1="74.5" y1="338" x2="74.5" y2="400" class="shl"/>
+      </g>
+      <rect x="68" y="398" width="24" height="84" rx="3" class="sup"/>
+
+      <!-- wires: dark insulation edge, coloured core, light highlight, clips; the glow paths carry the surge -->
+      <g id="wires" aria-hidden="true">
+        <g id="w1"><path id="w1p" class="wo" stroke-width="8" d="M27 538 V104"/><path class="wi" stroke-width="5.2" style="stroke:var(--a-wire1)" d="M27 538 V104"/><path class="wh" stroke-width="1.4" style="stroke:var(--a-wire1-hi)" transform="translate(-1.3 0)" d="M27 538 V104"/><path id="lit1" class="lit" d="M27 538 V104"/></g>
+        <g id="w2"><path id="w2p" class="wo" stroke-width="8" d="M129 572 H128 Q122 572 122 566 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/><path class="wi" stroke-width="5.2" style="stroke:var(--a-wire2)" d="M129 572 H128 Q122 572 122 566 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/><path class="wh" stroke-width="1.4" style="stroke:var(--a-wire2-hi)" transform="translate(-1 -1)" d="M129 572 H128 Q122 572 122 566 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/><path id="lit2" class="lit" d="M129 572 H128 Q122 572 122 566 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/></g>
+        <g id="clips">
+          <rect class="clip" x="20" y="468" width="14" height="5" rx="1.5"/><circle class="scr" cx="22.5" cy="470.5" r="1.1"/><circle class="scr" cx="31.5" cy="470.5" r="1.1"/>
+          <rect class="clip" x="20" y="360" width="14" height="5" rx="1.5"/><circle class="scr" cx="22.5" cy="362.5" r="1.1"/><circle class="scr" cx="31.5" cy="362.5" r="1.1"/>
+          <rect class="clip" x="20" y="250" width="14" height="5" rx="1.5"/><circle class="scr" cx="22.5" cy="252.5" r="1.1"/><circle class="scr" cx="31.5" cy="252.5" r="1.1"/>
+          <rect class="clip" x="20" y="150" width="14" height="5" rx="1.5"/><circle class="scr" cx="22.5" cy="152.5" r="1.1"/><circle class="scr" cx="31.5" cy="152.5" r="1.1"/>
+          <rect class="clip" x="119.5" y="536" width="5" height="14" rx="1.5"/><circle class="scr" cx="122" cy="538.5" r="1.1"/><circle class="scr" cx="122" cy="547.5" r="1.1"/>
+          <rect class="clip" x="97" y="493.5" width="5" height="14" rx="1.5"/><circle class="scr" cx="99.5" cy="496" r="1.1"/><circle class="scr" cx="99.5" cy="505" r="1.1"/>
+        </g>
+      </g>
+
+      <!-- wall switch (wire 1 starts on top of it) and the spring mount (wire 1 ends under it) -->
+      <g id="btn"><rect x="12" y="541" width="30" height="40" rx="5" class="sup"/><rect x="25" y="548" width="4" height="26" rx="2" style="fill:var(--heading)"/><circle id="swk" cx="27" cy="555" r="7" style="fill:var(--error);stroke:var(--heading);stroke-width:2"/></g>
+      <rect x="24" y="74" width="6" height="24" rx="2" class="sup"/>
+      <path id="spc" fill="none" stroke="var(--btn)" stroke-width="3" stroke-linejoin="round"/>
+      <rect id="spp" y="77" width="4" height="18" rx="1" style="fill:var(--accent);stroke:var(--heading);stroke-width:1.5"/>
+
+      <!-- switch pad: same oblique slab as the ramps (top, front, side), paw print on top; the whole slab sinks when pressed -->
+      <polygon class="ssh" points="150,577 290,577 304,584 164,584"/>
+      <g id="pad">
+        <line x1="144" y1="572" x2="153" y2="572" style="stroke:var(--a-ink);stroke-width:3;stroke-linecap:round"/>
+        <polygon class="padS" points="290,566 297,555 297,566 290,577"/>
+        <polygon class="padF" points="150,566 290,566 290,577 150,577"/>
+        <polygon class="padT" points="150,566 290,566 297,555 157,555"/>
+        <line x1="151.5" y1="567.6" x2="288.5" y2="567.6" style="stroke:var(--bg);stroke-width:1.5;stroke-linecap:round;opacity:.5"/>
+        <use href="#pawsym" class="pawf" transform="matrix(1.2 0 -.45 .55 224 563)" opacity=".45"/>
+      </g>
+      <!-- pad junction box: wire 2 starts here -->
+      <rect x="131" y="562" width="14" height="18" rx="3" style="fill:var(--a-metal-dk);stroke:var(--heading);stroke-width:1.5"/>
+      <rect x="127" y="567" width="7" height="10" rx="2" style="fill:var(--a-metal-lt);stroke:var(--heading);stroke-width:1.2"/><circle class="scr" cx="130.5" cy="572" r="1.4"/>
+      <!-- switch terminal and spring terminal (wire 1 ends) -->
+      <rect x="21" y="535" width="12" height="8" rx="2" style="fill:var(--a-metal-lt);stroke:var(--heading);stroke-width:1.2"/><circle class="scr" cx="27" cy="539" r="1.5"/>
+      <rect x="21" y="98" width="12" height="7" rx="2" style="fill:var(--a-metal-lt);stroke:var(--heading);stroke-width:1.2"/><circle class="scr" cx="27" cy="101.5" r="1.4"/>
+
+      <!-- gate lift: a ram pushes a clamp up the gate; its wheel turns as the gate rises, the lamp lights at the top -->
+      <g id="lift">
+        <line id="rodO" x1="71" y1="454" x2="71" y2="414" style="stroke:var(--a-ink);stroke-width:6.4;stroke-linecap:round"/>
+        <line id="rod" x1="71" y1="454" x2="71" y2="414" style="stroke:var(--a-metal-lt);stroke-width:3.4;stroke-linecap:round"/>
+        <g id="arm" transform="translate(0 68)"><rect x="66" y="342" width="24" height="8" rx="2" style="fill:var(--a-metal);stroke:var(--heading);stroke-width:1.5"/><circle class="scr" cx="71" cy="346" r="2"/><circle class="scr" cx="85" cy="346" r="1.5"/></g>
+        <rect x="57" y="450" width="28" height="32" rx="4" style="fill:var(--a-metal);stroke:var(--heading);stroke-width:2"/>
+        <rect x="60" y="452.5" width="22" height="2.6" rx="1.3" style="fill:var(--a-metal-lt)"/>
+        <circle id="lamp" cx="78" cy="459" r="2.4" style="fill:var(--a-lamp-off);stroke:var(--heading);stroke-width:1"/>
+        <g id="liftWh" transform="translate(71 469)"><circle r="8.5" style="fill:var(--a-metal-lt);stroke:var(--heading);stroke-width:1.5"/><path d="M-7 0H7M-3.5-6.1L3.5 6.1M3.5-6.1L-3.5 6.1" style="stroke:var(--a-metal-dk);stroke-width:1.6;stroke-linecap:round"/><circle cx="0" cy="-5.6" r="1.6" style="fill:var(--a-wire1)"/><circle r="2.4" class="scr"/></g>
+        <rect x="65" y="479" width="12" height="7" rx="2" style="fill:var(--a-metal-lt);stroke:var(--heading);stroke-width:1.2"/><circle class="scr" cx="71" cy="482.5" r="1.4"/>
+      </g>
+
+      <!-- surges and flashes ride on top of the wires -->
+      <g id="surge" aria-hidden="true">
+        <use id="sB1" href="#bolt" style="display:none"/><use id="sB2" href="#bolt" style="display:none"/>
+        <use id="sF1" href="#flashG" style="display:none"/><use id="sF2" href="#flashG" style="display:none"/>
+      </g>
+
+      <!-- second fan: above the first and belted to it (same spin). Its wind points down toward the cuckoo clock, so a balloon that has risen past the first fan is pushed along a slope. -->
+      <g id="belt"><line x1="378.7" y1="237" x2="383" y2="112" style="stroke:var(--a-stock);stroke-width:2.6"/><line x1="394.7" y1="237" x2="401" y2="112" style="stroke:var(--a-stock);stroke-width:2.6"/><circle cx="386.7" cy="237" r="8" style="fill:var(--a-metal);stroke:var(--heading);stroke-width:1.5"/><circle cx="392" cy="112" r="8" style="fill:var(--a-metal);stroke:var(--heading);stroke-width:1.5"/></g>
+      <g id="fan2" transform="translate(392 112) scale(.85)"><use href="#sail"/><use href="#sail" transform="rotate(90)"/><use href="#sail" transform="rotate(180)"/><use href="#sail" transform="rotate(270)"/><circle r="6.5" style="fill:var(--a-metal);stroke:var(--heading);stroke-width:1.5"/><circle r="2.5" class="scr"/></g>
+
+      <!-- fan: four lattice sails, spun by the last gear. Depth: back copies of the sails (class fdp, data-k) are offset along half the oblique depth vector (3.5,-5.5) and turn with the front, forming the sail edges; the axle runs back toward the gear -->
+      <g id="fan"><g class="fdp" data-k="1"><use href="#sailD"/><use href="#sailD" transform="rotate(90)"/><use href="#sailD" transform="rotate(180)"/><use href="#sailD" transform="rotate(270)"/></g><g class="fdp" data-k=".75"><use href="#sailD"/><use href="#sailD" transform="rotate(90)"/><use href="#sailD" transform="rotate(180)"/><use href="#sailD" transform="rotate(270)"/></g><g class="fdp" data-k=".5"><use href="#sailD"/><use href="#sailD" transform="rotate(90)"/><use href="#sailD" transform="rotate(180)"/><use href="#sailD" transform="rotate(270)"/></g><g class="fdp" data-k=".25"><use href="#sailD"/><use href="#sailD" transform="rotate(90)"/><use href="#sailD" transform="rotate(180)"/><use href="#sailD" transform="rotate(270)"/></g><line x1="3.5" y1="-5.5" x2="0" y2="0" style="stroke:var(--a-metal-dk);stroke-width:13;stroke-linecap:round"/><g class="fdp" data-k="0"><use href="#sail"/><use href="#sail" transform="rotate(90)"/><use href="#sail" transform="rotate(180)"/><use href="#sail" transform="rotate(270)"/></g><circle r="6.5" style="fill:var(--a-metal);stroke:var(--heading);stroke-width:1.5"/><circle r="2.5" class="scr"/></g>
+      <g id="wind"><line x1="428" y1="222" x2="444" y2="222"/><line x1="428" y1="237" x2="448" y2="237"/><line x1="428" y1="252" x2="444" y2="252"/></g>
+      <g id="wind2" transform="translate(392 112) rotate(37)"><line x1="40" y1="-15" x2="56" y2="-15"/><line x1="40" y1="0" x2="62" y2="0"/><line x1="40" y1="15" x2="56" y2="15"/></g>
+
+      <!-- bucket stand, platform, funnel, see-saw, cage door -->
+      <line x1="352" y1="522" x2="352" y2="584" stroke="var(--card)" stroke-width="8"/><line x1="472" y1="522" x2="472" y2="584" stroke="var(--card)" stroke-width="8"/>
+      <line x1="560" y1="378" x2="560" y2="584" stroke="var(--card)" stroke-width="8"/>
+      <line x1="812" y1="410" x2="812" y2="584" stroke="var(--card)" stroke-width="6"/>
+      <!-- funnel in two parts: the ball is moved between them while it swirls, so it passes behind the translucent front wall -->
+      <g id="funnelB">
+        <path d="M685 398 A62 13 0 0 0 809 398 L760 462 L734 462 Z" style="fill:var(--a-fn-in)"/>
+        <rect x="734" y="462" width="26" height="22" rx="2" style="fill:var(--a-fn-in)"/>
+        <ellipse cx="747" cy="398" rx="62" ry="13" style="fill:var(--a-fn-in2);stroke:var(--btn);stroke-width:2"/>
+        <ellipse cx="747" cy="401" rx="52" ry="9" style="fill:var(--a-fn-in)"/>
+        <path d="M685 398 A62 13 0 0 1 809 398" style="fill:none;stroke:var(--btn);stroke-width:6;stroke-linecap:round"/>
+        <path d="M685 398 A62 13 0 0 1 809 398" style="fill:none;stroke:var(--btn2);stroke-width:3;stroke-linecap:round"/>
+      </g>
+      <g id="funnelF">
+        <path d="M685 398 A62 13 0 0 0 809 398 L760 462 L734 462 Z" style="fill:var(--a-fn-glass);fill-opacity:.6;stroke:var(--btn);stroke-width:2;stroke-linejoin:round"/>
+        <path d="M700 408 L740 456" style="stroke:var(--bg);stroke-width:3;stroke-linecap:round;opacity:.55"/>
+        <rect x="734" y="462" width="26" height="22" rx="2" style="fill:var(--a-fn-glass);fill-opacity:.6;stroke:var(--btn);stroke-width:2"/>
+        <path d="M685 398 A62 13 0 0 0 809 398" style="fill:none;stroke:var(--btn);stroke-width:6;stroke-linecap:round"/>
+        <path d="M685 398 A62 13 0 0 0 809 398" style="fill:none;stroke:var(--btn2);stroke-width:3;stroke-linecap:round"/>
+      </g>
+      <polygon points="715,555 695,584 735,584" class="sup"/>
+      <g id="plank">
+        <!-- oblique plank like the ramps: side, front, top (front top edge stays at local y=-4, where the cat stands) -->
+        <polygon class="obS" points="80,-4 87,-15 87,-6 80,5"/>
+        <polygon class="obF" points="-80,-4 80,-4 80,5 -80,5"/>
+        <polygon class="obT" points="-80,-4 80,-4 87,-15 -73,-15"/>
+        <line class="gr2" x1="-76.5" y1="-9.5" x2="83.5" y2="-9.5"/>
+        <line class="shl" x1="-78.5" y1="-2.5" x2="78.5" y2="-2.5"/>
+        <!-- cannon cradle: a small triangle fixed to the plank; the cannon pivots on its apex (32,-28) -->
+        <polygon points="17,-4 47,-4 32,-28" style="fill:var(--a-cbase);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/>
+        <polygon points="32,-28 47,-4 32,-4" style="fill:var(--heading);opacity:.2"/>
+        <path d="M23,-12H41" style="fill:none;stroke:var(--heading);stroke-width:2;opacity:.55"/>
+        <g id="cbar" transform="translate(32 -28) rotate(-90)">
+          <path id="fuse" d="M-6,-14 C-6,-22 -16,-22 -16,-30 C-16,-34 -12,-35 -11,-39" style="fill:none;stroke:var(--a-fuse);stroke-width:3;stroke-linecap:round"/>
+          <path d="M2,-8 L12,-6.5 C20,-6.5 27,-8.5 33,-13.5 L33,13.5 C27,8.5 20,6.5 12,6.5 L2,8 Z" style="fill:var(--a-cn);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/>
+          <path d="M14,-3.6 C21,-3.8 26,-5.6 29,-9.2" style="fill:none;stroke:var(--a-cn-hi);stroke-width:2.4;stroke-linecap:round;opacity:.8"/>
+          <circle cx="-6" cy="0" r="12" style="fill:var(--a-cn);stroke:var(--heading);stroke-width:2"/>
+          <path d="M-14.5,-6 A10.5 10.5 0 0 1 -7,-10.6" style="fill:none;stroke:var(--a-cn-hi);stroke-width:2.6;stroke-linecap:round"/>
+          <rect x="8.5" y="-8.4" width="4.5" height="16.8" rx="1.8" style="fill:var(--a-brass);stroke:var(--heading);stroke-width:1.5"/>
+          <rect x="-9.2" y="-15.4" width="6.4" height="4.4" rx="1.6" style="fill:var(--a-brass);stroke:var(--heading);stroke-width:1.3"/>
+          <ellipse cx="33" cy="0" rx="4" ry="13.5" style="fill:var(--a-ink);stroke:var(--a-brass);stroke-width:2.6"/>
+          <circle cx="-8" cy="1" r="6.2" style="fill:var(--a-ink);stroke:var(--a-brass);stroke-width:2"/>
+          <circle id="cball" cx="-8" cy="1" r="4.6" class="ball" style="display:none"/>
+          <circle r="3.4" style="fill:var(--a-metal);stroke:var(--heading);stroke-width:1.5"/>
+          <g id="spark" style="display:none"><g class="spk2"><circle r="4" style="fill:var(--honey)"/><path d="M-7,0H7M0,-7V7M-5,-5L5,5M-5,5L5,-5" style="stroke:var(--error);stroke-width:1.6;stroke-linecap:round"/></g></g>
+        </g></g>
+      <g id="cageDoor">
+        <rect x="828" y="440" width="62" height="144" style="fill:var(--heading);opacity:.1"/>
+        <g id="doorPanel">
+          <rect x="828" y="440" width="62" height="144" rx="3" style="fill:var(--bg-alt);fill-opacity:.55;stroke:var(--btn);stroke-width:4"/>
+          <path d="M843 444V580M859 444V580M875 444V580M830 512H888" style="fill:none;stroke:var(--btn);stroke-width:3;stroke-linecap:round"/>
+          <rect x="872" y="476" width="16" height="30" rx="3" style="fill:var(--btn2);stroke:var(--heading);stroke-width:2"/>
+        </g>
+        <rect x="822" y="456" width="9" height="14" rx="2" style="fill:var(--btn2);stroke:var(--heading);stroke-width:1.5"/><rect x="822" y="552" width="9" height="14" rx="2" style="fill:var(--btn2);stroke:var(--heading);stroke-width:1.5"/>
+        <g id="lock" transform="translate(880 490)"><path d="M-5,-6 v-8 a5,5 0 0 1 10,0 v8" style="fill:none;stroke:var(--heading);stroke-width:3.5;stroke-linecap:round"/><rect x="-9" y="-6" width="18" height="15" rx="3" style="fill:var(--honey);stroke:var(--heading);stroke-width:2"/><circle cy="1" r="2" style="fill:var(--heading)"/></g>
+      </g>
+
+      <!-- cuckoo clock: stands right of the balloon's stopping spot, with its door at balloon height. As the balloon drifts
+           closer the hands spin, the door opens, and the bird pops straight out to the left and pins the balloon as it
+           arrives. Kept inside x 656-740, y 218-310: below the tool bar (one row, at most y 160 on the widest layouts),
+           above the tipped bucket and the ball's path into the funnel. -->
+      <g id="clock" aria-hidden="true">
+        <g id="ckPend"><line x1="716" y1="276" x2="716" y2="294" style="stroke:var(--a-ink);stroke-width:2.4;stroke-linecap:round"/><circle cx="716" cy="299" r="5" style="fill:var(--a-brass);stroke:var(--heading);stroke-width:1.5"/></g>
+        <polygon class="obS" points="732,232 738,230 738,264 732,276"/>
+        <rect class="obF" x="664" y="232" width="68" height="44" rx="1"/>
+        <polygon points="656,236 698,218 740,236" style="fill:var(--a-stock);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/>
+        <path d="M666 234L698 222.5" style="fill:none;stroke:var(--bg);stroke-width:1.5;stroke-linecap:round;opacity:.35"/>
+        <circle cx="712" cy="254" r="12" style="fill:var(--a-sail);stroke:var(--heading);stroke-width:2"/>
+        <path d="M712 243.5V246.5M712 261.5V264.5M701.5 254H704.5M719.5 254H722.5" style="fill:none;stroke:var(--heading);stroke-width:1.6;stroke-linecap:round"/>
+        <g id="ckH"><line x1="0" y1="0" x2="0" y2="-5.5" style="stroke:var(--a-ink);stroke-width:2.6;stroke-linecap:round"/></g>
+        <g id="ckM"><line x1="0" y1="0" x2="0" y2="-9" style="stroke:var(--a-ink);stroke-width:1.7;stroke-linecap:round"/></g>
+        <circle cx="712" cy="254" r="1.9" class="scr"/>
+        <rect x="672" y="236" width="22" height="32" rx="3" style="fill:var(--a-ink);stroke:var(--heading);stroke-width:1.5"/>
+        <g id="ckDoor"><rect x="672" y="236" width="22" height="32" rx="3" style="fill:var(--a-stock);stroke:var(--heading);stroke-width:1.5"/><path d="M678 242H688M678 248H688" style="fill:none;stroke:var(--bg);stroke-width:1.2;stroke-linecap:round;opacity:.3"/><circle cx="677" cy="257" r="1.7" style="fill:var(--a-brass)"/></g>
+      </g>
+
+      <!-- balloon + bucket -->
+      <line id="str" stroke="var(--muted)" stroke-width="2"/>
+      <ellipse id="bal" style="fill:var(--a-red);stroke:var(--heading);stroke-width:2"/>
+      <circle id="shine" style="fill:var(--a-red-hi)" opacity=".9"/>
+      <polygon id="knot" points="0,0 -4,6 4,6" style="fill:var(--a-red-dk);stroke:var(--heading);stroke-width:1.2;stroke-linejoin:round"/>
+      <!-- cuckoo bird on its spring, in front of the balloon (it flies straight out of the door to the left, beak first, with a pin) -->
+      <g id="ckFront" aria-hidden="true">
+        <path id="ckSpr" d="" style="fill:none;stroke:var(--a-metal-dk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;display:none"/>
+        <g id="ckBird" style="display:none">
+          <polygon points="-3.5,-7 3.5,-7 0,-15" style="fill:var(--a-wire2);stroke:var(--heading);stroke-width:1.3;stroke-linejoin:round"/>
+          <ellipse cx="0" cy="-1" rx="8" ry="7" style="fill:var(--a-wire2);stroke:var(--heading);stroke-width:1.5"/>
+          <ellipse cx="-4.5" cy="-1" rx="3" ry="5" style="fill:var(--a-wire2-hi);stroke:var(--heading);stroke-width:1"/>
+          <circle cx="0" cy="8" r="5" style="fill:var(--a-wire2);stroke:var(--heading);stroke-width:1.5"/>
+          <circle cx="2" cy="7.5" r="1.4" style="fill:var(--a-ink)"/>
+          <polygon points="-2.2,12 2.2,12 0,17" style="fill:var(--a-pad-top);stroke:var(--heading);stroke-width:1.2;stroke-linejoin:round"/>
+          <line x1="0" y1="16" x2="0" y2="29" style="stroke:var(--a-ink);stroke-width:3.6;stroke-linecap:round"/><line x1="0" y1="16" x2="0" y2="28.5" style="stroke:var(--a-metal-lt);stroke-width:1.6;stroke-linecap:round"/>
+        </g>
+      </g>
+      <!-- bucket (origin = bottom-right corner, which is the pivot): dark opening, lit back wall, front face, side shade, rim -->
+      <g id="buck">
+        <ellipse cx="-18" cy="-32" rx="21" ry="6" style="fill:var(--a-bk-in)"/>
+        <path d="M-37,-33 A19 5 0 0 1 1,-33 A19 2.5 0 0 0 -37,-33 Z" style="fill:var(--a-bk-in2)"/>
+        <path d="M-39,-32 L-36,0 A18 4 0 0 0 0,0 L3,-32 A21 6 0 0 1 -39,-32 Z" style="fill:var(--a-bk)"/>
+        <path d="M3,-32 L0,0 L-8,3.3 L-7.5,-27 Z" style="fill:var(--a-bk-side)"/>
+        <path d="M-37.8,-16 Q-18,-11.5 1.8,-16" style="fill:none;stroke:var(--a-bk-in);stroke-width:1.6;opacity:.5"/>
+        <path d="M-33,-23 L-31.5,-4" style="fill:none;stroke:var(--a-bk-rim);stroke-width:3;stroke-linecap:round;opacity:.65"/>
+        <path d="M-39,-32 L-36,0 A18 4 0 0 0 0,0 L3,-32 A21 6 0 0 1 -39,-32 Z" style="fill:none;stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/>
+        <ellipse cx="-18" cy="-32" rx="21" ry="6" style="fill:none;stroke:var(--heading);stroke-width:5"/>
+        <ellipse cx="-18" cy="-32" rx="21" ry="6" style="fill:none;stroke:var(--a-bk-rim);stroke-width:2.4"/>
+      </g>
+
+      <!-- spider web: catches the rising balloon for MACHINE.WEB.HOLD seconds, then snaps. The spider sits at the hub and drops on a thread when it breaks; it climbs back up if the balloon is blown to the clock, or falls into the rising bucket if not. In front of the balloon, behind the cat. -->
+      <g id="web" aria-hidden="true">
+        <g id="webFull" style="fill:none;stroke:var(--a-metal-dk);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;opacity:.9">
+          <path d="M462 194 L458.5 154.2 M462 194 L483.8 162.9 M462 194 L501.6 183.4 M462 194 L497.3 210.5 M462 194 L478.9 230.3 M462 194 L452.4 229.7 M462 194 L428.4 217.5 M462 194 L424.1 190.7 M462 194 L433.7 165.7"/><path d="M461.2 185.0 Q464.0 186.7 466.9 187.0 Q468.3 189.6 470.9 191.6 Q469.7 194.7 470.0 197.7 Q467.4 199.4 465.8 202.2 Q462.6 201.4 459.8 202.0 Q457.7 200.2 454.4 199.3 Q454.6 196.0 453.5 193.3 Q455.2 190.8 455.6 187.6 Q458.7 187.0 461.2 185.0 M460.5 177.1 Q465.7 180.2 471.3 180.8 Q473.8 185.7 478.8 189.5 Q476.6 195.3 477.0 201.0 Q472.2 204.2 469.2 209.4 Q463.2 208.0 457.9 209.2 Q453.8 205.7 447.7 204.0 Q448.1 197.7 445.9 192.6 Q449.1 188.0 450.0 182.0 Q455.8 180.7 460.5 177.1 M459.8 169.1 Q467.4 173.8 475.6 174.5 Q479.4 181.8 486.8 187.4 Q483.4 195.9 484.1 204.3 Q477.0 209.0 472.6 216.7 Q463.8 214.6 456.0 216.3 Q450.0 211.2 441.0 208.7 Q441.5 199.5 438.3 191.9 Q443.0 185.1 444.3 176.3 Q452.9 174.5 459.8 169.1 M459.1 161.1 Q469.2 167.3 480.0 168.3 Q485.0 177.9 494.7 185.2 Q490.3 196.5 491.2 207.6 Q481.8 213.8 475.9 223.9 Q464.4 221.2 454.1 223.5 Q446.1 216.7 434.3 213.4 Q434.9 201.3 430.8 191.3 Q436.9 182.3 438.7 170.7 Q450.0 168.3 459.1 161.1 M458.7 156.1 Q470.2 163.2 482.7 164.4 Q488.4 175.5 499.6 183.9 Q494.6 196.8 495.6 209.7 Q484.8 216.8 478.1 228.4 Q464.7 225.3 452.9 228.0 Q443.7 220.1 430.1 216.3 Q430.8 202.4 426.0 190.9 Q433.1 180.5 435.1 167.1 Q448.2 164.4 458.7 156.1" style="stroke-width:1"/>
+          <path d="M458.5 154.2 L458 146" /><circle cx="458" cy="145" r="2" style="fill:var(--a-metal-dk)"/>
+        </g>
+        <g id="webTorn" style="fill:none;stroke:var(--a-metal-dk);stroke-width:1.2;stroke-linecap:round;opacity:0"><path d="M458.5 154.2 L459.2 162.1 M483.8 162.9 L475.5 174.7 M501.6 183.4 L486.6 187.4 M497.3 210.5 L490.3 207.2 M478.9 230.3 L472.5 216.5 M452.4 229.7 L456.1 216.2 M428.4 217.5 L435.1 212.8 M424.1 190.7 L438.5 191.9 M433.7 165.7 L444.5 176.5 M458.9 158.1 Q470.7 161.7 480.6 167.5 M494.6 209.2 Q485.7 217.7 475.7 223.4 M452.7 228.8 Q442.8 221.4 435.5 212.6 M426.1 190.9 Q431.7 179.9 439.1 171.1"/><path d="M458.5 154.2 L458 146"/><circle cx="458" cy="145" r="2" style="fill:var(--a-metal-dk)"/></g>
+        <line id="webThr" x1="458" y1="146" x2="458" y2="194" style="stroke:var(--a-metal-dk);stroke-width:1;display:none"/>
+        <g id="webSp" transform="translate(458 194)">
+          <g style="stroke:var(--a-ink);stroke-width:1.2;stroke-linecap:round;fill:none"><path d="M-3 -1 L-9 -6 L-12 -3 M-3 0 L-10 -1 L-13 3 M-3 1 L-9 6 L-11 10 M-2 3 L-6 9 L-7 12 M3 -1 L9 -6 L12 -3 M3 0 L10 -1 L13 3 M3 1 L9 6 L11 10 M2 3 L6 9 L7 12"/></g>
+          <ellipse cx="0" cy="2" rx="4.4" ry="5.2" style="fill:var(--a-ink)"/><circle cx="0" cy="-4" r="3" style="fill:var(--a-ink)"/>
+          <circle cx="-1.2" cy="-4.6" r=".8" style="fill:var(--a-sail)"/><circle cx="1.2" cy="-4.6" r=".8" style="fill:var(--a-sail)"/>
+        </g>
+      </g>
+      <!-- balloon burst (shown for a moment when the cuckoo's pin pops the balloon) -->
+      <g id="popfx" aria-hidden="true" style="display:none"><polygon points="0.0,-34.0 5.4,-20.3 17.0,-29.4 14.8,-14.8 29.4,-17.0 20.3,-5.4 34.0,0.0 20.3,5.4 29.4,17.0 14.8,14.8 17.0,29.4 5.4,20.3 0.0,34.0 -5.4,20.3 -17.0,29.4 -14.8,14.8 -29.4,17.0 -20.3,5.4 -34.0,0.0 -20.3,-5.4 -29.4,-17.0 -14.8,-14.8 -17.0,-29.4 -5.4,-20.3" style="fill:var(--a-spark);stroke:var(--a-ink);stroke-width:3;stroke-linejoin:round"/><text y="6" style="font:700 17px 'Lato',system-ui,sans-serif;fill:var(--a-ink);text-anchor:middle">POP!</text></g>
+
+      <!-- potted plant (distraction), anchor x 490: oblique terracotta pot (side, front, rim with top face and soil) and two-tone leaves with a midrib; the back leaves are darker -->
+      <g id="plant">
+        <polygon points="504,584 507,563 514,552 511,573" style="fill:var(--a-pot-side);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/><polygon points="476,584 504,584 507,563 473,563" style="fill:var(--a-pot);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/><path d="M478 566 L480 581" style="fill:none;stroke:var(--a-pot-top);stroke-width:2.4;stroke-linecap:round;opacity:.7"/><polygon points="471,556 509,556 516,545 478,545" style="fill:var(--a-pot-top);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/><polygon points="476,554 506,554 511,547 481,547" style="fill:var(--a-soil)"/>
+        <g transform="translate(492 550) rotate(-52)"><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 C-5.6,-16.5 -7.0,-6.6 0,0Z" style="fill:var(--a-leaf-bk);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 Q1.4,-11.0 0,0Z" style="fill:var(--a-leaf-dk);opacity:.7"/><path d="M0,-2 Q0.8,-11.0 0,-19.4" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/></g><g transform="translate(497 550) rotate(50)"><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 C-5.6,-16.5 -7.0,-6.6 0,0Z" style="fill:var(--a-leaf-bk);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 Q1.4,-11.0 0,0Z" style="fill:var(--a-leaf-dk);opacity:.7"/><path d="M0,-2 Q0.8,-11.0 0,-19.4" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/></g><g transform="translate(493 551) rotate(-24)"><path d="M0,0 C8.0,-9.0 6.4,-22.5 0,-30.0 C-6.4,-22.5 -8.0,-9.0 0,0Z" style="fill:var(--a-leaf);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C8.0,-9.0 6.4,-22.5 0,-30.0 Q1.6,-15.0 0,0Z" style="fill:var(--a-leaf-dk);opacity:.85"/><path d="M0,-2 Q1.0,-15.0 0,-26.4" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/><path d="M-3.6,-7.5 Q-4.8,-16.5 -1.6,-24.6" style="fill:none;stroke:var(--a-leaf-hi);stroke-width:1.6;stroke-linecap:round;opacity:.8"/></g><g transform="translate(496 551) rotate(22)"><path d="M0,0 C8.0,-8.7 6.4,-21.8 0,-29.0 C-6.4,-21.8 -8.0,-8.7 0,0Z" style="fill:var(--a-leaf);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C8.0,-8.7 6.4,-21.8 0,-29.0 Q1.6,-14.5 0,0Z" style="fill:var(--a-leaf-dk);opacity:.85"/><path d="M0,-2 Q1.0,-14.5 0,-25.5" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/><path d="M-3.6,-7.2 Q-4.8,-16.0 -1.6,-23.8" style="fill:none;stroke:var(--a-leaf-hi);stroke-width:1.6;stroke-linecap:round;opacity:.8"/></g><g transform="translate(494 551) rotate(-3)"><path d="M0,0 C8.5,-10.5 6.8,-26.2 0,-35.0 C-6.8,-26.2 -8.5,-10.5 0,0Z" style="fill:var(--a-leaf);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C8.5,-10.5 6.8,-26.2 0,-35.0 Q1.7,-17.5 0,0Z" style="fill:var(--a-leaf-dk);opacity:.85"/><path d="M0,-2 Q1.0,-17.5 0,-30.8" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/><path d="M-3.8,-8.8 Q-5.1,-19.2 -1.7,-28.7" style="fill:none;stroke:var(--a-leaf-hi);stroke-width:1.6;stroke-linecap:round;opacity:.8"/></g>
+        <polygon points="509,556 516,545 516,552 509,563" style="fill:var(--a-pot-side);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/><rect x="471" y="556" width="38" height="7" rx="1" style="fill:var(--a-pot);stroke:var(--heading);stroke-width:2"/><line x1="473" y1="557.8" x2="507" y2="557.8" style="stroke:var(--a-pot-top);stroke-width:1.4;stroke-linecap:round;opacity:.8"/>
+      </g>
+      <!-- cardboard box (distraction) -->
+      <g id="box">
+        <!-- open cardboard box in the ramps' oblique style: back flap, side flaps, dark opening, right side face, front face with a folded-down flap -->
+        <polygon points="551,535 603,535 599,521 555,521" style="fill:var(--accent);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/>
+        <polygon points="544,546 551,535 541,526 533,538" style="fill:var(--accent);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/>
+        <polygon points="596,546 603,535 613,526 609,540" style="fill:var(--accent);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/>
+        <polygon points="544,546 596,546 603,535 551,535" style="fill:var(--btn);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/>
+        <polygon points="596,546 603,535 603,573 596,584" style="fill:var(--link);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/>
+        <rect x="544" y="546" width="52" height="38" rx="2" style="fill:var(--btn2);stroke:var(--heading);stroke-width:2"/><rect x="564" y="546" width="12" height="38" style="fill:var(--bg-alt);stroke:var(--heading);stroke-width:1.5"/><polygon points="544,546 596,546 593,555 547,555" style="fill:var(--accent);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/>
+      </g>
+      <!-- ball, paws, markers -->
+      <g id="ball"><path class="yt" d="M4,7 Q9,10 13,6 Q15,4 14,2"/><circle r="8.5" class="ball"/><path class="ys" d="M-7.5,-3.5 Q-1,0 3.5,7.5 M-3.5,-7.8 Q3,-1 7.8,3.5 M-8.3,1.5 Q0,-3 8.3,-1 M-6,-6 Q-4,2 2,8"/></g>
+      <use id="paw1" href="#pawsym" class="pawf" opacity="0"/>
+      <use id="paw2" href="#pawsym" class="pawf" opacity="0"/>
+      <use id="paw3" href="#pawsym" class="pawf" opacity="0"/>
+      <text id="whap" x="52" y="58" opacity="0">WHAP!</text>
+      <text id="clickTxt" x="16" y="500">Click!</text>
+      <g class="bdg">
+        <g transform="translate(27 516)"><circle r="12"/><text y="5">1</text></g>
+        <g transform="translate(220 536)"><circle r="12"/><text y="5">2</text></g>
+        <g transform="translate(364 560)"><circle r="12"/><text y="5">3</text></g>
+        <g transform="translate(624 514)"><circle r="12"/><text y="5">4</text></g>
+      </g>
+      <g id="fx" opacity="0"><circle r="15" style="fill:var(--error)"/><path d="M-6-6 L6 6 M6-6 L-6 6" stroke="var(--bg)" stroke-width="4" stroke-linecap="round"/></g>
+      <!-- the automatic feeder: hangs from the top of a level's view (origin = the middle of its top). The ring is its timer. -->
+      <g id="feeder" aria-hidden="true"><g id="fdAt"><g class="fdIn">
+        <rect x="-5" y="-6" width="10" height="14" style="fill:var(--a-metal-dk);stroke:var(--heading);stroke-width:2"/>
+        <path d="M-30,8 H30 V38 L12,54 H-12 L-30,38 Z" style="fill:var(--a-metal-lt);stroke:var(--heading);stroke-width:2.5;stroke-linejoin:round"/>
+        <rect x="-12" y="54" width="24" height="7" rx="2" style="fill:var(--a-metal);stroke:var(--heading);stroke-width:2"/>
+        <rect class="fdFlap" x="-11" y="59" width="22" height="4" rx="2" style="fill:var(--a-ink)"/>
+        <circle cx="0" cy="29" r="17" style="fill:var(--a-sail);stroke:var(--heading);stroke-width:2"/>
+        <circle id="fdRing" cx="0" cy="29" r="13" transform="rotate(-90 0 29)" stroke-dasharray="0 100" style="fill:none;stroke:var(--a-red);stroke-width:6"/>
+      </g></g></g>
+      <g id="spinArrow" aria-hidden="true"><path d="M-14,2 A60 32 0 0 0 100 12" /><path d="M92,-4 A60 14 0 0 0 0,-10"/><polygon points="106,-2 92,4 108,16"/><polygon points="-14,-8 2,-20 6,-3"/></g>
+      <g id="catPos">
+        <ellipse class="shadow" cx="0" cy="0" rx="52" ry="8"/>
+        <g class="cat" id="cat" data-pose="sit" data-body="sit">
+
+          <!-- WALK -->
+          <g class="pw">
+            <g class="tail" style="transform-origin:-40px -52px">
+              <path class="lo" stroke-width="15" d="M-40,-52 C-72,-58 -76,-92 -58,-104"/>
+              <path class="li" stroke-width="11" d="M-40,-52 C-72,-58 -76,-92 -58,-104"/>
+            </g>
+            <g class="leg" style="transform-origin:-28px -36px"><rect class="dk" x="-33" y="-38" width="10" height="34" rx="5"/><ellipse class="dk" cx="-27" cy="-4" rx="8" ry="4.5"/></g>
+            <g class="leg" style="transform-origin:26px -36px"><rect class="dk" x="21" y="-38" width="10" height="34" rx="5"/><ellipse class="dk" cx="27" cy="-4" rx="8" ry="4.5"/></g>
+            <ellipse class="acc" cx="0" cy="-48" rx="46" ry="24"/>
+            <g class="leg" style="transform-origin:-36px -36px"><rect class="acc" x="-41" y="-38" width="10" height="34" rx="5"/><ellipse class="sock" cx="-35" cy="-4" rx="8" ry="4.5"/></g>
+            <g class="leg" style="transform-origin:34px -36px"><rect class="acc" x="29" y="-38" width="10" height="34" rx="5"/><ellipse class="sock" cx="35" cy="-4" rx="8" ry="4.5"/></g>
+          </g>
+
+          <!-- SIT / LICK -->
+          <g class="ps">
+            <ellipse class="acc" cx="6" cy="-56" rx="24" ry="38" transform="rotate(10 6 -56)"/>
+            <ellipse class="acc" cx="-16" cy="-26" rx="28" ry="26"/>
+            <ellipse class="sock" cx="0" cy="-4" rx="17" ry="6"/>
+            <g class="tail" style="transform-origin:-32px -8px">
+              <path class="lo" stroke-width="15" d="M-32,-8 C-62,-8 -54,6 -10,3"/>
+              <path class="li" stroke-width="11" d="M-32,-8 C-62,-8 -54,6 -10,3"/>
+            </g>
+            <rect class="acc" x="3" y="-44" width="10" height="40" rx="5"/><ellipse class="sock" cx="8" cy="-4" rx="8" ry="4.5"/>
+            <g class="sitLeg"><rect class="acc" x="17" y="-44" width="10" height="40" rx="5"/><ellipse class="sock" cx="22" cy="-4" rx="8" ry="4.5"/></g>
+          </g>
+
+          <!-- LAY -->
+          <g class="pl">
+            <g class="tail" style="transform-origin:-50px -12px">
+              <path class="lo" stroke-width="15" d="M-50,-12 C-86,-16 -84,-2 -58,-2"/>
+              <path class="li" stroke-width="11" d="M-50,-12 C-86,-16 -84,-2 -58,-2"/>
+            </g>
+            <ellipse class="acc" cx="-4" cy="-20" rx="50" ry="20"/>
+            <ellipse class="acc" cx="-26" cy="-20" rx="26" ry="19"/>
+            <ellipse class="sock" cx="-30" cy="-5" rx="14" ry="5"/>
+          </g>
+
+          <!-- HEAD (shared) -->
+          <g class="hd"><g class="hdin">
+            <g class="earL"><path class="ear" d="M-26,-6 L-27,-45 L-6,-22 Z"/><path class="earin" d="M-21,-15 L-22,-34 L-12,-23 Z"/></g>
+            <g class="earR"><path class="ear" d="M26,-6 L27,-45 L6,-22 Z"/><path class="earin" d="M21,-15 L22,-34 L12,-23 Z"/></g>
+            <ellipse class="acc" cx="0" cy="0" rx="33" ry="27"/>
+            <g class="eye"><ellipse class="ink" cx="-14" cy="0" rx="8" ry="9"/><circle class="pupil" cx="-14" cy="1" r="5"/><circle class="lt" cx="-11.5" cy="-3" r="2.6"/><circle class="lt" cx="-16.5" cy="4" r="1.2"/></g>
+            <g class="eye"><ellipse class="ink" cx="14" cy="0" rx="8" ry="9"/><circle class="pupil" cx="14" cy="1" r="5"/><circle class="lt" cx="16.5" cy="-3" r="2.6"/><circle class="lt" cx="11.5" cy="4" r="1.2"/></g>
+            <circle class="blush" cx="-23" cy="11" r="5"/><circle class="blush" cx="23" cy="11" r="5"/>
+            <ellipse class="red tongue" cx="0" cy="15" rx="4.5" ry="5.5"/>
+            <path class="red nose" d="M-4,7 h8 q0,3.5 -4,5.5 q-4,-2 -4,-5.5 z"/>
+            <path class="whisk" d="M-22,8 l-17,-3 M-22,11 l-17,3 M22,8 l17,-3 M22,11 l17,3"/>
+          </g></g>
+
+          <!-- front overlays -->
+          <g class="lickpaw">
+            <path class="edge" stroke-width="13" d="M22,-46 L28,-76"/>
+            <path class="li" stroke-width="10" d="M22,-46 L28,-76"/>
+            <ellipse class="sock edge" cx="29" cy="-80" rx="8" ry="7"/>
+          </g>
+          <g class="armp"><path class="edge" stroke-width="13" d="M22,-46 L28,-76"/><path class="li" stroke-width="10" d="M22,-46 L28,-76"/><ellipse class="sock edge" cx="29" cy="-80" rx="8" ry="7"/></g>
+          <g class="layPaws">
+            <ellipse class="sock edge" cx="56" cy="-6" rx="13" ry="6"/>
+            <ellipse class="sock edge" cx="74" cy="-5" rx="11" ry="5.5"/>
+          </g>
+          <g class="cfx">
+            <g class="sweat"><path d="M52,-116 C57,-109 57,-105 52,-105 C47,-105 47,-109 52,-116Z"/></g>
+            <g class="treat"><ellipse cx="96" cy="-9" rx="9" ry="5"/><path d="M104,-9 l8,-5 v10z"/><circle cx="84" cy="-3" r="1.6"/><circle cx="108" cy="-2" r="1.6"/></g>
+          </g>
+        </g>
+      </g>
+      <g id="boxFront" style="display:none"><rect x="544" y="546" width="52" height="38" rx="2" style="fill:var(--btn2);stroke:var(--heading);stroke-width:2"/><rect x="564" y="546" width="12" height="38" style="fill:var(--bg-alt);stroke:var(--heading);stroke-width:1.5"/><polygon points="544,546 596,546 593,555 547,555" style="fill:var(--accent);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/></g>
+      <g id="smoke"></g><g id="dbgA"></g>
+      <g id="conf"></g>
+      <g id="laser" style="display:none"><circle r="14" style="fill:var(--error);fill-opacity:.2;stroke:var(--error);stroke-width:2"/><circle r="5" style="fill:var(--error)"/></g>
+    
+    </svg>
+    <div class="toolbar" id="toolbar" role="group" aria-label="Tools"></div>
+    <div class="winb" id="winb" hidden aria-hidden="true"><h2>Escaped!</h2></div>
+    </div>
+    <p id="say" aria-live="polite"></p>
+    <p id="coach" aria-live="polite"></p>
+  </div>
+  <p class="hint" id="howLine">Hold the mouse or a finger on the floor to shine the laser. With a keyboard, select the scene and use the arrow keys.</p>
+  <div class="row"><button id="howBtn" type="button">How to play</button><button id="swapBtn" type="button">Choose another cat</button></div>
+
+  <section class="card" id="dbg" hidden>
+    <h2>Debug panel</h2>
+    <h3>Level</h3>
+    <div class="dbgrow" id="dbgLevel"></div>
+    <h3>The whole machine</h3>
+    <p class="hint">Shows the whole scene and starts the machine at that step (earlier steps count as skipped). Step 1 waits for the cat to flip the wall switch.</p>
+    <div class="row" style="margin-top:8px"><button class="primary drill" id="go" type="button" data-n="1">Start at step 1</button><button class="drill" type="button" data-n="2">Start at step 2</button><button class="drill" type="button" data-n="3">Start at step 3</button><button class="drill" type="button" data-n="4">Start at step 4</button><button id="rs" type="button">Reset</button></div>
+    <label class="r" style="margin-top:8px"><input type="checkbox" id="dbgScript"><span class="nm">Scripted cat: does each step by itself, or skips it, as ticked below</span></label>
+    <ul class="steps" id="steps" style="margin-top:8px"></ul>
+    <label class="r" style="margin-top:8px"><input type="checkbox" id="dbgLoad" checked><span class="nm">Ball lands in the cannon (unticked: cannon fires empty)</span></label>
+    <h3>Make the cat do it</h3>
+    <div class="dbgrow" id="dbgDo"></div>
+    <h3>Force a pose</h3>
+    <div class="dbgrow" id="dbgPose"></div>
+    <label class="r" style="margin-top:8px"><input type="checkbox" id="dbgHold"><span class="nm">Hold pose until released (unticked: its own length)</span></label>
+    <h3>Walk to a station</h3>
+    <div class="dbgrow" id="dbgAnch"></div>
+    <label class="r" style="margin-top:8px"><input type="checkbox" id="dbgShow"><span class="nm">Show station zones (filled = the cat is near)</span></label>
+    <pre id="dbgInfo"></pre>
+    <h3>Screens</h3>
+    <div class="dbgrow" id="dbgFlow"></div>
+    <h3>Event bus</h3>
+    <pre id="evlog">(no events yet)</pre>
+  </section>
+</main>
+
+<div class="ov" id="ov" hidden>
+  <section class="dlg" id="ovTitle" role="dialog" aria-modal="true" aria-labelledby="ttlH" tabindex="-1" data-mode="title" hidden>
+    <h2 id="ttlH">Condition the Cat</h2>
+    <p class="swapnote" id="swapNote"></p>
+    <p class="lead">Teach a cat to open its own cage, one trick at a time. Choose a cat to start.</p>
+    <ul class="ins">
+      <li>Lead the cat with the laser. You can’t move the cat yourself.</li>
+      <li>When the cat does something, use a tool right away. The tool changes whatever the cat just did.</li>
+      <li>The meter shows how strong a habit is. Fill it to finish the level.</li>
+    </ul>
+    <div class="cagewrap" id="cageWrap">
+      <div class="cage" id="cage" data-theme="light">
+        <div class="zone" id="zone"><p class="zhint">Point to a cat, tap it or press Tab to meet it.</p></div>
+        <div class="row3" id="row3"></div>
+      </div>
+    </div>
+    <div class="row"><button class="primary" id="ovClose" type="button" hidden>Back to the game</button></div>
+  </section>
+
+  <section class="dlg" id="ovCheck" role="dialog" aria-modal="true" aria-labelledby="cpStep cpH" tabindex="-1" hidden>
+    <p class="cpstep" id="cpStep"></p>
+    <h2 id="cpH"></h2>
+    <div class="qfb" id="cpFb" hidden></div>
+    <div id="cpBody"></div>
+    <div class="qopts" id="cpOpts" role="group" aria-labelledby="cpH" hidden></div>
+    <div class="row"><button class="primary" id="cpNext" type="button"></button><button id="cpAgain" type="button" hidden>Watch again</button></div>
+  </section>
+
+  <section class="dlg" id="ovEnd" role="dialog" aria-modal="true" aria-labelledby="enH" tabindex="-1" hidden>
+    <h2 id="enH">Nice work!</h2>
+    <p id="enMsg"></p>
+    <div class="row"><button class="primary" id="playAgain" type="button">Play again</button></div>
+  </section>
+</div>
+</body>
+</html>

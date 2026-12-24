@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skewed Distributions · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/lesson-player.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="stage.js" defer></script>
+<script src="../../shared/lesson-player.js" defer></script>
+<script src="lesson.js" defer></script>
+<script src="narration.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar wide" aria-label="Site"></nav>
+<header class="topbar wide" data-interactive="skewed-distributions">
+  <div class="topbar-inner">
+    <div class="brand"><h1>Skewed Distributions</h1></div>
+    <div class="modes" role="group" aria-label="Mode">
+      <button class="mode" type="button" id="modeLesson" aria-pressed="true">Lesson</button>
+      <button class="mode" type="button" id="modeExplore" aria-pressed="false">Explore</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="sound"></button>
+      <button class="icon-btn" type="button" data-ui="settings" aria-controls="settings"></button>
+      <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>
+        <h2>Settings</h2>
+        <p class="set-label" id="palLbl">Colors</p>
+        <div class="pal-list" id="palList" role="group" aria-labelledby="palLbl"></div>
+        <p class="set-label" id="paceLbl">Lesson pace</p>
+        <div class="segmented" id="paceSeg" role="group" aria-labelledby="paceLbl">
+          <button type="button" data-pace="0.75" aria-pressed="false">Slower</button>
+          <button type="button" data-pace="1" aria-pressed="true">Normal</button>
+          <button type="button" data-pace="1.35" aria-pressed="false">Faster</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wide">
+  <!-- Lesson: the stage on the left, the controls, words and Your turn on the right (shared/lesson-player.js fills #lBar and #lCard) -->
+  <div class="split" id="lessonView">
+    <section class="play" aria-label="Lesson">
+      <div class="panel" id="lPanel">
+        <div class="wrap" id="lWrap">
+          <div class="view" id="lView">
+            <canvas id="lStage" role="img" aria-label="Histogram"></canvas>
+          </div>
+          <div class="trio" id="lTrio" role="group" hidden></div>
+        </div>
+        <div class="legend" id="lLegend" aria-label="Legend">
+          <span class="item" data-lg="dot"><svg viewBox="0 0 26 18" aria-hidden="true"><circle cx="13" cy="9" r="4.5" class="lg-dot"/></svg><span>Each dot is one <span data-who>score</span></span></span>
+          <span class="item" data-lg="you"><svg viewBox="0 0 26 18" aria-hidden="true"><circle cx="13" cy="9" r="3.5" class="lg-w"/><circle cx="13" cy="9" r="7" class="lg-ws" stroke-width="1.5"/></svg>Your time</span>
+          <span class="item" data-lg="curve"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M1 16c6 0 7-13 12-13s6 13 12 13" class="lg-curve" stroke-width="2.5"/></svg>Curve: the same shape, smoothed</span>
+          <span class="item" data-lg="mode"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M7 18V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14" class="lg-ws" stroke-width="2.5"/></svg>Mode: the tallest bar, or a curve’s peak</span>
+          <span class="item" data-lg="median"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M13 0v18" class="lg-ts" stroke-width="2" stroke-dasharray="4 3"/><circle cx="5" cy="11" r="4" class="lg-left"/><circle cx="21" cy="11" r="4" class="lg-right"/></svg>Median: half the dots on each side</span>
+          <span class="item" data-lg="mean"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M2 4h22" class="lg-ms" stroke-width="2"/><path d="M13 5l7 12H6Z" class="lg-w"/></svg>Mean: the balance point</span>
+          <span class="item" data-lg="limit"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M13 0v18" class="lg-ws" stroke-width="2.5" stroke-dasharray="3 4"/></svg>A limit scores can’t pass</span>
+          <span class="item" data-lg="ramp">Color: bar height <span class="ramp">short<i></i>tall</span></span>
+        </div>
+        <div class="ls-start" id="lStart">
+          <button class="ls-start-main" type="button" data-start>
+            <span class="ls-start-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="ls-start-text">Start the lesson</span>
+            <span class="ls-start-sub">About 12 minutes</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <aside class="side" aria-label="Lesson controls and text">
+      <div class="ls-bar" id="lBar"></div>
+      <div class="card ls-card" id="lCard"></div>
+      <p class="hint" id="lHint">Press play to start. The lesson stops at the end of each step: select Next, press the right arrow key, or click the graph to go on. Press Space to pause.</p>
+      <p class="sr-only" id="lDragHint">Drag a dot along the line. With the graph selected, the Left and Right arrow keys move the selected dot (hold Shift for bigger steps), and Up and Down choose another dot.</p>
+    </aside>
+  </div>
+
+  <!-- Explore: build a distribution by dragging its dots -->
+  <div class="split" id="exploreView" hidden>
+    <section class="play" aria-label="Graph">
+      <div class="toolbar">
+        <div class="presets" role="group" aria-label="Start from a shape">
+          <span class="lbl" aria-hidden="true">Start from</span>
+          <button class="btn alt" type="button" data-preset="normal">Normal</button>
+          <button class="btn alt" type="button" data-preset="positive">Positive skew</button>
+          <button class="btn alt" type="button" data-preset="negative">Negative skew</button>
+          <button class="btn alt" type="button" data-preset="bimodal">Bimodal</button>
+          <button class="btn alt" type="button" data-preset="random">Random</button>
+        </div>
+        <button class="btn" type="button" id="addBtn">Add a dot</button>
+      </div>
+      <div class="panel">
+        <div class="wrap" id="eWrap">
+          <div class="view">
+            <canvas id="eStage" role="img" aria-label="Histogram" tabindex="0" aria-roledescription="draggable dot plot" aria-describedby="eHint"></canvas>
+          </div>
+        </div>
+        <div class="legend" id="eLegend" aria-label="Legend">
+          <span class="item"><svg viewBox="0 0 26 18" aria-hidden="true"><circle cx="13" cy="9" r="4.5" class="lg-dot"/></svg>Each dot is one score</span>
+          <span class="item" id="eLgCurve"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M1 16c6 0 7-13 12-13s6 13 12 13" class="lg-curve" stroke-width="2.5"/></svg>Curve: the same shape, smoothed</span>
+          <span class="item" id="eLgMode"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M7 18V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14" class="lg-ws" stroke-width="2.5"/></svg>Mode: the tallest bar</span>
+          <span class="item" id="eLgMedian"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M13 0v18" class="lg-ts" stroke-width="2" stroke-dasharray="4 3"/><circle cx="5" cy="11" r="4" class="lg-left"/><circle cx="21" cy="11" r="4" class="lg-right"/></svg>Median: half the dots on each side</span>
+          <span class="item" id="eLgMean"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M2 4h22" class="lg-ms" stroke-width="2"/><path d="M13 5l7 12H6Z" class="lg-w"/></svg>Mean: the balance point</span>
+          <span class="item"><span id="eLgColor">Color: bar height</span> <span class="ramp"><span id="eRampLo">short</span><i></i><span id="eRampHi">tall</span></span></span>
+        </div>
+      </div>
+      <p class="hint" id="eHint">Drag a dot, or drag the handle under a bar to move the whole bar. Keys (select the graph first): Left and Right move the selected dot one bar (hold Shift for five bars), Up and Down choose another dot, B switches between moving the dot and its whole bar, and Delete removes it.</p>
+    </section>
+
+    <aside class="side" aria-label="Statistics and options">
+      <div class="card">
+        <h2>Statistics</h2>
+        <div class="stats">
+          <div class="stat"><span>Mean</span><strong id="sMean">–</strong></div>
+          <div class="stat"><span>Median</span><strong id="sMedian">–</strong></div>
+          <div class="stat"><span>Mode</span><strong id="sMode">–</strong></div>
+          <div class="stat"><span>Standard deviation</span><strong id="sSD">–</strong></div>
+        </div>
+        <p class="shape" id="shape"></p>
+        <p class="expected">The tail shows the direction of the skew.</p>
+      </div>
+      <div class="card">
+        <h2>Show</h2>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="optMode" checked>Mode (the tallest bar)</label>
+          <label class="check"><input type="checkbox" id="optLine" checked>Median line</label>
+          <label class="check"><input type="checkbox" id="optSplit" checked>Median split (two colors)</label>
+          <label class="check"><input type="checkbox" id="optMean" checked>Mean (balance point)</label>
+          <label class="check"><input type="checkbox" id="optCurve" checked>Curve (the shape, smoothed)</label>
+          <label class="check"><input type="checkbox" id="optTrails" checked>Trails</label>
+        </div>
+        <p class="set-label" id="colorByLbl">Color the dots by</p>
+        <div class="segmented" id="colorBy" role="group" aria-labelledby="colorByLbl">
+          <button type="button" data-colorby="count" aria-pressed="true">Bar height</button>
+          <button type="button" data-colorby="sd" aria-pressed="false">Distance from mean</button>
+        </div>
+      </div>
+      <details class="card notice" open>
+        <summary><strong>What to try</strong></summary>
+        <ul>
+          <li>Start from Normal. Drag one dot far to the right. Which measure follows it?</li>
+          <li>Make the mean at least 10 points higher than the median.</li>
+          <li>Move the median without moving the mean much. Which dots do you have to move?</li>
+          <li>Build two separate peaks. Where do the mean and the median end up?</li>
+        </ul>
+      </details>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

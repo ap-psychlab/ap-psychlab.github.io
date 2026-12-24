@@ -1,0 +1,701 @@
+/* ==========================================================
+   AP Psych Lab — shared theme
+   Link from an interactive's folder with:
+   <link rel="stylesheet" href="../../shared/theme.css">
+   Styles for one interactive go in its own style.css.
+
+   Fonts are served from shared/fonts/ (rules just below), so pages need no font links.
+   Light and dark: every token has a light value (:root) and a dark value ([data-theme="dark"]).
+   shared/theme-init.js sets <html data-theme> before the page paints; shared/ui.js runs the
+   switch. A container with data-theme="light" or "dark" shows that mode inside it.
+   ========================================================== */
+
+/* ---------- Fonts (SIL Open Font License: shared/fonts/OFL.txt) ---------- */
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/lato-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/lato-latin-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/playfair-display-latin-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/playfair-display-latin-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* The site name only: cut down to the letters of "AP Psych Lab" (regenerate if the name changes) */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/fraunces-600-sitename.woff2) format('woff2');
+}
+
+/* ---------- Tokens: light (also used for printing) ---------- */
+:root, [data-theme="light"] {
+  color-scheme: light;
+
+  /* Core palette */
+  --bg: #FAF6F0;         /* page background */
+  --bg-alt: #EFE6DA;     /* alternate sections, panels */
+  --card: #E3D5C3;       /* cards, tiles, footer */
+  --heading: #3B2A20;    /* headings */
+  --text: #5A4636;       /* body text */
+  --muted: #6B5B4E;      /* captions, helper text */
+  --btn: #6F4E37;        /* primary button (text: --bg) */
+  --btn-hover: #5A3E2B;  /* an activity's own filled control under the pointer (shared buttons use the state layer) */
+  --btn2: #C8A27C;       /* secondary button (text: --heading) */
+  --link: #7D5536;       /* links */
+  --accent: #B9835A;     /* highlights, badges */
+  --sage: #A9B49A;       /* soft accent, positive/correct */
+  --error: #974437;      /* wrong answers, warnings */
+  --border: #D9C9B6;     /* borders, dividers */
+
+  /* Secondary accents: only when the main accents run out */
+  --blue: #6F8FA6;
+  --plum: #8C6B80;
+  --honey: #D1A64A;
+  --teal: #5E8C86;
+
+  /* Small text on an accent fill (--accent, --sage, --honey, --blue, --plum, --teal):
+     dark in both modes, because the accents are light fills in dark mode */
+  --on-accent: #20160F;
+
+  /* Site bar, home banner, node network, card image placeholder */
+  --sitebar: #2B2724;
+  --sitebar-text: #F5F1EC;
+  --sitebar-line: rgba(245, 241, 236, .24);
+  --psi: #D4AE84;
+  --banner: #3D3733;
+  --banner-text: #FAF6F0;
+  --banner-sub: #E8DFD4;
+  --net-line: rgba(232, 223, 212, .22);
+  --net-a: #C8A27C;
+  --net-b: #A9B49A;
+  --net-c: #6B5F57;
+  --ph1: #EFE6DA;
+  --ph2: #E9DFD1;
+  --ph-icon: #B5A08A;
+
+  /* Shadows */
+  --shadow: 0 1px 2px rgba(0, 0, 0, .06);
+  --shadow-pop: 0 8px 24px rgba(59, 42, 32, .18);  /* popovers and modals */
+  --shadow-hover: 0 6px 16px rgba(59, 42, 32, .14);  /* a card link under the pointer */
+  --scrim: rgba(59, 42, 32, .45);                  /* behind a modal */
+  --shine: rgba(255, 255, 255, .5);                /* a band of light crossing a control (the idle nudge's shimmer) */
+}
+
+/* ---------- Tokens: dark ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #1D2027;
+  --bg-alt: #24282F;
+  --card: #2C3039;
+  --heading: #F0F1F4;
+  --text: #CACDD4;
+  --muted: #A2A7B2;
+  --btn: #B2BCD3;
+  --btn-hover: #C8D0E2;
+  --btn2: #495061;
+  --link: #ABBDEA;
+  --accent: #C9A27A;
+  --sage: #9DB58C;
+  --error: #E8917F;
+  --border: #3C414B;
+
+  --blue: #8FB2D3;
+  --plum: #C7A0BC;
+  --honey: #D9B45E;
+  --teal: #7FBAB1;
+
+  --on-accent: #1D2027;
+
+  --sitebar: #111317;
+  --sitebar-text: #ECEEF2;
+  --sitebar-line: rgba(236, 238, 242, .16);
+  --psi: #D4AE84;
+  --banner: #16181D;
+  --banner-text: #F1F2F5;
+  --banner-sub: #CACDD4;
+  --net-line: rgba(205, 210, 222, .15);
+  --net-a: #98A2BE;
+  --net-b: #C9A27A;
+  --net-c: #3C414B;
+  --ph1: #252930;
+  --ph2: #2B2F38;
+  --ph-icon: #5D6270;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, .5);
+  --shadow-hover: 0 6px 16px rgba(0, 0, 0, .45);
+  --scrim: rgba(8, 9, 12, .6);
+  --shine: rgba(255, 255, 255, .75);
+}
+
+/* ---------- Tokens: sizes and fonts (same in both modes) ---------- */
+:root {
+  /* Page widths: main, the site bar, the title bar and the footer all read these */
+  --w-column: 900px;
+  --w-wide: 1400px;
+  --h-sitebar: 44px;
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-site: 'Fraunces', Georgia, 'Times New Roman', serif;  /* the site name only */
+
+  /* Motion: four named speeds and three curves for the shared pieces. ui.js reads the speeds for the
+     moves it runs in script (APPSYCH_UI.motion). */
+  --t-quick: .1s;    /* hover, focus and press; a view's old contents going out */
+  --t-short: .15s;   /* things leaving: a popover or dialog closing; the dimmed page */
+  --t-medium: .25s;  /* things arriving: a popover or dialog opening, a view coming in, the mode fill */
+  --t-long: .35s;    /* a picture arriving on an activity's stage */
+  --ease-move: cubic-bezier(.2, 0, 0, 1);      /* moving on screen: starts at speed, lands softly */
+  --ease-arrive: cubic-bezier(.05, .7, .1, 1); /* coming in */
+  --ease-leave: cubic-bezier(.3, 0, 1, 1);     /* going out: speeds up as it leaves */
+}
+/* The state layer's strength, so it can fade (Control states, below) */
+@property --sl { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1rem/1.5 var(--font-body);
+}
+
+main {
+  max-width: var(--w-column);
+  margin: 0 auto;
+  padding: 16px 20px 24px;
+}
+/* Wide pages for side-by-side layouts: <main class="wide"> */
+main.wide { max-width: var(--w-wide); }
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  color: var(--heading);
+  margin: 24px 0 8px;
+  line-height: 1.2;
+}
+/* No space above a heading that starts the page, a card, or a section */
+:is(h1, h2, h3):first-child { margin-top: 0; }
+h1 { font-size: 2rem; font-weight: 700; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+
+a { color: var(--link); }
+
+/* Helper text under a heading, captions, control hints */
+.hint {
+  color: var(--muted);
+  font-size: .9rem;
+  margin: 8px 0 16px;
+}
+
+/* ---------- Surfaces ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* ---------- Buttons ---------- */
+/* .btn = primary, .btn.alt = secondary, .btn.ghost = outline */
+.btn {
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: var(--radius-btn);
+  border: 1px solid transparent;
+  font: 700 1rem var(--font-body);
+  cursor: pointer;
+  background: var(--btn);
+  color: var(--bg);
+  position: relative;  /* holds the press ripple */
+  transition: --sl var(--t-quick), background-color var(--t-quick), color var(--t-quick);
+}
+
+.btn.alt { background: var(--btn2); color: var(--heading); }
+
+.btn.ghost { background: transparent; color: var(--heading); border-color: var(--btn); }
+
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Control states ---------- */
+/* One treatment on every shared control (.btn, .icon-btn, .segmented button, .mode, and any
+   other control given class "state-layer"): a see-through layer in the control's own text color
+   over its fill, 8% under the pointer, 10% with keyboard focus (beside the outline) and 10% while
+   pressed, when ui.js also spreads a ripple from the press. States combine: a chosen part or an
+   open icon button shows them over its fill. Under reduced motion there is no ripple and a press
+   shows a stronger 16% layer, so a press is still seen. Disabled controls show none.
+   The layer is a background-image, so an activity that sets its own `background` on a control
+   in a more specific rule (its own hover look) replaces it there. */
+:is(.btn, .icon-btn, .segmented button, .mode, .state-layer):not(:disabled) {
+  background-image: linear-gradient(color-mix(in srgb, currentColor var(--sl), transparent), color-mix(in srgb, currentColor var(--sl), transparent));
+}
+.state-layer { position: relative; transition: --sl var(--t-quick), background-color var(--t-quick), color var(--t-quick); }
+:is(.btn, .icon-btn, .segmented button, .mode, .state-layer):hover { --sl: 8%; }
+:is(.btn, .icon-btn, .segmented button, .mode, .state-layer):focus-visible { --sl: 10%; }
+:is(.btn, .icon-btn, .segmented button, .mode, .state-layer):active { --sl: 10%; }
+/* The ripple (added by ui.js on a press): a circle that spreads from the pointer and fades */
+.ripple { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.ripple i { position: absolute; border-radius: 50%; background: currentColor; opacity: 0; }
+
+/* Centered row of buttons/controls */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/* ---------- Two-column layout ---------- */
+/* <div class="split"><div>main area</div><aside class="side">side panel</aside></div>
+   2:1 columns when there's room (1000px+); stacks top-to-bottom on narrower screens.
+   The side panel stays in view while the page scrolls. */
+.split {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+.split > * { min-width: 0; }
+@media (min-width: 1000px) {
+  .split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .split > .side { position: sticky; top: 16px; }
+}
+
+/* ---------- Stat tiles ---------- */
+/* <div class="stats"><div class="stat"><span>Label</span><strong>0</strong></div>…</div> */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 8px;
+  text-align: center;
+}
+.stat span {
+  display: block;
+  font-size: .85rem;
+  color: var(--muted);
+}
+.stat strong {
+  display: block;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--heading);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ---------- Site bar ---------- */
+/* The first thing in <body> on every page: <nav class="sitebar" aria-label="Site"></nav>
+   (add class "wide" when <main> is wide). shared/ui.js fills it: a skip link, the home link
+   (left out on the home page, whose placeholder has data-home), and on the right the course menu
+   (label.sb-course > select.sb-select; only while 2+ courses are offered) and the light/dark
+   switch. The empty placeholder already has its height and color, so nothing shifts. */
+.sitebar {
+  min-height: var(--h-sitebar);
+  background: var(--sitebar);
+  color: var(--sitebar-text);
+  border-bottom: 1px solid var(--sitebar-line);
+}
+.sitebar-inner {
+  position: relative;
+  max-width: var(--w-column);
+  min-height: calc(var(--h-sitebar) - 1px);
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sitebar.wide .sitebar-inner { max-width: var(--w-wide); }
+.sb-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: var(--sitebar-text);
+  text-decoration: none;
+}
+.sb-home:hover .sb-name { text-decoration: underline; text-underline-offset: 4px; }
+.sb-psi { width: 17px; height: 20px; flex: none; color: var(--psi); }
+.sb-name { font: 600 18px/1 var(--font-site); white-space: nowrap; }
+.sb-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+/* Course menu: "Course" shows from 760px; below that it is read to screen readers only */
+.sb-course { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--sitebar-text); }
+.sb-select {
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--sitebar-line);
+  border-radius: 6px;
+  background: var(--sitebar);
+  color: var(--sitebar-text);
+  font: inherit;
+  cursor: pointer;
+}
+.sb-select:hover { background: var(--sitebar-line); }
+.sb-select option { background: var(--sitebar); color: var(--sitebar-text); }
+@media (max-width: 759px) {
+  .sb-course-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* Fit the home link, course menu and switch on the narrowest phones (320px) */
+@media (max-width: 359px) {
+  .sitebar-inner, .sb-tools { gap: 6px; }
+  .sb-name { font-size: 15px; }
+}
+.sitebar .icon-btn { width: 36px; height: 36px; border-color: var(--sitebar-line); color: var(--sitebar-text); }
+.sitebar :focus-visible { outline-color: var(--sitebar-text); }
+/* "Skip to activity": hidden until it has keyboard focus */
+.sb-skip {
+  position: absolute;
+  left: 12px;
+  top: 4px;
+  z-index: 50;
+  padding: 8px 16px;
+  border-radius: var(--radius-btn);
+  background: var(--bg);
+  color: var(--heading);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+.sb-skip:focus { transform: none; }
+main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
+
+/* ---------- Title bar ---------- */
+/* Every interactive page starts with the shared title bar; shared/ui.js adds the ⓘ button and
+   its popover, and the sound and settings icons. Markup and options: see the top of shared/ui.js.
+   <header class="topbar"> lines up with <main> (--w-column); <header class="topbar wide"> with
+   <main class="wide"> (--w-wide). */
+.topbar {
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: var(--w-column);
+  margin: 0 auto;
+  padding: 8px 20px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: "brand modes tools";
+  align-items: center;
+  gap: 8px 16px;
+}
+.topbar.wide .topbar-inner { max-width: var(--w-wide); }
+.topbar .brand { grid-area: brand; display: flex; align-items: center; gap: 8px; min-width: 0; position: relative; }
+.topbar h1, .topbar .title { margin: 0; font: 700 1.6rem/1.2 var(--font-heading); color: var(--heading); }
+.topbar .tools { grid-area: tools; justify-self: end; display: flex; gap: 8px; position: relative; }
+
+/* Mode switch (only for interactives with more than one mode): pill buttons with aria-pressed */
+.topbar .modes {
+  grid-area: modes;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.mode {
+  position: relative;
+  z-index: 1;  /* above the sliding fill */
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--heading);
+  font: 700 1rem var(--font-body);
+  cursor: pointer;
+  transition: --sl var(--t-quick), color var(--t-medium) var(--ease-move);
+}
+.mode[aria-pressed="true"] { background: var(--btn); color: var(--bg); }
+/* The sliding fill: ui.js adds <span class="mode-thumb"> to every .modes and the class "thumbed",
+   and moves it under the pressed mode, so the fill slides there instead of jumping. */
+.modes.thumbed { position: relative; }
+.modes.thumbed .mode[aria-pressed="true"] { background-color: transparent; }
+.mode-thumb {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  bottom: 3px;
+  width: 0;
+  border-radius: var(--radius-btn);
+  background: var(--btn);
+  pointer-events: none;
+  transition: transform var(--t-medium) var(--ease-move), width var(--t-medium) var(--ease-move);
+}
+.mode-thumb.still { transition: none; }
+
+@media (max-width: 760px) {
+  .topbar-inner { grid-template-columns: 1fr auto; grid-template-areas: "brand tools" "modes modes"; }
+  .mode { flex: 1 1 0; padding: 0 8px; }
+  .mode-extra { display: none; }  /* e.g. Timed<span class="mode-extra"> (90 s)</span> */
+}
+@media (max-width: 420px) {
+  .topbar h1, .topbar .title { font-size: 1.35rem; }
+}
+
+/* ---------- Icon buttons ---------- */
+/* <button class="icon-btn" aria-label="Restart this puzzle" title="Restart this puzzle"><svg …></button>
+   40px square (36px in the site bar and for the ⓘ); pressed (aria-pressed) and open (aria-expanded) states are filled. */
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--btn);
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--heading);
+  cursor: pointer;
+  position: relative;  /* holds the press ripple */
+  transition: --sl var(--t-quick), background-color var(--t-quick), color var(--t-quick);
+}
+.icon-btn[aria-expanded="true"] { background: var(--btn); color: var(--bg); }
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A small round ⓘ next to the page title */
+.icon-btn.info { width: 36px; height: 36px; border-radius: 50%; border-color: var(--border); }
+.icon-btn.info svg { width: 20px; height: 20px; }
+/* An icon set in a line of text, the size of its letters: <span class="glyph" aria-hidden="true"><svg …></span>
+   (APPSYCH_UI.glyph makes one) */
+.glyph { display: inline-block; width: 1em; height: 1em; vertical-align: -.14em; flex: none; }
+.glyph svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* The sound icon shows waves when on and an X when off */
+.icon-btn .snd-off { display: none; }
+.icon-btn[aria-pressed="false"] .snd-on { display: none; }
+.icon-btn[aria-pressed="false"] .snd-off { display: inline; }
+
+/* ---------- Segmented control ---------- */
+/* <div class="segmented" role="group" aria-label="Difficulty"><button aria-pressed="true">Easy</button>…</div>
+   One bordered strip; the chosen part is filled. */
+.segmented {
+  display: flex;
+  border: 1px solid var(--btn);
+  border-radius: var(--radius-btn);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.segmented button {
+  flex: 1 1 0;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-left: 1px solid var(--btn);
+  background: transparent;
+  color: var(--heading);
+  font: 700 1rem var(--font-body);
+  cursor: pointer;
+  position: relative;  /* holds the press ripple */
+  transition: --sl var(--t-quick), background-color var(--t-quick), color var(--t-quick);
+}
+.segmented button:first-child { border-left: 0; }
+.segmented button[aria-pressed="true"] { background: var(--btn); color: var(--bg); }
+.segmented button:focus-visible { outline-offset: -5px; }
+
+/* ---------- Popovers ---------- */
+/* A small panel under the button that opens it (aria-controls + aria-expanded). Under the
+   title (ⓘ) it opens to the right; under the tools it opens to the left. */
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  width: 340px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  text-align: left;
+  /* Grows out of its button and fades in; closes faster, shrinking a little as it fades.
+     ui.js sets transform-origin to its button; these are the fallbacks. */
+  transform-origin: 20px -8px;
+  transition: opacity var(--t-medium) var(--ease-arrive), scale var(--t-medium) var(--ease-arrive), display var(--t-medium) allow-discrete;
+}
+.popover[hidden] {
+  opacity: 0;
+  scale: .95;
+  pointer-events: none;
+  transition-duration: var(--t-short);
+  transition-timing-function: var(--ease-leave);
+}
+@starting-style { .popover:not([hidden]) { opacity: 0; scale: .85; } }
+.tools .popover { left: auto; right: 0; width: 300px; transform-origin: calc(100% - 20px) -8px; }
+.popover > :first-child { margin-top: 0; }
+.popover > :last-child { margin-bottom: 0; }
+.popover h2 { font-size: 1.1rem; }
+.popover h3 { font-family: var(--font-body); font-size: .95rem; font-weight: 700; margin: 16px 0 4px; }
+.popover p, .popover ul { margin: 0 0 8px; }
+.popover ul { padding-left: 20px; }
+
+/* ⓘ popover contents (built by ui.js) */
+.info-topic { font-size: .9rem; }
+
+/* ---------- Modals ---------- */
+/* <dialog class="modal" id="rules" aria-labelledby="rulesTitle">
+     <div class="modal-head"><h2 id="rulesTitle">Rules</h2><button class="icon-btn" data-ui="close" aria-label="Close">…</button></div>
+     <div class="modal-body">…</div>
+   </dialog>
+   Open with APPSYCH_UI.openModal('rules') or a button with data-modal="rules".
+   Buttons at the end of a modal: <div class="row modal-actions"> (the action first).
+   .modal.confirm is the narrower confirm dialog that APPSYCH_UI.confirm builds; .sound-ask is the
+   sound dialog that APPSYCH_UI.sound.ask builds (a .modal.confirm with a speaker icon). */
+.modal {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+}
+.modal::backdrop { background: var(--scrim); }
+/* Opening, the page dims and the dialog rises 16px and fades in; closing is faster. The same
+   motion serves the topic and term pickers' dialog (.tp-dialog). Where a browser can't keep a
+   closing dialog on screen (no transition of overlay), it just disappears. */
+dialog:is(.modal, .tp-dialog) {
+  opacity: 0;
+  scale: .98;
+  transition: opacity var(--t-short) var(--ease-leave), scale var(--t-short) var(--ease-leave), translate var(--t-short) var(--ease-leave),
+    overlay var(--t-short) allow-discrete, display var(--t-short) allow-discrete;
+}
+dialog:is(.modal, .tp-dialog)[open] {
+  opacity: 1;
+  scale: none;
+  translate: none;
+  transition-duration: var(--t-medium);
+  transition-timing-function: var(--ease-arrive);
+}
+@starting-style { dialog:is(.modal, .tp-dialog)[open] { opacity: 0; scale: .96; translate: 0 16px; } }
+dialog:is(.modal, .tp-dialog)::backdrop {
+  opacity: 0;
+  transition: opacity var(--t-short), overlay var(--t-short) allow-discrete, display var(--t-short) allow-discrete;
+}
+dialog:is(.modal, .tp-dialog)[open]::backdrop { opacity: 1; }
+@starting-style { dialog:is(.modal, .tp-dialog)[open]::backdrop { opacity: 0; } }
+.modal.wide { width: min(1000px, calc(100vw - 32px)); }
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 16px 0;
+}
+.modal-head h2 { margin: 0; }
+.modal-body { padding: 16px; }
+.modal-body > :last-child { margin-bottom: 0; }
+.modal-actions { justify-content: flex-start; margin-bottom: 0; }
+.modal.confirm { width: min(480px, calc(100vw - 32px)); }
+.sound-ask h2 { display: flex; align-items: center; gap: 12px; }
+.sound-ask-icon { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--btn2); color: var(--heading); }
+.sound-ask-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sound-ask-icon .snd-off { display: none; }
+.sound-ask .modal-actions { margin-top: 16px; }
+
+/* ---------- Full screen ---------- */
+/* <button class="icon-btn" data-ui="fullscreen"> in the title bar's tools (Stage and Column only).
+   Whole page (the default): the title bar stays and the --w-wide limit is lifted.
+   Card mode (data-target="<id>"): that element fills the screen; ui.js adds .fs-target to it
+   and a corner exit button (.fs-exit). The activity's own :fullscreen rules decide how it grows. */
+:root:fullscreen { --w-wide: none; }
+:root:-webkit-full-screen { --w-wide: none; }
+.fs-target:fullscreen { background: var(--bg); color: var(--text); overflow: auto; }
+.fs-target:-webkit-full-screen { background: var(--bg); color: var(--text); overflow: auto; width: 100%; height: 100%; }
+.fs-target::backdrop { background: var(--bg); }
+.fs-exit { position: absolute; top: 8px; right: 8px; z-index: 30; background: var(--bg); }
+
+/* ---------- Print ---------- */
+/* Printing always uses the light colors (ui.js switches to light for the print); no site bar. */
+@media print {
+  .sitebar, .fs-exit { display: none !important; }
+  /* Buttons mean nothing on paper: the title bar prints its title only */
+  .topbar .tools, .topbar .modes, .topbar .icon-btn.info, .topbar .popover { display: none !important; }
+  /* No fades: the page switches to light just before printing */
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- Accessibility ---------- */
+/* Visually hidden text for screen readers (live regions, labels) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--heading);
+  outline-offset: 3px;
+}
+
+[hidden] { display: none !important; }
+
+/* Reduced motion: nothing grows, rises or slides; short fades stay */
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .icon-btn, .segmented button, .mode, .state-layer) { transition: none; }
+  :is(.btn, .icon-btn, .segmented button, .mode, .state-layer):active { --sl: 16%; }
+  .mode-thumb { transition: none; }
+  .popover, .popover[hidden], dialog:is(.modal, .tp-dialog), dialog:is(.modal, .tp-dialog)[open] { scale: none; translate: none; transition-duration: .1s; }
+  @starting-style { .popover:not([hidden]), dialog:is(.modal, .tp-dialog)[open] { scale: none; translate: none; } }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 420px) {
+  h1 { font-size: 1.6rem; }
+}

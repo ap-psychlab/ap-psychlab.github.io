@@ -1,0 +1,105 @@
+/* Waves — styles for this interactive (theme comes from ../../shared/theme.css; the lesson
+   player's own styles are in ../../shared/lesson-player.css). The stage's art is drawn on a
+   canvas in one of two looks, each with its own art palette below (read by stage.js); the page
+   around the stage uses theme.css's tokens, never these. */
+
+:root {
+  /* the lesson's start button, over the stage (lesson-player.css): one pair that reads over both looks */
+  --ls-scrim: rgba(20, 22, 36, .76);
+  --ls-on-scrim: #F6EEDC;
+
+  /* art palette: Ink (a black pen line and poster inks on paper; the default). Each name is the
+     same in both looks; stage.js lists what each is for. */
+  --wv-ink-paper: #F1E6D0;
+  --wv-ink-grain: #503214;      /* the paper's speckle, very faint */
+  --wv-ink-vignette: #78501E;   /* darkens the paper toward its corners */
+  --wv-ink-line: #2A1C14;       /* the pen: a plain wave, outlines, the air molecules */
+  --wv-ink-wash: #27348B;       /* the watercolor between a plain wave and its midline */
+  --wv-ink-spot: #F0545B;       /* wavelength marks; the speaker's cone */
+  --wv-ink-sun: #F6B12D;        /* amplitude marks; the light */
+  --wv-ink-dark: #241A16;       /* an unlit iris, a pupil, a light turned all the way down */
+  --wv-ink-text: #2A1C14;
+  --wv-ink-muted: #5E4A3A;
+  --wv-ink-halo: #FFFFFF;       /* under a label or a mark: multiplied onto the paper, it is the paper */
+  --wv-ink-white: #FFFFFF;      /* the white of the eye, its highlight */
+
+  /* art palette: Blueprint (a white line on deep blue, with a faint drafting grid) */
+  --wv-blue-paper: #183A6C;
+  --wv-blue-glow: #4678BE;      /* the sheet is lighter toward its middle */
+  --wv-blue-shade: #041028;     /* and darker toward its corners */
+  --wv-blue-grid: #FFFFFF;
+  --wv-blue-line: #EAF1FA;
+  --wv-blue-wash: #EAF1FA;      /* drawn as hatching */
+  --wv-blue-spot: #FF9C84;
+  --wv-blue-sun: #FFC860;
+  --wv-blue-dark: #0C1E3C;
+  --wv-blue-text: #EAF1FA;
+  --wv-blue-muted: #B4C6E0;
+  --wv-blue-halo: #183A6C;
+  --wv-blue-white: #EAF1FA;
+}
+
+/* ---------- Settings popover ---------- */
+#settings h2 { margin-bottom: 8px; }
+.set-label { margin: 12px 0 8px; font-weight: 700; color: var(--heading); }
+#paceSeg { margin-bottom: 0; }
+.look-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.look-btn {
+  display: grid; gap: 6px; min-height: 40px; padding: 8px 10px; text-align: left;
+  border: 1px solid var(--btn); border-radius: var(--radius-btn); background-color: transparent;
+  color: var(--heading); font: 700 .95rem var(--font-body); cursor: pointer;
+}
+.look-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--btn); }
+.look-btn[aria-pressed="true"]::after { content: 'Selected'; font-size: .8rem; font-weight: 400; color: var(--text); }
+.look-swatch { display: block; height: 28px; border-radius: 6px; border: 1px solid var(--border); }
+
+/* ---------- The stage: a panel in the page's colors holding the picture (a canvas in the chosen
+   look) and its legend. script.js sizes the canvas; it is centered where the window's height,
+   not the panel's width, sets its size. ---------- */
+.panel { position: relative; padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.wrap { position: relative; width: 100%; display: flex; justify-content: center; }
+.view { position: relative; line-height: 0; }
+.view canvas { display: block; border-radius: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; align-content: center; min-height: 28px; margin-top: 12px; font-size: .95rem; color: var(--heading); }
+.legend .item { display: inline-flex; align-items: center; gap: 8px; }
+.legend .item[hidden] { display: none; }
+/* A swatch is a small piece of the picture (script.js draws it in the chosen look) */
+.chip { flex: none; display: block; width: 36px; height: 24px; border-radius: 5px; border: 1px solid var(--border); overflow: hidden; }
+.chip canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- Lesson: the side card's extras ---------- */
+/* A prediction's buttons (2-2): the chosen one is filled, the others fade */
+.ls-actions .btn[aria-pressed="true"] { background: var(--btn); color: var(--bg); }
+.wv-said { margin: 0 0 8px; color: var(--heading); }
+
+/* A slider (the Your turns and Explore) */
+.wv-range { display: grid; gap: 4px; margin-bottom: 8px; }
+.wv-range-name { font-weight: 700; color: var(--heading); }
+.wv-range-name small { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.wv-range-row { display: flex; align-items: center; gap: 8px; }
+.wv-range-row i { font-style: normal; font-size: .9rem; color: var(--muted); min-width: 2.6em; }
+.wv-range-row i:last-child { text-align: right; }
+.wv-range input { flex: 1; min-width: 0; height: 40px; margin: 0; accent-color: var(--btn); }
+.wv-range input:disabled { opacity: .5; }
+.wv-status { margin: 8px 0 0; color: var(--heading); }
+.wv-status:empty { display: none; }
+
+/* ---------- Explore ---------- */
+.side .card { margin-bottom: 16px; }
+.side .card h2 { margin-bottom: 12px; }
+#exploreView .segmented { margin-bottom: 12px; }
+#exploreView .segmented button { white-space: nowrap; }
+#exploreView .ls-actions { margin: 12px 0 0; }
+#exploreView .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0; }
+#exploreView .stat { background: var(--bg); text-align: left; padding: 8px 12px; }
+#exploreView .stat strong { font-size: 1.35rem; }
+.notice summary { padding: 8px 0; cursor: pointer; color: var(--heading); }
+.notice ul { margin: 0; padding-left: 20px; }
+.notice li { margin-bottom: 6px; }
+
+@media (max-width: 600px) {
+  .panel { padding: 8px; }
+  /* Room for two rows, so the controls under the stage don't move from step to step */
+  #lLegend { min-height: 64px; }
+  .legend { gap: 8px 12px; font-size: .9rem; }
+}

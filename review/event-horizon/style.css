@@ -1,0 +1,418 @@
+/* Event Horizon — styles for this interactive (theme comes from ../../shared/theme.css) */
+
+:root {
+  /* ---------- Art palette ----------
+     Ship, space and machine colors. script.js reads these once (as --eh-<name>) to draw the SVG;
+     they are never used for page UI, which uses the site tokens. */
+  /* Space and black hole */
+  --eh-space: #070912; --eh-spacelit: #10153A; --eh-nebula1: #4A2D6B; --eh-nebula2: #1F3F66;
+  --eh-star: #F4F1FF; --eh-starwarm: #FFE6B8; --eh-starcool: #BCD4FF;
+  --eh-black: #000000; --eh-white: #FFFFFF;
+  --eh-bhring: #FFF1D0; --eh-bhhot: #FFF7E2; --eh-bhdisk1: #FFE6A8; --eh-bhdisk2: #FFB44A; --eh-bhdisk3: #F2683A;
+  --eh-bhdisk4: #B83A6A;
+  --eh-bhshade1: #2C180D; --eh-bhshade2: #1F0C0A;   /* the dark fill under the disk's near side */
+  /* Hull, wall tops and outlines */
+  --eh-outline: #151826;
+  --eh-hull: #E6D9C2; --eh-hulllit: #F6EEDF; --eh-hullline: #D3C4AA; --eh-hullrivet: #BFAE92;
+  --eh-hullside: #C9B697;   /* the hull's side face (3/4 view) */
+  --eh-hullrim: #FBF5EA;    /* light rim along the plates' outer edge */
+  --eh-hullseam: #B2A185;   /* panel seams on the hull */
+  --eh-wall: #EFE5D3; --eh-wallshade: #CDBB9C;
+  --eh-armor: #2A2F42; --eh-armorlit: #3D4660; --eh-armordark: #1C2030;
+  /* Floors and wall faces */
+  --eh-floor: #2A3042; --eh-floorbg: #1E2331; --eh-floorlit: #333A4F; --eh-floorbolt: #3C445B;
+  --eh-floor2: #252A3A; --eh-floor2bg: #1B1F2C; --eh-floor2lit: #2E3447;
+  --eh-grate: #151925; --eh-gratelit: #39415A;
+  --eh-face: #464F68; --eh-facelit: #6A7390; --eh-faceline: #3A4259;
+  /* Metal */
+  --eh-metal1: #8D97AE; --eh-metal2: #626B84; --eh-metal3: #454C61;
+  --eh-metaldark1: #5A6279; --eh-metaldark2: #363C4F;
+  --eh-steel: #7F8AA3; --eh-steelhi: #A9B2C7; --eh-pad: #30374A; --eh-padline: #3F475E; --eh-well: #11141E;
+  /* Lights and screens */
+  --eh-cyan: #5FE0FF; --eh-cyanhi: #9EEAFF; --eh-cyanpale: #BFF6FF; --eh-cyandeep: #3CC3FF; --eh-bluedeep: #1A6FD6;
+  --eh-hullblue: #4FC3FF; --eh-screen: #0D2236; --eh-pink: #E0577A;
+  --eh-red: #FF4B3A; --eh-redoff: #5A2A2A; --eh-green: #7EE08A;
+  --eh-hazard: #E2B13F; --eh-hazarddark: #1A1D29; --eh-amber: #E9A23B;
+  /* Props */
+  --eh-crate: #8C6A43; --eh-cratelit: #A07A4E; --eh-cratedark: #6E5131; --eh-water: #3A8FB5; --eh-waterhi: #BDEFFF;
+  --eh-leaf: #5FA552; --eh-leaflit: #94D27A; --eh-leafdark: #3B7443; --eh-soil: #5B4034; --eh-growlight: #E77BD6;
+  /* Machines: thruster (cyan, above), life support (teal), reactor (amber), shield (violet), hyperdrive (magenta), B.F. 9000 (red) */
+  --eh-o2: #4FD1C0; --eh-o2deep: #167A78; --eh-o2hi: #C8FFF6; --eh-glass: #18323C;
+  --eh-rx1: #FFF4D6; --eh-rx2: #FFD36A; --eh-rx3: #FF9A2E; --eh-rx4: #B2501A;
+  --eh-sh1: #E2D8FF; --eh-sh2: #A58CFF; --eh-sh3: #6A55E0; --eh-sh4: #2E2470;
+  --eh-hd1: #FFE3F6; --eh-hd2: #FF7AD9; --eh-hd3: #C23FA8; --eh-hd4: #3A1438;
+  --eh-eye1: #FFD0C4; --eh-eye2: #FF4B3A; --eh-eye3: #A3181B;
+  /* Astronaut */
+  --eh-suit: #F3EEE4; --eh-suitarm: #EFE9DD; --eh-suitleg: #D9D2C4; --eh-suitshade: #BDB4A4; --eh-helmet: #F7F3EA; --eh-pack: #8D97AE;
+  --eh-visor1: #2D5C8A; --eh-visor2: #173252; --eh-visor3: #0F2038; --eh-visorhi: #BFE8FF;
+  /* Failures and repairs: hot (broken) cores, alarm wash and beams, screen text when faulted, smoke, steam,
+     sparks, the repair ring */
+  --eh-hot1: #FFF3D6; --eh-hot2: #FFB35C; --eh-hot3: #FF5A2E;
+  --eh-washred: #FF2A1F; --eh-faulttext: #FF9A8A;
+  --eh-smoke: #9AA0B4; --eh-steam: #E8EEF6; --eh-spark: #FFD35A; --eh-sparkhi: #FFF1B0;
+  --eh-mint: #A9F0C0;
+  /* Test tools (?dev) */
+  --eh-devfloor: #7EE08A; --eh-devdoor: #E2B13F;
+  /* ---------- UI (not art) ---------- */
+  --eh-scrim: rgba(7, 9, 18, .55);   /* over the ship, behind the start card */
+}
+
+/* ---------- Page layout: the ship fills the window below the bars ---------- */
+/* The page is one window tall: the bars and the HUD row take what they need, the stage takes the rest */
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+body > :is(.sitebar, .topbar) { flex: none; }
+main.eh {
+  flex: 1 1 0;   /* 0, not auto: see .eh-view */
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+/* The hint on the left, the HUD on the right; the HUD wraps under the hint on narrow screens */
+.eh-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+.eh-top .hint { flex: 0 1 auto; min-width: 0; margin: 0; }
+
+/* ---------- HUD ---------- */
+.eh-hud { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+.eh-clock {
+  position: relative;
+  display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 0 8px;
+  min-width: 128px; padding: 4px 10px 6px;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-btn);
+  color: var(--heading); overflow: hidden;
+}
+.eh-clock span { grid-column: 1 / -1; font-size: .75rem; line-height: 1.2; color: var(--text); }
+.eh-clock strong { font-size: 1.3rem; line-height: 1.15; font-variant-numeric: lining-nums tabular-nums; }
+.eh-clock em { font-style: normal; font-size: .75rem; font-weight: 700; color: var(--text); }
+/* hyperdrive: a thin charge bar along the bottom */
+.eh-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--border); }
+.eh-bar b { display: block; height: 100%; width: 0; background: var(--plum); }
+/* event horizon: red while draining (with "▼ Draining", not color alone), honey while a repair holds it (like the
+   system being repaired), sage briefly after a repair */
+.eh-clock:is([data-mode="drain"], [data-mode="crossed"]) { background: var(--error); border-color: var(--error); }
+.eh-clock:is([data-mode="drain"], [data-mode="crossed"]) :is(span, strong, em) { color: var(--bg); }
+.eh-clock[data-mode="drain"] { animation: eh-drain 1s ease-in-out infinite alternate; }
+.eh-clock[data-mode="drain"].is-low { animation-duration: .5s; }
+.eh-clock[data-mode="held"] { background: var(--honey); border-color: var(--honey); }
+.eh-clock[data-mode="bonus"] { background: var(--sage); border-color: var(--sage); }
+.eh-clock:is([data-mode="held"], [data-mode="bonus"]) :is(span, strong, em) { color: var(--on-accent); }
+/* credits: a change shows briefly beside the balance */
+.eh-credits { min-width: 100px; }
+.eh-credits em { justify-self: end; font-size: .9rem; }
+.eh-credits[data-mode="up"] { background: var(--sage); border-color: var(--sage); }
+.eh-credits[data-mode="up"] :is(span, strong, em) { color: var(--on-accent); }
+.eh-credits[data-mode="down"] { border-color: var(--error); }
+.eh-credits[data-mode="down"] em { color: var(--error); }
+@keyframes eh-drain { from { box-shadow: 0 0 0 0 var(--error); } to { box-shadow: 0 0 0 3px var(--error); } }
+
+.eh-systems { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.eh-sys {
+  display: flex; align-items: center; gap: 6px; min-width: 112px; padding: 4px 10px 4px 8px;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-btn); color: var(--heading);
+}
+.eh-sys-txt { display: flex; flex-direction: column; line-height: 1.2; }
+.eh-sys-name { font-size: .75rem; color: var(--text); }
+.eh-sys-st { display: inline-flex; align-items: center; gap: 3px; font-size: .9rem; }
+.eh-ico, .eh-ico-s { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.eh-ico { width: 20px; height: 20px; }
+.eh-ico-s { width: 13px; height: 13px; stroke-width: 2; }
+.eh-sys[data-state="ok"] { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
+.eh-sys[data-state="broken"] { background: var(--error); border-color: var(--error); color: var(--bg); }
+.eh-sys[data-state="broken"] .eh-sys-name { color: var(--bg); }
+.eh-sys[data-state="repairing"] { background: var(--honey); border-color: var(--honey); color: var(--on-accent); }
+.eh-sys[data-state="ok"] .eh-sys-name, .eh-sys[data-state="repairing"] .eh-sys-name { color: var(--on-accent); }
+
+/* The stage and the screens over it (.eh-cover) */
+.eh-view {
+  position: relative;
+  /* From a base of 0, here and on main. With auto, the browser first measures the box at its content's height and then
+     stretches it, on every change of text anywhere on the page (the clock, the test tools), and each time repaints the
+     whole static ship. That would halve the frame rate while walking with ?dev open. */
+  flex: 1 1 0;
+  min-height: 220px;
+}
+@media (max-width: 359px) { .eh-sys { padding: 3px 4px; } .eh-sys-name { font-size: .62rem; } .eh-sys-st { font-size: .7rem; } }
+
+.eh-stage {
+  position: absolute; inset: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--eh-space);
+  touch-action: none;
+  /* Nothing inside sets the stage's size. Saying so keeps a change in the HUD (the clock, once a second) from
+     making the browser lay out and redraw the whole ship, which would show as a slow frame every second. */
+  contain: strict;
+}
+.eh-stage:focus-visible { outline: 3px solid var(--heading); outline-offset: 2px; }
+/* Four stacked SVG layers and the black hole's canvas (see script.js); each gets its own compositor layer so the static ship isn't repainted */
+.eh-stage > svg, .eh-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
+.eh-svg text { font-family: var(--font-body); font-weight: 700; }
+
+/* "Click the ship" reminder, hidden while the stage has keyboard focus */
+.eh-focus {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  margin: 0; padding: 4px 12px; white-space: nowrap;
+  background: var(--bg); color: var(--heading);
+  border: 1px solid var(--border); border-radius: 999px;
+  font-size: .85rem; font-weight: 700; pointer-events: none;
+}
+.eh-stage.no-chip .eh-focus, .eh-stage:focus .eh-focus { display: none; }   /* no-chip: chip(), script.js. No :has() on this page: it is checked again at every change on the ship */
+
+/* ---------- Text on the ship (HTML overlay, placed by script.js) ---------- */
+.eh-ui { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.eh-prompt, .eh-toast { position: absolute; left: 0; top: 0; will-change: transform; }
+.eh-prompt {
+  display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; white-space: nowrap;
+  translate: -50% -100%; pointer-events: auto; cursor: pointer;
+  background: var(--bg); color: var(--heading); border: 2px solid var(--eh-outline); border-radius: 8px;
+  font-size: .85rem; font-weight: 700; line-height: 1.2;
+}
+.eh-prompt[hidden] { display: none; }
+.eh-prompt kbd {
+  padding: 2px 6px; border-radius: 4px; background: var(--heading); color: var(--bg);
+  font: 700 .7rem var(--font-body); letter-spacing: .04em; text-transform: uppercase;
+}
+.eh-toast { translate: -50% -100%; }
+.eh-toast span {
+  display: block; padding: 4px 12px; white-space: nowrap;
+  background: var(--sage); color: var(--on-accent); border: 2px solid var(--eh-outline); border-radius: 8px;
+  font-size: .9rem; font-weight: 700;
+  animation: eh-toast 3s ease-out forwards;
+}
+@keyframes eh-toast {
+  0% { opacity: 0; transform: translateY(6px); }
+  10%, 70% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+
+/* What was paid at a door: plain, so it isn't read as good news */
+.eh-toast.is-cost span { background: var(--bg); color: var(--heading); }
+/* The price on a broken room's door */
+.eh-price {
+  position: absolute; left: 0; top: 0; translate: -50% -50%;
+  display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 6px;
+  background: var(--bg); color: var(--heading); border: 2px solid var(--eh-outline); border-radius: 999px;
+  font-size: .9rem; font-weight: 700; line-height: 1.2; font-variant-numeric: lining-nums tabular-nums;
+}
+.eh-price[data-can="true"] { background: var(--honey); color: var(--on-accent); }
+
+/* A thin light edge outside the dark outline, so these stand out from the ship in dark mode too */
+.eh-prompt, .eh-price, .eh-toast span, .eh-bubble-in { box-shadow: 0 0 0 1px var(--border); }
+
+/* ---------- Speech bubbles (story.js) ---------- */
+/* .eh-bubble is placed; .eh-bubble-in is what shows and moves: it grows out of its tail (at --tail) */
+.eh-bubble { position: absolute; left: 0; top: 0; width: max-content; max-width: min(312px, 100% - 12px); }
+.eh-bubble-in {
+  position: relative; padding: 6px 12px 8px;
+  background: var(--bg); color: var(--heading); border: 2px solid var(--eh-outline); border-radius: 12px;
+  font-size: .95rem; line-height: 1.3; text-wrap: pretty;
+  transform-origin: var(--tail, 50%) calc(100% + 8px);
+  animation: eh-bubble var(--t-medium) var(--ease-arrive);
+}
+.eh-bubble.is-below .eh-bubble-in { transform-origin: var(--tail, 50%) -8px; }
+.eh-bubble b { display: block; font-size: .75rem; line-height: 1.3; color: var(--text); }
+.eh-bubble-in::after {   /* the tail: a turned square with two outlined sides */
+  content: ""; position: absolute; left: var(--tail, 50%); bottom: -7px; width: 10px; height: 10px; translate: -50% 0; rotate: 45deg;
+  background: var(--bg); border: solid var(--eh-outline); border-width: 0 2px 2px 0;
+}
+.eh-bubble.is-below .eh-bubble-in::after { bottom: auto; top: -7px; border-width: 2px 0 0 2px; }
+.eh-bubble.is-going .eh-bubble-in { opacity: 0; scale: .9; transition: opacity var(--t-short) var(--ease-leave), scale var(--t-short) var(--ease-leave); }
+@keyframes eh-bubble { from { opacity: 0; scale: .7; } }
+@keyframes eh-bubble-still { from { opacity: 0; } }
+
+/* ---------- Screens over the ship: start, pause; the intro's controls ---------- */
+.eh-cover {
+  position: absolute; inset: 0; display: grid; place-items: safe center; padding: 12px; overflow: auto;
+  background: var(--eh-scrim); border-radius: var(--radius-card);
+}
+/* the pause card hides the ship */
+.eh-cover.is-solid { background: var(--eh-space); }
+/* While the game is halted, its CSS animations wait too */
+.is-halted *, .is-halted *::after { animation-play-state: paused !important; }
+/* The intro's controls */
+.eh-introbar {
+  position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 14px;
+  background: var(--bg); color: var(--heading); border: 1px solid var(--border); border-radius: var(--radius-card); font-size: .9rem;
+}
+.eh-introbar kbd { padding: 2px 6px; border-radius: 4px; background: var(--heading); color: var(--bg); font: 700 .7rem var(--font-body); letter-spacing: .04em; text-transform: uppercase; }
+.eh-cover .card { width: min(620px, 100%); background: var(--bg); }
+.eh-cover .card p { margin: 0 0 12px; }
+.eh-cover .row { margin-bottom: 0; }
+.eh-cover h2:focus { outline: none; }
+.eh-cover .eh-end { width: min(460px, 100%); text-align: center; }
+.eh-topics {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; padding: 8px 12px;
+  background: var(--bg-alt); border-radius: var(--radius-btn); color: var(--heading);
+}
+.eh-keys { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.eh-keys kbd {
+  display: inline-block; padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-alt); color: var(--heading);
+  font: 700 .85rem var(--font-body);
+}
+.eh-note { font-weight: 700; color: var(--heading); }
+.eh-note:empty { display: none; }
+/* What a touch screen has no use for, and the other way round */
+.eh-bytouch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .eh-bykeys, .eh-focus, .eh-foot .hint { display: none; }
+  .eh-top .eh-bytouch, .eh-introbar .eh-bytouch { display: inline; }
+  .eh-keys.eh-bytouch { display: grid; }
+  .eh-prompt { min-height: 40px; padding: 3px 12px 3px 6px; }
+}
+@media (min-width: 601px) { .eh-turn { display: none; } }
+
+/* ---------- The main terminal (terminal.js) ---------- */
+/* Hung from the top, so it doesn't shift when an answer changes its height */
+.eh-term { --top: max(12px, 4vh); width: min(820px, calc(100vw - 24px)); margin-top: var(--top); max-height: calc(100vh - var(--top) - 12px); max-height: calc(100dvh - var(--top) - 12px); }
+.eh-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.eh-down { flex: 1 1 200px; display: flex; flex-wrap: wrap; align-content: center; gap: 4px 12px; margin: 0; padding: 0 4px; list-style: none; font-size: .9rem; font-weight: 700; color: var(--error); }
+.eh-down li { display: flex; align-items: center; gap: 4px; }
+.eh-down .is-ok { color: var(--text); font-weight: 400; }
+.eh-stem { margin: 0 0 16px; font-size: 1.05rem; color: var(--heading); white-space: pre-line; }
+.eh-stem:focus { outline: none; }
+.eh-term .q-figure { max-width: 560px; margin-left: auto; margin-right: auto; }
+.eh-choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.eh-choice {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px;
+  text-align: left; font: 400 1rem/1.4 var(--font-body); color: var(--text);
+  background: var(--bg); border: 2px solid var(--border); border-radius: var(--radius-btn); cursor: pointer;
+}
+.eh-choice[aria-disabled="true"] { cursor: default; }
+.eh-letter {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-alt); border: 1px solid var(--border); color: var(--heading); font-weight: 700; font-size: .9rem;
+}
+.eh-cbody { flex: 1; min-width: 0; padding-top: 2px; }
+.eh-tag { display: block; margin-top: 2px; font-size: .85rem; font-weight: 700; color: var(--heading); }
+/* The marked answers (their tags carry the meaning) */
+.eh-choice.is-answer { border-color: var(--sage); background: color-mix(in srgb, var(--sage) 28%, var(--bg)); }
+.eh-choice.is-answer .eh-letter { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
+.eh-choice.is-wrong { border-color: var(--error); border-style: dashed; }
+.eh-choice.is-wrong .eh-letter { background: var(--error); border-color: var(--error); color: var(--bg); }
+/* The result, B.F. 9000's line and the buttons stay in view while a long question scrolls */
+.eh-foot { position: sticky; bottom: 0; margin: 16px -16px -16px; padding: 12px 16px; background: var(--bg); border-top: 1px solid var(--border); }
+.eh-foot .row { margin: 0; justify-content: flex-start; }
+.eh-foot .hint { margin: 8px 0 0; font-size: .85rem; }
+.eh-foot p { margin: 0 0 8px; }
+.eh-bonus { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--text); }
+.eh-bonus span { flex: none; min-width: 9.2em; }
+.eh-bonus strong { color: var(--heading); font-variant-numeric: lining-nums tabular-nums; }
+.eh-bonus i { flex: 1; height: 8px; border-radius: 4px; overflow: hidden; background: var(--border); }
+.eh-bonus b { display: block; height: 100%; background: var(--honey); transform-origin: 0 50%; }
+.eh-result { font-size: 1.1rem; font-weight: 700; color: var(--heading); }
+.eh-result.is-wrong { color: var(--error); }
+.eh-say { color: var(--heading); min-height: 1.5em; }
+.eh-say.is-empty { visibility: hidden; }
+.eh-say b { margin-right: 4px; font-size: .85rem; color: var(--text); }
+.eh-term .btn[aria-disabled="true"] { opacity: .6; cursor: default; }
+
+/* ---------- The end of a game (ending.js) ---------- */
+#endTitle:focus { outline: none; }
+.modal-body.eh-end > p { margin: 0 0 8px; }
+.modal-body.eh-end > .stats { margin: 16px 0; }
+.modal-body.eh-end > .row { margin: 0 0 16px; justify-content: flex-start; }
+
+.modal-body.eh-end > .eh-line { margin: 0 0 16px; font-weight: 700; color: var(--heading); }
+.eh-rvs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.eh-rv { border: 1px solid var(--border); border-radius: var(--radius-btn); }
+.eh-rv summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; min-height: 44px; padding: 8px 12px;
+  list-style: none; cursor: pointer; border-radius: var(--radius-btn);
+}
+.eh-rv summary::-webkit-details-marker { display: none; }
+.eh-rv summary:hover { background: var(--bg-alt); }
+.eh-rv-stem { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--heading); }
+.eh-rv[open] .eh-rv-stem { white-space: pre-line; }
+.eh-rv[open] summary { align-items: start; }
+.eh-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.eh-badge { padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; font-size: .8rem; font-weight: 700; line-height: 1.8; white-space: nowrap; color: var(--heading); }
+.eh-badge.is-wrong { border: 1px dashed var(--error); }
+.eh-badge.is-right { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
+.eh-rv-body { display: grid; gap: 16px; padding: 8px 12px 12px; }
+.eh-rv-body > * { min-width: 0; margin: 0; }
+.eh-rv .q-figure { max-width: 560px; }
+.eh-fb { margin: 4px 0 0 40px; padding: 8px 12px; font-size: .95rem; background: var(--bg-alt); border-left: 4px solid var(--border); border-radius: 0 var(--radius-btn) var(--radius-btn) 0; }
+.eh-fb.is-good { border-left-color: var(--sage); }
+.eh-fb.is-bad { border-left-color: var(--error); }
+.eh-explain { margin: 16px 0 0; }
+@media (min-width: 1000px) { .eh-rv-body { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; } }
+@media (max-width: 600px) { .eh-rv summary { grid-template-columns: minmax(0, 1fr); } .eh-badges { justify-content: flex-start; } .eh-fb { margin-left: 0; } }
+
+/* ---------- Test tools (?dev) ---------- */
+.eh-dev { padding: 8px 16px; }
+.eh-dev .row { margin: 0; justify-content: flex-start; gap: 8px 16px; }
+.eh-dev label { display: inline-flex; align-items: center; gap: 6px; }
+.eh-dev .row + .row { margin-top: 8px; }
+.eh-dev select, .eh-dev input[type="number"] { font: inherit; min-height: 36px; }
+.eh-dev input[type="number"] { width: 6em; }
+.eh-dev .btn[aria-pressed="true"] { background: var(--btn2); color: var(--heading); }
+/* fixed widths, so a changing number never moves anything (or resizes the ship above) */
+.eh-perf span { flex: 0 0 auto; width: 10.5em; color: var(--text); font-size: .85rem; }
+.eh-perf span:nth-child(n + 4) { width: 13em; }
+.eh-perf b { display: block; white-space: nowrap; color: var(--heading); font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
+.eh-devpos { color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .eh-clock[data-mode="drain"] { animation: none; box-shadow: 0 0 0 2px var(--error); }
+  .eh-toast span { animation-name: eh-toast-still; }
+  .eh-bubble-in { animation-name: eh-bubble-still; }
+  .eh-bubble.is-going .eh-bubble-in { scale: none; }
+}
+@keyframes eh-toast-still { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 600px) {
+  /* the start and end cards get the HUD's room too */
+  main.eh:not([data-cover=""]) .eh-top { display: none; }
+  .eh-strip .eh-down { flex-basis: 100%; }
+  .eh-strip #tHorizonBox { flex: 2 1 118px; }
+  .eh-strip .eh-clock:first-child { flex: 1 1 80px; }
+  .eh-strip .eh-credits { flex: 1 1 66px; }
+  .eh-strip .eh-clock span { white-space: nowrap; }
+  .eh-foot .hint { display: none; }
+  main.eh { padding-left: 12px; padding-right: 12px; }
+  .eh-hud { flex: 1 1 100%; }
+  .eh-clock { min-width: 0; flex: 1 1 100px; padding-left: 8px; padding-right: 8px; }
+  .eh-clock { column-gap: 4px; }
+  .eh-clock strong { font-size: 1.15rem; }
+  .eh-clock em { font-size: .7rem; white-space: nowrap; }
+  .eh-credits { flex-grow: 0; flex-basis: 84px; }
+  .eh-bubble-in { font-size: .875rem; }
+  .eh-systems { flex: 1 1 100%; }
+  /* one row of four, without the icons, to leave the ship more room; the start screen has the controls */
+  .eh-top .hint { display: none; }
+  .eh-systems { gap: 4px; flex-wrap: nowrap; }
+  .eh-sys { min-width: 0; flex: 1 1 0; padding: 3px 6px; }
+  .eh-sys > .eh-ico { display: none; }
+  .eh-sys-name { font-size: .7rem; white-space: nowrap; }
+  .eh-sys-st { font-size: .8rem; }
+}
+/* Room for the title beside four buttons */
+@media (max-width: 420px) {
+  .topbar-inner { padding-left: 12px; padding-right: 12px; gap: 8px; }
+  .topbar .brand { gap: 4px; }
+  .topbar .tools { gap: 4px; }
+  .topbar h1 { font-size: 1.05rem; }
+}
+@media (min-width: 360px) and (max-width: 420px) { .topbar h1 { white-space: nowrap; } }
+/* Short screens (phones held sideways, small embeds): hide the hint and shrink the HUD */
+@media (max-height: 520px) {
+  main.eh:not([data-cover=""]) .eh-top { display: none; }
+  .eh-foot { position: static; }
+  /* Start stays in reach while the card scrolls */
+  .eh-cover .row { position: sticky; bottom: -12px; padding: 8px 0; background: var(--bg); }
+  .eh-foot .hint { display: none; }
+  .topbar-inner { padding-top: 2px; padding-bottom: 2px; }
+  main.eh { gap: 4px; padding: 4px 12px 8px; }
+  .eh-top .hint { display: none; }
+  .eh-hud { flex: 1 1 100%; }
+  .eh-view { min-height: 160px; }
+  .eh-clock { min-width: 0; padding: 2px 8px 4px; }
+  .eh-clock span, .eh-sys-name { font-size: .68rem; }
+  .eh-clock strong { font-size: 1.05rem; }
+  .eh-sys { min-width: 0; padding: 2px 8px 2px 6px; }
+  .eh-ico { width: 16px; height: 16px; }
+  .eh-sys-st { font-size: .8rem; }
+}

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Horizon · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/results.css">
+<link rel="stylesheet" href="../../shared/topic-picker.css">
+<link rel="stylesheet" href="../../shared/question-extras.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/terms.js" defer></script>
+<script src="../../shared/data/questions.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="../../shared/results.js" defer></script>
+<script src="../../shared/topic-picker.js" defer></script>
+<script src="../../shared/figures.js" defer></script>
+<script src="../../shared/term-help.js" defer></script>
+<script src="../../shared/question-notice.js" defer></script>
+<script src="walk.js" defer></script>
+<script src="terminal.js" defer></script>
+<script src="story.js" defer></script>
+<script src="ending.js" defer></script>
+<script src="save.js" defer></script>
+<script src="sound.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar wide" aria-label="Site"></nav>
+<header class="topbar wide" data-interactive="event-horizon">
+  <div class="topbar-inner">
+    <div class="brand"><h1>Event Horizon</h1></div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="results"></button>
+      <button class="icon-btn" type="button" id="pauseBtn" aria-label="Pause" title="Pause" hidden></button>
+      <button class="icon-btn" type="button" data-ui="sound"></button>
+      <button class="icon-btn" type="button" data-ui="fullscreen"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wide eh">
+  <div class="eh-top">
+    <p class="hint"><span class="eh-bykeys">Arrow keys or WASD walk, or click where to go. Space uses and repairs.</span><span class="eh-bytouch">Tap where to go. Tap a door, the terminal or a machine to use it.</span></p>
+
+    <!-- HUD: the clocks, the credits and the four systems -->
+    <div class="eh-hud" id="hud" aria-label="Ship status" role="group">
+      <div class="eh-clock" id="hudHyper">
+        <span>Hyperdrive ready in</span>
+        <strong id="hudHyperT">10:00</strong>
+        <i class="eh-bar" aria-hidden="true"><b id="hudHyperBar"></b></i>
+      </div>
+      <div class="eh-clock" id="hudHorizon" data-mode="stable">
+        <span>Event horizon in</span>
+        <strong id="hudHorizonT">3:00</strong>
+        <em id="hudHorizonS">Stable</em>
+      </div>
+      <div class="eh-clock eh-credits" id="hudCredits">
+        <span>Credits</span>
+        <strong id="hudCreditsT">10</strong>
+        <em id="hudCreditsS"></em>
+      </div>
+      <ul class="eh-systems" id="hudSys" aria-label="Systems"></ul>
+    </div>
+  </div>
+
+  <div class="eh-view">
+  <div class="eh-stage" id="stage" tabindex="0" role="application" aria-label="Event Horizon. Arrow keys or W, A, S, D walk; walk into a broken room's door to pay for it. Or click or tap where to go. Space uses the main terminal or repairs a broken machine when you stand next to it.">
+    <svg id="ship" class="eh-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top-down view of a brain-shaped starship near a black hole. A corridor runs down the middle from the engines to the command center, with two locked system rooms on each side."></svg>
+    <div class="eh-ui" id="ui" aria-hidden="true">
+      <div class="eh-prompt" id="prompt" hidden><kbd id="promptKey">Space</kbd> <span id="promptDo">Repair</span></div>
+    </div>
+    <p class="eh-focus" aria-hidden="true">Click the ship to use the keyboard</p>
+  </div>
+
+  <div class="eh-introbar" id="introBar" hidden>
+    <span class="eh-bykeys"><kbd>Space</kbd> Next line</span><span class="eh-bytouch">Tap for the next line</span>
+    <button class="btn ghost" type="button" id="skipIntro">Skip intro</button>
+  </div>
+
+  <!-- Pause card: hides the ship -->
+  <div class="eh-cover is-solid" id="pause" hidden>
+    <section class="card eh-end" aria-labelledby="pauseH">
+      <h2 id="pauseH">Paused</h2>
+      <p>The clocks are stopped, and the ship is hidden until you resume. Your game is saved on this device.</p>
+      <div class="row">
+        <button class="btn" type="button" id="resume">Resume</button>
+        <button class="btn ghost" type="button" id="startOver">Start over…</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Start screen -->
+  <div class="eh-cover" id="start" hidden>
+    <section class="card" aria-labelledby="startH">
+      <h2 id="startH" tabindex="-1">The ship is falling toward a black hole</h2>
+      <p>The hyperdrive needs 10 minutes to get you out. Meanwhile the ship’s systems keep failing, and its AI, B.F. 9000, has locked every room. It opens a door only for credits.</p>
+      <p>Answer questions at the main terminal to earn credits, then pay for doors and repair what’s broken before the event horizon clock runs out.</p>
+      <div class="eh-topics">
+        <span><strong>Topics:</strong> <span id="topicSummary">All topics</span></span>
+        <button class="btn alt" id="topicsBtn" type="button" aria-haspopup="dialog">Choose topics</button>
+      </div>
+      <ul class="eh-keys eh-bykeys">
+        <li><kbd>Arrow keys</kbd> or <kbd>WASD</kbd> walk, and into a door to pay for it</li>
+        <li><kbd>Space</kbd> uses the terminal and repairs machines; <kbd>Esc</kbd> pauses</li>
+        <li>Or click where to go: a spot, a door, the terminal or a machine</li>
+      </ul>
+      <ul class="eh-keys eh-bytouch">
+        <li>Tap where to go. Tap a door to pay and go in.</li>
+        <li>Tap the terminal or a broken machine to walk up and use it.</li>
+        <li class="eh-turn">Turn your phone sideways for a bigger ship.</li>
+      </ul>
+      <p class="eh-note" id="startNote" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="startBtn" type="button">Start game</button><button class="btn ghost" id="introBtn" type="button" hidden>Replay the intro</button></div>
+    </section>
+  </div>
+  </div>
+
+  <!-- Test tools: shown only with ?dev in the address -->
+  <section class="card eh-dev" id="dev" aria-label="Test tools" hidden>
+    <div class="row">
+      <strong>Test tools</strong>
+      <label><input type="checkbox" id="devGrid"> Walkable grid</label>
+      <button class="btn ghost" type="button" id="devDoors" aria-pressed="false">Open all doors</button>
+      <label>Go to <select id="devGo"></select></label>
+      <span class="eh-devpos" id="devPos"></span>
+    </div>
+    <div class="row">
+      <label>Break <select id="devBreak"></select></label>
+      <button class="btn ghost" type="button" id="devRepair">Repair all</button>
+      <button class="btn ghost" type="button" id="devNext">Next failure</button>
+      <button class="btn ghost" type="button" id="devCredits">+50 credits</button>
+      <label>Hyperdrive <input type="number" id="devHyper" min="0" max="600" step="10" placeholder="s left"></label>
+      <label>Horizon <input type="number" id="devHorizon" min="0" max="180" step="5" placeholder="s left"></label>
+      <label><input type="checkbox" id="devInvincible"> Invincible</label>
+      <label><input type="checkbox" id="devFreeze"> Freeze clocks</label>
+      <span class="eh-devpos" id="devGame"></span>
+    </div>
+    <div class="row">
+      <strong>Performance</strong>
+      <button class="btn ghost" type="button" id="devWorst" aria-pressed="false">Worst case</button>
+      <label><input type="checkbox" id="devHole" checked> Black hole</label>
+      <label>Slower computer <select id="devSlow"><option value="1">Off</option><option value="4">4 times slower</option><option value="6">6 times slower</option></select></label>
+    </div>
+    <div class="row eh-perf">
+      <span>Frames a second <b id="perfFps">–</b></span>
+      <span>Slowest frame <b id="perfSlow">–</b></span>
+      <span>Late frames <b id="perfLate">–</b></span>
+      <span>Script work a frame <b id="perfWork">–</b></span>
+      <span>Black hole <b id="perfHole">–</b></span>
+    </div>
+  </section>
+</main>
+
+<!-- The main terminal (terminal.js) -->
+<dialog class="modal eh-term" id="terminal" aria-labelledby="termH">
+  <div class="modal-head">
+    <h2 id="termH">Main terminal</h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Back to the ship" title="Back to the ship"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <div class="eh-strip" role="group" aria-label="Ship status">
+      <div class="eh-clock"><span>Hyperdrive in</span><strong id="tHyper"></strong></div>
+      <div class="eh-clock" id="tHorizonBox"><span>Event horizon in</span><strong id="tHorizon"></strong><em id="tHorizonS"></em></div>
+      <div class="eh-clock eh-credits" id="tCreditsBox"><span>Credits</span><strong id="tCredits"></strong><em id="tCreditsS"></em></div>
+      <ul class="eh-down" id="tDown" aria-label="Failed systems"></ul>
+    </div>
+    <div id="tQuestion">
+      <p class="eh-stem" id="tStem" tabindex="-1"></p>
+      <div class="q-figure" id="tFigure" hidden></div>
+      <ol class="eh-choices" id="tChoices" aria-label="Answer choices"></ol>
+      <p class="q-notice" id="tNotice" hidden></p>
+    </div>
+    <div class="eh-foot">
+      <div class="eh-bonus" id="tBonus"><span>Speed bonus <strong id="tBonusN">+10</strong></span><i aria-hidden="true"><b id="tBar"></b></i></div>
+      <p class="eh-result" id="tResult" hidden></p>
+      <p class="eh-say is-empty" id="tSayBox"><b id="tSayTag">B.F. 9000</b> <span id="tSay"></span></p>
+      <div class="row">
+        <button class="btn" type="button" id="tNext" hidden>Next question</button>
+        <button class="btn ghost" type="button" id="tSkip">Skip question</button>
+        <button class="btn ghost" type="button" id="tBack">Back to the ship</button>
+      </div>
+      <p class="hint center">1–4 or A–D answers, Enter goes on, Esc goes back to the ship. The ship keeps running.</p>
+    </div>
+  </div>
+  <p class="sr-only" id="tLive" aria-live="polite"></p>
+</dialog>
+
+<!-- The end of a game (ending.js) -->
+<dialog class="modal wide" id="endDialog" aria-labelledby="endTitle">
+  <div class="modal-head"><h2 id="endTitle" tabindex="-1"></h2></div>
+  <div class="modal-body eh-end">
+    <p id="endText"></p>
+    <p id="endSay"></p>
+    <div class="stats" id="endStats"></div>
+    <p class="eh-line" id="endLine" hidden></p>
+    <div class="row">
+      <button class="btn" type="button" id="again">Play again</button>
+      <button class="btn ghost" type="button" id="endTopics">Change topics</button>
+      <button class="btn ghost" type="button" id="endPast" aria-haspopup="dialog">Past attempts</button>
+    </div>
+    <h3 id="endListH">Questions to review</h3>
+    <p class="hint" id="endHow">Open a question for its answer and feedback on each choice.</p>
+    <p id="endNone" hidden></p>
+    <ol class="eh-rvs" id="endList"></ol>
+  </div>
+</dialog>
+</body>
+</html>

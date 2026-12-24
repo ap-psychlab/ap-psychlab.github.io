@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outguess the Robot · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<meta property="og:image" content="https://ap-psychlab.github.io/unit-2/gamblers-fallacy/assets/card.webp">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/results.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="../../shared/results.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar wide" aria-label="Site"></nav>
+<header class="topbar wide" data-interactive="outguess-the-robot">
+  <div class="topbar-inner">
+    <div class="brand"><h1>Outguess the Robot</h1></div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="results"></button>
+      <button class="icon-btn" type="button" data-ui="sound"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wide">
+
+  <div class="split">
+  <div class="play">
+
+    <div class="bubble" id="bubble" role="status" aria-live="polite">
+      <p id="say"></p>
+    </div>
+
+    <svg id="bot" viewBox="62 80 900 900" data-mood="idle" data-pick="" role="img" aria-label="Chip, a small cream-colored robot hovering on a pale green jet flame">
+      <!-- Chip, in 1024 × 1024 coordinates; the middle line is x = 512.
+           Each arm is drawn hanging down, as the right-hand one; the left is its mirror image. Drawn back to front. -->
+      <defs>
+        <path id="headShape" d="M512 226C640 226 720 298 720 398C720 492 632 552 512 552C392 552 304 492 304 398C304 298 384 226 512 226Z"/>
+        <path id="bodyShape" d="M420 520C388 556 377 604 380 652C385 744 430 791 512 791C594 791 639 744 644 652C647 604 636 556 604 520Z"/>
+        <path id="earShape" d="M322 336C281 336 270 360 270 398C270 436 281 460 322 460Z"/>
+        <path id="capShape" d="M400 555C368 557 356 582 357 608C358 630 370 642 400 644Z"/>
+        <clipPath id="cHead"><use href="#headShape"/></clipPath>
+        <clipPath id="cBody"><use href="#bodyShape"/></clipPath>
+        <clipPath id="cEar"><use href="#earShape"/></clipPath>
+        <clipPath id="cCap"><use href="#capShape"/></clipPath>
+        <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="9" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="fSoft" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="14"/></filter>
+      </defs>
+
+      <g id="roll">
+        <ellipse class="shadow" cx="512" cy="958" rx="130" ry="14"/>
+
+        <g class="bob">
+          <g class="flame">
+            <path class="flame-out" d="M460 800C454 838 457 862 468 880L479 868C485 890 497 908 512 920C527 908 539 890 545 868L556 880C567 862 570 838 564 800Z"/>
+            <path class="flame-in" d="M479 800C475 828 479 840 487 850L495 842C499 858 505 869 512 877C519 869 525 858 529 842L537 850C545 840 549 828 545 800Z"/>
+          </g>
+
+          <g class="arm arm-l" transform="matrix(-1 0 0 1 1024 0)">
+            <g class="upper">
+              <path class="edge sleeve" d="M640 600Q690 606 700 654"/>
+              <path class="fill sleeve" d="M640 600Q690 606 700 654"/>
+              <g transform="translate(700 650)"><g class="fore"><g class="wag">
+                <g class="thumb"><path class="edge" d="M-16 62L-29 86"/></g>
+                <path class="edge palm" d="M1 50V100"/>
+                <g class="thumb"><path class="fill" d="M-16 62L-29 86"/></g>
+                <path class="fill palm" d="M1 50V100"/>
+                <path class="cuff" d="M-26 -8Q0 -20 26 -8Q40 22 36 50Q0 66 -36 50Q-40 22 -26 -8Z"/>
+              </g></g></g>
+            </g>
+          </g>
+          <g class="arm arm-r">
+            <g class="upper">
+              <path class="edge sleeve" d="M640 600Q690 606 700 654"/>
+              <path class="fill sleeve" d="M640 600Q690 606 700 654"/>
+              <g transform="translate(700 650)"><g class="fore"><g class="wag">
+                <g class="thumb"><path class="edge" d="M-16 62L-29 86"/></g>
+                <path class="edge palm" d="M1 50V100"/>
+                <g class="thumb"><path class="fill" d="M-16 62L-29 86"/></g>
+                <path class="fill palm" d="M1 50V100"/>
+                <path class="cuff" d="M-26 -8Q0 -20 26 -8Q40 22 36 50Q0 66 -36 50Q-40 22 -26 -8Z"/>
+              </g></g></g>
+            </g>
+          </g>
+
+          <g>
+            <use class="accent-lo" href="#capShape"/>
+            <g clip-path="url(#cCap)"><use class="accent" href="#capShape" x="-4" y="-22"/></g>
+            <use class="line" href="#capShape"/>
+          </g>
+          <g transform="matrix(-1 0 0 1 1024 0)">
+            <use class="accent-lo" href="#capShape"/>
+            <g clip-path="url(#cCap)"><use class="accent" href="#capShape" x="-4" y="-22"/></g>
+            <use class="line" href="#capShape"/>
+          </g>
+
+          <path class="nozzle" d="M430 770C436 808 470 819 512 819C554 819 588 808 594 770Z"/>
+
+          <!-- body, with the round belly screen that shows each pick -->
+          <use class="shade" href="#bodyShape"/>
+          <g clip-path="url(#cBody)">
+            <use class="shell" href="#bodyShape" x="8" y="-20"/>
+            <use class="shade" href="#headShape" y="24"/>
+          </g>
+          <use class="line" href="#bodyShape"/>
+          <circle class="shade" cx="512" cy="671" r="82"/>
+          <circle class="screen" cx="512" cy="671" r="72"/>
+          <text class="chest-q" x="512" y="705" text-anchor="middle">?</text>
+          <circle class="chest-red" cx="512" cy="671" r="42"/>
+          <rect class="chest-blue" x="473" y="632" width="78" height="78" rx="12"/>
+
+          <g class="head">
+            <path class="stalk" d="M502 150H522L527 206H497Z"/>
+            <path class="stalk" d="M455 234C460 206 480 199 512 199C544 199 564 206 569 234Z"/>
+            <circle class="halo" cx="512" cy="132" r="46"/>
+            <circle class="bulb" cx="512" cy="132" r="27"/>
+            <ellipse class="glint" cx="503" cy="122" rx="8" ry="6" transform="rotate(-35 503 122)"/>
+
+            <g>
+              <use class="accent-lo" href="#earShape"/>
+              <g clip-path="url(#cEar)"><use class="accent" href="#earShape" y="-26"/></g>
+              <use class="line" href="#earShape"/>
+            </g>
+            <g transform="matrix(-1 0 0 1 1024 0)">
+              <use class="accent-lo" href="#earShape"/>
+              <g clip-path="url(#cEar)"><use class="accent" href="#earShape" y="-26"/></g>
+              <use class="line" href="#earShape"/>
+            </g>
+
+            <use class="shade" href="#headShape"/>
+            <g clip-path="url(#cHead)"><use class="shell" href="#headShape" x="8" y="-24"/></g>
+            <use class="line" href="#headShape"/>
+            <path class="shade" d="M512 281C646 281 686 316 686 395C686 482 644 514 512 514C380 514 338 482 338 395C338 316 378 281 512 281Z"/>
+            <path class="screen" d="M512 290C638 290 676 322 676 395C676 474 636 505 512 505C388 505 348 474 348 395C348 322 386 290 512 290Z"/>
+
+            <g class="face">
+              <g class="f eyes-open"><g class="blink">
+                <ellipse cx="425" cy="398" rx="30" ry="40"/>
+                <ellipse cx="599" cy="398" rx="30" ry="40"/>
+              </g></g>
+              <path class="f stroke eyes-happy" d="M394 412Q425 362 456 412M568 412Q599 362 630 412"/>
+              <g class="f eyes-think">
+                <ellipse cx="443" cy="376" rx="26" ry="33"/>
+                <ellipse cx="617" cy="376" rx="26" ry="33"/>
+              </g>
+              <path class="f stroke eyes-flat" d="M396 396H454M570 396H628"/>
+              <path class="f stroke m-smile" d="M484 435Q512 464 540 435"/>
+              <path class="f m-grin" d="M482 432H542Q540 472 512 472Q484 472 482 432Z"/>
+              <path class="f stroke m-flat" d="M490 450H534"/>
+              <circle class="f m-o" cx="520" cy="450" r="12"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <div class="row" id="talkRow">
+      <button class="btn" type="button" id="nextBtn">Next</button>
+    </div>
+
+    <div class="row" id="guessRow" hidden>
+      <button class="btn pick pick-red" type="button" id="redBtn" aria-label="Guess red, key R">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>Red
+      </button>
+      <button class="btn pick pick-blue" type="button" id="blueBtn" aria-label="Guess blue, key B">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Blue
+      </button>
+    </div>
+
+    <p class="hint play-hint">Chip picks a color each round. Guess what it will pick: click Red or Blue, or press R / B (or the left and right arrow keys).</p>
+
+  </div>
+
+  <aside class="side" aria-label="Scores and results">
+    <div class="stat-row">
+      <div class="stats" aria-label="Scores">
+        <div class="stat"><span>Round</span><strong id="roundV">0 / 40</strong></div>
+        <div class="stat"><span>Score</span><strong id="scoreV">0</strong></div>
+      </div>
+      <button class="icon-btn" type="button" id="restartBtn" aria-label="Restart the game" title="Restart the game" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    </div>
+
+    <section class="card" id="historyCard">
+      <h2>Chip's picks so far</h2>
+      <div class="history" id="history"></div>
+      <p class="hint legend">
+        <span class="chip" data-c="red">R</span> red
+        <span class="chip" data-c="blue">B</span> blue
+        &nbsp; <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg></span> you guessed it &nbsp; <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></span> you missed
+      </p>
+    </section>
+
+    <section class="card" id="results" hidden>
+      <h2>Results</h2>
+      <div class="bars" id="bars"></div>
+      <div class="past" id="past" hidden>
+        <p id="resultLine"></p>
+        <button class="btn ghost" type="button" id="pastBtn" aria-haspopup="dialog">Past attempts</button>
+      </div>
+      <ul class="facts" id="facts"></ul>
+      <h3>What's going on?</h3>
+      <p>Chip has no memory. Every pick is a fresh 70/30 roll, so after any streak the chance of red is still 70%. Believing that blue is “due” after a run of reds is the <strong>gambler's fallacy</strong>.</p>
+      <p>Because red is the more likely pick on every round, the best strategy is to guess red every time (about 70% correct on average). Mixing in blue guesses to match the 70/30 pattern averages only about 58%.</p>
+    </section>
+  </aside>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,196 @@
+/* Practice Questions — styles for this interactive (theme comes from ../../shared/theme.css).
+   Colors are all theme tokens, so there is no :root block here. */
+
+.center { text-align: center; }
+
+/* ---------- Setup ---------- */
+.setup { display: grid; gap: 16px; margin-bottom: 16px; }
+.setup h2 { margin-bottom: 0; }
+.setup .row { margin-bottom: 0; }
+.field-label { display: block; font-weight: 700; color: var(--heading); margin-bottom: 8px; }
+.field-note { margin: 8px 0 0; font-size: .9rem; color: var(--text); }
+.topic-line, .count-line { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+#topicSummary { color: var(--heading); }
+.custom { display: flex; align-items: center; gap: 8px; color: var(--heading); font-weight: 700; }
+.custom input {
+  width: 5.5em; min-height: 40px; padding: 0 8px;
+  font: 400 1rem var(--font-body); color: var(--heading);
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn);
+}
+.setup-note { margin: 0; text-align: center; font-weight: 700; color: var(--heading); }
+.setup-note.warn { color: var(--error); }
+.setup-note:empty { display: none; }
+
+/* Number of questions: the shared segmented control, sized to its numbers */
+.segmented.count { display: inline-flex; margin: 0; }
+.segmented.count button {
+  flex: 0 0 auto; min-width: 56px; padding: 0 16px; white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ---------- Progress tiles and Quit (↺), shown only while playing ---------- */
+.stat-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; margin-bottom: 16px; }
+.stat-row:has(> .icon-btn[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.stat-row .stats { margin-bottom: 0; }
+.stat-row .icon-btn { height: auto; border-radius: var(--radius-card); }
+
+/* ---------- Question card ---------- */
+.toolbar { margin-bottom: 8px; }
+.qcard { margin-bottom: 16px; }
+.qmeta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; }
+.qmeta h2 { margin: 0; font-size: 1.1rem; }
+.qmeta h2:focus { outline: none; }
+.qmeta h2:focus-visible { outline: 3px solid var(--heading); outline-offset: 3px; }
+#qStatus { font-size: .9rem; font-weight: 700; color: var(--heading); }
+.stem { margin: 0 0 16px; font-size: 1.05rem; color: var(--heading); white-space: pre-line; }
+
+.choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.choice {
+  display: flex; align-items: flex-start; gap: 12px;
+  width: 100%; min-height: 44px; padding: 10px 12px;
+  text-align: left; font: 400 1rem/1.4 var(--font-body); color: var(--text);
+  background: var(--bg); border: 2px solid var(--border); border-radius: var(--radius-btn);
+}
+button.choice { cursor: pointer; }
+button.choice:hover { border-color: var(--btn); }
+.letter {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-alt); border: 1px solid var(--border);
+  color: var(--heading); font-weight: 700; font-size: .9rem;
+}
+.cbody { flex: 1; min-width: 0; padding-top: 2px; }
+.ctext { display: block; }
+.tag { display: block; margin-top: 4px; font-size: .85rem; font-weight: 700; color: var(--heading); }
+.tag .icon { margin-right: .25em; }
+
+/* Quiz: the chosen answer */
+.choice[aria-pressed="true"] { border-color: var(--btn); background: var(--bg-alt); }
+.choice[aria-pressed="true"] .letter { background: var(--btn); border-color: var(--btn); color: var(--bg); }
+/* Revealed answers (labels carry the meaning; color only reinforces it) */
+.choice.is-answer { border-color: var(--sage); background: var(--bg-alt); background: color-mix(in srgb, var(--sage) 28%, var(--bg)); }
+.choice.is-answer .letter { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
+.choice.is-wrong { border-color: var(--error); border-style: dashed; }
+.choice.is-wrong .letter { background: var(--error); border-color: var(--error); color: var(--bg); }
+
+/* Feedback under a choice */
+.fb {
+  margin: 4px 0 0 40px; padding: 8px 12px;
+  font-size: .95rem; color: var(--text);
+  background: var(--bg-alt); border-left: 4px solid var(--border); border-radius: 0 var(--radius-btn) var(--radius-btn) 0;
+}
+.fb.good { border-left-color: var(--sage); }
+.fb.bad { border-left-color: var(--error); }
+
+.hint-box, .explain {
+  margin: 16px 0 0; padding: 12px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn);
+}
+.hint-box { border-left: 4px solid var(--accent); }
+.explain p { margin: 0; }
+.explain p + p { margin-top: 8px; }
+
+.nav { margin-bottom: 8px; }
+
+/* Question area: card, then terms, then nav on narrow screens. From 1000px, once the
+   "Terms used in this question" card is shown, it moves to the right and the question area
+   widens past the 900px column (up to 1300px) so the question card keeps its width. */
+.q-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+.q-cols > .qcard { margin-bottom: 0; }
+.q-cols > .term-help { margin: 16px 0 0; }
+.q-nav { margin-top: 16px; }
+@media (min-width: 1000px) {
+  .q-cols:has(> .term-help:not([hidden])) {
+    --q-w: min(1300px, calc(100vw - 56px));
+    width: var(--q-w);
+    margin-inline: calc((100% - var(--q-w)) / 2);
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+  .q-cols > .qcard, .q-cols > .q-nav { grid-column: 1; }
+  .q-cols > .term-help { grid-column: 2; grid-row: 1 / span 2; margin: 0; position: sticky; top: 16px; }
+}
+#playHint:empty { display: none; }
+
+/* ---------- Results ---------- */
+#resH:focus { outline: none; }
+#resNote:empty { display: none; }
+.res-line { margin: 0 0 16px; font-weight: 700; color: var(--heading); }
+
+/* Review of a past attempt, inside the "Your results" window (shared/results.js) */
+.rv-q + .rv-q { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+.rv-q h4 { margin: 0 0 8px; font-size: 1rem; color: var(--heading); }
+.rv-q .rv-result { font-weight: 700; }
+.rv-q .rv-note { margin: 0 0 8px; font-size: .9rem; color: var(--heading); }
+.rv-q .stem { font-size: 1rem; margin-bottom: 12px; }
+.rv-q .choice { cursor: default; }
+.res-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.res-row {
+  display: grid; grid-template-columns: 2.5em minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
+  width: 100%; min-height: 40px; padding: 8px 12px;
+  text-align: left; font: 400 .95rem var(--font-body); color: var(--text);
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn); cursor: pointer;
+}
+.res-row:hover { border-color: var(--btn); }
+.res-n { font-weight: 700; color: var(--heading); font-variant-numeric: lining-nums tabular-nums; }
+.res-stem { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.res-time { font-variant-numeric: lining-nums tabular-nums; color: var(--heading); text-align: right; min-width: 3.5em; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 0 8px; border-radius: 999px; font-size: .8rem; font-weight: 700; line-height: 1.8;
+  color: var(--heading); background: var(--bg-alt); border: 1px solid var(--border);
+}
+.badge.correct { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
+.badge.wrong { background: var(--bg); border: 1px dashed var(--error); }
+.badge.skip { background: transparent; }
+.badge.fixed { background: var(--bg); border: 2px solid var(--sage); }
+@media (max-width: 520px) {
+  .res-row { grid-template-columns: 2em minmax(0, 1fr) auto; }
+  .res-stem { grid-column: 2 / 4; grid-row: 1; }
+  .res-row .badge { grid-column: 2; }
+  .res-time { grid-column: 3; }
+}
+
+/* ---------- Modals (shared .modal; these add to it) ---------- */
+#submitDialog { width: min(440px, calc(100vw - 32px)); }
+.modal-body p { margin: 0 0 16px; }
+.modal-actions { justify-content: flex-start; margin-bottom: 0; }
+
+/* Question list: the count and legend stay in view while the numbers scroll */
+.list-modal[open] { display: flex; flex-direction: column; overflow: hidden; }
+.list-head { border-bottom: 1px solid var(--border); }
+.list-head .hint { margin-bottom: 8px; }
+.list-body { overflow-y: auto; min-height: 0; flex: 1; padding: 16px 16px 24px; }
+
+.qlegend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .9rem; color: var(--heading); }
+.qlegend li { display: flex; align-items: center; gap: 6px; }
+.qlegend .qbox { width: 24px; height: 24px; min-height: 0; font-size: .7rem; cursor: default; }
+
+/* Numbered question boxes: filled = answered, outline = unanswered, underline = current */
+.qgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
+.qbox {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; min-height: 48px; padding: 0;
+  font: 700 1rem var(--font-body); font-variant-numeric: lining-nums tabular-nums;
+  color: var(--heading); background: transparent;
+  border: 2px solid var(--btn); border-radius: var(--radius-btn); cursor: pointer;
+}
+.qbox:hover { background: var(--bg-alt); }
+.qbox.done { background: var(--btn); color: var(--bg); }
+.qbox.done:hover { background: var(--btn-hover); }
+.qbox.correct { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
+.qbox.wrong { background: var(--bg); border: 2px dashed var(--error); }
+.qbox.skip { border-color: var(--muted); }
+.qbox.fixed { background: var(--bg); border: 3px double var(--sage); }
+.qbox .qi { font-size: .75rem; line-height: 1; }
+.qbox[aria-current="true"]::after {
+  content: ""; position: absolute; left: 20%; right: 20%; bottom: -7px;
+  height: 3px; border-radius: 2px; background: var(--heading);
+}
+.qlegend .qbox.cur::after {
+  content: ""; position: absolute; left: 15%; right: 15%; bottom: -5px;
+  height: 2px; border-radius: 2px; background: var(--heading);
+}

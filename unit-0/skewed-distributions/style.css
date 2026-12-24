@@ -1,0 +1,106 @@
+/* Skewed Distributions — styles for this interactive (theme comes from ../../shared/theme.css;
+   the lesson player's own styles are in ../../shared/lesson-player.css) */
+
+:root {
+  /* art palette: the stage and what is drawn on it. One set for both modes: the stage stays near-black, the same as Normal
+     Distributions'. */
+  --board-bg: #03050A;
+  --board-glow: #0A111D;
+  --board-edge: #141B27;
+  --latest: #FFFFFF;        /* marks, the focus ring on the stage */
+  --art-line: #2A3445;      /* the axis */
+  --art-text: #E6ECF4;
+  --art-muted: #9AA8BA;
+  --art-veil-soft: rgba(255, 255, 255, .07);
+  /* art palette: neon dot colors (stage.js mixes them into the five palettes) */
+  --neon-violet: #8A6BFF;
+  --neon-blue: #2EC5FF;
+  --neon-aqua: #2BFFE0;
+  --neon-green: #39FF88;
+  --neon-yellow: #E8FF3A;
+  --neon-orange: #FF9A1F;
+  --neon-pink: #FF3D9A;
+  --neon-magenta: #D63CFF;
+  /* the lesson's start button, over the stage (lesson-player.css) */
+  --ls-scrim: rgba(3, 5, 10, .72);
+  --ls-on-scrim: #F2F7FF;
+}
+
+/* ---------- Settings popover ---------- */
+#settings h2 { margin-bottom: 8px; }
+.set-label { margin: 12px 0 8px; font-weight: 700; color: var(--heading); }
+.pal-list { display: grid; gap: 8px; }
+.pal {
+  display: grid; gap: 6px; min-height: 40px; padding: 8px 10px; text-align: left;
+  border: 1px solid var(--btn); border-radius: var(--radius-btn); background: transparent;
+  color: var(--heading); font: 700 .95rem var(--font-body); cursor: pointer;
+}
+.pal:hover { background: var(--bg-alt); }
+.pal[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--btn); }
+.pal[aria-pressed="true"]::after { content: 'Selected'; font-size: .8rem; font-weight: 400; color: var(--text); }
+.pal-bar { display: block; height: 12px; border-radius: 6px; box-shadow: 0 0 0 3px var(--board-bg); }
+#paceSeg { margin-bottom: 0; }
+
+/* ---------- The stage: a near-black panel holding one large picture or three small ones ---------- */
+.panel {
+  position: relative; padding: 16px; border: 1px solid var(--board-edge); border-radius: 16px;
+  background: radial-gradient(110% 60% at 50% 0%, var(--board-glow), var(--board-bg) 75%); color: var(--art-text);
+}
+.wrap { position: relative; width: 100%; display: flex; flex-direction: column; justify-content: center; }
+.view { position: relative; width: 100%; }
+.view canvas, .mini-wrap canvas { display: block; width: 100%; border-radius: 8px; }
+canvas.drag { touch-action: none; cursor: grab; }
+canvas.dragging { cursor: grabbing; }
+.panel :focus-visible { outline-color: var(--latest); }
+/* The three shapes: side by side, or stacked where the stage is narrow (lesson.js adds .narrow) */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.trio.narrow { grid-template-columns: minmax(0, 1fr); }
+.mini { margin: 0; min-width: 0; transition: none; }
+.mini figcaption { height: 32px; display: grid; place-items: center; font-weight: 700; font-size: 1rem; color: var(--art-text); }
+.mini-wrap { position: relative; border: 1px solid var(--board-edge); border-radius: 10px; background: var(--art-veil-soft); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; min-height: 24px; margin-top: 12px; font-size: .95rem; color: var(--art-text); }
+.legend .item { display: inline-flex; align-items: center; gap: 8px; }
+.legend svg { flex: none; width: 26px; height: 18px; overflow: visible; }
+.lg-w { fill: var(--latest); }
+.lg-ws { fill: none; stroke: var(--latest); }
+.lg-ts { fill: none; stroke: var(--art-text); }
+.lg-ms { fill: none; stroke: var(--art-muted); }
+.lg-curve { fill: none; stroke: var(--art-text); stroke-linecap: round; }   /* script.js gives it the palette's color */
+.ramp { display: inline-grid; grid-template-columns: auto 72px auto; align-items: center; gap: 6px; }
+.ramp i { display: block; height: 10px; border-radius: 5px; background: var(--art-line); }
+
+/* ---------- Lesson: the side card's extras ---------- */
+/* The summary table of 3-4 (in the player's note box) */
+.sum { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.sum th, .sum td { padding: 6px 8px 6px 0; text-align: left; border-bottom: 1px solid var(--border); }
+.sum th { color: var(--heading); }
+.sum tr:last-child td { border-bottom: 0; }
+/* 4-4: how far apart the mean and the median are, under "Challenge 1 of 3" */
+.build-live { margin: 0 0 8px; color: var(--heading); font-variant-numeric: lining-nums tabular-nums; }
+/* 2-4: the prediction's three buttons: the chosen one is filled, the others fade */
+.ls-actions .btn[aria-pressed="true"] { background: var(--btn); color: var(--bg); }
+.ls-actions a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* ---------- Explore ---------- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+.presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.presets .lbl { font-weight: 700; color: var(--heading); }
+.side .card { margin-bottom: 16px; }
+.side .card h2 { margin-bottom: 12px; }
+#exploreView .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0; }
+#exploreView .stat { background: var(--bg); text-align: left; padding: 8px 12px; }
+#exploreView .stat strong { font-size: 1.35rem; font-variant-numeric: lining-nums tabular-nums; }
+.shape { margin: 12px 0 0; color: var(--heading); }
+.expected { margin: 8px 0 0; font-size: .9rem; }
+.checks { display: grid; gap: 0; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 40px; color: var(--heading); cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--btn); }
+#colorBy { margin-bottom: 0; }
+.notice summary { padding: 8px 0; cursor: pointer; color: var(--heading); }
+.notice ul { margin: 0; padding-left: 20px; }
+.notice li { margin-bottom: 6px; }
+
+@media (max-width: 600px) {
+  .panel { padding: 12px 8px; }
+}

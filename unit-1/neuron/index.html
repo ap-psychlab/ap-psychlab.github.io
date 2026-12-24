@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Neuron · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/lesson-player.css">
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="look.js" defer></script>
+<script src="cell.js" defer></script>
+<script src="stage.js" defer></script>
+<script src="../../shared/lesson-player.js" defer></script>
+<script src="lesson.js" defer></script>
+<script src="narration.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar wide" aria-label="Site"></nav>
+<header class="topbar wide" data-interactive="neuron">
+  <div class="topbar-inner">
+    <div class="brand"><h1>The Neuron</h1></div>
+    <div class="modes" role="group" aria-label="Mode">
+      <button class="mode" type="button" id="modeLesson" aria-pressed="true">Lesson</button>
+      <button class="mode" type="button" id="modeExplore" aria-pressed="false">Explore</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="sound"></button>
+      <button class="icon-btn" type="button" data-ui="settings" aria-controls="settings"></button>
+      <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>
+        <h2>Settings</h2>
+        <p class="set-label" id="lookLbl">Look</p>
+        <div class="look-list" id="lookList" role="group" aria-labelledby="lookLbl"></div>
+        <p class="set-label" id="paceLbl">Lesson pace</p>
+        <div class="segmented" id="paceSeg" role="group" aria-labelledby="paceLbl">
+          <button type="button" data-pace="0.75" aria-pressed="false">Slower</button>
+          <button type="button" data-pace="1" aria-pressed="true">Normal</button>
+          <button type="button" data-pace="1.35" aria-pressed="false">Faster</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wide">
+  <!-- Lesson: the stage on the left, the controls, words and Your turn on the right (shared/lesson-player.js fills #lBar and #lCard) -->
+  <div class="split" id="lessonView">
+    <section class="play" aria-label="Lesson">
+      <div class="panel" id="lPanel">
+        <div class="wrap" id="lWrap">
+          <div class="view" id="lView">
+            <canvas id="lStage" role="img" aria-label="Illustration"></canvas>
+          </div>
+        </div>
+        <div class="legend" id="lLegend" aria-label="Legend">
+          <span class="item" data-lg="msg"><span class="chip" data-chip="msg"></span>The message</span>
+          <span class="item" data-lg="pos"><span class="chip" data-chip="pos"></span>Positive charge</span>
+          <span class="item" data-lg="neg"><span class="chip" data-chip="neg"></span>Negative charge</span>
+          <span class="item" data-lg="thr"><span class="chip" data-chip="thr"></span>The threshold</span>
+          <span class="item" data-lg="refr"><span class="chip" data-chip="refr"></span>Resetting: can’t fire yet</span>
+          <span class="item" data-lg="my"><span class="chip" data-chip="my"></span>Myelin sheath</span>
+        </div>
+        <div class="ls-start" id="lStart">
+          <button class="ls-start-main" type="button" data-start>
+            <span class="ls-start-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="ls-start-text">Start the lesson</span>
+            <span class="ls-start-sub">About 10 minutes</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <aside class="side" aria-label="Lesson controls and text">
+      <div class="ls-bar" id="lBar"></div>
+      <div class="card ls-card" id="lCard"></div>
+      <p class="hint" id="lHint">Press play to start. The lesson stops at the end of each step: select Next, press the right arrow key, or click the picture to go on. Press Space to pause.</p>
+    </aside>
+  </div>
+
+  <!-- Explore: stimulate a neuron freely -->
+  <div class="split" id="exploreView" hidden>
+    <section class="play" aria-label="Neuron">
+      <div class="panel">
+        <div class="wrap" id="eWrap">
+          <div class="view">
+            <canvas id="eStage" role="img" aria-label="A neuron above a graph of its charge" aria-describedby="eStatus"></canvas>
+          </div>
+        </div>
+        <div class="legend" id="eLegend" aria-label="Legend">
+          <span class="item" data-lg="msg"><span class="chip" data-chip="msg"></span>The message</span>
+          <span class="item" data-lg="pos"><span class="chip" data-chip="pos"></span>Positive charge</span>
+          <span class="item" data-lg="neg"><span class="chip" data-chip="neg"></span>Negative charge</span>
+          <span class="item" data-lg="thr"><span class="chip" data-chip="thr"></span>The threshold</span>
+          <span class="item" data-lg="refr"><span class="chip" data-chip="refr"></span>Resetting: can’t fire yet</span>
+        </div>
+      </div>
+      <p class="hint" id="eHint">Set the stimulation, then select Stimulate. Earlier sweeps stay on the graph, faded, so you can compare their sizes.</p>
+    </section>
+
+    <aside class="side" aria-label="Controls and results">
+      <div class="card">
+        <h2>Stimulate the neuron</h2>
+        <label class="nr-range" for="eLevel">
+          <span class="nr-range-name">Stimulation: level <output id="eLevelOut" for="eLevel">3</output></span>
+          <span class="nr-range-row"><i>Weak</i><input type="range" id="eLevel" min="1" max="10" step="1" value="3"><i>Strong</i></span>
+        </label>
+        <div class="nr-go"><button class="btn" type="button" id="eGo">Stimulate</button></div>
+        <p class="nr-status" id="eStatus" role="status">The neuron is at its resting potential.</p>
+      </div>
+      <div class="card">
+        <div class="nr-head"><h2>Results</h2><button class="icon-btn" type="button" id="eReset" aria-label="Clear the results and the graph" title="Clear the results and the graph"></button></div>
+        <div class="stats">
+          <div class="stat"><span>Stimulations</span><strong id="sStim">0</strong></div>
+          <div class="stat"><span>Action potentials</span><strong id="sFired">0</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Show</h2>
+        <p class="set-label" id="viewLbl">View</p>
+        <div class="segmented" id="viewSeg" role="group" aria-labelledby="viewLbl">
+          <button type="button" data-view="neuron" aria-pressed="true">Whole neuron</button>
+          <button type="button" data-view="axon" aria-pressed="false">Inside the axon</button>
+        </div>
+        <div id="myBox">
+          <p class="set-label" id="myLbl">Myelin sheath</p>
+          <div class="segmented" id="mySeg" role="group" aria-labelledby="myLbl">
+            <button type="button" data-my="healthy" aria-pressed="true">Healthy</button>
+            <button type="button" data-my="damaged" aria-pressed="false">Damaged</button>
+          </div>
+        </div>
+      </div>
+      <details class="card notice" open>
+        <summary><strong>What to try</strong></summary>
+        <ul>
+          <li>Find the weakest level that makes the neuron fire.</li>
+          <li>Fire the neuron at level 6, then at level 10. Compare the two sweeps on the graph.</li>
+          <li>Select Stimulate twice in a row. What happens the second time?</li>
+          <li>Switch the myelin sheath to Damaged. What changes, and what stays the same?</li>
+        </ul>
+      </details>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

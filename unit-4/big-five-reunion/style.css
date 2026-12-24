@@ -1,0 +1,173 @@
+/* Big Five Reunion: the page, the room, the guest list and the dialogs (built on
+   ../../shared/theme.css). The characters and the art palette (--a-*) are in characters.css. */
+
+/* The line under the title, with the page's buttons at its end */
+.top-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
+.top-row .hint { flex: 1 1 320px; margin: 0; }
+.top-row .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Room ---------- */
+.room-wrap {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: var(--a-wall);
+  margin-bottom: 16px;
+}
+.room { display: block; width: 100%; height: auto; }
+.gst { cursor: pointer; outline: none; }
+.gst .hit { fill: transparent; }
+.spot { opacity: .4; transform-box: fill-box; animation: rb-spot 5s ease-in-out infinite alternate; }
+@keyframes rb-spot { from { transform: translateX(-34px); opacity: .25; } to { transform: translateX(34px); opacity: .6; } }
+
+/* Overlay: hover/focus ring, name label, status badge (UI, so site tokens) */
+.overlay { pointer-events: none; }
+.ov-item .ring, .ov-item .label { opacity: 0; transition: opacity .15s; }
+.ov-item.on .ring, .ov-item.on .label { opacity: 1; }
+.ring-out { fill: none; stroke: var(--bg); stroke-width: 10; }
+.ring-in { fill: none; stroke: var(--heading); stroke-width: 4; }
+.label rect { fill: var(--bg); stroke: var(--heading); stroke-width: 2; }
+.label text { fill: var(--heading); font: 700 22px var(--font-body); }
+.badge circle { fill: var(--btn2); stroke: var(--heading); stroke-width: 3; }
+.badge.done circle { fill: var(--sage); }
+.badge text { fill: var(--heading); font: 700 26px var(--font-body); }
+.badge.done text { display: none; }
+.badge-check { display: none; fill: none; stroke: var(--on-accent); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.badge.done .badge-check { display: inline; }
+.badge-bob { animation: rb-badge 2.4s ease-in-out infinite; }
+@keyframes rb-badge { 50% { transform: translateY(-5px); } }
+.room.paused * { animation-play-state: paused !important; }
+
+/* Guest list */
+.guest-list { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.gl-btn { display: inline-flex; align-items: center; gap: 8px; padding: 0 16px 0 8px; }
+.gl-mark {
+  display: inline-grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--btn2); border: 2px solid var(--heading);
+  color: var(--heading); font-size: .95rem; line-height: 1;
+}
+.gl-btn.done .gl-mark { background: var(--sage); color: var(--on-accent); }
+.dev-bar { justify-content: flex-start; }
+
+@media (prefers-reduced-motion: reduce) {
+  .room * { animation: none !important; transition: none !important; }
+}
+
+#welcome p, #howto :is(ol, ul, p) { margin: 0 0 16px; }
+#howto :is(ol, ul) { padding-left: 24px; }
+
+/* ---------- Profile ---------- */
+/* Phones: portrait and name tag side by side, then the text, then the sliders.
+   From 700px: portrait and tag beside the text. From 960px: the sliders get their own column. */
+.pf-job { margin: 0; }
+.pf { display: grid; gap: 16px 24px; }
+.pf-who { display: flex; align-items: center; gap: 16px; }
+.pf-who svg { display: block; width: 116px; height: auto; border-radius: var(--radius-card); background: var(--a-wall); flex: none; }
+.tag { flex: 0 1 150px; min-width: 0; border-radius: 10px; overflow: hidden; background: var(--a-tag); color: var(--a-white); text-align: center; box-shadow: var(--shadow); }
+.tag b { display: block; padding: 6px 8px 0; font-size: 1.1rem; line-height: 1.1; letter-spacing: .12em; }
+.tag small { display: block; font-size: .8rem; font-weight: 700; padding-bottom: 4px; }
+.tag span { display: block; margin: 0 4px 6px; padding: 8px 4px; border-radius: 4px; background: var(--a-paper); color: var(--a-ink); font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+.pf-text h3 { margin: 0 0 4px; }
+.pf-text p { margin: 0 0 16px; }
+.pf-text #pfLegend { margin: 0; }
+@media (min-width: 700px) {
+  .modal.wide#profile { width: min(800px, calc(100vw - 32px)); }
+  .pf { grid-template-columns: 170px minmax(0, 1fr); }
+  .pf-who { flex-direction: column; align-items: stretch; }
+  .pf-who svg { width: 100%; }
+  .tag { flex: none; }
+  .pf-rate { grid-column: 1 / -1; }
+}
+@media (min-width: 960px) {
+  .modal.wide#profile { width: min(1060px, calc(100vw - 32px)); }
+  .pf { grid-template-columns: 160px minmax(0, 1fr) minmax(0, 400px); }
+  .pf-rate { grid-column: auto; }
+}
+
+/* Clues: the sentences behind the answers, marked once a guest is checked. Honey means "clue";
+   the letter chips match the ones on the sliders. */
+.clue { background: color-mix(in srgb, var(--honey) 28%, var(--bg)); color: var(--heading); border-radius: 4px; padding: 1px 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.chip { display: inline-block; min-width: 1.6em; padding: 0 .35em; border-radius: 4px; background: var(--honey); color: var(--on-accent); font-size: .8rem; font-weight: 700; line-height: 1.5; text-align: center; }
+.chips { white-space: nowrap; }
+.chips .chip { margin-left: 4px; }
+
+.dev-texts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 16px; }
+
+/* ---------- Sliders ---------- */
+/* .sl is the slider itself (role="slider"): five equal stops, each a dot over its label, with the
+   thumb and the Answer marker placed on a stop by --at (0 to 4). The whole box takes taps. */
+.pf-rate h3 { margin: 0 0 4px; }
+.sl-row { margin-bottom: 8px; }
+.sl-head { display: flex; align-items: center; gap: 8px; color: var(--heading); font-weight: 700; }
+.sl-head .chip { min-width: 2em; }
+.sl-res { margin-left: auto; font-variant-numeric: lining-nums tabular-nums; }
+.sl { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-top: 16px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: var(--radius-btn); }
+.sl::before { content: ''; position: absolute; left: 10%; right: 10%; top: 29px; height: 4px; border-radius: 2px; background: var(--btn); opacity: .45; }
+.sl-stop { position: relative; min-height: 46px; padding-top: 30px; text-align: center; font-size: .8rem; line-height: 1.15; color: var(--text); }
+.sl-stop::before { content: ''; position: absolute; left: 50%; top: 9px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--bg); border: 2px solid var(--btn); }
+.sl-stop.on { font-weight: 700; color: var(--heading); }
+.sl-thumb { position: absolute; top: 17px; left: calc(10% + 20% * var(--at)); width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); border: 2px solid var(--btn); color: var(--bg); font-weight: 700; font-size: 1rem; line-height: 1; pointer-events: none; transition: left var(--t-medium) var(--ease-move), background-color var(--t-quick); }
+.sl-thumb::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.sl.unset .sl-thumb { background: var(--bg-alt); border-style: dashed; color: var(--heading); }
+.sl.unset .sl-thumb::after { content: '?'; width: auto; height: auto; background: none; }
+.sl:not([aria-readonly]):hover .sl-thumb { box-shadow: 0 0 0 6px color-mix(in srgb, var(--btn) 16%, transparent); }
+.sl[aria-readonly] { cursor: default; }
+/* The Answer marker: a flag over the right stop, with a ring around the stop (or the thumb on it) */
+.sl-ans { position: absolute; top: 0; left: calc(10% + 20% * var(--at)); translate: -50% 0; padding: 0 6px; border-radius: 4px; background: var(--sage); color: var(--on-accent); font-size: .75rem; font-weight: 700; line-height: 15px; pointer-events: none; }
+.sl-ans::after { content: ''; position: absolute; left: 50%; top: 16px; width: 34px; height: 34px; margin-left: -17px; margin-top: -2px; border-radius: 50%; border: 3px solid var(--sage); }
+
+.pf-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
+.pf-foot .hint { margin: 0; }
+.pf-res { margin: 0; color: var(--heading); font-size: 1.25rem; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.pf-res:focus { outline: none; }
+.pf-dev { margin: 16px 0 0; }
+
+/* The reveal, played only right after Check (.fresh): the answers row by row, the total, then the
+   clues. script.js starts the portrait's reaction with the total (REACT_AT). */
+.pf.fresh :is(.sl-ans, .sl-res) { animation: bf-arrive .35s var(--ease-arrive) both; animation-delay: calc(.1s + var(--i) * .14s); }
+.pf.fresh .pf-res { animation: bf-fade .35s both .9s; }
+.pf.fresh .clue { animation: bf-clue .5s both 1.6s; }
+.pf.fresh :is(.clue .chip, #pfLegend) { animation: bf-fade .4s both 1.6s; }
+@keyframes bf-arrive { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes bf-fade { from { opacity: 0; } }
+@keyframes bf-clue { from { background-color: transparent; color: var(--text); } }
+
+/* ---------- The end of the night ---------- */
+.photo { position: relative; margin: 0 0 16px; padding: 10px 10px 0; background: var(--a-paper); border: 1px solid var(--border); border-radius: 4px; box-shadow: var(--shadow); }
+.photo svg { display: block; width: 100%; height: auto; background: var(--a-wall); }
+.photo figcaption { padding: 6px 0 8px; text-align: center; color: var(--a-ink); font-weight: 700; }
+/* Everyone cheers a little out of step, so the photo doesn't catch them all at one height */
+.photo .guest :is(.hop, .shadow, .fore) { animation-delay: calc(var(--d) * .37) !important; }
+.photo .flash { position: absolute; inset: 0; background: var(--a-paper); opacity: 0; pointer-events: none; }
+.photo.snap .flash { animation: bf-flash .7s ease-out; }
+@keyframes bf-flash { from { opacity: .95; } }
+.end-total { margin: 0; text-align: center; }
+.end-line { margin: 4px 0 0; text-align: center; }
+.end-total span { display: block; color: var(--muted); }
+.end-total strong { display: block; color: var(--heading); font-size: 2rem; line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; }
+.end-total ~ h3 { margin-top: 24px; }
+.sum-wrap { overflow-x: auto; margin-bottom: 8px; }
+.sum { width: 100%; border-collapse: collapse; font-size: .95rem; font-variant-numeric: lining-nums tabular-nums; }
+.sum :is(th, td) { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: center; color: var(--text); white-space: nowrap; }
+.sum :is(th:first-child, td:first-child) { text-align: left; }
+.sum tbody th { color: var(--heading); }
+.sum td b { display: inline-block; min-width: 1.4em; color: var(--heading); }
+.sum td:last-child { color: var(--heading); font-weight: 700; text-align: right; }
+.sum th:last-child { text-align: right; }
+@media (max-width: 600px) {
+  .sum { font-size: .8rem; }
+  .sum .last { display: none; }
+  .sum :is(th, td) { padding: 6px 2px; }
+  .sum td :is(b, .to) { display: block; }
+}
+@media (max-width: 374px) {
+  .sum .to { white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-thumb { transition: none; }
+  .pf.fresh :is(.sl-ans, .sl-res, .pf-res, .clue, .chip, #pfLegend), .photo.snap .flash { animation: none; }
+}

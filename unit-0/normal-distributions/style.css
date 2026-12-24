@@ -1,0 +1,178 @@
+/* Normal Distributions — styles for this interactive (theme comes from ../../shared/theme.css;
+   the lesson player's own styles are in ../../shared/lesson-player.css) */
+
+:root {
+  /* art palette: the board and the charts on it. One set for both modes: the stage stays
+     near-black (darker than theme.css's dark --bg, so its edge still shows there). */
+  --board-bg: #03050A;
+  --board-glow: #0A111D;
+  --board-edge: #141B27;
+  --latest: #FFFFFF;        /* the latest bead's path, the prediction outline, marks */
+  --bead: #FFFFFF;
+  --peg: #2C3748;
+  --curve: #8FA6BF;         /* the dashed expected curve */
+  --curve-solid: #F2F7FF;   /* the normal curve drawn over a histogram in the lesson */
+  --art-line: #1A2230;      /* axes, bin walls */
+  --art-text: #E6ECF4;
+  --art-muted: #9AA8BA;
+  --art-faint: rgba(255, 255, 255, .22);      /* a path not yet chosen */
+  --art-veil: rgba(255, 255, 255, .3);        /* a lit area under a curve */
+  --art-veil-soft: rgba(255, 255, 255, .07);
+  /* art palette: neon path colors (board.js mixes them into the five palettes) */
+  --neon-violet: #8A6BFF;
+  --neon-blue: #2EC5FF;
+  --neon-aqua: #2BFFE0;
+  --neon-green: #39FF88;
+  --neon-yellow: #E8FF3A;
+  --neon-orange: #FF9A1F;
+  --neon-pink: #FF3D9A;
+  --neon-magenta: #D63CFF;
+  /* the lesson's start button, over the stage (lesson-player.css) */
+  --ls-scrim: rgba(3, 5, 10, .72);
+  --ls-on-scrim: #F2F7FF;
+}
+
+/* ---------- Settings popover ---------- */
+#settings h2 { margin-bottom: 8px; }
+.set-label { margin: 12px 0 8px; font-weight: 700; color: var(--heading); }
+.pal-list { display: grid; gap: 8px; }
+.pal {
+  display: grid; gap: 6px; min-height: 40px; padding: 8px 10px; text-align: left;
+  border: 1px solid var(--btn); border-radius: var(--radius-btn); background: transparent;
+  color: var(--heading); font: 700 .95rem var(--font-body); cursor: pointer;
+}
+.pal:hover { background: var(--bg-alt); }
+.pal[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--btn); }
+.pal[aria-pressed="true"]::after { content: 'Selected'; font-size: .8rem; font-weight: 400; color: var(--text); }
+.pal-bar { display: block; height: 12px; border-radius: 6px; box-shadow: 0 0 0 3px var(--board-bg); }
+#paceSeg { margin-bottom: 0; }
+
+/* ---------- The stage: a near-black panel holding the board or a chart ---------- */
+.panel {
+  position: relative; padding: 16px; border: 1px solid var(--board-edge); border-radius: 16px;
+  background: radial-gradient(110% 60% at 50% 0%, var(--board-glow), var(--board-bg) 75%); color: var(--art-text);
+}
+.wrap { position: relative; margin: 0 auto; width: 100%; max-width: max(320px, min(760px, calc(100vh - 250px))); }
+/* The lesson's stage is sized so the whole panel fits a 768px-tall window without scrolling. Its
+   height is a 10-row board (0.773 × width + 52) plus the histogram (110 to 190 tall, + 74 for the
+   rows of text under it: charts.js, histFoot), and 211px goes to the bars, padding and legend;
+   lesson.js sets the min-height. */
+.wrap.stage { display: flex; flex-direction: column; justify-content: center; max-width: max(300px, min(760px, calc((100vh - 447px) / 0.773), calc((100vh - 337px) / 1.013))); }
+.wrap canvas, .wrap svg { display: block; width: 100%; flex: none; }
+.wrap svg { overflow: visible; }
+.panel :focus-visible { outline-color: var(--latest); }
+.tip {
+  position: absolute; z-index: 5; pointer-events: none; transform: translate(-50%, -100%); white-space: nowrap;
+  padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--heading);
+  box-shadow: var(--shadow-pop); font-size: .85rem; font-variant-numeric: tabular-nums;
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; min-height: 24px; margin-top: 12px; font-size: .95rem; color: var(--art-text); }
+.legend .item { display: inline-flex; align-items: center; gap: 8px; }
+.ramp { display: inline-grid; grid-template-columns: auto 96px auto; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.ramp i { display: block; height: 10px; border-radius: 5px; background: var(--art-line); }
+.sw-line { width: 24px; height: 0; border-top: 3px solid var(--latest); border-radius: 2px; }
+.sw-bar, .sw-dot, .sw-sketch, .sw-shade { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--art-muted); }
+.sw-dot { border-radius: 50%; }
+.sw-sketch { border: 1.5px dashed var(--latest); background: var(--art-veil-soft); }
+.sw-shade { border-color: var(--latest); background: var(--art-veil); }
+.sw-curve { width: 24px; height: 0; border-top: 3px dashed var(--curve); }
+.sw-curve.solid { border-top: 3px solid var(--curve-solid); }
+.sw-mmm { display: inline-grid; gap: 3px; width: 24px; }
+.sw-mmm i { display: block; border-top: 2px solid var(--art-text); }
+.sw-mmm .m-median { border-top-style: dashed; }
+.sw-mmm .m-mode { border-top-style: dotted; }
+.sw-sd { width: 24px; height: 6px; border-radius: 3px; background: var(--art-muted); }
+.sw-bands { display: inline-flex; gap: 2px; }
+.sw-bands i { width: 12px; height: 14px; border-radius: 2px; background: var(--art-muted); }
+
+/* ---------- Lesson stage extras ---------- */
+/* Number tiles (slides 3-1 to 3-1d and 3-2, the quick check's median question): the scores in a row, two
+   lines of arithmetic for the mean, then the results (Mode, Median, Mean). On 3-2 the tiles are
+   buttons. lesson.js (TILES) adds the classes; the motion is here. A mark is never color alone:
+   a lit tile is filled, a crossed-off one has a line through it, the median's has a ring. */
+.stage-extra { flex: none; margin-top: 8px; text-align: center; }
+.tile-row { display: flex; justify-content: center; gap: 8px; }
+.tile {
+  position: relative; flex: 1 1 0; max-width: 60px; min-width: 0; height: 60px; display: grid; place-items: center; padding: 0;
+  border: 2px solid var(--art-muted); border-radius: 10px; background: var(--art-veil-soft); color: var(--art-text);
+  font: 700 1.6rem var(--font-body); font-variant-numeric: lining-nums tabular-nums;
+  transition: opacity .3s var(--ls-ease), transform .4s var(--ls-ease), background-color .3s var(--ls-ease), color .3s var(--ls-ease), border-color .3s var(--ls-ease), box-shadow .3s var(--ls-ease);
+}
+.tile.wait { opacity: 0; transform: translateX(-18px); }
+.tile::after {
+  content: ''; position: absolute; left: 10%; right: 10%; top: calc(50% - 1.5px); height: 3px; border-radius: 2px;
+  background: var(--art-text); transform: rotate(-40deg) scaleX(0); transition: transform .3s var(--ls-ease);
+}
+button.tile { cursor: pointer; border-color: var(--art-text); }
+button.tile[aria-disabled=true] { cursor: default; }
+/* Only where a pointer hovers: on a touch screen the last tile tapped would stay lighter, like a mark */
+@media (hover: hover) { button.tile:not([aria-disabled=true]):not(.hot):not(.mid):not(.off):hover { background: var(--art-veil); } }
+.tile.hot, .tile.mid { background: var(--latest); border-color: var(--latest); color: var(--board-bg); }
+.tile.mid { box-shadow: 0 0 0 3px var(--board-bg), 0 0 0 6px var(--latest); }
+.tile.off { background: transparent; border-color: var(--peg); color: var(--art-muted); }
+.tile.off::after { transform: rotate(-40deg) scaleX(1); }
+.eq {
+  width: fit-content; max-width: 100%; min-height: 1.5em; margin: 8px auto 0; color: var(--art-text);
+  font-size: 1.15rem; font-weight: 700; font-variant-numeric: lining-nums tabular-nums;
+}
+.eq.write { animation: eq-write .9s var(--ls-ease) both; }
+@keyframes eq-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.results { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+.res {
+  flex: 1 1 0; max-width: 132px; min-width: 0; padding: 8px 4px; border: 2px solid var(--peg); border-radius: 10px;
+  color: var(--art-muted); transition: border-color .3s var(--ls-ease), color .3s var(--ls-ease), background-color .3s var(--ls-ease);
+}
+.res-k { display: block; font-size: .95rem; font-weight: 700; }
+.res-v { display: block; font-size: 1.6rem; font-weight: 700; line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; }
+.res.set .res-v { color: var(--art-text); }
+.res.on { border-color: var(--latest); background: var(--art-veil-soft); color: var(--art-text); }
+/* The prediction sketch (slide 1-5): one slider per bin, laid over the histogram's plot */
+.sketch { position: absolute; z-index: 3; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); touch-action: none; cursor: crosshair; }
+.sketch[data-empty]::after { content: 'Drag here to draw'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--art-text); font-weight: 700; pointer-events: none; }
+.sk-col { border-left: 1px dashed var(--art-muted); opacity: .6; }
+.sk-col:last-child { border-right: 1px dashed var(--art-muted); }
+.sk-col:focus-visible { outline-offset: -3px; }
+/* The wrap-up's link to Skewed Distributions, as a button */
+.ls-actions a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+/* A path's shape on its button (slide 1-3) */
+.path-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.path-chips .ls-mark { width: 28px; height: 28px; border-radius: 6px; }
+.path-chips .ls-mark svg { width: 24px; height: 24px; stroke-width: 2.5; }
+
+/* ---------- Sandbox ---------- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+.drops { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.drops .lbl { font-weight: 700; color: var(--heading); }
+.drops .btn { min-width: 56px; padding: 0 12px; font-variant-numeric: lining-nums tabular-nums; }
+.count-chip { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.count-chip span { font-size: .9rem; color: var(--muted); }
+.count-chip strong { min-width: 3ch; text-align: right; font-size: 1.4rem; color: var(--heading); font-variant-numeric: lining-nums tabular-nums; }
+.side .card { margin-bottom: 16px; }
+.side .card h2 { margin-bottom: 12px; }
+.field label { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; color: var(--heading); }
+.field output { font-weight: 400; color: var(--text); font-variant-numeric: tabular-nums; }
+.field + .field { margin-top: 12px; }
+input[type=range] { width: 100%; height: 40px; margin: 0; accent-color: var(--btn); }
+#sandboxView .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0; }
+#sandboxView .stat { background: var(--bg); text-align: left; padding: 8px 12px; }
+#sandboxView .stat strong { font-size: 1.35rem; }
+.expected { margin: 8px 0 0; font-size: .9rem; }
+.checks { display: grid; gap: 0; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 40px; color: var(--heading); cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--btn); }
+.notice summary { padding: 8px 0; cursor: pointer; color: var(--heading); }
+.notice ul { margin: 0; padding-left: 20px; }
+.notice li { margin-bottom: 6px; }
+.dev { border-style: dashed; }
+.dev .btn { margin-bottom: 8px; }
+
+@media (max-width: 600px) {
+  .panel { padding: 12px 8px; }
+  .tile-row { gap: 4px; }
+  .tile { height: 48px; font-size: 1.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile, .tile::after, .res { transition: none; }
+  .eq.write { animation: none; }
+}

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style Guide · AP Psych Lab</title>
+<script src="../shared/theme-init.js"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/apple-touch-icon.png">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/results.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data/topics.js" defer></script>
+<script src="../shared/data/interactives.js" defer></script>
+<script src="../shared/ui.js" defer></script>
+<script src="../shared/results.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar" aria-label="Site" data-skip="Skip to the style guide"></nav>
+<main>
+  <h1>Style Guide</h1>
+  <p class="hint">Everything on this page is drawn by <code>shared/theme.css</code>. Labels in <code>code</code> are the token or class name to use in an interactive. Use the switch in the site bar to see the page in light or dark mode. Press Tab to see focus outlines.</p>
+
+  <nav class="toc" aria-label="Sections">
+    <a href="#colors">Colors</a>
+    <a href="#pairs">Color pairs</a>
+    <a href="#type">Typography</a>
+    <a href="#buttons">Buttons</a>
+    <a href="#cards">Cards</a>
+    <a href="#stats">Stat tiles</a>
+    <a href="#layout">Layout &amp; spacing</a>
+    <a href="#motion">Motion</a>
+    <a href="#ui">Site bar, title bar &amp; controls</a>
+    <a href="#a11y">Accessibility</a>
+  </nav>
+
+  <!-- ============ COLORS ============ -->
+  <section id="colors" class="sg">
+    <h2>Colors</h2>
+    <p class="hint">Every token has a light and a dark value; each swatch shows both (light on the left), read live from <code>theme.css</code>. Use them in CSS as <code>var(--token)</code>.</p>
+
+    <h3>Core palette</h3>
+    <div class="swatches" data-tokens="
+      bg|Page background
+      bg-alt|Alternate sections, panels
+      card|Cards, tiles, footer
+      border|Borders, dividers
+      heading|Headings
+      text|Body text
+      muted|Captions, helper text
+      link|Links
+      btn|Primary button
+      btn-hover|An activity's own filled control under the pointer
+      btn2|Secondary button
+      accent|Highlights, badges
+      sage|Positive / correct
+      error|Wrong answers, warnings
+      shine|A band of light crossing a control (see-through white)"></div>
+
+    <h3>Secondary accents</h3>
+    <p class="hint">Only when <code>--accent</code>, <code>--sage</code>, and <code>--error</code> aren't enough categories.</p>
+    <div class="swatches" data-tokens="
+      blue|Extra category, cool contrast
+      plum|Extra category
+      honey|Highlights, warm emphasis
+      teal|Extra category"></div>
+
+    <h3>Site bar, banner and placeholders</h3>
+    <div class="swatches" data-tokens="
+      sitebar|Site bar
+      sitebar-text|Site bar text
+      psi|The psi (site bar, banner, favicon)
+      banner|Home banner
+      banner-text|Banner title
+      banner-sub|Banner subheading
+      net-a|Banner network nodes
+      net-b|Banner network nodes
+      net-c|Banner network nodes
+      ph1|Card image placeholder
+      ph2|Card image placeholder stripes
+      ph-icon|Placeholder icon"></div>
+    <p class="hint"><code>--sitebar-line</code> (borders in the site bar) and <code>--net-line</code> (network lines) are see-through white.</p>
+
+    <h3>Text on fills</h3>
+    <p class="hint">Small text on an accent fill uses <code>--on-accent</code> (dark in both modes, since the accents are light fills in dark mode). Text on <code>--btn</code> and <code>--error</code> is <code>--bg</code>; on <code>--btn2</code> it's <code>--heading</code>. Accents are never small text themselves. Both modes:</p>
+    <div class="modes-pair">
+      <div class="mode-pane" data-theme="light">
+        <span class="pane-label">Light</span>
+        <div class="badges">
+          <span class="badge" data-fill="accent">--accent</span>
+          <span class="badge" data-fill="sage">--sage <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg></span> Correct</span>
+          <span class="badge" data-fill="honey">--honey</span>
+          <span class="badge" data-fill="blue">--blue</span>
+          <span class="badge on-dark" data-fill="btn">--btn</span>
+          <span class="badge on-btn2" data-fill="btn2">--btn2</span>
+          <span class="badge on-dark" data-fill="error">--error <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></span> Wrong</span>
+        </div>
+      </div>
+      <div class="mode-pane" data-theme="dark">
+        <span class="pane-label">Dark</span>
+        <div class="badges">
+          <span class="badge" data-fill="accent">--accent</span>
+          <span class="badge" data-fill="sage">--sage <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg></span> Correct</span>
+          <span class="badge" data-fill="honey">--honey</span>
+          <span class="badge" data-fill="blue">--blue</span>
+          <span class="badge on-dark" data-fill="btn">--btn</span>
+          <span class="badge on-btn2" data-fill="btn2">--btn2</span>
+          <span class="badge on-dark" data-fill="error">--error <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></span> Wrong</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COLOR PAIRS ============ -->
+  <section id="pairs" class="sg">
+    <h2>Color pairs</h2>
+    <p class="hint">Contrast of every text and fill pair the site uses, worked out live from the tokens in both modes. Small text needs 4.5:1; borders, icons and other graphics need 3:1.</p>
+    <div class="table-wrap">
+      <table class="pairs" id="pairsTable">
+        <thead><tr><th scope="col">Pair</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Needs</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ TYPOGRAPHY ============ -->
+  <section id="type" class="sg">
+    <h2>Typography</h2>
+    <p class="hint">The fonts are served from <code>shared/fonts/</code> and set up in <code>theme.css</code>, so pages load nothing from outside the site. If a font fails, the fallback fonts in <code>--font-heading</code> and <code>--font-body</code> take over.</p>
+    <div class="specimens">
+      <div class="spec">
+        <h1>Heading 1</h1>
+        <code>h1</code><span class="meta">Playfair Display 700 · 2rem (1.6rem on phones) · --heading</span>
+      </div>
+      <div class="spec">
+        <h2>Heading 2</h2>
+        <code>h2</code><span class="meta">Playfair Display 600 · 1.25rem · --heading</span>
+      </div>
+      <div class="spec">
+        <h3>Heading 3</h3>
+        <code>h3</code><span class="meta">Playfair Display 600 · 1.1rem · --heading</span>
+      </div>
+      <div class="spec">
+        <p class="body-sample">Body text. Short-term memory holds a handful of items for about 20 seconds unless they are rehearsed.</p>
+        <code>p</code><span class="meta">Lato 400 · 1rem · line-height 1.5 · --text</span>
+      </div>
+      <div class="spec">
+        <p class="body-sample"><strong>Bold body text</strong> for emphasis.</p>
+        <code>strong</code><span class="meta">Lato 700 · --text</span>
+      </div>
+      <div class="spec">
+        <p class="hint">Helper text: click the pads or press R, G, Y, B.</p>
+        <code>.hint</code><span class="meta">Lato 400 · 0.9rem · --muted · margin 8px top, 16px bottom</span>
+      </div>
+      <div class="spec">
+        <p class="body-sample">A <a href="#type">sample link</a> in a sentence.</p>
+        <code>a</code><span class="meta">--link</span>
+      </div>
+      <div class="spec">
+        <p class="site-name-sample">AP Psych Lab</p>
+        <code>--font-site</code><span class="meta">Fraunces 600 · the site name only (site bar and home banner); the file has only these letters</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BUTTONS ============ -->
+  <section id="buttons" class="sg">
+    <h2>Buttons</h2>
+    <p class="hint">Hover, press, and Tab to each to see their states. One primary button per screen.</p>
+    <div class="row">
+      <div class="labeled"><button class="btn">Primary</button><code>.btn</code></div>
+      <div class="labeled"><button class="btn alt">Secondary</button><code>.btn.alt</code></div>
+      <div class="labeled"><button class="btn ghost">Outline</button><code>.btn.ghost</code></div>
+    </div>
+    <div class="row">
+      <div class="labeled"><button class="btn" disabled>Primary</button><code>.btn disabled</code></div>
+      <div class="labeled"><button class="btn alt" disabled>Secondary</button><code>.btn.alt disabled</code></div>
+      <div class="labeled"><button class="btn ghost" disabled>Outline</button><code>.btn.ghost disabled</code></div>
+    </div>
+    <ul class="notes">
+      <li>All buttons: 40px min height (36px in the site bar), 8px radius (<code>--radius-btn</code>), Lato 700.</li>
+      <li><code>.btn</code>: <code>--btn</code> fill, <code>--bg</code> text. <code>.btn.alt</code>: <code>--btn2</code> fill, <code>--heading</code> text. <code>.btn.ghost</code>: transparent, <code>--btn</code> border.</li>
+      <li>Hover, focus and press: the state layer below, on every shared control. Give any other control class <code>state-layer</code> to match (the home page's unit buttons do).</li>
+      <li>Disabled: 50% opacity, no layer or ripple.</li>
+    </ul>
+    <h3>States</h3>
+    <p class="hint">Every shared control gets the same see-through layer in its own text color: 8% under the pointer, 10% with keyboard focus (beside the outline), 10% while pressed, with a ripple spreading from the press. Held still here; the buttons above are live. A chosen part shows the states over its fill.</p>
+    <div class="table-wrap">
+      <div class="st-grid" inert>
+        <span></span><span class="st-h">Enabled</span><span class="st-h">Hover</span><span class="st-h">Focus</span><span class="st-h">Pressed</span><span class="st-h">Pressed, reduced motion</span>
+        <span class="st-r">Primary</span><span><button class="btn" style="" tabindex="-1">Play</button></span><span><button class="btn" style="--sl:8%" tabindex="-1">Play</button></span><span><button class="btn show-focus" style="--sl:10%" tabindex="-1">Play</button></span><span><button class="btn" style="--sl:10%" tabindex="-1">Play</button></span><span><button class="btn" style="--sl:16%" tabindex="-1">Play</button></span>
+        <span class="st-r">Secondary</span><span><button class="btn alt" style="" tabindex="-1">Hint</button></span><span><button class="btn alt" style="--sl:8%" tabindex="-1">Hint</button></span><span><button class="btn alt show-focus" style="--sl:10%" tabindex="-1">Hint</button></span><span><button class="btn alt" style="--sl:10%" tabindex="-1">Hint</button></span><span><button class="btn alt" style="--sl:16%" tabindex="-1">Hint</button></span>
+        <span class="st-r">Outline</span><span><button class="btn ghost" style="" tabindex="-1">Rules</button></span><span><button class="btn ghost" style="--sl:8%" tabindex="-1">Rules</button></span><span><button class="btn ghost show-focus" style="--sl:10%" tabindex="-1">Rules</button></span><span><button class="btn ghost" style="--sl:10%" tabindex="-1">Rules</button></span><span><button class="btn ghost" style="--sl:16%" tabindex="-1">Rules</button></span>
+        <span class="st-r">Icon</span><span><button class="icon-btn" style="" tabindex="-1" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></span><span><button class="icon-btn" style="--sl:8%" tabindex="-1" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></span><span><button class="icon-btn show-focus" style="--sl:10%" tabindex="-1" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></span><span><button class="icon-btn" style="--sl:10%" tabindex="-1" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></span><span><button class="icon-btn" style="--sl:16%" tabindex="-1" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></span>
+        <span class="st-r">Chosen part</span><span><span class="segmented st-seg"><button class="" style="" tabindex="-1" aria-pressed="true">Easy</button></span></span><span><span class="segmented st-seg"><button class="" style="--sl:8%" tabindex="-1" aria-pressed="true">Easy</button></span></span><span><span class="segmented st-seg"><button class="show-focus" style="--sl:10%" tabindex="-1" aria-pressed="true">Easy</button></span></span><span><span class="segmented st-seg"><button class="" style="--sl:10%" tabindex="-1" aria-pressed="true">Easy</button></span></span><span><span class="segmented st-seg"><button class="" style="--sl:16%" tabindex="-1" aria-pressed="true">Easy</button></span></span>
+      </div>
+    </div>
+
+    <h3>Button row</h3>
+    <div class="outline-demo">
+      <div class="row">
+        <button class="btn">Start</button>
+        <button class="btn alt">Sound: On</button>
+      </div>
+    </div>
+    <p class="caption"><code>.row</code> centers and wraps its items with an 8px gap and 16px below (dashed outline shows the row).</p>
+  </section>
+
+  <!-- ============ CARDS ============ -->
+  <section id="cards" class="sg">
+    <h2>Cards</h2>
+    <div class="card">
+      <h2>Card title</h2>
+      <p>A card groups related content, like results or instructions. It has a <code>--card</code> background, 1px <code>--border</code>, 12px radius (<code>--radius-card</code>), 16px padding, and a faint <code>--shadow</code>.</p>
+      <div class="row" style="justify-content:flex-start;margin-bottom:0">
+        <button class="btn">Primary action</button>
+        <button class="btn ghost">Secondary</button>
+      </div>
+    </div>
+    <p class="caption"><code>&lt;section class="card"&gt;</code></p>
+
+    <h3>Panel on alternate background</h3>
+    <div class="panel-demo">
+      <p>Alternate sections use <code>--bg-alt</code> to separate them from the page without the weight of a card.</p>
+    </div>
+    <p class="caption">No theme class yet; written per interactive with <code>background: var(--bg-alt)</code>.</p>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section id="stats" class="sg">
+    <h2>Stat tiles</h2>
+    <div class="stats">
+      <div class="stat"><span>Round</span><strong>7</strong></div>
+      <div class="stat"><span>Score</span><strong>6</strong></div>
+      <div class="stat"><span>Session best</span><strong>11</strong></div>
+      <div class="stat"><span>Accuracy</span><strong>83%</strong></div>
+    </div>
+    <p class="caption"><code>.stats</code> holds <code>.stat</code> tiles: label in <code>&lt;span&gt;</code> (0.85rem, <code>--muted</code>), value in <code>&lt;strong&gt;</code> (1.6rem, <code>--heading</code>, tabular numbers). Tiles are at least 96px wide and wrap as needed.</p>
+  </section>
+
+  <!-- ============ LAYOUT ============ -->
+  <section id="layout" class="sg">
+    <h2>Layout &amp; spacing</h2>
+    <ul class="notes">
+      <li><code>main</code>: single centered column, max-width <code>--w-column</code> (900px), padding 16px top, 20px sides, 24px bottom.</li>
+      <li><code>main.wide</code>: max-width <code>--w-wide</code> (1400px), for pages with side-by-side columns. Use it with <code>.split</code> (or an interactive's own grid), not for plain text pages.</li>
+      <li>The site bar and title bar read the same two variables, so they always line up with <code>main</code>.</li>
+      <li>Spacing follows an 8px grid. Bars below show the common steps.</li>
+      <li>Headings have 24px above and 8px below. A heading that's the first thing in its container (page, card, section) has no space above.</li>
+    </ul>
+    <div class="spacing">
+      <div><span class="bar" style="width:8px"></span><code>8px</code></div>
+      <div><span class="bar" style="width:16px"></span><code>16px</code></div>
+      <div><span class="bar" style="width:24px"></span><code>24px</code></div>
+      <div><span class="bar" style="width:32px"></span><code>32px</code></div>
+      <div><span class="bar" style="width:48px"></span><code>48px</code></div>
+    </div>
+    <h3>Two-column layout</h3>
+    <p class="hint"><code>.split</code>: main area and side panel at 2:1 from 1000px wide; stacked below that. Give the side panel <code>class="side"</code> so it stays in view while scrolling. Resize the window to see it stack.</p>
+    <div class="split">
+      <div class="card"><strong>Main area</strong> (first child)<br>The game, chart, or activity.</div>
+      <aside class="card side"><strong>.side</strong><br>Scores, tips, or results.</aside>
+    </div>
+    <h3>Corner radius</h3>
+    <div class="radii">
+      <div><span class="rbox" style="border-radius:var(--radius-btn)"></span><code>--radius-btn</code> 8px</div>
+      <div><span class="rbox" style="border-radius:var(--radius-card)"></span><code>--radius-card</code> 12px</div>
+    </div>
+  </section>
+
+  <!-- ============ MOTION ============ -->
+  <section id="motion" class="sg">
+    <h2>Motion</h2>
+    <p class="hint">Things move between states instead of popping in. These are the shared speeds and curves in <code>theme.css</code>. Script reads them through <code>APPSYCH_UI.motion</code> (<code>shared/ui.js</code>, MOTION).</p>
+    <ul class="notes">
+      <li><code>--t-quick</code> 0.1 s: hover, focus and press; a view's old contents going out.</li>
+      <li><code>--t-short</code> 0.15 s: things leaving (a popover or dialog closing; the dimmed page).</li>
+      <li><code>--t-medium</code> 0.25 s: things arriving (a popover or dialog opening, a view coming in, the mode fill sliding).</li>
+      <li><code>--t-long</code> 0.35 s: a picture arriving on an activity's stage.</li>
+      <li><code>--ease-move</code> (starts at speed, lands softly), <code>--ease-arrive</code> (coming in), <code>--ease-leave</code> (speeds up as it goes).</li>
+      <li>Popovers grow out of their button; dialogs rise in over the dimmed page and leave faster than they came; the mode switch's fill slides. Under reduced motion each is a short fade, and the fill jumps.</li>
+    </ul>
+    <h3>Fade through</h3>
+    <p class="hint"><code>APPSYCH_UI.motion.through(el, change)</code>: the old contents fade out, <code>change()</code> swaps them, the new ones fade in. For unrelated views, such as the home page's units.</p>
+    <div class="segmented sg-through" role="group" aria-label="Fade through (example)">
+      <button type="button" aria-pressed="true" data-view="0">Unit A</button>
+      <button type="button" aria-pressed="false" data-view="1">Unit B</button>
+      <button type="button" aria-pressed="false" data-view="2">Review</button>
+    </div>
+    <div class="card" id="sgThrough"></div>
+  </section>
+
+  <!-- ============ TITLE BAR & CONTROLS ============ -->
+  <section id="ui" class="sg">
+    <h2>Site bar, title bar &amp; controls</h2>
+    <p class="hint">Drawn by <code>shared/theme.css</code> and wired by <code>shared/ui.js</code> (markup, the <code>&lt;head&gt;</code> order and options are at the top of that file). Every page starts with the site bar; every interactive page has the title bar below it.</p>
+
+    <h3>Page templates</h3>
+    <ul class="notes">
+      <li><strong>Column</strong>: <code>&lt;nav class="sitebar"&gt;</code> + <code>&lt;header class="topbar"&gt;</code> + <code>&lt;main&gt;</code> (900px). Reading-heavy pages, quizzes, small interactives.</li>
+      <li><strong>Split</strong>: <code>&lt;nav class="sitebar wide"&gt;</code> + <code>&lt;header class="topbar wide"&gt;</code> + <code>&lt;main class="wide"&gt;</code> with <code>.split</code> (1400px; 2/3 play area, 1/3 side panel). Below 1000px the panel stacks, so text needed while playing also goes next to the play area.</li>
+      <li><strong>Stage</strong>: the same as Split, with one area (1400px). Extras open in a modal.</li>
+      <li><code>&lt;head&gt;</code>: <code>shared/theme-init.js</code> (not deferred, before the CSS), the favicon links, theme.css, style.css, then <code>shared/data/topics.js</code>, <code>shared/data/interactives.js</code>, <code>shared/ui.js</code>, script.js (all <code>defer</code>). No font links.</li>
+    </ul>
+
+    <h3>Site bar</h3>
+    <p class="hint">The dark band at the top of this page. Pages write an empty <code>&lt;nav class="sitebar" aria-label="Site"&gt;&lt;/nav&gt;</code>; ui.js fills it. Its contents line up with <code>main</code>.</p>
+    <ul class="notes">
+      <li>Left: the home link (the psi and the site name). The home page's placeholder has <code>data-home</code>, so it has no home link.</li>
+      <li>Right: the course menu, then the light/dark switch. The switch's label says what it will do: "Switch to dark mode" (moon) or "Switch to light mode" (sun).</li>
+      <li>Course menu: a labeled <code>&lt;select&gt;</code> (AP, DC Intro, DC Lifespan, On-Level) listing the courses marked <code>offered</code> in <code>topics.js</code>, or every course with <code>?dev</code>. It's left out while only one course is offered. "Course" shows from 760px and is read to screen readers only below that. The choice is saved on the device; a <code>?course=</code> link wins and is saved too. Pages read it with <code>APPSYCH_UI.course</code>.</li>
+      <li>Dark mode follows the device until the switch is used; the choice is then saved on the device and carries to every page and open tab. Switching to the device's own mode goes back to following the device.</li>
+      <li>First Tab press: "Skip to activity", a link to <code>main</code> that shows only when focused.</li>
+      <li>Hidden when printing; printing always uses the light colors.</li>
+    </ul>
+
+    <p class="hint">Example with all three courses offered (it doesn't change the course; the real menu is in this page's site bar when 2+ courses are offered, or with <code>?dev</code>):</p>
+    <div class="sitebar sg-sitebar-example">
+      <div class="sitebar-inner">
+        <span class="sb-home"><span data-icon="psi" class="sb-psi"></span><span class="sb-name">AP Psych Lab</span></span>
+        <div class="sb-tools">
+          <label class="sb-course"><span class="sb-course-label">Course</span>
+            <select class="sb-select"><option selected>AP</option><option>DC Intro</option><option>DC Lifespan</option><option>On-Level</option></select></label>
+          <span class="icon-btn" data-icon="moon" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+
+    <h3>Title bar</h3>
+    <p class="hint">The band spans the window; its contents line up with <code>main</code>. ui.js adds the info button button (its popover comes from <code>interactives.js</code>) and the results, sound, settings, print and full-screen icons. Below 760px the modes take their own row. These examples sit inside this page's column; the first one's full-screen button works (whole page).</p>
+    <div class="sg-bars">
+      <header class="topbar" data-interactive="memory-span">
+        <div class="topbar-inner">
+          <div class="brand"><div class="title">Memory Span Test</div></div>
+          <div class="tools">
+            <button class="icon-btn" type="button" data-ui="sound"></button>
+            <button class="icon-btn" type="button" data-ui="fullscreen"></button>
+          </div>
+        </div>
+      </header>
+      <header class="topbar" data-interactive="lights-off">
+        <div class="topbar-inner">
+          <div class="brand"><div class="title">Lights Off</div></div>
+          <div class="modes" role="group" aria-label="Game mode (example)">
+            <button class="mode" type="button" aria-pressed="false">Tutorial</button>
+            <button class="mode" type="button" aria-pressed="true">Practice</button>
+            <button class="mode" type="button" aria-pressed="false">Timed<span class="mode-extra"> (90 s)</span></button>
+          </div>
+          <div class="tools">
+            <button class="icon-btn" type="button" data-ui="sound"></button>
+            <button class="icon-btn" type="button" data-ui="settings" aria-controls="sgSettings"></button>
+            <div class="popover" id="sgSettings" role="dialog" aria-label="Settings" hidden>
+              <h2>Settings</h2>
+              <p>Rarely changed options go here, such as light colors.</p>
+              <div class="segmented" role="group" aria-label="Example option">
+                <button type="button" aria-pressed="true">One</button>
+                <button type="button" aria-pressed="false">Two</button>
+              </div>
+            </div>
+            <button class="icon-btn" type="button" data-ui="print"></button>
+          </div>
+        </div>
+      </header>
+    </div>
+    <ul class="notes">
+      <li>Left: the page's <code>h1</code> and the info button (description, how to play, class unit and CED topic). Center: <code>.modes</code> with <code>.mode</code> buttons (<code>aria-pressed</code>), only for interactives with 2+ modes. Right: <code>data-ui="results"</code> (Finished results, below), then <code>data-ui="sound"</code>, then <code>data-ui="settings"</code>, then <code>data-ui="print"</code>, then <code>data-ui="fullscreen"</code>, each only if used.</li>
+      <li>Sound is one setting for the whole site, saved on the device and off until the player turns it on (try the speaker above, then reload). A page can open with sound on, but browsers allow audio only after the page's first click, tap or key press, so scripts check <code>APPSYCH_UI.sound.playable()</code> before making a sound.</li>
+      <li>Popovers close with Escape (focus returns to the button) or a click outside.</li>
+    </ul>
+
+    <h3>Full screen</h3>
+    <p class="hint">Only Stage and Column activities get it. Two kinds, chosen by the activity:</p>
+    <ul class="notes">
+      <li><strong>Whole page</strong>: <code>&lt;button class="icon-btn" data-ui="fullscreen"&gt;</code>. The site bar and title bar stay (modes, sound, settings and the info button still work) and the 1400px limit is lifted. For projector games. Try it on the Memory Span example above.</li>
+      <li><strong>The activity's card</strong>: add <code>data-target="&lt;id&gt;"</code>. Only that element fills the screen, on <code>--bg</code>, with an exit button in its corner; the activity's own <code>:fullscreen</code> CSS decides how it grows. Modals still show; title-bar popovers don't. Try it below.</li>
+      <li>Escape exits both; the button's label and icon follow. Hidden where the browser can't do it (iPhone Safari). <code>APPSYCH_UI.fullscreen.onChange(fn)</code> lets a canvas resize.</li>
+    </ul>
+    <div class="sg-bars">
+      <header class="topbar" data-interactive="sky-climb">
+        <div class="topbar-inner">
+          <div class="brand"><div class="title">Sky Climb</div></div>
+          <div class="tools">
+            <button class="icon-btn" type="button" data-ui="fullscreen" data-target="sgStage"></button>
+          </div>
+        </div>
+      </header>
+    </div>
+    <div class="card sg-stage" id="sgStage">
+      <p class="sg-stage-art" aria-hidden="true"></p>
+      <p><strong>Play area</strong> (<code>id="sgStage"</code>). In full screen it grows to fill the screen.</p>
+      <div class="row" style="margin-bottom:0"><button class="btn ghost" type="button" data-modal="sgModal">Open a modal</button></div>
+    </div>
+
+    <h3>Icon buttons</h3>
+    <div class="row" style="justify-content:flex-start">
+      <div class="labeled"><button class="icon-btn" type="button" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><code>restart</code></div>
+      <div class="labeled"><button class="icon-btn" type="button" data-ui="sound"></button><code>data-ui="sound"</code></div>
+      <div class="labeled"><button class="icon-btn" type="button" aria-label="Print (example)" title="Print…" data-icon="print"></button><code>print</code></div>
+      <div class="labeled"><button class="icon-btn" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button><code>close</code></div>
+      <div class="labeled"><span class="glyph sg-glyph" data-icon="check" aria-hidden="true"></span><code>check</code></div>
+      <div class="labeled"><span class="glyph sg-glyph" data-icon="cross" aria-hidden="true"></span><code>cross</code></div>
+      <div class="labeled"><button class="icon-btn" type="button" aria-label="Full screen (example)" title="Full screen" data-icon="fullscreen"></button><code>fullscreen</code></div>
+    </div>
+    <p class="hint"><code>.icon-btn</code>: 40px square (36px in the site bar and for the info button) with an <code>aria-label</code> and <code>title</code>. Icons are in <code>APPSYCH_UI.icons</code>. Restart sits next to the stats it resets. A mark in a line of text (a check beside "Correct") is <code>APPSYCH_UI.glyph(name)</code>: a <code>.glyph</code> span the size of the letters, as in the badges under Colors.</p>
+
+    <h3>Segmented control</h3>
+    <div class="segmented sg-seg" role="group" aria-label="Difficulty (example)">
+      <button type="button" aria-pressed="true">Easy</button>
+      <button type="button" aria-pressed="false">Medium</button>
+      <button type="button" aria-pressed="false">Hard</button>
+    </div>
+    <p class="hint"><code>.segmented</code> with buttons using <code>aria-pressed</code>. The interactive's script sets which is pressed.</p>
+
+    <h3>Modal</h3>
+    <div class="row" style="justify-content:flex-start">
+      <button class="btn ghost" type="button" data-modal="sgModal">Open a modal</button>
+    </div>
+    <dialog class="modal" id="sgModal" aria-labelledby="sgModalTitle">
+      <div class="modal-head">
+        <h2 id="sgModalTitle">Example modal</h2>
+        <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p>A native <code>&lt;dialog class="modal"&gt;</code>. Focus stays inside, Escape or a click on the backdrop closes it, and focus returns to the button that opened it.</p>
+        <div class="row" style="justify-content:flex-start"><button class="btn" type="button" data-ui="close">Done</button></div>
+      </div>
+    </dialog>
+    <p class="hint">Open with <code>data-modal="id"</code> or <code>APPSYCH_UI.openModal('id')</code>; add <code>class="wide"</code> for a 1000px modal. Buttons at the end go in <code>&lt;div class="row modal-actions"&gt;</code>, the action first.</p>
+
+    <h3>Confirm dialog</h3>
+    <div class="row" style="justify-content:flex-start">
+      <button class="btn ghost" type="button" id="sgConfirm">New puzzle (example)</button>
+    </div>
+    <p class="hint" id="sgConfirmResult" aria-live="polite">Not answered yet.</p>
+    <ul class="notes">
+      <li>Before an action that throws away progress in hand (New puzzle, Restart, changing topics), and only when something would be lost: untouched or finished work resets without asking.</li>
+      <li><code>APPSYCH_UI.confirm({ title, text, ok, onAnswer })</code>. The text says what will be lost. Buttons: the action (<code>.btn</code>) and "Keep playing" (<code>.btn.ghost</code>, the default <code>cancel</code>).</li>
+      <li>Focus starts on Keep playing. Escape, the close button and the backdrop count as Keep playing. <code>onAnswer(yes)</code> runs after it closes, with focus back on the button that opened it.</li>
+      <li>The activity pauses before asking and carries on unchanged after Keep playing. Topic changes ask through the topic picker's <code>confirmChange</code> option.</li>
+    </ul>
+
+    <h3>Sound dialog</h3>
+    <div class="row" style="justify-content:flex-start">
+      <button class="btn ghost" type="button" id="sgSoundAsk">Play a narrated activity (example)</button>
+    </div>
+    <p class="hint" id="sgSoundAskResult" aria-live="polite">Not answered yet.</p>
+    <ul class="notes">
+      <li>For an activity with narration only (sound that is only effects doesn't ask): <code>APPSYCH_UI.sound.ask({ title, onChoose, onAnswer })</code> at the first play, and the activity starts in <code>onAnswer</code>.</li>
+      <li>It opens only while no sound choice is saved on the device (this example opens it every time). Either button saves the choice, so students are asked once; focus starts on Turn sound on.</li>
+      <li>Escape makes no choice and the activity doesn't start (<code>onAnswer(null)</code>); there's no close button, and a click outside does nothing.</li>
+    </ul>
+
+    <h3>Pause</h3>
+    <div class="stats sg-pause">
+      <div class="stat"><span>Time</span><strong id="sgPauseClock">0:00</strong></div>
+    </div>
+    <p class="hint" id="sgPauseWhy" aria-live="off">Running.</p>
+    <ul class="notes">
+      <li>This clock stops while anything covers the page: open the info button or settings popover in the examples above, the example modal, the confirm or sound dialog example, or switch to another tab. It carries on when they close.</li>
+      <li><code>APPSYCH_UI.pause.active()</code>, <code>.why()</code> (e.g. <code>["popover:sgSettings"]</code>, <code>["dialog:appsych-confirm"]</code>, <code>["hidden"]</code>) and <code>.onChange(fn)</code>, called once per change. Counts popovers, dialogs opened through <code>openModal</code> or <code>confirm</code>, the topic picker, and the page being hidden.</li>
+      <li>A dialog the activity opens with <code>showModal()</code> itself isn't counted; open it through <code>openModal</code>, or pass it to <code>APPSYCH_UI.pause.watch(dialog)</code>.</li>
+    </ul>
+
+    <h3>Print</h3>
+    <p class="hint">Printable activities only (word search, crossword). The print icon in the Lights Off example above shows how it works on this page.</p>
+    <ul class="notes">
+      <li><code>&lt;button class="icon-btn" data-ui="print"&gt;</code> in the title bar's tools, after settings and before full screen. ui.js adds the printer icon and "Print…".</li>
+      <li><code>APPSYCH_UI.print.onRequest(fn)</code>: the icon calls <code>fn</code>, which opens the activity's print options (here, an example modal).</li>
+      <li><code>APPSYCH_UI.print.onBefore(fn)</code>: runs just before every print, after the page switches to light, so Ctrl+P prints the activity's own layout with the last-used options. Black on white, US Letter, 0.5in margins, no site bar or title bar; the screen layout never changes.</li>
+    </ul>
+    <p class="hint" id="sgPrintResult" aria-live="polite">onBefore hasn't run yet. Press the print icon, or Ctrl+P.</p>
+    <dialog class="modal" id="sgPrintModal" aria-labelledby="sgPrintTitle">
+      <div class="modal-head">
+        <h2 id="sgPrintTitle">Print options (example)</h2>
+        <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p>An activity's print options go here (e.g. word bank, answer key). Its Print button builds the print layout and calls <code>window.print()</code>. Here it prints this page.</p>
+        <div class="row modal-actions">
+          <button class="btn" type="button" id="sgPrintGo">Print</button>
+          <button class="btn ghost" type="button" data-ui="close">Cancel</button>
+        </div>
+      </div>
+    </dialog>
+
+    <h3>Finished results</h3>
+    <p class="hint">Activities that keep finished results (bests, counts and past attempts) load <code>shared/results.css</code> and <code>shared/results.js</code> (API at the top of that file). This example keeps its own results on this device; open them with its results icon.</p>
+    <div class="sg-bars">
+      <header class="topbar" data-interactive="sg-results">
+        <div class="topbar-inner">
+          <div class="brand"><div class="title">Results example</div></div>
+          <div class="tools">
+            <button class="icon-btn" type="button" data-ui="results"></button>
+            <button class="icon-btn" type="button" data-ui="sound"></button>
+          </div>
+        </div>
+      </header>
+    </div>
+    <div class="row" style="justify-content:flex-start">
+      <div class="segmented" role="group" aria-label="Difficulty (results example)" id="sgResultsLevel">
+        <button type="button" aria-pressed="true" data-key="easy">Easy</button>
+        <button type="button" aria-pressed="false" data-key="hard">Hard</button>
+      </div>
+      <div class="segmented" role="group" aria-label="Hints used (results example)" id="sgResultsHints">
+        <button type="button" aria-pressed="true" data-hints="0">No hints</button>
+        <button type="button" aria-pressed="false" data-hints="1">Hints</button>
+      </div>
+      <button class="btn ghost" type="button" id="sgResultsFinish">Finish a quiz (example)</button>
+    </div>
+    <p class="hint" id="sgResultsLine" aria-live="polite">No quiz finished yet. The line a finished summary shows appears here.</p>
+    <ul class="notes">
+      <li>The results icon (a clock with a back arrow, "Your results") is first in the title bar's tools, only in activities that keep results. It's hidden when storage is blocked.</li>
+      <li>A run is recorded automatically when it reaches its end (<code>results.finish</code>), never when it's quit midway and never under <code>?seed</code> or <code>?dev</code>. Bests and counts are split by setting (here Easy and Hard), not by course.</li>
+      <li>The window lists bests, counts and past attempts (newest first, at most 50), "Saved only on this device." and Clear history…, which asks first with <code>APPSYCH_UI.confirm</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ============ ACCESSIBILITY ============ -->
+  <section id="a11y" class="sg">
+    <h2>Accessibility</h2>
+    <div class="row" style="justify-content:flex-start">
+      <div class="labeled"><button class="btn ghost" id="focusDemo">Focus example</button><code>:focus-visible</code></div>
+    </div>
+    <ul class="notes">
+      <li>Focus outline: 3px <code>--heading</code>, 3px offset (<code>--sitebar-text</code> in the site bar). Shows on keyboard focus for buttons, links, and form fields.</li>
+      <li>The first Tab on every page reaches "Skip to activity", which jumps past the site bar and title bar to <code>main</code>.</li>
+      <li><code>hidden</code> attribute always hides an element, even one with its own <code>display</code> setting.</li>
+      <li>When a device has "reduce motion" on, nothing grows, rises or slides: popovers and dialogs fade, the mode fill jumps, there is no ripple, and a press shows a stronger layer instead.</li>
+      <li>Don't rely on color alone: pair colors with a label, icon, or pattern.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

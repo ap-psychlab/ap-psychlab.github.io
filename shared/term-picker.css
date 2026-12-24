@@ -1,0 +1,85 @@
+/* Shared "Choose terms" dialog (shared/term-picker.js). Load after topic-picker.css: the dialog
+   reuses its frame and rows (.tp-dialog, .tp-head, .tp-foot, .tp-check, .tp-label, .tp-num,
+   .tp-count). Wide: the units sidebar on the left and the term list on the right, each scrolling
+   on its own; below 700px one column that scrolls as a whole, the sidebar folded behind a button. */
+
+.tk-dialog { width: min(1040px, calc(100% - 24px)); height: min(820px, calc(100% - 24px)); }
+.tk-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.tk-title-row h2 { margin: 0; }
+.tk-intro { margin: 0 0 8px; }
+.tk-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.tk-course { margin: 0; color: var(--text); }
+.tk-course strong { color: var(--heading); }
+.tk-exam { font-weight: 700; }
+.tk-exam .tp-label, .tk-scope .tp-label { flex: none; }
+
+/* Body: two columns */
+.tk-body {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+}
+.tk-side { overflow-y: auto; padding: 12px; border-right: 1px solid var(--border); background: var(--bg); }
+.tk-side-toggle { display: none; }
+.tk-modes { margin-bottom: 8px; }
+.tk-main { display: flex; flex-direction: column; min-height: 0; padding: 12px 16px; }
+.tk-no-side .tk-body { grid-template-columns: minmax(0, 1fr); }
+.tk-no-side :is(.tk-side, .tk-side-toggle, .tk-scope) { display: none; }
+
+/* The sidebar's units */
+.tk-unit + .tk-unit { border-top: 1px solid var(--border); }
+.tk-unit { padding: 2px 0; }
+.tk-unit-head { display: flex; align-items: center; }
+.tk-unit-head .tp-check { flex: 1; min-width: 0; padding-left: 4px; }
+.tk-expand {
+  flex: none; width: 40px; height: 40px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: var(--radius-btn); background-color: transparent; color: var(--heading); cursor: pointer;
+}
+.tk-expand svg, .tk-side-chev svg { transition: rotate var(--t-medium) var(--ease-move); }
+.tk-expand[aria-expanded="true"] svg, .tk-side-toggle[aria-expanded="true"] .tk-side-chev svg { rotate: 90deg; }
+.tk-topics-wrap {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-short) var(--ease-leave);
+}
+.tk-topics-wrap.tk-open { grid-template-rows: 1fr; transition-duration: var(--t-medium); transition-timing-function: var(--ease-move); }
+.tk-topics { overflow: hidden; min-height: 0; margin: 0; padding-left: 40px; }
+@media (min-width: 600px) { .tk-topics.tp-topics { grid-template-columns: minmax(0, 1fr); } }
+
+/* The term list */
+.tk-search {
+  display: block; width: 100%; min-height: 40px; margin: 0 0 4px; padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-btn);
+  background: var(--card); color: var(--text); font: inherit;
+}
+.tk-search:focus-visible { outline: 3px solid var(--heading); outline-offset: 1px; }
+.tk-scope { width: fit-content; margin-bottom: 4px; }
+.tk-tools { justify-content: flex-start; align-items: center; margin-bottom: 4px; }
+.tk-tools .segmented { margin-bottom: 0; }
+.tk-tools .segmented button { flex: none; min-width: 72px; padding: 0 12px; white-space: nowrap; }
+.tk-summary { margin: 0 0 4px; min-height: 1.5em; }
+.tk-list {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; align-content: start;
+  overflow-y: auto; flex: 1; min-height: 0;
+}
+@media (min-width: 600px) { .tk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tk-tag { flex: none; color: var(--muted); font-size: .85rem; font-variant-numeric: lining-nums tabular-nums; }
+.tk-empty { margin: 16px 0; text-align: center; color: var(--muted); }
+
+/* Narrow: one column; the sidebar opens from its button */
+@media (max-width: 699.98px) {
+  .tk-body { display: block; overflow-y: auto; }
+  .tk-side { display: none; border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+  .tk-side-open .tk-side { display: block; }
+  .tk-side-toggle {
+    display: flex; align-items: center; gap: 8px; width: calc(100% - 24px); margin: 12px 12px 0;
+    justify-content: flex-start; text-align: left;
+  }
+  .tk-side-open .tk-side-toggle { margin-bottom: 0; }
+  .tk-side-sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tk-main { display: block; }
+  .tk-list { overflow: visible; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-expand svg, .tk-side-chev svg, .tk-topics-wrap, .tk-topics-wrap.tk-open { transition: none; }
+}

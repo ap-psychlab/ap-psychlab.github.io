@@ -1,0 +1,505 @@
+/* Hall of Illusions — Stage template. The play area (.stage) fills the window below
+   the site bar and title bar. Page UI uses theme tokens only, so it follows light and dark
+   mode; the art palette below is the scene's, the same in both modes. */
+
+:root {
+  /* Art palette (read once by script.js into ctx.pal, without the --art- prefix; never used
+     for page UI). Sunlit stylized ruins: warm limestone, moss and grass, a blue sky fading to warm cream at the horizon. */
+  --art-stone: #F0E2C8; --art-stone-dark: #D8C29E;
+  --art-column: #E2CDA8;   /* the rotunda's columns (and their fallen drums): a little darker than the walls */
+  --art-floor-a: #EADBBF; --art-floor-b: #DCC7A4; --art-grout: #B9A585;
+  --art-moss: #7E9C56; --art-grass: #8DAA5B; --art-grass-deep: #5F7F3E;
+  --art-sky-top: #5E9BD6; --art-sky-horizon: #F3E2C2; --art-sky-light: #E9E4DA;
+  --art-sun: #FFE3B3; --art-haze: #D9CBB0; --art-bounce: #C79F6E;
+  --art-shaft: #FFE6B8; --art-glow: #FFD98A;
+  --art-lamp: #FFD9A0;   /* the wings' lamps: their flames and their light */
+  --art-warp: #8FB2D3;   /* the warp stones */
+  --art-ring: #FFE2A6;   /* the exhibits' glowing floor rings */
+  --art-gallery: #2B2621; /* a pedestal exhibit's own space: the dark gallery behind the illusion */
+  --art-fade: #17130F;   /* the fade when you jump into an exhibit or warp */
+  --art-moon: #EEF3FF; --art-moon-glow: #A9C4F5;   /* moon shards and the moon circle's lit notches (moon.js) */
+  /* Night (engine/scene.js, applyTime(): the day's lights and sky recoloured): the sky (chosen by how it looks on
+     screen: the sky isn't tone mapped), the sky light and what bounces back from the ground, the moon's light, the
+     fog, the rotunda's shafts and dust, the moon's disc, the stars, and the glow of the cape's motif in moonlight */
+  --art-night-sky-top: #2B3A6B; --art-night-sky-horizon: #5A6F9E; --art-night-sky-light: #A9BEEE; --art-night-bounce: #6F7FA8;
+  --art-night-moon: #C9DAFF; --art-night-haze: #3C4A6E; --art-night-shaft: #BFD3FF;
+  --art-night-disc: #F4F7FF; --art-night-star: #E6EEFF; --art-night-motif: #C2D9FF;
+  /* The day and night dial in the rotunda (dial.js): its two fields; its sun, moon and rim are the twisting hall's */
+  --art-dial-day: #A9CBE8; --art-dial-night: #27375F;
+  --art-beam: #9A5B3E;   /* the broken square's beams: painted, plainly made by hand */
+  /* The hollow mask (exhibits/hollow-mask.js): matte plaster on a dark rod, and its gallery's lights */
+  --art-plaster: #EDE6DA; --art-mask-stand: #2E2925;
+  --art-mask-key: #FFF1E0; --art-mask-fill: #DDE6FF; --art-mask-ground: #5A4E44;
+  /* The Ames window (exhibits/ames-window.js): a flat board painted as a window seen from one side: the front of its
+     bars, the sides of the bars that would show (in shade), the sills (catching the light) and the undersides (the
+     darkest), the board's cut edge, and the rod pushed through a pane; its stand and its gallery's lights are the mask's */
+  --art-trap-face: #F3EEDF; --art-trap-side: #7C95AB; --art-trap-sill: #FFFDF5; --art-trap-under: #4B5E73;
+  --art-trap-edge: #3B3A3D; --art-trap-rod: #C8553A;
+  /* The hollow dragon (exhibits/hollow-dragon.js): printed paper: its skin, its horns, belly and spines, its wings and
+     frill, the bare paper on the sheet's other side (and its teeth and claws), the ink; the cutting mat it sits on, the
+     mat's lines and the table */
+  --art-dragon-skin: #D4573A; --art-dragon-gold: #EDBB55; --art-dragon-wing: #8E3B46; --art-dragon-paper: #F4EBDA; --art-dragon-ink: #2C1D1E;
+  --art-dragon-mat: #3E5C57; --art-dragon-mat-line: #7E9C93; --art-dragon-table: #6E523B;
+  /* The twisting hall (rooms/twisting-hall.js): a tint for each face, so the roll is plain to see */
+  --art-tube-floor: #E2CFAE; --art-tube-a: #E9D2C6; --art-tube-ceil: #BFC8D6; --art-tube-b: #CFDCC4;
+  /* …and its ends: a gold sun with warm banners at the rotunda end, a pale moon with blue ones at the far end */
+  --art-hall-sun: #E9B44C; --art-hall-moon: #E3E9F4; --art-hall-banner-day: #B5563B; --art-hall-banner-night: #2E4877;
+  /* The Ames room (exhibits/ames-room.js): an evenly lit painted room with a checkered floor */
+  --art-ames-wall: #E6D8BD; --art-ames-trim: #7E5E45; --art-ames-ceil: #F1E9DA;
+  --art-ames-tile-a: #EFE5D0; --art-ames-tile-b: #6F4034; --art-ames-window: #A7C6DE; --art-ames-statue: #D8CDB9;
+  /* The painted rings (exhibits/anamorphic-painting.js): one flat paint, drawn unlit, the same on every face */
+  --art-paint: #C4472F;
+  /* The impossible track (exhibits/impossible-track.js): the slab its posts stand on, the pieces that turn (their tops
+     and their channels) and the ball; its fixed tiles, posts and marks are the hall's stone, the dial's gold and the moon's */
+  --art-track-floor: #94836A; --art-track-turn: #9CC3DD; --art-track-turn-groove: #4F7FA6; --art-track-ball: #C8443A;
+  /* The impossible triangle (exhibits/impossible-triangle.js): old bronze in three flat tones, one for each way a beam's faces
+     point, and the pale faces where the near beam is cut */
+  --art-tri-a: #8FC2B1; --art-tri-b: #2F5F5B; --art-tri-c: #5A978A; --art-tri-cut: #E7D3A6;
+  /* The Ponzo painting (exhibits/ponzo-corridor.js): the bare canvas behind it; its hall and travelers are painted in the
+     hall's stone and the Traveler's own greens, its frame is the Ames room's wood */
+  --art-ponzo-canvas: #DCCFB2;
+  /* The endless staircase (exhibits/endless-staircase.js): its treads, and its sides by the way they face (flat tones;
+     the ball is the impossible track's) */
+  --art-stairs-top: #F1E6CF; --art-stairs-side: #BFA378; --art-stairs-shade: #86694A;
+  /* The spinning silhouette (exhibits/spinning-silhouette.js): the screen behind the figure and the floor (unlit), the
+     figure's stone once the light is on, the mark on her plinth, and the lines of the edges */
+  --art-spin-screen: #F0E8D6; --art-spin-floor: #A8977B; --art-spin-stone: #9DB5A8; --art-spin-mark: #C8553A; --art-spin-edge: #FFF6E0;
+  /* The checker shadow (exhibits/checker-shadow.js): a light square in the light, the one gray that a dark square in
+     the light and a light square in the shadow both come to (everything else is worked out from these two), the
+     letters' ink, the board's frame, the drum and the table it all stands on */
+  --art-checker-light: #CDCDCD; --art-checker-same: #787878; --art-checker-ink: #1E1B19;
+  --art-checker-frame: #8C735C; --art-checker-drum: #C9825B; --art-checker-table: #4B423B;
+  /* The afterimage (exhibits/afterimage.js): the bare wall (a neutral gray, so it doesn't tint what you see on it) and
+     the dot to look at; the flag's own colours are in its file */
+  --art-after-wall: #E2E2E2; --art-after-dot: #1E1B19;
+  /* Drifting shapes (exhibits/drifting-shapes.js): the still wall round the card and the still box's line; the card's,
+     the strip's and the shape's grays are worked out in its file */
+  --art-drift-wall: #6E6E6E; --art-drift-box: #1E1B19;
+  /* The zoetrope (exhibits/zoetrope.js): its painted drum and gilt bands, and the strip of pictures inside: paper,
+     the horse's ink (its far legs paler) and the ground line */
+  --art-zoe-drum: #36506C; --art-zoe-trim: #C9A24B; --art-zoe-paper: #EAD9B4;
+  --art-zoe-ink: #33261B; --art-zoe-ink-far: #8A7355; --art-zoe-line: #B49A68;
+  /* The blind spot (exhibits/blind-spot.js): the card (one flat paper, the + in ink, the red dot, which is also the dot's
+     ray) on its board; the model eye in section: its white, the retina, the fovea (darker than the retina, not just another
+     hue), the visual nerve and the blind spot where it leaves, the iris, the pupil (the hall's small model), the cornea and
+     lens glass, and the light from the + */
+  --art-blind-paper: #F1EADC; --art-blind-ink: #1F1B18; --art-blind-dot: #C83A2C; --art-blind-board: #5B4A3C;
+  --art-blind-sclera: #F2ECE2; --art-blind-retina: #DB8A66; --art-blind-fovea: #7C3A2C; --art-blind-nerve: #EBCF86;
+  --art-blind-iris: #4F7C8A; --art-blind-pupil: #15161A; --art-blind-lens: #CFE3EA; --art-blind-ray: #FFF0B8;
+  /* The shadow sculpture (exhibits/shadow-sculpture.js): its balls (each somewhere between the two), the screen its
+     shadow falls on and the screen's frame, and its lamp's light; its rods, post and stands are the mask's */
+  --art-sculpt-lump: #D9A05B; --art-sculpt-lump-deep: #B5623C; --art-sculpt-screen: #F3ECDD; --art-sculpt-frame: #6A5443;
+  --art-sculpt-light: #FFE9C4;
+  /* Chasing lights (exhibits/chasing-lights.js): a lamp's glass unlit and lit, its holder, and its glow on the wall */
+  --art-chase-glass: #5E4A36; --art-chase-lit: #FFF3D6; --art-chase-holder: #7A6248; --art-chase-glow: #FFC870;
+  /* Spot the change (exhibits/change-blindness.js): the cabinet's wood, its back and the tone the middle shelf's back
+     changes to, the wall and floor round it, the gray of the gap (the cabinet's average brightness on screen, so the gap is
+     a soft blink), a wrong tap's mark, and the colours of the things on its shelves */
+  --art-change-wood: #9B6B43; --art-change-wood-dark: #5E3F2A; --art-change-back: #4A3527; --art-change-back-b: #7C6048;
+  --art-change-wall: #B9A88E; --art-change-floor: #8E7A62; --art-change-gap: #4E4640; --art-change-miss: #FFF4DC;
+  --art-change-red: #B8463A; --art-change-blue: #3C63A8; --art-change-green: #5E8A4E; --art-change-gold: #D9A441;
+  --art-change-cream: #EFE4CC; --art-change-plum: #7A4A78; --art-change-teal: #3E8C8A; --art-change-clay: #C4703F;
+  /* Count the doves (exhibits/inattentional-blindness.js): the birds to count and the ones to ignore, the wall behind
+     them (a tone both show against), and the penguin */
+  --art-attn-dove: #FBF8F0; --art-attn-crow: #2B2A31; --art-attn-wall: #A98F6C;
+  --art-attn-penguin: #1E2330; --art-attn-belly: #F3EEE2; --art-attn-beak: #E39A3B;
+  /* The Gestalt Garden (rooms/gestalt-garden.js) and its exhibits: lawn, cypress and bush green, the dark
+     stone of the figure-ground columns and the Kanizsa stones against pale plaster, the pool, and the petals */
+  --art-garden-lawn: #93B262; --art-garden-lawn-deep: #6C9146; --art-garden-hedge: #4E7244;
+  --art-garden-basalt: #584E47; --art-garden-plaster: #F4ECDD; --art-garden-pebble: #A9A297; --art-garden-soil: #6A5140;
+  --art-garden-water: #86B9CC; --art-garden-water-deep: #3F6D82;
+  --art-garden-petal-moon: #F7F4EA; --art-garden-petal-dusk: #7B60AA; --art-garden-petal-sun: #E9B94C; --art-garden-petal-rose: #DA7A8C;
+  /* The Traveler (traveler.js): dark green and gold */
+  --art-robe: #2F4A40; --art-robe-cape: #28403A; --art-robe-gold: #D9A85B;
+  --art-robe-key: #2A3B33; --art-robe-line: #1A1F1C;            /* the key pattern; the outline either side of the gold */
+  --art-robe-fold-dark: #9C6E2F; --art-robe-fold-light: #ECC47E; /* the sash's folds */
+  --art-robe-motif: #CDD1CB;                                     /* the diamonds down the back cape */
+  --art-legs: #3A332C; --art-hood-shade: #14110F; --art-eyes: #B2E05E;
+  /* Projector (exhibits/projector.js): the film's flat colours (night sky, moon and stars, the cliffs and the gap between
+     them, the fox, its far legs and tails, its eye), the film's base and sprocket holes, and the projector, rack and frame */
+  --art-film-sky: #26355E; --art-film-moon: #F3E9C8; --art-film-gap: #141B35; --art-film-rock: #6A5873; --art-film-rock-top: #9A88A6;
+  --art-film-fox: #F8F5EE; --art-film-fox-far: #C9D6EC; --art-film-ink: #1F2633; --art-film-base: #2A2522; --art-film-hole: #C9BDA8;
+  --art-projector-body: #3C4650; --art-projector-trim: #C9A24B;
+  /* Line them up (exhibits/statue-track.js): the track's raised bed, its rails and ties, and the three statues' stone */
+  --art-lineup-bed: #C4B08C; --art-lineup-rail: #6B5540; --art-lineup-statue: #DCD0BA;
+  /* The spirit fox (fox.js): white, glowing a cool white toward its edges */
+  --art-fox-core: #E9EEF6; --art-fox-rim: #FFFFFF; --art-fox-eye: #1F2633; --art-fox-glow: #D6E8FF;
+  --art-fox-mark: #E9A12E;   /* its markings: the crescent on its forehead and its stars */
+  /* Overlays drawn on the scene (the ?dev readout, the touch joystick) */
+  --art-chip: rgba(28, 24, 20, .74); --art-chip-text: #F4EEE4;
+  --art-joy-ring: rgba(244, 238, 228, .55); --art-joy-fill: rgba(28, 24, 20, .25); --art-joy-knob: rgba(244, 238, 228, .65);
+}
+
+/* ---------- Page: the stage takes the height that's left ---------- */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+body > main {
+  flex: 1 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Stage ---------- */
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  /* the sky, so the stage isn't blank while the museum loads */
+  background: linear-gradient(to bottom, var(--art-sky-top), var(--art-sky-horizon));
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stage > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline-offset: -3px;
+}
+.stage > canvas[hidden] { display: none; }
+.stage > canvas { cursor: grab; }
+.stage > canvas.dragging { cursor: grabbing; }
+main > .hint { margin-bottom: 0; }
+
+/* Messages over the stage: loading, no WebGL, failed */
+.stage-msg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+}
+.stage-msg[hidden] { display: none; }
+.stage-card {
+  width: min(440px, 100%);
+  background: var(--bg);
+  box-shadow: var(--shadow-pop);
+}
+.stage-card h2 { margin-bottom: 8px; }
+.stage-card p, .stage-card ul { margin: 0 0 8px; }
+.stage-card ul { padding-left: 20px; }
+.stage-card > :last-child { margin-bottom: 0; }
+
+.load-bar {
+  height: 8px;
+  margin-top: 16px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+.load-fill {
+  width: 0;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: width .2s;
+}
+
+/* Touch joystick: appears where the left thumb lands (art overlay, not page UI) */
+.joy {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border-radius: 50%;
+  border: 2px solid var(--art-joy-ring);
+  background: var(--art-joy-fill);
+  pointer-events: none;
+}
+.joy[hidden] { display: none; }
+.joy-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+  background: var(--art-joy-knob);
+}
+
+/* The controls hint: keys, or (on a touch screen with no mouse) touch; key chips only with keys */
+.touch-hint { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .keys-hint { display: none; }
+  .touch-hint { display: inline; }
+}
+
+/* The fade (jumping into an exhibit, warping): art overlay */
+.fade {
+  position: absolute;
+  inset: 0;
+  background: var(--art-fade);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Overlays over the scene that players read or use: theme tokens (page UI) */
+/* The colour sampler (engine/sampler.js): a dot on the pixel being read, and a loupe beside it
+   with the pixels round it enlarged, the middle one's colour as a flat swatch and its numbers */
+.loupe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 122px;
+  padding: 6px;
+  background: var(--bg);
+  color: var(--heading);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  pointer-events: none;
+  will-change: transform;   /* it moves every frame */
+}
+.loupe[hidden], .loupe-dot[hidden] { display: none; }
+.loupe-pixels { position: relative; }
+.loupe-pixels canvas { display: block; width: 108px; height: 108px; border-radius: 4px; image-rendering: pixelated; }
+.loupe-pixels::after {   /* the middle pixel: the one whose colour is shown */
+  content: "";
+  position: absolute;
+  left: 48px;
+  top: 48px;
+  width: 12px;
+  height: 12px;
+  box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--heading);
+}
+.loupe-swatch { height: 32px; margin-top: 6px; border: 1px solid var(--border); border-radius: 4px; }
+.loupe-text { margin-top: 4px; font-size: .8rem; font-weight: 700; line-height: 1.2; text-align: center; white-space: pre; font-variant-numeric: tabular-nums; }
+.loupe-dot {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--heading), inset 0 0 0 1.5px var(--heading);
+  pointer-events: none;
+  will-change: transform;
+}
+.key-chip {
+  display: inline-block;
+  min-width: 1.6em;
+  margin: 0 8px 0 0;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font: 700 .85rem/1.4 var(--font-body);
+  text-align: center;
+}
+.fox-btn .key-chip { margin: 0 0 0 8px; }
+@media (hover: none) and (pointer: coarse) {   /* no keys on a touch screen */
+  .key-chip { display: none; }
+}
+/* top right of the stage: the moon shard counter and the Fox button */
+.stage-top {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.stage-top > * { pointer-events: auto; }
+.fox-btn { box-shadow: var(--shadow-pop); }
+.shard-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--bg);
+  color: var(--heading);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-pop);
+  white-space: nowrap;
+}
+.shard-count[hidden] { display: none; }
+.shard-count svg { width: 20px; height: 20px; fill: var(--accent); stroke: var(--heading); stroke-width: 1.2; stroke-linejoin: round; }
+.prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  box-shadow: var(--shadow-pop);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prompt:active { transform: translateX(-50%) scale(.97); }
+.fox-btn[hidden], .prompt[hidden] { display: none; }
+
+/* The fox's speech bubble: placed over the fox by script.js (left, top: the tail's tip) */
+.bubble {
+  position: absolute;
+  width: min(300px, calc(100% - 16px));
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+}
+.bubble[hidden] { display: none; }
+.bubble p { margin: 0 0 8px; }
+.bubble .row { margin: 0; gap: 8px; }
+.bubble::after {   /* the tail, pointing down at the fox */
+  content: "";
+  position: absolute;
+  left: var(--tail, 50%);
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+.bubble.no-tail::after { display: none; }
+
+/* The view bar: an exhibit's title, its views (See it, Reveal it), the placard and Back */
+.view-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.view-bar[hidden] { display: none; }
+.view-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.view-main h2 { margin: 0; font-size: 1.15rem; }
+.view-btns { margin: 0; flex: 0 1 auto; }
+.view-btns button { padding: 0 12px; white-space: nowrap; }
+.view-acts { display: flex; gap: 8px; margin-left: auto; }
+.view-controls { margin: 8px 0 0; gap: 8px; justify-content: flex-start; }
+.view-controls[hidden] { display: none; }
+.view-range { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--text); }
+.view-range input { width: 120px; height: 40px; accent-color: var(--btn); }
+.view-range .segmented { margin-bottom: 0; }
+.view-range .segmented button { flex: 1 0 auto; min-width: 40px; }   /* as wide as its word, and never less than a finger (the impossible track's levels) */
+.view-key { font-size: .85rem; color: var(--text); }   /* a legend among an exhibit's controls (the blind spot's rays) */
+.view-key[hidden] { display: none; }
+.view-read { font-size: .9rem; font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; }   /* an exhibit's own readout among its controls */
+.attn-num { min-width: 1.8em; text-align: center; font-size: 1.1rem; }   /* Count the doves: the number between its − and + */
+.attn-step { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }   /* its −, number and +, kept on one line */
+/* a choice that is a row of buttons on a wide screen (when-wide) and one button that steps through it on a narrow one
+   (when-narrow; below), where the row would leave no room for the picture: drifting shapes' shape and direction, the
+   spinning silhouette's edges */
+.view-controls .when-narrow { display: none; }
+.view-note { margin: 8px 0 0; color: var(--heading); font-weight: 700; }
+.view-note[hidden] { display: none; }
+
+/* The fox's directory */
+.dir-intro { margin-top: 0; }
+.dir-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+.dir-svg { display: block; width: 100%; height: auto; max-height: 62vh; }
+.dir-floor { fill: var(--card); stroke: var(--border); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.dir-floor.here { fill: var(--accent); }
+.dir-floor.upper { fill: none; stroke: var(--muted); stroke-dasharray: 4 3; }
+.dir-floor.pass { fill: var(--bg-alt); }
+.dir-label { fill: var(--heading); font-family: var(--font-body); font-weight: 700; pointer-events: none; }
+.dir-label.here { fill: var(--on-accent); }
+.dir-hit { fill: transparent; }
+.dir-dot { fill: var(--bg); stroke: var(--heading); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.dir-warp.visited .dir-dot { fill: var(--heading); }
+.dir-warp { cursor: pointer; }
+.dir-warp.here { cursor: default; }
+.dir-warp:not(.here):hover .dir-dot { stroke-width: 4px; }
+.dir-you { fill: none; stroke: var(--heading); stroke-width: 3px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.dir-list { list-style: none; margin: 0; padding: 0; }
+.dir-room { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.dir-room:first-child { padding-top: 0; }
+.dir-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.dir-sub, .dir-here { color: var(--muted); }
+.dir-check { width: 16px; height: 16px; margin-left: 6px; vertical-align: -2px; fill: none; stroke: var(--heading); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dir-moon { width: 16px; height: 16px; margin-left: 6px; vertical-align: -3px; fill: var(--accent); stroke: var(--heading); stroke-width: 1.4; stroke-linejoin: round; }
+.dir-exhibits { list-style: none; margin: 4px 0 0; padding: 0 0 0 16px; font-size: .95rem; }
+.dir-exhibits li { padding: 2px 0; }
+
+/* The placard */
+.placard h3 { margin: 16px 0 4px; font-size: 1.05rem; }
+.placard-sec > h3:first-child { margin-top: 0; }
+.placard-sec[hidden] { display: none; }
+.placard-sec + .placard-sec > h3:first-child { margin-top: 16px; }
+/* a picture of the goal (registry.js, EXHIBIT placard goalArt): the exhibit's own SVG, in theme colours */
+.placard-art { margin: 8px 0 0; padding: 8px; background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px; text-align: center; }
+.placard-art[hidden] { display: none; }
+.placard-art svg { max-width: 100%; height: auto; vertical-align: middle; }
+.placard #placardLocked { margin: 8px 0 0; }
+.placard #placardLocked[hidden] { display: none; }
+.placard p { margin: 0 0 8px; }
+.placard .term-help { margin-top: 16px; }
+.placard .modal-actions { margin-top: 16px; }
+
+/* Settings popover */
+#settings .segmented { width: 100%; }
+#settings .hint { margin-top: 8px; }
+
+/* ?dev readout (art overlay, not page UI) */
+.dev-readout {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-btn);
+  background: var(--art-chip);
+  color: var(--art-chip-text);
+  font-size: .85rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  pointer-events: none;
+}
+.dev-readout[hidden] { display: none; }
+
+/* Whole-page full screen: the stage fills what the bars leave */
+:root:fullscreen .stage { border-radius: 0; }
+:root:-webkit-full-screen .stage { border-radius: 0; }
+
+@media (max-width: 759px) {
+  .stage { min-height: 280px; }
+  .view-main { gap: 8px; }
+  .view-main h2 { flex: 1 0 100%; font-size: 1rem; }
+  .view-btns { flex: 1 0 100%; }
+  .view-btns button { padding: 2px 6px; white-space: normal; line-height: 1.15; font-size: .95rem; }
+  .view-acts { margin-left: 0; }
+  .view-controls .when-wide { display: none; }
+  .view-controls .when-narrow { display: inline-flex; align-items: center; justify-content: center; }
+}
+@media (max-width: 599px) {
+  .dir-cols { grid-template-columns: 1fr; }
+  .dir-label { display: none; }
+  .dir-svg { max-height: 40vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .load-fill { transition: none; }
+}

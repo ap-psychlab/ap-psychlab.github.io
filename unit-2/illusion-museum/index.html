@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hall of Illusions · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<meta property="og:image" content="https://ap-psychlab.github.io/unit-2/illusion-museum/assets/card.webp">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/question-extras.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/terms.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="../../shared/term-help.js" defer></script>
+<script src="../../shared/vendor/three.min.js" defer></script>
+<script src="registry.js" defer></script>
+<script src="collision.js" defer></script>
+<script src="kit.js" defer></script>
+<script src="traveler.js" defer></script>
+<script src="fox-body.js" defer></script>
+<script src="fox.js" defer></script>
+<script src="moon.js" defer></script>
+<script src="directory.js" defer></script>
+<script src="dial.js" defer></script>
+<script src="rooms/hub.js" defer></script>
+<script src="rooms/depth.js" defer></script>
+<script src="rooms/depth-annex.js" defer></script>
+<script src="rooms/twisting-hall.js" defer></script>
+<script src="rooms/expectations.js" defer></script>
+<script src="rooms/expectations-annex.js" defer></script>
+<script src="rooms/light-and-color.js" defer></script>
+<script src="rooms/light-and-color-annex.js" defer></script>
+<script src="rooms/motion.js" defer></script>
+<script src="rooms/gestalt-garden.js" defer></script>
+<script src="rooms/observation-deck.js" defer></script>
+<script src="rooms/attention.js" defer></script>
+<script src="rooms/spiral-stair.js" defer></script>
+<script src="rooms/balcony.js" defer></script>
+<script src="exhibits/broken-square.js" defer></script>
+<script src="exhibits/hollow-mask.js" defer></script>
+<script src="exhibits/spinning-silhouette.js" defer></script>
+<script src="exhibits/ponzo-corridor.js" defer></script>
+<script src="exhibits/hollow-dragon.js" defer></script>
+<script src="exhibits/ames-window.js" defer></script>
+<script src="exhibits/statue-track.js" defer></script>
+<script src="exhibits/ames-room.js" defer></script>
+<script src="exhibits/anamorphic-painting.js" defer></script>
+<script src="exhibits/impossible-track.js" defer></script>
+<script src="exhibits/endless-staircase.js" defer></script>
+<script src="exhibits/impossible-triangle.js" defer></script>
+<script src="exhibits/wall-walking-room.js" defer></script>
+<script src="exhibits/checker-shadow.js" defer></script>
+<script src="exhibits/afterimage.js" defer></script>
+<script src="exhibits/blind-spot.js" defer></script>
+<script src="exhibits/shadow-sculpture.js" defer></script>
+<script src="exhibits/zoetrope.js" defer></script>
+<script src="exhibits/projector.js" defer></script>
+<script src="exhibits/chasing-lights.js" defer></script>
+<script src="exhibits/drifting-shapes.js" defer></script>
+<script src="exhibits/inattentional-blindness.js" defer></script>
+<script src="exhibits/change-blindness.js" defer></script>
+<script src="exhibits/figure-ground.js" defer></script>
+<script src="exhibits/kanizsa-stones.js" defer></script>
+<script src="exhibits/garden-sorting.js" defer></script>
+<script src="exhibits/star-dial.js" defer></script>
+<script src="exhibits/test.js" defer></script>
+<script src="engine/scene.js" defer></script>
+<script src="engine/sight.js" defer></script>
+<script src="engine/controller.js" defer></script>
+<script src="engine/companion.js" defer></script>
+<script src="engine/exhibits.js" defer></script>
+<script src="engine/puzzles.js" defer></script>
+<script src="engine/time.js" defer></script>
+<script src="engine/sampler.js" defer></script>
+<script src="engine/input.js" defer></script>
+<script src="engine/dev.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar wide" aria-label="Site"></nav>
+<header class="topbar wide" data-interactive="illusion-museum">
+  <div class="topbar-inner">
+    <div class="brand"><h1>Hall of Illusions</h1></div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="settings" aria-controls="settings"></button>
+      <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>
+        <h2>Settings</h2>
+        <h3 id="qualityLabel">Graphics quality</h3>
+        <div class="segmented" role="group" aria-labelledby="qualityLabel">
+          <button type="button" data-quality="high" aria-pressed="true">High</button>
+          <button type="button" data-quality="low" aria-pressed="false">Low</button>
+        </div>
+        <p class="hint">Low runs faster on slower computers: no sunlight shadows and a slightly softer picture. Saved on this device.</p>
+      </div>
+      <button class="icon-btn" type="button" data-ui="fullscreen"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wide">
+  <div class="stage" id="stage">
+    <canvas id="view" tabindex="0" role="img" aria-label="3D view of the museum" hidden></canvas>
+    <div class="joy" id="joy" aria-hidden="true" hidden><div class="joy-knob" id="joyKnob"></div></div>
+
+    <div class="stage-msg" id="loading" role="status">
+      <div class="card stage-card">
+        <h2>Hall of Illusions</h2>
+        <p id="loadText">Loading the museum…</p>
+        <div class="load-bar" aria-hidden="true"><div class="load-fill" id="loadFill"></div></div>
+      </div>
+    </div>
+
+    <div class="stage-msg" id="noGl" hidden>
+      <div class="card stage-card">
+        <h2>3D graphics are turned off</h2>
+        <p>This activity needs 3D graphics (WebGL 2), which this browser or device can't use right now.</p>
+        <ul>
+          <li>In Chrome or Edge, check that <b>Use graphics acceleration when available</b> is on (Settings, then System), and restart the browser.</li>
+          <li>Or open this page on another computer or tablet.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stage-msg" id="failed" hidden>
+      <div class="card stage-card">
+        <h2 id="failTitle">Something went wrong</h2>
+        <p id="failText">The museum couldn't be built on this device.</p>
+        <div class="row"><button class="btn" type="button" id="reloadBtn">Reload</button></div>
+      </div>
+    </div>
+
+    <div class="fade" id="fade" aria-hidden="true"></div>
+
+    <div class="stage-top">
+      <div class="shard-count" id="shardCount" role="status" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 3.6a8.6 8.6 0 1 0 5 14.6 7 7 0 1 1-5-14.6z"/></svg>
+        <span id="shardNum" aria-hidden="true"></span><span class="sr-only" id="shardSr"></span>
+      </div>
+      <button class="btn alt fox-btn" type="button" id="foxBtn" title="Talk to the fox (F)" hidden>Fox<kbd class="key-chip" aria-hidden="true">F</kbd></button>
+    </div>
+    <button class="btn prompt" type="button" id="prompt" hidden><kbd class="key-chip" aria-hidden="true">E</kbd><span id="promptText"></span></button>
+
+    <div class="bubble" id="bubble" role="dialog" aria-labelledby="bubbleText" hidden>
+      <p id="bubbleText">Need a shortcut? I can take you to any room in the hall, or change <span id="bubbleTime">day to night</span>.</p>
+      <div class="row">
+        <button class="btn" type="button" id="warpBtn">Warp…</button>
+        <button class="btn alt" type="button" id="timeBtn">Make it night</button>
+        <button class="btn ghost" type="button" id="bubbleClose">Never mind</button>
+      </div>
+    </div>
+
+    <div class="view-bar" id="viewBar" role="region" aria-labelledby="viewTitle" hidden>
+      <div class="view-main">
+        <h2 id="viewTitle"></h2>
+        <div class="segmented view-btns" role="group" aria-label="View" id="viewBtns"></div>
+        <div class="view-acts">
+          <button class="btn" type="button" id="explainBtn">What’s going on?</button>
+          <button class="btn ghost" type="button" id="backBtn">Back</button>
+        </div>
+      </div>
+      <div class="row view-controls" id="viewControls" hidden></div>
+      <p class="view-note" id="viewNote" role="status" hidden></p>
+    </div>
+
+    <div class="dev-readout" id="readout" aria-hidden="true" hidden></div>
+
+    <!-- the colour sampler (engine/sampler.js). Keep it last in the stage: see that file's pitfalls -->
+    <div class="loupe-dot" id="loupeDot" aria-hidden="true" hidden></div>
+    <div class="loupe" id="loupe" aria-hidden="true" hidden>
+      <div class="loupe-pixels"><canvas id="loupePixels" width="9" height="9"></canvas></div>
+      <div class="loupe-swatch" id="loupeSwatch"></div>
+      <div class="loupe-text" id="loupeText"></div>
+    </div>
+  </div>
+  <p class="hint" id="stageHint"><span class="keys-hint"><b>Move:</b> W A S D or the up and down arrow keys (hold Shift to walk). <b>Camera:</b> drag, or the left and right arrow keys; scroll to zoom.</span><span class="touch-hint"><b>Move:</b> drag on the left (all the way out to run). <b>Camera:</b> drag on the right.</span></p>
+</main>
+
+<dialog class="modal wide" id="directory" aria-labelledby="dirTitle">
+  <div class="modal-head">
+    <h2 id="dirTitle">Where to?</h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <p class="hint dir-intro">The fox can take you to any room. Pick one on the map or in the list.</p>
+    <div class="dir-cols">
+      <div class="dir-map" id="dirMap"></div>
+      <div class="dir-rooms" id="dirList"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal placard" id="placard" aria-labelledby="placardTitle">
+  <div class="modal-head">
+    <h2 id="placardTitle"></h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <div class="placard-sec" id="placardGoalWrap" hidden>
+      <h3>Your goal</h3>
+      <div id="placardGoal"></div>
+      <div class="placard-art" id="placardGoalArt" role="img" hidden></div>
+      <p class="hint" id="placardLocked" hidden>Solve the puzzle to find out what’s going on.</p>
+    </div>
+    <div class="placard-sec" id="placardMain">
+      <h3>What you saw</h3>
+      <div id="placardSaw"></div>
+      <h3>Why it happens</h3>
+      <div id="placardWhy"></div>
+      <div id="placardTryWrap">
+        <h3>Try this</h3>
+        <div id="placardTry"></div>
+      </div>
+    </div>
+    <div class="term-help" id="placardTerms" hidden></div>
+    <div class="row modal-actions">
+      <button class="btn" type="button" data-ui="close">Back to the exhibit</button>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>

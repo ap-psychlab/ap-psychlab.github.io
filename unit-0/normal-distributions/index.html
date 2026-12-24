@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Normal Distributions · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/lesson-player.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="board.js" defer></script>
+<script src="charts.js" defer></script>
+<script src="../../shared/lesson-player.js" defer></script>
+<script src="lesson.js" defer></script>
+<script src="narration.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar wide" aria-label="Site"></nav>
+<header class="topbar wide" data-interactive="normal-distributions">
+  <div class="topbar-inner">
+    <div class="brand"><h1>Normal Distributions</h1></div>
+    <div class="modes" role="group" aria-label="Mode">
+      <button class="mode" type="button" id="modeLesson" aria-pressed="true">Lesson</button>
+      <button class="mode" type="button" id="modeSandbox" aria-pressed="false">Sandbox</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="sound"></button>
+      <button class="icon-btn" type="button" data-ui="settings" aria-controls="settings"></button>
+      <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>
+        <h2>Settings</h2>
+        <p class="set-label" id="palLbl">Path colors</p>
+        <div class="pal-list" id="palList" role="group" aria-labelledby="palLbl"></div>
+        <p class="set-label" id="paceLbl">Lesson pace</p>
+        <div class="segmented" id="paceSeg" role="group" aria-labelledby="paceLbl">
+          <button type="button" data-pace="0.75" aria-pressed="false">Slower</button>
+          <button type="button" data-pace="1" aria-pressed="true">Normal</button>
+          <button type="button" data-pace="1.35" aria-pressed="false">Faster</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wide">
+  <!-- Lesson: the stage and its controls on the left, the words and Your turn on the right (shared/lesson-player.js fills #lBar and #lCard) -->
+  <div class="split" id="lessonView">
+    <section class="play" aria-label="Lesson">
+      <div class="panel" id="lPanel">
+        <div class="wrap stage" id="lWrap">
+          <canvas id="lBoard" aria-hidden="true"></canvas>
+          <svg id="lHist" role="img" aria-label="Histogram: no beads yet"></svg>
+          <svg id="lChart" role="img" hidden></svg>
+          <div class="stage-extra" id="lExtra" hidden></div>
+          <div class="sketch" id="lSketch" hidden></div>
+        </div>
+        <div class="legend" id="lLegend" aria-label="Legend">
+          <span class="item" data-lg="paths">Beads per path <span class="ramp">few<i></i>many</span></span>
+          <span class="item" data-lg="bars"><span class="sw-bar"></span>Beads in each bin</span>
+          <span class="item" data-lg="curve"><span class="sw-curve"></span>Expected shape (normal curve)</span>
+          <span class="item" data-lg="curveSolid"><span class="sw-curve solid"></span>Normal curve</span>
+          <span class="item" data-lg="sketch"><span class="sw-sketch"></span>Your prediction</span>
+          <span class="item" data-lg="center"><span class="sw-mmm"><i class="m-mean"></i><i class="m-median"></i><i class="m-mode"></i></span>Mean (solid), median (dashed), mode (dotted)</span>
+          <span class="item" data-lg="dots"><span class="sw-dot"></span>One dot is one score</span>
+          <span class="item" data-lg="sd"><span class="sw-sd"></span>1 standard deviation (SD) on each side of the mean</span>
+          <span class="item" data-lg="bands"><span class="sw-bands"><i></i><i></i><i></i></span>Within 1, 2 and 3 standard deviations of the mean</span>
+          <span class="item" data-lg="shade"><span class="sw-shade"></span>Scores at or below the marked score</span>
+        </div>
+        <div class="ls-start" id="lStart">
+          <button class="ls-start-main" type="button" data-start>
+            <span class="ls-start-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="ls-start-text">Start the lesson</span>
+            <span class="ls-start-sub">About 15 minutes</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <aside class="side" aria-label="Lesson controls and text">
+      <div class="ls-bar" id="lBar"></div>
+      <div class="card ls-card" id="lCard"></div>
+      <p class="hint">Press play to start. The lesson stops at the end of each step: select Next, press the right arrow key, or click the board or graph to go on. Press Space to pause.</p>
+    </aside>
+  </div>
+
+  <!-- Sandbox: free play with the board -->
+  <div class="split" id="sandboxView" hidden>
+    <section class="play" aria-label="Board">
+      <div class="toolbar">
+        <div class="drops" role="group" aria-label="Drop beads">
+          <span class="lbl" aria-hidden="true">Drop</span>
+          <button class="btn alt" type="button" data-drop="1" aria-label="Drop 1 bead">1</button>
+          <button class="btn alt" type="button" data-drop="10" aria-label="Drop 10 beads">10</button>
+          <button class="btn alt" type="button" data-drop="100" aria-label="Drop 100 beads">100</button>
+          <button class="btn alt" type="button" data-drop="1000" aria-label="Drop 1,000 beads">1,000</button>
+        </div>
+        <div class="count-chip"><span>Beads</span><strong id="nBeads">0</strong>
+          <button class="icon-btn" id="resetBtn" type="button" aria-label="Clear the board" title="Clear the board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="wrap" id="sWrap">
+          <canvas id="sBoard" aria-hidden="true"></canvas>
+          <svg id="sHist" role="img" aria-label="Histogram: no beads yet"></svg>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+        <div class="legend" id="sLegend" aria-label="Legend">
+          <span class="item" id="lgPaths">Beads per path (log scale) <span class="ramp"><span id="rampLo">1</span><i></i><span id="rampHi">1</span></span></span>
+          <span class="item" id="lgLatest"><span class="sw-line"></span>Latest bead</span>
+          <span class="item"><span class="sw-bar"></span>Beads in each bin (same colors)</span>
+          <span class="item" id="lgCurve"><span class="sw-curve"></span><span id="lgCurveText">Expected (normal curve)</span></span>
+          <span class="item" id="lgCenter"><span class="sw-mmm"><i class="m-mean"></i><i class="m-median"></i><i class="m-mode"></i></span>Mean (solid), median (dashed), mode (dotted)</span>
+        </div>
+      </div>
+      <p class="hint" id="boardHint"></p>
+    </section>
+
+    <aside class="side" aria-label="Board controls">
+      <div class="card">
+        <div class="field">
+          <label for="rows">Rows of pegs <output id="rowsOut" for="rows"></output></label>
+          <input type="range" id="rows" min="2" max="15" step="1" value="10">
+        </div>
+        <div class="field" id="tiltField" hidden>
+          <label for="tilt">Tilt (dev) <output id="tiltOut" for="tilt"></output></label>
+          <input type="range" id="tilt" min="-40" max="40" step="5" value="0">
+        </div>
+      </div>
+      <div class="card">
+        <h2>Statistics</h2>
+        <div class="stats">
+          <div class="stat"><span>Mean</span><strong id="sMean">–</strong></div>
+          <div class="stat"><span>Median</span><strong id="sMedian">–</strong></div>
+          <div class="stat"><span>Mode</span><strong id="sMode">–</strong></div>
+          <div class="stat"><span>Standard deviation</span><strong id="sSD">–</strong></div>
+        </div>
+        <p class="expected" id="expected"></p>
+        <p class="expected" id="skewLine"></p>
+      </div>
+      <div class="card">
+        <h2>Show</h2>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="optPaths" checked>Paths</label>
+          <label class="check"><input type="checkbox" id="optLatest">Latest bead's path</label>
+          <label class="check"><input type="checkbox" id="optCurve" checked>Normal curve</label>
+          <label class="check"><input type="checkbox" id="optCenter" checked>Mean, median and mode lines</label>
+          <label class="check"><input type="checkbox" id="optAnim" checked>Animate beads</label>
+        </div>
+      </div>
+      <details class="card notice" open>
+        <summary><strong>What to notice</strong></summary>
+        <ul>
+          <li><b>Predict first:</b> which bins will get the most beads? Why do so few reach the outside bins?</li>
+          <li>Each peg is one small, random factor. When many small factors add up, the result is often a normal curve. Many test scores, and height within one group, are close to normal for this reason.</li>
+          <li>Drop 10, then 1,000. Small samples often differ from the curve. Larger samples match it more closely.</li>
+          <li>In a symmetric distribution, the mean, median and mode are all at the center.</li>
+          <li>Add rows: the curve spreads out and the standard deviation grows.</li>
+        </ul>
+      </details>
+      <div class="card dev" id="devCard" hidden>
+        <h2>Dev</h2>
+        <button class="btn alt" type="button" id="devBig">Drop 10,000 instantly (dev)</button>
+        <label class="check"><input type="checkbox" id="devCounts">Show segment counts (dev)</label>
+        <p class="hint" id="devInfo"></p>
+      </div>
+    </aside>
+  </div>
+
+  <p class="sr-only" id="live" aria-live="polite"></p>
+</main>
+</body>
+</html>

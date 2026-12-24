@@ -1,0 +1,119 @@
+/* Memory Span Test — styles for this interactive only (theme, title bar, stats: ../../shared/theme.css) */
+
+:root {
+  /* Stimulus colors (true colors, stimuli only; the same in light and dark mode) */
+  --stim-red: #B71C1C;    --stim-red-lit: #FF5252;
+  --stim-green: #1B7A3A;  --stim-green-lit: #5CF28B;
+  --stim-yellow: #B38F00; --stim-yellow-lit: #FFE23D;
+  --stim-blue: #1749A8;   --stim-blue-lit: #5C9DFF;
+  /* Marks drawn on the stimulus colors (pad shapes, chip letters): light on the dark pads,
+     dark on yellow and on every lit pad (each pair is at least 4.5:1) */
+  --stim-mark: #FAF6F0;
+  --stim-mark-dark: #2A1E17;
+}
+
+#status {
+  text-align: center;
+  font-weight: 700;
+  color: var(--heading);
+  min-height: 1.6em;
+  margin: 0 0 12px;
+}
+
+/* ---------- Pads ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto 16px;
+}
+
+.pad {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border: 3px solid var(--border);
+  cursor: pointer;
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 700 1rem var(--font-body);
+  transition: background-color .08s, box-shadow .08s, transform .08s;
+}
+.pad[data-c="0"] { border-radius: calc(100% - 14px) 14px 14px 14px; transform-origin: 100% 100%; padding: 18% 0 0 18%; }
+.pad[data-c="1"] { border-radius: 14px calc(100% - 14px) 14px 14px; transform-origin: 0 100%;   padding: 18% 18% 0 0; }
+.pad[data-c="2"] { border-radius: 14px 14px 14px calc(100% - 14px); transform-origin: 100% 0;   padding: 0 0 18% 18%; }
+.pad[data-c="3"] { border-radius: 14px 14px calc(100% - 14px) 14px; transform-origin: 0 0;      padding: 0 18% 18% 0; }
+
+.pad svg { width: 36px; height: 36px; fill: var(--stim-mark); }
+.pad[data-c="2"] svg, .pad.lit svg { fill: var(--stim-mark-dark); }
+.pad .lbl { background: var(--bg); color: var(--heading); border-radius: 8px; padding: 0 12px; line-height: 28px; }
+
+.pad[data-c="0"] { background: var(--stim-red); }    .pad[data-c="0"].lit { background: var(--stim-red-lit); }
+.pad[data-c="1"] { background: var(--stim-green); }  .pad[data-c="1"].lit { background: var(--stim-green-lit); }
+.pad[data-c="2"] { background: var(--stim-yellow); } .pad[data-c="2"].lit { background: var(--stim-yellow-lit); }
+.pad[data-c="3"] { background: var(--stim-blue); }   .pad[data-c="3"].lit { background: var(--stim-blue-lit); }
+
+.pad.lit { box-shadow: 0 0 0 4px var(--heading); transform: scale(1.03); }
+.pad:disabled { cursor: default; }
+.pad:not(:disabled):active { transform: scale(.97); }
+
+.pads-hint { max-width: 480px; margin: 0 auto; text-align: center; }
+
+/* ---------- Stats + restart (↺ beside the stats it resets) ---------- */
+.stat-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; margin-bottom: 16px; }
+/* repeat(3, minmax(0, 1fr)), not the shared minmax(96px, 1fr): three tiles and the ↺ stay on one row at 375px */
+.stat-row .stats { margin-bottom: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stat-row .icon-btn { height: auto; border-radius: var(--radius-card); }
+.stat-row .icon-btn:disabled { opacity: .5; cursor: default; }
+.stat-row .icon-btn:disabled:hover { background: transparent; }
+
+/* ---------- Game-over card ---------- */
+#over { margin-bottom: 16px; }
+#over .big {
+  font: 700 3rem/1 var(--font-body);
+  color: var(--heading);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+#over .final { margin: 8px 0 0; }
+#resultLine { margin: 4px 0 0; font-weight: 700; }
+#finalMsg { margin: 4px 0 12px; }
+#over .hint { margin: 0; }
+
+.seqrow { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 12px; }
+.chip {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: .85rem;
+  color: var(--stim-mark);
+  border: 2px solid transparent;
+}
+.chip.bad { border-color: var(--error); outline: 3px solid var(--error); outline-offset: 1px; }
+.chip[data-c="0"] { background: var(--stim-red); }
+.chip[data-c="1"] { background: var(--stim-green); }
+.chip[data-c="2"] { background: var(--stim-yellow); color: var(--stim-mark-dark); }
+.chip[data-c="3"] { background: var(--stim-blue); }
+
+.tag { font-size: .9rem; color: var(--heading); font-weight: 700; margin: 0; }
+.err { color: var(--error); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pad { transition: none; }
+  .pad.lit, .pad:not(:disabled):active { transform: none; }
+  .pad.lit { filter: brightness(1.2); }
+}
+
+@media (max-width: 420px) {
+  .pad svg { width: 28px; height: 28px; }
+  .pad .lbl { padding: 0 8px; line-height: 24px; font-size: .9rem; }
+}

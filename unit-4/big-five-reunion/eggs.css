@@ -1,0 +1,59 @@
+/* Big Five Reunion: the easter eggs' motion and their note (eggs.js). Under reduced motion style.css
+   stops every animation in the room, and eggs.js skips the effects that are only motion. */
+
+.egg { cursor: pointer; }
+
+/* Balloons: the body goes at once, a quick burst, the string falls */
+.balloon .body { transform-box: fill-box; transform-origin: 50% 100%; }
+.balloon.popped { cursor: default; }
+.balloon.popped .body { display: none; }
+.balloon.popped .string { opacity: 0; animation: eg-drop .7s var(--ease-leave); }
+@keyframes eg-drop { 0% { opacity: 1; transform: none; } 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(70px); } }
+.balloon.back .body { animation: eg-grow .5s var(--ease-arrive); }
+.balloon.back .string { animation: eg-fade .5s; }
+@keyframes eg-grow { from { transform: scale(.1); } }
+@keyframes eg-fade { from { opacity: 0; } }
+.burst { animation: eg-burst .35s ease-out both; }
+@keyframes eg-burst { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+
+/* Speakers and Benny */
+.cone { transform-box: fill-box; transform-origin: center; }
+.thump .cone { animation: eg-thump .34s ease-out 5; }
+@keyframes eg-thump { 0% { transform: scale(1.14); } 100% { transform: scale(1); } }
+.guest[data-act="dj"].hype .headPose { animation-duration: .25s; }
+
+/* Disco ball: always turning a little; one seam's width (11) is a whole loop */
+.seams { animation: eg-turn 1.8s linear infinite; }
+.fast .seams { animation-duration: .2s; }
+@keyframes eg-turn { to { transform: translateX(11px); } }
+.sparkle { animation: eg-twinkle .8s ease-in-out both; }
+@keyframes eg-twinkle { 0%, 100% { transform: scale(0) rotate(0); } 50% { transform: scale(1.2) rotate(45deg); } }
+.room.bright .spot { animation: eg-spot .55s ease-in-out infinite alternate; }
+@keyframes eg-spot { from { transform: translateX(-34px); opacity: .75; } to { transform: translateX(34px); opacity: 1; } }
+
+/* Shooting star, pennant */
+.shoot { opacity: 0; }
+.shoot.go { animation: eg-shoot .9s linear; }
+@keyframes eg-shoot { 0% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(215px, 78px); } }
+.flag { transform-box: fill-box; transform-origin: 0 50%; }
+.flag.wave { animation: eg-flutter .24s ease-in-out 6 alternate; }
+@keyframes eg-flutter { from { transform: skewY(-3deg) scaleX(.98); } to { transform: skewY(3deg) scaleX(.95); } }
+
+/* The note, in the room's top corner. It never takes a click. */
+.note { position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 12px; max-width: min(440px, calc(100% - 24px)); padding: 10px 12px; border-radius: var(--radius-card); background: var(--a-paper); border: 1px solid var(--border); box-shadow: var(--shadow-pop); color: var(--a-ink); pointer-events: none; opacity: 0; visibility: hidden; translate: 0 -8px; transition: opacity var(--t-short) var(--ease-leave), translate var(--t-short) var(--ease-leave), visibility var(--t-short); }
+.note.on { opacity: 1; visibility: visible; translate: none; transition-duration: var(--t-medium); transition-timing-function: var(--ease-arrive); }
+.note p { margin: 0; line-height: 1.35; font-size: .95rem; }
+.note .tag span { font-size: 1.05rem; }
+@media (max-width: 600px) {
+  .note { top: 6px; left: 6px; max-width: calc(100% - 12px); padding: 6px 8px; gap: 8px; }
+  .note p { font-size: .85rem; line-height: 1.25; }
+  .note .tag { flex: 0 0 116px; }
+  .note .tag b { font-size: .95rem; padding-top: 4px; }
+  .note .tag span { font-size: .95rem; padding: 4px; }
+}
+@media (max-width: 374px) {
+  .note { gap: 6px; padding: 5px 6px; }
+  .note p { font-size: .8rem; line-height: 1.2; }
+  .note .tag { flex-basis: 100px; }
+}
+@media (prefers-reduced-motion: reduce) { .note, .note.on { translate: none; transition-duration: .1s; } }

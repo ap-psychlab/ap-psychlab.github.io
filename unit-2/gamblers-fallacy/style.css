@@ -1,0 +1,219 @@
+/* Outguess the Robot — styles for this interactive (theme comes from ../../shared/theme.css) */
+
+:root {
+  /* Stimulus colors (true colors, used only for the two picks; the same in both modes,
+     so there is no dark block). --stim-text is the light text and marks on them. */
+  --stim-red: #B71C1C;
+  --stim-blue: #1749A8;
+  --stim-text: #FAF6F0;
+
+  /* Chip the robot: art palette (robot only, the same in both modes) */
+  --bot-shell: #FDF8EC;
+  --bot-shade: #DDD6C2;
+  --bot-line: #1F2034;
+  --bot-screen: #1E273B;
+  --bot-glow: #5BE3A3;
+  --bot-accent: #F6C446;
+  --bot-accent-lo: #DDA63A;
+  --bot-bulb: #C6CCD1;
+  --bot-flame: #CDF5EC;
+  --bot-flame-lo: #AAE4CE;
+}
+
+.play { text-align: center; }
+
+/* ---------- Speech bubble ---------- */
+.bubble {
+  position: relative;
+  max-width: 520px;
+  min-height: 6.5em;
+  margin: 0 auto 14px;
+  padding: 12px 16px;
+  background: var(--bg-alt);
+  border: 2px solid var(--heading);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bubble::before, .bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  border-style: solid;
+  border-color: transparent;
+  transform: translateX(-50%);
+}
+.bubble::before { bottom: -14px; border-width: 14px 12px 0; border-top-color: var(--heading); }
+.bubble::after  { bottom: -10px; border-width: 11px 9px 0;  border-top-color: var(--bg-alt); }
+#say { margin: 0; color: var(--heading); font-size: 1.05rem; }
+#say strong { display: block; }
+#say .red, #say .blue { padding: 0 6px; border-radius: 4px; color: var(--stim-text); }
+#say .red { background: var(--stim-red); }
+#say .blue { background: var(--stim-blue); }
+
+/* ---------- Robot ---------- */
+#bot { display: block; width: 100%; max-width: 340px; margin: 0 auto 8px; overflow: visible; }
+
+/* Flat fills with one shade tone and an even outline */
+#bot .shell   { fill: var(--bot-shell); }
+#bot .shade   { fill: var(--bot-shade); }
+#bot .accent  { fill: var(--bot-accent); }
+#bot .accent-lo { fill: var(--bot-accent-lo); }
+#bot .screen  { fill: var(--bot-screen); }
+#bot .line    { fill: none; stroke: var(--bot-line); stroke-width: 7; stroke-linejoin: round; }
+#bot :is(.stalk, .nozzle, .cuff, .bulb) { stroke: var(--bot-line); stroke-width: 7; stroke-linejoin: round; }
+#bot :is(.stalk, .cuff) { fill: var(--bot-shell); }
+#bot .nozzle  { fill: var(--bot-shade); }
+#bot .shadow  { fill: var(--bot-line); opacity: .12; }
+#bot .flame-out { fill: var(--bot-flame-lo); }
+#bot .flame-in  { fill: var(--bot-flame); }
+#bot .bulb    { fill: var(--bot-bulb); transition: fill var(--t-short); }
+#bot .halo    { fill: none; filter: url(#fSoft); }
+#bot .glint   { fill: var(--bot-shell); opacity: .7; }
+
+/* Arms: thick rounded lines, a wider dark one (.edge) under a cream one (.fill) for the outline */
+#bot :is(.edge, .fill) { fill: none; stroke-linecap: round; stroke-width: 18; }
+#bot .edge    { stroke: var(--bot-line); stroke-width: 32; }
+#bot .fill    { stroke: var(--bot-shell); }
+#bot .sleeve.fill { stroke-width: 34; }
+#bot .sleeve.edge { stroke-width: 48; }
+#bot .palm.fill   { stroke-width: 48; }
+#bot .palm.edge   { stroke-width: 62; }
+
+/* Face */
+#bot .face    { filter: url(#fGlow); fill: var(--bot-glow); }
+#bot .stroke  { fill: none; stroke: var(--bot-glow); stroke-width: 11; stroke-linecap: round; }
+#bot :is(.eyes-happy, .eyes-flat) { stroke-width: 15; }
+#bot .chest-q { font: 700 96px var(--font-body); fill: var(--bot-glow); }
+#bot :is(.chest-red, .chest-blue) { stroke: var(--stim-text); stroke-width: 5; }
+#bot .chest-red  { fill: var(--stim-red); }
+#bot .chest-blue { fill: var(--stim-blue); }
+
+/* Moods (data-mood): idle, wave (idle face, one arm waving), think, happy, flat */
+#bot .f { opacity: 0; transition: opacity var(--t-quick); }
+#bot:is([data-mood="idle"], [data-mood="wave"]) :is(.eyes-open, .m-smile),
+#bot[data-mood="think"] :is(.eyes-think, .m-o),
+#bot[data-mood="happy"] :is(.eyes-happy, .m-grin),
+#bot[data-mood="flat"] :is(.eyes-flat, .m-flat) { opacity: 1; }
+
+/* Belly screen and antenna bulb show the pick */
+#bot .chest-red, #bot .chest-blue { display: none; }
+#bot[data-pick="red"] .chest-red, #bot[data-pick="blue"] .chest-blue { display: inline; }
+#bot:not([data-pick=""]) .chest-q { display: none; }
+#bot[data-pick="red"] :is(.bulb, .halo)  { fill: var(--stim-red); }
+#bot[data-pick="blue"] :is(.bulb, .halo) { fill: var(--stim-blue); }
+
+/* Arm poses. An arm bends at the shoulder (--up) and mostly at the elbow (--fore); an arm never swings down in one sweep.
+   During the rounds the hands stay up (thinking, happy and flat are close together), and going back to idle folds: the upper
+   arm settles first, then the forearm follows, slowly. --thumb: 1 is a hanging hand, -1 a raised one. */
+#bot .arm { --up: 0deg; --fore: 0deg; --thumb: 1; }
+#bot[data-mood="wave"] .arm-l { --up: -56deg; --fore: -78deg; --thumb: -1; }
+#bot[data-mood="think"] .arm  { --up: 0deg; --fore: -124deg; --thumb: -1; }
+#bot[data-mood="happy"] .arm  { --up: -50deg; --fore: -86deg; --thumb: -1; }
+#bot[data-mood="flat"] .arm   { --up: -8deg; --fore: -98deg; --thumb: -1; }
+#bot .upper { transform-origin: 640px 600px; transform: rotate(var(--up)); }
+#bot .fore  { transform: rotate(var(--fore)); }
+#bot .thumb { transform: scaleX(var(--thumb)); }
+#bot :is(.upper, .fore, .thumb) { transition: transform var(--t-long) var(--ease-move); }
+#bot .fore  { transition-delay: .04s; }
+#bot[data-mood="idle"] .upper { transition-timing-function: ease-in-out; }
+#bot[data-mood="idle"] .fore  { transition: transform .7s ease-in-out .15s; }
+
+/* Motion: drifting, hover bob, flame flicker, blink, head tilt, the greeting wave,
+   the hands tapping while Chip thinks */
+#roll { transform-origin: 512px 780px; transition: transform .5s var(--ease-move); }
+#bot .bob { animation: bob 3s ease-in-out infinite; }
+#bot .shadow { transform-box: fill-box; transform-origin: center; animation: shadow 3s ease-in-out infinite; }
+#bot .flame { transform-origin: 512px 805px; animation: flicker .28s ease-in-out infinite alternate; }
+#bot[data-mood="think"] .flame { animation-duration: .14s; }
+#bot .blink { transform-origin: 512px 398px; animation: blink 4.5s infinite; }
+#bot .head { transform-origin: 512px 540px; transition: transform var(--t-medium) var(--ease-move); }
+#bot[data-mood="think"] .head { transform: rotate(5deg); }
+#bot[data-mood="flat"] .head { transform: rotate(-3deg); }
+#bot[data-mood="wave"] .arm-l .wag { animation: wag .6s ease-in-out .45s 3; }
+#bot[data-mood="think"] .arm .wag { animation: tap .24s ease-in-out infinite alternate; }
+#bot[data-mood="think"] .arm-r .wag { animation-delay: -.24s; }
+#bot[data-mood="think"] .bulb { animation: pulse .3s linear infinite alternate; }
+
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+@keyframes shadow { 0%, 100% { transform: scale(1); } 50% { transform: scale(.86); } }
+@keyframes flicker { from { transform: scale(1, 1); } to { transform: scale(.94, .86); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes wag { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-13deg); } 75% { transform: rotate(13deg); } }
+@keyframes tap { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes pulse { to { fill: var(--bot-accent); } }
+
+/* ---------- Guess buttons ---------- */
+.pick {
+  min-width: 132px;
+  min-height: 56px;
+  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.pick { color: var(--stim-text); }
+.pick svg { width: 22px; height: 22px; fill: var(--stim-text); }
+.pick-red, .pick-red:hover   { background: var(--stim-red); }
+.pick-blue, .pick-blue:hover { background: var(--stim-blue); }
+.pick:hover:not(:disabled) { filter: brightness(1.15); }
+
+/* ---------- Stats + restart ---------- */
+.stat-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; margin-bottom: 16px; }
+.stat-row .stats { margin-bottom: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stat-row .icon-btn { height: auto; border-radius: var(--radius-card); }
+.stat-row .icon-btn:disabled { opacity: .5; cursor: default; }
+.stat-row .icon-btn:disabled:hover { background: transparent; }
+
+.play-hint { margin: 8px auto 0; max-width: 520px; }
+
+/* ---------- History strip ---------- */
+.side .card { margin-bottom: 16px; }
+.history { display: flex; flex-wrap: wrap; gap: 4px; min-height: 44px; }
+.cell { display: flex; flex-direction: column; align-items: center; font-size: .95rem; font-weight: 700; line-height: 1.2; color: var(--heading); }
+.cell .miss { color: var(--error); font-weight: 700; }
+.chip {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: .8rem;
+  color: var(--stim-text);
+}
+.chip[data-c="red"]  { background: var(--stim-red); border-radius: 50%; }
+.chip[data-c="blue"] { background: var(--stim-blue); border-radius: 4px; }
+.legend { margin: 12px 0 0; }
+.legend .chip { width: 20px; height: 20px; vertical-align: middle; }
+
+/* ---------- Results ---------- */
+.bar { margin-bottom: 12px; }
+.bar .lbl { display: flex; justify-content: space-between; gap: 8px; color: var(--heading); font-weight: 700; font-size: .95rem; }
+.bar .track { height: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.bar .fill { height: 100%; background: var(--accent); }
+.bar.best .fill {
+  background: repeating-linear-gradient(45deg, var(--teal) 0 8px, var(--sage) 8px 12px);
+}
+/* Finished results: the line (results.finish) and Past attempts */
+.past { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 16px 0; }
+.past[hidden] { display: none; }
+#results #resultLine { margin: 0; font-weight: 700; color: var(--heading); }
+.facts { margin: 0 0 8px; padding-left: 20px; }
+.facts li { margin-bottom: 4px; }
+#results p { margin: 0 0 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #roll, #bot :is(.head, .upper, .fore, .thumb) { transition: none; }
+  #bot :is(.bob, .shadow, .flame, .blink, .wag), #bot[data-mood="think"] .bulb { animation: none !important; }
+}
+
+@media (max-width: 420px) {
+  .bubble { min-height: 8em; }
+  .pick { min-width: 116px; }
+  /* Both scores of a past attempt fit beside its date without scrolling */
+  #appsych-results .rs-table :is(th, td) { padding-left: 4px; padding-right: 4px; }
+  #appsych-results .rs-table th { white-space: normal; }
+}

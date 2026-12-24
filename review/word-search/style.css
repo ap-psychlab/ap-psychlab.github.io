@@ -1,0 +1,364 @@
+/* Word Search — styles for this interactive (theme comes from ../../shared/theme.css)
+   Page uses <main class="wide"> with .split: grid on the left in a card that hugs it, clues on the right (1000px+),
+   or the clues under the board when letters beside them would be too small (.split.below). */
+
+:root {
+  /* Found-word fills: pastels; letters and clue text on them are --hl-ink */
+  --hl-1: #F4C2C2; --hl-2: #F8D8B0; --hl-3: #F2E8A0; --hl-4: #C8E6C0; --hl-5: #B8E0D8;
+  --hl-6: #BFD6F0; --hl-7: #CCCBF2; --hl-8: #E0C8EE; --hl-9: #F5C6DE; --hl-10: #DDEBB0;
+  --hl-ink: #3B2A20;
+  /* shadows: the size readout over the board, and a page of the sheet shown on screen (the same in both modes) */
+  --ws-shadow-pop: 0 8px 24px rgba(0, 0, 0, .2); --ws-shadow-page: 0 2px 12px rgba(0, 0, 0, .25);
+  /* Outlines for hint boxes and revealed answers: a darker shade of each fill (5:1 or better on
+     --bg); clue numbers on them are --hle-ink (5.4:1 or better) */
+  --hle-1: #A84444; --hle-2: #9A5A1E; --hle-3: #76680E; --hle-4: #3A7430; --hle-5: #28706A;
+  --hle-6: #35629E; --hle-7: #5650A8; --hle-8: #7E479C; --hle-9: #A0407A; --hle-10: #5A721A;
+  --hle-ink: #FFFFFF;
+}
+[data-theme="dark"] {
+  /* The light-mode pastels, softened (lightness x 0.88, saturation x 0.8), dark letters (6.6:1+) */
+  --hl-1: #E39E9E; --hl-2: #E8C08D; --hl-3: #E0D581; --hl-4: #ACD2A2; --hl-5: #9CCBC2;
+  --hl-6: #9DBCDE; --hl-7: #A9A7E0; --hl-8: #C8A6DB; --hl-9: #E5A1C4; --hl-10: #C7D891;
+  --hl-ink: #2B2724;
+  /* Lighter outlines, so they show on the dark squares (8:1 or better) */
+  --hle-1: #F2A3A3; --hle-2: #F2BF8A; --hle-3: #E8D77A; --hle-4: #A8DCA0; --hle-5: #8FD6CC;
+  --hle-6: #9EC2F0; --hle-7: #B8B4F5; --hle-8: #D6AEF0; --hle-9: #F2A8CF; --hle-10: #C8DE8A;
+  --hle-ink: #1D2027;
+}
+/* ?dev comparison only: deep dark-mode colors, with light letters */
+[data-theme="dark"][data-hl="deep"] {
+  --hl-1: #7A3B3B; --hl-2: #7A5130; --hl-3: #6B5F1F; --hl-4: #3F6B3A; --hl-5: #2F6660;
+  --hl-6: #33557F; --hl-7: #4E4A85; --hl-8: #64447D; --hl-9: #7D3D62; --hl-10: #57692A;
+  --hl-ink: #F0F1F4;
+}
+
+/* ---------- Summary line ---------- */
+.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; }
+.summary-text { flex: 1 1 320px; margin: 0; }
+.summary-title { display: block; margin: 0 0 2px; font-size: 1.25rem; }
+.summary-setup { color: var(--heading); font-weight: 700; }
+.summary .row { margin: 0; }
+.note { color: var(--muted); font-size: .9rem; margin: -8px 0 16px; }
+.note:empty { display: none; }
+
+/* ---------- Board ---------- */
+/* script.js (sizeBoard) sets --cols, --cell, --gap, --cell-r and --grid-w on .board-fit, so the
+   stats and the done panel line up with the grid. */
+.board { padding: 12px; }
+.board-fit { position: relative; width: var(--grid-w, 100%); max-width: 100%; margin: 0 auto; }
+.board .stats { margin: 12px 0 0; }
+/* The resize handle: the card's bottom-right corner (12px is .board's padding). Its lines are in the
+   corner; the rest of its 40px lies over the stats, never over the letters. */
+.sizer {
+  position: absolute; right: -12px; bottom: -12px; width: 40px; height: 40px;
+  display: flex; align-items: flex-end; justify-content: flex-end; padding: 4px;
+  border-radius: var(--radius-btn) 0 var(--radius-card) 0;
+  color: var(--heading); cursor: nwse-resize; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.sizer[hidden] { display: none; }
+.sizer svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sizer:focus-visible { outline: 3px solid var(--heading); outline-offset: -3px; }
+.size-reset { display: block; margin: 12px auto 0; animation: size-reset-in var(--t-medium) var(--ease-arrive); }
+.size-reset[hidden] { display: none; }
+@keyframes size-reset-in { from { opacity: 0; transform: translateY(-8px); } }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell, 1fr));
+  gap: var(--gap, 2px);   /* GAP in script.js */
+  width: 100%;
+  touch-action: pinch-zoom; /* one-finger drags select; two fingers still zoom on phones (not none) */
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: var(--radius-btn);
+}
+.grid [role="row"] { display: contents; }
+.cell {
+  aspect-ratio: 1 / 1;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg);
+  border-radius: var(--cell-r, 4px);
+  color: var(--heading);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.cell.sel { background: var(--btn2); box-shadow: inset 0 0 0 2px var(--btn); }
+.cell.start { box-shadow: inset 0 0 0 3px var(--btn); }
+.cell.wrong { background: var(--error); color: var(--bg); }
+.grid:focus-visible .cell.cursor { outline: 3px solid var(--heading); position: relative; z-index: 1; }
+/* Hint boxes and revealed answers (script.js, renderOverlay), in the words' outline colors */
+.grid-wrap { position: relative; }
+.overlay { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.overlay .box, .overlay .answer { fill: none; stroke-width: 3; }
+.overlay .badge-dot { stroke: var(--bg); stroke-width: 2; }
+.overlay .badge-num { fill: var(--hle-ink); font: 700 12px var(--font-body); font-variant-numeric: lining-nums tabular-nums; }
+
+.done {
+  margin-top: 16px; text-align: center;
+  background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px;
+}
+.done p { margin: 0 0 12px; }
+.done .result-line { margin-top: -4px; font-weight: 700; color: var(--heading); }
+.done .row { margin-bottom: 0; }
+
+/* Too few terms fit: this card replaces the board and the clues */
+.empty-card { max-width: 560px; margin: 0 auto; padding: 32px 24px; text-align: center; }
+.empty-card h2 { margin: 0 0 8px; }
+.empty-card p { margin: 0 0 16px; color: var(--heading); }
+
+/* ---------- Clues ---------- */
+.clues-card { display: flex; flex-direction: column; }
+@media (min-width: 1000px) {
+  /* The board's card is as wide as the board (sizeBoard sets --board-w); the clues get the rest */
+  .split:not(.below) { grid-template-columns: var(--board-w, minmax(0, 2fr)) minmax(0, 1fr); }
+  .clues-card { max-height: calc(100vh - 32px); }
+  .clues-card .clues { overflow-y: auto; padding-right: 4px; margin-right: -4px; }
+  /* Big boards: the board takes the page's width and the clues sit under it, in columns */
+  .split.below { grid-template-columns: minmax(0, 1fr); }
+  .split.below > .side { position: static; }
+  .split.below .clues-card { max-height: none; }
+  .split.below .clues { overflow: visible; }
+}
+/* Columns, each its own list (script.js, layoutClues, sets --clue-cols) */
+.clues { display: grid; grid-template-columns: repeat(var(--clue-cols, 1), minmax(0, 1fr)); gap: 8px; align-items: start; align-content: start;
+  overflow-anchor: none;   /* a found clue moving down never scrolls the list or the page */
+}
+.clue-col { isolation: isolate; list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.clue {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn);
+  padding: 10px 12px; transition: background-color .25s;
+}
+.clue.sinking { z-index: 1; }   /* in front of the clues it passes, so the eye can follow it (script.js, sinkFound) */
+.clue .num {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-alt); color: var(--heading); font-weight: 700; font-size: .9rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.clue-body { flex: 1; min-width: 0; }
+.clue .term { display: none; font-weight: 700; color: var(--heading); letter-spacing: .03em; }
+.clue .def { margin: 0; font-size: .95rem; }
+.clue.found .term, .clue.hinted .term, .clue.revealed .term { display: block; }
+.clue.hinted:not(.found):not(.revealed) .term { color: var(--muted); font-style: italic; }
+.clue.found .def, .clue.found .term { color: var(--hl-ink); }
+.clue.found .num { background: var(--bg); }
+/* --edge is the word's outline color (set per clue in renderClues) */
+.clue.revealed { border: 2px dashed var(--edge); padding: 9px 11px; }
+.clue:focus-visible { outline: 3px solid var(--heading); outline-offset: 2px; }
+.tag {
+  display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg-alt);
+  font: 700 .75rem/1.6 var(--font-body); font-style: normal; letter-spacing: 0; color: var(--heading);
+  vertical-align: 1px;
+}
+.hint-btn { margin: -8px -6px -8px 0; border-color: var(--border); }
+.hint-btn:disabled { opacity: .45; cursor: default; }
+
+/* ---------- Match the clue ---------- */
+/* The question's place above the clues is there for the whole puzzle, with room for a message, so
+   asking never moves the list. While it asks, it takes the found word's color. */
+.ask {
+  flex: none; margin: 0 0 12px; padding: 10px 12px; min-height: 76px;
+  border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--bg-alt);
+  color: var(--heading); transition: background-color var(--t-medium);
+}
+.ask[hidden] { display: none; }
+.ask:focus { outline: none; }
+.ask p { margin: 0; }
+.ask.open { color: var(--hl-ink); }
+.ask.open #askQ { font-size: 1.05rem; }
+.ask-msg { font-weight: 700; }
+.ask .ask-msg { min-height: 1.5em; }
+#askDlgMsg { position: sticky; top: 0; z-index: 1; margin: 0; padding: 4px 0 8px; min-height: 2.25em; background: var(--bg); color: var(--heading); }   /* stays in view over a long list */
+.clue { position: relative; }
+.pick {
+  position: absolute; inset: -1px; margin: 0; padding: 0; cursor: pointer;
+  border: 2px solid var(--btn); border-radius: var(--radius-btn); background-color: transparent; color: var(--heading);
+}
+.pick:focus-visible { outline: 3px solid var(--heading); outline-offset: 2px; }
+.clue.ruled .def { color: var(--muted); }
+.ask-list, .mix-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ask-choice {
+  width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; text-align: left;
+  border: 2px solid var(--btn); border-radius: var(--radius-btn); background-color: var(--bg); color: var(--heading);
+  font: 1rem/1.4 var(--font-body); cursor: pointer;
+}
+.ask-choice:disabled { border-color: var(--border); color: var(--muted); cursor: default; }
+.ask-choice.right { color: var(--hl-ink); }
+.ask-choice .num {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-alt); color: var(--heading); font-weight: 700; font-size: .9rem; font-variant-numeric: lining-nums tabular-nums;
+}
+.ask-bar { margin-top: 12px; }
+.ask-bar[hidden] { display: none; }
+.ask-bar .btn { width: 100%; white-space: normal; }
+/* The grid waits for the answer: its other letters step back, the found word stays */
+.cell { transition: opacity var(--t-medium); }
+.grid.waiting .cell { cursor: default; }
+.grid.waiting .cell:not(.asked) { opacity: .45; }
+.mix { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--card); }
+.mix h3 { margin: 0 0 4px; }
+.mix p { margin: 0; }
+@media (max-width: 599px) { .mix { grid-template-columns: 1fr; } }
+
+/* The hint menu: one fixed popover, placed under the clue's hint button (placeHintMenu) */
+.hint-menu { position: fixed; width: 260px; top: 0; left: 0; display: grid; gap: 8px; padding: 12px; }
+.hint-menu .btn { width: 100%; text-align: left; }
+.hint-menu .hint-menu-title { margin: 0 0 4px; font-weight: 700; color: var(--heading); }
+
+/* ---------- Setup dialog ---------- */
+#setup { width: min(720px, calc(100vw - 32px)); }
+.field { margin: 0 0 20px; }
+.field-label { display: block; margin: 0 0 8px; font-weight: 700; color: var(--heading); }
+.field-note { margin: 6px 0 0; font-size: .9rem; color: var(--muted); }
+.field-error { margin: 6px 0 0; font-weight: 700; color: var(--error); }
+.text-input {
+  width: 100%; min-height: 40px; padding: 0 12px;
+  border: 1px solid var(--btn); border-radius: var(--radius-btn);
+  background: var(--bg); color: var(--heading); font: 1rem var(--font-body);
+}
+.text-input[aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+/* Content-sized segmented controls: the shared rule stretches the buttons */
+.seg-fit { display: inline-flex; margin: 0; }
+.seg-fit button { flex: 0 0 auto; padding: 0 20px; }
+.presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.preset {
+  min-height: 56px; padding: 6px 8px;
+  border: 1px solid var(--btn); border-radius: var(--radius-btn);
+  background: transparent; color: var(--heading);
+  font: 700 1rem/1.2 var(--font-body); cursor: pointer;
+  display: grid; place-content: center; gap: 2px; text-align: center;
+}
+.preset small { font-weight: 400; font-size: .85rem; font-variant-numeric: lining-nums tabular-nums; }
+.preset:hover { background: var(--bg-alt); }
+.preset[aria-pressed="true"] { background: var(--btn); color: var(--bg); }
+.preset:disabled { opacity: .4; cursor: default; background: transparent; }
+.custom-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+.stepper-field { display: inline-flex; align-items: center; gap: 8px; color: var(--heading); font-weight: 700; }
+.stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--btn); border-radius: var(--radius-btn); overflow: hidden; }
+.stepper button {
+  width: 40px; min-height: 40px; border: 0; background: transparent; color: var(--heading);
+  font: 700 1.25rem var(--font-body); cursor: pointer;
+}
+.stepper button:hover { background: var(--bg-alt); }
+.stepper button:disabled { opacity: .35; cursor: default; background: transparent; }
+.stepper input {
+  width: 3.6em; border: 0; border-left: 1px solid var(--btn); border-right: 1px solid var(--btn);
+  background: var(--bg); color: var(--heading); text-align: center;
+  font: 700 1rem var(--font-body); font-variant-numeric: lining-nums tabular-nums;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.times { color: var(--muted); font-weight: 700; }
+.source-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-btn); padding: 12px; }
+.source-box p { margin: 0 0 8px; color: var(--heading); }
+.source-box .row { justify-content: flex-start; margin: 0; }
+
+/* ---------- ?dev only ---------- */
+.dev { border-style: dashed; margin-top: 16px; }
+.dev h2 { margin-bottom: 4px; }
+.dev .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
+.dev .ctl-label { min-width: 13em; font-weight: 700; color: var(--heading); }
+.dev .segmented { margin: 0; }
+.dev .segmented button { flex: 0 0 auto; padding: 0 14px; }
+.dev .row { justify-content: flex-start; margin: 0 0 12px; }
+.readout {
+  margin: 0 0 8px; padding: 8px 12px; border-radius: var(--radius-btn); background: var(--bg);
+  font: .85rem/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--heading); overflow-wrap: anywhere;
+}
+.code-input { width: 9em; }
+/* Live size readout */
+.size-readout {
+  position: fixed; right: 12px; bottom: 12px; z-index: 40; pointer-events: none;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn);
+  box-shadow: var(--ws-shadow-pop); padding: 8px 12px; min-width: 230px;
+  font-size: .8rem; color: var(--text); font-variant-numeric: lining-nums tabular-nums;
+}
+.size-readout p { display: flex; justify-content: space-between; gap: 12px; margin: 0; }
+.size-readout b { color: var(--heading); }
+/* Hidden words outlined, with an arrow on each first letter */
+.grid.dev-dirs .cell { position: relative; }
+.grid.dev-dirs .cell.dev-word { box-shadow: inset 0 0 0 2px var(--muted); }
+.grid.dev-dirs .cell[data-arrow]::after {
+  content: attr(data-arrow); position: absolute; top: 0; left: 1px;
+  font-size: 9px; line-height: 1; color: var(--error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clue { transition: none; }
+  .size-reset { animation: none; }
+  .ask, .cell { transition: none; }
+}
+
+/* ---------- Print options ---------- */
+.print-empty { margin: 0 0 16px; font-weight: 700; color: var(--heading); }
+
+/* ---------- The printed sheet (script.js, "Printing") ----------
+   Built just before printing; on screen it's hidden, except while being measured (off screen, at
+   print size) and with ?dev "Show print sheet". Black and white only: nothing depends on color,
+   shading or backgrounds (Chrome skips backgrounds by default). */
+:root {
+  /* print palette: fixed, no dark values (printing is always light) */
+  --ps-ink: #000;
+  --ps-muted: #3d3d3d;
+  --ps-rule: #a6a6a6;
+  --ps-paper: #fff;
+  --ps-font: Arial, Arimo, "Liberation Sans", Helvetica, sans-serif;
+}
+@media screen {
+  .print-sheet.measuring { position: absolute; left: -10000px; top: 0; visibility: hidden; display: block; }
+  body.show-sheet .print-sheet { display: grid; gap: 24px; justify-content: center; padding: 24px 0; background: var(--bg-alt); }
+  body.show-sheet .ps-page { box-shadow: var(--ws-shadow-page); }
+}
+.ps-page {
+  width: 8.5in; height: 11in; padding: .25in; box-sizing: border-box; overflow: hidden;
+  display: flex; flex-direction: column; gap: .12in;
+  background: var(--ps-paper); color: var(--ps-ink);
+  font: 400 var(--ps-size, 9pt)/1.18 var(--ps-font);
+}
+.ps-page > * { flex-shrink: 0; margin: 0; }
+.ps-head-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4pt 16pt; }
+.ps-title { margin: 0; font: 600 15pt/1.15 var(--font-heading); color: var(--ps-ink); }
+.ps-name { display: flex; align-items: baseline; gap: 4pt; font-size: 10pt; }
+.ps-line { display: inline-block; border-bottom: 1px solid var(--ps-ink); height: 1em; margin-right: 8pt; }
+.ps-line.w-name { width: 2.4in; }
+.ps-line.w-date { width: 1in; }
+.ps-line.w-period { width: .5in; margin-right: 0; }
+.ps-meta { margin: 3pt 0 0; font-size: 8pt; color: var(--ps-muted); }
+.ps-large .ps-meta { font-size: 10pt; }
+.ps-large .ps-name { font-size: 12pt; }
+.ps-main { flex: 1 1 0; min-height: 0; display: flex; justify-content: center; align-items: flex-start; gap: .2in; }
+.ps-main.ps-a { flex: none; justify-content: space-between; }
+.ps-grid { display: block; flex: none; overflow: visible; }
+.ps-grid text { font: 400 .6px var(--ps-font); fill: var(--ps-ink); text-anchor: middle; dominant-baseline: central; }
+.ps-large .ps-grid text { font-size: .62px; }
+.ps-grid .ps-lines { fill: none; stroke: var(--ps-rule); stroke-width: .75px; vector-effect: non-scaling-stroke; }
+.ps-grid .ps-answer { fill: none; stroke: var(--ps-ink); stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
+.ps-grid .ps-badge { fill: var(--ps-paper); stroke: var(--ps-ink); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.ps-grid text.ps-badge-n { font-size: .34px; font-weight: 700; }
+.ps-clues { list-style: none; margin: 0; padding: 0; }
+.ps-below { columns: 4; column-gap: .2in; }
+.ps-large .ps-below { columns: 3; }
+.ps-below:empty { display: none; }
+.ps-side { flex: none; align-self: flex-start; }
+.ps-clues li { display: grid; grid-template-columns: 1.6em 1fr; align-items: baseline; break-inside: avoid; margin-bottom: 3pt; }
+.ps-n { font-weight: 700; }
+.ps-c { min-width: 0; }
+.ps-c b { font-weight: 700; }
+/* Answer blanks (script.js sets each line's width): tall enough to write on */
+.ps-blank-line { display: inline-block; max-width: 100%; height: .22in; border-bottom: 1px solid var(--ps-ink); }
+.ps-c .ps-fill { display: inline-flex; box-sizing: border-box; padding-top: .08in; border-bottom: 1px solid var(--ps-ink); }
+.ps-bank { font-size: var(--ps-size, 9pt); }
+/* one line height with or without the class set number (9pt), so adding it can't push a full page over */
+.ps-foot { margin-top: auto; font-size: 7pt; line-height: 11pt; color: var(--ps-muted); }
+.ps-foot b { font-size: 9pt; line-height: 0; color: var(--ps-ink); }
+
+@page { size: letter; margin: 0; }
+@media print {
+  html, body { margin: 0 !important; padding: 0 !important; background: var(--ps-paper) !important; }
+  body.has-sheet > *:not(#printSheet) { display: none !important; }
+  body.has-sheet #printSheet, body.has-sheet #printSheet[hidden] { display: block !important; }
+  .ps-page { break-after: page; }
+  .ps-page:last-child { break-after: auto; }
+}

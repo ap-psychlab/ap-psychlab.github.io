@@ -1,0 +1,318 @@
+/* Condition the Cat: the page, the scene's art palette, the machine and cat, the tool bar, thought
+ * bubbles, the level strip, the strength meters, the overlays (title screen, the cards after a
+ * level, end) and the debug panel.
+ *
+ * The site's tokens, fonts and base rules (body, main, headings, .card, .hint, .row) come from
+ * shared/theme.css. The scene (#scene) and the title screen's cage (#cage) carry
+ * data-theme="light", so they stay light in dark mode: much of the art borrows site tokens and
+ * would recolor. Everything outside them follows the page's mode.
+ * The game's own buttons are plain <button>s. Their rules, and the svg rule, are scoped to main
+ * and the overlays with :where(), which adds no weight, so they never reach the site bar or the
+ * title bar and the rules below them still win. */
+:root{
+  /* shadows under the tool bar's buttons and the overlay's panel (the same in both modes) */
+  --cat-shadow-tool:0 1px 3px rgba(0,0,0,.2); --cat-shadow-panel:0 2px 8px rgba(0,0,0,.18);
+  /* art palette: machine and scene artwork only (every UI part uses the site's tokens) */
+  --a-ink:#2B2118; --a-metal:#9AA3AB; --a-metal-lt:#CBD3D9; --a-metal-dk:#5F6A73;
+  --a-wire1:#D9573B; --a-wire1-hi:#F5A58C; --a-wire2:#3F86B8; --a-wire2-hi:#9CD0EE;
+  --a-spark:#FFE04D; --a-spark-hi:#FFF7B8;
+  --a-pad-top:#E8B04A; --a-pad-front:#B07A22; --a-pad-side:#8A5A14;
+  --a-bk:#4F9A93; --a-bk-side:#3A7771; --a-bk-in:#244D49; --a-bk-in2:#34706A; --a-bk-rim:#8CCBC4;
+  --a-red:#D8342C; --a-red-dk:#9E1F19; --a-red-hi:#FF9C92;
+  --a-sail:#F4E7C8; --a-sail-dk:#C9B088; --a-frame:#8A5A33; --a-stock:#5E3B1F;
+  --a-lamp-off:#6E5F52; --a-lamp-on:#7CE06B;
+  --a-cn:#45505C; --a-cn-hi:#8B9AA8; --a-cn-dk:#2C343C; --a-brass:#E0B040; --a-fuse:#8A6A3E; --a-cbase:#9A6A3C;
+  --a-fn-in:#5B4636; --a-fn-in2:#7A624C; --a-fn-glass:#D9B98F;
+  --a-pot-top:#D98A63; --a-pot:#C06A44; --a-pot-side:#8F4A2C; --a-soil:#4A3326;
+  --a-leaf:#86A870; --a-leaf-dk:#5E8150; --a-leaf-bk:#4F6E43; --a-leaf-hi:#B5CFA3;
+}
+/* --page-ring: the page's own heading color, worked out here (outside the light-pinned scene) and
+   inherited into it, so the scene's focus ring shows on the card in dark mode too */
+:where(main) .card{margin-top:16px;--page-ring:var(--heading)}
+:where(main,#ov) svg{display:block;width:100%;height:auto;border-radius:8px}
+:where(main,#ov) .hint{margin:8px 0 0}
+#say{margin:12px 0 0;font-weight:700;color:var(--heading)}
+#say:empty{display:none}
+.steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.r{display:flex;align-items:center;gap:12px;min-height:40px;padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;cursor:pointer;flex-wrap:wrap}
+.r input{width:22px;height:22px;accent-color:var(--btn);flex:none}
+.r input:focus-visible{outline:3px solid var(--heading);outline-offset:2px}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;display:grid;place-items:center}
+.nm{flex:1 1 180px;color:var(--heading);font-weight:700}
+.st{min-width:84px;font-size:.95rem}
+.res{min-width:110px;font-size:.95rem;font-weight:700;color:var(--heading)}
+:where(main,#ov) .row{margin:16px 0 0}
+:where(main,#ov) button{font:inherit;font-weight:700;min-height:40px;padding:8px 20px;border-radius:8px;border:2px solid var(--btn);cursor:pointer;background:transparent;color:var(--btn);transition:background .15s,transform .1s}
+:where(main,#ov) button:hover{background:var(--btn2);color:var(--heading)}
+:where(main,#ov) button.primary{background:var(--btn);color:var(--bg)}
+:where(main,#ov) button.primary:hover{background:var(--btn-hover)}
+:where(main,#ov) button:active{transform:scale(.97)}
+:where(main,#ov) button:focus-visible{outline:3px solid var(--heading);outline-offset:2px}
+/* svg art */
+.bgp{fill:var(--bg-alt)}
+.rp{stroke:var(--btn);stroke-width:6;stroke-linecap:round;fill:none}
+.wl{stroke:var(--btn2);stroke-width:6;stroke-linecap:round;fill:none}
+.sup{fill:var(--card);stroke:var(--border);stroke-width:2}
+.ball{fill:var(--honey);stroke:var(--heading);stroke-width:2}
+.ys{fill:none;stroke:var(--btn);stroke-width:1.3;stroke-linecap:round;opacity:.8}
+.yt{fill:none;stroke:var(--heading);stroke-width:2;stroke-linecap:round}
+.sf{fill:var(--btn)}
+.stp{fill:var(--btn2);stroke:var(--btn);stroke-width:1.5;stroke-linejoin:round}
+.ssh{fill:var(--heading);opacity:.12}
+.se{fill:var(--btn-hover);stroke:var(--btn-hover);stroke-width:1;stroke-linejoin:round}
+.gr2{stroke:var(--btn);stroke-width:1.2;opacity:.35}
+.shl{stroke:var(--bg);stroke-width:1.5;stroke-linecap:round;opacity:.5}
+.bdg circle{fill:var(--accent)}
+.bdg text{font-weight:700;font-size:15px;fill:var(--heading);text-anchor:middle;font-family:var(--font-body)}
+.gt{fill:none;stroke:var(--btn);stroke-width:5;stroke-dasharray:5.6 5.6}
+.gb{fill:var(--card);stroke:var(--btn);stroke-width:2}
+.spk{stroke:var(--btn);stroke-width:3;stroke-linecap:round}
+.sg{fill:none;stroke:var(--btn2);stroke-width:5;opacity:.55}
+.sb{fill:var(--card);stroke:var(--btn2);stroke-width:1.5;stroke-opacity:.55}
+.ss{stroke:var(--btn2);stroke-width:3;stroke-linecap:round;opacity:.55}
+.sh{fill:var(--btn2);opacity:.6}
+.wo{fill:none;stroke:var(--a-ink);stroke-linecap:round;stroke-linejoin:round}
+.wi,.wh{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lit{fill:none;stroke:var(--a-spark);stroke-width:3.2;stroke-linecap:butt;stroke-linejoin:round;display:none}
+.clip{fill:var(--a-metal);stroke:var(--a-ink);stroke-width:1.2}
+.scr{fill:var(--a-ink)}
+.padT{fill:var(--a-pad-top);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
+.padF{fill:var(--a-pad-front);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
+.padS{fill:var(--a-pad-side);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
+.obT{fill:var(--btn2);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
+.obF{fill:var(--accent);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
+.obS{fill:var(--link);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
+#wind,#wind2{opacity:0;transition:opacity .3s}
+#wind line,#wind2 line{stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-dasharray:6 8;animation:wnd .4s linear infinite}
+@keyframes wnd{to{stroke-dashoffset:-14}}
+.pawf{fill:var(--heading)}
+#whap{font-weight:700;font-size:20px;fill:var(--heading);font-family:var(--font-body)}
+
+
+.acc{fill:var(--cb,var(--heading))}
+.dk{fill:var(--cl,var(--btn))}
+.lt{fill:var(--bg)}
+.pk{fill:var(--btn)}
+.ink{fill:var(--ey,var(--sage))}
+.pupil{fill:var(--heading)}
+.red{fill:var(--error)}
+.sock{fill:var(--cs,var(--heading))}
+.sock.edge{fill:var(--cs,var(--heading));stroke:var(--btn);stroke-width:2}
+.ear{fill:var(--cb,var(--heading));stroke:var(--cb,var(--heading));stroke-width:5;stroke-linejoin:round}
+.earin{fill:var(--ei,var(--btn));stroke:var(--ei,var(--btn));stroke-width:3;stroke-linejoin:round}
+.lo{fill:none;stroke:var(--cb,var(--heading));stroke-linecap:round;stroke-linejoin:round}
+.edge{fill:none;stroke:var(--btn);stroke-linecap:round}
+.li{fill:none;stroke:var(--cb,var(--heading));stroke-linecap:round}
+.stripe{fill:none;stroke:var(--btn);stroke-width:4;stroke-linecap:round}
+.mouth{fill:none;stroke:var(--btn2);stroke-width:2;stroke-linecap:round}
+.nose{opacity:.9}
+.blush{fill:var(--error);opacity:.3}
+.whisk{fill:none;stroke:var(--cw,var(--btn2));stroke-width:1.6;stroke-linecap:round}
+.shadow{fill:var(--heading);opacity:.16;transition:transform .3s}
+
+.pw,.ps,.pl,.lickpaw,.layPaws,.armp,.cfx>g{opacity:0;transition:opacity .25s;pointer-events:none}
+.cat[data-body="walk"] .pw{opacity:1}
+.cat[data-body="sit"] .ps{opacity:1}
+.cat[data-body="lay"] .pl,.cat[data-body="lay"] .layPaws{opacity:1}
+.cat[data-pose="lick"] .lickpaw{opacity:1}
+.cat[data-pose="lick"] .sitLeg{opacity:0}
+.sitLeg{transition:opacity .25s}
+
+.hd{transition:transform .45s ease}
+.cat[data-body="walk"] .hd{transform:translate(44px,-74px)}
+.cat[data-body="sit"] .hd{transform:translate(14px,-98px)}
+.cat[data-pose="lick"] .hd{transform:translate(12px,-96px) rotate(10deg)}
+.cat[data-body="lay"] .hd{transform:translate(46px,-32px) rotate(8deg)}
+.cat[data-pose="pressButton"] .hd{transform:translate(20px,-104px) rotate(-10deg)}
+.cat[data-pose="pawCrank"] .hd{transform:translate(20px,-104px) rotate(-10deg)}
+.cat[data-pose="pawPlant"] .hd{transform:translate(24px,-96px) rotate(8deg)}
+.cat[data-pose="pressSeesaw"] .hd{transform:translate(42px,-46px) rotate(-6deg)}
+.cat[data-pose="jumpBox"] .hd{transform:translate(12px,-100px)}
+.cat[data-pose="flinch"] .hd{transform:translate(8px,-84px) rotate(-8deg)}
+.cat[data-pose="eat"] .hd{transform:translate(70px,-28px) rotate(26deg)}
+.earL,.earR{transition:transform .2s}
+.earL{transform-origin:-18px -8px}.earR{transform-origin:18px -8px}
+.cat[data-pose="flinch"] .earL{transform:rotate(-58deg)}
+.cat[data-pose="flinch"] .earR{transform:rotate(58deg)}
+.cat[data-pose="flinch"] .eye{transform:scale(1.15)}
+.armp{transform-origin:22px -46px}
+.cat[data-pose="pressButton"] .armp,.cat[data-pose="pawCrank"] .armp,.cat[data-pose="pawPlant"] .armp{opacity:1}
+.cat[data-pose="pressButton"] .armp{transform:rotate(33deg);animation:tapC .45s ease-in-out infinite alternate}
+.cat[data-pose="pawCrank"] .armp{transform:rotate(33deg);animation:tapC .45s ease-in-out infinite alternate}
+.cat[data-pose="pawPlant"] .armp{transform:rotate(30deg);animation:tapC .4s ease-in-out infinite alternate}
+@keyframes tapC{from{transform:rotate(18deg)}to{transform:rotate(48deg)}}
+.cat[data-pose="flinch"] .sweat,.cat[data-pose="eat"] .treat{opacity:1}
+.sweat path{fill:var(--blue);stroke:var(--heading);stroke-width:1.5;animation:drip .9s ease-in infinite}
+@keyframes drip{from{transform:translateY(-3px)}to{transform:translateY(7px)}}
+.treat *{fill:var(--honey);stroke:var(--heading);stroke-width:1.5}
+.cat[data-pose="eat"] .hdin{animation:chew .28s ease-in-out infinite alternate}
+@keyframes chew{to{transform:translateY(3px)}}
+.cat[data-pose="eat"] .tongue{opacity:1}
+.cat[data-pose="pressSeesaw"] .pl{animation:sq .8s ease-in-out infinite alternate}
+@keyframes sq{to{transform:scale(1.03,.9)}}
+.cat[data-pose="flinch"]{animation:flinch .7s ease-out}
+@keyframes flinch{0%{transform:none}15%{transform:translateY(-18px) scale(1.08,.92)}40%{transform:translateY(0) scale(.94,1.06)}60%{transform:translateX(-3px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.cat[data-pose]{animation:none!important}.armp,.sweat path,.hdin,.pl{animation:none!important}}
+#m{touch-action:none;user-select:none;-webkit-user-select:none}#m:focus-visible{outline:3px solid var(--page-ring,var(--heading));outline-offset:2px}
+/* nothing to steer while a What if? plays */
+.scene.watch #m{outline:none}
+#laser{pointer-events:none}
+.eye{transform-box:fill-box;transform-origin:center;transition:transform .08s}
+.cat.blink .eye,.cat[data-sleepy="1"] .eye{transform:scaleY(.1)}
+.tongue{opacity:0;transition:opacity .15s;transform-box:fill-box;transform-origin:top center}
+.cat.blep .tongue,.cat[data-pose="lick"] .tongue,.cat[data-pose="eat"] .tongue{opacity:1;animation:flick .3s ease-in-out infinite alternate}
+
+.tail{animation:swish 2.2s ease-in-out infinite alternate}
+.pl .tail{animation-duration:3.6s}
+.ps,.pl{animation:breathe 3.2s ease-in-out infinite}
+.cat[data-pose="lick"] .lickpaw{animation:paw .5s ease-in-out infinite alternate}
+.cat[data-pose="lick"] .hdin{animation:nod .5s ease-in-out infinite alternate}
+@keyframes swish{from{transform:rotate(-9deg)}to{transform:rotate(11deg)}}
+@keyframes breathe{50%{transform:scale(1.012,1.03)}}
+@keyframes paw{to{transform:translate(-5px,-7px)}}
+@keyframes nod{to{transform:translateY(3px)}}
+@keyframes flick{to{transform:scaleY(.6)}}
+@media (prefers-reduced-motion:reduce){.tail,.ps,.pl{animation:none}#wind line,#wind2 line,.cat .tongue,.cat .lickpaw{animation:none!important}}
+
+[hidden]{display:none!important}
+.dbgrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#evlog,#dbgInfo{font-family:inherit;font-size:.85rem;color:var(--muted);white-space:pre-wrap;margin:8px 0 0}
+.dbgt{font-size:12px;font-weight:700;fill:var(--heading);text-anchor:middle;font-family:var(--font-body)}
+.spk2{transform-box:fill-box;transform-origin:center;animation:spkl .2s ease-in-out infinite alternate}
+@keyframes spkl{to{transform:scale(1.4) rotate(40deg)}}
+@media (prefers-reduced-motion:reduce){.spk2{animation:none}}
+/* the level strip */
+.levels{display:flex;gap:8px;margin:0;padding:0;list-style:none}
+.levels li{flex:1 1 0;min-width:0}
+:where(main) .levels .lv{position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px;overflow:hidden;font-size:.95rem;color:var(--heading);background-color:var(--bg);border:2px solid var(--border)}
+.levels .lv:hover{background-color:var(--bg);color:var(--heading)}
+.levels .lv.here{background-color:var(--btn2);border-color:var(--btn)}
+.levels .lv.done{border-color:var(--btn)}
+.levels .lv[aria-disabled="true"]{cursor:default;color:var(--muted);background-color:transparent;border-style:dashed;font-weight:400}
+.levels .lv[aria-disabled="true"]:active{transform:none}
+.lvn{display:inline-flex}
+.lvt{white-space:nowrap}
+/* the goal above the scene, the coach line below it */
+.goal{margin:12px 0 8px;font-size:1.15rem;font-weight:700;line-height:1.35;color:var(--heading);min-height:1.35em}
+#coach{margin:8px 0 0;font-size:1.05rem;line-height:1.4;color:var(--heading);min-height:2.8em}
+/* the tools float in the scene's top-right corner, each in its own cell of a 2 x 2. Only the buttons take pointer events, so
+   the laser can still be dragged between them. The top-left corner of every button is kept free (.kb, a key badge). */
+.toolbar{--ts:72px;--ic:34px;position:absolute;top:8px;right:8px;z-index:4;display:grid;gap:0;pointer-events:none}
+.toolbar .tool{margin:0 0 8px 8px}
+.tool{pointer-events:auto;position:relative;width:var(--ts);height:var(--ts);min-height:var(--ts);padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--card);color:var(--heading);border:2px solid var(--sage);border-radius:12px;overflow:hidden;box-shadow:var(--cat-shadow-tool)}
+.tool .kb{position:absolute;top:3px;left:4px}
+.tool.pun{border-color:var(--error)}
+.tool .ic{width:var(--ic);height:var(--ic);stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;border-radius:0}
+.tool .tl{font-size:.9rem;line-height:1}
+.tool .cd{display:none;position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0;pointer-events:none}
+.tool.cool .cd{display:block}
+.tool .cd path{fill:var(--heading);fill-opacity:.7}
+.tool .cd text{fill:var(--bg);font:700 22px var(--font-body);text-anchor:middle}
+.tool[aria-disabled="true"]{cursor:not-allowed}
+.tool[aria-disabled="true"]:hover{background:var(--card)}
+/* the strength meters: HTML over the scene, placed by meters.js */
+.meter{position:absolute;left:0;top:0;z-index:3;width:148px;padding:4px 10px 6px;background:var(--bg);color:var(--heading);border:2px solid var(--heading);border-radius:12px;pointer-events:none;opacity:0;transition:opacity var(--t-short) var(--ease-leave)}
+.meter.open{opacity:1;transition:opacity .35s var(--ease-arrive)}
+.meter .mlab{display:block;font-weight:700;font-size:1rem;line-height:1.3}
+.meter .mbar{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:2px 0 3px}
+.meter .mbar span{height:12px;background:var(--bg-alt);border:2px solid var(--heading);border-radius:4px;overflow:hidden}
+.meter .mbar i{display:block;height:100%;background:var(--honey);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease-move)}
+.meter .mbar .on i{transform:none}
+.meter.quick .mbar i{transition:none}
+.meter .mword{display:block;font-size:.9rem;line-height:1.2}
+.meter.bump .mbar{animation:mbump .6s var(--ease-move)}
+@keyframes mbump{35%{transform:scale(1.08,1.5)}}
+.meter.full .mbar{animation:mfull .9s var(--ease-move)}
+.meter.full .mbar i{background:var(--sage)}
+@keyframes mfull{25%{transform:scale(1.12,1.9)}60%{transform:scale(.98,.95)}}
+#clickTxt{font:700 17px var(--font-body);fill:var(--heading);stroke:var(--bg);stroke-width:4;paint-order:stroke;opacity:0;transition:opacity .15s}
+#clickTxt.on{opacity:1}
+/* the circle on the floor while the cat spins */
+#spinArrow{opacity:0;transition:opacity .15s}
+#spinArrow.on{opacity:1}
+#spinArrow path{fill:none;stroke:var(--heading);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:9 7}
+#spinArrow polygon{fill:var(--heading)}
+/* the automatic feeder */
+#feeder{opacity:0;transition:opacity var(--t-short)}
+#feeder.on{opacity:1}
+.fdIn{transform:translateY(-70px);transition:transform .15s var(--ease-leave)}
+#feeder.on .fdIn{transform:none;transition:transform .6s var(--ease-arrive)}
+.fdFlap{transform-box:fill-box;transform-origin:left;transition:transform .12s}
+#feeder.drop .fdFlap{transform:rotate(70deg)}
+@media (prefers-reduced-motion:reduce){.meter.bump .mbar,.meter.full .mbar{animation:none}.meter .mbar i,.fdIn,.fdFlap{transition:none!important}.fdIn{transform:none}}
+/* cat variants (Mocha is the default art; Latte and Cappuccino only change colours and add a pattern) */
+.cat[data-variant="latte"]{--cb:var(--accent);--cl:var(--link);--cs:var(--bg);--ei:var(--btn2);--ey:var(--honey);--cw:var(--btn);filter:url(#catOutline)}
+.cat[data-variant="cappuccino"]{--cb:url(#patCap);--cl:var(--btn2);--cs:var(--bg);--ei:var(--accent);--ey:var(--blue);--cw:var(--btn);filter:url(#catOutline)}
+/* scene wrapper and win banner */
+/* the scene is as wide as the column, or as the window's height allows with the lines around it still showing */
+.scene{--ar:1.3636;position:relative;margin:0 auto;max-width:max(300px,calc((100vh - 336px)*var(--ar)))}
+.winb{position:absolute;left:0;right:0;top:10%;z-index:5;display:flex;justify-content:center;pointer-events:none}
+.winb h2{margin:0;font-family:var(--font-heading);font-weight:700;font-size:clamp(1.8rem,7vw,3.2rem);line-height:1.2;color:var(--heading);background:var(--honey);border:3px solid var(--heading);border-radius:16px;padding:8px 28px;animation:popin .5s ease-out}
+@keyframes popin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.row.tight{margin-top:8px}
+:where(main,#ov) button.small{font-size:.9rem;padding:6px 14px}
+/* overlay: scrolls internally, so it works in a fixed-height iframe */
+.ov{position:fixed;inset:0;z-index:1000;display:flex;padding:16px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ov::before{content:"";position:fixed;inset:0;background:var(--scrim)}
+.dlg{position:relative;margin:auto;width:100%;max-width:680px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:var(--cat-shadow-panel)}
+.dlg:focus{outline:none}
+.dlg h2{margin:0 0 8px}
+.dlg .row{margin-top:16px}
+.ins{margin:8px 0 0;padding-left:20px}
+.ins li{margin:4px 0}
+.swapnote{display:none;margin:0 0 8px}
+.dlg[data-mode="swap"] .swapnote{display:block}
+.dlg[data-mode="swap"] .ins{display:none}
+.dlg[data-mode="how"] .cagewrap{display:none}
+.cagewrap{margin-top:16px}
+.cagewrap .hint{color:var(--text)}
+/* the cage: bars behind the cats, a floor strip under them, thought bubbles in the space above */
+.cage{position:relative;isolation:isolate;border:3px solid var(--btn);border-radius:12px;background:var(--bg-alt)}
+.cage::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:9px;background:repeating-linear-gradient(90deg,transparent 0 24px,var(--border) 24px 30px)}
+.zone{position:relative;height:150px;margin:0 8px}
+.zhint{position:absolute;left:0;right:0;bottom:16px;margin:0;text-align:center;font-size:.9rem;color:var(--text)}
+.cage.has .zhint{visibility:hidden}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 8px;background:linear-gradient(to top,var(--card) 46px,transparent 46px)}
+.pick{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:8px;transition:opacity .5s}
+.pick.gone{opacity:0}
+.cf{width:100%;max-width:200px;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.pick.open .cf{outline:3px solid var(--heading);outline-offset:3px}
+.cf svg{pointer-events:none}
+.ntag{font-weight:700;font-size:.9rem;line-height:1.3;color:var(--heading);background:var(--bg);border:2px solid var(--heading);border-radius:8px;padding:2px 10px;text-align:center}
+.tbub{position:absolute;left:0;right:0;bottom:12px;background:var(--bg);color:var(--heading);border:2px solid var(--heading);border-radius:16px;padding:10px 14px;opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .15s,transform .15s}
+.tbub.open{opacity:1;pointer-events:auto;transform:none;z-index:2}
+.tbub::before,.tbub::after{content:"";position:absolute;background:var(--bg);border:2px solid var(--heading);border-radius:50%}
+.tbub::after{width:12px;height:12px;left:calc(var(--tx,50%) - 6px);bottom:-18px}
+.tbub::before{width:7px;height:7px;left:calc(var(--tx,50%) + 8px);bottom:-30px}
+.tbub p{margin:4px 0 8px;font-size:.95rem}
+.cbtn{width:100%}
+/* in-game thought bubbles (reuse .tbub; positioned from JS inside .scene) and the cards after a level */
+.gbub{right:auto;bottom:auto;left:0;top:0;width:max-content;max-width:min(280px,calc(100% - 8px));padding:8px 12px;z-index:3}
+.gbub,.gbub.open{pointer-events:none}
+.gbub p{margin:0;font-size:.9rem;line-height:1.35}
+.dlg .lead,#cpBody p{margin:8px 0 0;font-size:1.1rem}
+.cpstep{margin:0;font-weight:700;color:var(--muted)}
+#cpBody strong{color:var(--heading)}
+.qopts{display:grid;gap:8px;margin-top:12px}
+.qopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);color:var(--heading);border:2px solid var(--border);padding:10px 12px;font-weight:400}
+.qopt .ql{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;display:grid;place-items:center}
+.qopt .qb{flex:1;min-width:0}
+.qfb{margin-top:12px;padding:12px;background:var(--bg-alt);border:1px solid var(--border);border-left:8px solid var(--sage);border-radius:8px}
+.qfb.bad{border-left-color:var(--error)}
+.qfb p{margin:0}
+.qfb .qv{font-weight:700;color:var(--heading);font-size:1.05rem}
+.qfb .qy,.qfb .qw{margin-top:4px}
+@media (max-width:600px){
+  .toolbar{--ts:56px;--ic:26px;top:4px;right:4px}.toolbar .tool{margin:0 0 4px 4px}.tool .tl{font-size:.8rem}
+  .levels{gap:4px}.levels .lvt{display:none}.levels .fin .lvt{display:inline}.levels .fin .lvn:empty{display:none}
+  :where(main) .levels .lv{padding:4px;gap:4px;font-size:.9rem}.levels li{flex:1 0 40px}.levels li:last-child{flex:1 0 60px}
+  .meter{width:112px;padding:2px 7px 4px;border-radius:10px}.meter .mlab{font-size:.85rem}.meter .mword{font-size:.8rem}.meter .mbar span{height:9px;border-width:1.5px}
+  main>.card{padding:8px}.goal{font-size:1.05rem}#coach{font-size:1rem;min-height:4.2em}
+}
+@media (max-width:360px){.levels .fin .lvn{display:none}}
+@media (max-width:520px){.ov{padding:8px}.dlg{padding:16px}.zone{height:230px}.ntag{font-size:.78rem;padding:2px 4px}.tbub{padding:8px 10px}.gbub{padding:6px 10px}}
+@media (prefers-reduced-motion:reduce){.pick,.tbub,.winb h2{transition:none!important;animation:none!important}.tbub{transform:none}}
+/* the cuckoo clock's idle pendulum (swings from its pivot at 716,276 in scene units; still under reduced motion) */
+#ckPend{transform-origin:716px 276px;animation:pend 2.2s ease-in-out infinite alternate}
+@keyframes pend{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@media (prefers-reduced-motion:reduce){#ckPend{animation:none}}

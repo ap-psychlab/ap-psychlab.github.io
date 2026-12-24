@@ -1,0 +1,175 @@
+/* Style guide page — page-specific styles (theme comes from ../shared/theme.css) */
+
+code {
+  font: 400 .85em ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 4px;
+  color: var(--heading);
+}
+
+.toc { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 8px; }
+.toc a { font-weight: 700; }
+
+.sg { padding-top: 32px; border-top: 1px solid var(--border); margin-top: 32px; }
+.sg > h2 { font-size: 1.5rem; margin-bottom: 8px; }
+.sg h3 { margin: 24px 0 8px; }
+.caption { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
+.notes { margin: 8px 0 0; padding-left: 20px; }
+.notes li { margin-bottom: 4px; }
+
+/* ---------- Swatches ---------- */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.swatch {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.swatch .chip { display: block; height: 64px; border-bottom: 1px solid var(--border); }
+.swatch .info { padding: 8px; line-height: 1.35; }
+.swatch .hex { display: block; font-size: .85rem; color: var(--heading); font-weight: 700; margin-top: 4px; }
+.swatch .use { display: block; font-size: .85rem; color: var(--muted); }
+
+/* ---------- Badges (text on fills) ---------- */
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .9rem;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.badge.on-dark { color: var(--bg); }
+.badge[data-fill="btn"]   { background: var(--btn); }
+.badge[data-fill="sage"]  { background: var(--sage); }
+.badge[data-fill="btn2"]  { background: var(--btn2); }
+.badge[data-fill="honey"] { background: var(--honey); }
+.badge[data-fill="blue"]  { background: var(--blue); }
+.badge[data-fill="error"] { background: var(--error); }
+
+/* ---------- Typography specimens ---------- */
+.specimens { display: grid; gap: 8px; }
+.spec {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.spec > :first-child { grid-column: 1 / -1; margin: 0; }
+.spec .meta { color: var(--muted); font-size: .85rem; justify-self: end; text-align: right; }
+.spec code { justify-self: start; }
+.body-sample { margin: 0; }
+
+/* ---------- Labeled examples ---------- */
+.labeled { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 140px; }
+
+.outline-demo { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 4px; padding-top: 1px; }
+
+.panel-demo {
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 16px;
+}
+.panel-demo p { margin: 0; }
+
+/* Always-on copy of the theme's focus outline, for display */
+.show-focus { outline: 3px solid var(--heading); outline-offset: 3px; }
+
+/* ---------- Spacing & radius ---------- */
+.spacing { display: grid; gap: 8px; margin-top: 12px; }
+.spacing div, .radii div { display: flex; align-items: center; gap: 12px; }
+.bar { display: inline-block; height: 24px; background: var(--accent); border-radius: 2px; }
+.radii { display: flex; flex-wrap: wrap; gap: 24px; }
+.rbox { display: inline-block; width: 56px; height: 56px; background: var(--card); border: 1px solid var(--border); }
+
+@media (max-width: 520px) {
+  .spec { grid-template-columns: 1fr; }
+  .spec .meta { justify-self: start; text-align: left; }
+}
+
+/* Title bar examples: framed, since they sit inside the page column */
+.sg-bars { display: grid; gap: 16px; margin-bottom: 16px; }
+.sg-bars .topbar { border: 1px solid var(--border); border-radius: var(--radius-card); }
+.sg-seg { max-width: 360px; }
+
+/* ---------- Both modes side by side ---------- */
+/* A container with data-theme="light" or "dark" gets that mode's tokens (theme.css). */
+.modes-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
+.mode-pane {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 12px;
+}
+.pane-label { display: block; margin-bottom: 8px; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.badge.on-btn2 { color: var(--heading); }
+
+/* Swatch chips: light value on the left, dark on the right */
+.swatch .chip { display: grid; grid-template-columns: 1fr 1fr; }
+.swatch .chip span { display: block; }
+.swatch .hex { font-variant-numeric: tabular-nums; }
+
+/* ---------- Color pairs ---------- */
+.table-wrap { overflow-x: auto; }
+.pairs { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: lining-nums tabular-nums; }
+.pairs th, .pairs td { text-align: left; vertical-align: middle; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.pairs thead th { color: var(--heading); }
+.pairs td:first-child { min-width: 180px; }
+.pair-cell { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pair-sample {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: .9rem;
+}
+.pair-sample.graphic { font-weight: 400; }
+.pair-sample.graphic i { display: block; width: 28px; height: 14px; border-radius: 4px; border: 3px solid currentColor; }
+.pairs td[data-theme] { background: var(--bg); color: var(--text); }
+.pair-result { color: var(--heading); }
+.pair-result.low { font-weight: 700; }
+
+/* ---------- Typography ---------- */
+.site-name-sample { margin: 0; font: 600 1.75rem/1.2 var(--font-site); color: var(--heading); }
+
+/* ---------- Full-screen example (card mode) ---------- */
+.sg-stage { text-align: center; }
+.sg-stage-art {
+  height: 120px;
+  margin: 0 0 16px;
+  border-radius: var(--radius-btn);
+  background: repeating-linear-gradient(135deg, var(--ph1) 0 16px, var(--ph2) 16px 32px);
+}
+.sg-stage:fullscreen { display: flex; flex-direction: column; justify-content: center; padding: 48px; border: 0; border-radius: 0; }
+.sg-stage:fullscreen .sg-stage-art { height: 60vh; }
+/* The course menu example (a plain copy of the site bar's markup; ui.js doesn't fill it) */
+.sg-sitebar-example { border-radius: var(--radius-card); margin-bottom: 24px; }
+.sg-sitebar-example .sb-psi svg { width: 17px; height: 20px; display: block; }
+.sg-sitebar-example .icon-btn { display: inline-flex; align-items: center; justify-content: center; }
+
+/* Pause example: one clock tile */
+.sg-pause { max-width: 200px; }
+
+/* Finished results example: two short switches and a button on one row */
+#sgResultsLevel, #sgResultsHints { margin-bottom: 0; }
+#sgResultsHints button { white-space: nowrap; padding: 0 12px; }
+
+/* States grid (Buttons) and the fade-through example (Motion) */
+.st-grid { display: grid; grid-template-columns: auto repeat(5, minmax(96px, auto)); gap: 12px 16px; align-items: center; justify-items: center; padding: 8px 0; }
+.st-grid .st-h { font-size: .85rem; color: var(--muted); text-align: center; }
+.st-grid .st-r { justify-self: start; font-size: .9rem; font-weight: 700; color: var(--heading); }
+.st-grid .st-seg { display: inline-flex; margin: 0; }
+.sg-through { max-width: 360px; }
+.sg-glyph { font-size: 1.5rem; color: var(--heading); }

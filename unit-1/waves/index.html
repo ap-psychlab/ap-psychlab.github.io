@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waves · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/lesson-player.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="stage.js" defer></script>
+<script src="pictures.js" defer></script>
+<script src="tone.js" defer></script>
+<script src="../../shared/lesson-player.js" defer></script>
+<script src="lesson.js" defer></script>
+<script src="narration.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar wide" aria-label="Site"></nav>
+<header class="topbar wide" data-interactive="waves">
+  <div class="topbar-inner">
+    <div class="brand"><h1>Waves</h1></div>
+    <div class="modes" role="group" aria-label="Mode">
+      <button class="mode" type="button" id="modeLesson" aria-pressed="true">Lesson</button>
+      <button class="mode" type="button" id="modeExplore" aria-pressed="false">Explore</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="sound"></button>
+      <button class="icon-btn" type="button" data-ui="settings" aria-controls="settings"></button>
+      <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>
+        <h2>Settings</h2>
+        <p class="set-label" id="lookLbl">Look</p>
+        <div class="look-list" id="lookList" role="group" aria-labelledby="lookLbl"></div>
+        <p class="set-label" id="paceLbl">Lesson pace</p>
+        <div class="segmented" id="paceSeg" role="group" aria-labelledby="paceLbl">
+          <button type="button" data-pace="0.75" aria-pressed="false">Slower</button>
+          <button type="button" data-pace="1" aria-pressed="true">Normal</button>
+          <button type="button" data-pace="1.35" aria-pressed="false">Faster</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wide">
+  <!-- Lesson: the stage on the left, the controls, words and Your turn on the right (shared/lesson-player.js fills #lBar and #lCard) -->
+  <div class="split" id="lessonView">
+    <section class="play" aria-label="Lesson">
+      <div class="panel" id="lPanel">
+        <div class="wrap" id="lWrap">
+          <div class="view" id="lView">
+            <canvas id="lStage" role="img" aria-label="Illustration"></canvas>
+          </div>
+        </div>
+        <div class="legend" id="lLegend" aria-label="Legend">
+          <span class="item" data-lg="wl"><span class="chip" data-chip="wl"></span>Wavelength</span>
+          <span class="item" data-lg="amp"><span class="chip" data-chip="amp"></span>Amplitude</span>
+          <span class="item" data-lg="mid"><span class="chip" data-chip="mid"></span>Middle of the wave</span>
+          <span class="item" data-lg="air"><span class="chip" data-chip="air"></span>Air molecules</span>
+        </div>
+        <div class="ls-start" id="lStart">
+          <button class="ls-start-main" type="button" data-start>
+            <span class="ls-start-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="ls-start-text">Start the lesson</span>
+            <span class="ls-start-sub">About 10 minutes</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <aside class="side" aria-label="Lesson controls and text">
+      <div class="ls-bar" id="lBar"></div>
+      <div class="card ls-card" id="lCard"></div>
+      <p class="hint" id="lHint">Press play to start. The lesson stops at the end of each step: select Next, press the right arrow key, or click the picture to go on. Press Space to pause.</p>
+    </aside>
+  </div>
+
+  <!-- Explore: change a light wave or a sound wave freely -->
+  <div class="split" id="exploreView" hidden>
+    <section class="play" aria-label="Wave">
+      <div class="panel">
+        <div class="wrap" id="eWrap">
+          <div class="view">
+            <canvas id="eStage" role="img" aria-label="A light wave traveling from a light to an eye" aria-describedby="eStatus"></canvas>
+          </div>
+        </div>
+        <div class="legend" id="eLegend" aria-label="Legend">
+          <span class="item" data-lg="wl"><span class="chip" data-chip="wl"></span>Wavelength</span>
+          <span class="item" data-lg="amp"><span class="chip" data-chip="amp"></span>Amplitude</span>
+          <span class="item" data-lg="mid"><span class="chip" data-chip="mid"></span>Middle of the wave</span>
+          <span class="item" data-lg="air"><span class="chip" data-chip="air"></span>Air molecules</span>
+        </div>
+      </div>
+      <p class="hint" id="eHint">Drag the sliders to change the wave. The eye shows the light you would see.</p>
+    </section>
+
+    <aside class="side" aria-label="Controls and readouts">
+      <div class="card">
+        <h2>Change the wave</h2>
+        <p class="set-label" id="kindLbl">Kind of wave</p>
+        <div class="segmented" id="kindSeg" role="group" aria-labelledby="kindLbl">
+          <button type="button" data-kind="light" aria-pressed="true">Light</button>
+          <button type="button" data-kind="sound" aria-pressed="false">Sound</button>
+        </div>
+        <label class="wv-range" for="eWl">
+          <span class="wv-range-name">Wavelength <small id="eWlNote">sets the color</small></span>
+          <span class="wv-range-row"><i>Short</i><input type="range" id="eWl" min="0" max="100" step="1" value="80"><i>Long</i></span>
+        </label>
+        <label class="wv-range" for="eAmp">
+          <span class="wv-range-name">Amplitude <small id="eAmpNote">sets the brightness</small></span>
+          <span class="wv-range-row"><i>Low</i><input type="range" id="eAmp" min="0" max="100" step="1" value="80"><i>High</i></span>
+        </label>
+        <div class="ls-actions" id="eSoundBtns" hidden>
+          <button class="btn alt" type="button" id="ePause">Pause wave</button>
+          <button class="btn alt" type="button" id="eTone" aria-pressed="false">Play tone</button>
+        </div>
+        <p class="wv-status" id="eNote" role="status"></p>
+      </div>
+      <div class="card">
+        <h2 id="eReadTitle">What you see</h2>
+        <div class="stats" id="eStatus" role="status">
+          <div class="stat"><span id="eK1">Color</span><strong id="eV1">red</strong></div>
+          <div class="stat"><span id="eK2">Brightness</span><strong id="eV2">bright</strong></div>
+        </div>
+      </div>
+      <details class="card notice" open>
+        <summary><strong>What to try</strong></summary>
+        <ul id="eTry"></ul>
+      </details>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

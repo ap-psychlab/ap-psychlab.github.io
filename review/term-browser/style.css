@@ -1,0 +1,169 @@
+/* Term Browser — styles for this interactive (theme comes from ../../shared/theme.css) */
+
+/* Unit system switch (shared .segmented; AP only) */
+.controls { align-items: center; }
+.view-switch { margin: 0; }
+.view-switch button { flex: 0 0 auto; padding: 0 16px; white-space: nowrap; }
+
+/* Search box (right of the unit buttons; wraps below on narrow screens) */
+.search { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
+.search input[type="search"] {
+  min-height: 40px;
+  width: 240px;
+  max-width: 100%;
+  padding: 0 12px;
+  font: 400 1rem var(--font-body);
+  color: var(--heading);
+  background: var(--bg);
+  border: 1px solid var(--btn);
+  border-radius: var(--radius-btn);
+}
+.search input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
+.opt { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; color: var(--heading); font-size: .95rem; }
+.opt input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--btn); }
+
+/* Terms card header: heading on the left, display toggles on the right */
+.term-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 0 8px;
+}
+.term-head h2 { margin: 0; }
+.toggles { display: flex; flex-wrap: wrap; gap: 4px; }
+.btn.tog { padding: 0 12px; font-size: .9rem; }
+
+/* Search matches */
+.match .linkish {
+  font: inherit; color: var(--link); background: none; border: 0; padding: 0;
+  text-decoration: underline; cursor: pointer;
+}
+mark { background: var(--honey); color: var(--on-accent); border-radius: 2px; padding: 0 1px; }
+
+/* Unit Exam badge next to a term's name (only when the course has Unit Exam Terms) */
+.exam-badge {
+  display: inline-block;
+  vertical-align: 2px;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--bg-alt);
+  color: var(--heading);
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.6;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+/* ---------- Browser columns ----------
+   Page uses <main class="wide">.
+   1200px+: Unit | Topic | Terms side by side (terms gets most of the width)
+   760-1199px: Unit and Topic stacked on the left, Terms on the right
+   under 760px: everything stacked */
+.browser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+.col { padding: 8px; }
+.col h2 { padding: 4px 8px 0; }
+.empty { color: var(--muted); font-size: .9rem; margin: 0; padding: 0 8px 8px; }
+
+/* Unit and topic pickers */
+.pick { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pick button {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  text-align: left;
+  font: 400 .95rem/1.3 var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+}
+.pick button:hover { border-color: var(--btn); }
+.pick button[aria-pressed="true"] { background: var(--btn); border-color: var(--btn); color: var(--bg); }
+.pick .label { flex: 1; min-width: 0; }
+.pick .label b { display: block; font-weight: 700; }
+.pick .sub, .pick .name { display: block; font-size: .8rem; }
+.pick .count {
+  flex: none;
+  min-width: 2.2em;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  color: var(--heading);
+  font-weight: 700;
+  font-size: .85rem;
+  line-height: 1.6;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.pick button[aria-pressed="true"] .count { background: var(--bg); border-color: var(--bg); }
+.pick .all { font-style: italic; }
+
+/* Terms list */
+.terms { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.term {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  padding: 8px;
+}
+.term-name { font-weight: 700; color: var(--heading); }
+.term .def { margin: 4px 0 0; }
+.term .aka { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
+.codes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.chip {
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--heading);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+}
+.chip.skill { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
+
+/* Toggles hide content with a class on the list */
+.terms.no-defs .def, .terms.no-defs .aka { display: none; }
+.terms.no-defs .def-hit .def { display: block; }
+.terms.no-codes .codes, .pick.no-codes .sub { display: none; }
+
+/* Phones: while searching, show the results above the unit and topic lists */
+@media (max-width: 759px) {
+  .browser.searching #termCol { order: -1; }
+}
+
+@media (min-width: 760px) {
+  .browser {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "unit terms" "topic terms";
+  }
+  #unitCol { grid-area: unit; }
+  #topicCol { grid-area: topic; }
+  #termCol { grid-area: terms; }
+  /* Shorter unit buttons when Unit sits above Topic */
+  #unitList { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .browser {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 3fr);
+    grid-template-rows: auto;
+    grid-template-areas: "unit topic terms";
+  }
+  #unitList { grid-template-columns: minmax(0, 1fr); }
+}

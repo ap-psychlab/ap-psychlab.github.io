@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Questions · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<meta property="og:image" content="https://ap-psychlab.github.io/review/practice-questions/assets/card.webp">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/results.css">
+<link rel="stylesheet" href="../../shared/topic-picker.css">
+<link rel="stylesheet" href="../../shared/question-extras.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/terms.js" defer></script>
+<script src="../../shared/data/questions.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="../../shared/results.js" defer></script>
+<script src="../../shared/topic-picker.js" defer></script>
+<script src="../../shared/figures.js" defer></script>
+<script src="../../shared/term-help.js" defer></script>
+<script src="../../shared/question-notice.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar" aria-label="Site"></nav>
+<header class="topbar" data-interactive="practice-questions">
+  <div class="topbar-inner">
+    <div class="brand"><h1>Practice Questions</h1></div>
+    <div class="modes" role="group" aria-label="Mode">
+      <button class="mode" type="button" id="modeQuiz" data-mode="quiz" aria-pressed="true">Quiz</button>
+      <button class="mode" type="button" id="modeEndless" data-mode="endless" aria-pressed="false">Endless</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="results"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p class="hint">Answer multiple-choice questions from the topics you choose. Pick a choice with a click or tap, or press 1–4 (or A–D) on a keyboard.</p>
+
+  <!-- ---------- Setup ---------- -->
+  <section class="card setup" id="setup" aria-labelledby="setupH">
+    <div>
+      <h2 id="setupH">Set up a quiz</h2>
+      <p class="field-note" id="modeHint"></p>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Topics</span>
+      <div class="topic-line">
+        <span id="topicSummary">All topics</span>
+        <button class="btn alt" id="topicsBtn" type="button" aria-haspopup="dialog">Choose topics</button>
+      </div>
+    </div>
+
+    <div class="field" id="countField">
+      <span class="field-label" id="countLabel">Number of questions</span>
+      <div class="count-line">
+        <div class="segmented count" id="countSeg" role="group" aria-labelledby="countLabel">
+          <button type="button" data-count="10" aria-pressed="true">10</button>
+          <button type="button" data-count="25" aria-pressed="false">25</button>
+          <button type="button" data-count="50" aria-pressed="false">50</button>
+          <button type="button" data-count="75" aria-pressed="false">75</button>
+        </div>
+        <label class="custom" for="countInput">or type 1–75
+          <input type="number" id="countInput" min="1" max="75" step="1" inputmode="numeric" aria-describedby="setupNote">
+        </label>
+      </div>
+      <p class="field-note" id="apNote">75 matches the number of multiple-choice questions on the AP exam.</p>
+    </div>
+
+    <p class="setup-note" id="setupNote" aria-live="polite"></p>
+    <div class="row">
+      <button class="btn" id="startBtn" type="button">Start</button>
+    </div>
+  </section>
+
+  <!-- ---------- Questions (play and review) ---------- -->
+  <section id="play" aria-label="Practice questions" hidden>
+    <div class="stat-row">
+      <div class="stats" id="playStats" aria-label="Progress"></div>
+      <button class="icon-btn" type="button" id="quitBtn" aria-label="Quit and start over" title="Quit and start over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    </div>
+    <div class="row toolbar">
+      <button class="btn ghost" id="listBtn" type="button" aria-haspopup="dialog">Question list</button>
+      <button class="btn alt" id="submitBtn" type="button">Submit quiz</button>
+      <button class="btn ghost" id="finishBtn" type="button">Finish</button>
+      <button class="btn alt" id="backBtn" type="button">Back to results</button>
+    </div>
+
+    <!-- Question, then nav; "Terms used in this question" sits to the right once answers are shown -->
+    <div class="q-cols">
+      <article class="card qcard" aria-labelledby="qNum">
+        <div class="qmeta">
+          <h2 id="qNum" tabindex="-1">Question 1</h2>
+          <span id="qStatus"></span>
+        </div>
+        <p class="stem" id="stem"></p>
+        <div class="q-figure" id="qFigure" hidden></div>
+        <ol class="choices" id="choices" aria-label="Answer choices"></ol>
+        <p class="hint-box" id="hintBox" hidden></p>
+        <div class="explain" id="explain" hidden></div>
+        <p class="q-notice" id="qNotice" hidden></p>
+      </article>
+
+      <aside class="card term-help" id="termHelp" aria-label="Terms used in this question" hidden></aside>
+
+      <div class="q-nav">
+        <div class="row nav">
+          <button class="btn ghost" id="prevBtn" type="button">Previous</button>
+          <button class="btn ghost" id="hintBtn" type="button" aria-expanded="false" aria-controls="hintBox">Show hint</button>
+          <button class="btn" id="nextBtn" type="button">Next</button>
+        </div>
+        <p class="hint center" id="playHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- Results ---------- -->
+  <section id="results" aria-labelledby="resH" hidden>
+    <h2 id="resH" tabindex="-1">Results</h2>
+    <div class="stats" id="resStats" aria-label="Session results"></div>
+    <p class="res-line center" id="resLine" hidden></p>
+    <p class="hint center" id="resNote"></p>
+    <div class="row">
+      <button class="btn" id="againBtn" type="button">Play again</button>
+      <button class="btn alt" id="reviewBtn" type="button">Review answers</button>
+      <button class="btn alt" id="retryBtn" type="button">Retry missed</button>
+      <button class="btn ghost" id="changeBtn" type="button">Change topics</button>
+      <button class="btn ghost" id="pastBtn" type="button" aria-haspopup="dialog" hidden>Past attempts</button>
+    </div>
+    <section class="card" aria-labelledby="listH2">
+      <h3 id="listH2">Question by question</h3>
+      <p class="hint">Time counts from when a question is shown until the answer is picked (or last changed), and pauses while the page is hidden. Select a question to review it.</p>
+      <ol class="res-list" id="resList"></ol>
+    </section>
+  </section>
+</main>
+
+<!-- ---------- Modals (opened with APPSYCH_UI.openModal) ---------- -->
+<dialog class="modal list-modal" id="listDialog" aria-labelledby="listDlgH">
+  <div class="modal-head">
+    <h2 id="listDlgH">Question list</h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+  </div>
+  <div class="modal-body list-head">
+    <p class="hint" id="listCount"></p>
+    <ul class="qlegend" id="listLegend"></ul>
+  </div>
+  <div class="list-body">
+    <ol class="qgrid" id="qgrid"></ol>
+  </div>
+</dialog>
+
+<dialog class="modal" id="submitDialog" aria-labelledby="subH" aria-describedby="subText">
+  <div class="modal-head">
+    <h2 id="subH">Submit anyway?</h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <p id="subText"></p>
+    <div class="row modal-actions">
+      <button class="btn" id="submitAnywayBtn" type="button">Submit anyway</button>
+      <button class="btn ghost" id="keepBtn" type="button" data-ui="close">Keep working</button>
+    </div>
+  </div>
+</dialog>
+
+</body>
+</html>
