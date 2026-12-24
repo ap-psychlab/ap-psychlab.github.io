@@ -1,4 +1,4 @@
-/* Condition the Cat: the pigeon (APP.models.pigeon): round body parts, feathers and legs.
+/* Operant Conditioning Lab: the pigeon (APP.models.pigeon): round body parts, feathers and legs.
  * Its pose: yaw, pitch (the body tips forward), lift (off the floor), hf, hu (the head's place),
  * hyaw, hp (where the head looks), open and phi (the wings), tail (fanned), puff, walk and ph (the
  * step), lid, beak.

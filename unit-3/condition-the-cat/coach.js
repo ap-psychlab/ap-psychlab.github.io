@@ -1,4 +1,4 @@
-/* Condition the Cat: the two lines around the scene (APP.coach).
+/* Operant Conditioning Lab: the two lines around the scene (APP.coach).
  *   coach.goal(text)   above the scene: what the level asks for
  *   coach.say(text)    below it: what just happened, one sentence or two
  */

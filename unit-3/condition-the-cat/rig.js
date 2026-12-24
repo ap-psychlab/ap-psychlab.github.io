@@ -1,4 +1,4 @@
-/* Condition the Cat: small 3D models drawn flat on a canvas (APP.rig), so an animal can turn all
+/* Operant Conditioning Lab: small 3D models drawn flat on a canvas (APP.rig), so an animal can turn all
  * the way around.
  * Model units: f forward, u up, l to the model's right side; the origin is on the floor under it.
  *   rig.frame(P)   a drawing of one model. P: x, y (scene units, the origin's place), s (scale),
@@ -37,6 +37,8 @@ function frame(P){
     if(ro)a=[a[0],rh+(a[1]-rh)*cr-a[2]*sr,(a[1]-rh)*sr+a[2]*cr];
     var x=a[0]*cy-a[2]*sy,z=a[0]*sy+a[2]*cy;return[P.x+x*s,P.y-(a[1]*CP-z*SP)*s,z*CP+a[1]*SP];
   }
+  /* the model point at depth-side l that shows at the scene point X, Y (no roll) */
+  function at(X,Y,l){var f=((X-P.x)/s+l*sy)/cy,z=f*sy+l*cy;return[f,((P.y-Y)/s+z*SP)/CP,l]}
   function dir(a){a=turn(a);var x=a[0]*cy-a[2]*sy,z=a[0]*sy+a[2]*cy;return[x,-(a[1]*CP-z*SP),z*CP+a[1]*SP]}
   function grp(z,soft){var g={z:z,p:[],soft:soft};G.push(g);return g}
   function ell(g,c,ax,col){
@@ -76,7 +78,7 @@ function frame(P){
       });
     });
   }
-  return{pr:pr,dir:dir,grp:grp,ell:ell,ball:ball,rod:rod,poly:poly,box:box,draw:draw,cy:cy,sy:sy};
+  return{pr:pr,at:at,dir:dir,grp:grp,ell:ell,ball:ball,rod:rod,poly:poly,box:box,draw:draw,cy:cy,sy:sy};
 }
 APP.rig={frame:frame,art:art,v:v,add:add,mix:mix,lerp3:lerp3,norm:norm,cross:cross,D:D};
 })();

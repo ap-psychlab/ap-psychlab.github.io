@@ -1,4 +1,4 @@
-/* Condition the Cat: the cards after a level (APP.checkpoint), in the overlay panel #ovCheck.
+/* Operant Conditioning Lab: the cards after a level (APP.checkpoint), in the overlay panel #ovCheck.
  *   checkpoint.open(level, ctx)   shows level.cards(ctx) one by one
  * A card is { title, text: [paragraphs], next: the button's words }. In a paragraph **words** are
  * bold.

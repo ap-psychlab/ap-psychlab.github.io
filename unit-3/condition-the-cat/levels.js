@@ -1,4 +1,4 @@
-/* Condition the Cat: the levels (APP.levels): the strip above the scene, and starting, running and
+/* Operant Conditioning Lab: the levels (APP.levels): the strip above the scene, and starting, running and
  * finishing a level.
  *   levels.add(level)     a level file registers itself
  *   levels.start(n)       start (or replay) level n; levels.begin() starts the first one not done
@@ -6,15 +6,16 @@
  *   levels.finish()       a level calls it when its goal is met: its cards follow
  *   levels.act(fn)        plays a "What if?" in the scene, then calls fn
  *   levels.stop()         no level running
- *   levels.watching()     a "What if?" is playing: the button is off
+ *   levels.watching()     a "What if?" is playing: the hand moves by itself
  *   levels.over()         the level's goal is met (its cards are up, or it has ended)
  *   levels.level()        the level object running now; levels.current() its number; levels.part(n) level n's
  *   levels.isDone(n), levels.markDone(n), levels.clear() (nothing done, nothing saved), levels.paint()
  *
- * A level is { n, actor, goal, tools: [{ id, label, icon }], left, start(ctx), tick(dt), tool(id),
- *   stop(), draw(ctx2d, front), whatIf(done), cards(ctx), busy() }
+ * A level is { n, actor, goal, hint, items(), start(ctx), tick(dt), took(id), use(id, o), target(),
+ *   carry(), stop(), draw(ctx2d, front), whatIf(done), cards(ctx), busy() }
  *   actor     its animal's id; the others rest in their sections, asleep until their level is done
- *   left      its button sits in the scene's top left corner
+ *   hint      the line under the scene: how to use what it offers
+ *   items     what the hand can pick up; took, use, target and carry are the hand's calls (hand.js)
  *   draw      what it adds to the canvas, behind the animals and (front) over them
  *   cards     the cards after it (checkpoint.js's header); a level without cards ends itself
  *   busy      true while leaving would lose something; without it, any behavior with a rung does
@@ -26,7 +27,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,$=APP.$,CFG=APP.config,bus=APP.bus,tools=APP.tools,meters=APP.meters,coach=APP.coach,learning=APP.learning,view=APP.view,machine=APP.machine,game=APP.game,stage=APP.stage,crew=APP.crew,UI=window.APPSYCH_UI;
+var APP=window.APPSYCH_CAT,$=APP.$,CFG=APP.config,bus=APP.bus,hand=APP.hand,meters=APP.meters,coach=APP.coach,learning=APP.learning,view=APP.view,machine=APP.machine,game=APP.game,stage=APP.stage,crew=APP.crew,UI=window.APPSYCH_UI;
 var levels=(function(){
   var L={},cur=null,done={},timers=[],watching=false,over=false,strip=$('#levels'),chips={},
       LINK=(function(){var v=new URLSearchParams(location.search).get('level'),n=v==='finale'?5:+v;return n>=1&&n<=5&&n===Math.floor(n)&&(v==='finale'||n<5)?n:0})(),
@@ -63,37 +64,37 @@ var levels=(function(){
   function awake(){var o={};CFG.LEVELS.forEach(function(d){var l=L[d.n];if(l&&l.actor&&(done[d.n]||(cur&&cur.n===d.n)))o[l.actor]=true});return o}
   function stop(){
     if(cur&&cur.stop)cur.stop();
-    cur=null;timers=[];watching=false;over=false;$('#scene').classList.remove('watch');meters.reset();tools.reset();tools.show([]);learning.reset();coach.goal('');coach.say('');
+    cur=null;timers=[];watching=false;over=false;$('#scene').classList.remove('watch');meters.reset();hand.items([]);hand.on(false);$('#runBtn').hidden=true;learning.reset();coach.goal('');coach.say('');
     stage.release();stage.click(false);
   }
   function start(n){
     if(!L[n])return;
     stop();cur=L[n];
     machine.live(false);machine.reset();
-    if(cur.finale)view.full();else view.level(n);
-    tools.side(!!cur.left);tools.show(cur.tools||[]);coach.goal(cur.goal);
+    view.glide(cur.finale?0:n,.9);
+    coach.goal(cur.goal);$('#howLine').textContent=cur.hint||'';
     stage.homeAll(cur.finale?{pigeon:1,cat:1,dog:1,robot:1}:awake());meters.follow(cur.actor?crew.get(cur.actor):null);
-    cur.start(ctx);
+    cur.start(ctx);hand.items(cur.items?cur.items():[]);
     paint();APP.flow.refresh();bus.emit('levelStart',n);
   }
   function finish(){
     if(!cur||over)return;
-    over=true;done[cur.n]=true;save();tools.show([]);paint();bus.emit('levelDone',cur.n);
+    over=true;done[cur.n]=true;save();hand.on(false);paint();bus.emit('levelDone',cur.n);
     if(cur.cards)APP.checkpoint.open(cur,ctx);
   }
   function act(fn){
-    timers=[];watching=true;$('#scene').classList.add('watch');APP.flow.refresh();
+    timers=[];watching=true;hand.items(cur.items?cur.items():[]);$('#scene').classList.add('watch');APP.flow.refresh();
     cur.whatIf(function(){watching=false;$('#scene').classList.remove('watch');APP.flow.refresh();fn()});
   }
   game.onTick(function(dt){
     var i,t,due;
     if(!cur)return;
     if(cur.tick)cur.tick(dt);
+    hand.update(dt);if(!cur)return;
     for(i=0;i<timers.length;i++)timers[i].t-=dt;
     due=timers.filter(function(x){return x.t<=0});timers=timers.filter(function(x){return x.t>0});
     for(i=0;i<due.length;i++){t=due[i];t.f()}
   });
-  bus.on('tool',function(id){if(cur&&!over&&!watching&&cur.tool)cur.tool(id)});
   return{
     add:function(l){L[l.n]=l},start:start,stop:stop,finish:finish,act:act,
     begin:function(){var n=1;while(done[n]&&L[n+1])n++;start(n)},

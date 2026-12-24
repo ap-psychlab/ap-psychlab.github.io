@@ -182,8 +182,8 @@ window.APPSYCH_INTERACTIVES = [
   },
   {
     id: "condition-the-cat",
-    title: "Condition the Cat",
-    description: "Train a pigeon, a cat, a dog and a robot to run a machine, and see reinforcement, punishment and shaping at work.",
+    title: "Operant Conditioning Lab",
+    description: "Train a pigeon, a dog, a cat and a robot to run a machine and open their cage, and see reinforcement, punishment and shaping at work.",
     path: "unit-3/condition-the-cat/",
     courses: ["ap", "dc-intro", "reg"],
     ced: ["3.8.A.1", "3.8.A.2", "3.8.A.3"], groups: ["operant-conditioning"],
@@ -194,8 +194,8 @@ window.APPSYCH_INTERACTIVES = [
     image: "", alt: "",
     howTo: [
       "You can't move an animal yourself. Watch what it does on its own.",
-      "Press the button in the scene's corner right after the behavior you want to change. It changes whatever the animal just did.",
-      "Get the meter where the goal says to finish the level."
+      "Pick something up with your hand and use it right after the behavior you want to change. It changes whatever the animal just did.",
+      "Get the meters where the goal says to finish the level."
     ]
   },
   {

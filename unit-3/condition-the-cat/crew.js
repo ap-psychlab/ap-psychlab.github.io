@@ -1,4 +1,4 @@
-/* Condition the Cat: the animals (APP.crew). Each is a model (pigeon.js, quad.js, robot.js) with
+/* Operant Conditioning Lab: the animals (APP.crew). Each is a model (pigeon.js, quad.js, robot.js) with
  * a pose that moves toward where its current move sends it.
  *   crew.add(id, model, o)   o: x, y, s (scale), face (1 right, -1 left), ink
  *   crew.get(id), crew.each(fn), crew.update(dt), crew.draw(ctx)

@@ -1,9 +1,9 @@
-/* Condition the Cat: the machine (APP.machine): its art, a run from the wall switch to the lock,
+/* Operant Conditioning Lab: the machine (APP.machine): its art, a run from the wall switch to the lock,
  * and what the animals' actions do to it. run(n), reset(), tick(dt), catEvent(name, on, t),
  * abort(n, msg), onPhase(fn), onRunEnd(fn), results(), lastRun(), state(), runNo(),
  * live(on) (false: the switch flips but starts nothing), setWhy(fn), plank(angle), plankAngle(),
  * plankY(x), crankA() (the crank's angle, degrees), toggle, info().
- * catEvent's names: buttonPressed, onPad, crankTurn, seesawPressed. APP.held says which of the four
+ * catEvent's names: buttonPressed, wirePower (the blue wire holds the gate up), crankTurn, seesawPressed. APP.held says which of the four
  * are held down now (stage.js); 'actionEnd' on the bus says the machine is done with one.
  * Timing is config.MACHINE.
  */
@@ -20,7 +20,8 @@ var R=[[46,110,290,130],[330,190,85,210],[40,270,290,290],[330,350,110,370],[88,
 function ry(i,x){var r=R[i];return r[1]+(x-r[0])/(r[2]-r[0])*(r[3]-r[1])}
 function ps(x){return 368+(x-555)*14/135}
 var E={l:function(p){return p},i:function(p){return p*p},o:function(p){return 1-(1-p)*(1-p)},io:function(p){return p<.5?2*p*p:1-2*(1-p)*(1-p)}};
-function tw(d,f,e){var id=run;e=e||E.l;return new Promise(function(res,rej){var t0=performance.now();(function s(n){if(id!==run)return rej('x');var p=Math.min(1,(n-t0)/(d*1000));f(e(p),p);if(p<1)requestAnimationFrame(s);else res()})(t0)})}
+/* moves run on the game's clock (APP.clock), so they stop with it */
+function tw(d,f,e){var id=run;e=e||E.l;return new Promise(function(res,rej){var t0=APP.clock.t;(function s(){if(id!==run)return rej('x');var p=Math.min(1,(APP.clock.t-t0)/d);f(e(p),p);if(p<1)requestAnimationFrame(s);else res()})()})}
 function lerp(a,b,t){return a+(b-a)*t}
 
 /* ---- build gears, tube, rows ---- */
@@ -82,7 +83,7 @@ $('#ramps').innerHTML=R.concat([[555,368,690,382],[342,510,482,510]]).map(functi
     '<line class="shl" x1="'+x1+'" y1="'+(y1+1.5)+'" x2="'+x2+'" y2="'+(y2+1.5)+'"/>';
 }).join('');
 
-var names=['The wall switch','The switch pad','The crank','The see-saw'],stepsEl=$('#steps')||document.createElement('ul');
+var names=['The wall switch','The blue wire','The crank','The see-saw'],stepsEl=$('#steps')||document.createElement('ul');
 var rows=[];
 names.forEach(function(n,i){
   var li=document.createElement('li');
@@ -95,7 +96,7 @@ names.forEach(function(n,i){
 function ok(i){return rows[i].inp.checked}
 var live=false;   /* whether the wall switch starts a run (and the machine reports on the status line) */
 function say(t){if(live)$('#say').textContent=t}
-function now(){return performance.now()/1000}
+function now(){return APP.clock.t}
 
 /* ---- runtime state (everything the animals can change) ---- */
 var MC=CFG.MACHINE,PT=MC.PLANK.rest,phaseCbs=[],runCbs=[],lastRun=null,windOn=0,
@@ -189,11 +190,10 @@ function failAt(i,msg){var w=whyFn?whyFn(i):'';setRes(i,'fail','\u2715 stopped h
 function updPT(){PT=M.seesawOn?MC.PLANK.pressed:(M.loaded?MC.PLANK.loaded:MC.PLANK.rest)}
 function applyFlags(){
   $('#swk').setAttribute('transform',M.btnOn?'translate(0 12)':'');
-  $('#pad').setAttribute('transform',M.padOn?'translate(0 4)':'');
   updPT();
 }
 function syncCat(){   /* after a reset, pick up whatever is still held down */
-  var h=APP.held||{};M.btnOn=!!h.buttonPressed;M.padOn=!!h.onPad;M.crankOn=!!h.crankTurn;M.seesawOn=!!h.seesawPressed;applyFlags();
+  var h=APP.held||{};M.btnOn=!!h.buttonPressed;M.padOn=!!h.wirePower;M.crankOn=!!h.crankTurn;M.seesawOn=!!h.seesawPressed;applyFlags();
 }
 function endAction(name,reason){bus.emit('actionEnd',name,reason)}
 function reset(keep){
@@ -206,7 +206,7 @@ function reset(keep){
   if(!keep)rows.forEach(function(r){r.res.textContent=''});
   $('#wind').style.opacity=0;$('#wind2').style.opacity=0;windOn=0;
   ['#belt','#fan2','#wind2'].forEach(function(q){$(q).style.display=MC.FAN2?'':'none'});
-  syncCat();
+  syncCat();if(M.padOn){M.gateP=1;setGate(1)}
   say('');
   phase('reset');
 }
@@ -218,10 +218,10 @@ function fall(x0,y0,x1,y1,d){return tw(d||.45,function(p){ball(lerp(x0,x1,1-(1-p
 function balloonPhase(rise){
   var id=run,W=MC.WEB,held=false,broke=!W.ON,t=0;
   return new Promise(function(res,rej){
-    var last=performance.now();
-    (function f(n){
+    var last=APP.clock.t;
+    (function f(){
       if(id!==run)return rej('x');
-      var dt=Math.min(.05,(n-last)/1000);last=n;
+      var dt=APP.clock.t-last;last=APP.clock.t;
       if(!broke){
         if(!held){
           B.yb-=rise*dt*clamp((B.yb-W.Y)/12,.15,1);rb();
@@ -235,7 +235,7 @@ function balloonPhase(rise){
       if(crank>MC.BLOW_SPEED&&B.yb<=285){web.blown();res('blow');return}
       if(B.yb<=-70){res('away');return}
       requestAnimationFrame(f);
-    })(last);
+    })();
   });
 }
 function confetti(x,y){
@@ -439,7 +439,7 @@ async function stepButton(){
 async function stepPad(n){
   var rd=(CFG.BALL_TO_GATE-.5-3*.45)/4;   /* launch arc .5 s + three drops .45 s + four rolls = BALL_TO_GATE */
   if(n===2){skip(2);setSpring(58);ball(69,86,60);say('The ball is rolling toward the gate.');phase('launch')}
-  else say('The ball tumbles down the ramps. The cat\u2019s weight on the pad holds the gate up.');
+  else say('The ball tumbles down the ramps. The dog leaves the wire alone, so the gate stays up.');
   await tw(.5,function(p){ball(lerp(69,98,p),lerp(86,106,p*p),60+p*200)});
   M.step=2;
   await roll(0,96,290,rd);await fall(290,ry(0,290)-8,322,ry(1,322)-8);
@@ -449,7 +449,7 @@ async function stepPad(n){
   M.arrived=true;
   if(M.gateP<MC.GATE_OK){
     await tw(.85,function(p){var t=p*.85;ball(110-95*t,362+300*t*t,-t*400)});
-    bad(34,540);failAt(1,'Nobody was on the pad, so the gate was down. The ball sails off the edge.');
+    bad(34,540);failAt(1,'The wire had no power, so the gate was down. The ball sails off the edge.');
     return false;
   }
   M.gateLock=true;
@@ -466,7 +466,7 @@ async function stepBalloon(n){
   ballEl.style.display='none';B.inb=true;M.step=3;phase('bucket');
   say('The ball plops into the bucket and the balloon inflates!');
   await tw(MC.INFLATE,function(p){B.r=6+28*p;rb()},E.o);
-  say('The balloon rises into a spider web. The dog turns the crank, and the fan starts to spin\u2026');
+  say('The balloon rises into a spider web. The cat turns the crank, and the fan starts to spin\u2026');
   var out=await balloonPhase((438+70)/MC.BALLOON_AWAY);
   if(out==='away'){bad(460,40);failAt(2,'Nobody turned the crank, so the fan never started. The balloon floats away.');return false}
   var y0=B.yb,x0=B.x,woke=false;
@@ -492,7 +492,7 @@ async function stepCannon(n){
   if(n===4){skip(4);M.gateLock=true;M.gateP=1;setGate(1);B={x:CK.X,yb:CK.LAND,r:8,th:90,inb:false,pop:true};rb();ballEl.style.display='';ball(688,374,0)}
   else{px=B.x+18;await tw(1.3,function(p){var x=lerp(px+12,688,p*(.5+.5*p));ball(x,ps(x)-8,x*7)})}
   M.step=4;
-  say('The ball swirls round the funnel, and the fuse is lit! The robot presses the see-saw.');
+  say('The ball swirls round the funnel, and the fuse is lit! The robot puts its block on the see-saw.');
   cannon.lit(true);M.t.fuse=now();phase('funnel');
   var fuseP=tw(CFG.FUSE_SECONDS,function(p){cannon.fuse(p)});fuseP.catch(function(){});
   layer(true);   /* from here the ball swirls behind the funnel's front wall */
@@ -542,7 +542,7 @@ function catEvent(name,on,t){
   if(name==='buttonPressed'){
     M.btnOn=on;M.t.button=t;applyFlags();
     if(on&&live&&(M.state==='idle'||M.state==='done'))startRun(t);
-  }else if(name==='onPad'){M.padOn=on;if(on){M.t.pad=t;wires.surge(2,.55)}applyFlags()}
+  }else if(name==='wirePower'){M.padOn=on;if(on){M.t.pad=t;wires.surge(2,.55)}applyFlags()}
   else if(name==='crankTurn'){M.crankOn=on;if(on)M.t.crank=t}
   else if(name==='seesawPressed'){M.seesawOn=on;if(on)M.t.seesaw=t;applyFlags()}
 }
@@ -558,7 +558,7 @@ function tick(dt){
   var d=PT-PL.th,k;
   if(d){k=MC.PLANK.speed*dt;setPlank(Math.abs(d)<=k?PT:PL.th+(d>0?k:-k))}
   cannon.track();
-  /* the gate follows the pad at any time (idle, running, done). Only a locked-open gate stays up, and once the ball has arrived the gate no longer moves. */
+  /* the gate follows the blue wire's power at any time (idle, running, done). Only a locked-open gate stays up, and once the ball has arrived the gate no longer moves. */
   var gt=M.gateLock?1:(M.state==='running'&&M.arrived?M.gateP:(M.padOn?1:0));
   if(M.gateP!==gt){k=dt/MC.GATE_RISE;M.gateP=gt>M.gateP?Math.min(gt,M.gateP+k):Math.max(gt,M.gateP-k);setGate(M.gateP)}
   var ct=M.crankOn?MC.CRANK_SPEED:0;
@@ -568,7 +568,7 @@ function tick(dt){
   if(M.state==='done'&&now()-M.doneAt>MC.AUTO_RESET)reset(true);
 }
 function info(){
-  var on=[M.btnOn&&'button',M.padOn&&'pad',M.crankOn&&'crank',M.seesawOn&&'see-saw'].filter(Boolean).join(', ')||'nobody';
+  var on=[M.btnOn&&'button',M.padOn&&'wire',M.crankOn&&'crank',M.seesawOn&&'see-saw'].filter(Boolean).join(', ')||'nobody';
   return 'machine: '+M.state+(M.state==='running'?' (step '+M.step+')':'')+'   gate '+Math.round(M.gateP*100)+'%   crank '+Math.round(crank)+'\u00b0/s   plank '+PL.th.toFixed(0)+'\u00b0\ncat on: '+on+
     (lastRun?'\nlast run: '+lastRun.outcome+(lastRun.failedAt?' at step '+lastRun.failedAt:'')+'  ['+lastRun.steps.join(', ')+']':'');
 }

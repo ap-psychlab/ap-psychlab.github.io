@@ -1,4 +1,4 @@
-/* Condition the Cat: start. The game's code is in the files index.html loads before this one
+/* Operant Conditioning Lab: start. The game's code is in the files index.html loads before this one
  * (config.js's header lists them).
  *
  * Options:

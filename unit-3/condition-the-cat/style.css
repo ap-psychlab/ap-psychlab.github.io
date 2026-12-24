@@ -1,6 +1,6 @@
-/* Condition the Cat: the page, the scene's art palette, the machine, the canvas the animals are
- * drawn on, the level's button, the level strip, the strength meters, the overlays (the opening
- * panel, the cards after a level, the finale's sorting, the end card) and the debug panel.
+/* Operant Conditioning Lab: the page, the scene's art palette, the machine, the canvas the animals are
+ * drawn on, the hand and the bench, the level strip, the strength meters, the introduction, the
+ * overlays (the cards after a level, the finale's sorting, the end card) and the debug panel.
  *
  * The site's tokens, fonts and base rules (body, main, headings, .card, .hint, .row) come from
  * shared/theme.css. The scene (#scene) carries data-theme="light", so it stays light in dark
@@ -10,20 +10,23 @@
  * and the overlays with :where(), which adds no weight, so they never reach the site bar or the
  * title bar and the rules below them still win. */
 :root{
-  /* shadows under the tool bar's buttons and the overlay's panel (the same in both modes) */
-  --cat-shadow-tool:0 1px 3px rgba(0,0,0,.2); --cat-shadow-panel:0 2px 8px rgba(0,0,0,.18);
+  /* shadows under the overlay's panel (the same in both modes) */
+  --cat-shadow-panel:0 2px 8px rgba(0,0,0,.18);
   /* art palette: machine and scene artwork only (every UI part uses the site's tokens) */
   --a-ink:#2B2118; --a-metal:#9AA3AB; --a-metal-lt:#CBD3D9; --a-metal-dk:#5F6A73;
   --a-wire1:#D9573B; --a-wire1-hi:#F5A58C; --a-wire2:#3F86B8; --a-wire2-hi:#9CD0EE;
   --a-spark:#FFE04D; --a-spark-hi:#FFF7B8;
-  --a-pad-top:#E8B04A; --a-pad-front:#B07A22; --a-pad-side:#8A5A14;
   --a-bk:#4F9A93; --a-bk-side:#3A7771; --a-bk-in:#244D49; --a-bk-in2:#34706A; --a-bk-rim:#8CCBC4;
   --a-red:#D8342C; --a-red-dk:#9E1F19; --a-red-hi:#FF9C92;
   --a-sail:#F4E7C8; --a-sail-dk:#C9B088; --a-frame:#8A5A33; --a-stock:#5E3B1F;
   --a-lamp-off:#6E5F52; --a-lamp-on:#7CE06B;
   --a-cn:#45505C; --a-cn-hi:#8B9AA8; --a-cn-dk:#2C343C; --a-brass:#E0B040; --a-fuse:#8A6A3E; --a-cbase:#9A6A3C;
   --a-fn-in:#5B4636; --a-fn-in2:#7A624C; --a-fn-glass:#D9B98F;
-  --a-grain:#E8B04A; --a-grain-dk:#8A5A14; --a-treat:#C98A54; --a-feather:#3F86B8; --a-feather-hi:#9CD0EE; --a-water:#9CD0EE;
+  --a-grain:#E8B04A; --a-grain-dk:#8A5A14; --a-treat:#F2876B; --a-water:#9CD0EE;
+  --a-pot-top:#D98A63; --a-pot:#C06A44; --a-pot-side:#8F4A2C; --a-soil:#4A3326; --a-leaf:#86A870; --a-leaf-dk:#5E8150; --a-leaf-bk:#4F6E43; --a-leaf-hi:#B5CFA3;
+  /* art palette: the hand and the bench */
+  --a-glove:#A9CBE8; --a-glove-dk:#7FAACD; --a-bench:#C99C6E; --a-bench-top:#E2BE93; --a-jar:#EAF3F2; --a-jar-rim:#D8342C; --a-bowl:#D9604F; --a-basket:#C8925A; --a-basket-dk:#8A5A33; --a-ball:#D3E04A;
+  --a-block:#B9583F; --a-block-lt:#DE8467; --a-block-dk:#8E3F2C;
   /* art palette: the animals (drawn on the canvas) */
   --a-white:#FBF7EF; --a-pupil:#241A14;
   --a-pg-body:#8C9AAC; --a-pg-belly:#A3B0BF; --a-pg-head:#5D6B7D; --a-pg-n1:#8C6AA6; --a-pg-n2:#3F9479; --a-pg-wing:#B4BFCB; --a-pg-wing2:#9CA9B8;
@@ -40,14 +43,6 @@
 :where(main,#ov) .hint{margin:8px 0 0}
 #say{margin:12px 0 0;font-weight:700;color:var(--heading)}
 #say:empty{display:none}
-.steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.r{display:flex;align-items:center;gap:12px;min-height:40px;padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;cursor:pointer;flex-wrap:wrap}
-.r input{width:22px;height:22px;accent-color:var(--btn);flex:none}
-.r input:focus-visible{outline:3px solid var(--heading);outline-offset:2px}
-.n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;display:grid;place-items:center}
-.nm{flex:1 1 180px;color:var(--heading);font-weight:700}
-.st{min-width:84px;font-size:.95rem}
-.res{min-width:110px;font-size:.95rem;font-weight:700;color:var(--heading)}
 :where(main,#ov) .row{margin:16px 0 0}
 :where(main,#ov) button{font:inherit;font-weight:700;min-height:40px;padding:8px 20px;border-radius:8px;border:2px solid var(--btn);cursor:pointer;background:transparent;color:var(--btn);transition:background .15s,transform .1s}
 :where(main,#ov) button:hover{background:var(--btn2);color:var(--heading)}
@@ -81,9 +76,6 @@
 .lit{fill:none;stroke:var(--a-spark);stroke-width:3.2;stroke-linecap:butt;stroke-linejoin:round;display:none}
 .clip{fill:var(--a-metal);stroke:var(--a-ink);stroke-width:1.2}
 .scr{fill:var(--a-ink)}
-.padT{fill:var(--a-pad-top);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
-.padF{fill:var(--a-pad-front);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
-.padS{fill:var(--a-pad-side);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
 .obT{fill:var(--btn2);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
 .obF{fill:var(--accent);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
 .obS{fill:var(--link);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round}
@@ -94,13 +86,6 @@
 #whap{font-weight:700;font-size:20px;fill:var(--heading);font-family:var(--font-body)}
 
 
-.acc{fill:var(--cb,var(--heading))}
-.dk{fill:var(--cl,var(--btn))}
-.lt{fill:var(--bg)}
-.pk{fill:var(--btn)}
-.ink{fill:var(--ey,var(--sage))}
-.pupil{fill:var(--heading)}
-.red{fill:var(--error)}
 /* the canvas with the animals lies over the art */
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;border-radius:8px}
 
@@ -126,19 +111,23 @@
 /* the goal above the scene, the coach line below it */
 .goal{margin:12px 0 8px;font-size:1.15rem;font-weight:700;line-height:1.35;color:var(--heading);min-height:1.35em}
 #coach{margin:8px 0 0;font-size:1.05rem;line-height:1.4;color:var(--heading);min-height:2.8em}
-/* the level's button floats in a top corner of the scene */
-.toolbar{--ts:76px;--ic:34px;position:absolute;top:8px;right:8px;z-index:4;display:flex;gap:8px;pointer-events:none}
-.toolbar.left{right:auto;left:8px}
-.tool{pointer-events:auto;position:relative;width:var(--ts);height:var(--ts);min-height:var(--ts);padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--card);color:var(--heading);border:2px solid var(--sage);border-radius:12px;overflow:hidden;box-shadow:var(--cat-shadow-tool)}
-.tool .ic{width:var(--ic);height:var(--ic);stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;border-radius:0}
-.tool .tl{font-size:.88rem;line-height:1.05}
-.tool.wide{width:auto;min-width:var(--ts);padding:2px 12px}
-.tool:hover{background:var(--btn2)}
-.tool[aria-disabled="true"]>*{opacity:.4}
-.tool[aria-disabled="true"]{cursor:not-allowed}
-.tool[aria-disabled="true"]:hover{background:var(--card)}
+/* the hand and the bench: a canvas over the meters. The things on them are also buttons, for the
+   keyboard; the pointer goes through them to the scene */
+#cv,#cv2{height:auto;bottom:auto;aspect-ratio:var(--ar)}
+#cv2{position:absolute;left:0;top:0;width:100%;display:block;pointer-events:none;border-radius:8px;z-index:5}
+#m{user-select:none;-webkit-user-select:none}
+.scene.hand{cursor:none;touch-action:none;user-select:none;-webkit-user-select:none}
+:where(main) .thing{position:absolute;left:0;top:0;z-index:6;pointer-events:none;border:0;background:none;padding:0;display:flex;align-items:flex-end;justify-content:center;font-weight:700;font-size:.95rem;line-height:1.2;color:var(--heading);white-space:nowrap}
+.thing.free{border-radius:12px;z-index:4}
+:where(main) button#runBtn{position:absolute;left:50%;top:44%;z-index:7;transform:translateX(-50%);white-space:nowrap}
+/* the introduction, over the whole scene */
+#intro{margin-top:8px}#intro h2{font-size:clamp(1.9rem,5.4vw,2.8rem);line-height:1.1;margin:0 0 12px}
+#intro p{margin:0 0 12px;font-size:1.1rem;max-width:44em}
+#intro .row{justify-content:flex-start;margin:4px 0 0}
+#intro.out{opacity:0;transition:opacity var(--t-short) var(--ease-leave)}
+.intro-on .scene{max-width:max(300px,calc((100vh - 430px)*var(--ar)))}
 /* the strength meters: HTML over the scene, placed by meters.js */
-.meter{position:absolute;left:0;top:0;z-index:3;width:148px;padding:4px 10px 6px;background:var(--bg);color:var(--heading);border:2px solid var(--heading);border-radius:12px;pointer-events:none;opacity:0;transition:opacity var(--t-short) var(--ease-leave)}
+.meter{position:absolute;left:0;top:0;z-index:3;min-width:148px;white-space:nowrap;padding:4px 10px 6px;background:var(--bg);color:var(--heading);border:2px solid var(--heading);border-radius:12px;pointer-events:none;opacity:0;transition:opacity var(--t-short) var(--ease-leave)}
 .meter.open{opacity:1;transition:opacity .35s var(--ease-arrive)}
 .meter .mlab{display:block;font-weight:700;font-size:1rem;line-height:1.3}
 .meter .mbar{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:2px 0 3px}
@@ -194,14 +183,14 @@
 .qfb .qv{font-weight:700;color:var(--heading);font-size:1.05rem}
 .qfb .qy,.qfb .qw{margin-top:4px}
 @media (max-width:600px){
-  .toolbar{--ts:60px;--ic:26px;top:4px;right:4px}.toolbar.left{left:4px}.tool .tl{font-size:.78rem}
+  :where(main) .thing{font-size:.8rem;line-height:1}
   .levels{gap:4px}.levels .lvt{display:none}.levels .fin .lvt{display:inline}.levels .fin .lvn:empty{display:none}
   :where(main) .levels .lv{padding:4px;gap:4px;font-size:.9rem}.levels li{flex:1 0 40px}.levels li:last-child{flex:1 0 60px}
-  /* small screens: the station's meter is a row under the scene */
-  .meter.station{position:static;transform:none!important;width:auto;margin:6px 0 0;display:grid;grid-template-columns:auto minmax(72px,1fr) auto;align-items:center;gap:8px;padding:4px 10px}
-  .meter.station:not(.open){display:none}
-  .meter.station .mbar{margin:0}
-  .meter{width:112px;padding:2px 7px 4px;border-radius:10px}.meter .mlab{font-size:.85rem}.meter .mword{font-size:.8rem}.meter .mbar span{height:9px;border-width:1.5px}
+  /* small screens: the stations' meters are rows under the scene */
+  .meter.station,.meter.second{position:static;transform:none!important;width:auto;margin:6px 0 0;display:grid;grid-template-columns:auto minmax(72px,1fr) auto;align-items:center;gap:8px;padding:4px 10px}
+  .meter.station:not(.open),.meter.second:not(.open){display:none}
+  .meter.station .mbar,.meter.second .mbar{margin:0}
+  .meter{min-width:112px;padding:2px 7px 4px;border-radius:10px}.meter .mlab{font-size:.85rem}.meter .mword{font-size:.8rem}.meter .mbar span{height:9px;border-width:1.5px}
   main>.card{padding:8px}.goal{font-size:1.05rem}#coach{font-size:1rem;min-height:4.2em}
 }
 @media (max-width:360px){.levels .fin .lvn{display:none}}

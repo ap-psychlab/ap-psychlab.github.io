@@ -1,4 +1,4 @@
-/* Condition the Cat: the ?dev panel (APP.debug): start any level, finish the one running, and
+/* Operant Conditioning Lab: the ?dev panel (APP.debug): start any level, finish the one running, and
  * play any animal's move.
  */
 (function(){

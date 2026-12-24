@@ -1,17 +1,19 @@
-/* Condition the Cat: level 1, the pigeon and the wall switch.
- * The pigeon pecks the switch, spins and flaps on its own. Food strengthens whatever it was doing
- * when the food came (or had just done: config.LEARN.CREDIT). At the top rung of pecking the level
- * is done.
+/* Operant Conditioning Lab: level 1, the pigeon and the wall switch.
+ * The pigeon pecks the switch, spins and flaps on its own. Seed tossed into its section strengthens
+ * whatever it was doing when the seed left the hand (or had just done: config.LEARN.CREDIT). At the
+ * top rung of pecking the level is done.
  * What if?: a feeder drops food on a timer, whatever the pigeon does.
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,CFG=APP.config,$=APP.$,crew=APP.crew,stage=APP.stage,tools=APP.tools,meters=APP.meters,learning=APP.learning,coach=APP.coach,rand=APP.rand,clamp=APP.clamp,art=APP.rig.art;
+var APP=window.APPSYCH_CAT,CFG=APP.config,$=APP.$,crew=APP.crew,stage=APP.stage,hand=APP.hand,meters=APP.meters,learning=APP.learning,coach=APP.coach,rand=APP.rand,clamp=APP.clamp;
 /* scene units and seconds */
 var N={
-  SPOT:70, EAT:68, HOME:[64,86],   /* where the pigeon pecks from, eats from, and does anything else */
-  DISH:[97,614], DROP:[97,470,506],   /* where the food lands; where it falls from: its x, the top of the view, the feeder's mouth */
-  METER:[40,528], WAIT:.95, DONE_WAIT:1.1, LINE_WAIT:.9,
+  SPOT:73, HOME:[64,88], Y:606,    /* where the pigeon pecks from, and does anything else */
+  BEAK:29, WALK:[44,90],           /* how far in front of it it eats, and how far it goes for that */
+  WALLS:[12,108], FLOOR:[608,621], G:640,
+  FEED:[99,470,508], EAT:70,       /* the feeder: its x, the top of the view, its mouth; where the pigeon eats from it */
+  METER:[42,528], WAIT:.95, DONE_WAIT:1.1, LINE_WAIT:.9,
   WEIGHT:[1,4,14,60]               /* how likely each behavior is to come next, by its rung */
 };
 var W={PERIOD:5, FIRST:4.3, FOODS:4, LEAD:.6};   /* the timed feeder: seconds between foods, the first one, how many, and how far into a spin the food lands (0 to 1) */
@@ -19,15 +21,16 @@ var TOP=CFG.LEARN.TOP,IDS=['peck','spin','flap'],
     B={peck:{n:'Pecking the switch',ing:'pecking the switch'},spin:{n:'Spinning',ing:'spinning'},flap:{n:'Flapping',ing:'flapping'}};
 var S={
   GOAL:'Goal: train the pigeon to peck the switch.',
-  START:'The pigeon pecks, spins and flaps on its own. Press Food right after it pecks the switch.',
-  UP:['','The food came right after the peck, so the pigeon is a little more likely to peck the switch.','More food for pecking. The pigeon pecks the switch often now.','The pigeon pecks the switch almost every time.'],
-  OTHER:'That food came right after {ing}, so the pigeon does that more now. Wait for a peck at the switch.',
-  NONE:'That food came while the pigeon was {o}, so nothing got stronger. Press Food right after a peck.',
+  HINT:'Click or tap the seed to take a pinch, then click or tap to toss it. You can also drag it and throw. With a keyboard, press 1 to take seed, and 1 again to toss it.',
+  START:'The pigeon pecks, spins and flaps on its own. Take a pinch of seed, and toss it to the pigeon right after it pecks the switch.',
+  UP:['','The seed came right after the peck, so the pigeon is a little more likely to peck the switch.','More seed for pecking. The pigeon pecks the switch often now.','The pigeon pecks the switch almost every time.'],
+  OTHER:'That seed came right after {ing}, so the pigeon does that more now. Wait for a peck at the switch.',
+  NONE:'That seed came while the pigeon was {o}, so nothing got stronger. Toss it right after a peck.',
   WI:['A feeder drops food every few seconds, whatever the pigeon is doing.','The pigeon happened to be spinning when the food came.','It spins more now, so the next food lands on a spin too.','The spin never brought the food. The timer did.']
 };
 var a,ctx,st,grains=[],wi=null;
 var feeder={
-  show:function(){$('#fdAt').setAttribute('transform','translate('+N.DROP[0]+' '+(N.DROP[1]+10)+') scale(.44)');feeder.time(0);$('#feeder').classList.add('on')},
+  show:function(){$('#fdAt').setAttribute('transform','translate('+N.FEED[0]+' '+(N.FEED[1]+10)+') scale(.44)');feeder.time(0);$('#feeder').classList.add('on')},
   hide:function(){$('#feeder').classList.remove('on','drop')},
   time:function(p){var C=2*Math.PI*13;$('#fdRing').setAttribute('stroke-dasharray',(C*p).toFixed(2)+' '+C.toFixed(2))},
   open:function(){var e=$('#feeder');e.classList.add('drop');setTimeout(function(){e.classList.remove('drop')},350)}
@@ -55,63 +58,73 @@ function ended(b){
 }
 function next(b){
   b=b||pick();st.idle=0;
-  if(b==='peck')a.walk(N.SPOT,{face:-1,done:function(){perform('peck')}});
-  else a.walk(APP.lerp(N.HOME[0],N.HOME[1],rand()),{face:-1,done:function(){perform(b,b==='spin'&&learning.rung('spin')>1?2:1)}});
+  if(b==='peck')a.walk(N.SPOT,{face:-1,y:N.Y,done:function(){perform('peck')}});
+  else a.walk(APP.lerp(N.HOME[0],N.HOME[1],rand()),{face:-1,y:N.Y,done:function(){perform(b,b==='spin'&&learning.rung('spin')>1?2:1)}});
 }
-/* the food falls into the dish; the pigeon drops what it's doing and goes to eat */
-function feed(y0,then){
-  var i;st.eating=true;st.act=null;st.last=null;st.ago=9;meters.now('station',false);
-  a.stop();stage.hold('buttonPressed',false);stage.click(false);a.P.roll=0;
-  for(i=0;i<7;i++)grains.push({x:N.DISH[0]-7+i*2.3+(i%2),y:y0-i*5,to:N.DISH[1]-2-(i%3)*1.6,gone:false});
-  a.walk(N.EAT,{face:1,speed:78,done:function(){
-    a.go('eat',{bite:function(k){grains.forEach(function(g,i){if(i<=k*1.4)g.gone=true})},done:function(){grains=[];st.eating=false;st.idle=0;st.wait=.5;if(then)then()}});
+/* it drops what it was doing and goes to eat at x */
+function eat(x,face){
+  a.walk(x,{face:face,y:N.Y,speed:84,done:function(){
+    a.go('eat',{bite:function(k){grains.forEach(function(g,i){if(i<=k*1.4)g.gone=true})},done:function(){grains=[];st.eating=false;st.idle=0;st.wait=.5}});
   }});
+}
+function drop(){
+  st.eating=true;st.act=null;st.last=null;st.ago=9;meters.now('station',false);
+  a.stop();stage.hold('buttonPressed',false);stage.click(false);a.P.roll=0;
+}
+function grain(x,y,vx,vy,to){grains.push({x:x,y:y,vx:vx,vy:vy,to:to,rest:false,gone:false})}
+function fall(dt){
+  grains.forEach(function(g){
+    if(g.rest)return;
+    g.vy+=N.G*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;
+    if(g.x<N.WALLS[0]||g.x>N.WALLS[1]){g.vx*=-.4;g.x=clamp(g.x,N.WALLS[0],N.WALLS[1])}
+    if(g.y>=g.to&&g.vy>0){g.y=g.to;if(g.vy<90)g.rest=true;g.vy*=-.25;g.vx*=.35}
+  });
 }
 function doing(){return st.act||(st.ago<CFG.LEARN.CREDIT?st.last:null)}
 var level={
-  n:1,actor:'pigeon',goal:S.GOAL,tools:[{id:'food',label:'Food'}],
+  n:1,actor:'pigeon',goal:S.GOAL,hint:S.HINT,
+  items:function(){var v=CFG.VIEW.LEVEL[1];return[{id:'seed',kind:'dose',label:'Seed',x:158,y:v.y+v.h-20,w:32,h:24}]},
+  target:function(){return{x:a.P.x,y:a.P.y-46}},
   start:function(c){ctx=c;wi=null;feeder.hide();fresh();coach.say(S.START)},
   stop:function(){feeder.hide();wi=null;grains=[]},
   tick:function(dt){
-    grains.forEach(function(g){if(g.y<g.to)g.y=Math.min(g.to,g.y+dt*300)});
-    st.ago+=dt;
+    fall(dt);st.ago+=dt;
     if(wi){timed(dt);return}
+    if(st.eating==='wait'&&grains.every(function(g){return g.rest})){
+      var x=grains.reduce(function(s,g){return s+g.x},0)/grains.length,f=x-N.BEAK>=N.WALK[0]?1:-1;st.eating=true;
+      eat(clamp(x-f*N.BEAK,N.WALK[0],N.WALK[1]),f);
+    }
     if(a.st==='idle'&&!st.eating&&st.over!==true){
       st.idle+=dt;
       if(st.over==='show'){if(st.idle>.5&&!st.shown){st.shown=true;next('peck')}}
       else if(st.idle>st.wait)next();
     }
   },
-  tool:function(){
-    if(st.eating||st.over)return;
-    var b=doing(),o=a.st==='walk'?'walking':'standing still',r;
-    tools.enable('food',false);
-    feed(N.DROP[1],function(){tools.enable('food',true)});
-    if(!b){ctx.after(N.LINE_WAIT,function(){coach.say(S.NONE.replace('{o}',o))});return}
+  use:function(id,o){
+    if(st.eating||st.over)return false;
+    var b=doing(),was=a.st==='walk'?'walking':'standing still',r,i,x=clamp(o.x,N.WALLS[0]+6,N.WALLS[1]-6),vx=o.x>N.WALLS[1]?Math.min(o.vx,-60):o.vx;
+    drop();st.eating='wait';
+    for(i=0;i<8;i++)grain(clamp(o.x,N.WALLS[0],N.WALLS[1])-3+rand()*6,Math.min(o.y,600)-rand()*5,vx*(.85+rand()*.3)+(rand()-.5)*36,o.vy*(.85+rand()*.3)-rand()*30,N.FLOOR[0]+rand()*(N.FLOOR[1]-N.FLOOR[0]));
+    if(!b){ctx.after(N.LINE_WAIT,function(){coach.say(S.NONE.replace('{o}',was))});return}
     r=learning.hit(b,1);
-    if(b==='peck'&&r.to===TOP){st.over='show';tools.show([])}
+    if(b==='peck'&&r.to===TOP){st.over='show';hand.on(false)}
     ctx.after(CFG.METER.WAIT,function(){
       if(b==='peck'){meters.set('station',r.to);if(r.to===TOP)meters.full()}
       else{meters.side(B[b].n,r.from);meters.set('side',r.to)}
       ctx.after(N.LINE_WAIT,function(){coach.say(b==='peck'?S.UP[r.to]:S.OTHER.replace('{ing}',B[b].ing))});
     });
   },
-  draw:function(c,front){
-    if(front)return;
-    var x=N.DISH[0],y=N.DISH[1];
-    c.fillStyle=art('metal-lt');c.strokeStyle=art('ink');c.lineWidth=1.2;c.beginPath();c.moveTo(x-11,y-2.5);c.lineTo(x+11,y-2.5);c.lineTo(x+8,y+2.5);c.lineTo(x-8,y+2.5);c.closePath();c.fill();c.stroke();
-    grains.forEach(function(g){if(!g.gone)stage.grain(c,g.x,g.y)});
-  },
+  draw:function(c,front){if(front)grains.forEach(function(g){if(!g.gone)stage.grain(c,g.x,g.y)})},
   /* the timed feeder. The pigeon's turns are timed so each food lands part-way through a spin. */
   whatIf:function(done){
-    fresh();tools.show([]);meters.hide('station');
+    fresh();meters.hide('station');
     wi={t:0,next:W.FIRST,n:0,done:done,pecked:false,last:false};feeder.show();coach.say(S.WI[0]);
   },
   cards:function(){
     return[
       {title:'The pigeon learned to peck the switch',text:[
-        'Food came right after a peck, so the pigeon pecked more. A behavior followed by something good gets repeated. That’s the **law of effect**.',
-        'Giving something pleasant after a behavior, so that the behavior happens more, is **positive reinforcement**. The timing matters: the food strengthens whatever the pigeon just did.'],next:'Continue'},
+        'Seed came right after a peck, so the pigeon pecked more. A behavior followed by something good gets repeated. That’s the **law of effect**.',
+        'Giving something pleasant after a behavior, so that the behavior happens more, is **positive reinforcement**. The timing matters: the seed strengthens whatever the pigeon just did.'],next:'Continue'},
       {title:'What if…',text:['What if a feeder dropped food every few seconds, no matter what the pigeon was doing? Make a prediction, then watch.'],
         ask:[
           {t:'The pigeon would stop doing much of anything. Free food takes no work.',ok:false,why:'It didn’t slow down. It picked up a habit: spinning.'},
@@ -130,7 +143,8 @@ function timed(dt){
   if(wi.n<W.FOODS&&wi.t>=wi.next){
     wi.n++;wi.next+=W.PERIOD;feeder.open();
     var b=doing(),h;
-    feed(N.DROP[2]);
+    drop();for(var i=0;i<7;i++)grain(N.FEED[0]-3+rand()*6,N.FEED[2]-i*3,(rand()-.5)*24,60,613+rand()*7);
+    eat(N.EAT,1);
     if(b){h=learning.hit(b,1);ctx.after(CFG.METER.WAIT,function(){meters.side(B[b].n,h.from);meters.set('side',h.to);ctx.after(N.LINE_WAIT,function(){coach.say(S.WI[h.to])})})}
     return;
   }

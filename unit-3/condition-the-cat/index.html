@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Condition the Cat · AP Psych Lab</title>
+<title>Operant Conditioning Lab · AP Psych Lab</title>
 <script src="../../shared/theme-init.js"></script>
 <link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
@@ -22,7 +22,7 @@
 <script src="engine.js" defer></script>
 <script src="machine.js" defer></script>
 <script src="stage.js" defer></script>
-<script src="tools.js" defer></script>
+<script src="hand.js" defer></script>
 <script src="game.js" defer></script>
 <script src="meters.js" defer></script>
 <script src="coach.js" defer></script>
@@ -41,17 +41,25 @@
 <nav class="sitebar" aria-label="Site"></nav>
 <header class="topbar" data-interactive="condition-the-cat">
   <div class="topbar-inner">
-    <div class="brand"><h1>Condition the Cat</h1></div>
+    <div class="brand"><h1>Operant Conditioning Lab</h1></div>
   </div>
 </header>
 
 <main>
+  <section id="intro" hidden>
+    <h2>Escape the Skinner Box!</h2>
+    <p>In the 1930s, B. F. Skinner built a box to study how animals learn. Inside, whatever an animal did had a consequence: press the lever, get food. We call it a <strong>Skinner box</strong>.</p>
+    <p>A pigeon, a dog, a cat and a robot are locked in one, with a very odd machine. If each of them does its job, the machine opens the door. You can’t tell them what to do. All you can change is what happens right after they do something.</p>
+    <div class="row"><button class="primary" id="goBtn" type="button">Start</button></div>
+  </section>
+  <section id="play" hidden>
   <div class="strip"><nav aria-label="Levels"><ol class="levels" id="levels"></ol></nav><button class="icon-btn" type="button" id="overBtn" aria-label="Start over" title="Start over"></button></div>
   <p class="goal" id="goal" aria-live="polite"></p>
+  </section>
 
   <div class="card">
     <div class="scene" id="scene" data-theme="light">
-    <svg id="m" viewBox="0 0 900 660" role="img" aria-label="A cage room with a chain-reaction machine. Along the floor are four sections: a pigeon by a wall switch, a cat on a switch pad, a dog by a crank, and a robot by a see-saw that carries a cannon. A padlocked door is on the right.">
+    <svg id="m" viewBox="0 0 900 660" role="img" aria-label="A cage room with a chain-reaction machine. Along the floor are four sections: a pigeon by a wall switch, a dog by a blue wire, a cat between a crank and a potted plant, and a robot by a see-saw that carries a cannon. A padlocked door is on the right.">
 
       <defs>
         <g id="sail"><line x1="0" y1="0" x2="36" y2="0" style="stroke:var(--a-stock);stroke-width:3.4;stroke-linecap:round"/><rect x="9" y="-14" width="26" height="12.5" rx="1" style="fill:var(--a-sail);stroke:var(--a-frame);stroke-width:2"/><path d="M15.5 -14V-1.5M22 -14V-1.5M28.5 -14V-1.5M9 -7.7H35" style="fill:none;stroke:var(--a-frame);stroke-width:1.1"/></g>
@@ -66,8 +74,8 @@
         <path d="M18 0V584M54 0V584M90 0V584M126 0V584M162 0V584M198 0V584M234 0V584M270 0V584M306 0V584M342 0V584M378 0V584M414 0V584M450 0V584M486 0V584M522 0V584M558 0V584M594 0V584M630 0V584M666 0V584M702 0V584M738 0V584M774 0V584M810 0V584M846 0V584M882 0V584" style="stroke-width:6.5;opacity:.55"/>
         <path d="M0 8H900" style="stroke-width:12;opacity:.8"/><path d="M0 300H900" style="stroke-width:5;opacity:.45"/>
       </g>
-      <rect y="584" width="900" height="76" style="fill:var(--card)"/>
-      <path d="M0 606H900M0 630H900M0 654H900" style="fill:none;stroke:var(--border);stroke-width:2"/>
+      <rect y="584" width="900" height="140" style="fill:var(--card)"/>
+      <path d="M0 606H900M0 630H900M0 654H900M0 678H900" style="fill:none;stroke:var(--border);stroke-width:2"/>
       <line x1="0" y1="584" x2="900" y2="584" stroke="var(--border)" stroke-width="2"/>
 
       <!-- gear train from the ground crank up to the fan (behind the ramps) -->
@@ -100,7 +108,7 @@
       <!-- wires: dark insulation edge, coloured core, light highlight, clips; the glow paths carry the surge -->
       <g id="wires" aria-hidden="true">
         <g id="w1"><path id="w1p" class="wo" stroke-width="8" d="M27 538 V104"/><path class="wi" stroke-width="5.2" style="stroke:var(--a-wire1)" d="M27 538 V104"/><path class="wh" stroke-width="1.4" style="stroke:var(--a-wire1-hi)" transform="translate(-1.3 0)" d="M27 538 V104"/><path id="lit1" class="lit" d="M27 538 V104"/></g>
-        <g id="w2"><path id="w2p" class="wo" stroke-width="8" d="M129 572 H128 Q122 572 122 566 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/><path class="wi" stroke-width="5.2" style="stroke:var(--a-wire2)" d="M129 572 H128 Q122 572 122 566 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/><path class="wh" stroke-width="1.4" style="stroke:var(--a-wire2-hi)" transform="translate(-1 -1)" d="M129 572 H128 Q122 572 122 566 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/><path id="lit2" class="lit" d="M129 572 H128 Q122 572 122 566 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/></g>
+        <g id="w2"><path id="w2p" class="wo" stroke-width="8" d="M318 554 V571 Q318 577 312 577 H128 Q122 577 122 571 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/><path class="wi" stroke-width="5.2" style="stroke:var(--a-wire2)" d="M318 554 V571 Q318 577 312 577 H128 Q122 577 122 571 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/><path class="wh" stroke-width="1.4" style="stroke:var(--a-wire2-hi)" transform="translate(-1 -1)" d="M318 554 V571 Q318 577 312 577 H128 Q122 577 122 571 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/><path id="lit2" class="lit" d="M318 554 V571 Q318 577 312 577 H128 Q122 577 122 571 V506 Q122 500 116 500 H77 Q71 500 71 494 V486"/></g>
         <g id="clips">
           <rect class="clip" x="20" y="468" width="14" height="5" rx="1.5"/><circle class="scr" cx="22.5" cy="470.5" r="1.1"/><circle class="scr" cx="31.5" cy="470.5" r="1.1"/>
           <rect class="clip" x="20" y="360" width="14" height="5" rx="1.5"/><circle class="scr" cx="22.5" cy="362.5" r="1.1"/><circle class="scr" cx="31.5" cy="362.5" r="1.1"/>
@@ -117,19 +125,8 @@
       <path id="spc" fill="none" stroke="var(--btn)" stroke-width="3" stroke-linejoin="round"/>
       <rect id="spp" y="77" width="4" height="18" rx="1" style="fill:var(--accent);stroke:var(--heading);stroke-width:1.5"/>
 
-      <!-- switch pad: same oblique slab as the ramps (top, front, side), paw print on top; the whole slab sinks when pressed -->
-      <polygon class="ssh" points="150,577 290,577 304,584 164,584"/>
-      <g id="pad">
-        <line x1="144" y1="572" x2="153" y2="572" style="stroke:var(--a-ink);stroke-width:3;stroke-linecap:round"/>
-        <polygon class="padS" points="290,566 297,555 297,566 290,577"/>
-        <polygon class="padF" points="150,566 290,566 290,577 150,577"/>
-        <polygon class="padT" points="150,566 290,566 297,555 157,555"/>
-        <line x1="151.5" y1="567.6" x2="288.5" y2="567.6" style="stroke:var(--bg);stroke-width:1.5;stroke-linecap:round;opacity:.5"/>
-        <use href="#pawsym" class="pawf" transform="matrix(1.2 0 -.45 .55 224 563)" opacity=".45"/>
-      </g>
-      <!-- pad junction box: wire 2 starts here -->
-      <rect x="131" y="562" width="14" height="18" rx="3" style="fill:var(--a-metal-dk);stroke:var(--heading);stroke-width:1.5"/>
-      <rect x="127" y="567" width="7" height="10" rx="2" style="fill:var(--a-metal-lt);stroke:var(--heading);stroke-width:1.2"/><circle class="scr" cx="130.5" cy="572" r="1.4"/>
+      <!-- the outlet on the wall where the blue wire starts -->
+      <g id="outlet"><rect x="306" y="526" width="24" height="30" rx="4" style="fill:var(--a-metal-lt);stroke:var(--heading);stroke-width:2"/><path d="M313 535V541M323 535V541" style="fill:none;stroke:var(--a-ink);stroke-width:2.4;stroke-linecap:round"/><rect x="312" y="546" width="12" height="10" rx="2" style="fill:var(--a-metal-dk);stroke:var(--heading);stroke-width:1.4"/></g>
       <!-- switch terminal and spring terminal (wire 1 ends) -->
       <rect x="21" y="535" width="12" height="8" rx="2" style="fill:var(--a-metal-lt);stroke:var(--heading);stroke-width:1.2"/><circle class="scr" cx="27" cy="539" r="1.5"/>
       <rect x="21" y="98" width="12" height="7" rx="2" style="fill:var(--a-metal-lt);stroke:var(--heading);stroke-width:1.2"/><circle class="scr" cx="27" cy="101.5" r="1.4"/>
@@ -285,6 +282,14 @@
       <!-- balloon burst (shown for a moment when the cuckoo's pin pops the balloon) -->
       <g id="popfx" aria-hidden="true" style="display:none"><polygon points="0.0,-34.0 5.4,-20.3 17.0,-29.4 14.8,-14.8 29.4,-17.0 20.3,-5.4 34.0,0.0 20.3,5.4 29.4,17.0 14.8,14.8 17.0,29.4 5.4,20.3 0.0,34.0 -5.4,20.3 -17.0,29.4 -14.8,14.8 -29.4,17.0 -20.3,5.4 -34.0,0.0 -20.3,-5.4 -29.4,-17.0 -14.8,-14.8 -17.0,-29.4 -5.4,-20.3" style="fill:var(--a-spark);stroke:var(--a-ink);stroke-width:3;stroke-linejoin:round"/><text y="6" style="font:700 17px 'Lato',system-ui,sans-serif;fill:var(--a-ink);text-anchor:middle">POP!</text></g>
 
+      <!-- the cat's potted plant; #leaves shake when it is bitten -->
+      <g id="plant" transform="translate(72 0)">
+        <polygon points="504,584 507,563 514,552 511,573" style="fill:var(--a-pot-side);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/><polygon points="476,584 504,584 507,563 473,563" style="fill:var(--a-pot);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/><path d="M478 566 L480 581" style="fill:none;stroke:var(--a-pot-top);stroke-width:2.4;stroke-linecap:round;opacity:.7"/><polygon points="471,556 509,556 516,545 478,545" style="fill:var(--a-pot-top);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/><polygon points="476,554 506,554 511,547 481,547" style="fill:var(--a-soil)"/>
+        <g id="leaves">
+        <g transform="translate(492 550) rotate(-52)"><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 C-5.6,-16.5 -7.0,-6.6 0,0Z" style="fill:var(--a-leaf-bk);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 Q1.4,-11.0 0,0Z" style="fill:var(--a-leaf-dk);opacity:.7"/><path d="M0,-2 Q0.8,-11.0 0,-19.4" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/></g><g transform="translate(497 550) rotate(50)"><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 C-5.6,-16.5 -7.0,-6.6 0,0Z" style="fill:var(--a-leaf-bk);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 Q1.4,-11.0 0,0Z" style="fill:var(--a-leaf-dk);opacity:.7"/><path d="M0,-2 Q0.8,-11.0 0,-19.4" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/></g><g transform="translate(493 551) rotate(-24)"><path d="M0,0 C8.0,-9.0 6.4,-22.5 0,-30.0 C-6.4,-22.5 -8.0,-9.0 0,0Z" style="fill:var(--a-leaf);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C8.0,-9.0 6.4,-22.5 0,-30.0 Q1.6,-15.0 0,0Z" style="fill:var(--a-leaf-dk);opacity:.85"/><path d="M0,-2 Q1.0,-15.0 0,-26.4" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/><path d="M-3.6,-7.5 Q-4.8,-16.5 -1.6,-24.6" style="fill:none;stroke:var(--a-leaf-hi);stroke-width:1.6;stroke-linecap:round;opacity:.8"/></g><g transform="translate(496 551) rotate(22)"><path d="M0,0 C8.0,-8.7 6.4,-21.8 0,-29.0 C-6.4,-21.8 -8.0,-8.7 0,0Z" style="fill:var(--a-leaf);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C8.0,-8.7 6.4,-21.8 0,-29.0 Q1.6,-14.5 0,0Z" style="fill:var(--a-leaf-dk);opacity:.85"/><path d="M0,-2 Q1.0,-14.5 0,-25.5" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/><path d="M-3.6,-7.2 Q-4.8,-16.0 -1.6,-23.8" style="fill:none;stroke:var(--a-leaf-hi);stroke-width:1.6;stroke-linecap:round;opacity:.8"/></g><g transform="translate(494 551) rotate(-3)"><path d="M0,0 C8.5,-10.5 6.8,-26.2 0,-35.0 C-6.8,-26.2 -8.5,-10.5 0,0Z" style="fill:var(--a-leaf);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C8.5,-10.5 6.8,-26.2 0,-35.0 Q1.7,-17.5 0,0Z" style="fill:var(--a-leaf-dk);opacity:.85"/><path d="M0,-2 Q1.0,-17.5 0,-30.8" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/><path d="M-3.8,-8.8 Q-5.1,-19.2 -1.7,-28.7" style="fill:none;stroke:var(--a-leaf-hi);stroke-width:1.6;stroke-linecap:round;opacity:.8"/></g>
+        </g>
+        <polygon points="509,556 516,545 516,552 509,563" style="fill:var(--a-pot-side);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/><rect x="471" y="556" width="38" height="7" rx="1" style="fill:var(--a-pot);stroke:var(--heading);stroke-width:2"/><line x1="473" y1="557.8" x2="507" y2="557.8" style="stroke:var(--a-pot-top);stroke-width:1.4;stroke-linecap:round;opacity:.8"/>
+      </g>
       <!-- the cage's sections: a low mesh panel between neighbors -->
       <g id="pens" aria-hidden="true">
         <g transform="translate(118 0)"><polygon points="-5,660 5,584 5,546 -5,622" style="fill:var(--a-metal-lt);fill-opacity:.45;stroke:var(--heading);stroke-width:1.6;stroke-linejoin:round"/><path d="M-5,647 5,571M-5,634 5,558M0,622V565" style="fill:none;stroke:var(--a-metal-dk);stroke-width:.8;opacity:.6"/><path d="M-5,660V622M5,584V546" style="fill:none;stroke:var(--heading);stroke-width:3;stroke-linecap:round"/></g>
@@ -312,14 +317,17 @@
       <g id="conf"></g>
     </svg>
     <canvas id="cv" aria-hidden="true"></canvas>
-    <div class="toolbar" id="toolbar" role="group" aria-label="Tools"></div>
+    <canvas id="cv2" aria-hidden="true"></canvas>
+    <button class="primary" id="runBtn" type="button" hidden>Start the machine</button>
     <div class="winb" id="winb" hidden aria-hidden="true"><h2>Unlocked!</h2></div>
     </div>
     <p id="say" aria-live="polite"></p>
     <p id="coach" aria-live="polite"></p>
   </div>
-  <p class="hint" id="howLine">Watch what the animal does on its own. Press the button in the scene’s corner right after the behavior you want to change.</p>
+  <div id="under" hidden>
+  <p class="hint" id="howLine"></p>
   <div class="row"><button id="howBtn" type="button">How to play</button></div>
+  </div>
 
   <section class="card" id="dbg" hidden>
     <h2>Debug panel</h2>
@@ -332,15 +340,15 @@
 </main>
 
 <div class="ov" id="ov" hidden>
-  <section class="dlg" id="ovTitle" role="dialog" aria-modal="true" aria-labelledby="ttlH" tabindex="-1" data-mode="title" hidden>
-    <h2 id="ttlH">Condition the Cat</h2>
-    <p class="lead">A pigeon, a cat, a dog and a robot share a cage, and each has one job in the machine that opens the door. Train them one at a time.</p>
+  <section class="dlg" id="ovHow" role="dialog" aria-modal="true" aria-labelledby="howH" tabindex="-1" hidden>
+    <h2 id="howH">How to play</h2>
     <ul class="ins">
       <li>You can’t move an animal yourself. Watch what it does on its own.</li>
-      <li>Press the button in the scene’s corner right after the behavior you want to change. What you do changes whatever the animal just did.</li>
-      <li>The meter shows how often the animal does it. Get it where the goal says to finish the level.</li>
+      <li>Your hand can pick things up. Use one right after the behavior you want to change: it changes whatever the animal just did.</li>
+      <li>Get your hand ready early. What counts is the moment you use the thing.</li>
+      <li>The meters show how often the animal does something. Get them where the goal says to finish the level.</li>
     </ul>
-    <div class="row"><button class="primary" id="ovClose" type="button">Start</button></div>
+    <div class="row"><button class="primary" id="ovClose" type="button">Back to the game</button></div>
   </section>
 
   <section class="dlg" id="ovCheck" role="dialog" aria-modal="true" aria-labelledby="cpStep cpH" tabindex="-1" hidden>

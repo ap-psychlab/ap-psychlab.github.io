@@ -1,4 +1,4 @@
-/* Condition the Cat: what the cat has learned (APP.learning). Pure logic: no page.
+/* Operant Conditioning Lab: what the cat has learned (APP.learning). Pure logic: no page.
  * Each behavior's strength is a rung from 0 to config.LEARN.TOP. A consequence moves the behavior
  * it lands on one rung: up for something that strengthens it, down for something that weakens it.
  *   learning.reset()        forget everything (every level starts fresh)

@@ -1,14 +1,17 @@
-/* Condition the Cat: the cat and the dog (APP.models.cat, APP.models.dog): one four-legged model
+/* Operant Conditioning Lab: the cat and the dog (APP.models.cat, APP.models.dog): one four-legged model
  * with two shapes (SPEC).
- * Its pose: yaw, roll (about its length, lying down), lift, sit, lie, crouch (each 0 to 1), hy, hp,
- * hr (the head's turn, nod and tilt), hx, hu (the head pushed forward, raised), pl, pr (how far
- * each front paw is off the floor, 0 to 1) and pf, pu (where a raised paw goes, from its
- * shoulder), tail (to one side), tup (raised), ear (laid back), mouth (open), kick (legs in the
- * air), walk and ph (the step), lid.
- * a.posture is how it rests: 'stand', 'sit' or 'lie'.
- * Moves: scratch, bat (o.hit()), roll, flinch, cower, sniff, wag, look, eat (o.bite(n)), boop (its
- * nose goes out to o.at(), twice; o.hit()), push (its nose stays on o.at(t), which moves).
- * o.at gives a place as [forward, up] from where its head rests, model units.
+ * Its pose: yaw, roll (about its length, lying down), lift, sit, lie, rear (up on its hind legs), bow
+ * (chest to the floor), crouch (each 0 to 1), hy, hp, hr (the head's turn, nod and tilt), hx, hu (the
+ * head pushed forward, raised), pl, pr (how far each front paw is off the floor, 0 to 1) and pf, pu
+ * (where a raised paw goes, from its shoulder), tail (to one side), tup (raised), ear (laid back),
+ * mouth (open), kick (legs in the air), walk and ph (the step), lid.
+ * a.reach { l, r }: scene points the raised front paws go to instead. a.headPt: the head's place.
+ * a.posture is how it rests: 'stand', 'sit' or 'lie'; a.look [turn, nod, tilt] while it stands idle.
+ * Moves: roll, flinch, cower, sniff, wag, look, eat (o.bite(n)), shake, groom,
+ *   crank  up on its hind legs, both paws pulling a wheel round (o.paw(t, near): each one's place)
+ *   bite   paws on a pot's rim (o.rim: two places), its head darting into the leaves (o.hit(n))
+ *   gnaw   its head down on something along the floor
+ *   play   a play bow, then it bats something on the floor ahead (o.hit(n))
  */
 (function(){
 'use strict';
@@ -19,17 +22,19 @@ var SPEC={
   dog:{L:44,H:35,rC:17.5,rH:15.5,wid:10,widH:9.5,hR:15.5,mL:12.5,mH:7.2,mW:8.2,legW:9,eye:3.4,ea:30,ears:'flop',
     tail:{n:5,seg:6.5,r0:4.6,r1:2.6,a0:55,a1:80},speed:74,pre:'dg-',collar:1}
 };
-function rest(){return{x:0,y:0,s:1,ink:1,yaw:20,roll:0,lift:0,sit:0,lie:0,crouch:0,hy:0,hp:0,hr:0,hx:0,hu:0,pl:0,pr:0,pf:20,pu:0,tail:0,tup:0,ear:0,mouth:0,kick:0,walk:0,ph:0,lid:0}}
+function rest(){return{x:0,y:0,s:1,ink:1,yaw:20,roll:0,lift:0,sit:0,lie:0,rear:0,bow:0,crouch:0,hy:0,hp:0,hr:0,hx:0,hu:0,pl:0,pr:0,pf:20,pu:0,tail:0,tup:0,ear:0,mouth:0,kick:0,walk:0,ph:0,lid:0}}
 function make(S){
   function col(n){return art(S.pre+n)}
   function geo(P){   /* the body's two ends */
     var st=[v(-S.L/2,S.H,0),v(S.L/2,S.H,0)],si=[v(-S.L*.36,S.rH*.92,0),v(S.L*.2,S.H*1.2+S.rC*.3,0)],li=[v(-S.L*.42,S.rH*.84,0),v(S.L*.36,S.rC*.9,0)],
         hip=lerp3(lerp3(st[0],si[0],P.sit),li[0],P.lie),sho=lerp3(lerp3(st[1],si[1],P.sit),li[1],P.lie),dn=P.crouch*S.H*.32*(1-P.lie);
+    if(P.rear){hip=lerp3(hip,v(-S.L*.3,S.H*.98,0),P.rear);sho=lerp3(sho,v(S.L*.2,S.H*.98+S.L*.86,0),P.rear)}
+    if(P.bow){sho=add(sho,v(-2,-S.H*.52*P.bow,0),1)}
     hip[1]+=P.lift-dn*.7;sho[1]+=P.lift-dn;return{hip:hip,sho:sho};
   }
   function draw(c,P,a){
     var G=geo(P),hip=G.hip,sho=G.sho;P.rh=mix(S.rH,S.rC,.5)*.86;
-    var R=rig.frame(P),cy=R.cy,pr=R.pr,dir=R.dir,g,i,k,
+    var R=rig.frame(P),cy=R.cy,pr=R.pr,dir=R.dir,g,i,k,q0,
         d=norm(add(sho,hip,-1)),n=v(-d[1],d[0],0),len=Math.hypot(sho[0]-hip[0],sho[1]-hip[1]),mid=lerp3(hip,sho,.5),
         BODY=col('body'),PALE=col('pale'),DARK=col('dark'),WHITE=art('white'),INK=art('ink');
     function sc(a,k){return[a[0]*k,a[1]*k,a[2]*k]}
@@ -47,14 +52,19 @@ function make(S){
       var off=k>0?0:Math.PI,sw=Math.sin(P.ph+off)*S.H*.42*P.walk,up=Math.max(0,Math.cos(P.ph+off))*5*P.walk,
           sh=add(sho,v(-2,-S.rC*.3,k*S.wid),1),w=k>0?P.pr:P.pl,
           gr=lerp3(lerp3(v(S.L/2+1+sw,up,k*S.wid),v(sho[0]+3,0,k*S.wid),P.sit),v(sho[0]+S.rC+7,2.6,k*S.wid*.95),P.lie),
-          ft=lerp3(gr,add(sh,v(P.pf,P.pu,0),1),w),kk=P.kick;
+          to=a.reach&&(k>0?a.reach.r:a.reach.l),ft,kk=P.kick;
+      if(P.bow)gr=lerp3(gr,v(sho[0]+S.rC+8,2.4,k*S.wid),P.bow);
+      if(P.rear)gr=lerp3(gr,v(sho[0]+S.rC*.9,sho[1]-S.H*.75,k*S.wid*.8),Math.min(1,P.rear*1.6));
+      if(to){to=R.at(to[0],to[1],k*S.wid*.5);i=add(to,sh,-1);q0=Math.hypot(i[0],i[1],i[2]);if(q0>S.H*1.45)to=add(sh,i,S.H*1.45/q0)}
+      ft=lerp3(gr,to||add(sh,v(P.pf,P.pu,0),1),w);
       if(kk){ft[1]-=kk*S.H*.5;ft[0]-=kk*5-Math.sin(a.ph*7+k)*3*kk}
-      g=R.grp(bz+k*cy*13+pr(sh)[2]*.02+(w>.2?14:1.5));
+      g=R.grp(bz+k*cy*13+pr(sh)[2]*.02+(w>.2?(a.act==='groom'?60:14):1.5));
       R.rod(g,sh,ft,S.legW,BODY);R.ell(g,add(ft,v(1.5,0,0),1),[v(S.legW*.72,0,0),v(0,S.legW*.56,0),v(0,0,S.legW*.6)],PALE);
       /* hind */
       sw=Math.sin(P.ph+off+Math.PI)*S.H*.42*P.walk;up=Math.max(0,Math.cos(P.ph+off+Math.PI))*5*P.walk;
       var hj=add(hip,v(0,-S.rH*.3,k*S.widH),1),
           hf=lerp3(lerp3(v(-S.L/2-2+sw,up,k*S.widH),v(hip[0]+S.rH*1.15,2.6,k*(S.widH+3.5)),P.sit),v(hip[0]+S.rH*.75,2.6,k*(S.widH+4.5)),P.lie);
+      if(P.rear)hf=lerp3(hf,v(hip[0]+4+k*2,up,k*S.widH),P.rear);
       if(kk){hf[1]-=kk*S.H*.42;hf[0]+=kk*3+Math.sin(a.ph*7+k+2)*3*kk}
       g=R.grp(bz+k*cy*13+pr(hj)[2]*.02+1);
       if(lieOrSit>.3)R.ell(g,add(hip,v(S.rH*.3,-S.rH*.12,k*S.widH*.8),1),[v(S.rH*.82,0,0),v(0,S.rH*.78,0),v(0,0,S.rH*.6)],BODY);
@@ -72,7 +82,7 @@ function make(S){
     for(i=0;i<T.n;i++)R.rod(g,pts[i],pts[i+1],mix(T.r0,T.r1,i/T.n)*2,i>=T.n-2?col('tip'):BODY);
 
     /* neck and head */
-    var hb=lerp3(lerp3(v(S.rC*.72+S.hR*.3,S.rC*.5+S.hR*.55,0),v(S.rC*.3+S.hR*.2,S.rC*.75+S.hR*.6,0),P.sit),v(S.rC*.62+S.hR*.25,S.hR*.86,0),P.lie),
+    var hb=lerp3(lerp3(v(S.rC*.72+S.hR*.3,S.rC*.5+S.hR*.55,0),v(S.rC*.3+S.hR*.2,S.rC*.75+S.hR*.6,0),Math.max(P.sit,P.rear)),v(S.rC*.62+S.hR*.25,S.hR*.86,0),P.lie),
         hc=add(sho,v(hb[0]+P.hx,hb[1]+P.hu,0),1),nb=add(sho,d,S.rC*.1),
         hy=P.hy*D,hp=P.hp*D,hr=P.hr*D,
         F=v(Math.cos(hp)*Math.cos(hy),Math.sin(hp),Math.cos(hp)*Math.sin(hy)),
@@ -122,25 +132,42 @@ function make(S){
   function pose(a,dt){
     var P=a.P,T=a.T,t=a.t,RM=APP.RM,q,k,pos=a.posture||'stand';
     function Y(y){return a.face>0?y:180-y}
-    T.yaw=Y(22);
+    T.yaw=Y(22);if(a.st!=='act')a.reach=null;
     if(pos==='sit')T.sit=1;else if(pos==='lie')T.lie=1;
     if(a.asleep){T.sit=0;T.lie=1;T.hu=-S.hR*.62;T.hx=3;T.hp=-8;T.tail=0;T.ear=.15;T.lift=RM?0:Math.sin(a.ph*1.6)*.5;a.rate=5;return}
     T.tail=Math.sin(a.ph*(S.collar?7:1.7))*(S.collar?.75:.5);T.tup=S.collar?.3:.1;
     if(a.st==='idle'){
       k=Math.floor(a.ph/1.1)%6;T.hy=[0,24,24,-20,0,10][k]*a.face;T.hp=[0,0,6,0,-6,0][k];
       if(S.collar){T.mouth=.6;T.hr=[0,0,10,0,-8,0][k]}
-      if(a.look){T.hy=a.look[0]*a.face;T.hp=a.look[1]}
+      if(a.look){T.hy=a.look[0];T.hp=a.look[1];T.hr=a.look[2]||0}
       if(a.scared){T.ear=1;T.crouch=1;T.hp=-14;T.hy=0;T.tup=-.6;T.tail=0;T.mouth=0}
     }else if(a.st==='walk'){
       T.yaw=Y(10);T.sit=0;T.lie=0;T.walk=1;P.ph+=a.moved/P.s*.115;a.rate=18;T.lift=RM?0:Math.abs(Math.sin(P.ph))*1.2;T.tup=.5;if(S.collar)T.mouth=.5;
-    }else if(a.act==='scratch'){   /* both front paws, in turn, clawing at something low in front */
-      T.yaw=Y(8);T.sit=0;T.lie=0;T.crouch=.55;T.hp=-22;T.hx=3;T.ear=.2;T.tup=.9;a.rate=20;
-      q=RM?0:Math.sin(t*15);T.pl=clamp(q*1.4+.3,0,1);T.pr=clamp(-q*1.4+.3,0,1);T.pf=S.H*.95+q*2;T.pu=-S.H*.34+Math.abs(q)*6;
-      k=Math.floor(t*15/Math.PI);if(k>a.n){a.n=k;if(a.o.hit)a.o.hit(k)}
-    }else if(a.act==='bat'){       /* sitting up, one paw swats at something overhead */
-      T.sit=1;T.lie=0;T.yaw=Y(16);T.hp=26;T.hu=2;T.ear=0;a.rate=22;T.tup=.6;
-      q=RM?.6:clamp(Math.sin(t*8.5)*1.5,0,1);T.pr=t<a.dur-.25?.35+.65*q:0;T.pf=S.H*.62;T.pu=S.H*.5+q*S.H*.42;
-      k=Math.floor(t*8.5/(2*Math.PI));if(k>=a.n&&q>.9){a.n=k+1;if(a.o.hit)a.o.hit(k)}
+    }else if(a.act==='crank'){     /* up on its hind legs, both front paws pulling the wheel round in turn; o.paw(t, near) gives [x, y] in the scene */
+      T.sit=0;T.lie=0;T.rear=1;T.yaw=Y(14);T.tup=.5;T.tail=RM?.3:Math.sin(t*5)*.6;a.rate=15;
+      q=RM?.6:t;T.pl=T.pr=t<a.dur-.3?1:0;T.hp=-8;T.hx=-3.5;T.hu=RM?5:5+Math.sin(t*12.6)*1.2;T.hr=RM?0:Math.sin(t*6.3)*5;
+      a.reach=a.face>0?{r:a.o.paw(q,true),l:a.o.paw(q,false)}:{l:a.o.paw(q,true),r:a.o.paw(q,false)};
+      if(t>a.dur-.3)T.rear=0;
+    }else if(a.act==='bite'){      /* paws up on the pot's rim, head darting into the leaves; o.rim: where each paw goes */
+      T.sit=0;T.lie=0;T.rear=.72;T.yaw=Y(12);T.tup=.7;T.tail=RM?.3:Math.sin(t*9)*.7;a.rate=19;
+      T.pl=T.pr=t<a.dur-.3?1:0;a.reach=a.face>0?{r:a.o.rim[0],l:a.o.rim[1]}:{l:a.o.rim[0],r:a.o.rim[1]};
+      q=RM?.7:(t*1.9)%1;k=q<.5?0:1;T.hx=k?17:3;T.hu=k?11:15;T.hp=k?-14:8;T.hr=k?12:-8;T.mouth=k?0:.9;
+      if(RM){T.hx=14;T.hr=0;T.mouth=0}
+      k=Math.floor(t*1.9+.5);if(k>a.n){a.n=k;if(a.o.hit&&t<a.dur-.3)a.o.hit(k)}
+      if(t>a.dur-.3){T.rear=0;T.hx=0;T.mouth=0}
+    }else if(a.act==='gnaw'){      /* head down on something along the floor, tugging and shaking it */
+      T.sit=0;T.lie=0;T.bow=.5;T.yaw=Y(10);T.mouth=RM?.3:.25+Math.abs(Math.sin(t*9))*.5;T.ear=.1;T.tup=.8;T.tail=RM?.4:Math.sin(t*13)*.8;a.rate=17;
+      q=RM?0:Math.sin(t*17);T.hp=-34;T.hx=2+q*1.6;T.hu=-S.H*.42;T.hr=q*13;if(t>a.dur-.35){T.bow=0;T.hu=T.hx=T.hp=0}
+    }else if(a.act==='play'){      /* a play bow, then its nose bats something on the floor ahead, twice */
+      T.sit=0;T.lie=0;T.yaw=Y(12);T.mouth=.8;T.tup=1;T.tail=RM?.6:Math.sin(t*17);a.rate=16;
+      q=t<.7?0:RM?.6:clamp(Math.sin((t-.7)*6.6)*1.5,0,1);if(t>a.dur-.35)q=0;T.bow=t<a.dur-.35?.95-q*.25:0;T.hx=q*9;T.hu=-2-q*5;T.hp=-8-q*12;T.hr=q?0:12;
+      k=Math.floor((t-.7)*6.6/(2*Math.PI));if(t>.7&&k>=a.n&&q>.9){a.n=k+1;if(a.o.hit)a.o.hit(k)}
+    }else if(a.act==='groom'){     /* sitting, licking a front paw */
+      T.sit=1;T.lie=0;T.yaw=Y(40);a.rate=11;a.shut=t>.35&&t<a.dur-.35;T.hp=-16;T.hu=-3;q=RM?0:Math.sin(t*9);
+      if(a.face>0){T.pr=1}else{T.pl=1}T.pf=S.H*.98;T.pu=S.H*.36+q*2.4;T.hu+=q*-1.4;T.hy=12*a.face;
+      if(t>a.dur-.3){T.pl=T.pr=0}if(t+dt>=a.dur)a.shut=false;
+    }else if(a.act==='shake'){     /* shakes the water off */
+      T.sit=0;T.lie=0;T.ear=.6;T.tup=-.2;a.rate=34;a.shut=true;T.crouch=.3;T.hr=RM?0:Math.sin(t*38)*26*(1-t/a.dur);T.hy=0;if(t+dt>=a.dur)a.shut=false;
     }else if(a.act==='roll'){      /* flop down, over onto its back, paws in the air, and back */
       q=t/a.dur;T.sit=0;T.lie=1;T.yaw=Y(30);a.rate=10;
       k=q<.2?0:q<.42?ease((q-.2)/.22):q<.74?1:1-ease((q-.74)/.2);k=clamp(k,0,1);
@@ -157,13 +184,6 @@ function make(S){
       T.sit=0;T.lie=0;T.mouth=.9;T.tup=.8;T.tail=RM?.6:Math.sin(t*16);T.hr=RM?8:Math.sin(t*5)*12;T.lift=RM?0:Math.abs(Math.sin(t*7))*3.5;a.rate=22;T.yaw=Y(34);
     }else if(a.act==='look'){      /* stops and looks at something ahead, head to one side */
       T.sit=pos==='sit'?1:0;T.lie=0;T.hr=16;T.hp=-6;T.hx=3;T.mouth=0;T.ear=0;T.yaw=Y(8);
-    }else if(a.act==='boop'){      /* its nose goes out to something ahead, twice */
-      T.sit=0;T.lie=0;T.yaw=Y(6);T.mouth=0;T.tup=.6;a.rate=20;k=a.o.at();
-      q=RM?1:clamp(Math.sin(t*7-.4)*1.6,0,1);if(t>a.dur-.25)q=0;T.hx=k[0]-9*(1-q);T.hu=k[1];T.hp=-4;
-      k=Math.floor((t*7-.4)/(2*Math.PI));if(k>=a.n&&q>.95){a.n=k+1;if(a.o.hit)a.o.hit(k)}
-    }else if(a.act==='push'){      /* its nose stays on a handle ahead and goes round with it */
-      T.sit=0;T.lie=0;T.yaw=Y(6);T.mouth=0;T.tup=.8;T.tail=RM?.5:Math.sin(t*15)*.8;T.hp=-4;a.rate=24;
-      if(t<a.dur-.25){k=a.o.at(t);T.hx=k[0];T.hu=k[1];if(t>.3){P.hx=k[0];P.hu=k[1];a.raw.hx=a.raw.hu=1}}
     }else if(a.act==='eat'){       /* head down to the floor, a few bites */
       T.sit=0;T.lie=0;T.hp=-58;T.hu=-S.H*.86;T.hx=S.hR*.25;a.rate=16;T.tup=.7;
       k=Math.floor(t/.28);T.mouth=RM?.3:(t/.28)%1<.5?.9:0;if(k>=a.n){a.n=k+1;if(a.o.bite)a.o.bite(k)}
@@ -171,8 +191,8 @@ function make(S){
     }
   }
   function ease(p){p=clamp(p,0,1);return p*p*p*(p*(p*6-15)+10)}
-  return{rest:rest,draw:draw,pose:pose,speed:S.speed,rates:{yaw:8,walk:12,lie:6,sit:7,roll:9,kick:9},
-    dur:{scratch:1.9,bat:1.7,roll:3,flinch:.9,cower:4,sniff:2.2,wag:1.6,look:1.6,boop:1.9,push:3,eat:1.5},
+  return{rest:rest,draw:draw,pose:pose,speed:S.speed,rates:{yaw:8,walk:12,rear:9,bow:9,lie:6,sit:7,roll:9,kick:9},
+    dur:{roll:3,flinch:.9,cower:4,sniff:2.2,wag:1.6,look:1.6,eat:1.5,crank:3,bite:2.6,gnaw:3,play:2.5,groom:2.4,shake:.7},
     top:function(P,a){return a.topPt||[P.x,P.y-80*P.s]},
     shadow:function(P){return[S.L*.5+S.rC+P.lie*6,S.rC*.5+P.lie*2,1-clamp(P.lift,0,20)/30]},
     S:S};
