@@ -183,7 +183,7 @@ window.APPSYCH_INTERACTIVES = [
   {
     id: "condition-the-cat",
     title: "Condition the Cat",
-    description: "Train a cat to run a machine using only rewards and punishments, and see operant conditioning and shaping at work.",
+    description: "Train a pigeon, a cat, a dog and a robot to run a machine, and see reinforcement, punishment and shaping at work.",
     path: "unit-3/condition-the-cat/",
     courses: ["ap", "dc-intro", "reg"],
     ced: ["3.8.A.1", "3.8.A.2", "3.8.A.3"], groups: ["operant-conditioning"],
@@ -193,9 +193,9 @@ window.APPSYCH_INTERACTIVES = [
     status: "unlisted",
     image: "", alt: "",
     howTo: [
-      "Lead the cat with the laser pointer. You can't move it directly.",
-      "When the cat does something, use a tool right away. The tool changes whatever the cat just did.",
-      "Fill the meter to finish the level."
+      "You can't move an animal yourself. Watch what it does on its own.",
+      "Press the button in the scene's corner right after the behavior you want to change. It changes whatever the animal just did.",
+      "Get the meter where the goal says to finish the level."
     ]
   },
   {

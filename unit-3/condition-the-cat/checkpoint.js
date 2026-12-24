@@ -1,7 +1,7 @@
 /* Condition the Cat: the cards after a level (APP.checkpoint), in the overlay panel #ovCheck.
  *   checkpoint.open(level, ctx)   shows level.cards(ctx) one by one
  * A card is { title, text: [paragraphs], next: the button's words }. In a paragraph **words** are
- * bold and {cat} is the cat's name.
+ * bold.
  *   With ask: [{ t, why, ok }] it's a prediction: choosing an answer closes the card, plays the
  *   level's whatIf in the scene, and opens the next card, which starts with the verdict on the
  *   choice (its why) and can play the scene again.
@@ -16,7 +16,7 @@ var checkpoint=(function(){
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
   function rich(tag,cls,t){
     var e=el(tag,cls);
-    APP.coach.fill(t).split('**').forEach(function(s,n){if(!s)return;e.appendChild(n%2?el('strong','',s):document.createTextNode(s))});
+    String(t).split('**').forEach(function(s,n){if(!s)return;e.appendChild(n%2?el('strong','',s):document.createTextNode(s))});
     return e;
   }
   function verdict(p){
@@ -40,14 +40,13 @@ var checkpoint=(function(){
   }
   function show(){
     var c=cards[i],last=i===cards.length-1,nx=APP.levels.next();
-    step.textContent='Level '+level.n;
-    h.textContent=APP.coach.fill(c.title);
+    step.textContent='Level '+level.n+': '+APP.config.LEVELS[level.n-1].name;
+    h.textContent=c.title;
     verdict(last?pick:null);
     body.textContent='';c.text.forEach(function(t){body.appendChild(rich('p','',t))});
-    if(last&&!nx)body.appendChild(el('p','hint','That’s the only level so far. More are on the way.'));
     ask(c);
     next.parentNode.hidden=next.hidden=!!c.ask;again.hidden=!(last&&pick);
-    next.textContent=last?(nx?'Next level':'Play this level again'):(c.next||'Continue');
+    next.textContent=last?(nx?(APP.config.LEVELS[nx-1].finale?'To the finale':'Next level'):'Play this level again'):(c.next||'Continue');
     onNext=function(){
       if(!last){i++;show();return}
       var n=nx||level.n;APP.flow.close(true);APP.levels.start(n);

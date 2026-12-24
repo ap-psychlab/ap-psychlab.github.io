@@ -1,21 +1,15 @@
-/* Condition the Cat: the stations and the machine (APP.world, APP.machine).
- *   world.near(x, y), world.zone(id), world.anchor(id)   the stations' zones (config.ANCHORS, ZONE)
- *   machine   the Rube Goldberg machine: its art, a run from the wall switch to the lock, and
- *             what the cat's actions do to it. run(n), reset(), tick(dt), catEvent(name, on, t),
- *             abort(n, msg), onPhase(fn), onRunEnd(fn), results(), lastRun(), state(), runNo(),
- *             live(on) (false: the switch flips but starts nothing), setWhy(fn), plank(angle), plankAngle(), plankY(x), toggle, info().
- * Timing is config.MACHINE. The cat is loaded after this file, so it is read as APP.cat when a
- * function runs.
+/* Condition the Cat: the machine (APP.machine): its art, a run from the wall switch to the lock,
+ * and what the animals' actions do to it. run(n), reset(), tick(dt), catEvent(name, on, t),
+ * abort(n, msg), onPhase(fn), onRunEnd(fn), results(), lastRun(), state(), runNo(),
+ * live(on) (false: the switch flips but starts nothing), setWhy(fn), plank(angle), plankAngle(),
+ * plankY(x), crankA() (the crank's angle, degrees), toggle, info().
+ * catEvent's names: buttonPressed, onPad, crankTurn, seesawPressed. APP.held says which of the four
+ * are held down now (stage.js); 'actionEnd' on the bus says the machine is done with one.
+ * Timing is config.MACHINE.
  */
 (function(){
 'use strict';
 var APP=window.APPSYCH_CAT,clamp=APP.clamp,CFG=APP.config,bus=APP.bus;
-/* ================= world (stations) ================= */
-var world=(function(){
-  function zone(k){var a=CFG.ANCHORS[k],Z=CFG.ZONE;return{x0:a.x-a.w/2,x1:a.x+a.w/2,y0:a.top!==undefined?a.top:Z.top,y1:a.bottom!==undefined?a.bottom:Z.bottom}}
-  function near(x,y){var o=[],A=CFG.ANCHORS,k,z;for(k in A){z=zone(k);if(x>=z.x0&&x<=z.x1&&y>=z.y0&&y<=z.y1)o.push(k)}return o}
-  return{near:near,zone:zone,anchor:function(id){return CFG.ANCHORS[id]}};
-})();
 
 /* ================= machine (art, a run and its timing) ================= */
 var machine=(function(){
@@ -88,12 +82,12 @@ $('#ramps').innerHTML=R.concat([[555,368,690,382],[342,510,482,510]]).map(functi
     '<line class="shl" x1="'+x1+'" y1="'+(y1+1.5)+'" x2="'+x2+'" y2="'+(y2+1.5)+'"/>';
 }).join('');
 
-var names=['Cat flips the wall switch','Cat lies on the switch pad','Cat turns the gear crank','Cat presses the see-saw (unticked: shot too flat)'];
+var names=['The wall switch','The switch pad','The crank','The see-saw'],stepsEl=$('#steps')||document.createElement('ul');
 var rows=[];
 names.forEach(function(n,i){
   var li=document.createElement('li');
   li.innerHTML='<label class="r"><input type="checkbox" class="tg" checked><span class="n">'+(i+1)+'</span><span class="nm">'+n+'</span><span class="st">✓ Succeeds</span><span class="res"></span></label>';
-  $('#steps').appendChild(li);
+  stepsEl.appendChild(li);
   var inp=li.querySelector('input'),st=li.querySelector('.st');
   inp.addEventListener('change',function(){st.textContent=inp.checked?'✓ Succeeds':'✕ Fails'});
   rows.push({inp:inp,res:li.querySelector('.res')});
@@ -103,7 +97,7 @@ var live=false;   /* whether the wall switch starts a run (and the machine repor
 function say(t){if(live)$('#say').textContent=t}
 function now(){return performance.now()/1000}
 
-/* ---- runtime state (everything the cat can change) ---- */
+/* ---- runtime state (everything the animals can change) ---- */
 var MC=CFG.MACHINE,PT=MC.PLANK.rest,phaseCbs=[],runCbs=[],lastRun=null,windOn=0,
     runSeq=0,whyFn=null;   /* runSeq numbers each run; whyFn(i) adds the reason to a failed step's message */
 function newState(){return{state:'idle',step:0,res:[null,null,null,null],t:{},btnOn:false,padOn:false,crankOn:false,seesawOn:false,
@@ -198,11 +192,10 @@ function applyFlags(){
   $('#pad').setAttribute('transform',M.padOn?'translate(0 4)':'');
   updPT();
 }
-function syncCat(){   /* after a reset, pick up whatever the cat is still doing */
-  var c=APP.cat,s=c&&c.state&&c.state(),a=s&&s.act&&s.act.stage==='on'?s.act.name:'';
-  M.btnOn=a==='pressButton';M.padOn=a==='lieOnPad';M.crankOn=a==='pawCrank';M.seesawOn=a==='pressSeesaw';applyFlags();
+function syncCat(){   /* after a reset, pick up whatever is still held down */
+  var h=APP.held||{};M.btnOn=!!h.buttonPressed;M.padOn=!!h.onPad;M.crankOn=!!h.crankTurn;M.seesawOn=!!h.seesawPressed;applyFlags();
 }
-function endAction(name,reason){var c=APP.cat;if(c&&c.end)c.end(reason,name)}
+function endAction(name,reason){bus.emit('actionEnd',name,reason)}
 function reset(keep){
   run++;crank=0;gA=0;applyGears();M=newState();
   layer(false);ballEl.style.display='';bR=0;ball(60,86,0);setSpring(46);wires.reset();
@@ -214,7 +207,7 @@ function reset(keep){
   $('#wind').style.opacity=0;$('#wind2').style.opacity=0;windOn=0;
   ['#belt','#fan2','#wind2'].forEach(function(q){$(q).style.display=MC.FAN2?'':'none'});
   syncCat();
-  say('Ready. The cat can flip the wall switch to start the machine.');
+  say('');
   phase('reset');
 }
 
@@ -376,7 +369,7 @@ var clock=(function(){
     var rm=rmq(),bx=B.x,by=B.yb-B.r;
     birdSet(1);doorSet(.12);
     B.pop=true;rb();
-    say('Step 3: POP! The cuckoo’s pin bursts the balloon, and the bucket drops onto the ramp…');
+    say('Pop! The cuckoo’s pin bursts the balloon, and the bucket drops onto the ramp…');
     pf.setAttribute('transform','translate('+bx+' '+by+')'+(rm?'':' scale(.55)'));pf.style.display='';
     if(!rm)scraps(bx,by);
     tw(rm?.4:.6,function(p,q){
@@ -417,36 +410,36 @@ var cannon={
     var m=cannon.pt(CN.mz,0),th=-(cannon.ang+PL.th),rad=th*Math.PI/180,cs=Math.cos(rad);
     cannon.lit(false);
     puff(m[0],m[1],out==='empty'?4:2);
-    if(out==='empty'){bad(m[0],m[1]-34);failAt(3,'Step 4 fails: the fuse burns out and the cannon fires\u2026 with nothing inside. Pfft. One sad puff of smoke.');return tw(1,function(){})}
+    if(out==='empty'){bad(m[0],m[1]-34);failAt(3,'The cannon fires with nothing inside. One sad puff of smoke.');return tw(1,function(){})}
     cannon.load(false);ballEl.style.display='';ball(m[0],m[1],0);
     if(out==='hit'){
-      say('Step 4: BANG! The see-saw is pressed, so the cannon is tilted just right and the shot arcs up toward the padlock\u2026');
+      say('Bang! The see-saw is down, so the cannon is tilted just right\u2026');
       var dx=LK[0]-m[0],k=(dx*Math.tan(rad)-(m[1]-LK[1]))/(dx*dx);
       return cannon.shot(m[0],m[1],th,k,LK[0],dx/(170*cs)).then(function(){
-        ballEl.style.display='none';succeed(3);say('CRACK! The padlock shatters, the cage door swings open, and the cat is free!');finishRun('success');
+        ballEl.style.display='none';succeed(3);say('Crack! The padlock shatters and the cage door swings open!');finishRun('success');
         confetti(LK[0]-24,LK[1]-10).catch(function(){});return door.open()});
     }
-    say('Step 4: BANG! But the see-saw was not pressed, so the cannon is tilted too flat\u2026');
+    say('Bang! But the see-saw was not down, so the cannon is tilted too flat\u2026');
     var X=820,dx2=X-m[0],k2=.0044/(cs*cs),yi=m[1]-(dx2*Math.tan(rad)-k2*dx2*dx2);   /* same muzzle speed as a hit; it reaches the door face just left of the hinges, well below the lock */
     return cannon.shot(m[0],m[1],th,k2,X,Math.max(.2,dx2/(170*cs)))
       .then(function(){return tw(.4,function(p){ball(lerp(X,X-18,p),lerp(yi,576,p*p)-12*p*(1-p)*4,400+p*300)})})
-      .then(function(){bad(X-18,yi-16);failAt(3,'Step 4 fails: the shot was too flat, slammed into the cage door below the lock and dropped to the floor. The lock is still on.')});
+      .then(function(){bad(X-18,yi-16);failAt(3,'The shot was too flat and hit the door below the lock. The lock is still on.')});
   }
 };
 
 /* ---- the four steps; each returns true to carry on, false when the run ended ---- */
 async function stepButton(){
-  say('Step 1: CLICK! The signal races up the wire to the spring\u2026');
+  say('Click! The signal races up the wire to the spring\u2026');
   wires.surge(1,MC.LAUNCH-.1);   /* surge + flash finish just before the BOING */
   await tw(MC.LAUNCH-.1,function(){});
   await tw(.1,function(p){setSpring(lerp(46,58,p));ball(lerp(60,69,p),86,p*60)});
-  succeed(0);say('Step 1: BOING! The spring launches the ball down the ramps.');phase('launch');
+  succeed(0);say('Boing! The spring launches the ball down the ramps.');phase('launch');
   return true;
 }
 async function stepPad(n){
   var rd=(CFG.BALL_TO_GATE-.5-3*.45)/4;   /* launch arc .5 s + three drops .45 s + four rolls = BALL_TO_GATE */
-  if(n===2){skip(2);setSpring(58);ball(69,86,60);say('Step 2: the ball is already rolling. Get the cat onto the switch pad before it reaches the gate!');phase('launch')}
-  else say('Step 2: the ball tumbles down the ramps. The gate must be up before the end of the fourth ramp: the cat has to lie on the switch pad.');
+  if(n===2){skip(2);setSpring(58);ball(69,86,60);say('The ball is rolling toward the gate.');phase('launch')}
+  else say('The ball tumbles down the ramps. The cat\u2019s weight on the pad holds the gate up.');
   await tw(.5,function(p){ball(lerp(69,98,p),lerp(86,106,p*p),60+p*200)});
   M.step=2;
   await roll(0,96,290,rd);await fall(290,ry(0,290)-8,322,ry(1,322)-8);
@@ -456,28 +449,28 @@ async function stepPad(n){
   M.arrived=true;
   if(M.gateP<MC.GATE_OK){
     await tw(.85,function(p){var t=p*.85;ball(110-95*t,362+300*t*t,-t*400)});
-    bad(34,540);failAt(1,M.padOn?'Step 2 fails: the cat got onto the pad too late, so the gate was still going up. The ball sails off the edge.':'Step 2 fails: no cat on the pad means no wall. The ball sails off the edge and bounces away.');
+    bad(34,540);failAt(1,'Nobody was on the pad, so the gate was down. The ball sails off the edge.');
     return false;
   }
   M.gateLock=true;
-  say('Step 2: the gate is up! The ball bounces off it and drops onto the last ramp.');
+  say('The gate is up! The ball bounces off it and drops onto the last ramp.');
   await tw(.15,function(p){ball(110-15*p,362+6*p)});   /* bounces off the gate's side face */
   await fall(95,368,97,422,.35);
   succeed(1);
   return true;
 }
 async function stepBalloon(n){
-  if(n===3){skip(3);M.gateLock=true;M.gateP=1;setGate(1);ball(418,447,0);say('Step 3: the ball is about to drop into the bucket. Get the cat to the crank!')}
+  if(n===3){skip(3);M.gateLock=true;M.gateP=1;setGate(1);ball(418,447,0);say('The ball is about to drop into the bucket.')}
   else await roll(4,97,418,1.8);
   await tw(.45,function(p){ball(418+42*p,447+43*p*p)});
   ballEl.style.display='none';B.inb=true;M.step=3;phase('bucket');
-  say('Step 3: the ball plops into the bucket and the balloon inflates!');
+  say('The ball plops into the bucket and the balloon inflates!');
   await tw(MC.INFLATE,function(p){B.r=6+28*p;rb()},E.o);
-  say('Step 3: the balloon is rising! A spider web will catch it for a few seconds. The cat has to turn the crank so the fan can blow it over to the cuckoo clock before it floats away\u2026');
+  say('The balloon rises into a spider web. The dog turns the crank, and the fan starts to spin\u2026');
   var out=await balloonPhase((438+70)/MC.BALLOON_AWAY);
-  if(out==='away'){bad(460,40);failAt(2,'Step 3 fails: nobody turned the crank in time, so the fans never started. The balloon and bucket float away into the sky.');return false}
+  if(out==='away'){bad(460,40);failAt(2,'Nobody turned the crank, so the fan never started. The balloon floats away.');return false}
   var y0=B.yb,x0=B.x,woke=false;
-  say('Step 3: the fans are spinning! They blow the balloon toward the cuckoo clock…');
+  say('The fan blows the balloon toward the cuckoo clock…');
   /* a balloon that has risen above the lower fan's wind (centre higher than y 205) is pushed along a straight slope by the upper fan; one still level with the lower fan is pushed across by it */
   var high=MC.FAN2&&y0-B.r<205;
   /* steady drift. It eases in over the first 20 % (the wind picks it up), then moves at a constant speed and is still moving when the pin hits */
@@ -485,12 +478,12 @@ async function stepBalloon(n){
     var e=q<.2?q*q/.36:(q-.1)/.9;B.x=lerp(x0,CK.X,e);
     B.yb=high?lerp(y0,CK.Y,e):lerp(y0,CK.Y,E.o(Math.min(1,q*1.5)))-Math.sin(q*Math.PI)*6;rb();
     var t=CK.BLOW*(1-q);
-    if(!woke&&t<=CK.WAKE){woke=true;say('Step 3: the cuckoo clock whirs awake as the balloon drifts closer…');phase('clock')}
+    if(!woke&&t<=CK.WAKE){woke=true;say('The cuckoo clock whirs awake as the balloon drifts closer…');phase('clock')}
     clock.wake(t);
   });
   clock.pop();succeed(2);phase('pop');
   await tw(CK.FALL,function(p){B.yb=p<.8?lerp(CK.Y,CK.LAND+2,E.i(p/.8)):lerp(CK.LAND+2,CK.LAND,(p-.8)/.2);rb()});   /* the bucket drops onto the ramp with a small bounce */
-  say('Step 3: the bucket lands on the ramp and tips\u2026');phase('land');
+  say('The bucket lands on the ramp and tips\u2026');phase('land');
   await tw(CK.TIP,function(p){B.th=90*p;rb()},E.io);
   return true;
 }
@@ -499,7 +492,7 @@ async function stepCannon(n){
   if(n===4){skip(4);M.gateLock=true;M.gateP=1;setGate(1);B={x:CK.X,yb:CK.LAND,r:8,th:90,inb:false,pop:true};rb();ballEl.style.display='';ball(688,374,0)}
   else{px=B.x+18;await tw(1.3,function(p){var x=lerp(px+12,688,p*(.5+.5*p));ball(x,ps(x)-8,x*7)})}
   M.step=4;
-  say('The ball tumbles into the funnel and swirls around\u2026 the fuse is lit! The cat has until it burns out to press the see-saw.');
+  say('The ball swirls round the funnel, and the fuse is lit! The robot presses the see-saw.');
   cannon.lit(true);M.t.fuse=now();phase('funnel');
   var fuseP=tw(CFG.FUSE_SECONDS,function(p){cannon.fuse(p)});fuseP.catch(function(){});
   layer(true);   /* from here the ball swirls behind the funnel's front wall */
@@ -508,21 +501,21 @@ async function stepCannon(n){
     var u=.45*p+.55*p*p,w=lerp(54,3,u),yc=400+58*u,f=u*4.2*2*Math.PI;
     ball(747-w*Math.cos(f),yc+.24*w*Math.sin(f),f*57);
   });
-  var loaded=$('#dbgLoad').checked,dr=cannon.pt(CN.mz+2,0);
+  var loaded=!$('#dbgLoad')||$('#dbgLoad').checked,dr=cannon.pt(CN.mz+2,0);
   if(loaded){
-    say('Step 4: the ball drops into the upright cannon. Its weight tips the barrel over and tilts the see-saw. The fuse is still burning\u2026');
+    say('The ball drops into the cannon. The fuse is still burning\u2026');
     await tw(.5,function(p){var y=lerp(460,dr[1],p*p);if(y>486)layer(false);ball(lerp(747,dr[0],p),y,p*200)});
     ballEl.style.display='none';cannon.load(true);M.loaded=true;updPT();
     await cannon.tilt();
   }else{
-    say('Step 4: the ball bounces off the see-saw and misses the cannon\u2026');
+    say('The ball bounces off the see-saw and misses the cannon\u2026');
     var d2=pw(4,-12);
     await tw(.4,function(p){var y=lerp(460,d2[1],p*p);if(y>486)layer(false);ball(lerp(747,d2[0],p),y,p*200)});
     await tw(.7,function(p){ball(lerp(d2[0],680,p),lerp(d2[1],576,p*p)-50*p*(1-p)*4,p*500)});
     ballEl.style.display='none';
   }
   await fuseP;
-  /* the fuse burns out: is the cat pressing the see-saw down right now? */
+  /* the fuse burns out: is the see-saw held down right now? */
   var pressed=M.seesawOn&&PL.th<=0,out=loaded?(pressed?'hit':'miss'):'empty';
   var fp=cannon.fire(out);
   M.loaded=false;updPT();
@@ -538,7 +531,7 @@ async function runFrom(n){
   }catch(e){if(e!=='x')throw e}
 }
 
-/* ---- cat events: the only way the cat touches the machine ---- */
+/* ---- the only way the animals touch the machine ---- */
 function startRun(t){
   if(M.state==='done')reset(false);else rows.forEach(function(r){r.res.textContent=''});
   M.state='running';M.step=1;M.t.start=t;runSeq++;
@@ -553,7 +546,7 @@ function catEvent(name,on,t){
   else if(name==='crankTurn'){M.crankOn=on;if(on)M.t.crank=t}
   else if(name==='seesawPressed'){M.seesawOn=on;if(on)M.t.seesaw=t;applyFlags()}
 }
-/* start at step n (a drill). Step 1 just readies the machine and waits for the cat. */
+/* start at step n (a drill). Step 1 just readies the machine and waits for the switch. */
 function drill(n){
   reset(false);n=n||1;
   if(n<=1)return;
@@ -581,14 +574,15 @@ function info(){
 }
 
 setSpring(46);
-$('#rs').addEventListener('click',function(){reset(false)});
+
 reset(false);
 return{run:drill,live:function(v){live=!!v;if(!live)$('#say').textContent=''},reset:function(){reset(false)},tick:tick,plank:function(a){PT=a;setPlank(a);cannon.track()},plankAngle:function(){return PL.th},
+  crankA:function(){return gA},
   plankY:function(x){var a=PL.th*Math.PI/180;return 555+(x-715)*Math.tan(a)-4/Math.cos(a)},
   catEvent:catEvent,abort:function(n,msg){if(M.state!=='done')failAt(n-1,msg)},toggle:ok,info:info,
   onPhase:function(f){phaseCbs.push(f)},onRunEnd:function(f){runCbs.push(f)},
   results:function(){return M.res.slice()},lastRun:function(){return lastRun},state:function(){return M},
   runNo:function(){return M.state==='running'?runSeq:0},setWhy:function(f){whyFn=f}};
 })();
-APP.world=world;APP.machine=machine;
+APP.machine=machine;
 })();
