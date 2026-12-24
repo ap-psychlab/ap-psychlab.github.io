@@ -8,12 +8,12 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,CFG=APP.config,stage=APP.stage,hand=APP.hand,meters=APP.meters,learning=APP.learning,coach=APP.coach,rand=APP.rand,clamp=APP.clamp,lerp=APP.lerp,art=APP.rig.art,TOP=CFG.LEARN.TOP;
+var APP=window.APPSYCH_OPERANT,CFG=APP.config,stage=APP.stage,hand=APP.hand,meters=APP.meters,learning=APP.learning,coach=APP.coach,rand=APP.rand,clamp=APP.clamp,lerp=APP.lerp,art=APP.rig.art,TOP=CFG.LEARN.TOP;
 /* scene units and seconds */
 var N={
   CHEW:[206,598], WIRE:577,        /* where the dog stands to chew; the wire's height along the floor */
   Y:612, ROAM:[222,286], NOSE:38,  /* where it does anything else; how far its nose is in front of it */
-  BALL:[180,328], R:5, G:640, HOME:[282,616],
+  BALL:[186,322], R:5, G:640, HOME:[282,616],
   BASKET:[300,21],                 /* the basket's middle and half its opening */
   METER:[214,506], AWAY:4,         /* how long the ball stays in the basket */
   P:[0,4,8,15], WAIT:.75, LINE_WAIT:.9
@@ -58,7 +58,7 @@ function play(){
   var f=ball.x>a.P.x?1:-1,x=ball.x-f*N.NOSE;
   if(x<190){f=-1;x=ball.x+N.NOSE}if(x>300){f=1;x=ball.x-N.NOSE}
   st.busy=true;a.posture='stand';
-  a.walk(x,{y:N.Y,face:f,done:function(){begin('play');a.go('play',{hit:function(){ball.vx=f*(26+rand()*22);ball.vy=-50-rand()*40},done:ended})}});
+  a.walk(x,{y:N.Y,face:f,done:function(){begin('play');a.go('play',{hit:function(){ball.vx=(ball.x>296?-1:ball.x<212?1:f)*(26+rand()*22);ball.vy=-50-rand()*40},done:ended})}});
 }
 function other(b){
   st.busy=true;a.posture='stand';
@@ -93,7 +93,7 @@ function roll(dt){
   }
   ball.vy+=N.G*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.r+=ball.vx*dt/6;ball.out=Math.max(0,(ball.out||0)-dt);
   if(ball.drop&&ball.vy>0&&inBasket(ball.x,ball.y,-3)){ball.drop=false;lost();return}
-  if(ball.x<N.BALL[0]||ball.x>N.BALL[1]){ball.vx*=-.6;ball.x=clamp(ball.x,N.BALL[0],N.BALL[1])}
+  if(ball.x<N.BALL[0]&&ball.vx<0&&!ball.vy||ball.x>N.BALL[1]&&ball.vx>0&&!ball.vy)ball.vx*=1-Math.min(1,dt*12);
   if(ball.y>=fl&&!ball.out){
     ball.y=fl;ball.vy=Math.abs(ball.vy)>60?-Math.abs(ball.vy)*.5:0;ball.vx*=1-Math.min(1,dt*2.2);
     if(ball.drop&&!ball.vy){   /* let go over the floor: the dog has it again */
@@ -115,7 +115,8 @@ var level={
   use:function(id,o){
     ball.x=o.x;ball.y=o.y;if(wi){ball.on='basket';ball.t=99;return}
     if(inBasket(o.x,o.y,14)){lost();return}
-    ball.on='floor';ball.vx=o.vx*.8;ball.vy=o.vy*.8;ball.drop=true;
+    var to=hand.toss({x:o.x,y:o.y,vx:o.vx*.8,vy:o.vy*.8},N.BALL[0]+12,N.BALL[1]-12,616);
+    ball.on='floor';ball.vx=to.vx;ball.vy=to.vy;ball.drop=true;
   },
   /* the keyboard carries the ball to the basket in one go */
   carry:function(){hand.script([{at:function(){return{x:ball.x,y:ball.y-N.R}},sec:.3,take:'ball'},{x:N.BASKET[0],y:basketTop()-14,sec:.5,use:true}])},

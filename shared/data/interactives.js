@@ -181,10 +181,10 @@ window.APPSYCH_INTERACTIVES = [
     ]
   },
   {
-    id: "condition-the-cat",
+    id: "operant-conditioning-lab",
     title: "Operant Conditioning Lab",
     description: "Train a pigeon, a dog, a cat and a robot to run a machine and open their cage, and see reinforcement, punishment and shaping at work.",
-    path: "unit-3/condition-the-cat/",
+    path: "unit-3/operant-conditioning-lab/",
     courses: ["ap", "dc-intro", "reg"],
     ced: ["3.8.A.1", "3.8.A.2", "3.8.A.3"], groups: ["operant-conditioning"],
     review: false,

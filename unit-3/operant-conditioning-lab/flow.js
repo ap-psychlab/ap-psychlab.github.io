@@ -10,7 +10,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,$=APP.$,CFG=APP.config,hand=APP.hand,view=APP.view,game=APP.game,levels=APP.levels,learning=APP.learning,UI=window.APPSYCH_UI;
+var APP=window.APPSYCH_OPERANT,$=APP.$,CFG=APP.config,hand=APP.hand,view=APP.view,game=APP.game,levels=APP.levels,learning=APP.learning,UI=window.APPSYCH_UI;
 var flow=(function(){
   var ov=$('#ov'),main=$('main'),body=document.body,
       bars=[].slice.call(document.querySelectorAll('.sitebar,.topbar')),   /* the site bar and title bar: inert under an overlay, like main */
@@ -53,15 +53,16 @@ var flow=(function(){
   });
   document.addEventListener('focusin',function(e){if(openId&&!ov.contains(e.target)&&!(e.target.closest&&e.target.closest('dialog'))){var p=$('#'+openId);if(p)p.focus({preventScroll:true})}});
 
-  /* ---- the introduction: the whole scene under it; Start moves in on the first level ---- */
+  /* ---- the introduction: the whole scene under it, the animals moving about; Start moves in on the first level ---- */
   function intro(){
     body.classList.add('intro-on');$('#intro').hidden=false;$('#intro').classList.remove('out');$('#play').hidden=true;$('#under').hidden=true;$('#goBtn').disabled=false;
-    levels.stop();view.full();APP.stage.homeAll({pigeon:1,dog:1,cat:1,robot:1});lockAll();
+    levels.stop();view.full();APP.stage.homeAll({pigeon:1,dog:1,cat:1,robot:1});lockAll();APP.roam.start();
   }
   function leave(){body.classList.remove('intro-on');$('#intro').hidden=true;$('#play').hidden=false;$('#under').hidden=false}
   function go(){
+    var n=2;function ready(){if(--n)return;leave();levels.begin();try{$('#howBtn').focus({preventScroll:true})}catch(e){}}
     $('#goBtn').disabled=true;$('#intro').classList.add('out');
-    setTimeout(function(){leave();levels.begin();try{$('#howBtn').focus({preventScroll:true})}catch(e){}},APP.RM?0:180);
+    setTimeout(ready,APP.RM?0:180);APP.roam.home(ready);
   }
   function dirty(){var l=levels.level(),r=learning.all(),k;if(!l||levels.over())return false;if(l.busy)return l.busy();for(k in r)if(r[k])return true;return false}
   function jump(n){

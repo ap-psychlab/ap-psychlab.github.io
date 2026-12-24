@@ -6,7 +6,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,rig=APP.rig,D=rig.D,mix=rig.mix,v=rig.v,add=rig.add,lerp3=rig.lerp3,norm=rig.norm,cross=rig.cross,clamp=APP.clamp,art=rig.art;
+var APP=window.APPSYCH_OPERANT,rig=APP.rig,D=rig.D,mix=rig.mix,v=rig.v,add=rig.add,lerp3=rig.lerp3,norm=rig.norm,cross=rig.cross,clamp=APP.clamp,art=rig.art;
 var TURN=1.25,RADIUS=22;
 function rest(){return{x:0,y:0,s:1,ink:1,yaw:20,pitch:0,lift:0,hf:29,hu:90,hyaw:0,hp:0,open:0,phi:0,tail:0,puff:0,walk:0,ph:0,lid:0,beak:0}}
 function draw(c,P){

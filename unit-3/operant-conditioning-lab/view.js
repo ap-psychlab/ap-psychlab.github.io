@@ -10,7 +10,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,$=APP.$,V=APP.config.VIEW;
+var APP=window.APPSYCH_OPERANT,$=APP.$,V=APP.config.VIEW;
 var view=(function(){
   var svg=$('#m'),scene=$('#scene'),b=V.FULL,id=0;
   function set(v){b=v;svg.setAttribute('viewBox',[v.x,v.y,v.w,v.h].join(' '));scene.style.setProperty('--ar',(v.w/v.h).toFixed(4))}

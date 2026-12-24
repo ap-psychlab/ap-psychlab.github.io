@@ -8,7 +8,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,CFG=APP.config,crew=APP.crew,stage=APP.stage,meters=APP.meters,learning=APP.learning,coach=APP.coach,hand=APP.hand,rand=APP.rand,lerp=APP.lerp,machine=APP.machine,art=APP.rig.art,R=APP.models.robot;
+var APP=window.APPSYCH_OPERANT,CFG=APP.config,crew=APP.crew,stage=APP.stage,meters=APP.meters,learning=APP.learning,coach=APP.coach,hand=APP.hand,rand=APP.rand,lerp=APP.lerp,machine=APP.machine,art=APP.rig.art,R=APP.models.robot;
 /* scene units and seconds */
 var N={
   BLOCK:[790,622], SEAT:652,       /* where the block starts; where on the see-saw it goes */

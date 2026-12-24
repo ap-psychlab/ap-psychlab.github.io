@@ -6,7 +6,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT;
+var APP=window.APPSYCH_OPERANT;
 var game=(function(){
   var last=performance.now(),vs=[],hold=function(){return false},stopped=false;
   function run(dt){APP.clock.t+=dt;vs.forEach(function(f){f(dt)})}

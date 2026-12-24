@@ -9,6 +9,6 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT;
+var APP=window.APPSYCH_OPERANT;
 APP.game.start();APP.flow.init();
 })();

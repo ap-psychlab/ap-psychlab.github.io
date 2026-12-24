@@ -24,6 +24,7 @@
 <script src="stage.js" defer></script>
 <script src="hand.js" defer></script>
 <script src="game.js" defer></script>
+<script src="roam.js" defer></script>
 <script src="meters.js" defer></script>
 <script src="coach.js" defer></script>
 <script src="checkpoint.js" defer></script>
@@ -39,7 +40,7 @@
 </head>
 <body>
 <nav class="sitebar" aria-label="Site"></nav>
-<header class="topbar" data-interactive="condition-the-cat">
+<header class="topbar" data-interactive="operant-conditioning-lab">
   <div class="topbar-inner">
     <div class="brand"><h1>Operant Conditioning Lab</h1></div>
   </div>
@@ -59,7 +60,7 @@
 
   <div class="card">
     <div class="scene" id="scene" data-theme="light">
-    <svg id="m" viewBox="0 0 900 660" role="img" aria-label="A cage room with a chain-reaction machine. Along the floor are four sections: a pigeon by a wall switch, a dog by a blue wire, a cat between a crank and a potted plant, and a robot by a see-saw that carries a cannon. A padlocked door is on the right.">
+    <svg id="m" viewBox="0 0 900 660" role="img" aria-label="A cage room with a chain-reaction machine. Along the floor are a pigeon by a wall switch, a dog by a blue wire, a cat between a crank and a potted plant, and a robot by a see-saw that carries a cannon. A padlocked door is on the right.">
 
       <defs>
         <g id="sail"><line x1="0" y1="0" x2="36" y2="0" style="stroke:var(--a-stock);stroke-width:3.4;stroke-linecap:round"/><rect x="9" y="-14" width="26" height="12.5" rx="1" style="fill:var(--a-sail);stroke:var(--a-frame);stroke-width:2"/><path d="M15.5 -14V-1.5M22 -14V-1.5M28.5 -14V-1.5M9 -7.7H35" style="fill:none;stroke:var(--a-frame);stroke-width:1.1"/></g>
@@ -289,12 +290,6 @@
         <g transform="translate(492 550) rotate(-52)"><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 C-5.6,-16.5 -7.0,-6.6 0,0Z" style="fill:var(--a-leaf-bk);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 Q1.4,-11.0 0,0Z" style="fill:var(--a-leaf-dk);opacity:.7"/><path d="M0,-2 Q0.8,-11.0 0,-19.4" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/></g><g transform="translate(497 550) rotate(50)"><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 C-5.6,-16.5 -7.0,-6.6 0,0Z" style="fill:var(--a-leaf-bk);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C7.0,-6.6 5.6,-16.5 0,-22.0 Q1.4,-11.0 0,0Z" style="fill:var(--a-leaf-dk);opacity:.7"/><path d="M0,-2 Q0.8,-11.0 0,-19.4" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/></g><g transform="translate(493 551) rotate(-24)"><path d="M0,0 C8.0,-9.0 6.4,-22.5 0,-30.0 C-6.4,-22.5 -8.0,-9.0 0,0Z" style="fill:var(--a-leaf);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C8.0,-9.0 6.4,-22.5 0,-30.0 Q1.6,-15.0 0,0Z" style="fill:var(--a-leaf-dk);opacity:.85"/><path d="M0,-2 Q1.0,-15.0 0,-26.4" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/><path d="M-3.6,-7.5 Q-4.8,-16.5 -1.6,-24.6" style="fill:none;stroke:var(--a-leaf-hi);stroke-width:1.6;stroke-linecap:round;opacity:.8"/></g><g transform="translate(496 551) rotate(22)"><path d="M0,0 C8.0,-8.7 6.4,-21.8 0,-29.0 C-6.4,-21.8 -8.0,-8.7 0,0Z" style="fill:var(--a-leaf);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C8.0,-8.7 6.4,-21.8 0,-29.0 Q1.6,-14.5 0,0Z" style="fill:var(--a-leaf-dk);opacity:.85"/><path d="M0,-2 Q1.0,-14.5 0,-25.5" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/><path d="M-3.6,-7.2 Q-4.8,-16.0 -1.6,-23.8" style="fill:none;stroke:var(--a-leaf-hi);stroke-width:1.6;stroke-linecap:round;opacity:.8"/></g><g transform="translate(494 551) rotate(-3)"><path d="M0,0 C8.5,-10.5 6.8,-26.2 0,-35.0 C-6.8,-26.2 -8.5,-10.5 0,0Z" style="fill:var(--a-leaf);stroke:var(--heading);stroke-width:1.5;stroke-linejoin:round"/><path d="M0,0 C8.5,-10.5 6.8,-26.2 0,-35.0 Q1.7,-17.5 0,0Z" style="fill:var(--a-leaf-dk);opacity:.85"/><path d="M0,-2 Q1.0,-17.5 0,-30.8" style="fill:none;stroke:var(--heading);stroke-width:1;opacity:.45;stroke-linecap:round"/><path d="M-3.8,-8.8 Q-5.1,-19.2 -1.7,-28.7" style="fill:none;stroke:var(--a-leaf-hi);stroke-width:1.6;stroke-linecap:round;opacity:.8"/></g>
         </g>
         <polygon points="509,556 516,545 516,552 509,563" style="fill:var(--a-pot-side);stroke:var(--heading);stroke-width:2;stroke-linejoin:round"/><rect x="471" y="556" width="38" height="7" rx="1" style="fill:var(--a-pot);stroke:var(--heading);stroke-width:2"/><line x1="473" y1="557.8" x2="507" y2="557.8" style="stroke:var(--a-pot-top);stroke-width:1.4;stroke-linecap:round;opacity:.8"/>
-      </g>
-      <!-- the cage's sections: a low mesh panel between neighbors -->
-      <g id="pens" aria-hidden="true">
-        <g transform="translate(118 0)"><polygon points="-5,660 5,584 5,546 -5,622" style="fill:var(--a-metal-lt);fill-opacity:.45;stroke:var(--heading);stroke-width:1.6;stroke-linejoin:round"/><path d="M-5,647 5,571M-5,634 5,558M0,622V565" style="fill:none;stroke:var(--a-metal-dk);stroke-width:.8;opacity:.6"/><path d="M-5,660V622M5,584V546" style="fill:none;stroke:var(--heading);stroke-width:3;stroke-linecap:round"/></g>
-        <g transform="translate(346 0)"><polygon points="-5,660 5,584 5,546 -5,622" style="fill:var(--a-metal-lt);fill-opacity:.45;stroke:var(--heading);stroke-width:1.6;stroke-linejoin:round"/><path d="M-5,647 5,571M-5,634 5,558M0,622V565" style="fill:none;stroke:var(--a-metal-dk);stroke-width:.8;opacity:.6"/><path d="M-5,660V622M5,584V546" style="fill:none;stroke:var(--heading);stroke-width:3;stroke-linecap:round"/></g>
-        <g transform="translate(600 0)"><polygon points="-5,660 5,584 5,546 -5,622" style="fill:var(--a-metal-lt);fill-opacity:.45;stroke:var(--heading);stroke-width:1.6;stroke-linejoin:round"/><path d="M-5,647 5,571M-5,634 5,558M0,622V565" style="fill:none;stroke:var(--a-metal-dk);stroke-width:.8;opacity:.6"/><path d="M-5,660V622M5,584V546" style="fill:none;stroke:var(--heading);stroke-width:3;stroke-linecap:round"/></g>
       </g>
       <!-- ball, paws, markers -->
       <g id="ball"><path class="yt" d="M4,7 Q9,10 13,6 Q15,4 14,2"/><circle r="8.5" class="ball"/><path class="ys" d="M-7.5,-3.5 Q-1,0 3.5,7.5 M-3.5,-7.8 Q3,-1 7.8,3.5 M-8.3,1.5 Q0,-3 8.3,-1 M-6,-6 Q-4,2 2,8"/></g>

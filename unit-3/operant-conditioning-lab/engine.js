@@ -11,7 +11,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,L=APP.config.LEARN,clamp=APP.clamp,rungs={};
+var APP=window.APPSYCH_OPERANT,L=APP.config.LEARN,clamp=APP.clamp,rungs={};
 /* one of ids by weight: w(id) */
 function pick(ids,w){var sum=0,i,r;ids.forEach(function(b){sum+=w(b)});r=APP.rand()*sum;for(i=0;i<ids.length;i++){r-=w(ids[i]);if(r<=0)return ids[i]}return ids[0]}
 APP.learning={

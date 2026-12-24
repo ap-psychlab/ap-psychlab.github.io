@@ -3,7 +3,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,$=APP.$,CFG=APP.config,crew=APP.crew,levels=APP.levels;
+var APP=window.APPSYCH_OPERANT,$=APP.$,CFG=APP.config,crew=APP.crew,levels=APP.levels;
 if(!APP.DEBUG)return;
 $('#dbg').hidden=false;
 function btn(row,label,fn){var b=document.createElement('button');b.type='button';b.className='small';b.textContent=label;b.addEventListener('click',fn);$(row).appendChild(b)}

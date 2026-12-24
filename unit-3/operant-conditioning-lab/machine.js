@@ -9,7 +9,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,clamp=APP.clamp,CFG=APP.config,bus=APP.bus;
+var APP=window.APPSYCH_OPERANT,clamp=APP.clamp,CFG=APP.config,bus=APP.bus;
 
 /* ================= machine (art, a run and its timing) ================= */
 var machine=(function(){

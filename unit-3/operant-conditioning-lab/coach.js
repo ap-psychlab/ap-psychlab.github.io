@@ -4,7 +4,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,$=APP.$;
+var APP=window.APPSYCH_OPERANT,$=APP.$;
 function put(el,t){t=t||'';if(el.textContent!==t)el.textContent=t}
 APP.coach={
   goal:function(t){put($('#goal'),t)},

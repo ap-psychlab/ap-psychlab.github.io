@@ -15,6 +15,8 @@
  *   hand.key(n)        the keyboard: picks up the nth thing, or uses it if it is in the hand
  *   hand.script(steps) the hand moves by itself. Each step: { x, y (or at()), sec, take, use, wait }
  *   hand.pull()        how far the cord is pulled down now
+ *   hand.toss(o, lo, hi, floor)   { vx, vy } for a thing let go at o, bent only as much as it takes to
+ *                      land between lo and hi (gravity 640 units a second squared)
  *   hand.draw(ctx), hand.bench(ctx), hand.update(dt), hand.fish(ctx, x, y, turn, scale), hand.ball(ctx, x, y, turn, scale)
  * The level running gets, if it has them:
  *   took(id)           the thing was picked up
@@ -27,7 +29,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,$=APP.$,view=APP.view,clamp=APP.clamp,lerp=APP.lerp,art=APP.rig.art;
+var APP=window.APPSYCH_OPERANT,$=APP.$,view=APP.view,clamp=APP.clamp,lerp=APP.lerp,art=APP.rig.art;
 var scene=$('#scene'),list=[],on=false,held=null,inside=false,touch=false,auto=false,
     p={x:0,y:0},raw={x:0,y:0},trail=[],tilt=0,grip=0,press=0,face=-1,drag=null,over=null,fade=0,plan=null,cordY=0,rise=0;
 var LIFT=24, PULL=11, REACH=46;   /* scene units: how far the hand sits above a finger; how far a cord goes to count; how far beside its target a tool is held by the keyboard */
@@ -62,6 +64,11 @@ function use(vx,vy){
   var r=l.use(i.id,{x:p.x,y:p.y,vx:vx||0,vy:vy||0,dir:face});
   if(r!==false&&i.kind!=='tool'&&i.kind!=='cord')held=null;
   paint();
+}
+function toss(o,lo,hi,floor){
+  var G=640,h=Math.max(2,floor-o.y),vy=o.vy,t=(-vy+Math.sqrt(vy*vy+2*G*h))/G,d=clamp(o.x+o.vx*t,lo,hi)-o.x;
+  if(Math.abs(d)>300*t){t=Math.abs(d)/300;vy=(h-G*t*t/2)/t}
+  return{vx:d/t,vy:vy};
 }
 function take(i){held=i.id;press=.6;var l=L();if(l&&l.took)l.took(i.id);paint()}
 function tug(d){
@@ -280,7 +287,7 @@ function draw(c){
   }
   c.restore();
 }
-APP.hand={items:items,on:function(v){on=!!v;if(!v&&!plan){held=null;over=null;drag=null;auto=false;self=0;paint()}list.forEach(function(i){if(i.b)i.b.disabled=!v})},
+APP.hand={toss:toss,items:items,on:function(v){on=!!v;if(!v&&!plan){held=null;over=null;drag=null;auto=false;self=0;paint()}list.forEach(function(i){if(i.b)i.b.disabled=!v})},
   held:function(){return held},drop:function(){held=null;paint()},pos:function(){return p},
   key:function(n){var a=list.filter(function(i){return i.kind!=='spot'});if(on&&!plan&&a[n-1]&&mid(a[n-1]))work(a[n-1])},
   script:function(s,from){if(from)p={x:from.x,y:from.y};plan=s;auto=false},busy:function(){return !!plan},

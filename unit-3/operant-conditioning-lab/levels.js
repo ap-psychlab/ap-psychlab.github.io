@@ -13,7 +13,7 @@
  *
  * A level is { n, actor, goal, hint, items(), start(ctx), tick(dt), took(id), use(id, o), target(),
  *   carry(), stop(), draw(ctx2d, front), whatIf(done), cards(ctx), busy() }
- *   actor     its animal's id; the others rest in their sections, asleep until their level is done
+ *   actor     its animal's id; the others rest in their places, asleep until their level is done
  *   hint      the line under the scene: how to use what it offers
  *   items     what the hand can pick up; took, use, target and carry are the hand's calls (hand.js)
  *   draw      what it adds to the canvas, behind the animals and (front) over them
@@ -27,7 +27,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,$=APP.$,CFG=APP.config,bus=APP.bus,hand=APP.hand,meters=APP.meters,coach=APP.coach,learning=APP.learning,view=APP.view,machine=APP.machine,game=APP.game,stage=APP.stage,crew=APP.crew,UI=window.APPSYCH_UI;
+var APP=window.APPSYCH_OPERANT,$=APP.$,CFG=APP.config,bus=APP.bus,hand=APP.hand,meters=APP.meters,coach=APP.coach,learning=APP.learning,view=APP.view,machine=APP.machine,game=APP.game,stage=APP.stage,crew=APP.crew,UI=window.APPSYCH_UI;
 var levels=(function(){
   var L={},cur=null,done={},timers=[],watching=false,over=false,strip=$('#levels'),chips={},
       LINK=(function(){var v=new URLSearchParams(location.search).get('level'),n=v==='finale'?5:+v;return n>=1&&n<=5&&n===Math.floor(n)&&(v==='finale'||n<5)?n:0})(),

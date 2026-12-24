@@ -15,7 +15,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,$=APP.$,CFG=APP.config,crew=APP.crew,view=APP.view,machine=APP.machine,art=APP.rig.art;
+var APP=window.APPSYCH_OPERANT,$=APP.$,CFG=APP.config,crew=APP.crew,view=APP.view,machine=APP.machine,art=APP.rig.art;
 var cv=$('#cv'),c=cv.getContext('2d'),cv2=$('#cv2'),c2=cv2.getContext('2d'),id;
 for(id in CFG.CREW)crew.add(id,APP.models[id],CFG.CREW[id]);
 function home(id){var a=crew.get(id),o=CFG.CREW[id];a.put(o.x,o.y,o.face);a.posture=o.posture;a.alarm=false;a.mood='calm';a.scared=false;a.look=null;a.shut=false;a.box=null;a.reach=null;a.floor=undefined;a.P.roll=0;return a}

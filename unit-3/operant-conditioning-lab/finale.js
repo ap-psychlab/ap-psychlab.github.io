@@ -5,7 +5,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,$=APP.$,CFG=APP.config,crew=APP.crew,stage=APP.stage,hand=APP.hand,coach=APP.coach,machine=APP.machine,levels=APP.levels,bus=APP.bus,UI=window.APPSYCH_UI;
+var APP=window.APPSYCH_OPERANT,$=APP.$,CFG=APP.config,crew=APP.crew,stage=APP.stage,hand=APP.hand,coach=APP.coach,machine=APP.machine,levels=APP.levels,bus=APP.bus,UI=window.APPSYCH_UI;
 var CELLS=[   /* row: added or taken away; column: the behavior went up or down */
   {id:'pr',add:true,up:true,name:'Positive reinforcement'},{id:'pp',add:true,up:false,name:'Positive punishment'},
   {id:'nr',add:false,up:true,name:'Negative reinforcement'},{id:'np',add:false,up:false,name:'Negative punishment'}

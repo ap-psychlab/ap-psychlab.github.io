@@ -1,17 +1,17 @@
 /* Operant Conditioning Lab: level 1, the pigeon and the wall switch.
- * The pigeon pecks the switch, spins and flaps on its own. Seed tossed into its section strengthens
+ * The pigeon pecks the switch, spins and flaps on its own. Seed tossed to it strengthens
  * whatever it was doing when the seed left the hand (or had just done: config.LEARN.CREDIT). At the
  * top rung of pecking the level is done.
  * What if?: a feeder drops food on a timer, whatever the pigeon does.
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,CFG=APP.config,$=APP.$,crew=APP.crew,stage=APP.stage,hand=APP.hand,meters=APP.meters,learning=APP.learning,coach=APP.coach,rand=APP.rand,clamp=APP.clamp;
+var APP=window.APPSYCH_OPERANT,CFG=APP.config,$=APP.$,crew=APP.crew,stage=APP.stage,hand=APP.hand,meters=APP.meters,learning=APP.learning,coach=APP.coach,rand=APP.rand,clamp=APP.clamp;
 /* scene units and seconds */
 var N={
   SPOT:73, HOME:[64,88], Y:606,    /* where the pigeon pecks from, and does anything else */
   BEAK:29, WALK:[44,90],           /* how far in front of it it eats, and how far it goes for that */
-  WALLS:[12,108], FLOOR:[608,621], G:640,
+  LAND:[20,100], FLOOR:[608,621], G:640,   /* where seed lands: along the floor, and how deep */
   FEED:[99,470,508], EAT:70,       /* the feeder: its x, the top of the view, its mouth; where the pigeon eats from it */
   METER:[42,528], WAIT:.95, DONE_WAIT:1.1, LINE_WAIT:.9,
   WEIGHT:[1,4,14,60]               /* how likely each behavior is to come next, by its rung */
@@ -76,7 +76,6 @@ function fall(dt){
   grains.forEach(function(g){
     if(g.rest)return;
     g.vy+=N.G*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;
-    if(g.x<N.WALLS[0]||g.x>N.WALLS[1]){g.vx*=-.4;g.x=clamp(g.x,N.WALLS[0],N.WALLS[1])}
     if(g.y>=g.to&&g.vy>0){g.y=g.to;if(g.vy<90)g.rest=true;g.vy*=-.25;g.vx*=.35}
   });
 }
@@ -102,9 +101,9 @@ var level={
   },
   use:function(id,o){
     if(st.eating||st.over)return false;
-    var b=doing(),was=a.st==='walk'?'walking':'standing still',r,i,x=clamp(o.x,N.WALLS[0]+6,N.WALLS[1]-6),vx=o.x>N.WALLS[1]?Math.min(o.vx,-60):o.vx;
+    var b=doing(),was=a.st==='walk'?'walking':'standing still',r,i,to=hand.toss(o,N.LAND[0],N.LAND[1],614);
     drop();st.eating='wait';
-    for(i=0;i<8;i++)grain(clamp(o.x,N.WALLS[0],N.WALLS[1])-3+rand()*6,Math.min(o.y,600)-rand()*5,vx*(.85+rand()*.3)+(rand()-.5)*36,o.vy*(.85+rand()*.3)-rand()*30,N.FLOOR[0]+rand()*(N.FLOOR[1]-N.FLOOR[0]));
+    for(i=0;i<8;i++)grain(o.x-3+rand()*6,Math.min(o.y,600)-rand()*5,to.vx*(.95+rand()*.1)+(rand()-.5)*22,to.vy-rand()*24,N.FLOOR[0]+rand()*(N.FLOOR[1]-N.FLOOR[0]));
     if(!b){ctx.after(N.LINE_WAIT,function(){coach.say(S.NONE.replace('{o}',was))});return}
     r=learning.hit(b,1);
     if(b==='peck'&&r.to===TOP){st.over='show';hand.on(false)}

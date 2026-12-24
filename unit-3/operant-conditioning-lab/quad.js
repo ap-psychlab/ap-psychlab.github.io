@@ -15,7 +15,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,rig=APP.rig,D=rig.D,mix=rig.mix,v=rig.v,add=rig.add,lerp3=rig.lerp3,norm=rig.norm,cross=rig.cross,clamp=APP.clamp,art=rig.art;
+var APP=window.APPSYCH_OPERANT,rig=APP.rig,D=rig.D,mix=rig.mix,v=rig.v,add=rig.add,lerp3=rig.lerp3,norm=rig.norm,cross=rig.cross,clamp=APP.clamp,art=rig.art;
 var SPEC={
   cat:{L:33,H:26,rC:14.5,rH:16,wid:8.5,widH:9.5,hR:16.5,mL:5.5,mH:6,mW:9,legW:8,eye:4.6,ea:34,ears:'point',
     tail:{n:10,seg:6.2,r0:4.3,r1:3.2,a0:35,a1:110},speed:60,pre:'ct-'},

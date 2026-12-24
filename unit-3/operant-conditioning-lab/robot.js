@@ -13,7 +13,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,rig=APP.rig,D=rig.D,mix=rig.mix,v=rig.v,add=rig.add,clamp=APP.clamp,art=rig.art;
+var APP=window.APPSYCH_OPERANT,rig=APP.rig,D=rig.D,mix=rig.mix,v=rig.v,add=rig.add,clamp=APP.clamp,art=rig.art;
 function rest(){return{x:0,y:0,s:1,ink:1,yaw:58,lift:0,lean:0,hy:0,hp:0,al:8,ar:8,ext:1,squash:0,hold:0,ant:0,walk:0,ph:0,lid:0}}
 function crate(R,g,m){R.box(g,m,v(11,0,0),v(0,11,0),v(0,0,12),[art('block'),art('block-dk'),art('block-lt'),art('block-dk'),art('block'),art('block')])}
 function block(c,x,y,s,turn,ink){

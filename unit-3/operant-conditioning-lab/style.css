@@ -11,7 +11,7 @@
  * title bar and the rules below them still win. */
 :root{
   /* shadows under the overlay's panel (the same in both modes) */
-  --cat-shadow-panel:0 2px 8px rgba(0,0,0,.18);
+  --ol-shadow-panel:0 2px 8px rgba(0,0,0,.18);
   /* art palette: machine and scene artwork only (every UI part uses the site's tokens) */
   --a-ink:#2B2118; --a-metal:#9AA3AB; --a-metal-lt:#CBD3D9; --a-metal-dk:#5F6A73;
   --a-wire1:#D9573B; --a-wire1-hi:#F5A58C; --a-wire2:#3F86B8; --a-wire2-hi:#9CD0EE;
@@ -163,7 +163,7 @@
 /* overlay: scrolls internally, so it works in a fixed-height iframe */
 .ov{position:fixed;inset:0;z-index:1000;display:flex;padding:16px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .ov::before{content:"";position:fixed;inset:0;background:var(--scrim)}
-.dlg{position:relative;margin:auto;width:100%;max-width:680px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:var(--cat-shadow-panel)}
+.dlg{position:relative;margin:auto;width:100%;max-width:680px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:var(--ol-shadow-panel)}
 .dlg:focus{outline:none}
 .dlg h2{margin:0 0 8px}
 .dlg .row{margin-top:16px}

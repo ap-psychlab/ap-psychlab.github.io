@@ -6,13 +6,13 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,CFG=APP.config,$=APP.$,crew=APP.crew,stage=APP.stage,meters=APP.meters,learning=APP.learning,coach=APP.coach,hand=APP.hand,rand=APP.rand,clamp=APP.clamp,lerp=APP.lerp,art=APP.rig.art,TOP=CFG.LEARN.TOP;
+var APP=window.APPSYCH_OPERANT,CFG=APP.config,$=APP.$,crew=APP.crew,stage=APP.stage,meters=APP.meters,learning=APP.learning,coach=APP.coach,hand=APP.hand,rand=APP.rand,clamp=APP.clamp,lerp=APP.lerp,art=APP.rig.art,TOP=CFG.LEARN.TOP;
 /* scene units and seconds */
 var N={
   CRANK:[412,552,17], AT_CRANK:[459,597], TURN:200, STROKE:1,   /* the wheel's middle and where the paws meet it; where the cat stands; degrees a second; seconds for one paw's stroke */
   PLANT:[566,552], AT_PLANT:[511,599], RIMS:[[544,560],[551,553]],
   MID:[468,506], Y:611, WAIT:.75, REACH:98,                      /* REACH: how far the spray carries */
-  FLOOR:[606,634], WALLS:[362,588], G:640,
+  FLOOR:[606,634], LAND:[404,576], G:640,                    /* where a treat lands: how deep, and along the floor */
   WB:[0,4,9,16], WC:[2,5,14,60], WO:2.2                          /* how likely each behavior is to come next, by its rung: biting, pawing, anything else */
 };
 var B={bite:{n:'Biting the plant',ing:'biting the plant'},crank:{n:'Pawing the crank',ing:'pawing the crank'},roll:{n:'Rolling over',ing:'rolling over'},groom:{n:'Grooming',ing:'grooming'}};
@@ -89,7 +89,8 @@ function use(id,o){
     say(S.SLIP.seed);return;
   }
   if(id==='treat'){
-    treat={x:o.x-2,y:o.y,vx:o.vx,vy:o.vy,to:clamp(o.y+8,N.FLOOR[0]+rand()*8,N.FLOOR[1]),r:0,t:0,rest:0,b:b,eaten:false};
+    var to=hand.toss(o,N.LAND[0],N.LAND[1],620);
+    treat={x:o.x-2,y:o.y,vx:to.vx,vy:to.vy,to:clamp(o.y+8,N.FLOOR[0]+rand()*8,N.FLOOR[1]),r:0,t:0,rest:0,b:b,eaten:false};
     if(b==='crank')learn('crank',1,function(r){return S.CRANK[r.to]+(r.to===TOP&&learning.rung('bite')?S.NEXT.bite:'')});
     else if(b==='bite')learn('bite',1,function(){return slip?S.SLIP.treat:S.WRONG.bite});
     else if(b)learn(b,1,function(){return S.OTHER.treat.replace('{ing}',B[b].ing)});
@@ -121,8 +122,7 @@ function tick(dt){
   if(treat&&!treat.eaten){
     treat.t+=dt;
     if(!treat.rest){treat.vy+=N.G*dt;treat.x+=treat.vx*dt;treat.y+=treat.vy*dt;treat.r+=treat.vx*dt*.06+dt*4;
-      if(treat.x<N.WALLS[0]||treat.x>N.WALLS[1]){treat.vx*=-.5;treat.x=clamp(treat.x,N.WALLS[0],N.WALLS[1])}
-      if(treat.y>treat.to&&treat.vy>0){treat.y=treat.to;treat.vy*=-.38;treat.vx*=.55;if(Math.abs(treat.vy)<50){treat.rest=1;treat.vy=0}}}
+      if(treat.y>treat.to&&treat.vy>0){treat.y=treat.to;treat.vy*=-.38;treat.vx*=treat.x<N.LAND[0]+10||treat.x>N.LAND[1]-10?.12:.45;if(Math.abs(treat.vy)<50){treat.rest=1;treat.vy=0}}}
     if(treat.rest&&!treat.go){
       treat.go=true;var side=treat.x>a.P.x?1:-1,to=treat.x-side*39;if(to<440){side=-1;to=treat.x+39}if(to>548){side=1;to=treat.x-39}
       a.posture='stand';a.walk(to,{y:clamp(treat.y+1,600,634),face:side,speed:104,done:function(){

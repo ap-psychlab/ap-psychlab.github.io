@@ -1,6 +1,6 @@
 /* Operant Conditioning Lab: the shared numbers and text, the flags and the event bus. Loaded first.
  *
- * window.APPSYCH_CAT (APP in the other files) is the activity's one shared object. Each file
+ * window.APPSYCH_OPERANT (APP in the other files) is the activity's one shared object. Each file
  * reads what it needs from it at the top and adds its own module at the bottom, so the files load
  * in the order index.html lists them:
  *   config.js      $, NS, lerp, clamp, rand, RM; clock (seconds of play); config (CFG in the other files); DEBUG; bus
@@ -12,6 +12,7 @@
  *   machine.js     machine      the machine's art, run and timing
  *   stage.js       stage        the canvas over the scene, the animals' places, what holds a station down
  *   game.js        game         the loop
+ *   roam.js        roam         the animals moving about during the introduction
  *   meters.js      meters       the strength meters over a station and over an animal
  *   hand.js        hand         the player's hand, and the things it can pick up
  *   coach.js       coach        the goal line and the coach line
@@ -27,7 +28,7 @@
  *
  * bus.on(event, fn), bus.emit(event, a, b): the events are config.EVENTS.
  */
-window.APPSYCH_CAT=(function(){
+window.APPSYCH_OPERANT=(function(){
 'use strict';
 var $=function(s){return document.querySelector(s)},NS='http://www.w3.org/2000/svg';
 var lerp=function(a,b,t){return a+(b-a)*t},clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
@@ -48,16 +49,17 @@ var config={
     CLOCK:{BLOW:3.6,WAKE:1.3,FALL:.5,TIP:.8,X:590,Y:280,LAND:301}   /* the fan blows the balloon at a steady speed to the pop point X,Y (BLOW; Y = knot). The clock wakes WAKE s before the balloon gets there and the cuckoo pops out to pin it as it arrives. Then the bucket drops onto the ramp (FALL; LAND = knot height on the ramp) and tips (TIP). */
   },
   WORLD:{w:900,h:660},         /* the scene, in its own units; the floor is the band y 584-660 */
-  VIEW:{                       /* the part of the scene that shows (scene units): the whole of it, and each level's close-up of one section */
+  VIEW:{                       /* the part of the scene that shows (scene units): the whole of it, and each level's close-up of one animal's part */
     FULL:{x:0,y:0,w:900,h:660},
     LEVEL:{1:{x:0,y:474,w:270,h:198},2:{x:36,y:452,w:320,h:234.67},3:{x:331,y:456,w:320,h:234.67},4:{x:590,y:438,w:310,h:227.33}}
   },
-  CREW:{                       /* each animal's own section of the floor: where it rests, its size, which way it faces */
+  CREW:{                       /* each animal's own part of the floor: where it rests, its size, which way it faces */
     pigeon:{x:80,y:606,s:.54,face:-1,ink:.95},
     cat:{x:492,y:610,s:.78,face:-1,ink:1.05,posture:'sit'},
     dog:{x:262,y:612,s:.8,face:-1,ink:1.05,posture:'sit'},
     robot:{x:682,y:626,s:.76,face:-1,ink:1.05}
   },
+  ZONE:{pigeon:[56,92],dog:[228,284],cat:[464,512],robot:[666,712]},   /* how far each may wander along the floor */
   EVENTS:['stepComplete','levelStart','levelDone','actionEnd'],   /* stepComplete(n): the machine finished step n; levelStart(n), levelDone(n); actionEnd(name): the machine is done with a station */
   LEARN:{TOP:3,WORDS:['Hardly ever','Sometimes','Often','Almost always'],CREDIT:1.2},   /* a behavior's strength is a rung from 0 to TOP; the meter's word for each rung; a consequence still counts for a behavior this many seconds after it ends */
   METER:{WAIT:.3,FILL:.6},     /* seconds: from a consequence landing to the meter moving; how long it moves */

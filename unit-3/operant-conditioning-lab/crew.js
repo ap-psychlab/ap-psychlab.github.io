@@ -16,7 +16,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,FIX={x:1,y:1,s:1,ph:1,ink:1},A={},order=[];
+var APP=window.APPSYCH_OPERANT,FIX={x:1,y:1,s:1,ph:1,ink:1},A={},order=[];
 function Actor(id,model,o){
   var a=this,P=model.rest(),k;
   a.id=id;a.model=model;a.P=P;a.T=model.rest();a.home={x:o.x,y:o.y,face:o.face||1};

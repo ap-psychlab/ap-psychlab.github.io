@@ -9,7 +9,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,$=APP.$,UI=window.APPSYCH_UI;
+var APP=window.APPSYCH_OPERANT,$=APP.$,UI=window.APPSYCH_UI;
 var checkpoint=(function(){
   var h=$('#cpH'),step=$('#cpStep'),body=$('#cpBody'),opts=$('#cpOpts'),fb=$('#cpFb'),next=$('#cpNext'),again=$('#cpAgain'),
       cards=[],i=0,level=null,pick=null,onNext=null,onAgain=null;

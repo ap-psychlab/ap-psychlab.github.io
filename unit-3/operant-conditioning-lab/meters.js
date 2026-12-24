@@ -15,7 +15,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,$=APP.$,clamp=APP.clamp,CFG=APP.config,view=APP.view,learning=APP.learning;
+var APP=window.APPSYCH_OPERANT,$=APP.$,clamp=APP.clamp,CFG=APP.config,view=APP.view,learning=APP.learning;
 var meters=(function(){
   var scene=$('#scene'),TOP=CFG.LEARN.TOP,M={},who=null;
   function split(bar,parts,n){bar.textContent='';parts.length=0;bar.style.gridTemplateColumns='repeat('+n+',1fr)';for(var i=0;i<n;i++){var p=document.createElement('span');p.appendChild(document.createElement('i'));bar.appendChild(p);parts.push(p)}}

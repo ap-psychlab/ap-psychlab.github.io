@@ -18,7 +18,7 @@
  */
 (function(){
 'use strict';
-var APP=window.APPSYCH_CAT,D=Math.PI/180,PITCH=14*D,CP=Math.cos(PITCH),SP=Math.sin(PITCH),cache={},root=null;
+var APP=window.APPSYCH_OPERANT,D=Math.PI/180,PITCH=14*D,CP=Math.cos(PITCH),SP=Math.sin(PITCH),cache={},root=null;
 function art(n){
   if(cache[n])return cache[n];
   root=root||getComputedStyle(document.getElementById('scene'));
