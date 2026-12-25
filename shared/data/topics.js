@@ -115,25 +115,24 @@ window.APPSYCH_TOPICS = (function () {
     { id: "life-heredity", name: "Heredity" },
     { id: "life-prenatal", name: "Prenatal Development" },
     { id: "life-birth", name: "Birth" },
-    // Unit B: Childhood
+    // Unit B: Infancy & Toddlerhood
+    { id: "life-stage-theories", name: "Stage Theories of Development" },
     { id: "life-infancy-physical", name: "Infancy & Toddlerhood: Physical" },
     { id: "life-infancy-cognitive", name: "Infancy & Toddlerhood: Cognitive" },
     { id: "life-infancy-psychosocial", name: "Infancy & Toddlerhood: Psychosocial" },
-    { id: "life-early-childhood-physical", name: "Early Childhood: Physical" },
+    // Unit C: Childhood
     { id: "life-early-childhood-cognitive", name: "Early Childhood: Cognitive" },
     { id: "life-early-childhood-psychosocial", name: "Early Childhood: Psychosocial" },
-    { id: "life-middle-childhood-physical", name: "Middle & Late Childhood: Physical" },
     { id: "life-middle-childhood-cognitive", name: "Middle & Late Childhood: Cognitive" },
     { id: "life-middle-childhood-psychosocial", name: "Middle & Late Childhood: Psychosocial" },
-    // Unit C: Adolescence & Emerging Adulthood
+    // Unit D: Adolescence & Emerging Adulthood
     { id: "life-adolescence-physical", name: "Adolescence: Physical" },
     { id: "life-adolescence-cognitive", name: "Adolescence: Cognitive" },
     { id: "life-adolescence-psychosocial", name: "Adolescence: Psychosocial" },
-    { id: "life-emerging-adulthood-overview", name: "Emerging & Established Adulthood: Overview" },
+    { id: "life-emerging-adulthood-overview-cognitive", name: "Emerging & Established Adulthood: Overview & Cognitive" },
     { id: "life-emerging-adulthood-physical", name: "Emerging & Established Adulthood: Physical" },
-    { id: "life-emerging-adulthood-cognitive", name: "Emerging & Established Adulthood: Cognitive" },
     { id: "life-emerging-adulthood-psychosocial", name: "Emerging & Established Adulthood: Psychosocial" },
-    // Unit D: Adulthood, Aging & Death
+    // Unit E: Adulthood, Aging & Death
     { id: "life-middle-adulthood-physical", name: "Middle Adulthood: Physical" },
     { id: "life-middle-adulthood-cognitive", name: "Middle Adulthood: Cognitive" },
     { id: "life-middle-adulthood-psychosocial", name: "Middle Adulthood: Psychosocial" },
@@ -177,14 +176,15 @@ window.APPSYCH_TOPICS = (function () {
     // DC Lifespan
     { id: "life-foundations", name: "Foundations & Prenatal",
       groups: ["life-perspective", "life-research-methods", "life-heredity", "life-prenatal", "life-birth"] },
-    { id: "life-childhood", name: "Childhood",
-      groups: ["life-infancy-physical", "life-infancy-cognitive", "life-infancy-psychosocial",
-               "life-early-childhood-physical", "life-early-childhood-cognitive", "life-early-childhood-psychosocial",
-               "life-middle-childhood-physical", "life-middle-childhood-cognitive", "life-middle-childhood-psychosocial"] },
+    { id: "life-infancy", name: "Infancy & Toddlerhood",
+      groups: ["life-stage-theories", "life-infancy-physical", "life-infancy-cognitive", "life-infancy-psychosocial"] },
+    { id: "life-early-middle-childhood", name: "Childhood",
+      groups: ["life-early-childhood-cognitive", "life-early-childhood-psychosocial",
+               "life-middle-childhood-cognitive", "life-middle-childhood-psychosocial"] },
     { id: "life-adolescence-emerging", name: "Adolescence & Emerging Adulthood",
       groups: ["life-adolescence-physical", "life-adolescence-cognitive", "life-adolescence-psychosocial",
-               "life-emerging-adulthood-overview", "life-emerging-adulthood-physical",
-               "life-emerging-adulthood-cognitive", "life-emerging-adulthood-psychosocial"] },
+               "life-emerging-adulthood-overview-cognitive", "life-emerging-adulthood-physical",
+               "life-emerging-adulthood-psychosocial"] },
     { id: "life-adulthood-aging", name: "Adulthood, Aging & Death",
       groups: ["life-middle-adulthood-physical", "life-middle-adulthood-cognitive", "life-middle-adulthood-psychosocial",
                "life-late-adulthood-demographics", "life-late-adulthood-physical", "life-late-adulthood-cognitive",
@@ -196,8 +196,8 @@ window.APPSYCH_TOPICS = (function () {
       "learning", "development", "social-personality", "mes", "clinical"] },
     { id: "dc-intro", name: "DC Intro", offered: false, units: ["perspectives-methods", "neuroscience-brain", "learning-cognition",
       "intelligence-development", "personality-social-heredity", "clinical"] },
-    { id: "dc-life", name: "DC Lifespan", offered: false, units: ["life-foundations", "life-childhood",
-      "life-adolescence-emerging", "life-adulthood-aging"] },
+    { id: "dc-life", name: "DC Lifespan", offered: false, units: ["life-foundations", "life-infancy",
+      "life-early-middle-childhood", "life-adolescence-emerging", "life-adulthood-aging"] },
     { id: "reg", name: "On-Level", offered: false, units: ["personality", "perspectives-methods", "development", "neuroscience",
       "sensation-perception", "cognition", "learning", "social", "clinical", "mes"] }
   ];
