@@ -299,15 +299,6 @@
       <text id="whap" x="52" y="58" opacity="0">WHAP!</text>
       <text id="clickTxt" x="47" y="539">Click!</text>
       <g id="fx" opacity="0"><circle r="15" style="fill:var(--error)"/><path d="M-6-6 L6 6 M6-6 L-6 6" stroke="var(--bg)" stroke-width="4" stroke-linecap="round"/></g>
-      <!-- the automatic feeder: hangs from the top of a level's view (origin = the middle of its top). The ring is its timer. -->
-      <g id="feeder" aria-hidden="true"><g id="fdAt"><g class="fdIn">
-        <rect x="-5" y="-6" width="10" height="14" style="fill:var(--a-metal-dk);stroke:var(--heading);stroke-width:2"/>
-        <path d="M-30,8 H30 V38 L12,54 H-12 L-30,38 Z" style="fill:var(--a-metal-lt);stroke:var(--heading);stroke-width:2.5;stroke-linejoin:round"/>
-        <rect x="-12" y="54" width="24" height="7" rx="2" style="fill:var(--a-metal);stroke:var(--heading);stroke-width:2"/>
-        <rect class="fdFlap" x="-11" y="59" width="22" height="4" rx="2" style="fill:var(--a-ink)"/>
-        <circle cx="0" cy="29" r="17" style="fill:var(--a-sail);stroke:var(--heading);stroke-width:2"/>
-        <circle id="fdRing" cx="0" cy="29" r="13" transform="rotate(-90 0 29)" stroke-dasharray="0 100" style="fill:none;stroke:var(--a-red);stroke-width:6"/>
-      </g></g></g>
       <g id="smoke"></g><g id="dbgA"></g>
       <g id="conf"></g>
     </svg>
@@ -349,10 +340,11 @@
   <section class="dlg" id="ovCheck" role="dialog" aria-modal="true" aria-labelledby="cpStep cpH" tabindex="-1" hidden>
     <p class="cpstep" id="cpStep"></p>
     <h2 id="cpH"></h2>
-    <div class="qfb" id="cpFb" hidden></div>
     <div id="cpBody"></div>
-    <div class="qopts" id="cpOpts" role="group" aria-labelledby="cpH" hidden></div>
-    <div class="row"><button class="primary" id="cpNext" type="button"></button><button id="cpAgain" type="button" hidden>Watch again</button></div>
+    <div class="qopts" id="cpOpts" role="group" aria-labelledby="cpQ"></div>
+    <div class="qfb" id="cpFb" aria-live="polite" hidden></div>
+    <div id="cpMore" hidden></div>
+    <div class="row"><button class="primary" id="cpNext" type="button"></button></div>
   </section>
 
   <section class="dlg" id="ovSort" role="dialog" aria-modal="true" aria-labelledby="soStep soH" tabindex="-1" hidden>

@@ -2,7 +2,6 @@
  * The cat bites the plant, paws the crank, rolls over and grooms on its own. The spray weakens
  * whatever it was doing, and a treat strengthens it (or what it had just done: config.LEARN.CREDIT).
  * The level is done when it hardly ever bites the plant and almost always paws the crank.
- * What if?: only the spray.
  */
 (function(){
 'use strict';
@@ -28,10 +27,9 @@ var S={
   OTHER:{treat:'That treat rewarded {ing}, so the cat does that more now.',spray:'The cat was only {ing}. That spray taught it nothing about the plant.'},
   NONE:{treat:'The cat wasn’t doing anything just then, so that treat strengthened nothing.',spray:'The cat wasn’t doing anything wrong just then. That spray only startled it.'},
   MISS:'The spray missed. Hold the bottle closer to the cat.',
-  SLIP:{START:'Wait: the cat is back at the plant! Which of these makes a behavior happen less?',spray:'Right: adding something unpleasant after a bite makes biting less likely.',treat:'That rewarded the bite, so the cat bites more. Which one makes a behavior happen less?',seed:'Birdseed means nothing to a cat, so nothing changed. Which one makes a behavior happen less?'},
-  WI:['This time you have only the spray.','A spray for each bite, and the cat bites the plant less.','The plant is safe now. But the cat keeps away from you, and nobody has shown it what to do instead.','The crank hasn’t turned once.']
+  SLIP:{START:'Wait: the cat is back at the plant! Which of these makes a behavior happen less?',spray:'Right: adding something unpleasant after a bite makes biting less likely.',treat:'That rewarded the bite, so the cat bites more. Which one makes a behavior happen less?',seed:'Birdseed means nothing to a cat, so nothing changed. Which one makes a behavior happen less?'}
 };
-var a,ctx,st,drops=[],bits=[],treat=null,leaves=$('#leaves'),shake=0,told={},wi=null,slip=null;
+var a,ctx,st,drops=[],bits=[],treat=null,leaves=$('#leaves'),shake=0,told={},slip=null;
 function after(s,f){ctx.after(s,f)}
 function paw(t,near){   /* where a paw is on the wheel: down its right side, then back up in front of it */
   var u=((t/N.STROKE+(near?0:.5))%1+1)%1,on=u<.56,q=on?u/.56:1-(u-.56)/.44,an=lerp(-44,64,q)*Math.PI/180,r=N.CRANK[2]+(on?0:Math.sin((u-.56)/.44*Math.PI)*8);
@@ -76,7 +74,7 @@ function learn(b,dir,line){
     if(b==='crank'&&r.to===TOP)meters.full();if(b==='bite'&&!r.to)meters.full('second');
     after(.8,function(){coach.say(line(r))});
   });
-  if(!learning.rung('bite')&&learning.rung('crank')===TOP&&!wi){st.over='show';hand.on(false)}
+  if(!learning.rung('bite')&&learning.rung('crank')===TOP){st.over='show';hand.on(false)}
   return r;
 }
 function say(s){after(.8,function(){coach.say(s)})}
@@ -103,7 +101,7 @@ function use(id,o){
   if(!hit){say(S.MISS);return}
   if(st.wet>0)return;st.wet=1.2;
   if(b==='bite'&&slip){learn('bite',-1,function(r){if(!r.to)after(3,slip.done);return S.SLIP.spray});if(!learning.rung('bite')){slip.over=true;hand.on(false)}}
-  else if(b==='bite')learn('bite',-1,function(r){return wi?S.WI[r.to?1:2]:S.BITE[r.to]+(!r.to&&learning.rung('crank')<TOP?S.NEXT.crank:'')});
+  else if(b==='bite')learn('bite',-1,function(r){return S.BITE[r.to]+(!r.to&&learning.rung('crank')<TOP?S.NEXT.crank:'')});
   else if(b==='crank'){if(learning.rung('crank'))learn('crank',-1,function(){return S.WRONG.crank});else say(S.WRONG.crank)}
   else if(b){if(learning.rung(b))learn(b,-1,function(){return S.OTHER.spray.replace('{ing}',B[b].ing)});else say(S.OTHER.spray.replace('{ing}',B[b].ing))}
   else say(S.NONE.spray);
@@ -132,7 +130,6 @@ function tick(dt){
   }
   if(st.act==='crank')stage.hold('crankTurn',a.act==='crank'&&a.t>.3&&a.t<a.dur-.35);
   a.look=null;
-  if(wi){only(dt);return}
   if(slip){if(a.st==='idle'&&!st.busy&&!slip.over){st.idle+=dt;if(st.idle>.7)next('bite')}return}
   if(st.over===true)return;
   /* sitting about, it watches the hand */
@@ -150,31 +147,17 @@ function draw(c,front){
     c.beginPath();c.arc(lerp(d.x0,d.x1,q),lerp(d.y0,d.y1,q)+(d.t>d.d?(d.t-d.d)*30:0),d.r*(d.t>d.d?1.5:1),0,7);c.fill();c.stroke();c.globalAlpha=1;
   });
 }
-/* the hand sprays each bite; then the cat keeps to the middle and grooms */
-function only(dt){
-  wi.t+=dt;function go(n){wi.step=n;wi.t=0}
-  if(wi.step===0&&wi.t>1){go(1);next('bite')}
-  else if(wi.step===1&&st.act==='bite'&&a.t>.8){
-    go(2);wi.n++;var h=head(),n=wi.n;
-    if(hand.held()!=='spray')hand.script([{x:462,y:650,sec:.45,take:'spray'},{x:h[0]-50,y:h[1]-8,sec:.45,use:true}],{x:440,y:600});
-    else hand.script([{x:h[0]-50,y:h[1]-8,sec:.3,use:true}]);
-  }
-  else if(wi.step===2&&!st.busy&&wi.t>1)go(wi.n<3?0:3);
-  else if(wi.step===3){go(4);a.scared=true;a.posture='stand';st.busy=true;a.walk(505,{y:N.Y,face:-1,done:function(){after(1.2,function(){a.go('groom',{done:function(){go(5)}})})}})}
-  else if(wi.step===5&&wi.t>2){go(6);coach.say(S.WI[3])}
-  else if(wi.step===6&&wi.t>3.4){var d=wi.done;wi=null;a.scared=false;d()}
-}
 var level={
   n:3,actor:'cat',goal:S.GOAL,hint:S.HINT,
   items:function(){var v=CFG.VIEW.LEVEL[3],y=v.y+v.h-20;return[{id:'spray',kind:'tool',label:'Spray',x:462,y:y,w:28,h:40},{id:'treat',kind:'dose',label:'Treats',x:520,y:y,w:32,h:34}]},
   target:function(){var h=head();return{x:h[0],y:h[1]}},
-  start:function(c){ctx=c;wi=slip=null;fresh();coach.say(S.START)},
-  stop:function(){wi=slip=null;treat=null;drops=[];bits=[]},
+  start:function(c){ctx=c;slip=null;fresh();coach.say(S.START)},
+  stop:function(){slip=null;treat=null;drops=[];bits=[]},
   busy:function(){return !!st&&!st.over&&(learning.rung('bite')<TOP||learning.rung('crank')>0)},
-  took:function(id){if(!told[id]&&!wi&&!slip){told[id]=1;coach.say(S.TOOK[id])}},
+  took:function(id){if(!told[id]&&!slip){told[id]=1;coach.say(S.TOOK[id])}},
   use:use,tick:tick,draw:draw,
   /* its part in the machine's run: it cranks while until() is true */
-  rest:function(c){ctx=c;wi=slip=null;treat=null;drops=[];bits=[];a=APP.crew.get('cat');st={over:true,ago:9}},
+  rest:function(c){ctx=c;slip=null;treat=null;drops=[];bits=[];a=APP.crew.get('cat');st={over:true,ago:9}},
   turn:function(until){
     a.posture='stand';a.walk(N.AT_CRANK[0],{y:N.AT_CRANK[1],face:-1,done:function(){
       a.go('crank',{dur:999,paw:function(t,near){if(a.t<900){if(!until()){a.t=998.6;stage.hold('crankTurn',false)}else if(t>.3&&!APP.held.crankTurn)stage.hold('crankTurn',true)}return paw(t,near)},done:function(){stage.hold('crankTurn',false);a.posture='sit'}});
@@ -182,25 +165,26 @@ var level={
   },
   /* the finale's slip: the cat is biting the plant again, until a spray answers it */
   slip:function(c,done){
-    ctx=c;wi=null;fresh();learning.set('bite',1);meters.hide('station');meters.second(B.bite.n,572,508,1);slip={done:done};coach.say(S.SLIP.START);
+    ctx=c;fresh();learning.set('bite',1);meters.hide('station');meters.second(B.bite.n,572,508,1);slip={done:done};coach.say(S.SLIP.START);
     var v=CFG.VIEW.LEVEL[3],y=v.y+v.h-20;
     return[{id:'treat',kind:'dose',label:'Treats',x:430,y:y,w:32,h:34},{id:'spray',kind:'tool',label:'Spray',x:490,y:y,w:28,h:40},{id:'seed',kind:'dose',label:'Seed',x:550,y:y,w:32,h:24}];
   },
-  whatIf:function(done){fresh();wi={step:0,t:0,n:0,done:done};coach.say(S.WI[0])},
   cards:function(){
     return[
-      {title:'The cat turns the crank',text:[
-        'The spray came right after a bite, and the cat bit the plant **less**. Adding something unpleasant to reduce a behavior is **positive punishment**.',
-        'The treat came right after the crank, and the cat pawed it **more**. Adding something pleasant to increase a behavior is **positive reinforcement**, as with the pigeon.',
-        'Both are “positive” because you **added** something. It doesn’t mean good.'],next:'Continue'},
-      {title:'What if…',text:['What if you’d had only the spray bottle, and no treats? Make a prediction, then watch.'],
+      {title:'The cat leaves the plant alone',text:['You sprayed the cat right after it bit the plant, and it bit the plant less.'],
+        q:'Which kind of operant conditioning was the spray?',kind:{id:'pp',add:'You added a spray of water.',up:'Biting went down.'},after:[
+        'Adding something unpleasant, so that a behavior happens less, is **positive punishment**.']},
+      {title:'The cat turns the crank',text:['You gave the cat a treat right after it pawed the crank, and it pawed the crank more.'],
+        q:'Which kind of operant conditioning was the treat?',kind:{id:'pr',add:'You added a treat.',up:'Pawing went up.'},after:[
+        'Adding something pleasant, so that a behavior happens more, is **positive reinforcement**, as with the pigeon.',
+        'The spray and the treat are both “positive” because you **added** something. It doesn’t mean good.']},
+      {title:'What if…',text:['What if you’d had only the spray bottle, and no treats?'],q:'What would most likely happen?',
         ask:[
-          {t:'The cat would leave the plant alone and turn the crank instead.',ok:false,why:'It did leave the plant alone. But nothing ever made pawing the crank worth its while.'},
-          {t:'The cat would leave the plant alone, but it wouldn’t learn the crank.',ok:true,why:'The spray cut the biting. It couldn’t tell the cat what to do instead.'},
-          {t:'The cat would bite the plant even more, out of spite.',ok:false,why:'The biting dropped. The trouble is what the spray couldn’t do: teach the crank.'}
-        ]},
-      {title:'Punishment only says what not to do',text:[
-        'The spray made biting less likely, but it taught nothing new. It also made the cat wary of you. Fear is a common side effect of punishment.',
+          {t:'The cat would leave the plant alone and turn the crank instead.',ok:false,why:'It would leave the plant alone. But nothing would make pawing the crank worth its while.'},
+          {t:'The cat would leave the plant alone, but it wouldn’t learn the crank.',ok:true,why:'The spray would cut the biting. It couldn’t tell the cat what to do instead.'},
+          {t:'The cat would bite the plant even more, out of spite.',ok:false,why:'The biting would drop. The trouble is what the spray can’t do: teach the crank.'}
+        ],after:[
+        'Punishment only says what not to do. It can also make the cat wary of you: fear is a common side effect.',
         'That’s why trainers, teachers and parents get further by reinforcing the behavior they want.']}
     ];
   }

@@ -2,7 +2,6 @@
  * The pigeon pecks the switch, spins and flaps on its own. Seed tossed to it strengthens
  * whatever it was doing when the seed left the hand (or had just done: config.LEARN.CREDIT). At the
  * top rung of pecking the level is done.
- * What if?: a feeder drops food on a timer, whatever the pigeon does.
  */
 (function(){
 'use strict';
@@ -12,11 +11,9 @@ var N={
   SPOT:73, HOME:[64,88], Y:606,    /* where the pigeon pecks from, and does anything else */
   BEAK:29, WALK:[44,90],           /* how far in front of it it eats, and how far it goes for that */
   LAND:[20,100], FLOOR:[608,621], G:640,   /* where seed lands: along the floor, and how deep */
-  FEED:[99,470,508], EAT:70,       /* the feeder: its x, the top of the view, its mouth; where the pigeon eats from it */
   METER:[42,528], WAIT:.95, DONE_WAIT:1.1, LINE_WAIT:.9,
   WEIGHT:[1,4,14,60]               /* how likely each behavior is to come next, by its rung */
 };
-var W={PERIOD:5, FIRST:4.3, FOODS:4, LEAD:.6};   /* the timed feeder: seconds between foods, the first one, how many, and how far into a spin the food lands (0 to 1) */
 var TOP=CFG.LEARN.TOP,IDS=['peck','spin','flap'],
     B={peck:{n:'Pecking the switch',ing:'pecking the switch'},spin:{n:'Spinning',ing:'spinning'},flap:{n:'Flapping',ing:'flapping'}};
 var S={
@@ -25,16 +22,9 @@ var S={
   START:'The pigeon pecks, spins and flaps on its own. Take a pinch of seed, and toss it to the pigeon right after it pecks the switch.',
   UP:['','The seed came right after the peck, so the pigeon is a little more likely to peck the switch.','More seed for pecking. The pigeon pecks the switch often now.','The pigeon pecks the switch almost every time.'],
   OTHER:'That seed came right after {ing}, so the pigeon does that more now. Wait for a peck at the switch.',
-  NONE:'That seed came while the pigeon was {o}, so nothing got stronger. Toss it right after a peck.',
-  WI:['A feeder drops food every few seconds, whatever the pigeon is doing.','The pigeon happened to be spinning when the food came.','It spins more now, so the next food lands on a spin too.','The spin never brought the food. The timer did.']
+  NONE:'That seed came while the pigeon was {o}, so nothing got stronger. Toss it right after a peck.'
 };
-var a,ctx,st,grains=[],wi=null;
-var feeder={
-  show:function(){$('#fdAt').setAttribute('transform','translate('+N.FEED[0]+' '+(N.FEED[1]+10)+') scale(.44)');feeder.time(0);$('#feeder').classList.add('on')},
-  hide:function(){$('#feeder').classList.remove('on','drop')},
-  time:function(p){var C=2*Math.PI*13;$('#fdRing').setAttribute('stroke-dasharray',(C*p).toFixed(2)+' '+C.toFixed(2))},
-  open:function(){var e=$('#feeder');e.classList.add('drop');setTimeout(function(){e.classList.remove('drop')},350)}
-};
+var a,ctx,st,grains=[];
 function fresh(){
   st={act:null,last:null,ago:9,idle:0,wait:1.1,eating:false,order:[],over:false};grains=[];
   learning.reset();a=stage.home('pigeon');a.sleep(false);stage.hold('buttonPressed',false);stage.click(false);
@@ -84,11 +74,10 @@ var level={
   n:1,actor:'pigeon',goal:S.GOAL,hint:S.HINT,
   items:function(){var v=CFG.VIEW.LEVEL[1];return[{id:'seed',kind:'dose',label:'Seed',x:158,y:v.y+v.h-20,w:32,h:24}]},
   target:function(){return{x:a.P.x,y:a.P.y-46}},
-  start:function(c){ctx=c;wi=null;feeder.hide();fresh();coach.say(S.START)},
-  stop:function(){feeder.hide();wi=null;grains=[]},
+  start:function(c){ctx=c;fresh();coach.say(S.START)},
+  stop:function(){grains=[]},
   tick:function(dt){
     fall(dt);st.ago+=dt;
-    if(wi){timed(dt);return}
     if(st.eating==='wait'&&grains.every(function(g){return g.rest})){
       var x=grains.reduce(function(s,g){return s+g.x},0)/grains.length,f=x-N.BEAK>=N.WALK[0]?1:-1;st.eating=true;
       eat(clamp(x-f*N.BEAK,N.WALK[0],N.WALK[1]),f);
@@ -114,48 +103,22 @@ var level={
     });
   },
   draw:function(c,front){if(front)grains.forEach(function(g){if(!g.gone)stage.grain(c,g.x,g.y)})},
-  /* the timed feeder. The pigeon's turns are timed so each food lands part-way through a spin. */
-  whatIf:function(done){
-    fresh();meters.hide('station');
-    wi={t:0,next:W.FIRST,n:0,done:done,pecked:false,last:false};feeder.show();coach.say(S.WI[0]);
-  },
   cards:function(){
     return[
-      {title:'The pigeon learned to peck the switch',text:[
-        'Seed came right after a peck, so the pigeon pecked more. A behavior followed by something good gets repeated. That’s the **law of effect**.',
-        'Giving something pleasant after a behavior, so that the behavior happens more, is **positive reinforcement**. The timing matters: the seed strengthens whatever the pigeon just did.'],next:'Continue'},
-      {title:'What if…',text:['What if a feeder dropped food every few seconds, no matter what the pigeon was doing? Make a prediction, then watch.'],
+      {title:'The pigeon learned to peck the switch',text:['You tossed seed right after a peck, and the pigeon pecked the switch more.'],
+        q:'Which kind of operant conditioning did you use?',kind:{id:'pr',add:'You added seed.',up:'Pecking went up.'},after:[
+        'Giving something pleasant after a behavior, so that the behavior happens more, is **positive reinforcement**.',
+        'A behavior followed by something good gets repeated. That’s the **law of effect**. The timing matters: the seed strengthens whatever the pigeon just did.']},
+      {title:'What if…',text:['What if a feeder dropped food every few seconds, no matter what the pigeon was doing?'],q:'What would most likely happen?',
         ask:[
-          {t:'The pigeon would stop doing much of anything. Free food takes no work.',ok:false,why:'It didn’t slow down. It picked up a habit: spinning.'},
-          {t:'Whatever it happened to be doing when the food came would get stronger.',ok:true,why:'The food landed on a spin, so the pigeon spun more, so more food landed on spins.'},
-          {t:'It would peck the switch more, since pecking is what earns food.',ok:false,why:'No peck was needed, and pecking didn’t get stronger. Spinning did.'}
-        ]},
-      {title:'Why did the pigeon keep spinning?',text:[
-        'The spin never brought the food. The timer did. But food came right after a spin, and that was enough to strengthen it.',
+          {t:'The pigeon would stop doing much of anything. Free food takes no work.',ok:false,why:'It would stay busy. Food would still land right after something it did, and strengthen that.'},
+          {t:'Whatever it happened to be doing when the food came would get stronger.',ok:true,why:'Say it was spinning when the food came. It would spin more, so the next food would likely land on a spin too.'},
+          {t:'It would peck the switch more, since pecking is what earns food.',ok:false,why:'Pecking wouldn’t earn anything here. The food would strengthen whatever it happened to follow.'}
+        ],after:[
+        'The timer brings the food, not anything the pigeon does. But the pigeon would act as if its habit worked.',
         'This is **superstitious behavior**. B. F. Skinner saw it in 1948: he fed pigeons on a timer, and most of them picked up odd habits of their own, such as turning in circles.']}
     ];
   }
 };
-function timed(dt){
-  var r=learning.rung('spin'),turns=r?2:1,dur=a.model.spinDur(turns),at;
-  wi.t+=dt;feeder.time(wi.n<W.FOODS?clamp(1-(wi.next-wi.t)/W.PERIOD,0,1):0);
-  if(wi.n<W.FOODS&&wi.t>=wi.next){
-    wi.n++;wi.next+=W.PERIOD;feeder.open();
-    var b=doing(),h;
-    drop();for(var i=0;i<7;i++)grain(N.FEED[0]-3+rand()*6,N.FEED[2]-i*3,(rand()-.5)*24,60,613+rand()*7);
-    eat(N.EAT,1);
-    if(b){h=learning.hit(b,1);ctx.after(CFG.METER.WAIT,function(){meters.side(B[b].n,h.from);meters.set('side',h.to);ctx.after(N.LINE_WAIT,function(){coach.say(S.WI[h.to])})})}
-    return;
-  }
-  if(a.st!=='idle'||st.eating)return;
-  if(wi.n>=W.FOODS){
-    if(!wi.last){wi.last=true;perform('spin',2)}
-    else if(st.ago>1.2){var d=wi.done;wi=null;feeder.hide();d()}
-    return;
-  }
-  at=wi.next-W.LEAD*dur;
-  if(wi.t>=at)perform('spin',turns);
-  else if(!wi.pecked&&at-wi.t>2.6){wi.pecked=true;next('peck')}
-}
 APP.levels.add(level);
 })();

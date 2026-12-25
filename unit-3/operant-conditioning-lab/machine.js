@@ -107,9 +107,13 @@ var M=newState();
 function phase(n){phaseCbs.forEach(function(f){f(n)})}
 
 /* ---- parts ---- */
-var ballEl=$('#ball'),bR=0,svgM=$('#m'),fnF=$('#funnelF'),paw1=$('#paw1');
+var ballEl=$('#ball'),thread=ballEl.querySelector('.yt'),bR=0,svgM=$('#m'),fnF=$('#funnelF'),paw1=$('#paw1');
 /* ball layer: normally in front of the machine; while it swirls in the funnel it sits between the funnel's back and front parts */
-function layer(mid){var want=mid?fnF:paw1;if(ballEl.nextElementSibling!==want)svgM.insertBefore(ballEl,want)}
+function layer(mid){var want=mid?fnF:paw1;thread.style.display='';if(ballEl.nextElementSibling!==want)svgM.insertBefore(ballEl,want)}
+/* the ball inside the bucket: between its opening and its front wall. x, y from the bucket's pivot, turning with it.
+   Its loose thread is tucked in while it is below the rim */
+var bkF=$('#buck').children[2];
+function inBucket(x,y,rot){if(ballEl.nextElementSibling!==bkF)bkF.parentNode.insertBefore(ballEl,bkF);thread.style.display=y>-36?'none':'';ball(x,y,rot)}
 function ball(x,y,rot){if(rot!==undefined)bR=rot;ballEl.setAttribute('transform','translate('+x+' '+y+') rotate('+bR+')')}
 var B={x:460,yb:438,r:6,th:0,inb:false,pop:false};
 function rb(){
@@ -121,7 +125,7 @@ function rb(){
   $('#knot').setAttribute('transform','translate('+B.x+' '+B.yb+')');
   var s=$('#str');s.setAttribute('x1',B.x);s.setAttribute('y1',B.yb);s.setAttribute('x2',B.x);s.setAttribute('y2',B.yb+40);s.style.display=(B.th>0||B.pop)?'none':'';
   $('#buck').setAttribute('transform','translate('+px+' '+py+') rotate('+B.th+')');
-  if(B.inb&&B.th>0){var a=B.th*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),lx=-8,ly=-12;ballEl.style.display='';ball(px+lx*c-ly*sn,py+lx*sn+ly*c)}
+  if(B.inb&&B.th>0){ballEl.style.display='';inBucket(lerp(-18,-11,Math.min(1,B.th/60)),-12)}
 }
 var PL={th:9};
 function setPlank(t){PL.th=t;$('#plank').setAttribute('transform','translate(715 555) rotate('+t+')')}
@@ -462,7 +466,7 @@ async function stepPad(n){
 async function stepBalloon(n){
   if(n===3){skip(3);M.gateLock=true;M.gateP=1;setGate(1);ball(418,447,0);say('The ball is about to drop into the bucket.')}
   else await roll(4,97,418,1.8);
-  await tw(.45,function(p){ball(418+42*p,447+43*p*p)});
+  await tw(.45,function(p){inBucket(418+42*p-(B.x+18),447+51*p*p-(B.yb+72))});
   ballEl.style.display='none';B.inb=true;M.step=3;phase('bucket');
   say('The ball plops into the bucket and the balloon inflates!');
   await tw(MC.INFLATE,function(p){B.r=6+28*p;rb()},E.o);
@@ -490,7 +494,7 @@ async function stepBalloon(n){
 async function stepCannon(n){
   var px;
   if(n===4){skip(4);M.gateLock=true;M.gateP=1;setGate(1);B={x:CK.X,yb:CK.LAND,r:8,th:90,inb:false,pop:true};rb();ballEl.style.display='';ball(688,374,0)}
-  else{px=B.x+18;await tw(1.3,function(p){var x=lerp(px+12,688,p*(.5+.5*p));ball(x,ps(x)-8,x*7)})}
+  else{px=B.x+18;await tw(1.3,function(p){var x=lerp(px+12,688,p*(.5+.5*p)),y=ps(x)-8,l=y-B.yb-72;if(x<px+47)inBucket(lerp(Math.min(l,-11),l,Math.max(0,(x-px-34)/13)),px-x,x*7-90);else{layer(false);ball(x,y,x*7)}})}
   M.step=4;
   say('The ball swirls round the funnel, and the fuse is lit! The robot puts its block on the see-saw.');
   cannon.lit(true);M.t.fuse=now();phase('funnel');

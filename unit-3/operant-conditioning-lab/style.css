@@ -144,14 +144,7 @@
 @keyframes mfull{25%{transform:scale(1.12,1.9)}60%{transform:scale(.98,.95)}}
 #clickTxt{font:700 9px var(--font-body);fill:var(--heading);stroke:var(--bg);stroke-width:2.5;paint-order:stroke;opacity:0;transition:opacity .15s}
 #clickTxt.on{opacity:1}
-/* the automatic feeder */
-#feeder{opacity:0;transition:opacity var(--t-short)}
-#feeder.on{opacity:1}
-.fdIn{transform:translateY(-70px);transition:transform .15s var(--ease-leave)}
-#feeder.on .fdIn{transform:none;transition:transform .6s var(--ease-arrive)}
-.fdFlap{transform-box:fill-box;transform-origin:left;transition:transform .12s}
-#feeder.drop .fdFlap{transform:rotate(70deg)}
-@media (prefers-reduced-motion:reduce){.meter.bump .mbar,.meter.full .mbar{animation:none}.meter .mbar i,.fdIn,.fdFlap{transition:none!important}.fdIn{transform:none}}
+@media (prefers-reduced-motion:reduce){.meter.bump .mbar,.meter.full .mbar{animation:none}.meter .mbar i{transition:none!important}}
 /* scene wrapper and win banner */
 /* the scene is as wide as the column, or as the window's height allows with the lines around it still showing */
 .scene{--ar:1.3636;position:relative;margin:0 auto;max-width:max(300px,calc((100vh - 336px)*var(--ar)))}
@@ -165,23 +158,33 @@
 .ov::before{content:"";position:fixed;inset:0;background:var(--scrim)}
 .dlg{position:relative;margin:auto;width:100%;max-width:680px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:var(--ol-shadow-panel)}
 .dlg:focus{outline:none}
+/* the cards with choices keep their top edge in place, so the choices don't move as an answer opens under them */
+#ovCheck,#ovSort{margin-top:min(4vh,32px)}
 .dlg h2{margin:0 0 8px}
 .dlg .row{margin-top:16px}
 .ins{margin:8px 0 0;padding-left:20px}
 .ins li{margin:4px 0}
 /* the cards after a level */
-.dlg .lead,#cpBody p{margin:8px 0 0;font-size:1.1rem}
+.dlg .lead,#cpBody p,#cpMore p{margin:8px 0 0;font-size:1.1rem}
 .cpstep{margin:0;font-weight:700;color:var(--muted)}
-#cpBody strong{color:var(--heading)}
+#cpBody .cpq{font-weight:700;color:var(--heading)}
+#cpBody strong,#cpMore strong{color:var(--heading)}
 .qopts{display:grid;gap:8px;margin-top:12px}
 .qopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);color:var(--heading);border:2px solid var(--border);padding:10px 12px;font-weight:400}
 .qopt .ql{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;display:grid;place-items:center}
 .qopt .qb{flex:1;min-width:0}
+:where(#ov) .qopt[aria-disabled="true"]{cursor:default;border-style:dashed;color:var(--muted)}
+:where(#ov) .qopt[aria-disabled="true"]:hover{background:var(--bg)}
+.qopt[aria-disabled="true"] .ql{background:var(--bg-alt);color:var(--muted)}
+:where(#ov) .qopt.hit{border-color:var(--sage);border-style:solid;color:var(--heading);font-weight:700}
+.qopt.hit .ql{background:var(--sage);color:var(--on-accent)}
+:where(#ov) .qopt.miss{border-color:var(--error);border-style:solid}
+@media (min-width:560px){.qopts.kinds{grid-template-columns:1fr 1fr}}
 .qfb{margin-top:12px;padding:12px;background:var(--bg-alt);border:1px solid var(--border);border-left:8px solid var(--sage);border-radius:8px}
 .qfb.bad{border-left-color:var(--error)}
 .qfb p{margin:0}
 .qfb .qv{font-weight:700;color:var(--heading);font-size:1.05rem}
-.qfb .qy,.qfb .qw{margin-top:4px}
+.qfb .qw{margin-top:4px}
 @media (max-width:600px){
   :where(main) .thing{font-size:.8rem;line-height:1}
   .levels{gap:4px}.levels .lvt{display:none}.levels .fin .lvt{display:inline}.levels .fin .lvn:empty{display:none}
@@ -208,6 +211,5 @@
 :where(#ov) .sogrid .socell:hover{background:var(--btn2)}
 :where(#ov) .sogrid .socell[aria-disabled="true"]{cursor:default;border-style:dashed;color:var(--muted);font-weight:400}
 :where(#ov) .sogrid .socell[aria-disabled="true"]:hover{background:var(--bg)}
-.sogrid .socell .got{display:block;font-weight:400;font-size:.9rem;color:var(--text)}
 .sogrid .socell.hit{border-color:var(--sage);border-style:solid;color:var(--heading);font-weight:700}
 @media (max-width:520px){.sogrid{gap:4px}.sogrid .sh{font-size:.85rem}.sogrid .sh.rowh{max-width:5.5em}:where(#ov) .sogrid .socell{padding:6px 4px;font-size:.9rem}}

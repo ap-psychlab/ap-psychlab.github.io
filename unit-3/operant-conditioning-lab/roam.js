@@ -1,8 +1,9 @@
-/* Operant Conditioning Lab: the animals moving about during the introduction (APP.roam). Each wanders
- * within its own part of the floor (config.ZONE) and does something small there; no more than two
- * are busy at once. Under reduced motion they stay where they are.
+/* Operant Conditioning Lab: the animals moving about (APP.roam), during the introduction and before
+ * the finale's run. Each wanders within its own part of the floor (config.ZONE) and does something
+ * small there; no more than two are busy at once. Under reduced motion they stay where they are.
  *   roam.start()       from their places
  *   roam.home(done)    everyone back to its place, then done()
+ *   roam.stop()        nobody is sent anywhere any more
  */
 (function(){
 'use strict';
@@ -30,8 +31,8 @@ APP.game.onTick(function(dt){
   for(k in S)if(S[k].busy)busy++;
   crew.each(function(a){var s=S[a.id];if(s.busy)return;s.wait-=dt;if(s.wait<=0&&busy<2){busy++;wander(a,s)}});
 });
-APP.bus.on('levelStart',function(){on=false;back=null});
 APP.roam={
+  stop:function(){on=false;back=null},
   start:function(){
     if(APP.RM)return;
     var i=0;S={};on=true;['robot','pigeon','cat','dog'].forEach(function(id){S[id]={busy:false,wait:.6+.9*i++,n:0}});

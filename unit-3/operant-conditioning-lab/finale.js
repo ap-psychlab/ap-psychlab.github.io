@@ -1,21 +1,19 @@
 /* Operant Conditioning Lab: the finale. The player sorts what they did into the four kinds of
  * consequence (the panel #ovSort), picks the right thing for one more slip by the cat, and then the
- * machine runs from the switch to the lock, each animal doing its part when its turn comes.
+ * machine runs from the switch to the lock, each animal doing its part when its turn comes. The
+ * animals move about until the run is started, and the whole scene shows throughout it.
  * Once the finale has been finished it goes straight to the run.
  */
 (function(){
 'use strict';
 var APP=window.APPSYCH_OPERANT,$=APP.$,CFG=APP.config,crew=APP.crew,stage=APP.stage,hand=APP.hand,coach=APP.coach,machine=APP.machine,levels=APP.levels,bus=APP.bus,UI=window.APPSYCH_UI;
-var CELLS=[   /* row: added or taken away; column: the behavior went up or down */
-  {id:'pr',add:true,up:true,name:'Positive reinforcement'},{id:'pp',add:true,up:false,name:'Positive punishment'},
-  {id:'nr',add:false,up:true,name:'Negative reinforcement'},{id:'np',add:false,up:false,name:'Negative punishment'}
-];
+var CELLS=CFG.KINDS;   /* row: added or taken away; column: the behavior went up or down */
 var ITEMS=[
-  {id:'pr',tag:'Pigeon: seed',text:'You tossed the pigeon some seed right after it pecked the switch. It pecked more.',add:'Seed was added.',up:'Pecking went up.'},
-  {id:'np',tag:'Dog: ball taken',text:'You took the dog’s ball away right after it chewed the wire. It chewed less.',add:'The ball was taken away.',up:'Chewing went down.'},
-  {id:'pp',tag:'Cat: water spray',text:'You sprayed the cat right after it bit the plant. It bit the plant less.',add:'Water was added.',up:'Biting went down.'},
-  {id:'nr',tag:'Robot: alarm off',text:'You stopped the robot’s alarm right after each step with the block. It did each step more.',add:'The alarm was taken away.',up:'Each step went up.'},
-  {id:'pr',tag:'Cat: treats',text:'You gave the cat a treat right after it pawed the crank. It pawed the crank more.',add:'A treat was added.',up:'Pawing went up.'}
+  {id:'pr',text:'You tossed the pigeon some seed right after it pecked the switch. It pecked more.',add:'Seed was added.',up:'Pecking went up.'},
+  {id:'np',text:'You took the dog’s ball away right after it chewed the wire. It chewed less.',add:'The ball was taken away.',up:'Chewing went down.'},
+  {id:'pp',text:'You sprayed the cat right after it bit the plant. It bit the plant less.',add:'Water was added.',up:'Biting went down.'},
+  {id:'nr',text:'You stopped the robot’s alarm right after each step with the block. It did each step more.',add:'The alarm was taken away.',up:'Each step went up.'},
+  {id:'pr',text:'You gave the cat a treat right after it pawed the crank. It pawed the crank more.',add:'A treat was added.',up:'Pawing went up.'}
 ];
 var S={
   GOAL:'Finale: sort what you did, then run the machine.',
@@ -26,8 +24,6 @@ var S={
   FAIL:'The machine stopped short. Start it again.'
 };
 var ctx,st,cells={},n=0,running=false,slipping=false;
-/* the run is shown close up when an animal does its part, and whole in between */
-function cam(n){APP.view.glide(n,.8)}
 function part(n){return levels.part(n)}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 /* ---- the sorting ---- */
@@ -53,7 +49,7 @@ function answer(c){
   if(ok){
     fb.appendChild(el('p','qw',it.add+' '+it.up));
     for(k in cells)cells[k].b.setAttribute('aria-disabled','true');
-    cells[c.id].b.classList.add('hit');cells[c.id].b.appendChild(el('span','got',it.tag));
+    cells[c.id].b.classList.add('hit');
     $('#soNext').textContent=n===ITEMS.length-1?'Continue':'Next';$('#soNext').hidden=false;$('#soNext').focus();
   }else{
     fb.appendChild(el('p','qw',(c.add!==right.add?it.add+' ':'')+(c.up!==right.up?it.up+' ':'')+'Try another box.'));
@@ -66,7 +62,7 @@ $('#soNext').addEventListener('click',function(){
 });
 /* ---- one more slip ---- */
 function slip(){
-  slipping=true;cam(3);coach.goal(S.SLIP);$('#howLine').textContent=S.HINT;
+  slipping=true;APP.view.glide(3,.8);coach.goal(S.SLIP);$('#howLine').textContent=S.HINT;
   hand.items(part(3).slip(ctx,ready));APP.flow.refresh();
 }
 /* ---- the run ---- */
@@ -75,6 +71,7 @@ function ready(){
   APP.view.glide(0,.9,function(){if(levels.current()===5&&!running)$('#runBtn').hidden=false});
   machine.live(true);stage.release();machine.reset();
   stage.homeAll({pigeon:1,cat:1,dog:1,robot:1});[2,3,4].forEach(function(k){part(k).rest(ctx)});
+  APP.roam.start();
 }
 function celebrate(){
   var MOVES={pigeon:'flap',cat:'roll',dog:'wag',robot:'dance'};
@@ -83,23 +80,21 @@ function celebrate(){
 }
 machine.onPhase(function(p){
   if(!running)return;
-  if(p==='launch'){ctx.after(.5,function(){cam(2);part(2).resist()});ctx.after(5.2,function(){cam(0)})}
-  else if(p==='bucket'){cam(3);part(3).turn(function(){return st.fan});ctx.after(3.8,function(){cam(0)})}
+  if(p==='launch')ctx.after(.5,part(2).resist);
+  else if(p==='bucket')part(3).turn(function(){return st.fan});
   else if(p==='pop')st.fan=false;
   else if(p==='land')part(4).fetch();
-  else if(p==='funnel')ctx.after(1.6,function(){if(running)cam(4)});
 });
 machine.onRunEnd(function(r){
   if(!running)return;
   running=false;st.fan=false;stage.hold('buttonPressed',false);
-  if(r.outcome==='success'){levels.finish();ctx.after(1.7,function(){cam(0);celebrate()});ctx.after(2.3,APP.flow.win)}
+  if(r.outcome==='success'){levels.finish();ctx.after(1.7,celebrate);ctx.after(2.3,APP.flow.win)}
   else ctx.after(1.5,function(){crew.each(function(a){a.stop()});ready();coach.say(S.FAIL)});
 });
 $('#runBtn').addEventListener('click',function(){
   if(running||levels.current()!==5||APP.flow.locked())return;
-  running=true;st.fan=true;this.hidden=true;coach.say('');cam(1);
-  var p=crew.get('pigeon');
-  p.walk(73,{face:-1,done:function(){p.go('peck',{hit:function(i){if(i===0){stage.hold('buttonPressed',true);stage.click(true)}},done:function(){stage.hold('buttonPressed',false);stage.click(false)}})}});
+  running=true;st.fan=true;this.hidden=true;coach.say('');
+  APP.roam.home(function(){var p=crew.get('pigeon');p.walk(73,{face:-1,done:function(){p.go('peck',{hit:function(i){if(i===0){stage.hold('buttonPressed',true);stage.click(true)}},done:function(){stage.hold('buttonPressed',false);stage.click(false)}})}})});
 });
 function each(name,x,y){[2,3,4].forEach(function(k){part(k)[name](x,y)})}
 var level={

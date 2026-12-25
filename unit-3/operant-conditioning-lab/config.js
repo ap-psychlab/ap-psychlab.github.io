@@ -12,7 +12,7 @@
  *   machine.js     machine      the machine's art, run and timing
  *   stage.js       stage        the canvas over the scene, the animals' places, what holds a station down
  *   game.js        game         the loop
- *   roam.js        roam         the animals moving about during the introduction
+ *   roam.js        roam         the animals moving about during the introduction and before the finale's run
  *   meters.js      meters       the strength meters over a station and over an animal
  *   hand.js        hand         the player's hand, and the things it can pick up
  *   coach.js       coach        the goal line and the coach line
@@ -62,6 +62,10 @@ var config={
   ZONE:{pigeon:[56,92],dog:[228,284],cat:[464,512],robot:[666,712]},   /* how far each may wander along the floor */
   EVENTS:['stepComplete','levelStart','levelDone','actionEnd'],   /* stepComplete(n): the machine finished step n; levelStart(n), levelDone(n); actionEnd(name): the machine is done with a station */
   LEARN:{TOP:3,WORDS:['Hardly ever','Sometimes','Often','Almost always'],CREDIT:1.2},   /* a behavior's strength is a rung from 0 to TOP; the meter's word for each rung; a consequence still counts for a behavior this many seconds after it ends */
+  KINDS:[                      /* the four kinds of consequence. add: something was added, not taken away; up: the behavior went up, not down */
+    {id:'pr',add:true,up:true,name:'Positive reinforcement'},{id:'pp',add:true,up:false,name:'Positive punishment'},
+    {id:'nr',add:false,up:true,name:'Negative reinforcement'},{id:'np',add:false,up:false,name:'Negative punishment'}
+  ],
   METER:{WAIT:.3,FILL:.6},     /* seconds: from a consequence landing to the meter moving; how long it moves */
   LEVELS:[                     /* the strip, in order. A level opens once the one before it is done */
     {n:1,name:'Pigeon'},{n:2,name:'Dog'},{n:3,name:'Cat'},{n:4,name:'Robot'},{n:5,name:'Finale',finale:true}

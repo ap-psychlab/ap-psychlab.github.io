@@ -118,8 +118,6 @@ function pose(a,dt){
     if(a.act==='place'){if(q>=.78&&!a.n){a.n=1;a.box=null;if(a.o.let)a.o.let()}}
     else if(q<.78&&!a.n){a.n=1;if(a.o.let)a.o.let()}
     if(a.act==='unplace'&&q>=.78)a.box=null;
-  }else if(a.act==='slump'){     /* gives up: folds forward, claws over its ears */
-    T.yaw=Y(50);T.lean=16;T.squash=1;T.hp=-18;T.al=T.ar=148;a.rate=6;
   }
   if(a.box&&a.st!=='act'){T.al=T.ar=82;T.ext=1.12;T.hold=1;T.hy=0}
 }
@@ -128,7 +126,7 @@ var CARRY={u:42,f:32};
 APP.models=APP.models||{};
 APP.models.robot={
   rest:rest,draw:draw,pose:pose,speed:54,rates:{yaw:8,walk:12,squash:26,ext:14},
-  dur:{dance:2.1,headspin:2,wave:1.9,peer:1.7,lift:1.3,lower:1.2,place:1.9,unplace:1.8,slump:5},
+  dur:{dance:2.1,headspin:2,wave:1.9,peer:1.7,lift:1.3,lower:1.2,place:1.9,unplace:1.8},
   block:block,CARRY:CARRY,
   end:function(a){a.P.hy=a.P.hy%360},
   top:function(P,a){return a.topPt||[P.x,P.y-104*P.s]},

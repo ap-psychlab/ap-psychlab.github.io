@@ -4,7 +4,6 @@
  * other: near the block, picking it up, carrying it to the see-saw, putting it on. Once a step has
  * been answered often enough (N.NEED) the robot takes it as a matter of course and starts to try the
  * next. Stopping the alarm for a step it already has, or for anything else, changes nothing.
- * What if?: the alarm goes on until the block is on the see-saw.
  */
 (function(){
 'use strict';
@@ -30,10 +29,9 @@ var S={
   STEP:['','Going near the block is a habit now. Ask for a little more: wait until it picks the block up.','The alarm stopped right after it picked up the block. Now wait until it carries the block over.','Now it carries the block to the see-saw. One more step: wait until it puts the block on.','The block is on, and the see-saw tips. You built the whole job out of four small steps.'],
   HOLD:['The robot already goes near the block. Wait until it picks the block up.','The robot already picks up the block. Wait until it carries the block over.','The robot already carries the block over. Wait until it puts the block on.'],
   OTHER:'The alarm stopped while the robot was {ing}, which doesn’t lead to the see-saw. Wait until it {want}.',
-  NONE:'The alarm stopped while the robot was only on its way. Wait until it {want}.',
-  WI:['This time the alarm goes on until the block is on the see-saw.','It dances. It spins its head. Nothing it does stops the noise.','It never got near the whole job, so the alarm never stopped, and nothing was learned.']
+  NONE:'The alarm stopped while the robot was only on its way. Wait until it {want}.'
 };
-var a,ctx,st,wi=null,block,running=false;
+var a,ctx,st,block,running=false;
 function fresh(){
   st={stage:0,k:0,act:null,last:null,ago:9,idle:0,wait:1.2,busy:false,quiet:0,over:false,n:0,off:0,miss:0,id:0};
   learning.reset();a=stage.home('robot');a.sleep(false);a.box=null;alarm(true);stage.hold('seesawPressed',false);
@@ -103,12 +101,11 @@ function doing(){return st.act||(st.ago<CFG.LEARN.CREDIT?st.last:null)}
 var level={
   n:4,actor:'robot',goal:S.GOAL[0],hint:S.HINT,
   items:function(){return[{id:'cord',kind:'cord',label:'Alarm off',w:20,h:20,at:function(){return{x:N.CORD[0],y:N.CORD[1]}}}]},
-  start:function(c){ctx=c;wi=null;running=false;fresh();coach.goal(S.GOAL[0]);coach.say(S.START)},
-  stop:function(){wi=null;running=false;block=null;if(a)a.box=null;st=null},
+  start:function(c){ctx=c;running=false;fresh();coach.goal(S.GOAL[0]);coach.say(S.START)},
+  stop:function(){running=false;block=null;if(a)a.box=null;st=null},
   busy:function(){return !!st&&!st.over&&(st.stage>0||st.k>0)},
   tick:function(dt){
     st.ago+=dt;
-    if(wi){waiting(dt);return}
     if(st.quiet>0){st.quiet-=dt;if(st.quiet<N.QUIET-2&&!a.alarm)a.mood='calm';if(st.quiet<=0&&!st.over)alarm(true)}
     if(a.st==='idle'&&!st.busy&&!st.over&&a.alarm){st.idle+=dt;if(st.idle>st.wait)next()}
   },
@@ -148,31 +145,24 @@ var level={
     c.globalAlpha=1;
   },
   /* its part in the machine's run: fetches the block and puts it on */
-  rest:function(c){ctx=c;wi=null;running=true;a=crew.get('robot');a.box=null;block={x:N.BLOCK[0],y:N.BLOCK[1],on:'floor'};st={stage:4,over:true,ago:9,k:0,id:0}},
+  rest:function(c){ctx=c;running=true;a=crew.get('robot');a.box=null;block={x:N.BLOCK[0],y:N.BLOCK[1],on:'floor'};st={stage:4,over:true,ago:9,k:0,id:0}},
   fetch:function(){near(function(){lift(function(){carry(function(){place(function(){})},92)})},true)},
-  whatIf:function(done){fresh();wi={q:['dance','headspin','near','wave','dance'],done:done,n:0};coach.goal('What if: the alarm goes on until the block is on the see-saw.');coach.say(S.WI[0])},
   cards:function(){
     return[
-      {title:'The robot learned a job it had never done',text:[
-        'Each time the alarm stopped, the robot did more of what it had just done. Taking away something unpleasant, so that a behavior happens more, is **negative reinforcement**. Buckling a seat belt to stop the car’s beeping works the same way.',
-        'You didn’t wait for the whole job. You answered a small step, then asked for a little more each time. That’s **shaping**. It works with any reinforcer: treats or praise would have done it too.'],next:'Continue'},
-      {title:'What if…',text:['What if you’d let the alarm ring until the block was on the see-saw? Make a prediction, then watch.'],
+      {title:'The robot learned a job it had never done',text:['You stopped the alarm right after each step with the block, and the robot did each step more.'],
+        q:'Which kind of operant conditioning did you use?',kind:{id:'nr',add:'You took the alarm away.',up:'Each step went up.'},after:[
+        'Taking away something unpleasant, so that a behavior happens more, is **negative reinforcement**. Buckling a seat belt to stop the car’s beeping works the same way.',
+        'You also didn’t wait for the whole job. You answered a small step, then asked for a little more each time. That’s **shaping**. It works with any reinforcer: treats or praise would have done it too.']},
+      {title:'What if…',text:['What if you’d let the alarm ring until the block was on the see-saw?'],q:'What would most likely happen?',
         ask:[
-          {t:'The robot would learn anyway. It would just take longer.',ok:false,why:'It never learned, because it never did the whole job even once.'},
-          {t:'The robot would never do the whole job, so the alarm would never stop.',ok:true,why:'Reinforcement can only strengthen a behavior that happens. This one never did.'},
-          {t:'The robot would learn faster, to get some peace.',ok:false,why:'Wanting the noise to stop wasn’t enough. It had no way to know which move would stop it.'}
-        ]},
-      {title:'Why shaping works',text:[
-        'Reinforcement strengthens what already happens, and an untrained robot doesn’t put blocks on see-saws. Shaping gets around that by reinforcing closer and closer steps.',
+          {t:'The robot would learn anyway. It would just take longer.',ok:false,why:'It couldn’t learn, because it would never do the whole job even once.'},
+          {t:'The robot would never do the whole job, so the alarm would never stop.',ok:true,why:'Reinforcement can only strengthen a behavior that happens. This one never would.'},
+          {t:'The robot would learn faster, to get some peace.',ok:false,why:'Wanting the noise to stop isn’t enough. It would have no way to know which move would stop it.'}
+        ],after:[
+        'An untrained robot doesn’t put blocks on see-saws. Shaping gets around that by reinforcing closer and closer steps.',
         'You’ve now used all four kinds of consequence. Two questions sort any of them. Was something added or taken away? That’s positive or negative. Did the behavior go up or down? That’s reinforcement or punishment.']}
     ];
   }
 };
-function waiting(dt){
-  if(a.st!=='idle'||st.busy)return;
-  st.idle+=dt;if(st.idle<.5)return;
-  if(wi.q.length){var b=wi.q.shift();wi.n++;if(b==='near')near(function(){st.busy=false});else off(b);if(wi.n===3)coach.say(S.WI[1]);return}
-  if(!wi.end){wi.end=true;st.busy=true;coach.say(S.WI[2]);a.go('slump',{done:function(){var d=wi&&wi.done;wi=null;if(d)d()}})}
-}
 APP.levels.add(level);
 })();

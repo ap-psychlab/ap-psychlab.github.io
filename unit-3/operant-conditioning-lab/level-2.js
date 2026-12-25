@@ -4,7 +4,6 @@
  * the ball was picked up during a chew or right after one (config.LEARN.CREDIT). A ball let go
  * anywhere else is the dog's again, and nothing is learned. The ball comes back from the basket by
  * itself. At the bottom rung of chewing the level is done.
- * What if?: the ball is taken long after the chew.
  */
 (function(){
 'use strict';
@@ -18,7 +17,7 @@ var N={
   METER:[214,506], AWAY:4,         /* how long the ball stays in the basket */
   P:[0,4,8,15], WAIT:.75, LINE_WAIT:.9
 };
-var B={chew:'chewing the wire',play:'playing with it',sniff:'sniffing the floor',roll:'rolling over',lie:'lying quietly'};
+var B={chew:'chewing the wire',play:'playing with it',sniff:'sniffing the floor',roll:'rolling over'};
 var S={
   GOAL:'Goal: get the dog to stop chewing the blue wire.',
   HINT:'Click or tap the ball to pick it up, then click or tap the basket to drop it in. You can also drag it. With a keyboard, press 1 to put the ball in the basket.',
@@ -27,10 +26,9 @@ var S={
   OTHER:'You took the ball while the dog was {ing}. That teaches it nothing about the wire. Wait until it chews.',
   NONE:'You took the ball while the dog was only standing there. That teaches it nothing about the wire. Wait until it chews.',
   BACK:'The dog got its ball right back, so it lost nothing. Drop the ball in the basket.',
-  FREE:'That chew cost the dog nothing, so nothing changed. Take the ball away right after a chew.',
-  WI:['This time, the dog chews the wire and nothing happens.','Much later, while the dog is lying quietly, the ball goes away.','Lying quietly just got weaker. The chewing didn’t change at all.','It goes straight back to the wire.']
+  FREE:'That chew cost the dog nothing, so nothing changed. Take the ball away right after a chew.'
 };
-var a,ctx,st,ball,wi=null,took=null,sparks=[],PATHS=[].slice.call(document.querySelectorAll('#w2 path'));
+var a,ctx,st,ball,took=null,sparks=[],PATHS=[].slice.call(document.querySelectorAll('#w2 path'));
 /* the wire along the floor, lifted a little where the dog has hold of it */
 function wire(x,up){
   var d='M318 554 V571 Q318 '+N.WIRE+' 312 '+N.WIRE;
@@ -48,11 +46,11 @@ function power(on){if(!!APP.held.wirePower!==on)stage.hold('wirePower',on)}
 function begin(b){st.act=b;st.idle=0;meters.now('station',b==='chew')}
 function ended(){
   var b=st.act;st.act=null;st.last=b;st.ago=0;st.idle=0;st.wait=N.WAIT+rand()*.5;st.busy=false;meters.now('station',false);power(true);
-  if(b==='chew'&&!wi)ctx.after(CFG.LEARN.CREDIT+.4,function(){if(!st.hit&&!st.told&&ball.on==='floor'){st.told=true;coach.say(S.FREE)}st.hit=false});
+  if(b==='chew')ctx.after(CFG.LEARN.CREDIT+.4,function(){if(!st.hit&&!st.told&&ball.on==='floor'){st.told=true;coach.say(S.FREE)}st.hit=false});
 }
-function chew(then){
+function chew(){
   st.busy=true;a.posture='stand';
-  a.walk(N.CHEW[0],{y:N.CHEW[1],face:-1,done:function(){begin('chew');a.go('gnaw',{done:function(){ended();if(then)then()}})}});
+  a.walk(N.CHEW[0],{y:N.CHEW[1],face:-1,done:function(){begin('chew');a.go('gnaw',{done:ended})}});
 }
 function play(){
   var f=ball.x>a.P.x?1:-1,x=ball.x-f*N.NOSE;
@@ -88,7 +86,7 @@ function roll(dt){
   var fl=616;
   if(ball.on==='hand'){var q=hand.pos();ball.x=q.x;ball.y=q.y;return}
   if(ball.on==='basket'){
-    ball.t-=dt;if(ball.t>0||wi||st.over===true)return;
+    ball.t-=dt;if(ball.t>0||st.over===true)return;
     ball.on='floor';ball.x=N.BASKET[0];ball.y=basketTop()-4;ball.vx=-70;ball.vy=-215;ball.out=.5;st.home=true;return;
   }
   ball.vy+=N.G*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.r+=ball.vx*dt/6;ball.out=Math.max(0,(ball.out||0)-dt);
@@ -108,12 +106,12 @@ var level={
     var v=CFG.VIEW.LEVEL[2];
     return[{id:'ball',kind:'grab',label:'Tennis ball',bare:true,w:15,h:15,at:function(){return ball.on==='floor'?{x:ball.x,y:ball.y-N.R}:null}},{id:'basket',kind:'spot',label:'Basket',x:N.BASKET[0],y:v.y+v.h-20,w:42,h:22}];
   },
-  start:function(c){ctx=c;wi=null;fresh();coach.say(S.START)},
-  stop:function(){wi=null;sparks=[];ball=null;wire(0,0)},
+  start:function(c){ctx=c;fresh();coach.say(S.START)},
+  stop:function(){sparks=[];ball=null;wire(0,0)},
   busy:function(){return !!st&&!st.over&&learning.rung('chew')<TOP},
-  took:function(){if(wi){ball.on='hand';return}took=doing();ball.on='hand';ball.drop=false;stare()},
+  took:function(){took=doing();ball.on='hand';ball.drop=false;stare()},
   use:function(id,o){
-    ball.x=o.x;ball.y=o.y;if(wi){ball.on='basket';ball.t=99;return}
+    ball.x=o.x;ball.y=o.y;
     if(inBasket(o.x,o.y,14)){lost();return}
     var to=hand.toss({x:o.x,y:o.y,vx:o.vx*.8,vy:o.vy*.8},N.BALL[0]+12,N.BALL[1]-12,616);
     ball.on='floor';ball.vx=to.vx;ball.vy=to.vy;ball.drop=true;
@@ -129,7 +127,6 @@ var level={
     sparks=sparks.filter(function(s){s.t+=dt;return s.t<.28});
     a.look=null;
     if(ball.on!=='floor'&&a.st==='idle'){var q=ball.on==='hand'?hand.pos():{x:N.BASKET[0],y:640};a.face=q.x>a.P.x?1:-1;a.look=[a.face*(ball.on==='hand'?34:44),clamp((h[1]-q.y)*.4,-26,30),ball.on==='hand'?10:0]}
-    if(wi){late(dt);return}
     if(st.busy||a.st!=='idle'||ball.on!=='floor')return;
     st.idle+=dt;
     if(st.over){if(st.over==='show'&&st.idle>1){st.over=true;APP.levels.finish()}return}
@@ -149,44 +146,27 @@ var level={
     });
   },
   /* its part in the machine's run: it looks the wire over, then goes back to its ball */
-  rest:function(c){ctx=c;wi=null;took=null;sparks=[];a=APP.crew.get('dog');a.posture='sit';newBall();st={act:null,last:null,ago:9,idle:0,busy:true,over:true,up:0}},
+  rest:function(c){ctx=c;took=null;sparks=[];a=APP.crew.get('dog');a.posture='sit';newBall();st={act:null,last:null,ago:9,idle:0,busy:true,over:true,up:0}},
   resist:function(){
     a.posture='stand';a.walk(N.CHEW[0]+8,{y:N.CHEW[1]+3,face:-1,done:function(){a.go('look',{dur:1.3,done:play})}});
   },
-  /* the chew goes unanswered; the ball leaves while the dog lies quietly */
-  whatIf:function(done){fresh();wi={step:0,t:0,done:done};learning.set('lie',2);coach.say(S.WI[0])},
   cards:function(){
     return[
-      {title:'The dog leaves the wire alone',text:[
-        'Its ball went away right after a chew, so the dog chewed less. A consequence that makes a behavior happen **less** is a **punishment**.',
-        'You took away something the dog liked, which makes it **negative punishment**. “Negative” doesn’t mean bad here: it means something was removed. A time-out works the same way, and so does losing your phone for the night.'],next:'Continue'},
-      {title:'What if…',text:['What if you had taken the ball long after the chew, while the dog was lying quietly? Make a prediction, then watch.'],
+      {title:'The dog leaves the wire alone',text:['You took the dog’s ball away right after a chew, and the dog chewed the wire less.'],
+        q:'Which kind of operant conditioning did you use?',kind:{id:'np',add:'You took the ball away.',up:'Chewing went down.'},after:[
+        'Taking away something pleasant, so that a behavior happens less, is **negative punishment**.',
+        '“Negative” doesn’t mean bad here: it means something was removed. A time-out works the same way, and so does losing your phone for the night.']},
+      {title:'What if…',text:['What if you had taken the ball long after the chew, while the dog was lying quietly?'],q:'What would most likely happen?',
         ask:[
-          {t:'The dog would still chew less. It would know what it did wrong.',ok:false,why:'It chewed just as much. By then the chew was long over, and the dog had no way to connect the two.'},
-          {t:'The dog would chew just as much, and lie quietly less.',ok:true,why:'The ball left while the dog was lying quietly, so that’s what got weaker.'},
-          {t:'The dog would stop caring about the ball.',ok:false,why:'It still cared. But losing the ball got linked to lying quietly, not to chewing.'}
-        ]},
-      {title:'Timing decides what is learned',text:[
-        'A consequence changes whatever came right before it, not what you had in mind. Taken too late, the ball punished good behavior.',
+          {t:'The dog would still chew less. It would know what it did wrong.',ok:false,why:'The chew would be long over, and the dog would have no way to connect the two.'},
+          {t:'The dog would chew just as much, and lie quietly less.',ok:true,why:'The ball would leave while the dog was lying quietly, so that’s what would get weaker.'},
+          {t:'The dog would stop caring about the ball.',ok:false,why:'It would still care. But losing the ball would get linked to lying quietly, not to chewing.'}
+        ],after:[
+        'A consequence changes whatever came right before it, not what you had in mind. Taken too late, the ball would punish good behavior.',
         'That’s why a dog scolded at five o’clock for a shoe it chewed at noon learns nothing about shoes.']}
     ];
   }
 };
-function late(dt){
-  wi.t+=dt;function go(n){wi.step=n;wi.t=0}
-  if(wi.step===0&&wi.t>1){go(1);chew(function(){go(2)})}
-  else if(wi.step===2&&wi.t>1){go(3);a.posture='stand';a.walk(236,{y:N.Y,face:1,done:function(){a.posture='lie';go(4)}})}
-  else if(wi.step===4&&wi.t>2.4){
-    go(5);coach.say(S.WI[1]);meters.side('Lying quietly',2);
-    hand.script([{at:function(){return{x:ball.x,y:ball.y-N.R}},sec:1.1,take:'ball'},{x:N.BASKET[0],y:basketTop()-14,sec:.8,use:true,done:function(){
-      learning.set('lie',1);
-      ctx.after(CFG.METER.WAIT,function(){meters.set('side',1);a.posture='sit';ctx.after(N.LINE_WAIT,function(){coach.say(S.WI[2])})});
-      go(6);
-    }}],{x:330,y:470});
-  }
-  else if(wi.step===6&&wi.t>5.2){go(7);coach.say(S.WI[3]);chew(function(){go(8)})}
-  else if(wi.step===8&&wi.t>1.2){var d=wi.done;wi=null;d()}
-}
 wire(0,0);
 APP.levels.add(level);
 })();

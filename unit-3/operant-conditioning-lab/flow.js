@@ -3,7 +3,7 @@
  * moment and the end card. All but the introduction (#intro, in the
  * page) are its own panels in #ov, with their focus trap and keys.
  *   init(), open(panel id), close(to the scene?)
- *   locked()    true while the game takes no input: an overlay, the win moment, a "What if?"
+ *   locked()    true while the game takes no input: an overlay, the win moment, the introduction
  *   refresh()   apply locked() to the hand
  *   jump(n)     go to level n, asking first when the level in hand has progress to lose
  *   win()       the win moment, then the end card
@@ -18,7 +18,7 @@ var flow=(function(){
       openId=null,winning=false,lastFocus=null,escOK=false,wn=0,
       RECAP=['Pigeon: seed right after a peck. Positive reinforcement.','Dog: its ball taken away right after a chew. Negative punishment.',
         'Cat: a spray right after a bite, positive punishment, and a treat right after the crank, positive reinforcement.','Robot: the alarm stopped at each step closer. Negative reinforcement, used for shaping.'];
-  function locked(){return !!openId||winning||levels.watching()||body.classList.contains('intro-on')}
+  function locked(){return !!openId||winning||body.classList.contains('intro-on')}
   function lockAll(){hand.on(!locked()&&!!levels.level()&&!levels.over())}
 
   /* ---- overlay: one container, several panels, focus trapped inside; the page behind (main and both bars) made inert ---- */

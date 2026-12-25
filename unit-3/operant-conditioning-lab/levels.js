@@ -4,15 +4,13 @@
  *   levels.start(n)       start (or replay) level n; levels.begin() starts the first one not done
  *   levels.next()         the level after this one, or null
  *   levels.finish()       a level calls it when its goal is met: its cards follow
- *   levels.act(fn)        plays a "What if?" in the scene, then calls fn
  *   levels.stop()         no level running
- *   levels.watching()     a "What if?" is playing: the hand moves by itself
  *   levels.over()         the level's goal is met (its cards are up, or it has ended)
  *   levels.level()        the level object running now; levels.current() its number; levels.part(n) level n's
  *   levels.isDone(n), levels.markDone(n), levels.clear() (nothing done, nothing saved), levels.paint()
  *
  * A level is { n, actor, goal, hint, items(), start(ctx), tick(dt), took(id), use(id, o), target(),
- *   carry(), stop(), draw(ctx2d, front), whatIf(done), cards(ctx), busy() }
+ *   carry(), stop(), draw(ctx2d, front), cards(), busy() }
  *   actor     its animal's id; the others rest in their places, asleep until their level is done
  *   hint      the line under the scene: how to use what it offers
  *   items     what the hand can pick up; took, use, target and carry are the hand's calls (hand.js)
@@ -29,7 +27,7 @@
 'use strict';
 var APP=window.APPSYCH_OPERANT,$=APP.$,CFG=APP.config,bus=APP.bus,hand=APP.hand,meters=APP.meters,coach=APP.coach,learning=APP.learning,view=APP.view,machine=APP.machine,game=APP.game,stage=APP.stage,crew=APP.crew,UI=window.APPSYCH_UI;
 var levels=(function(){
-  var L={},cur=null,done={},timers=[],watching=false,over=false,strip=$('#levels'),chips={},
+  var L={},cur=null,done={},timers=[],over=false,strip=$('#levels'),chips={},
       LINK=(function(){var v=new URLSearchParams(location.search).get('level'),n=v==='finale'?5:+v;return n>=1&&n<=5&&n===Math.floor(n)&&(v==='finale'||n<5)?n:0})(),
       SAVES=!APP.DEBUG&&!APP.SEEDED&&!LINK,
       LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -64,7 +62,7 @@ var levels=(function(){
   function awake(){var o={};CFG.LEVELS.forEach(function(d){var l=L[d.n];if(l&&l.actor&&(done[d.n]||(cur&&cur.n===d.n)))o[l.actor]=true});return o}
   function stop(){
     if(cur&&cur.stop)cur.stop();
-    cur=null;timers=[];watching=false;over=false;$('#scene').classList.remove('watch');meters.reset();hand.items([]);hand.on(false);$('#runBtn').hidden=true;learning.reset();coach.goal('');coach.say('');
+    cur=null;timers=[];over=false;APP.roam.stop();meters.reset();hand.items([]);hand.on(false);$('#runBtn').hidden=true;learning.reset();coach.goal('');coach.say('');
     stage.release();stage.click(false);
   }
   function start(n){
@@ -80,11 +78,7 @@ var levels=(function(){
   function finish(){
     if(!cur||over)return;
     over=true;done[cur.n]=true;save();hand.on(false);paint();bus.emit('levelDone',cur.n);
-    if(cur.cards)APP.checkpoint.open(cur,ctx);
-  }
-  function act(fn){
-    timers=[];watching=true;hand.items(cur.items?cur.items():[]);$('#scene').classList.add('watch');APP.flow.refresh();
-    cur.whatIf(function(){watching=false;$('#scene').classList.remove('watch');APP.flow.refresh();fn()});
+    if(cur.cards)APP.checkpoint.open(cur);
   }
   game.onTick(function(dt){
     var i,t,due;
@@ -96,10 +90,9 @@ var levels=(function(){
     for(i=0;i<due.length;i++){t=due[i];t.f()}
   });
   return{
-    add:function(l){L[l.n]=l},start:start,stop:stop,finish:finish,act:act,
+    add:function(l){L[l.n]=l},start:start,stop:stop,finish:finish,
     begin:function(){var n=1;while(done[n]&&L[n+1])n++;start(n)},
     next:function(){return cur&&L[cur.n+1]?cur.n+1:null},
-    watching:function(){return watching},
     level:function(){return cur},current:function(){return cur&&cur.n},over:function(){return over},
     part:function(n){return L[n]},isDone:function(n){return !!done[n]},any:function(){for(var k in done)return true;return false},
     markDone:function(n){done[n]=true;save();paint()},clear:function(){done={};save();paint()},paint:paint
