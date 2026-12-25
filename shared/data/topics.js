@@ -160,6 +160,9 @@ window.APPSYCH_TOPICS = (function () {
     { id: "learning", name: "Learning", groups: LEARNING },
     { id: "development", name: "Development", groups: DEV },
     { id: "intelligence-development", name: "Intelligence & Development", groups: ["intelligence"].concat(DEV) },
+    // DC Intro: no Social Contexts of Development
+    { id: "intelligence-development-identity", name: "Intelligence & Development",
+      groups: ["intelligence", "development-themes", "physical-development", "cognitive-development", "language", "attachment", "identity"] },
     { id: "social-personality", name: "Social Psychology & Personality", groups: SOCIAL.concat(PERSONALITY) },
     { id: "personality-social", name: "Personality & Social Psychology", groups: PERSONALITY.concat(SOCIAL) },
     { id: "personality", name: "Personality", groups: PERSONALITY },
@@ -195,7 +198,7 @@ window.APPSYCH_TOPICS = (function () {
     { id: "ap", name: "AP", offered: true, units: ["perspectives-methods", "neuroscience", "sensation-perception", "cognition",
       "learning", "development", "social-personality", "mes", "clinical"] },
     { id: "dc-intro", name: "DC Intro", offered: false, units: ["perspectives-methods", "neuroscience-brain", "learning-cognition",
-      "intelligence-development", "personality-social-heredity", "clinical"] },
+      "intelligence-development-identity", "personality-social-heredity", "clinical"] },
     { id: "dc-life", name: "DC Lifespan", offered: false, units: ["life-foundations", "life-infancy",
       "life-early-middle-childhood", "life-adolescence-emerging", "life-adulthood-aging"] },
     { id: "reg", name: "On-Level", offered: false, units: ["personality", "perspectives-methods", "development", "neuroscience",
