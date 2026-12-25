@@ -169,6 +169,11 @@ window.APPSYCH_TOPICS = (function () {
     // DC Intro: heredity is with personality, so its Neuroscience and Personality units differ
     { id: "neuroscience-brain", name: "Neuroscience",
       groups: ["neurons", "neurotransmitters", "drugs", "brain-structures", "brain-research", "sleep"] },
+    // DC Intro: no Psychoactive Drugs, Biases in Research or Sampling Methods
+    { id: "neuroscience-brain-sleep", name: "Neuroscience",
+      groups: ["neurons", "neurotransmitters", "brain-structures", "brain-research", "sleep"] },
+    { id: "perspectives-methods-ethics", name: "Perspectives & Research Methods",
+      groups: ["perspectives", "research-methods", "experimental-design", "statistics", "ethics"] },
     { id: "personality-social-heredity", name: "Personality & Social Psychology",
       groups: ["personality-trait", "heredity", "personality-psychodynamic"].concat(SOCIAL) },
     { id: "social", name: "Social Psychology", groups: SOCIAL },
@@ -197,7 +202,7 @@ window.APPSYCH_TOPICS = (function () {
   var courses = [
     { id: "ap", name: "AP", offered: true, units: ["perspectives-methods", "neuroscience", "sensation-perception", "cognition",
       "learning", "development", "social-personality", "mes", "clinical"] },
-    { id: "dc-intro", name: "DC Intro", offered: false, units: ["perspectives-methods", "neuroscience-brain", "learning-cognition",
+    { id: "dc-intro", name: "DC Intro", offered: false, units: ["perspectives-methods-ethics", "neuroscience-brain-sleep", "learning-cognition",
       "intelligence-development-identity", "personality-social-heredity", "clinical"] },
     { id: "dc-life", name: "DC Lifespan", offered: false, units: ["life-foundations", "life-infancy",
       "life-early-middle-childhood", "life-adolescence-emerging", "life-adulthood-aging"] },
