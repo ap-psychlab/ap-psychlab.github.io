@@ -249,12 +249,19 @@ function pineSil(R, cx, by, h, w, dk, lt) {
     }
   }
 }
-function forestLayer(seed, layerH, hMin, hMax, gap, dark, lit) {
-  const r = rng(seed), R = new Ras(W, layerH), base = hMax + 4, dk = pk(dark), lt = pk(lit);
-  R.rect(0, base - Math.round(hMin * .6), W, layerH, dk);
-  for (let x = -16; x < W + 16; x += Math.max(3, Math.round(gap * (.5 + r() * .9)))) {
-    const h = Math.round(hMin + r() * (hMax - hMin));
-    pineSil(R, x, base, h, Math.round(h * (.4 + r() * .16)), dk, lt);
+// One background forest: rows of treetops from the treeline to the layer's bottom, so the layers can scroll apart with only
+// trees between them. Each row stands in front of the one above and is a step nearer the color of the next forest (deepC).
+// Below the first row the sunlit edges are softer and the trees a little wider and farther apart.
+function forestLayer(seed, layerH, hMin, hMax, gap, dark, lit, deepC) {
+  const r = rng(seed), R = new Ras(W, layerH), rowH = Math.round(hMin * .8), rows = Math.ceil(layerH / rowH);
+  for (let k = 0; k < rows; k++) {
+    const base = hMax + 4 + k * rowH, c = mix(dark, deepC, Math.min(1, k / 4) * .8), wide = k ? 1.5 : 1;
+    const dk = pk(c), lt = pk(k ? mix(c, lit, .3) : lit);
+    R.rect(0, base - Math.round(hMin * .6), W, layerH, dk);
+    for (let x = -16; x < W + 16; x += Math.max(3, Math.round(gap * wide * (.5 + r() * .9)))) {
+      const h = Math.round(hMin + r() * (hMax - hMin));
+      pineSil(R, x, base, h, Math.round(h * (.4 + r() * .16) * (k ? 1.15 : 1)), dk, lt);
+    }
   }
   return R.canvas();
 }
@@ -302,8 +309,8 @@ function pineBig(R, cx, by, h, w, extra, T, seed) {
 // Foreground layer: ground strip plus giant pines. Tree = [x, width, height, bare trunk below the boughs, shade 0..1]
 const FG_H = 1140;
 const FG_TREES = [
-  [300, 150, 250, 430, .5], [-6, 200, 380, 520, .42], [524, 190, 360, 300, .34], [196, 110, 170, 0, .55],
-  [404, 130, 210, 0, .3], [92, 170, 290, 250, .12], [446, 200, 330, 110, .08], [22, 150, 250, 0, 0], [506, 130, 220, 0, .16]
+  [300, 150, 250, 430, .5], [-6, 200, 380, 520, .42], [524, 190, 360, 300, .34], [196, 110, 170, 56, .55],
+  [404, 130, 210, 54, .3], [92, 170, 290, 250, .12], [446, 200, 330, 110, .08], [22, 150, 250, 78, 0], [506, 130, 220, 84, .16]
 ];
 function buildForeground() {
   const R = new Ras(W, FG_H), gy = FG_H - GROUND, r = rng(5);
@@ -477,7 +484,10 @@ function buildArt() {
     { lit: P.mfarlit, base: P.mfar, shade: P.mfarshade, mist: P.mist }, 165, 300);
   art.mnear = mountainLayer(8, [[-60, 118, 200, 220], [150, 92, 170, 180], [330, 140, 230, 240], [466, 100, 170, 180], [566, 128, 220, 200]],
     { lit: P.mnearlit, base: P.mnear, shade: P.mnearshade, mist: mix(P.mist, P.mnear, .35) }, 999, 220);
-  art.forest = FOREST_DEFS.map((d) => ({ c: forestLayer(d[1], d[2], d[3], d[4], d[5], P[d[0]], P[d[0] + 'lit']), y: d[6], p: d[7] }));
+  art.forest = FOREST_DEFS.map((d, i) => {
+    const c = P[d[0]], next = FOREST_DEFS[i + 1];
+    return { c: forestLayer(d[1], d[2], d[3], d[4], d[5], c, P[d[0] + 'lit'], next ? P[next[0]] : mix(c, P.shadow, .4)), y: d[6], p: d[7] };
+  });
   art.fg = buildForeground();
   art.things = buildSkyThings();
   art.lamp = [glowSprite(15, P.lampglow, .6), glowSprite(17, P.lampglow, .5)];
