@@ -103,7 +103,7 @@
 
       // which stone has the keyboard: a bright ring round it
       var focusRing = new THREE.Mesh(new THREE.RingGeometry(STONE_R + 0.06, STONE_R + 0.13, 40), new THREE.MeshBasicMaterial({ color: pal.ring, toneMapped: false, side: THREE.DoubleSide }));
-      focusRing.rotation.x = -Math.PI / 2; focusRing.visible = false;
+      focusRing.rotation.x = -Math.PI / 2; focusRing.visible = false; focusRing.position.copy(list[0].pos);   // (hidden, it waits on the terrace: the exhibit's box holds every piece, engine/sight.js)
       k.object(focusRing);
 
       /* ---------- The triangle's outline: three thin strips between the stones, shown only on request ---------- */

@@ -164,6 +164,7 @@
       ring.rotation.x = -Math.PI / 2; ring.visible = false; k.object(ring);
       var focused = null;
       list.forEach(place);
+      ring.position.copy(list[0].pos);   // (hidden, it waits among the statues: the exhibit's box holds every piece, engine/sight.js)
       // where you look from, for the view that leaves the dome out (drawn only there: layer 1): a mark on the floor and the eye over it
       var you = new THREE.Group(), youMat = new THREE.MeshBasicMaterial({ color: pal.ring, toneMapped: false, side: THREE.DoubleSide });
       var disc = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 40), youMat); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.02;

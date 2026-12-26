@@ -94,12 +94,16 @@
  *             box()/wbox() or ctx.collide (ctx: below). Colliders are made in build(), not listed
  *             in a field, so a wall's mesh and its shape come from the same numbers.
  *   portals   the opening(s) this room is entered through, so the engine can leave it undrawn
- *             while it's out of sight (engine/sight.js): [{ to: roomId, at, w, h, y, v }], each a
+ *             while it's out of sight (engine/sight.js): [{ to: roomId, at, w, h, y, v, out }], each a
  *             rectangle across the opening in the room's own frame: at metres out along its
  *             bearing, w wide (centred on its axis, or v metres to the right of it), from y (0 if
  *             left out) up h. It must cover
  *             the whole opening (an arch: its width and the height of its top) and say which
- *             room is on the other side. A room names only its own way in (the hub names none:
+ *             room is on the other side. out: true makes it an opening only for looking out of
+ *             this room, not into it: for a wall of the other room's that faces this one (the
+ *             garden's far wall is the garden's own, so from the observation deck the garden is in
+ *             sight wherever that wall is, while from the garden the deck shows only through the
+ *             gate and over the wall). A room names only its own way in (the hub names none:
  *             portals: []); a room on its own, reached without an opening, gives []. Left out,
  *             the room is always drawn and nothing is hidden while the camera is in it
  *   roofed, unseen   a room open to the sky (kind "space", unless roofed: true) sees other rooms'
@@ -182,9 +186,13 @@
  *   bounds    full size, optional: [x, y, z, r], a sphere (world coordinates, metres) that holds every piece of it wherever
  *             its pieces can move, or a list of such spheres that hold it between them (the star dial: its place on the
  *             deck, and its stars far off in the sky). While its room shows only through an opening (from the next room,
- *             or farther off), the exhibit is then drawn only if a sphere is in what the opening shows (engine/sight.js):
- *             for one that stands off to one side of its room, out of line with the way in (the projector). Too small a
- *             sphere and pieces vanish at the edge of an arch
+ *             or farther off), an exhibit is drawn only if its place is in what the opening shows (engine/sight.js).
+ *             Without bounds its place is a box round everything its build made, hidden pieces too, measured when
+ *             the museum is built and again whenever the exhibit closes (so a puzzle's pieces are held wherever they
+ *             are left). Give bounds when that box wouldn't do: pieces that move by themselves in the hall beyond
+ *             where they were built (the big Ames window's board and rod, turning), pieces placed by a shader (the
+ *             star dial's stars), or pieces far apart with nothing between them. Too small a sphere and pieces vanish
+ *             at the edge of an arch
  *   on        full size, optional: function () returning whether the exhibit's ring is there now (the star dial's, at
  *             night only). Its ring is then drawn, and E works in it, only while on() says so. Asked every frame: keep
  *             it cheap. The ring is one of the exhibit's own pieces, so bounds, if given, must hold it
@@ -529,7 +537,7 @@ window.APPSYCH_MUSEUM = (function () {
         if (!Array.isArray(r.portals)) p('error', w, 'portals must be a list', r);
         else r.portals.forEach(function (po, pi) {
           var pw = w + ', portal ' + (pi + 1);
-          if (!po || !(po.w > 0) || !(po.h > 0) || typeof po.at !== 'number' || (po.y != null && typeof po.y !== 'number') || (po.v != null && typeof po.v !== 'number')) p('error', pw, 'a portal needs to, at, w and h (metres; y and v optional)', r);
+          if (!po || !(po.w > 0) || !(po.h > 0) || typeof po.at !== 'number' || (po.y != null && typeof po.y !== 'number') || (po.v != null && typeof po.v !== 'number') || (po.out != null && typeof po.out !== 'boolean')) p('error', pw, 'a portal needs to, at, w and h (metres; y and v optional; out true or false)', r);
           else if (!po.to || !getRoom(po.to) || po.to === r.id) p('error', pw, 'to must name another registered room', r);
         });
       } else if (r.id) p('warn', w, 'no portals: it is always drawn, and nothing is hidden while the camera is in it (engine/sight.js)');

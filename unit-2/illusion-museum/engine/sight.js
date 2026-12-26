@@ -9,24 +9,38 @@
      openings are tested against that), and so on through as many openings as are in line.
    - "The room the camera is in" is every room whose floor outline holds it, and both sides of
      any opening closer than NEAR (a camera in an arch's passage is in neither outline). If that
-     leaves none (a ?dev camera outside the walls), everything is drawn.
+     leaves none, the camera that follows the Traveler has swung out past the edge of the floor
+     she stands on (the observation deck's parapets are low, and the camera goes out over them):
+     the rooms she is in are used instead, with the camera's own eye and view, and with any
+     open room next door that is in the picture (out there the camera sees its walls from
+     outside, not only through the openings between the two). For any other camera outside
+     every floor (a view's, ?dev's free camera) everything is drawn.
    - A room without portals is never hidden, and looking from inside it nothing is hidden: a new
      room is never missing because it forgot to say.
    - A room open to the sky (kind "space", unless roofed: true) sees other rooms' outsides over
      its walls: while it is in sight, every room is drawn except those in its unseen list (the
      first such room a line of sight crosses: the camera's own, or the first one seen through an
-     opening; what shows beyond a second open room shows from a point in the first). A
-     room seen only from outside is drawn with its full-size exhibits (one can stand outside its
-     room's walls, as the Ames room does) but without its pedestals' models, which never show,
-     and (a roofed wing or gallery) without its lamps' flames and glows (INNER, at setup()).
-   - A full-size exhibit can say where it is (EXHIBIT bounds: a sphere round all of it, or a few spheres). While its room
-     shows only through openings, it's drawn only if one of them is in what an opening shows (boundsSeen()): the projector,
-     on the wall beside Motion's apse, shows through the wing's arch from the middle of the rotunda but not from the balcony.
-     A room seen over an open room's walls draws it as before.
+     opening; what shows beyond a second open room shows from a point in the first). While the
+     open room itself shows only through openings (the garden through its door, from the
+     rotunda), whatever shows over its walls shows through one of them too: a room is then drawn
+     only if a box round it and its exhibits (reach, at setup()) is in what one of those openings
+     shows. A room seen only from outside is drawn with its full-size exhibits (one can stand
+     outside its room's walls, as the Ames room does), each tested the same way, but without its
+     pedestals' models, which never show, and (a roofed wing or gallery) without its lamps'
+     flames and glows (INNER, at setup()).
+   - Every exhibit has a place: a box round everything its build made, worked out at setup() with PAD to spare, or what
+     it says itself (EXHIBIT bounds: a sphere round all of it, or a few spheres; an exhibit whose pieces travel beyond
+     where they were built gives one). While its room shows only through openings, the exhibit is drawn only if its
+     place is in what one of them shows (placeSeen()): the projector, on the wall beside Motion's apse, shows through
+     the wing's arch from the middle of the rotunda but not from the balcony, and a pedestal's nook to one side of a
+     wing doesn't show from across the rotunda.
    - An open room beside another open room (the observation deck, beyond the garden's far wall) is seen through its gate
      and over that wall. Its portals say both: the gate's rectangle, and rectangles standing on the wall's top (a
      portal's v puts one off the room's axis), so that every line of sight from one room to the other crosses one of
-     them. Each then goes in the other's unseen list, and what shows is worked out as through any opening.
+     them. Each then goes in the other's unseen list, and what shows is worked out as through any opening. The wall
+     between them is the inner room's, so from the outer room the inner one must be in sight wherever that wall's
+     outer face is: one more rectangle across the whole of that face, looked through from the outer room only (a
+     portal's out).
    - The exhibit that's open, and its room, are always drawn. So is any piece a room marks
      userData.always (the ground outside, rooms/hub.js: walls meet floors with hairline gaps
      here and there, and a pixel of sky through one shows where a pixel of ground doesn't;
@@ -37,7 +51,8 @@
    that stopped casting would let the sun through its arch onto the rotunda's floor. Since every
    room casts in every frame, the rooms' caster meshes (kit.js, CASTERS) are joined into one a side
    for the whole museum (joinCasters()): a new room adds no draw calls to the shadow map.
-   Owns E.sight: { on } (?dev: __museum.sight(false) draws everything, to compare), and
+   Owns E.sight: { on, places() } (?dev: __museum.sight(false) draws everything, to compare; places() lists every
+   exhibit's place beside the box round its pieces as they are now, for scripted checks), and
    E.sightDrawn (the ids of the rooms drawn in the last frame, for the readout and scripted checks).
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the
    state they share (APPSYCH_MUSEUM.engine). The first lines take what this part uses from E
@@ -45,12 +60,16 @@
    used), then share this part's functions; E.<name> = … in the code is shared state it owns.
    Pitfalls: a portal's rectangle must cover its whole opening (an arch's is as wide as the arch
    and as high as its top; MARGIN is added all round), and must be a cross-section every line of
-   sight through the opening crosses. A ring that is there only some of the time (EXHIBIT on) is in
-   its exhibit's group, so the exhibit's bounds must hold it. To check a new room, portal or anything tall enough to be seen over a wall, draw frames
+   sight through the opening crosses, and nothing of the room may be built on the near side of it. A ring that is
+   there only some of the time (EXHIBIT on) is in its exhibit's group, so the exhibit's bounds must hold it. An
+   exhibit's box is worked out when the museum is built and again each time the exhibit closes (it only grows): a
+   piece that moves by itself in the hall, by its matrix, its instances or its vertices, must stay inside it (PAD
+   covers a sway of a few centimetres), or the exhibit gives bounds. Hidden pieces are measured too, so one kept
+   far from its exhibit until it's shown makes a box that is rarely out of sight: keep it at the exhibit. To check a new room, portal or anything tall enough to be seen over a wall, draw frames
    with and without hiding and compare them (__museum.sightDiff()). A room on another floor (the balcony) shares the hub's
    outline, so the camera counts as in both.
    Where to change what: how near an opening counts as inside it, NEAR; the slack round a
-   portal, MARGIN; how many openings deep it looks, DEPTH. */
+   portal, MARGIN; how many openings deep it looks, DEPTH; the slack round an exhibit's and a room's box, PAD. */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E, M) {
   'use strict';
   var THREE = E.THREE, V3 = E.V3, renderer = E.renderer, scene = E.scene, sun = E.sun;
@@ -59,13 +78,16 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
   var NEAR = 3;        // m: closer than this to an opening, the camera counts as on both sides of it
   var MARGIN = 0.15;   // m added round every portal's rectangle
   var DEPTH = 6;       // openings in a row it will look through
+  var PAD = 0.3;       // m added all round the box round an exhibit's pieces, and round a room's
   var INNER = ['flame', 'glow'];   // the kit's materials that only ever show inside a roofed room (not its floors: a slab's edge shows at the foot of the wall outside)
-  E.sight = { on: true };
+  E.sight = { on: true, places: places };
   E.sightDrawn = [];
 
   var rooms = [], byId = {}, exhibits = [], links = [], loose = [], casters = [], ready = false;
   var _proj = new THREE.Matrix4(), _inv = new THREE.Matrix4(), _frustum = new THREE.Frustum(), _eye = new V3();
-  var _a = new V3(), _b = new V3(), _c = new V3();
+  var _a = new V3(), _b = new V3(), _c = new V3(), _at = new V3(), _box = new THREE.Box3();
+  var overAll = false, overViews = [];   // this frame: what shows over the walls of the open rooms in sight (see())
+  var wasOpen = null;                    // the exhibit that was open at the last frame
 
   /* Once the museum is built (script.js): the rooms' groups, their exhibits' groups and the openings between them */
   function setup(roomGroups, exhibitGroups) {
@@ -81,9 +103,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
         if (!to) return;   // check() has said so
         var f = M.frame(n.def.bearing || 0), hw = p.w / 2 + MARGIN, y0 = (p.y || 0) - MARGIN, y1 = (p.y || 0) + p.h + MARGIN;
         var l = f.at(p.at, (p.v || 0) - hw), r = f.at(p.at, (p.v || 0) + hw);
-        var link = { a: n, b: to, quad: [new V3(l[0], y0, l[1]), new V3(r[0], y0, r[1]), new V3(r[0], y1, r[1]), new V3(l[0], y1, l[1])] };
+        var link = { a: n, b: to, out: p.out === true, quad: [new V3(l[0], y0, l[1]), new V3(r[0], y0, r[1]), new V3(r[0], y1, r[1]), new V3(l[0], y1, l[1])] };
         link.normal = new V3().crossVectors(_a.subVectors(link.quad[1], link.quad[0]), _b.subVectors(link.quad[3], link.quad[0])).normalize();
-        links.push(link); n.links.push(link); to.links.push(link);
+        links.push(link); n.links.push(link); if (!link.out) to.links.push(link);   // (out: looked through from the room that names it only)
       });
     });
     // a roofed room seen only from outside, over an open room's walls (state 1): what's inside it can't show, so its
@@ -94,11 +116,20 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
       n.inner = n.open || typeof d.inverted === 'number' || ['wing', 'annex', 'space'].indexOf(d.kind) < 0 ? [] :
         n.group.children.filter(function (o) { return o.isMesh && !o.userData.quality && !o.userData.always && INNER.indexOf(o.material.name) >= 0; });
     });
-    exhibits = exhibitGroups.map(function (x) { return { room: byId[x.room], group: x.group, show: x.show }; }).filter(function (x) { return x.room; });
     // a piece marked userData.always moves out of its room's group, so it's drawn whatever is in sight
     var always = [];
     rooms.forEach(function (n) { n.group.traverse(function (o) { if (o.userData.always) always.push(o); }); });
     always.forEach(function (o) { scene.attach(o); });
+    // where each exhibit is: the spheres it gives, or a box round all it built. Where each room reaches: a box round
+    // what's left in its group and round its exhibits (one can stand outside its room's walls)
+    rooms.forEach(function (n) { n.reach = boxOf(n.group); });
+    exhibits = exhibitGroups.map(function (x) {
+      var b = x.show.def.bounds, e = { room: byId[x.room], group: x.group, show: x.show, spheres: b ? (typeof b[0] === 'number' ? [b] : b) : null, box: null };
+      if (!e.room) return e;
+      if (e.spheres) e.spheres.forEach(function (c) { if (e.room.reach) e.room.reach.expandByPoint(_a.set(c[0] - c[3], c[1] - c[3], c[2] - c[3])).expandByPoint(_a.set(c[0] + c[3], c[1] + c[3], c[2] + c[3])); });
+      else { e.box = boxOf(x.group); if (e.box && e.room.reach) e.room.reach.union(e.box); else e.room.reach = null; }
+      return e;
+    }).filter(function (x) { return x.room; });
     // what's never left out for being off screen and casts no shadow (motes, dust, puzzle pieces) would be drawn by
     // shadowPass()'s camera for nothing: it's hidden for that render
     loose = [];
@@ -108,6 +139,38 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
     scene.traverse(function (o) { if (o.userData.caster) casters.push(o); });
     casters = joinCasters(casters, roomGroups);
     ready = true;
+  }
+
+  // the box round everything in a group that the museum's camera can draw (layer 0; a piece on layer 1 alone shows only
+  // in its exhibit's alone views), hidden or shown, with PAD to spare: every vertex where it is now, and each instance.
+  // null if it holds nothing that can be measured: such a group is never left out for where it is
+  function boxOf(group) {
+    var box = new THREE.Box3();
+    group.updateWorldMatrix(true, true);
+    group.traverse(function (o) {
+      if (!o.geometry || !(o.layers.mask & 1)) return;
+      if (o.isInstancedMesh) { o.computeBoundingBox(); box.union(_box.copy(o.boundingBox).applyMatrix4(o.matrixWorld)); return; }
+      var p = o.geometry.attributes.position;
+      for (var i = 0; p && i < p.count; i++) box.expandByPoint(_a.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld));
+    });
+    if (box.isEmpty() || !isFinite(box.min.x + box.min.y + box.min.z + box.max.x + box.max.y + box.max.z)) return null;
+    return box.expandByScalar(PAD);
+  }
+  // an exhibit's box, and its room's reach, grow to hold its pieces where they are now (a puzzle's, wherever the
+  // player left them)
+  function grow(x) {
+    var now = x.box && boxOf(x.group);
+    if (!now) return;
+    x.box.union(now);
+    if (x.room.reach) x.room.reach.union(now);
+  }
+  // scripted checks: every exhibit's place ({ id, room, spheres } or { id, room, box: [min, max] }) with now, the box
+  // round its pieces as they are at this moment (PAD and all)
+  function places() {
+    return exhibits.map(function (x) {
+      var now = boxOf(x.group);
+      return { id: x.show.def.id, room: x.room.id, spheres: x.spheres, box: x.box && [x.box.min.toArray(), x.box.max.toArray()], now: now && [now.min.toArray(), now.max.toArray()] };
+    });
   }
 
   /* The rooms' caster meshes as one mesh a side for the whole museum. Every room's are shown together whenever
@@ -226,26 +289,41 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
       other.state = 2;
       if (other.open && !sky) other.over = true;       // the first open room on the way: other rooms show over its walls
       var narrowed = other.mapped ? through(eye, part, near) : planes;
-      if (other.mapped) other.views.push(narrowed); else other.full = true;   // (what of the room each opening shows: boundsSeen())
+      if (other.mapped) other.views.push(narrowed); else other.full = true;   // (what of the room each opening shows: placeSeen())
       if (depth < DEPTH) look(other, narrowed, eye, near, link, depth + 1, sky || other.open);
     }
   }
 
-  // an exhibit with bounds (registry.js, EXHIBIT) in a room that shows only through openings: whether one of its spheres is
-  // in what any of them shows. In a room the camera is in, or one that shows some other way, it's drawn
-  function boundsSeen(x) {
-    var b = x.show.def.bounds, n = x.room;
-    if (!b || n.full || !n.views.length) return true;
-    var list = typeof b[0] === 'number' ? [b] : b;
-    for (var s = 0; s < list.length; s++) {
-      var c = list[s];
-      for (var v = 0; v < n.views.length; v++) {
-        var planes = n.views[v], inside = true;
-        for (var k = 0; k < planes.length && inside; k++) if (planes[k].n.x * c[0] + planes[k].n.y * c[1] + planes[k].n.z * c[2] + planes[k].d < -c[3]) inside = false;
+  // whether a box, or any of a list of spheres ([x, y, z, r]), reaches into what any of the views shows (a view: the
+  // planes through the eye and the edges of an opening, look())
+  function inViews(box, spheres, views) {
+    for (var v = 0; v < views.length; v++) {
+      var planes = views[v], k, inside;
+      if (box) {
+        for (k = 0, inside = true; k < planes.length && inside; k++) {
+          var n = planes[k].n;   // the box's corner farthest along the plane's normal
+          if (n.x * (n.x > 0 ? box.max.x : box.min.x) + n.y * (n.y > 0 ? box.max.y : box.min.y) + n.z * (n.z > 0 ? box.max.z : box.min.z) + planes[k].d < 0) inside = false;
+        }
+        if (inside) return true;
+      }
+      else for (var s = 0; s < spheres.length; s++) {
+        var c = spheres[s];
+        for (k = 0, inside = true; k < planes.length && inside; k++) if (planes[k].n.x * c[0] + planes[k].n.y * c[1] + planes[k].n.z * c[2] + planes[k].d < -c[3]) inside = false;
         if (inside) return true;
       }
     }
     return false;
+  }
+  // an exhibit in a room that shows only through openings: whether its place (its bounds, or the box round it) is in
+  // what any of them shows. In a room the camera is in, or one that shows some other way, it's drawn
+  function placeSeen(x) {
+    var n = x.room;
+    if (n.full || !n.views.length || !(x.box || x.spheres)) return true;
+    return inViews(x.box, x.spheres, n.views);
+  }
+  // an exhibit in a room seen only from outside, over an open room's walls: whether its place is in what shows there
+  function overSeen(x) {
+    return overAll || !(x.box || x.spheres) || inViews(x.box, x.spheres, overViews);
   }
 
   /* Hide what the camera can't see. state: 0 hidden, 1 its outside only (seen over an open room's walls), 2 in sight */
@@ -253,16 +331,27 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
     if (!ready) return;
     var i, n;
     for (i = 0; i < rooms.length; i++) { rooms[i].state = E.sight.on ? 0 : 2; rooms[i].full = false; rooms[i].over = false; rooms[i].views.length = 0; }
+    overAll = !E.sight.on; overViews.length = 0;
     if (E.sight.on) {
       camera.updateMatrixWorld();
       _eye.setFromMatrixPosition(camera.matrixWorld);
       _frustum.setFromProjectionMatrix(_proj.multiplyMatrices(camera.projectionMatrix, _inv.copy(camera.matrixWorld).invert()));
       var planes = _frustum.planes.map(function (p) { return { n: p.normal.clone(), d: p.constant }; });
-      var near = planes[5] || null, start = [], sky = false;
-      for (i = 0; i < rooms.length; i++) if (holds(rooms[i], _eye)) { start.push(rooms[i]); if (rooms[i].open) { rooms[i].over = true; sky = true; } }
-      // (beside an opening, the room on its other side counts too. If that one is open to the sky and the camera's own
-      // isn't, other rooms show over its walls; if the camera's own is, its list already says what shows)
-      for (i = 0; i < links.length; i++) if (distTo(links[i], _eye) < NEAR) { start.push(links[i].a, links[i].b); }
+      var near = planes[5] || null, start = [], sky = false, at = _eye;
+      // (outside every floor and away from every opening, the camera that follows the Traveler takes the rooms she is in)
+      for (var pass = 0; pass < 2 && !start.length; pass++) {
+        if (pass) { if (E.free || E.mode !== 'walk' || !E.ctl) break; at = _at.copy(E.ctl.pos).addScaledVector(E.ctl.upS, 1); }
+        for (i = 0; i < rooms.length; i++) if (holds(rooms[i], at)) { start.push(rooms[i]); if (rooms[i].open) { rooms[i].over = true; sky = true; } }
+        // (beside an opening, the room on its other side counts too. If that one is open to the sky and the camera's own
+        // isn't, other rooms show over its walls; if the camera's own is, its list already says what shows)
+        for (i = 0; i < links.length; i++) if (!links[i].out && distTo(links[i], at) < NEAR) { start.push(links[i].a, links[i].b); }
+        // (out past the edge of an open room's floor, an open room next door shows wherever it is in the picture, not
+        // only through the openings between the two: the garden's far wall from beside the observation deck)
+        if (pass) for (i = start.length - 1; i >= 0; i--) if (start[i].open) for (var j = 0; j < start[i].links.length; j++) {
+          var next = start[i].links[j].a === start[i] ? start[i].links[j].b : start[i].links[j].a;
+          if (next.open && start.indexOf(next) < 0 && (!next.reach || inViews(next.reach, null, [planes]))) start.push(next);
+        }
+      }
       if (!sky) for (i = 0; i < start.length; i++) if (start[i].open) start[i].over = true;
       if (!start.length || start.some(function (s) { return !s.mapped; })) for (i = 0; i < rooms.length; i++) rooms[i].state = 2;
       else {
@@ -271,11 +360,14 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
         for (i = 0; i < rooms.length; i++) if (!rooms[i].mapped) { rooms[i].state = 2; rooms[i].full = true; rooms[i].over = rooms[i].open; if (start.indexOf(rooms[i]) < 0) start.push(rooms[i]); }
         for (i = 0; i < start.length; i++) look(start[i], planes, _eye, near, null, 0, sky || start[i].open);
         // over an open room's walls: every room's outside but those it says can't be seen. Only the first open room a line
-        // of sight crosses (over): what shows beyond a second one shows from a point in the first, which its list covers
+        // of sight crosses (over): what shows beyond a second one shows from a point in the first, which its list covers.
+        // An open room that shows only through openings shows no more over its walls than those openings hold
         for (i = 0; i < rooms.length; i++) {
           n = rooms[i];
           if (n.state !== 2 || !n.over) continue;
-          for (var k = 0; k < rooms.length; k++) if (rooms[k].state === 0 && n.unseen.indexOf(rooms[k].id) < 0) rooms[k].state = 1;
+          var whole = n.full || !n.views.length;
+          if (whole) overAll = true; else for (var w = 0; w < n.views.length; w++) overViews.push(n.views[w]);
+          for (var k = 0; k < rooms.length; k++) if (rooms[k].state === 0 && n.unseen.indexOf(rooms[k].id) < 0 && (whole || !rooms[k].reach || inViews(rooms[k].reach, null, n.views))) rooms[k].state = 1;
         }
       }
       if (E.open && E.viewing && byId[E.open.def.room]) byId[E.open.def.room].state = 2;
@@ -286,13 +378,16 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
       n.group.visible = n.state > 0; if (n.state > 0) E.sightDrawn.push(n.id);
       for (var q = 0; q < n.inner.length; q++) n.inner[q].visible = n.state !== 1;
     }
+    // (the exhibit that has just closed may have left its pieces somewhere new)
+    if (wasOpen && wasOpen !== E.open) for (i = 0; i < exhibits.length; i++) if (exhibits[i].show === wasOpen || exhibits[i].show === wasOpen.main) grow(exhibits[i]);
+    wasOpen = E.open;
     // an alone view (script.js, alone()) draws the open exhibit only: other exhibits keep pieces on its layer too
     var alone = !(camera.layers.mask & 1);
     // (an open exhibit can name others that would stand in its views' way: registry.js, EXHIBIT without)
     var without = E.viewing && E.open && E.open.kind === 'full' && E.open.def.without || [];
     for (i = 0; i < exhibits.length; i++) {
       var x = exhibits[i];
-      x.group.visible = !(alone && E.open !== x.show) && without.indexOf(x.show.def.id) < 0 && ((x.room.state === 2 && (!E.sight.on || boundsSeen(x))) || (x.room.state === 1 && x.show.kind === 'full' && !x.show.def.indoors) || (E.viewing && E.open === x.show));
+      x.group.visible = !(alone && E.open !== x.show) && without.indexOf(x.show.def.id) < 0 && ((x.room.state === 2 && (!E.sight.on || placeSeen(x))) || (x.room.state === 1 && x.show.kind === 'full' && !x.show.def.indoors && overSeen(x)) || (E.viewing && E.open === x.show));
     }
   }
 });

@@ -30,8 +30,10 @@
    be lit differently from the bottom, and the jump hands each light, with its fade, to its twin a
    turn below (carryLamps()). The column, which those lights can't reach, has the lamps' own light
    worked out for each of its vertices (at "The column"), the same every turn.
-   Sight (engine/sight.js): both doors are openings in the rotunda's drum, so both portals
-   name the hub; the balcony is found through the hub. The tower's outside is one mesh that is
+   Sight (engine/sight.js): both doors are openings in the rotunda's drum, so their portals
+   name the hub; the balcony is found through the hub. The upper door has two, one at each face of
+   the drum: the passage's floor runs through the drum's thickness between the hub's jambs, so
+   each room has stone on the other's side of either face. The tower's outside is one mesh that is
    always drawn (one draw call when it's in front of the camera): from the rotunda its top
    shows through the hole in the dome, and from Expectations a single pixel of it shows through a hairline gap in that wing's
    wall. The rest of the stair can't be seen from the Gestalt Garden (its unseen list).
@@ -77,7 +79,8 @@
     // its two doors through the drum (the tower's outside is always drawn: at "outside", below)
     portals: [
       { to: 'hub', at: MOUTH, w: DOOR.w, h: DOOR_TOP },
-      { to: 'hub', at: MOUTH, w: DOOR.w, y: UPPER, h: DOOR_TOP }
+      { to: 'hub', at: MOUTH, w: DOOR.w, y: UPPER, h: DOOR_TOP },
+      { to: 'hub', at: MOUTH - 1.2, w: DOOR.w, y: UPPER, h: DOOR_TOP }   // (and at the drum's inner face: the upper passage's floor starts there, under the hub's own jambs)
     ],
     outline: [circle(ST.r1 + ST.wallT, 32), [F.at(MOUTH, -NECK.hw), F.at(NECK.end, -NECK.hw), F.at(NECK.end, NECK.hw), F.at(MOUTH, NECK.hw)]],
 

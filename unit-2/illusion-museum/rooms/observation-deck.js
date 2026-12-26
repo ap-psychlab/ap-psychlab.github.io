@@ -25,7 +25,9 @@
    gate and over the far wall, and nowhere else. Its portals are the gate's arch and three rectangles standing on
    that wall's top (OVER: the top is 5.4 m for 3 m either side of the gate's middle and never under 2 m beyond that:
    HEIGHTS.sw in rooms/gestalt-garden.js; if that wall changes, change OVER), and each room names the other as
-   unseen, so the deck is drawn only when one of those shows.
+   unseen, so the deck is drawn only when one of those shows. That wall is the garden's, outer face and all, so
+   looking out from the deck the garden is in sight wherever the wall is: one more portal, the whole of the wall's
+   outer face and the sky above it (FACE_W wide), that counts from the deck's side only.
    Light: no lamps. The sun and the moon reach all of it (lit()).
    Where to change what: sizes, DECK, STEP and ROUND; where a parapet is broken, BROKEN; how many shards the gate
    asks for, NEED; its reach and timing, NEAR, CLOSE and TIMES; the carving, motif() and crescent(). */
@@ -37,6 +39,7 @@
   var WALL = { u0: 35, u1: 35.5 };                                   // the garden's far wall: its inner and outer faces
   var GATE = { w: 3, spring: 2.5, at: 35.12, depth: 0.3 };           // the arch; the leaves' near face (u) and their thickness
   var OVER = [{ v: 0, w: 6, y: 5.4 }, { v: -5, w: 4, y: 2 }, { v: 5, w: 4, y: 2 }];   // the sky over the garden's far wall, as portals
+  var FACE_W = 15;                                                   // that wall's outer face from end to end, its side walls' ends included (rooms/gestalt-garden.js: C_HW and T)
   var DECK = { end: 59, hw: 3, wall: 0.4, par: 0.95, cope: 0.1 };    // its far end and half-width; a parapet's thickness, height and coping
   var STEP = { u: 52.3, run: 0.4, rise: 0.16, n: 2 };                // the steps up to the round platform
   var ROUND = { u: 56, r: 2.6 };                                     // the platform's middle and the inside of its parapet
@@ -80,7 +83,7 @@
     hidden: function () { return !state.open; },
     portals: [{ to: 'gestalt-garden', at: WALL.u0, w: GATE.w, h: GATE.spring + GATE.w / 2 }].concat(OVER.map(function (o) {
       return { to: 'gestalt-garden', at: WALL.u0, v: o.v, w: o.w, y: o.y, h: 60 };
-    })),
+    })).concat([{ to: 'gestalt-garden', at: WALL.u1, w: FACE_W, h: 60, out: true }]),   // (from the deck: the garden's whole far side, its wall's outer face included)
     unseen: ['gestalt-garden', 'balcony', 'twisting-hall'],   // (the garden shows through this room's portals; the other two from nowhere on the deck)
     outline: [outline],
     warps: [{ id: ID, name: 'Observation deck', at: P(41.5, 0), facing: BEARING, stone: P(41.0, 1.7) }],

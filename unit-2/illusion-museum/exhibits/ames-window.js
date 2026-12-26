@@ -46,6 +46,8 @@
      dragon's paper; the board and the stand it turns on are one mesh, coloured by vertex.
    - THICK is as thin as a real one's plywood for its size: a thick sheet's cut edges show on one
      side of every pane as it turns, a true cue to which way it faces.
+   - bounds: the big one turns in the hall by itself, so where it is can't be measured from where it was built; a
+     sphere round its whole sweep, the rod's too, says when Depth's doorway doesn't show it (engine/sight.js).
    Colours: --art-trap-* (style.css); the jump's lights and both stands are the hollow mask's. */
 (function () {
   'use strict';
@@ -284,6 +286,7 @@
     kind: 'full',
     ring: { at: [BIG.ring, 0, -BIG.u], facing: 270 },
     indoors: true,
+    bounds: [BIG.v, 1.5, -BIG.u, 3.4],   // the board all the way round, the rod pushed through it or drawn back, and the stone under them
     terms: ['top-down-processing', 'linear-perspective', 'perceptual-constancy'],
     ced: ['2.1.A.1', '2.1.B.2', '2.1.B.3'],
     hint: {

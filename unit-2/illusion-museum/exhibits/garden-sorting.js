@@ -109,7 +109,7 @@
         function ringMesh(r0, r1, color) {
           var g = new THREE.RingGeometry(r0, r1, 36); g.rotateX(-Math.PI / 2);
           var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: color, toneMapped: false, side: THREE.DoubleSide }));
-          m.visible = false; m.renderOrder = 2; k.object(m);
+          m.visible = false; m.renderOrder = 2; m.position.copy(slots[0]); k.object(m);   // (hidden, it waits at a place of its own exhibit: the exhibit's box holds every piece, engine/sight.js)
           return m;
         }
         var focusRing = ringMesh(0.44, 0.5, pal.ring), pickRing = ringMesh(0.36, 0.44, pal.moonGlow);
@@ -331,7 +331,7 @@
         var plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, sheet.position), _hit = new V3();
         function marker(r0, r1, color) {
           var m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 28), new THREE.MeshBasicMaterial({ color: color, toneMapped: false, side: THREE.DoubleSide }));
-          m.quaternion.copy(sheet.quaternion); m.visible = false; m.renderOrder = 2; k.object(m);
+          m.quaternion.copy(sheet.quaternion); m.position.copy(sheet.position); m.visible = false; m.renderOrder = 2; k.object(m);   // (hidden, it waits on the bed)
           return m;
         }
         var cursorRing = marker(0.125, 0.15, pal.ring), pickRing = marker(0.15, 0.185, pal.moonGlow);
@@ -535,7 +535,7 @@
         }
         stones.forEach(draw);
         var focusRing = new THREE.Mesh(new THREE.RingGeometry(PAD_R + 0.03, PAD_R + 0.075, 32), new THREE.MeshBasicMaterial({ color: pal.ring, toneMapped: false, side: THREE.DoubleSide }));
-        focusRing.rotation.x = -Math.PI / 2; focusRing.visible = false; focusRing.renderOrder = 2;
+        focusRing.rotation.x = -Math.PI / 2; focusRing.visible = false; focusRing.renderOrder = 2; focusRing.position.fromArray(P(U_FIRST, V0, PAD_Y));   // (hidden, it waits at the first stone's row)
         k.object(focusRing);
 
         var drag = null, focused = null, done = false, ui = {}, _pt = new V3();
