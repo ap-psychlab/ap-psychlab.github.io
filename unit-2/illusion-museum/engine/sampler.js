@@ -27,7 +27,8 @@
    catch up). Rows come back bottom first. The loupe and its dot are HTML over the canvas, so
    they're never in the pixels read. They must stay the last elements in the stage (index.html):
    placed before the view bar, they split the overlays into two layers, and Chrome without a graphics card then leaves the
-   top of the 3D view undrawn, a band as high as the view bar.
+   top of the 3D view undrawn, a band as high as the view bar. The buttons along the top have a layer of their own
+   (style.css, .stage-top, will-change) for the same reason.
    Where to change what: the loupe's size, N (pixels across) and style.css's .loupe; how often
    it reads, EVERY; the arrow keys' step, STEP. */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sampler', function (E, M) {

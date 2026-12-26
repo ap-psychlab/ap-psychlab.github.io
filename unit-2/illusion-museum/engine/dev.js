@@ -205,7 +205,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
           counter: $('shardCount').hidden ? null : $('shardNum').textContent,
           sampler: E.sampler.value(), drawn: E.sightDrawn.slice(), idle: E.idle,
           place: { here: E.place.here, view: E.place.view, through: E.place.on, ready: E.place.ready },
-          time: E.time, night: +E.night.toFixed(3), timeMoving: E.timeMoving, moonlight: { glow: +E.moonGlow.toFixed(3), ray: E.moonRay }
+          sound: E.soundState(), time: E.time, night: +E.night.toFixed(3), timeMoving: E.timeMoving, moonlight: { glow: +E.moonGlow.toFixed(3), ray: E.moonRay }
         };
       },
       sight: function (on) { E.sight.on = on !== false; return E.sight.on; },

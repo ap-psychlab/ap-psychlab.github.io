@@ -41,7 +41,9 @@
      engine/puzzles.js     pieces, solving, find-the-spot, moon shards, the moon circle, the counter
      engine/time.js        day and night: the switch (saved), the change-over, the dial in the
                            rotunda, the button's words, the moonlight on the Traveler's cape
-     engine/bar.js         the buttons along the top (warp, night, fox, full screen, menu) and the menu
+     engine/save.js        progress saved on the device and brought back, links to an exhibit, starting over
+     engine/sound.js       every sound (made with Web Audio), and what is heard where
+     engine/bar.js         the buttons along the top (warp, night, fox, sound, full screen, menu) and the menu
      engine/sampler.js     the colour sampler: a loupe showing the real colour of the pixel under
                            the pointer, for exhibits that ask (ctx.sampler)
      engine/input.js       keys, pointer, joystick and wheel
@@ -50,6 +52,8 @@
    <script> line in index.html); what a build gets, contextFor() here with BUILD CONTEXT in
    registry.js's header (change both, and check() there); one frame's order, step().
 
+   In the address: ?exhibit=<id> opens the museum at that exhibit (it names the open one, so copying the address
+   gives its link); &explain with it opens its explanation too, without solving a puzzle (engine/save.js).
    Test options:
      ?dev   readout (frame time, draw calls, triangles, size, quality, day or night and the
             moonlight on the cape, camera, where you are,
@@ -79,12 +83,14 @@
             "day", instant) (as the dial does; instant: true skips the change-over; no argument:
             what it is) and state().time, .night (0 by day to 1 at night) and .moonlight ({ glow,
             ray }: the cape's glow before the shadow map's share, and what the ray to the moon said)
+            sound: state().sound ({ made: there is an audio context, live: it's playing, state, levels })
             The test exhibits (exhibits/test.js) register only with ?dev.
             lamps and the sky light: state().lampsLit (lamps with a real light), .lampsNear (lamps in reach of
             the Traveler: at most four, or they trade lights by fading), .lampSlots ([{ i, at, room, full, k, power }]: each
             light's lamp, how far its fade has got and its strength now) and .sky (the sky light's strength
             for the room, 1 the usual); .view(), .place() and .warp() set them at once, with no fade; .lights()
             sets them as a frame would, without drawing one (to follow their fades frame by frame)
+     ?save  (with ?dev) progress is loaded and saved as it is for players (?dev alone does neither)
      ?still (with ?dev) no draw loop: nothing moves until a script calls .tick() and .render()
      ?sky=<n> (with ?dev) the sky light's strength in every room that sets its own (ROOM sky), to compare (1 is
             the usual light everywhere else)
@@ -126,7 +132,7 @@
   $('reloadBtn').addEventListener('click', function () { location.reload(); });
 
   /* ---------- Can this device draw it? ---------- */
-  var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'puzzles', 'time', 'bar', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
+  var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'puzzles', 'time', 'save', 'sound', 'bar', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
   if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.dial || !M.engine ||
     PARTS.some(function (p) { return !M.engine.parts[p]; })) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
@@ -161,7 +167,7 @@
     camera = E.camera, camera2 = E.camera2, checkSpots = E.checkSpots, ctl = E.ctl,
     curView = E.curView, devFly = E.devFly, findTarget = E.findTarget, fitShadow = E.fitShadow,
     floorDisc = E.floorDisc, followShadow = E.followShadow, fox = E.fox, foxModel = E.foxModel,
-    goToStart = E.goToStart, hemi = E.hemi, kit = E.kit, lamps = E.lamps, letGo = E.letGo,
+    hemi = E.hemi, kit = E.kit, lamps = E.lamps, letGo = E.letGo,
     pal = E.pal, placeBubble = E.placeBubble, placeFreeCamera = E.placeFreeCamera,
     readout = E.readout, reducedMotion = E.reducedMotion, roomAt = E.roomAt,
     sampleFrame = E.sampleFrame, scene = E.scene, see = E.see, shadowPass = E.shadowPass,
@@ -217,6 +223,8 @@
     E.place.step(dt);
     if (E.mode === 'walk' && !E.seq && !E.free && E.ready && E.place.here == null) checkSpots();
     stepShards(dt);
+    E.stepSave(dt);
+    E.stepSound(dt);
     stepTime(dt);        // day and night changing over (engine/time.js)
     for (var wi = 0; wi < watchers.length; wi++) watchers[wi](dt, E.place.at());   // (ctx.watch: the garden's gate)
     E.moonlight(dt);     // the cape's motif in moonlight
@@ -549,7 +557,7 @@
     progress(1, 1);
     applyQuality();
     E.setTime(E.time, true);   // day or night as saved, with the rooms' own pieces (ctx.time) now built
-    goToStart();
+    E.arrive();                // where she was, where a link leads, or the start (engine/save.js)
     step(0);
     renderer.compile(scene, camera);
     E.place.warm();
@@ -569,6 +577,7 @@
       E.walkHint = 'Dev: V free camera (W A S D / ↑ ↓ fly, ← → turn, Q / E down and up, Shift faster), C collision shapes, R the readout, - and = moon shards, Home back to the start. E acts, F the fox.';
       setHint();
     }
+    if (E.onReady) E.onReady();
     start();
   }).catch(function (err) {
     console.error('[museum] start-up failed', err);

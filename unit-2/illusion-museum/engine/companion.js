@@ -93,6 +93,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
     E.setPrompt(null);
     $('bubbleText').textContent = says();
     $('bubble').hidden = false;
+    E.sfx('fox');
     placeBubble();
     $('bubbleClose').focus({ preventScroll: true });
     return true;

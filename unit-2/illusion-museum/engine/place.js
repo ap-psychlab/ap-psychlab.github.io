@@ -58,6 +58,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('place', function (E,
     world: function () { return S.here == null ? world : P.world(S.here); },
     inside: inside, walked: walked, looked: looked, steer: steer, at: at, post: post, reset: reset, eye: eye, step: step, picture: picture, warm: warm, put: put,
     busy: function () { return S.here != null && P.busy(); },
+    door: door,
     debug: function () { return P ? Object.assign(P.debug(), { model: P.runner, way: W }) : null; } };
 
   /* ---------- Building it (script.js, once every room and exhibit stands) ---------- */
@@ -140,6 +141,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('place', function (E,
   function post() {
     if (S.here == null) return null;
     return _post.copy(W.o).addScaledVector(W.n, side(fox.pos) < 0 ? -2.15 : 2.15).addScaledVector(W.t, 0.8);
+  }
+  // in front of the opening on the museum's side, facing it, by the face the fox waits at: { at, to }
+  function door() {
+    var s = side(fox.pos) < 0 ? -1 : 1;
+    return { at: new V3().copy(W.o).addScaledVector(W.n, s * 1.8), to: new V3().copy(W.o) };
   }
   function reset() { S.here = S.view = null; S.on = led = false; S.turn = S.tilt = 0; }
   function eye(k) { S.on = led = false; S.view = S.ready && (k === 0 || k === 1) ? k : null; }

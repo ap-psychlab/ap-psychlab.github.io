@@ -187,7 +187,8 @@
       for (q = 13; q < 18; q++) quadUV(q, tileRect(7));
 
       /* ---------- State ---------- */
-      var order = START.slice();                        // order[slot] = the strip lying in it
+      var order = START.slice();
+      if (ctx.isSolved()) order.sort();                 // order[slot] = the strip lying in it (in the film's own order if it was solved on an earlier visit)
       var strips = [];                                   // by strip: where it is on the plane, where it's going, its unseen quad
       var hitMat = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
       for (q = 0; q < STRIPS; q++) {

@@ -223,7 +223,8 @@
         var hit = new THREE.Mesh(new THREE.CircleGeometry(d[2], 28), hitMat);
         hit.position.set(d[0], d[1], 0.02);
         dial.add(hit);
-        return { i: n, d: d, q: START[n], a: START[n] * Math.PI / 2, to: null, hit: hit };
+        var q = ctx.isSolved() ? 0 : START[n];   // (solved on an earlier visit: all three right)
+        return { i: n, d: d, q: q, a: q * Math.PI / 2, to: null, hit: hit };
       });
       function byHit(h) { return list.filter(function (s) { return s.hit === h; })[0] || null; }
       var viewing = false, focused = null, traced = false, bare = false, pulse = -1, ui = {}, drag = null, aligned = false;

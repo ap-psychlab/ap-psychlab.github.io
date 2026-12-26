@@ -26,6 +26,9 @@
  *   fox       what the fox says about it (engine/companion.js, says()): { here, to }: here, a short line for
  *             when she's in it ("This whole wing is upside down."); to, where it is, to follow "a puzzle you
  *             haven't solved" ("in the dome beyond Depth"; a room with exhibits needs one)
+ *   air       optional, 0 to 1: how much of the outdoors is heard in it (engine/sound.js): wind, birds, crickets.
+ *             0 (a closed room) if left out
+ *   soft      optional, true: soft ground underfoot (grass, gravel), for her footsteps; otherwise stone
  *   order     required; its place in the directory list (lower first; hub 0, then 10, 20…)
  *   kind      required: "hub", "wing", "space" (a diagonal space: garden, gallery), "annex",
  *             "upper" (the balcony) or "passage" (the twisting hall, the stair: not in the

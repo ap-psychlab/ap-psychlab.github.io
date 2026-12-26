@@ -1,0 +1,190 @@
+/* Hall of Illusions — engine part "sound": everything you hear, made in code with Web Audio (no files).
+   It plays only while the site's sound setting is on (APPSYCH_UI.sound; the Sound button along the top) and the page
+   has had a click, tap or key press; the audio is made the first time it may play. It stops, faded, when
+   sound is turned off, while anything covers the page (APPSYCH_UI.pause) and in a hidden tab.
+   Always there, each as loud as the place asks (MIX): the hush of a big stone room; wind; crickets at night. How much of the outdoors
+   is heard in a room is its air (registry.js, ROOM air: 1 in the open garden, some in the rotunda under the hole in its
+   dome, none in a wing). In the second place there is only a little wind.
+   Now and then: a bird by day, an owl at night, as often as the place has air (NOW_AND_THEN: seconds between them).
+   As things happen: her footsteps, on the frames her feet come down (traveler.js, stride()), on stone or on soft
+   ground (ROOM soft, and the second place); the dial's stone turning, while day and night change and she is near it; and sfx(name),
+   which other parts call: "fox" (it starts to speak), "shard" (one is taken), "notch" (one lands in the
+   moon circle; n, how many are in).
+   Footsteps, birds and bells also go through an echo (a long one indoors, hardly any outside).
+   Day to night, the mix follows E.night, so the birds give way to the crickets as the light goes.
+   Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
+   they share (APPSYCH_MUSEUM.engine).
+   Pitfalls: a context made before the page's first click stays suspended and logs a warning, so nothing is made until
+   playable(); a gain is moved with setTargetAtTime, never set, or it clicks.
+   Where to change what: how loud each is, MIX (and ALL for everything); what each sounds like, its own function; what
+   is heard where, the rooms' air and soft. */
+window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E, M) {
+  'use strict';
+  var UI = E.UI, ctl = E.ctl, S = UI && UI.sound;
+  E.stepSound = stepSound; E.sfx = sfx;
+
+  var ALL = 1.9;
+  var MIX = { hush: 0.06, wind: 0.085, crickets: 0.03, bird: 0.055, owl: 0.06, stone: 0.15, soft: 0.1, grind: 0.16, bell: 0.065 };
+  var NIGHT_WIND = 0.55;                                     // the wind at night, as a share of the day's
+  var NOW_AND_THEN = { bird: [2.5, 8], owl: [14, 34] };      // seconds from one to the next
+  var DIAL = { near: 3, far: 16 };                           // m from the dial: its stone is at its loudest, and not heard at all
+  var TAU = Math.PI * 2;
+
+  /* ---------- The sounds, on any audio context (scripted checks render them on an offline one) ---------- */
+  function kit(ac) {
+    var K = { ac: ac }, rate = ac.sampleRate, rnd = M.rng(41);
+    K.out = ac.createGain(); K.out.gain.value = ALL;
+    var limit = ac.createDynamicsCompressor(); limit.threshold.value = -12; limit.ratio.value = 6;
+    K.out.connect(limit); limit.connect(ac.destination);
+    function buffer(secs, ch, fill) { var b = ac.createBuffer(ch, Math.round(secs * rate), rate); for (var c = 0; c < ch; c++) fill(b.getChannelData(c), c); return b; }
+    // noise that falls off toward the high notes, its end eased into its start so that it loops without a seam
+    var noise = buffer(6, 1, function (d) {
+      var a = 0, b = 0, c = 0, n = d.length, i, f = Math.round(rate * 0.5);
+      for (i = 0; i < n; i++) { var w = rnd() * 2 - 1; a = 0.997 * a + 0.03 * w; b = 0.96 * b + 0.08 * w; c = 0.7 * c + 0.12 * w; d[i] = (a + b + c) * 0.9; }
+      for (i = 0; i < f; i++) { var k = i / f; d[i] = d[i] * Math.sqrt(k) + d[n - f + i] * Math.sqrt(1 - k); }
+      K.loopEnd = (n - f) / rate;
+    });
+    function gain(v, to) { var g = ac.createGain(); g.gain.value = v; g.connect(to); return g; }
+    function filter(type, f, q, to) { var x = ac.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; x.connect(to); return x; }
+    function pan(p, to) { if (!ac.createStereoPanner) return to; var x = ac.createStereoPanner(); x.pan.value = p; x.connect(to); return x; }
+    function loop(buf, to, end) { var s = ac.createBufferSource(); s.buffer = buf; s.loop = true; if (end) s.loopEnd = end; s.connect(to); s.start(); return s; }
+    // the echo: a second and a half of fading noise
+    var room = ac.createConvolver();
+    room.buffer = buffer(1.5, 2, function (d) { var y = 0; for (var i = 0; i < d.length; i++) { y += 0.35 * ((rnd() * 2 - 1) - y); d[i] = y * Math.pow(1 - i / d.length, 3.2); } });
+    K.echo = gain(0, K.out); room.connect(K.echo);
+    K.dry = gain(1, K.out); K.dry.connect(room);
+
+    /* the ones that are always there: silent until level() */
+    K.hush = gain(0, K.out); loop(noise, filter('lowpass', 230, 0.4, K.hush), K.loopEnd);
+    K.wind = gain(0, K.out);
+    (function () {   // two slow swells, never in step, move how strong it is and how high
+      var swell = gain(0.6, K.wind), band = filter('bandpass', 420, 0.7, swell);
+      loop(noise, band, K.loopEnd);
+      [[0.067, 0.28, 90], [0.113, 0.16, 60]].forEach(function (o) {
+        var osc = ac.createOscillator(); osc.frequency.value = o[0];
+        osc.connect(gain(o[1], swell.gain)); osc.connect(gain(o[2], band.frequency)); osc.start();
+      });
+    })();
+    K.crickets = gain(0, K.out);
+    loop(buffer(6.4, 2, function (d, c) {   // two of them, each nearer one ear: short trills of three
+      [[4350, 0.64, 0, 0.75], [4780, 0.8, 0.31, 0.25]].forEach(function (q, j) {
+        var amp = j === c ? 1 : q[3] * 0.5;
+        for (var t = q[2]; t < 6.3; t += q[1]) for (var p = 0; p < 3; p++) {
+          var s0 = Math.round((t + p * 0.042) * rate), n = Math.round(0.028 * rate);
+          for (var i = 0; i < n && s0 + i < d.length; i++) d[s0 + i] += Math.sin(TAU * q[0] * i / rate) * Math.sin(Math.PI * i / n) * amp * 0.6;
+        }
+      });
+    }), K.crickets);
+    K.grind = gain(0, K.dry);
+    (function () {   // stone on stone: low noise that catches and slips
+      var rough = buffer(3, 1, function (d) {
+        var g = 0.5, to = 0.5, y = 0;
+        for (var i = 0; i < d.length; i++) { if (i % 700 === 0) to = 0.25 + 0.75 * rnd(); g += (to - g) * 0.004; y += 0.09 * ((rnd() * 2 - 1) - y); d[i] = y * g * 2.4; }
+        for (i = 0; i < 2000; i++) d[i] *= i / 2000, d[d.length - 1 - i] *= i / 2000;
+      });
+      loop(rough, filter('lowpass', 520, 0.5, K.grind));
+    })();
+    K.level = function (name, v, secs) { K[name].gain.setTargetAtTime(v, ac.currentTime, secs || 0.5); };
+
+    /* the ones that come and go; t: when */
+    function shape(t, up, hold, down, v, to) {
+      var g = ac.createGain(); g.connect(to);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + up); g.gain.setValueAtTime(v, t + up + hold); g.gain.exponentialRampToValueAtTime(v * 0.001, t + up + hold + down); g.gain.linearRampToValueAtTime(0, t + up + hold + down + 0.01);
+      return g;
+    }
+    function tone(t, f, secs, to, type) { var o = ac.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); o.connect(to); o.start(t); o.stop(t + secs + 0.05); return o; }
+    function puff(t, secs, to, at) { var s = ac.createBufferSource(); s.buffer = noise; s.connect(to); s.start(t, at == null ? Math.random() * 4 : at, secs + 0.05); }
+    K.step = function (t, soft, k) {   // k: 0 at a walk to 1 at a run
+      var v = (soft ? MIX.soft : MIX.stone) * (0.65 + 0.35 * k) * (0.85 + 0.3 * Math.random()), up = 0.9 + 0.2 * Math.random();
+      if (soft) { puff(t, 0.13, filter('bandpass', 1900 * up, 0.5, shape(t, 0.02, 0.01, 0.1, v * 3, K.dry))); puff(t, 0.08, filter('lowpass', 260 * up, 0.6, shape(t, 0.008, 0, 0.07, v * 0.9, K.dry))); return; }
+      puff(t, 0.05, filter('bandpass', 1500 * up, 0.8, shape(t, 0.002, 0, 0.045, v * 2.2, K.dry)));      // the sole
+      puff(t, 0.1, filter('lowpass', 210 * up, 0.9, shape(t, 0.003, 0.006, 0.09, v * 1.3, K.dry)));       // the weight
+    };
+    K.bell = function (t, f, secs, v, side) {   // a small bell: its note and two fainter, shorter ones over it
+      var to = pan(side || 0, K.dry);
+      [[1, 1, 1], [2.76, 0.28, 0.45], [5.4, 0.1, 0.2]].forEach(function (p) { if (f * p[0] < 12000) tone(t, f * p[0], secs * p[2], shape(t, 0.004, 0, secs * p[2], MIX.bell * v * p[1], to)); });
+    };
+    K.bird = function (t, v) {   // two to five quick sliding notes, from somewhere off to one side
+      var to = pan(Math.random() * 1.6 - 0.8, K.dry), n = 2 + Math.floor(Math.random() * 4), f = 2500 + Math.random() * 1500, bend = Math.random() < 0.5 ? 1.35 : 0.76, x = t;
+      for (var i = 0; i < n; i++) {
+        var d = 0.06 + Math.random() * 0.07, f0 = f * (0.92 + Math.random() * 0.16);
+        tone(x, f0, d, shape(x, d * 0.25, 0, d * 0.75, MIX.bird * v, to)).frequency.exponentialRampToValueAtTime(f0 * bend, x + d);
+        x += d + 0.03 + Math.random() * 0.07;
+      }
+    };
+    K.owl = function (t, v) {   // hoo, hoo-hoo, hooo
+      var to = filter('lowpass', 900, 0.5, pan(Math.random() * 1.4 - 0.7, K.dry)), f = 345 + Math.random() * 40;
+      [[0, 0.2, 1], [0.62, 0.1, 0.8], [0.84, 0.12, 0.85], [1.3, 0.34, 1]].forEach(function (h) {
+        var g = shape(t + h[0], 0.05, h[1], 0.16, MIX.owl * v * h[2], to), o = tone(t + h[0], f * 0.96, h[1] + 0.25, g, 'triangle');
+        o.frequency.linearRampToValueAtTime(f, t + h[0] + 0.07); o.frequency.linearRampToValueAtTime(f * 0.93, t + h[0] + h[1] + 0.2);
+      });
+    };
+    K.play = {
+      fox: function (t) { K.bell(t, 1174.7, 0.7, 0.7, -0.1); K.bell(t + 0.11, 1760, 0.9, 0.6, 0.1); },
+      shard: function (t) { [659.3, 987.8, 1318.5, 1661.2, 1975.5].forEach(function (f, i) { K.bell(t + i * 0.085, f, 1.1 + i * 0.12, 1 - i * 0.1, (i - 2) * 0.2); }); },
+      notch: function (t, n) { K.bell(t, 523.3 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.max(0, Math.min(8, (n || 1) - 1))] / 12), 0.9, 0.8); }
+    };
+    return K;
+  }
+  E.soundKit = kit; E.soundMix = MIX;
+
+  /* ---------- Playing them ---------- */
+  var K = null, live = false, sleep = 0, clock = 0, next = { bird: 2, owl: 6 }, foot = null, told = '';
+  function may() { return !!S && S.playable() && !E.paused(); }
+  function wake() {
+    try {
+      if (!K) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; K = kit(new AC()); }
+      clearTimeout(sleep);
+      if (K.ac.state !== 'running') K.ac.resume();
+      K.level('out', ALL, 0.08);
+      live = true; told = '';
+      return true;
+    } catch (err) { S = null; return false; }   // no sound on this device
+  }
+  function rest() {   // fade, then stop the clock of the audio itself
+    if (!live) return;
+    live = false; foot = null;
+    K.level('out', 0, 0.04);
+    sleep = setTimeout(function () { if (!live) K.ac.suspend(); }, 260);
+  }
+  if (S) S.onChange(function (on) { if (on && E.ready && may()) wake(); else if (!on) rest(); });
+  if (UI && UI.pause) UI.pause.onChange(function (on) { if (on) rest(); });
+
+  function sfx(name, n) { if (live) K.play[name](K.ac.currentTime + 0.01, n); }
+
+  // what is heard where she is: air (0 to 1), whether the ground is soft, and whether anything lives there
+  function place() {
+    if (E.place.here != null) return { air: 0.5, soft: true, wild: 0 };
+    var r = E.roomAt(ctl.pos, true) || {}, air = typeof r.air === 'number' ? r.air : 0;
+    return { air: air, soft: !!r.soft, wild: air };
+  }
+  function near() {   // the dial, by how far off it is
+    if (!E.dial || E.place.here != null) return 0;
+    var k = 1 - Math.max(0, Math.min(1, (E.dial.at.distanceTo(ctl.pos) - DIAL.near) / (DIAL.far - DIAL.near)));
+    return k * k;
+  }
+  function stepSound(dt) {
+    if (!may()) { rest(); return; }
+    if (!live && !wake()) return;
+    var t = K.ac.currentTime, p = place(), night = E.night, apart = E.inside ? 0 : E.mode === 'view' ? 0.6 : 1;
+    // the ones always there, told only when something has changed
+    var lv = {
+      hush: MIX.hush * (1 - p.air) * (E.inside ? 0.6 : 1), wind: MIX.wind * p.air * (1 - (1 - NIGHT_WIND) * night) * apart,
+      crickets: MIX.crickets * p.wild * night * apart, grind: E.timeMoving && !E.reducedMotion() ? MIX.grind * near() : 0, echo: 0.5 - 0.42 * p.air
+    };
+    var key = Object.keys(lv).map(function (n) { return lv[n].toFixed(3); }).join();
+    if (key !== told) { told = key; K.level('grind', lv.grind, 0.12); ['hush', 'wind', 'crickets', 'echo'].forEach(function (n) { K.level(n, lv[n], 0.6); }); }
+    // now and then
+    clock += dt;
+    if (clock >= next.bird) { next.bird = clock + between(NOW_AND_THEN.bird); if (night < 0.4 && p.wild * apart > 0.05) K.bird(t + 0.02, p.wild * apart * (0.35 + 0.65 * Math.random())); }
+    if (clock >= next.owl) { next.owl = clock + between(NOW_AND_THEN.owl); if (night > 0.6 && p.wild * apart > 0.05) K.owl(t + 0.02, p.wild * apart * (0.5 + 0.5 * Math.random())); }
+    // her feet
+    var f = Math.floor(E.traveler.stride() / Math.PI - 0.5);
+    if (foot != null && f !== foot && ctl.grounded && ctl.speed > 0.5 && E.mode === 'walk') K.step(t, p.soft, Math.max(0, Math.min(1, (ctl.speed - E.MOVE.walk) / (E.MOVE.run - E.MOVE.walk))));
+    foot = f;
+  }
+  function between(a) { return a[0] + (a[1] - a[0]) * Math.random(); }
+
+  E.soundLive = function () { return K; };   // (for scripted checks, as soundKit and soundState are)
+  E.soundState = function () { return { live: live, made: !!K, state: K ? K.ac.state : null, levels: told }; };
+});

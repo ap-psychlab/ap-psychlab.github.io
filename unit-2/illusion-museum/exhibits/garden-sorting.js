@@ -88,8 +88,8 @@
         mesh.material.name = 'stone-circles';
         mesh.receiveShadow = true; mesh.frustumCulled = false;   // no castShadow: the circles stand in the dome's shade, where it wouldn't show
         var tint = new THREE.Color();
-        slots.forEach(function (p, i) {
-          var st = { i: i, size: START[Math.floor(i / PER)][i % PER], pos: p.clone(), rot: rnd() * 6.28, lift: 0 };
+        slots.forEach(function (p, i) {   // (solved on an earlier visit: sorted)
+          var c = Math.floor(i / PER), st = { i: i, size: ctx.isSolved() ? c : START[c][i % PER], pos: p.clone(), rot: rnd() * 6.28, lift: 0 };
           stones.push(st); at.push(st);
           mesh.setColorAt(i, tint.copy(pal.gardenPebble).offsetHSL(0, 0, (rnd() - 0.5) * 0.05));
           k.collide(new M.collision.Cyl(p.x, p.z, 0.26, 0, 0.3));   // low enough to step over (you can cross the circles)
@@ -135,6 +135,7 @@
           if (now && !sorted) ctx.solve();
           sorted = now;
         }
+        sorted = glow.visible = ctx.isSolved();
         function home(slot) { var st = at[slot]; st.pos.copy(slots[slot]); st.lift = slot === picked ? 0.2 : 0; draw(st); }
         function setPicked(slot) {
           var old = picked;
@@ -308,6 +309,7 @@
             white[a] = 0; white[b] = 1;
           }
         })();
+        if (ctx.isSolved()) white = target.slice();   // (solved on an earlier visit)
         var _m = new THREE.Matrix4(), _p = new V3(), _s = new V3();
         function draw(c) {
           var sc = scale[c];
@@ -339,7 +341,7 @@
         var cursorRing = marker(0.125, 0.15, pal.ring), pickRing = marker(0.15, 0.185, pal.moonGlow);
         function mark(m, c) { m.visible = c >= 0; if (c >= 0) spot(c % COLS, Math.floor(c / COLS), m.position, 0.085); }
 
-        var picked = -1, cursor = Math.floor(ROWS / 2) * COLS + Math.floor(COLS / 2), keyboard = false, drag = null, pops = [], wave = -1, sorted = false;
+        var picked = -1, cursor = Math.floor(ROWS / 2) * COLS + Math.floor(COLS / 2), keyboard = false, drag = null, pops = [], wave = -1, sorted = ctx.isSolved();
         function sortedNow() { for (var c = 0; c < N; c++) if (white[c] !== target[c]) return false; return true; }
         function check() {
           var now = sortedNow();
@@ -456,7 +458,7 @@
     var MIDU = 24.2, V0 = -5.8, RING = [24.2, -2.5];       // the pool's middle (u, v); the ring
     var HALF = [2.7, 0.8], RIM = 0.2, RIM_H = 0.5, WATER = 0.34;
     var PLACES = 15, PITCH = 0.34, PAD_R = 0.145, PAD_Y = 0.44;   // places along the pool; the pads' radius and the height of their tops
-    var START = [0, 2, 4, 6, 8, 10, 12, 14], GOAL = [3, 1, 4];
+    var START = [0, 2, 4, 6, 8, 10, 12, 14], GOAL = [3, 1, 4], DONE = [1, 2, 3, 6, 9, 10, 11, 12];   // where the stones lie to begin with, the goal, and where they lie if it was solved on an earlier visit
     var U_FIRST = MIDU - (PLACES - 1) / 2 * PITCH;
 
     M.exhibit({
@@ -523,7 +525,7 @@
         k.object(pads);
         // a handle is the pad's whole lane across the pool, so a finger doesn't have to land on a pad 15 px wide
         var hitMat = new THREE.MeshBasicMaterial({ visible: false }), hitGeo = new THREE.BoxGeometry(2 * HALF[1], 0.3, PITCH - 0.02);
-        var stones = START.map(function (s, i) {
+        var stones = (ctx.isSolved() ? DONE : START).map(function (s, i) {
           var h = new THREE.Mesh(hitGeo, hitMat);
           h.rotation.y = -225 * D2R;   // the room's turn: the box's x across the pool (v), its z along it (u)
           k.object(h);
@@ -541,7 +543,7 @@
         focusRing.rotation.x = -Math.PI / 2; focusRing.visible = false; focusRing.renderOrder = 2; focusRing.position.fromArray(P(U_FIRST, V0, PAD_Y));   // (hidden, it waits at the first stone's row)
         k.object(focusRing);
 
-        var drag = null, focused = null, done = false, ui = {}, _pt = new V3();
+        var drag = null, focused = null, done = ctx.isSolved(), ui = {}, _pt = new V3();
         function byHit(h) { return stones.filter(function (s) { return s.hit === h; })[0] || null; }
         function reads() {   // the row as groups of touching pads, left to right
           var out = [], prev = -9;

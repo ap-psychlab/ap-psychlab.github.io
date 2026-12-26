@@ -322,6 +322,7 @@ main > .hint { margin-bottom: 0; }
   gap: 4px;
   container-type: inline-size;
   pointer-events: none;
+  will-change: transform;   /* a layer of its own (engine/sampler.js, pitfalls) */
 }
 .stage-top[hidden] { display: none; }
 .stage-top button { pointer-events: auto; }
@@ -346,6 +347,7 @@ main > .hint { margin-bottom: 0; }
 .bar-btn[hidden] { display: none; }
 .bar-btn[aria-expanded="true"] { background-color: var(--btn); color: var(--bg); }
 .bar-btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bar-btn[aria-pressed="false"] .snd-on, .bar-btn[aria-pressed="true"] .snd-off { display: none; }
 .bar-btn .word, .bar-btn .key-chip { display: none; }
 .bar-btn .key-chip { margin: 0; }
 .bar-btn .when-night, .bar-btn .when-in,
@@ -519,11 +521,12 @@ main > .hint { margin-bottom: 0; }
 .menu ul { margin: 0 0 16px; padding-left: 20px; }
 .menu li + li { margin-top: 8px; }
 .menu-stack { display: flex; flex-direction: column; gap: 8px; }
+.menu-over { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 
 /* ?dev readout (art overlay, not page UI) */
 .dev-readout {
   position: absolute;
-  top: 8px;
+  top: 56px;
   left: 8px;
   padding: 4px 10px;
   border-radius: var(--radius-btn);

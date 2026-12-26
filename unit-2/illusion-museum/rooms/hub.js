@@ -105,6 +105,7 @@
     id: 'hub',
     name: 'Rotunda',
     fox: { here: 'Every way out of here leads to a different kind of illusion.', to: 'in the rotunda' },
+    air: 0.45,
     sub: 'start',
     order: 0,
     kind: 'hub',

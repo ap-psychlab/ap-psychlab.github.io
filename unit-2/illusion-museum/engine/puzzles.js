@@ -33,7 +33,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   var _rd = new V3(), _t = new V3();   // scratch
   E.buildMoonCircle = buildMoonCircle; E.byId = byId; E.checkSpots = checkSpots;
   E.pickPiece = pickPiece; E.piecesOf = piecesOf; E.placeShards = placeShards;
-  E.pointerNdc = pointerNdc; E.setPieceFocus = setPieceFocus; E.solvePuzzle = solvePuzzle;
+  E.pointerNdc = pointerNdc; E.returnShard = returnShard; E.setPieceFocus = setPieceFocus; E.solvePuzzle = solvePuzzle;
   E.stepShards = stepShards; E.tabPiece = tabPiece; E.takeShard = takeShard;
   E.updateCounter = updateCounter;
 
@@ -159,6 +159,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     startShard(sh);
     return sh;
   }
+  // a shard that had risen on an earlier visit and wasn't taken: it hovers there (engine/save.js)
+  function returnShard(s) {
+    var sh = spawnShard(s);
+    sh.state = 'hover'; sh.t = 0; sh.pos.copy(sh.at); sh.model.alpha(1);
+  }
   // a pedestal's shard waits until the player is back in the hall; under reduced motion it's simply there
   function startShard(sh) {
     if (E.inside && E.open && E.open.def.id === sh.id) return;
@@ -169,6 +174,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   function takeShard(sh) {
     if (!sh || (sh.state !== 'hover' && sh.state !== 'rise')) return false;
     E.shardsFound++; E.shardsCarried++;
+    E.sfx('shard');
     updateCounter();
     if (reducedMotion()) { dropShard(sh); return true; }
     sh.state = 'take'; sh.t = 0; sh.from = sh.pos.clone();
@@ -216,6 +222,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
       while (E.filling && E.filling.t <= 0) {
         E.shardsCarried--; E.shardsPlaced++;
         E.moonCircle.fill(E.shardsPlaced);
+        E.sfx('notch', E.shardsPlaced);
         E.filling.left--;
         if (E.filling.left > 0) E.filling.t += FILL_GAP; else E.filling = null;
       }
@@ -229,6 +236,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     if (reducedMotion()) {
       E.shardsCarried -= n; E.shardsPlaced += n;
       E.moonCircle.fill(E.shardsPlaced);
+      E.sfx('notch', E.shardsPlaced);
       updateCounter();
     } else E.filling = { left: n, t: 0 };
     return true;

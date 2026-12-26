@@ -75,6 +75,7 @@
     id: ID,
     name: 'Observation deck',
     fox: { here: 'You can see more stars here than anywhere else.', to: 'on the observation deck' },
+    air: 1,
     label: 'deck',
     sub: 'beyond the garden gate',
     order: 62,

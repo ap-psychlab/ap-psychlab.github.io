@@ -74,6 +74,7 @@
     id: 'spiral-stair',
     name: 'Spiral stair',
     fox: { here: 'Keep climbing, or turn around when you’ve had enough.' },
+    air: 0.15,
     order: 15,
     kind: 'passage',
     bearing: BEARING,

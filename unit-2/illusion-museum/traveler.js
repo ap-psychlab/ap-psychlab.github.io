@@ -655,7 +655,8 @@
     }
 
     // capeVerts: the back cape's positions (x, y, z for each of its 25 × 17 vertices), for scripted checks
-    return { root: root, height: 1.6, update: update, capeVerts: cape[0].geo.attributes.position.array,
+    // stride(): how far through her stride she is, in radians, ever growing (a foot comes down at π/2 and every π after it)
+    return { root: root, height: 1.6, update: update, stride: function () { return anim.phase; }, capeVerts: cape[0].geo.attributes.position.array,
       sleeveVerts: sleeves.map(function (sl) { return sl.geo.attributes.position.array; }),
       moonlight: function (glow, points) {
         glowU.glow.value = glow;

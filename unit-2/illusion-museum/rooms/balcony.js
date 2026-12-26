@@ -43,6 +43,7 @@
     id: 'balcony',
     name: 'Balcony',
     fox: { here: 'You can see the whole rotunda from up here.' },
+    air: 0.5,
     sub: 'up the spiral stair',
     order: 10,
     kind: 'upper',

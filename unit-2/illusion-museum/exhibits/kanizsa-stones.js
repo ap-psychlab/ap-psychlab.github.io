@@ -85,6 +85,7 @@
       stones.frustumCulled = false;
       k.object(stones);
       var hitMat = new THREE.MeshBasicMaterial({ visible: false });
+      var start = ctx.isSolved() ? [0, 0, 0] : START;   // (solved on an earlier visit: as it was solved)
       var list = SPOTS.map(function (sp, i) {
         var pos = new V3().fromArray(P(sp[0], sp[1], LIFT));
         var home = Math.atan2(-(centre.z - pos.z), centre.x - pos.x);   // the turn about y that points the wedge at the middle
@@ -92,7 +93,7 @@
         hit.position.copy(pos).setY(TH / 2 + LIFT);
         k.object(hit);
         k.collide(new M.collision.Cyl(pos.x, pos.z, STONE_R, 0, TH));
-        return { i: i, pos: pos, home: home, k: START[i], a: START[i] * Math.PI * 2 / STEPS, to: null, hit: hit };
+        return { i: i, pos: pos, home: home, k: start[i], a: start[i] * Math.PI * 2 / STEPS, to: null, hit: hit };
       });
       var byHit = function (h) { return list.filter(function (s) { return s.hit === h; })[0] || null; };
       var _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _one = new V3(1, 1, 1), UP = new V3(0, 1, 0);
@@ -121,7 +122,7 @@
       outline.visible = false; outline.renderOrder = 2;
       k.object(outline);
 
-      var traced = false, pulse = -1, ui = {}, drag = null, aligned = false;
+      var traced = false, pulse = -1, ui = {}, drag = null, aligned = ctx.isSolved();
       function pointing() { return list.every(function (s) { return s.to == null && ((s.k % STEPS) + STEPS) % STEPS === 0; }); }
       function showOutline() {
         var a = traced ? 0.9 : pulse >= 0 ? 0.9 * Math.sin(Math.min(1, pulse / 2.6) * Math.PI) : 0;

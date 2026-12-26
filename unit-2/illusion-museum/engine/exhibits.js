@@ -148,6 +148,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     setPrompt(null);
     E.mode = 'view'; E.open = s; viewI = 0; E.viewing = false; E.inside = false; E.glide = null;
     seen.add(s.def.id);
+    E.link(s.def.id);
     var red = reducedMotion() || away(s), from = camPose(newPose()), list = [];
     // face the exhibit (its compass facing, in the character's own frame: E.headingFor, as an upside-down room needs)
     function turn() { ctl.heading = cam.yaw = E.headingFor(s.facing); cam.lastManual = E.clock; }
@@ -253,6 +254,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   function endView() {
     if (E.pieceI >= 0) E.setPieceFocus(-1);
     E.pieceDrag = null;
+    E.link(null); E.explained = null;
     E.mode = 'walk'; E.open = null; E.viewing = false; E.inside = false; E.glide = null; E.foxVis = 1;
     camera.clearViewOffset();
     if (camera.near !== PLANES[0] || camera.far !== PLANES[1]) { camera.near = PLANES[0]; camera.far = PLANES[1]; camera.updateProjectionMatrix(); }   // a view's deep (setCam())
@@ -328,11 +330,15 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     });
   }
   // a puzzle whose explanation waits until it's solved (placard.goalOnly) shows only its goal
-  function locked(s) { return !!(s && s.def.puzzle && s.def.placard && s.def.placard.goalOnly && !E.solved.has(s.def.id)); }
+  // (unless a link has opened its explanation: engine/save.js)
+  function locked(s) { return !!(s && s.def.puzzle && s.def.placard && s.def.placard.goalOnly && !E.solved.has(s.def.id) && E.explained !== s.def.id); }
   function explainLabel() { $('explainBtn').textContent = E.open && locked(E.open) ? 'What’s the goal?' : 'What’s going on?'; }
-  function openPlacard() {
-    if (!E.open || !UI || !UI.openModal) return;
-    var d = E.open.def, pl = d.placard || {}, lock = locked(E.open);
+  // the open exhibit's, or s's, read from the hall
+  function openPlacard(s) {
+    s = E.open || s;
+    if (!s || !UI || !UI.openModal) return;
+    var d = s.def, pl = d.placard || {}, lock = locked(s);
+    $('placardBack').textContent = E.open ? 'Back to the exhibit' : 'Keep playing';
     $('placardTitle').textContent = d.title;
     var goal = !!(d.puzzle && pl.goal && !E.solved.has(d.id));
     $('placardGoalWrap').hidden = !goal;
@@ -356,7 +362,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       if (title) title.textContent = 'Terms in this exhibit';
       Array.prototype.forEach.call(th.querySelectorAll('.th-where'), function (n) { n.remove(); });
     } else th.hidden = true;
-    UI.openModal('placard');
+    UI.openModal('placard', { onClose: function () { if (!E.open) { E.explained = null; E.link(null); canvas.focus({ preventScroll: true }); } } });
   }
 
   /* What E does now, and the prompt that shows it */

@@ -146,10 +146,11 @@
       k.object(statues);
       var hitMat = new THREE.MeshBasicMaterial({ visible: false });
       var turn = new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), -(AT + 180) * D2R);   // facing back toward the ring
+      var from = ctx.isSolved() ? match(START) : START;   // (solved on an earlier visit: lined up)
       var list = H.map(function (h, i) {
         var sc = h / H0, hit = new THREE.Mesh(new THREE.BoxGeometry(0.8 * sc, h, 0.7 * sc), hitMat);
         hit.quaternion.copy(turn); k.object(hit);
-        return { i: i, h: h, l: RAIL[i], sc: sc, d: START[i], to: null, hit: hit, pos: new V3() };
+        return { i: i, h: h, l: RAIL[i], sc: sc, d: from[i], to: null, hit: hit, pos: new V3() };
       });
       var byHit = function (hh) { return list.filter(function (s) { return s.hit === hh; })[0] || null; };
       var _m = new THREE.Matrix4(), _s = new V3();
@@ -175,7 +176,7 @@
       you.traverse(function (o) { o.layers.set(1); });
       k.object(you);
 
-      var ui = {}, drag = null, took = null, aligned = false;
+      var ui = {}, drag = null, took = null, aligned = ctx.isSolved();
       function dist() { return list.map(function (s) { return s.d; }); }
       function clamp(d) { return Math.max(NEAR, Math.min(FAR, d)); }
       function moving() { return list.some(function (s) { return s.to != null; }); }

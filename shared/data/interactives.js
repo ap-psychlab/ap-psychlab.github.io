@@ -175,8 +175,9 @@ window.APPSYCH_INTERACTIVES = [
     howTo: [
       "Walk with W A S D or the arrow keys (on a touch screen, drag on the left half). Drag to turn the camera.",
       "Step into a glowing ring and press E (or tap the prompt) to see an illusion from the spot where it works, then Reveal it to see what's really going on.",
-      "Use the buttons along the top: Warp (M) takes you to any room, Night (N) turns day to night and back, and the fox (F) points out something you haven't seen yet. The menu has the graphics quality and these notes.",
+      "Use the buttons along the top: Warp (M) takes you to any room, Night (N) turns day to night and back, and the fox (F) points out something you haven't seen yet. The menu has the graphics quality, these notes and Start over.",
       "Some spots hide puzzles. Solve one to earn a moon shard, then place your shards in the moon circle in the middle of the rotunda.",
+      "Your place, your puzzles and your moon shards are saved on this device. To share one exhibit, open it and copy the address.",
       "Credit: the fox's body is adapted from a 3D model made with Meshy AI (meshy.ai), used under CC BY 4.0."
     ]
   },
