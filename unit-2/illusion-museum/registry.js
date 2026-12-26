@@ -23,6 +23,9 @@
  *   name      required; as the fox's directory shows it ("Depth")
  *   sub       optional; the directory's second line ("wing 1")
  *   label     optional; a shorter name for the directory's map, where the whole one wouldn't fit ("deck")
+ *   fox       what the fox says about it (engine/companion.js, says()): { here, to }: here, a short line for
+ *             when she's in it ("This whole wing is upside down."); to, where it is, to follow "a puzzle you
+ *             haven't solved" ("in the dome beyond Depth"; a room with exhibits needs one)
  *   order     required; its place in the directory list (lower first; hub 0, then 10, 20…)
  *   kind      required: "hub", "wing", "space" (a diagonal space: garden, gallery), "annex",
  *             "upper" (the balcony) or "passage" (the twisting hall, the stair: not in the
@@ -244,6 +247,8 @@
  *             (never text from outside), coloured with theme.css's tokens so it follows light and dark, with
  *             a viewBox and a width and height; alt says what it shows
  *   terms     term ids from terms.js (the placard's terms); ced: CED codes
+ *   fox       what the fox says to point it out to someone in its room who hasn't seen it: a sentence or two that say
+ *             what to look for, never what it shows or how it's solved. Without one the fox never mentions it
  *   hint      optional, { keys, touch }: plain text added to the hint under the stage while the
  *             exhibit is open, for its own controls ("Mask: drag it, or ← →, to turn it by
  *             hand."); keys for a keyboard and mouse, touch for touch screens. pieces: false leaves out
@@ -322,6 +327,7 @@
  *   way       required: { at: [x, z], facing, w, spring, ring }: the opening's middle, the compass bearing square to it, its
  *             width, the height where its round top springs, and how wide the frame round it is. Going through it along
  *             facing leads to side 0, against facing to side 1; from either side, through either face, back to the museum
+ *   fox       optional: what the fox says while she's in it
  *   entered, left   what a screen reader hears on the way in and on the way out
  *   build     required: function (pctx) → the place. pctx: THREE, pal, kit (the kit itself, not a builder), rng, reduced(),
  *             move (the walking and running speeds), time(fn) (as ctx.time), dayLight(out) (engine/scene.js), built(id) (as

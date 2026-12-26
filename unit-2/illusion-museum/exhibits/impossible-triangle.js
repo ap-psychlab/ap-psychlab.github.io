@@ -134,6 +134,7 @@
   M.exhibit({
     id: 'impossible-triangle',
     title: 'Impossible triangle',
+    fox: 'Have you seen the three big beams at the end of the wing?',
     room: 'expectations',
     kind: 'full',
     ring: { at: RF.point(SPOT.u, SPOT.v, 0), facing: 90 - SPOT.aim },   // (your right is world north in this wing)

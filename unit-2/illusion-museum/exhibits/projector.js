@@ -105,6 +105,7 @@
   M.exhibit({
     id: 'projector',
     title: 'Projector',
+    fox: 'The projector’s film is all out of order. Could you fix it?',
     room: 'motion',
     kind: 'full',
     puzzle: true,

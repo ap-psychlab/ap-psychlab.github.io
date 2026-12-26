@@ -191,6 +191,7 @@
   M.exhibit({
     id: 'checker-shadow',
     title: 'Checker shadow',
+    fox: 'There’s a checkerboard with a drum on it. Look closely at its squares.',
     room: 'light-and-color',
     kind: 'pedestal',
     slot: { bay: 1, side: 'left' },

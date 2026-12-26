@@ -34,6 +34,7 @@
   M.room({
     id: ID,
     name: 'Depth annex',
+    fox: { here: 'Take a walk around in here. It’s not the same from everywhere.', to: 'in the dome beyond Depth' },
     sub: 'the dome beyond wing 1',
     order: 22,
     kind: 'annex',

@@ -40,6 +40,7 @@
   M.exhibit({
     id: 'wall-walking-room',
     title: 'Wall-walking room',
+    fox: 'Three moon plates are waiting for someone to step on them.',
     room: ROOM,
     kind: 'full',
     puzzle: true,

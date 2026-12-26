@@ -65,6 +65,7 @@
   M.exhibit({
     id: 'afterimage',
     title: 'Afterimage',
+    fox: 'There’s a strange flag with a dot in the middle. Try staring at it.',
     room: 'light-and-color',
     kind: 'pedestal',
     slot: { bay: 1, side: 'right' },

@@ -48,6 +48,7 @@
   M.exhibit({
     id: 'inattentional-blindness',
     title: 'Count the doves',
+    fox: 'Someone needs to count the doves. Could it be you?',
     room: 'attention',
     kind: 'pedestal',
     slot: { bay: 1, side: 'left' },

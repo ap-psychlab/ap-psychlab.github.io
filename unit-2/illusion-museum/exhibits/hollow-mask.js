@@ -233,6 +233,7 @@
   M.exhibit({
     id: 'hollow-mask',
     title: 'Hollow mask',
+    fox: 'Have you met the mask yet? Look it in the eye.',
     room: 'depth',
     kind: 'pedestal',
     slot: { bay: 1, side: 'left' },

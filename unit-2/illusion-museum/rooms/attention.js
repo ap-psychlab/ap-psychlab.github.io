@@ -22,6 +22,7 @@
   M.room({
     id: 'attention',
     name: 'Attention',
+    fox: { here: 'This little gallery is for people who watch closely.', to: 'in the Attention gallery' },
     sub: 'gallery',
     order: 70,
     kind: 'space',

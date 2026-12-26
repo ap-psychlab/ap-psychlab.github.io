@@ -282,6 +282,7 @@
   M.exhibit({
     id: 'ames-window',
     title: 'Ames window',
+    fox: 'Have you watched the big window turn?',
     room: 'depth-annex',
     kind: 'full',
     ring: { at: [BIG.ring, 0, -BIG.u], facing: 270 },

@@ -19,6 +19,7 @@
   M.room({
     id: 'depth',
     name: 'Depth',
+    fox: { here: 'Depth is about how your eyes tell near from far.', to: 'in Depth' },
     sub: 'wing 1',
     order: 20,
     kind: 'wing',

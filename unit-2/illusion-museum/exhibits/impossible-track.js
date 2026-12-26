@@ -362,6 +362,7 @@
   M.exhibit({
     id: ID,
     title: 'Impossible track',
+    fox: 'There’s a ball in one of these alcoves that needs help getting into its cup.',
     room: 'expectations',
     kind: 'pedestal',
     slot: { bay: 1, side: 'right' },

@@ -36,6 +36,7 @@
   M.room({
     id: 'twisting-hall',
     name: 'Twisting hall',
+    fox: { here: 'The hall turns, and you turn with it.' },
     order: 25,
     kind: 'passage',
     bearing: 90,

@@ -306,22 +306,59 @@ main > .hint { margin-bottom: 0; }
   font: 700 .85rem/1.4 var(--font-body);
   text-align: center;
 }
-.fox-btn .key-chip { margin: 0 0 0 8px; }
 @media (hover: none) and (pointer: coarse) {   /* no keys on a touch screen */
   .key-chip { display: none; }
 }
-/* top right of the stage: the moon shard counter and the Fox button */
+/* Along the top of the stage: the moon shard counter on the left, the game's buttons on the right (engine/bar.js).
+   The words beside the icons show when the row has room for them all; the smallest phones put the counter on a
+   row of its own */
 .stage-top {
   position: absolute;
   top: 8px;
+  left: 8px;
   right: 8px;
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 4px;
+  container-type: inline-size;
   pointer-events: none;
 }
-.stage-top > * { pointer-events: auto; }
-.fox-btn { box-shadow: var(--shadow-pop); }
+.stage-top[hidden] { display: none; }
+.stage-top button { pointer-events: auto; }
+.bar-btns { display: flex; gap: 4px; margin-left: auto; }
+.bar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background-color: var(--bg);
+  color: var(--heading);
+  font: 700 1rem/1 var(--font-body);
+  white-space: nowrap;
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+}
+.bar-btn[hidden] { display: none; }
+.bar-btn[aria-expanded="true"] { background-color: var(--btn); color: var(--bg); }
+.bar-btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bar-btn .word, .bar-btn .key-chip { display: none; }
+.bar-btn .key-chip { margin: 0; }
+.bar-btn .when-night, .bar-btn .when-in,
+.bar-btn[data-is="night"] .when-day, .bar-btn[data-is="in"] .when-out { display: none; }
+.bar-btn[data-is="night"] .when-night, .bar-btn[data-is="in"] .when-in { display: block; }
+@container (min-width: 920px) {
+  .bar-btns { gap: 8px; }
+  .bar-btn { padding: 0 12px; }
+  .bar-btn .word { display: inline; }
+}
+@media not ((hover: none) and (pointer: coarse)) {   /* keys, where there are any */
+  @container (min-width: 920px) { .bar-btn .key-chip { display: inline-block; } }
+}
 .shard-count {
   display: flex;
   align-items: center;
@@ -338,6 +375,12 @@ main > .hint { margin-bottom: 0; }
   white-space: nowrap;
 }
 .shard-count[hidden] { display: none; }
+@container (max-width: 500px) { .shard-count { gap: 4px; padding: 0 8px; } }
+@media (max-width: 351px) {
+  .stage-top { flex-wrap: wrap; }
+  .bar-btns { width: 100%; justify-content: flex-end; }
+  .shard-count { order: 1; }
+}
 .shard-count svg { width: 20px; height: 20px; fill: var(--accent); stroke: var(--heading); stroke-width: 1.2; stroke-linejoin: round; }
 .prompt {
   position: absolute;
@@ -351,7 +394,7 @@ main > .hint { margin-bottom: 0; }
   text-overflow: ellipsis;
 }
 .prompt:active { transform: translateX(-50%) scale(.97); }
-.fox-btn[hidden], .prompt[hidden] { display: none; }
+.prompt[hidden] { display: none; }
 
 /* The fox's speech bubble: placed over the fox by script.js (left, top: the tail's tip) */
 .bubble {
@@ -468,9 +511,14 @@ main > .hint { margin-bottom: 0; }
 .placard .term-help { margin-top: 16px; }
 .placard .modal-actions { margin-top: 16px; }
 
-/* Settings popover */
-#settings .segmented { width: 100%; }
-#settings .hint { margin-top: 8px; }
+/* The menu */
+.modal.menu { width: min(480px, calc(100vw - 32px)); }
+.menu h3 { margin: 16px 0 4px; font: 700 .95rem/1.4 var(--font-body); }
+.menu .segmented { width: 100%; }
+.menu .hint { margin: 8px 0 0; }
+.menu ul { margin: 0 0 16px; padding-left: 20px; }
+.menu li + li { margin-top: 8px; }
+.menu-stack { display: flex; flex-direction: column; gap: 8px; }
 
 /* ?dev readout (art overlay, not page UI) */
 .dev-readout {
@@ -489,7 +537,11 @@ main > .hint { margin-bottom: 0; }
 }
 .dev-readout[hidden] { display: none; }
 
-/* Whole-page full screen: the stage fills what the bars leave */
+/* Whole-page full screen: the picture alone, with no bars, margins or line of controls */
+:root:fullscreen :is(.sitebar, .topbar, #stageHint) { display: none; }
+:root:-webkit-full-screen :is(.sitebar, .topbar, #stageHint) { display: none; }
+:root:fullscreen body > main { max-width: none; padding: 0; }
+:root:-webkit-full-screen body > main { max-width: none; padding: 0; }
 :root:fullscreen .stage { border-radius: 0; }
 :root:-webkit-full-screen .stage { border-radius: 0; }
 
@@ -504,6 +556,10 @@ main > .hint { margin-bottom: 0; }
   .view-controls .when-narrow { display: inline-flex; align-items: center; justify-content: center; }
 }
 @media (max-width: 599px) {
+  /* a phone: the picture runs from edge to edge, so the buttons along the top fit */
+  body > main { padding: 0 0 16px; }
+  body > main > .hint { padding: 0 20px; }
+  .stage { border-radius: 0; }
   .dir-cols { grid-template-columns: 1fr; }
   .dir-label { display: none; }
   .dir-svg { max-height: 40vh; }

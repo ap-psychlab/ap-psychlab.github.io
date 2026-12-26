@@ -73,6 +73,7 @@
   M.exhibit({
     id: 'chasing-lights',
     title: 'Chasing lights',
+    fox: 'Have you seen the arch with the lights over it?',
     room: 'hub',
     kind: 'full',
     indoors: true,

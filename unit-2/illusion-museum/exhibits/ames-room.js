@@ -66,6 +66,7 @@
   M.exhibit({
     id: 'ames-room',
     title: 'Ames room',
+    fox: 'There’s a hole in the wall you can look through. Have you tried it?',
     room: 'expectations',
     kind: 'full',
     ring: { at: RF.point(EYE.u, 2.4, 0), facing: 0 },   // in the nave at the peephole, facing it (world north)

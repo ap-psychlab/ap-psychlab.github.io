@@ -35,6 +35,7 @@
   M.exhibit({
     id: 'broken-square',
     title: 'Broken square',
+    fox: 'Someone has hung painted beams in the air. Have you had a good look at them?',
     room: 'hub',
     kind: 'full',
     puzzle: true,

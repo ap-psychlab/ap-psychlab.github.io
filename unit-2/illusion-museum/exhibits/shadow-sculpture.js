@@ -207,6 +207,7 @@
   M.exhibit({
     id: ID,
     title: 'Shadow sculpture',
+    fox: 'That tangle of balls and rods casts a shadow. Have you tried turning it?',
     room: 'light-and-color-annex',
     kind: 'pedestal',
     slot: { bay: 1, side: 'left' },

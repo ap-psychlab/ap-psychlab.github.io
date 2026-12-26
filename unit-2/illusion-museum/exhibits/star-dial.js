@@ -85,6 +85,7 @@
   M.exhibit({
     id: 'star-dial',
     title: 'Star dial',
+    fox: 'Come to the circle at the end of the deck at night, and look up.',
     room: 'observation-deck',
     kind: 'full',
     puzzle: true,

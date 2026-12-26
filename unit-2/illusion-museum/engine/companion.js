@@ -1,7 +1,10 @@
 /* Hall of Illusions — engine part "companion": the fox (its model in fox.js) following your
    footsteps (stepFox(): to one side when there's room, blinking to you when far behind, sitting
    when you stop, staying put while you're near a seated fox), its speech bubble (openBubble(),
-   closeBubble(), placeBubble(): over its head, kept inside the stage) and the directory hand-off
+   closeBubble(), placeBubble(): over its head, kept inside the stage), what it says (says(): a line about the room
+   she's in, then something there she hasn't seen, or else the nearest puzzle she hasn't solved, or else a room with
+   something left to see; the words are the rooms' and the exhibits' own, their fox fields: registry.js; it never says
+   how a puzzle is solved, and never speaks of a room that's still hidden) and the directory hand-off
    (openDirectory(): directory.js draws it; a room that says it's hidden, ROOM hidden, is left out of it)
    and warping (warpTo(), a fade). FOX holds the distances. While the Traveler is in the second place (engine/place.js)
    the fox waits by the opening she went through (post()); its bubble then opens in the middle of the picture.
@@ -10,8 +13,7 @@
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
-   The bubble's second button (day and night) is engine/time.js's.
-   Where to change what: following and talking distances, FOX; the bubble's wording, index.html;
+   Where to change what: following and talking distances, FOX; what the fox says and in what order, says();
    what the directory lists, openDirectory(). */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function (E, M) {
   'use strict';
@@ -89,10 +91,10 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
     }
     E.bubbleOpen = true;
     E.setPrompt(null);
-    $('foxBtn').hidden = true;
+    $('bubbleText').textContent = says();
     $('bubble').hidden = false;
     placeBubble();
-    $('warpBtn').focus({ preventScroll: true });
+    $('bubbleClose').focus({ preventScroll: true });
     return true;
   }
   function closeBubble(refocus) {
@@ -114,8 +116,33 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
     b.classList.toggle('no-tail', !on || top + bh > y + 2);
   }
   $('bubbleClose').addEventListener('click', function () { closeBubble(true); });
-  $('warpBtn').addEventListener('click', function () { closeBubble(false); openDirectory(); });
-  $('foxBtn').addEventListener('click', function () { if (E.bubbleOpen) closeBubble(true); else openBubble(); });
+
+  /* What the fox says. An exhibit with no fox line of its own (?dev's test ones) is never mentioned */
+  function says() {
+    var place = E.place.here != null && M.places()[0];
+    if (place && place.fox) return place.fox;
+    var at = E.place.at(), here = roomAt(at, true), id = here && here.id, first = here && here.fox && here.fox.here ? here.fox.here + ' ' : '';
+    var known = E.shows.filter(function (s) { var r = M.getRoom(s.def.room); return !s.main && s.def.fox && r && !r._bad && !unlisted(r); });
+    function left(s) { return !E.seen.has(s.def.id) && !E.solved.has(s.def.id); }
+    function unsolved(s) { return s.def.puzzle && !E.solved.has(s.def.id); }
+    // the nearest that passes: what is only to look at comes before a puzzle
+    function nearest(list, test) {
+      var best = null, bd = Infinity;
+      list.forEach(function (s) { if (!test(s)) return; var d = s.ring.distanceTo(at) + (s.def.puzzle ? 1000 : 0); if (d < bd) { bd = d; best = s; } });
+      return best;
+    }
+    function where(s) { return M.getRoom(s.def.room).fox.to; }
+    var inRoom = known.filter(function (s) { return s.def.room === id; }), others = known.filter(function (s) { return s.def.room !== id; });
+    var s = nearest(inRoom, left);
+    if (s) return first + s.def.fox;
+    s = nearest(inRoom, unsolved);
+    if (s) return first + 'There’s still a puzzle to solve here: ' + s.def.title + '.';
+    s = nearest(others, unsolved);
+    if (s) return first + 'There’s a puzzle you haven’t solved ' + where(s) + '.';
+    s = nearest(others, left);
+    if (s) return first + 'There’s something you haven’t seen ' + where(s) + '.';
+    return first + 'You’ve seen everything I know about.';
+  }
 
   /* The directory (directory.js draws it) and warping */
   // a room that isn't to be found from the directory yet (ROOM hidden): not on its map or list, and no warping there

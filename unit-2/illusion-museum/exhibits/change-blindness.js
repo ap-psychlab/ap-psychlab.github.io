@@ -202,6 +202,7 @@
   M.exhibit({
     id: 'change-blindness',
     title: 'Spot the change',
+    fox: 'There’s a cabinet that keeps changing. Can you catch it?',
     room: 'attention',
     kind: 'pedestal',
     slot: { bay: 1, side: 'right' },

@@ -29,6 +29,7 @@
   M.room({
     id: 'motion',
     name: 'Motion',
+    fox: { here: 'Not everything that seems to move in here is moving.', to: 'in Motion' },
     sub: 'wing 4',
     order: 50,
     kind: 'wing',

@@ -104,6 +104,7 @@
   APPSYCH_MUSEUM.room({
     id: 'hub',
     name: 'Rotunda',
+    fox: { here: 'Every way out of here leads to a different kind of illusion.', to: 'in the rotunda' },
     sub: 'start',
     order: 0,
     kind: 'hub',

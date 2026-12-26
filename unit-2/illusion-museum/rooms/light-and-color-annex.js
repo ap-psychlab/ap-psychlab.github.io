@@ -31,6 +31,7 @@
   M.room({
     id: ID,
     name: 'Light and Color annex',
+    fox: { here: 'It’s quiet in here.', to: 'in the room beyond Light and Color' },
     sub: 'beyond wing 3',
     order: 42,
     kind: 'annex',

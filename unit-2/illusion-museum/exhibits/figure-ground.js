@@ -33,6 +33,7 @@
   M.exhibit({
     id: 'figure-ground',
     title: 'Faces or vase',
+    fox: 'Look at the dark columns. What do you see first?',
     room: 'gestalt-garden',
     kind: 'full',
     ring: { at: P(RING[0], RING[1]), facing: 315 },

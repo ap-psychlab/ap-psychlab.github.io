@@ -1,5 +1,5 @@
 /* Hall of Illusions — engine part "scene": the art palette (style.css's --art-* colours, read
-   once into pal), quality (High / Low: applyQuality(), setQuality(), the settings buttons),
+   once into pal), quality (High / Low: applyQuality(), setQuality(), the menu's buttons),
    reduced motion (reducedMotion(); ?dev's override), the scene, the sky and fog, the sun and the
    sky light and its strength in each room (ROOM sky: skyFor(), easeSky()), the lamps sharing LAMP_SLOTS
    real lights (updateLamps(), LAMPS below), the kit (kit.js) and the
@@ -106,7 +106,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     });
   })();
 
-  /* ---------- Quality (the title bar's settings; saved on this device) ---------- */
+  /* ---------- Quality (the menu's buttons; saved on this device) ---------- */
   E.quality = UI && UI.store ? UI.store.get(QUALITY_KEY, 'high') : 'high';
   if (E.quality !== 'high' && E.quality !== 'low') E.quality = 'high';
 
@@ -296,7 +296,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     applyQuality();
     if (!E.ready) return;
     E.resize();
-    E.draw(performance.now());   // once, even behind the settings popover, so the change shows
+    E.draw(performance.now());   // once, even behind the menu, so the change shows
   }
   qualityBtns.forEach(function (b) {
     b.addEventListener('click', function () { setQuality(b.getAttribute('data-quality')); });

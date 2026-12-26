@@ -157,6 +157,7 @@
   M.room({
     id: ID,
     name: 'Gestalt Garden',
+    fox: { here: 'I like the garden best as a whole.', to: 'in the Gestalt Garden' },
     sub: 'wing 5',
     order: 60,
     kind: 'space',

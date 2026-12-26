@@ -218,6 +218,7 @@
   var DEF = {
     id: 'blind-spot',
     title: 'Blind spot',
+    fox: 'Have you found the card with the red dot? Keep an eye on it.',
     room: 'light-and-color',
     kind: 'pedestal',
     slot: { bay: 2, side: 'left' },

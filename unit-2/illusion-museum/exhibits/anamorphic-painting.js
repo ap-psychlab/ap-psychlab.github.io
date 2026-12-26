@@ -160,6 +160,7 @@
   M.exhibit({
     id: 'anamorphic-painting',
     title: 'Painted rings',
+    fox: 'Someone has painted all over the walls in here. Does it make sense from anywhere?',
     room: ROOM,
     kind: 'full',
     ring: { at: P(SPOT.u, SPOT.v, 0), facing: 90 },

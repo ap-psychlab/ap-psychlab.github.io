@@ -31,7 +31,8 @@
                            openings between them (see()); the sun's shadow map, drawn first with
                            every room showing (shadowPass())
      engine/controller.js  the character and its controller, the follow camera, keys held (MOVE, CAM)
-     engine/companion.js   the fox following you, its speech bubble, the directory and warping
+     engine/companion.js   the fox following you, its speech bubble and what it says, the directory
+                           and warping
      engine/place.js       the second place, reached through an opening in a room (the black and white woods): where
                            she and the camera are, and drawing one through the other (picture())
      engine/exhibits.js    rings, the prompt and E, viewing an exhibit, the view bar and placard,
@@ -39,7 +40,8 @@
                            through (mode, open, seq live here)
      engine/puzzles.js     pieces, solving, find-the-spot, moon shards, the moon circle, the counter
      engine/time.js        day and night: the switch (saved), the change-over, the dial in the
-                           rotunda, the bubble's button, the moonlight on the Traveler's cape
+                           rotunda, the button's words, the moonlight on the Traveler's cape
+     engine/bar.js         the buttons along the top (warp, night, fox, full screen, menu) and the menu
      engine/sampler.js     the colour sampler: a loupe showing the real colour of the pixel under
                            the pointer, for exhibits that ask (ctx.sampler)
      engine/input.js       keys, pointer, joystick and wheel
@@ -93,7 +95,7 @@
    moves: the character breathes, the fox's glow pulses), or about 30 a second while you stand
    still and touch nothing (loop(), IDLE_AFTER), except while the page is covered
    (APPSYCH_UI.pause: a popover, a dialog, a hidden tab), when the loop stops and keys are let
-   go. A quality change draws one frame behind the settings popover, so the change shows. */
+   go. A quality change draws one frame behind the menu, so the change shows. */
 (function () {
   'use strict';
   var UI = window.APPSYCH_UI, M = window.APPSYCH_MUSEUM;
@@ -124,7 +126,7 @@
   $('reloadBtn').addEventListener('click', function () { location.reload(); });
 
   /* ---------- Can this device draw it? ---------- */
-  var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'puzzles', 'time', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
+  var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'puzzles', 'time', 'bar', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
   if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.dial || !M.engine ||
     PARTS.some(function (p) { return !M.engine.parts[p]; })) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
@@ -226,7 +228,7 @@
     E.showSkips(reduced);
     E.showRings();
     setPrompt(findTarget());
-    $('foxBtn').hidden = !E.ready || E.free || E.mode !== 'walk' || E.bubbleOpen;
+    E.stepBar();
     if (E.mode === 'walk' && E.clock - visitAt > 0.25) { visitAt = E.clock; var at = E.place.at(), vr = roomAt(at); if (vr) visited.add(vr.id); E.sunFor(vr); E.skyFor(vr || roomAt(at, true)); }
     // the lamps' fades and the sky light's easing take the time that has passed when the next frame is drawn (draw());
     // while the screen is dark (a warp, a cut to a view) they're set at once instead
@@ -557,8 +559,9 @@
     draw(performance.now());   // draw once before the loading screen goes, so nothing flashes
     show(null);
     updateCounter();
+    E.stepBar();
     canvas.setAttribute('role', 'application');
-    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold Shift to walk); the left and right arrow keys turn the camera. E steps into an exhibit when you stand in its ring, takes a moon shard, turns the day and night dial in the rotunda and, on the moon circle in the middle of the rotunda, places your shards; F talks to the fox, who can warp you to any room or change day to night.' +
+    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold Shift to walk); the left and right arrow keys turn the camera. E steps into an exhibit when you stand in its ring, takes a moon shard, turns the day and night dial in the rotunda and, on the moon circle in the middle of the rotunda, places your shards; F talks to the fox, who points out something you haven’t seen; M warps you to any room; N changes day to night.' +
       (DEV ? ' Dev: V switches to a free camera, C shows the collision shapes, Home goes back to the start.' : ''));
     if (DEV) {
       $('readout').hidden = false;

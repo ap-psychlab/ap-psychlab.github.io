@@ -74,6 +74,7 @@
   M.exhibit({
     id: 'statue-track',
     title: 'Line them up',
+    fox: 'Three statues stand on rails in the alcove. Could you line them up?',
     room: 'depth-annex',
     kind: 'full',
     puzzle: true,

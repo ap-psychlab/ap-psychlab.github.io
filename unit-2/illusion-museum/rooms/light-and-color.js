@@ -27,6 +27,7 @@
   M.room({
     id: 'light-and-color',
     name: 'Light and Color',
+    fox: { here: 'Don’t trust every color you see in here.', to: 'in Light and Color' },
     sub: 'wing 3',
     order: 40,
     kind: 'wing',

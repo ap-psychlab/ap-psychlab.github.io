@@ -233,7 +233,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     } else E.filling = { left: n, t: 0 };
     return true;
   }
-  // the counter beside the Fox button: shards found, of the nine the circle needs
+  // the counter at the top left: shards found, of the nine the circle needs
   var counterKey = '';
   function updateCounter() {
     var el = $('shardCount'), key = E.ready + ':' + E.shardsFound;

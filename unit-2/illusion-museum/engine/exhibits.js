@@ -314,7 +314,6 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     callHook(s, 'controls', ctrl);
     ctrl.hidden = !ctrl.children.length;
     $('viewBar').hidden = false;
-    $('foxBtn').hidden = true;
   }
   function hideViewBar() { $('viewBar').hidden = true; }
   $('backBtn').addEventListener('click', function () { leaveExhibit(); });

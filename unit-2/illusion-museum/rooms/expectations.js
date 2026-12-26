@@ -35,6 +35,7 @@
   M.room({
     id: 'expectations',
     name: 'Expectations',
+    fox: { here: 'This whole wing is upside down, and so are we.', to: 'in Expectations' },
     sub: 'wing 2',
     order: 30,
     kind: 'wing',

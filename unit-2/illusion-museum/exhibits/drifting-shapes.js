@@ -115,6 +115,7 @@
   M.exhibit({
     id: 'drifting-shapes',
     title: 'Drifting shapes',
+    fox: 'One of the cards has a shape on it that won’t sit still. Have you seen it?',
     room: 'motion',
     kind: 'pedestal',
     slot: { bay: 1, side: 'left' },

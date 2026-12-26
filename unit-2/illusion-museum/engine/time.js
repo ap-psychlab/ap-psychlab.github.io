@@ -2,7 +2,8 @@
    chosen, saved on this device as illusion-museum.time; never in the address), the change-over
    (stepTime(): CHANGE seconds, eased; a short plain fade of the same light under reduced motion),
    the dial in the rotunda (buildDial(): dial.js's model at the hub's dial, the ring in front of it;
-   turnDial(), what E does there), the button in the fox's bubble (the same switch), and the
+   turnDial(), what E does there), the words of the Night button along the top (the same switch:
+   engine/bar.js), and the
    moonlight on the Traveler (moonlight(): whether the moon's light reaches her, for the glow of
    her cape's motif).
    What night looks like is engine/scene.js's applyTime(k); this part only decides k (E.night).
@@ -23,12 +24,11 @@
    map and dims the glow by how many are shaded (a column's shadow, the dome's ragged edge), which
    the ray can't know. At Low there's no shadow map, and the ray decides alone.
    Where to change what: how long the change takes, CHANGE; the glow's ray and fade, GLOW; the
-   prompt's and the bubble's wording, promptText() and bubbleText(); what night looks like,
+   prompt's and the button's wording, promptText() and labels(); what night looks like,
    engine/scene.js (applyTime(), NIGHT) and style.css (--art-night-*). */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('time', function (E, M) {
   'use strict';
-  var $ = E.$, THREE = E.THREE, UI = E.UI, V3 = E.V3, applyTime = E.applyTime, canvas = E.canvas,
-    closeBubble = E.closeBubble, ctl = E.ctl, ease = E.ease, pal = E.pal,
+  var $ = E.$, THREE = E.THREE, UI = E.UI, V3 = E.V3, applyTime = E.applyTime, ctl = E.ctl, ease = E.ease, pal = E.pal,
     reducedMotion = E.reducedMotion, roomAt = E.roomAt, sunDir = E.sunDir, traveler = E.traveler;
   E.buildDial = buildDial; E.dialPrompt = promptText; E.moonlight = moonlight; E.setTime = setTime;
   E.stepTime = stepTime; E.turnDial = turnDial;
@@ -72,18 +72,13 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('time', function (E, 
   function other() { return E.time === 'night' ? 'day' : 'night'; }
   function turnDial() { setTime(other()); return true; }
   function promptText() { return 'Turn the dial to ' + other(); }
-  function bubbleText() { return 'Make it ' + other(); }
-  function labels() {
-    $('timeBtn').textContent = bubbleText();
-    $('bubbleTime').textContent = E.time === 'night' ? 'night to day' : 'day to night';   // the rest of the bubble's words: index.html
+  function labels() {   // the button names what pressing it brings
+    var b = $('timeBtn');
+    b.setAttribute('data-is', E.time);
+    $('timeWord').textContent = E.time === 'night' ? 'Day' : 'Night';
+    b.setAttribute('aria-label', 'Make it ' + other()); b.title = 'Make it ' + other() + ' (N)';
   }
   labels();
-  // the fox's bubble offers the same switch: it closes, so you watch the hall change
-  $('timeBtn').addEventListener('click', function () {
-    closeBubble(false);
-    setTime(other());
-    canvas.focus({ preventScroll: true });
-  });
 
   /* ---------- The dial (dial.js) in the hub's niche, in the hub's own group so it's hidden with the rotunda ---------- */
   function buildDial(hubGroup) {

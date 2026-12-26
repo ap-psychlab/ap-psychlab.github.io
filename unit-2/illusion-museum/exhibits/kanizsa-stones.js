@@ -31,6 +31,7 @@
   M.exhibit({
     id: 'kanizsa-stones',
     title: 'Kanizsa stones',
+    fox: 'There are three round stones with a piece missing. Have you tried turning them?',
     room: 'gestalt-garden',
     kind: 'full',
     puzzle: true,

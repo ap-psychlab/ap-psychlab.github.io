@@ -175,7 +175,7 @@ window.APPSYCH_INTERACTIVES = [
     howTo: [
       "Walk with W A S D or the arrow keys (on a touch screen, drag on the left half). Drag to turn the camera.",
       "Step into a glowing ring and press E (or tap the prompt) to see an illusion from the spot where it works, then Reveal it to see what's really going on.",
-      "Talk to the fox (F) to warp to any room or to change day to night.",
+      "Use the buttons along the top: Warp (M) takes you to any room, Night (N) turns day to night and back, and the fox (F) points out something you haven't seen yet. The menu has the graphics quality and these notes.",
       "Some spots hide puzzles. Solve one to earn a moon shard, then place your shards in the moon circle in the middle of the rotunda.",
       "Credit: the fox's body is adapted from a 3D model made with Meshy AI (meshy.ai), used under CC BY 4.0."
     ]

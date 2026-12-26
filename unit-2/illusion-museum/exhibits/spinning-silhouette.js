@@ -126,6 +126,7 @@
   M.exhibit({
     id: 'spinning-silhouette',
     title: 'Spinning silhouette',
+    fox: 'Someone is spinning in one of these alcoves. Which way does she turn?',
     room: 'depth',
     kind: 'pedestal',
     slot: { bay: 1, side: 'right' },

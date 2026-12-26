@@ -497,6 +497,7 @@
   M.exhibit({
     id: 'hollow-dragon',
     title: 'Hollow dragon',
+    fox: 'Have you said hello to the dragon? Walk past it slowly.',
     room: 'depth-annex',
     kind: 'full',
     ring: { at: [0, 0, -BIG.ring], facing: 0 },

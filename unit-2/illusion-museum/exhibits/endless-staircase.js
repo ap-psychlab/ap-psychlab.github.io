@@ -147,6 +147,7 @@
   M_.exhibit({
     id: 'endless-staircase',
     title: 'Endless staircase',
+    fox: 'There’s a little staircase in one of these alcoves. Can you find the top?',
     room: 'expectations',
     kind: 'pedestal',
     slot: { bay: 1, side: 'left' },

@@ -261,6 +261,7 @@
   M.room({
     id: ID,
     name: 'Expectations annex',
+    fox: { here: 'Every wall in here is somebody’s floor.', to: 'in the hall beyond Expectations' },
     sub: 'beyond wing 2',
     order: 32,
     kind: 'annex',

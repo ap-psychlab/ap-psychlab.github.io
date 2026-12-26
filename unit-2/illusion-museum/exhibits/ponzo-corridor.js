@@ -39,6 +39,7 @@
   M.exhibit({
     id: 'ponzo-corridor',
     title: 'Ponzo painting',
+    fox: 'There’s a painting of two travelers. Which one looks bigger to you?',
     room: 'depth',
     kind: 'full',
     ring: { at: RF.point(AT.u, RING_V, 0), facing: 270 },

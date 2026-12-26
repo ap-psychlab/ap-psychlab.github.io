@@ -52,6 +52,7 @@
     M.exhibit({
       id: 'stone-circles',
       title: 'Stone circles',
+      fox: 'The stones in the circles are all mixed up. Could you sort them?',
       room: ROOM,
       kind: 'full',
       puzzle: true,
@@ -236,6 +237,7 @@
     M.exhibit({
       id: 'moonflower-bed',
       title: 'Moonflower bed',
+      fox: 'Some of the flowers on the bank are planted in the wrong spots.',
       room: ROOM,
       kind: 'full',
       puzzle: true,
@@ -460,6 +462,7 @@
     M.exhibit({
       id: 'stepping-stones',
       title: 'Stepping stones',
+      fox: 'The stones in the pool can slide. The tablet behind them shows how they should go.',
       room: ROOM,
       kind: 'full',
       puzzle: true,

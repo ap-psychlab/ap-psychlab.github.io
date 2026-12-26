@@ -166,6 +166,7 @@
   M.exhibit({
     id: 'zoetrope',
     title: 'Zoetrope',
+    fox: 'The big drum has pictures inside. Have you looked through its slits?',
     room: 'motion',
     kind: 'full',
     indoors: true,   // under the hall's roof: nothing of it shows from outside

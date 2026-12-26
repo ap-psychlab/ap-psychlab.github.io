@@ -17,7 +17,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
   var $ = E.$, CAM = E.CAM, DEV = E.DEV, act = E.act, callHook = E.callHook, cam = E.cam,
     canvas = E.canvas, closeBubble = E.closeBubble, curView = E.curView, goToStart = E.goToStart,
     joy = E.joy, keys = E.keys, leaveExhibit = E.leaveExhibit, letGo = E.letGo, looks = E.looks,
-    openBubble = E.openBubble, orbit = E.orbit, pickPiece = E.pickPiece, piecesOf = E.piecesOf,
+    orbit = E.orbit, pickPiece = E.pickPiece, piecesOf = E.piecesOf,
     pointerNdc = E.pointerNdc, setPieceFocus = E.setPieceFocus, tabPiece = E.tabPiece;
 
 
@@ -48,7 +48,14 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
       if (callHook(E.open, 'key', e.code, v.id, piece) === true) e.preventDefault();
       return;
     }
-    if (E.bubbleOpen || E.seq) return;
+    if (E.seq) return;
+    // the buttons along the top (engine/bar.js): with the fox's bubble open too, which they close
+    if (!E.free && !e.repeat) {
+      if (e.code === 'KeyF') { E.talk(); e.preventDefault(); return; }
+      if (e.code === 'KeyM') { E.warpKey(); e.preventDefault(); return; }
+      if (e.code === 'KeyN') { E.nightKey(); e.preventDefault(); return; }
+    }
+    if (E.bubbleOpen) return;
     if (DEV && !e.repeat) {
       if (e.code === 'KeyC') { E.showShapes(!E.shapesShown); e.preventDefault(); return; }
       if (e.code === 'KeyV') { E.setFree(!E.free); e.preventDefault(); return; }
@@ -60,7 +67,6 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
     }
     if (!E.free && !e.repeat && !onButton(e)) {
       if (e.code === 'KeyE') { if (act()) e.preventDefault(); return; }
-      if (e.code === 'KeyF') { openBubble(); e.preventDefault(); return; }
     }
     if (GAME_KEYS.indexOf(e.code) >= 0 || (E.free && E.FLY[e.code])) {
       keys.add(e.code);

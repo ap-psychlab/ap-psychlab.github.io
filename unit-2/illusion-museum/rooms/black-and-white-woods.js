@@ -43,6 +43,7 @@
 
   M.place({
     id: 'black-and-white-woods',
+    fox: 'I’ll wait here by the arch. It’s the only way in, and the only way out.',
     room: ROOM,
     way: { at: F.at(ARCH.u, ARCH.v), facing: G.bearing + 90, w: ARCH.open, spring: ARCH.spring, ring: ARCH.ring },
     entered: 'Through the arch: woods in black and white.',
