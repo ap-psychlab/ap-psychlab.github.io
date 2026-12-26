@@ -3,7 +3,8 @@
    when you stop, staying put while you're near a seated fox), its speech bubble (openBubble(),
    closeBubble(), placeBubble(): over its head, kept inside the stage) and the directory hand-off
    (openDirectory(): directory.js draws it; a room that says it's hidden, ROOM hidden, is left out of it)
-   and warping (warpTo(), a fade). FOX holds the distances.
+   and warping (warpTo(), a fade). FOX holds the distances. While the Traveler is in the second place (engine/place.js)
+   the fox waits by the opening she went through (post()); its bubble then opens in the middle of the picture.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine).
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
@@ -39,9 +40,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
       if (seg >= need) { _ft.lerpVectors(trail[i], trail[i - 1], need / seg); need = 0; break; }
       need -= seg; _ft.copy(trail[i - 1]);
     }
+    var waits = E.place.post();
+    if (waits) _ft.copy(waits);
     upAt(_ft, _fu);
     frameAxes(ctl.heading, _fd, _fr);
-    var sideOk = !world.inside(_t.copy(_ft).addScaledVector(_fr, FOX.side).addScaledVector(_fu, 0.3), 0.2) &&
+    var sideOk = !waits && !world.inside(_t.copy(_ft).addScaledVector(_fr, FOX.side).addScaledVector(_fu, 0.3), 0.2) &&
       !world.inside(_t.copy(_ft).addScaledVector(_fr, FOX.side).addScaledVector(_fu, 0.6), 0.2);
     if (sideOk) _ft.addScaledVector(_fr, FOX.side);
     _fd.subVectors(_ft, fox.pos);
@@ -53,7 +56,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
       if (fox.blink <= 0) { fox.blink = 0; fox.blinkA = 1; }
     } else if (dist > FOX.blinkAfter) { fox.blink = 0.5; fox.blinkTo = _ft.clone(); }
     // a seated fox stays put while you're near it, so you can turn to it and talk
-    var stay = fox.sit > 0.5 && fox.pos.distanceTo(ctl.pos) < FOX.stay && fox.blink === 0;
+    var stay = !waits && fox.sit > 0.5 && fox.pos.distanceTo(ctl.pos) < FOX.stay && fox.blink === 0;
     var want = dist < 0.25 || stay ? 0 : Math.min(MOVE.run * 1.25, dist * 2.6);
     _fd.normalize().multiplyScalar(want);
     fox.vel.lerp(_fd, 1 - Math.exp(-dt * 6));
@@ -80,7 +83,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
   var _bp = new V3();
   function openBubble() {
     if (!E.walking() || !E.ready) return false;
-    if (fox.pos.distanceTo(ctl.pos) > 4 && fox.blink === 0) {   // too far to talk to: it blinks to your side
+    if (E.place.here == null && fox.pos.distanceTo(ctl.pos) > 4 && fox.blink === 0) {   // too far to talk to: it blinks to your side
       frameAxes(ctl.heading, _fwd, _right);
       fox.blink = 0.5; fox.blinkTo = ctl.pos.clone().addScaledVector(_fwd, -1.5).addScaledVector(_right, -0.6);
     }
@@ -98,12 +101,13 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
     $('bubble').hidden = true;
     if (refocus) canvas.focus({ preventScroll: true });
   }
-  // over the fox's head, kept inside the stage; at the bottom with no tail if the fox is off screen
+  // over the fox's head, kept inside the stage; at the bottom with no tail if the fox is off screen, and in the middle if it
+  // isn't in the same place as the Traveler at all
   function placeBubble() {
     var b = $('bubble'), w = stage.clientWidth, h = stage.clientHeight, bw = b.offsetWidth, bh = b.offsetHeight;
     _bp.copy(fox.pos).addScaledVector(fox.up, 0.8).project(camera);
-    var on = _bp.z < 1 && Math.abs(_bp.x) < 1 && Math.abs(_bp.y) < 1;
-    var x = on ? (_bp.x + 1) / 2 * w : w / 2, y = on ? (1 - _bp.y) / 2 * h - 16 : h - 24;
+    var away = E.place.here != null, on = !away && _bp.z < 1 && Math.abs(_bp.x) < 1 && Math.abs(_bp.y) < 1;
+    var x = on ? (_bp.x + 1) / 2 * w : w / 2, y = on ? (1 - _bp.y) / 2 * h - 16 : away ? (h + bh) / 2 : h - 24;
     var left = Math.max(8, Math.min(w - bw - 8, x - bw / 2)), top = Math.max(8, Math.min(h - bh - 8, y - bh));
     b.style.left = left + 'px'; b.style.top = top + 'px';
     b.style.setProperty('--tail', Math.max(20, Math.min(bw - 20, x - left)) + 'px');
@@ -123,9 +127,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
   }
   function openDirectory() {
     if (!UI || !UI.openModal) return false;
-    var here = roomAt(ctl.pos), chosen = null;
+    var at = E.place.at(), here = roomAt(at), chosen = null;   // (in the second place: the room its way in stands in)
     M.directory.render($('dirMap'), $('dirList'), {
-      you: [ctl.pos.x, ctl.pos.z],
+      you: [at.x, at.z],
       go: function (id) { chosen = id; UI.closeModal('directory'); },
       passages: M.rooms().filter(function (r) { return !r._bad && r.kind === 'passage' && r.outline; }).map(function (r) { return { outline: r.outline }; }),
       rooms: M.rooms().filter(function (r) { return !r._bad && r.kind !== 'passage' && !unlisted(r); }).map(function (r) {

@@ -206,7 +206,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
       sh.model.root.position.copy(sh.pos);
       sh.model.update(dt, camera, reduced);
       // walking into it takes it
-      if (walking() && !E.free && (sh.state === 'hover' || (sh.state === 'rise' && sh.t > SHARD.rise * 0.6))) {
+      if (walking() && !E.free && E.place.here == null && (sh.state === 'hover' || (sh.state === 'rise' && sh.t > SHARD.rise * 0.6))) {
         var hy = flat(sh.pos, _rd);
         if (_rd.lengthSq() < SHARD.take * SHARD.take && hy > 0 && hy < 2.2) takeShard(sh);
       }

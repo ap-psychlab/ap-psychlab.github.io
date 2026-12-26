@@ -312,6 +312,33 @@
  *   the keyboard's Tab steps through them from the 3D view and the arrow keys move the one that
  *   has it (key hook), where that works.
  *
+ * PLACE — APPSYCH_MUSEUM.place({ … }): a second place you walk into through an opening that stands in one of the rooms (the
+ *   black and white woods, through the garden's arch: rooms/black-and-white-woods.js). It isn't a room: it isn't in the
+ *   directory or on the map, and while the Traveler is in it she counts as standing in the opening's room. It shares the
+ *   museum's coordinates and has its own floor, collision shapes and picture; engine/place.js moves her and the camera
+ *   between the two and draws each through the other. The museum has at most one (the first registered). Fields:
+ *   id        required; lowercase-hyphenated
+ *   room      required; the room its opening stands in
+ *   way       required: { at: [x, z], facing, w, spring, ring }: the opening's middle, the compass bearing square to it, its
+ *             width, the height where its round top springs, and how wide the frame round it is. Going through it along
+ *             facing leads to side 0, against facing to side 1; from either side, through either face, back to the museum
+ *   entered, left   what a screen reader hears on the way in and on the way out
+ *   build     required: function (pctx) → the place. pctx: THREE, pal, kit (the kit itself, not a builder), rng, reduced(),
+ *             move (the walking and running speeds), time(fn) (as ctx.time), dayLight(out) (engine/scene.js), built(id) (as
+ *             ctx.built), traveler, camera, and way ({ o, n, t, hw, spring, ring }: the opening's middle, the unit
+ *             vectors along facing and along the opening, half its width). It returns:
+ *     scene          its own THREE.Scene; its background is what fills the picture behind everything
+ *     world(k)       side k's collision: { push, inside, floorRay }, as collision.js's World
+ *     enter(k, p)    she has just come in by side k, at p
+ *     roll(k, p)     the move that takes her from p to the same spot of the next stretch, for a place that repeats, or null
+ *     step(dt, here, view)   each frame of the game: the side she is on and the side the camera is on (null: the museum)
+ *     ready(k, view, poly, her, fade)   side k is about to be drawn: view the camera, poly the part of the opening it is seen
+ *                    through (world points; null when the camera is in it), her where she stands if she is in the picture,
+ *                    fade how far a plain stand-in replaces the museum in the opening (0 to 1)
+ *     dress(on)      the Traveler's own pieces as they look in it, and back
+ *     point(k, x, z)   side k's own metres as world coordinates, [x, y, z]
+ *     busy()         whether something in it is moving by itself; debug() its state, for scripted checks
+ *
  * SPACE CONTEXT — what space(sctx) gets:
  *   sctx.THREE, sctx.pal, sctx.rng, sctx.dev   as in BUILD CONTEXT
  *   sctx.scene     the exhibit's own THREE.Scene, its background the dark gallery
@@ -406,6 +433,7 @@
  *
  * OTHER
  *   APPSYCH_MUSEUM.rooms(), .exhibits()       registered entries, in directory order
+ *   APPSYCH_MUSEUM.places()                   registered places (PLACE)
  *   APPSYCH_MUSEUM.getRoom(id), .getExhibit(id)
  *   APPSYCH_MUSEUM.frame(bearing, mirrored)   (COORDINATES)
  *   APPSYCH_MUSEUM.roomFrame(id)              a registered room's frame with .point(u, v, y) → world
@@ -426,7 +454,7 @@
  */
 window.APPSYCH_MUSEUM = (function () {
   'use strict';
-  var rooms = [], exhibits = [], problems = [];
+  var rooms = [], exhibits = [], places = [], problems = [];
   var ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
   var ROOM_KINDS = ['hub', 'wing', 'space', 'annex', 'upper', 'passage'];
   var EX_KINDS = ['pedestal', 'full'];
@@ -484,6 +512,7 @@ window.APPSYCH_MUSEUM = (function () {
 
   function room(def) { rooms.push(def); }
   function exhibit(def) { exhibits.push(def); }
+  function place(def) { places.push(def); }
 
   function byOrder(a, b) { return (a.order || 0) - (b.order || 0); }
   function getRoom(id) { return rooms.filter(function (r) { return r.id === id; })[0] || null; }
@@ -672,6 +701,15 @@ window.APPSYCH_MUSEUM = (function () {
         }
       } else if (e.spot != null || e.reach != null || e.shard != null || pl.goalOnly || pl.goalArt != null) p('warn', w, 'spot, reach, shard, goalOnly and goalArt need puzzle: true (ignored)');
     });
+    places.forEach(function (d, i) {
+      var w = 'place ' + (d.id || '#' + (i + 1)), y = d.way || {};
+      d._bad = false;
+      if (!d.id || !ID.test(d.id)) p('error', w, 'id must be lowercase-hyphenated', d);
+      if (i) p('error', w, 'the museum has room for one place', d);
+      if (!getRoom(d.room)) p('error', w, 'room ' + d.room + ' is not registered', d);
+      if (!isPoint(y.at, 2) || typeof y.facing !== 'number' || !(y.w > 0) || !(y.spring > 0) || !(y.ring > 0)) p('error', w, 'way must be { at: [x, z], facing, w, spring, ring }', d);
+      if (typeof d.build !== 'function') p('error', w, 'missing build()', d);
+    });
     return problems.slice();
   }
 
@@ -682,6 +720,8 @@ window.APPSYCH_MUSEUM = (function () {
     engine: engine,
     room: room,
     exhibit: exhibit,
+    place: place,
+    places: function () { return places.slice(); },
     rooms: function () { return rooms.slice().sort(byOrder); },
     exhibits: function () {
       var order = {};

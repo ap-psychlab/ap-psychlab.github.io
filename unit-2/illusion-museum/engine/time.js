@@ -104,7 +104,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('time', function (E, 
     E.moonRay = false;
     if (E.night > 0.5) {
       _o.copy(ctl.vis).addScaledVector(ctl.upS, GLOW.up);
-      var room = roomAt(ctl.pos);
+      var room = E.place.here == null ? roomAt(ctl.pos) : null;
       E.moonRay = !!(room && typeof room.lit === 'function' && room.lit(_o, sunDir));
       if (E.moonRay) want = (E.night - 0.5) * 2;
     }

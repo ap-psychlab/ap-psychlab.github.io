@@ -112,6 +112,12 @@
   /* the outer garden: the arch's pale stone, the bridge's lacquer and deck, clipped pine, maple, bamboo, raked gravel */
   --art-garden-arch: #F8F3E8; --art-garden-lacquer: #B4472F; --art-garden-wood: #6F4A34;
   --art-garden-pine: #3E5E3B; --art-garden-maple: #B93F2C; --art-garden-bamboo: #93A85C; --art-garden-gravel: #DDD6C6;
+  /* The black and white woods (rooms/black-and-white-woods.js): the two flat colors, and the arch's color by day (on
+     white) and at night (on black) */
+  --art-woods-white: #FFFFFF; --art-woods-black: #000000; --art-woods-day: #D29A1C; --art-woods-night: #2F8FEA;
+  /* the garden as it looks through that arch from far off (by day): its ground and what stands behind, from the day woods
+     (the court's wall) and from the night woods (bamboo) */
+  --art-woods-day-ground: #B9B484; --art-woods-day-wall: #887151; --art-woods-night-ground: #8C8E55; --art-woods-night-wall: #6A5F38;
   /* The Traveler (traveler.js): dark green and gold */
   --art-robe: #2F4A40; --art-robe-cape: #28403A; --art-robe-gold: #D9A85B;
   --art-robe-key: #2A3B33; --art-robe-line: #1A1F1C;            /* the key pattern; the outline either side of the gold */

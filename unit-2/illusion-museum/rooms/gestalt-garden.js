@@ -9,7 +9,8 @@
        an arched bridge you walk over (BRIDGE, on the opening's line), a path round the water, a channel
        from the foot of the stepping stones' wall, a maple, lanterns and bamboo;
      the arch garden, north-west, through an opening in that wall (BREACH.nw): a free-standing stone arch
-       (ARCH: a ring of stone on two piers, a sun on one face of its keystone and a crescent on the other)
+       (ARCH: a ring of stone on two piers, a sun on one face of its keystone and a crescent on the other; the way
+       into the black and white woods: rooms/black-and-white-woods.js, which takes its stone from archStone())
        with a stone fox on a plinth before each pier, a bed of raked gravel with three standing stones
        (GRAVEL), a clipped pine and bamboo;
      the far garden between them (u 35 to 43), through the gap in the court's far wall (GAP): the path on to
@@ -134,6 +135,25 @@
     return u > C_END + T + m || a > C_HW + T + m;
   }
 
+  // a shape drawn in (u, y), as thick as depth along v from v0 (frame-local)
+  function prismOf(THREE, shape, depth, v0) {
+    var g = new THREE.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: false, curveSegments: 24 }); g.rotateY(Math.PI / 2); g.translate(v0, 0, 0); return g;
+  }
+  // the arch's solid pieces, frame-local (x = v, z = −u): the ring with its piers, the keystone, and the imposts and plinths
+  function archStone(THREE) {
+    var A = ARCH, hw = A.open / 2, ro = hw + A.ring, v0 = A.v - A.depth / 2, top = A.spring + hw, trim = [];
+    var s = new THREE.Shape(); s.moveTo(A.u - ro, 0); s.lineTo(A.u - hw, 0); s.lineTo(A.u - hw, A.spring); s.absarc(A.u, A.spring, hw, Math.PI, 0, true); s.lineTo(A.u + hw, 0);
+    s.lineTo(A.u + ro, 0); s.lineTo(A.u + ro, A.spring); s.absarc(A.u, A.spring, ro, 0, Math.PI, false); s.lineTo(A.u - ro, 0);
+    var ks = new THREE.Shape(); ks.moveTo(A.u - 0.15, top - 0.05); ks.lineTo(A.u + 0.15, top - 0.05); ks.lineTo(A.u + 0.24, top + A.ring + 0.1); ks.lineTo(A.u - 0.24, top + A.ring + 0.1); ks.closePath();
+    function band(u0, u1, y0, y1, out) { var g = new THREE.BoxGeometry(A.depth + 2 * out, y1 - y0, u1 - u0); g.translate(A.v, (y0 + y1) / 2, -(u0 + u1) / 2); trim.push(g); }
+    [-1, 1].forEach(function (sd) {
+      var c = A.u + sd * (hw + A.ring / 2);
+      band(c - A.ring / 2 - 0.07, c + A.ring / 2 + 0.07, A.spring - 0.2, A.spring, 0.07);
+      band(c - A.ring / 2 - 0.06, c + A.ring / 2 + 0.06, 0, 0.3, 0.06);
+    });
+    return { ring: prismOf(THREE, s, A.depth, v0), keystone: prismOf(THREE, ks, A.depth + 0.12, v0 - 0.06), trim: trim };
+  }
+
   M.room({
     id: ID,
     name: 'Gestalt Garden',
@@ -157,6 +177,7 @@
     lit: function () { return true; },   // open to the sky everywhere; shadows are the shadow map's (registry.js, ROOM lit)
     // where the outer garden's walls, openings, water, bridge and arch are, in this room's u and v, for scripted checks
     grounds: { court: { end: C_END, hw: C_HW }, far: FAR, side: SIDE, gap: GAP, breach: BREACH, pond: POND, island: ISLAND, bridge: BRIDGE, arch: ARCH },
+    archStone: archStone,   // the arch's pieces, for the woods on its other side
 
     build: function (ctx) {
       var THREE = ctx.THREE, pal = ctx.pal, k = ctx.kit, mat = k.mat, rnd = ctx.rng;
@@ -487,9 +508,7 @@
 
       /* ================= The outer garden's pieces (they join the mesh coloured by vertex) ================= */
       function cyl(u, v, r, h) { var w = W(u, v, 0); k.collide(new M.collision.Cyl(w.x, w.z, r, 0, h)); }
-      function prism(shape, depth, v0) {   // a shape drawn in (u, y), as thick as depth along v from v0
-        var g = new THREE.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: false, curveSegments: 24 }); g.rotateY(Math.PI / 2); g.translate(v0, 0, 0); return g;
-      }
+      function prism(shape, depth, v0) { return prismOf(THREE, shape, depth, v0); }
       var STONE = pal.stone, DARK = pal.gardenBasalt, PEB = pal.gardenPebble, WATER = pal.gardenWaterDeep.clone().lerp(pal.gardenWater, 0.45);
 
       /* ---------- The pond: water, a ring of bank stones (and an unseen kerb: you can't wade in), the island, the channel ---------- */
@@ -634,15 +653,12 @@
 
       /* ---------- The arch: a ring of pale stone on two piers, with joints, a keystone, a sun on one face and a crescent on the other ---------- */
       (function () {
-        var A = ARCH, hw = A.open / 2, ro = hw + A.ring, v0 = A.v - A.depth / 2, v1 = A.v + A.depth / 2, top = A.spring + hw, PALE = pal.gardenArch, JOINT = pal.gardenArch.clone().lerp(pal.stoneDark, 0.75);
-        var s = new THREE.Shape(); s.moveTo(A.u - ro, 0); s.lineTo(A.u - hw, 0); s.lineTo(A.u - hw, A.spring); s.absarc(A.u, A.spring, hw, Math.PI, 0, true); s.lineTo(A.u + hw, 0);
-        s.lineTo(A.u + ro, 0); s.lineTo(A.u + ro, A.spring); s.absarc(A.u, A.spring, ro, 0, Math.PI, false); s.lineTo(A.u - ro, 0);
-        put(prism(s, A.depth, v0), PALE);
+        var A = ARCH, S = archStone(THREE), hw = A.open / 2, v0 = A.v - A.depth / 2, v1 = A.v + A.depth / 2, top = A.spring + hw, PALE = pal.gardenArch, JOINT = pal.gardenArch.clone().lerp(pal.stoneDark, 0.75);
+        put(S.ring, PALE);
         function slab(u0, u1, y0, y1, out, col, thin) { var g = new THREE.BoxGeometry(A.depth + 2 * out, y1 - y0, u1 - u0); put(at(g, (u0 + u1) / 2, A.v, (y0 + y1) / 2), col, thin); }
         [-1, 1].forEach(function (sd) {
           var c = A.u + sd * (hw + A.ring / 2);
-          slab(c - A.ring / 2 - 0.07, c + A.ring / 2 + 0.07, A.spring - 0.2, A.spring, 0.07, PALE.clone().lerp(pal.stoneDark, 0.3));   // imposts
-          slab(c - A.ring / 2 - 0.06, c + A.ring / 2 + 0.06, 0, 0.3, 0.06, PALE.clone().lerp(pal.stoneDark, 0.3));                      // plinths
+          put(S.trim[sd < 0 ? 0 : 2], PALE.clone().lerp(pal.stoneDark, 0.3)); put(S.trim[sd < 0 ? 1 : 3], PALE.clone().lerp(pal.stoneDark, 0.3));   // an impost and a plinth
           k.wbox(c - A.ring / 2, c + A.ring / 2, v0, v1, 0, A.spring + 0.5, null);
           for (var y = 0.3 + 0.44; y < A.spring - 0.25; y += 0.44) slab(c - A.ring / 2 - 0.004, c + A.ring / 2 + 0.004, y - 0.012, y + 0.012, 0.004, JOINT, true);   // the piers' courses
         });
@@ -651,8 +667,7 @@
           var g = new THREE.BoxGeometry(A.depth + 0.008, 0.024, A.ring + 0.008); g.rotateX(a * Math.PI / 180);
           put(at(g, A.u + Math.cos(a * Math.PI / 180) * (hw + A.ring / 2), A.v, A.spring + Math.sin(a * Math.PI / 180) * (hw + A.ring / 2)), JOINT, true);
         }
-        var ks = new THREE.Shape(); ks.moveTo(A.u - 0.15, top - 0.05); ks.lineTo(A.u + 0.15, top - 0.05); ks.lineTo(A.u + 0.24, top + A.ring + 0.1); ks.lineTo(A.u - 0.24, top + A.ring + 0.1); ks.closePath();
-        put(prism(ks, A.depth + 0.12, v0 - 0.06), PALE);
+        put(S.keystone, PALE);
         var cy = top + 0.26, CARVE = pal.stoneDark.clone().lerp(DARK, 0.25);
         var sun = new THREE.Shape(); sun.absarc(A.u, cy, 0.085, 0, Math.PI * 2, false); put(prism(sun, 0.03, v0 - 0.09), CARVE);
         for (var r = 0; r < 8; r++) {

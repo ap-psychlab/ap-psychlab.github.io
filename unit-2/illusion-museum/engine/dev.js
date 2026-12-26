@@ -36,13 +36,14 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
   E.free = false;
   var view = { x: 0, y: 1.6, z: 0, yaw: 0, pitch: 0 };   // yaw: compass radians (0 north); pitch: up +
   var PITCH_MAX = 1.2;
-  function setFree(on) {
+  function setFree(on, place) {   // place: which one the camera is in (engine/place.js, view), if not the one it's in now
     if (on && !E.free) {
       var d = camera.getWorldDirection(_t);
       view.x = camera.position.x; view.y = camera.position.y; view.z = camera.position.z;
       view.yaw = Math.atan2(d.x, -d.z); view.pitch = Math.asin(Math.max(-1, Math.min(1, d.y)));
     }
     E.free = on;
+    if (on && (place !== undefined || E.place.on)) E.place.eye(place === undefined ? E.place.view : place);
     if (on) { ctl.vel.set(0, 0, 0); ctl.speed = 0; }
     camera.up.set(0, 1, 0);
   }
@@ -129,14 +130,14 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
     var info = renderer.info.render, size = renderer.getDrawingBufferSize(new THREE.Vector2());
     var d = camera.getWorldDirection(_t), deg = ((Math.atan2(d.x, -d.z) / D2R) % 360 + 360) % 360;
     var errs = E.problems.filter(function (p) { return p.level === 'error'; }).length;
-    var room = roomAt(ctl.pos);
+    var room = roomAt(E.place.at());
     $('readout').textContent =
       (E.fps && !STILL ? Math.round(E.fps) + ' fps' + (E.idle ? ' (idle)' : '') + ' · ' : '') + E.frameMs.toFixed(1) + ' ms to submit' + (E.slow !== 1 ? ' · slow motion ×' + E.slow + ' (T)' : '') + '\n' +
       info.calls + ' draw calls · ' + (info.triangles / 1000).toFixed(1) + 'k triangles\n' +
       size.x + '×' + size.y + ' px (ratio ' + renderer.getPixelRatio().toFixed(2) + ') · ' + (E.quality === 'high' ? 'High' : 'Low') + (reducedMotion() ? ' · reduced motion' : '') + '\n' +
       E.time + (E.timeMoving ? ' (changing, ' + E.night.toFixed(2) + ')' : '') + ' · moonlight on the cape ' + E.moonGlow.toFixed(2) + (E.night > 0.5 ? (E.moonRay ? ' (the ray reaches the moon)' : ' (the ray is blocked)') : '') + '\n' +
       (E.free ? 'free camera (V: back) ' : 'camera (V: free) ') + f1(camera.position.x) + ', ' + f1(camera.position.y) + ', ' + f1(camera.position.z) + ' facing ' + Math.round(deg) + '°' + (E.free ? '' : ' · ' + cam.cur.toFixed(1) + ' m back') + '\n' +
-      'you: ' + (room ? room.name : 'outside the rooms') + ' · ' + f1(ctl.pos.x) + ', ' + ctl.pos.y.toFixed(2) + ', ' + f1(ctl.pos.z) + ' · up ' + ctl.up.toArray().map(function (v) { return v.toFixed(2); }).join(', ') + '\n' +
+      'you: ' + (room ? room.name : 'outside the rooms') + (E.place.here != null ? ' (beyond its opening, side ' + E.place.here + ')' : '') + ' · ' + f1(ctl.pos.x) + ', ' + ctl.pos.y.toFixed(2) + ', ' + f1(ctl.pos.z) + ' · up ' + ctl.up.toArray().map(function (v) { return v.toFixed(2); }).join(', ') + '\n' +
       ctl.speed.toFixed(1) + ' m/s' + (ctl.grounded ? '' : ' · in the air') + ' · fox (' + foxModel.root.userData.fox.tails + ' tails) ' + fox.pos.distanceTo(ctl.pos).toFixed(1) + ' m away' + (fox.sit > 0.5 ? ', sitting' : '') + '\n' +
       E.lampsLit + ' of ' + lamps.length + ' lamps lit, ' + E.lampsNear + ' in reach · sky light ×' + E.skyGain.toFixed(2) + ' · ' + world.shapes.length + ' collision shapes' + (E.shapesShown ? ' (shown)' : ' (C shows)') + '\n' +
       'puzzles ' + solved.size + ' solved · shards: ' + E.shardsFound + ' found (- and = change it), ' + E.shardsCarried + ' carried, ' + E.shardsPlaced + ' placed, ' + shardList.length + ' out\n' +
@@ -147,8 +148,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
 
   if (DEV) {
     window.__museum = {
-      view: function (x, y, z, yawDeg, pitchDeg) {
-        setFree(true);
+      view: function (x, y, z, yawDeg, pitchDeg, place) {   // place: 0 or 1, a side of the second place
+        setFree(true, place == null ? null : place);
         view.x = x; view.y = y; view.z = z;
         view.yaw = (yawDeg || 0) * D2R; view.pitch = (pitchDeg || 0) * D2R;
         placeFreeCamera();
@@ -156,6 +157,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       },
       follow: function () { setFree(false); E.step(0); },
       place: function (x, y, z, facingDeg) { setFree(false); placeAt(new V3(x, y, z), facingDeg || 0); E.step(0); },
+      beyond: function (k, x, z, turnDeg) { setFree(false); var ok = E.place.put(k, x, z, turnDeg); E.step(0); return ok; },   // her in the second place's side k (engine/place.js, put())
       warp: function (id) {
         var w = null;
         M.rooms().forEach(function (r) { (r.warps || []).forEach(function (x) { if (x.id === id) w = x; }); });
@@ -181,7 +183,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       render: function (t) { E.draw(t == null ? performance.now() : t * 1000); },
       lights: function () { if (!(E.inside && E.open && E.open.space)) E.lights(); },   // the lamps and the sky light as the next frame would set them
       state: function () {
-        var room = roomAt(ctl.pos);
+        var room = roomAt(E.place.at());
         function r3(v) { return v.toArray().map(function (n) { return +n.toFixed(3); }); }
         return {
           ready: E.ready, running: E.running, quality: E.quality, free: E.free, reduced: reducedMotion(),
@@ -202,6 +204,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
             out: shardList.map(function (sh) { return { id: sh.id, state: sh.state, pos: r3(sh.pos), alpha: +sh.model.root.children[0].material.opacity.toFixed(2) }; }) },
           counter: $('shardCount').hidden ? null : $('shardNum').textContent,
           sampler: E.sampler.value(), drawn: E.sightDrawn.slice(), idle: E.idle,
+          place: { here: E.place.here, view: E.place.view, through: E.place.on, ready: E.place.ready },
           time: E.time, night: +E.night.toFixed(3), timeMoving: E.timeMoving, moonlight: { glow: +E.moonGlow.toFixed(3), ray: E.moonRay }
         };
       },

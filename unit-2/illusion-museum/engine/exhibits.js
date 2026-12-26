@@ -369,7 +369,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     return dy;
   }
   function findTarget() {
-    if (!walking() || E.free || !E.ready) return null;
+    if (!walking() || E.free || !E.ready || E.place.here != null) return null;   // (nothing of the museum's is in reach from the second place)
     // a moon shard you can reach, then the moon circle (with shards to place), then a ring (an exhibit's, the dial's), then the fox
     for (var j = 0; j < E.shardList.length; j++) {
       var sh = E.shardList[j];

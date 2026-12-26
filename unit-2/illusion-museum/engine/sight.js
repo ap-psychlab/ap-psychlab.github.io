@@ -41,6 +41,10 @@
      between them is the inner room's, so from the outer room the inner one must be in sight wherever that wall's
      outer face is: one more rectangle across the whole of that face, looked through from the outer room only (a
      portal's out).
+   - Seen from the second place (engine/place.js), the museum shows only through the opening between the two: see() is
+     then told the opening's room and the part of the opening in the picture, and works as if looking into that room
+     through a portal there. sightShows() says whether a box in a room is in what the last see() found (the
+     opening itself, from the museum's side: beyond a wall, nothing is drawn through it).
    - The exhibit that's open, and its room, are always drawn. So is any piece a room marks
      userData.always (the ground outside, rooms/hub.js: walls meet floors with hairline gaps
      here and there, and a pixel of sky through one shows where a pixel of ground doesn't;
@@ -73,7 +77,7 @@
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E, M) {
   'use strict';
   var THREE = E.THREE, V3 = E.V3, renderer = E.renderer, scene = E.scene, sun = E.sun;
-  E.see = see; E.shadowPass = shadowPass; E.sightSetup = setup;
+  E.see = see; E.shadowPass = shadowPass; E.sightSetup = setup; E.sightShows = shows;
 
   var NEAR = 3;        // m: closer than this to an opening, the camera counts as on both sides of it
   var MARGIN = 0.15;   // m added round every portal's rectangle
@@ -326,8 +330,16 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
     return overAll || !(x.box || x.spheres) || inViews(x.box, x.spheres, overViews);
   }
 
-  /* Hide what the camera can't see. state: 0 hidden, 1 its outside only (seen over an open room's walls), 2 in sight */
-  function see(camera) {
+  // whether a box in a room is in what the last see() found
+  function shows(id, box) {
+    var n = byId[id];
+    if (!ready || !n || !E.sight.on) return true;
+    return n.state === 2 ? n.full || !n.views.length || inViews(box, null, n.views) : n.state === 1 && (overAll || inViews(box, null, overViews));
+  }
+
+  /* Hide what the camera can't see. state: 0 hidden, 1 its outside only (seen over an open room's walls), 2 in sight.
+     via: { room, poly }, when the camera is in the second place: it looks into that room through that opening */
+  function see(camera, via) {
     if (!ready) return;
     var i, n;
     for (i = 0; i < rooms.length; i++) { rooms[i].state = E.sight.on ? 0 : 2; rooms[i].full = false; rooms[i].over = false; rooms[i].views.length = 0; }
@@ -339,8 +351,13 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
       var planes = _frustum.planes.map(function (p) { return { n: p.normal.clone(), d: p.constant }; });
       var near = planes[5] || null, start = [], sky = false, at = _eye;
       // (outside every floor and away from every opening, the camera that follows the Traveler takes the rooms she is in)
+      if (via) {
+        n = byId[via.room]; planes = through(_eye, via.poly, near);
+        n.views.push(planes); n.over = n.open; sky = n.open;
+        start.push(n);
+      }
       for (var pass = 0; pass < 2 && !start.length; pass++) {
-        if (pass) { if (E.free || E.mode !== 'walk' || !E.ctl) break; at = _at.copy(E.ctl.pos).addScaledVector(E.ctl.upS, 1); }
+        if (pass) { if (E.free || E.mode !== 'walk' || !E.ctl) break; at = _at.copy(E.place.at()).addScaledVector(E.ctl.upS, 1); }
         for (i = 0; i < rooms.length; i++) if (holds(rooms[i], at)) { start.push(rooms[i]); if (rooms[i].open) { rooms[i].over = true; sky = true; } }
         // (beside an opening, the room on its other side counts too. If that one is open to the sky and the camera's own
         // isn't, other rooms show over its walls; if the camera's own is, its list already says what shows)
@@ -355,7 +372,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
       if (!sky) for (i = 0; i < start.length; i++) if (start[i].open) start[i].over = true;
       if (!start.length || start.some(function (s) { return !s.mapped; })) for (i = 0; i < rooms.length; i++) rooms[i].state = 2;
       else {
-        for (i = 0; i < start.length; i++) { start[i].state = 2; start[i].full = true; }
+        for (i = 0; i < start.length; i++) { start[i].state = 2; start[i].full = !via; }
         // a room that hasn't said how it's entered is always drawn, and looked out of with the whole view
         for (i = 0; i < rooms.length; i++) if (!rooms[i].mapped) { rooms[i].state = 2; rooms[i].full = true; rooms[i].over = rooms[i].open; if (start.indexOf(rooms[i]) < 0) start.push(rooms[i]); }
         for (i = 0; i < start.length; i++) look(start[i], planes, _eye, near, null, 0, sky || start[i].open);

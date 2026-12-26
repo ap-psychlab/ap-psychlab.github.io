@@ -7,7 +7,8 @@
    carry you (carry(), ROOM carry); one physics step (stepController(): "up", the wish to move,
    walls, floor, the fox's trail); the follow camera (stepCamera(), never through a wall, sliding
    to the roomiest nearby angle in tight spaces; followTarget(), its pose with no easing). Owns
-   clock (game seconds).
+   clock (game seconds). While she is in the second place (engine/place.js), she walks on its own floor
+   among its own collision shapes; the rooms' up() and carry() are the museum's and aren't asked.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine).
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
@@ -74,6 +75,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     ctl.vis.copy(ctl.pos);
     ctl.heading = yaw; cam.yaw = yaw; cam.pitch = CAM.pitch * D2R; cam.cur = 99; cam.tgt = [0, 0]; cam.oy = cam.op = 0; cam.settle = true;   // the camera starts as far back as there's room, at its roomiest angle (followPose())
     trail.length = 0; trail.push(ctl.pos.clone());
+    E.place.reset();   // wherever she was, she's in the museum now
     frameAxes(yaw, _fwd, _right);
     E.fox.pos.copy(ctl.pos).addScaledVector(_right, -0.9).addScaledVector(_fwd, -0.4);   // on the left: the start's warp stone is on the right
     E.fox.heading = yaw; E.fox.vel.set(0, 0, 0); E.fox.blink = 0; E.fox.blinkA = 1; E.fox.blinkTo = null; E.fox.sit = 0; E.fox.idle = 0;
@@ -147,7 +149,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
      frame carried along so turning never jumps), the wish to move, then move, push out of walls
      (sideways only) and find the floor. */
   function stepController(dt) {
-    upAt(ctl.pos, ctl.up);
+    var out = E.place.here != null, ground = E.place.world();   // out: in the second place, off the museum's own floors
+    if (out) ctl.up.copy(WORLD_UP); else upAt(ctl.pos, ctl.up);
     var k = 1 - Math.exp(-dt / 0.14);
     _u2.copy(ctl.upS).lerp(ctl.up, k).normalize();
     if (_u2.dot(ctl.upS) > -0.99) { _q1.setFromUnitVectors(ctl.upS, _u2); ctl.frameQ.premultiply(_q1).normalize(); ctl.upS.copy(_u2); }
@@ -171,11 +174,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     if (!ctl.grounded) ctl.vUp = Math.max(-30, ctl.vUp - BODY.gravity * dt);
     _prev.copy(ctl.pos);
     ctl.pos.addScaledVector(ctl.vel, dt).addScaledVector(up, ctl.vUp * dt);
-    carry(_prev);   // a passage that moves you as you go (the twisting hall turns you round with it)
+    if (!out) carry(_prev);   // a passage that moves you as you go (the twisting hall turns you round with it)
     for (var it = 0; it < 4; it++) {
       _push.set(0, 0, 0);
       var any = false;
-      for (var s = 0; s < BODY.spheres.length; s++) { _sp.copy(ctl.pos).addScaledVector(up, BODY.spheres[s]); if (world.push(_sp, BODY.radius, _push)) any = true; }
+      for (var s = 0; s < BODY.spheres.length; s++) { _sp.copy(ctl.pos).addScaledVector(up, BODY.spheres[s]); if (ground.push(_sp, BODY.radius, _push)) any = true; }
       if (!any) break;
       _push.addScaledVector(up, -_push.dot(up));
       var pl = _push.length();
@@ -185,7 +188,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
       if (into < 0) ctl.vel.addScaledVector(_push, -into);
     }
     _o.copy(ctl.pos).addScaledVector(up, BODY.stepUp); _down.copy(up).negate();
-    var t = world.floorRay(_o, _down, BODY.stepUp + (ctl.grounded ? BODY.snap : 0));
+    var t = ground.floorRay(_o, _down, BODY.stepUp + (ctl.grounded ? BODY.snap : 0));
     if (t != null && ctl.vUp <= 0) {
       var dh = BODY.stepUp - t;
       ctl.pos.addScaledVector(up, dh); ctl.visOff -= dh; ctl.vUp = 0; ctl.grounded = true;
@@ -194,8 +197,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     ctl.visOff = Math.max(-0.5, Math.min(0.5, ctl.visOff)) * Math.exp(-dt * 14);
     ctl.vis.copy(ctl.pos).addScaledVector(ctl.upS, ctl.visOff);
     if (ctl.pos.y < -12 || ctl.pos.y > 40) goToStart();   // a safety net: never fall forever
+    E.place.walked(_prev, ctl.pos);   // through the opening, to the second place or back
     // footsteps for the fox
-    if (!trail.length || trail[trail.length - 1].distanceToSquared(ctl.pos) > 0.06) { trail.push(ctl.pos.clone()); if (trail.length > 400) trail.shift(); }
+    if (E.place.here == null && (!trail.length || trail[trail.length - 1].distanceToSquared(ctl.pos) > 0.06)) { trail.push(ctl.pos.clone()); if (trail.length > 400) trail.shift(); }
   }
 
   /* ---------- The follow camera: behind the character, never through a wall ---------- */
@@ -203,16 +207,18 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
   // how far the camera can go from the pivot in direction (yaw, pitch) before it would enter a wall
   function clearance(yaw, pitch, maxD, step, out) {
     out.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).applyQuaternion(ctl.frameQ);
-    for (var s = 0.25; s <= maxD; s += step) { _cp.copy(_pv).addScaledVector(out, s); if (world.inside(_cp, 0.22)) return Math.max(0.3, s - step * 1.5); }
+    for (var s = 0.25; s <= maxD; s += step) { _cp.copy(_pv).addScaledVector(out, s); if (E.place.inside(_pv, _cp, 0.22)) return Math.max(0.3, s - step * 1.5); }
     return maxD;
   }
   // when the space behind is tight (the spiral stair, a nook), try a few nearby angles and glide toward the roomiest
+  var aim = [0, 0];   // the angle asked for: cam's yaw and pitch, turned a little to follow her through an opening (engine/place.js, steer())
   var CANDS = [[0, 0], [0, 0.35], [0.35, 0.15], [-0.35, 0.15], [0.7, 0.3], [-0.7, 0.3], [0, 0.75], [1.1, 0.35], [-1.1, 0.35]];
-  function score(c, want) { return clearance(cam.yaw + c[0], Math.min(1.3, cam.pitch + c[1]), want, 0.15, _co) - 0.45 * (Math.abs(c[0]) + Math.abs(c[1])); }
+  function score(c, want) { return clearance(aim[0] + c[0], Math.min(1.3, aim[1] + c[1]), want, 0.15, _co) - 0.45 * (Math.abs(c[0]) + Math.abs(c[1])); }
   function followPose(dt, outPos, outLook) {
     _pv.copy(ctl.vis).addScaledVector(ctl.upS, CAM.height);
+    E.place.steer(_pv, cam, dt); aim[0] = cam.yaw + E.place.turn; aim[1] = cam.pitch + E.place.tilt;
     var want = Math.min(cam.dist, 2.8);
-    var base = clearance(cam.yaw, cam.pitch, cam.dist, 0.15, _co);
+    var base = clearance(aim[0], aim[1], cam.dist, 0.15, _co);
     if (base >= want) cam.tgt = [0, 0];
     else if (dt > 0 || cam.settle) {
       var best = null, bestS = -1e9;
@@ -224,7 +230,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     if (cam.settle) { cam.oy = cam.tgt[0]; cam.op = cam.tgt[1]; cam.settle = false; }
     var k = dt > 0 ? 1 - Math.exp(-dt * 2.2) : 1;
     cam.oy += (cam.tgt[0] - cam.oy) * k; cam.op += (cam.tgt[1] - cam.op) * k;
-    var yaw = cam.yaw + cam.oy, pitch = Math.min(1.3, cam.pitch + cam.op);
+    var yaw = aim[0] + cam.oy, pitch = Math.min(1.3, aim[1] + cam.op);
     var hit = clearance(yaw, pitch, cam.dist, 0.08, _off);
     cam.cur = hit < cam.cur ? hit : cam.cur + (hit - cam.cur) * (1 - Math.exp(-dt * 2.5));   // in at once, out gently
     outPos.copy(_pv).addScaledVector(_off, cam.cur);
@@ -242,6 +248,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     }
     cam.dist = CAM.dist * cam.zoom;
     followPose(dt, cam.pos, cam.look);
+    E.place.looked(cam.look, cam.pos);
     camera.position.copy(cam.pos); camera.up.copy(ctl.upS); camera.lookAt(cam.look);
     if (camera.fov !== CAM.fov) { camera.fov = CAM.fov; camera.updateProjectionMatrix(); }
   }

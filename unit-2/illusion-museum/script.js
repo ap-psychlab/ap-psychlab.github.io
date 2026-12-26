@@ -32,6 +32,8 @@
                            every room showing (shadowPass())
      engine/controller.js  the character and its controller, the follow camera, keys held (MOVE, CAM)
      engine/companion.js   the fox following you, its speech bubble, the directory and warping
+     engine/place.js       the second place, reached through an opening in a room (the black and white woods): where
+                           she and the camera are, and drawing one through the other (picture())
      engine/exhibits.js    rings, the prompt and E, viewing an exhibit, the view bar and placard,
                            the hint, skips, levers and a move of the building's that you wait
                            through (mode, open, seq live here)
@@ -56,8 +58,9 @@
             the readout, scripted as .slow(f)), R hides the readout and shows it again (.readout(on)),
             - and = take a moon shard away and give one (.shards(n) sets how many have been found; no
             puzzle is solved by it), and window.__museum for scripted checks and screenshots:
-            .view(x, y, z, yawDeg, pitchDeg) (free camera there), .follow() (back to the
-            character), .place(x, y, z, facingDeg), .warp(id), .tick(seconds, keyCodes, dt)
+            .view(x, y, z, yawDeg, pitchDeg, side) (free camera there; side: in the second place), .follow() (back to the
+            character), .place(x, y, z, facingDeg), .beyond(side, x, z, turnDeg) (in the second place: engine/place.js,
+            put(); state().place says where she and the camera are), .warp(id), .tick(seconds, keyCodes, dt)
             (steps the game with keys held, e.g. ["KeyW"]), .cam(yawDeg, pitchDeg, zoom),
             .motion(reduced: true / false / null for the device's setting), .loop(on), .render(),
             .state(), .problems(), .quality("low"), .shapes(on), .probe(x, y, z),
@@ -121,7 +124,7 @@
   $('reloadBtn').addEventListener('click', function () { location.reload(); });
 
   /* ---------- Can this device draw it? ---------- */
-  var PARTS = ['scene', 'sight', 'controller', 'companion', 'exhibits', 'puzzles', 'time', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
+  var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'puzzles', 'time', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
   if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.dial || !M.engine ||
     PARTS.some(function (p) { return !M.engine.parts[p]; })) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
@@ -209,10 +212,11 @@
         !(E.viewing && E.open.kind === 'full' && E.open.def.away);   // (seen from behind her: registry.js, EXHIBIT away)
     }
     if (E.viewing && !E.seq) callHook(E.open, 'update', dt, curView().id);
-    if (E.mode === 'walk' && !E.seq && !E.free && E.ready) checkSpots();
+    E.place.step(dt);
+    if (E.mode === 'walk' && !E.seq && !E.free && E.ready && E.place.here == null) checkSpots();
     stepShards(dt);
     stepTime(dt);        // day and night changing over (engine/time.js)
-    for (var wi = 0; wi < watchers.length; wi++) watchers[wi](dt, ctl.pos);   // (ctx.watch: the garden's gate)
+    for (var wi = 0; wi < watchers.length; wi++) watchers[wi](dt, E.place.at());   // (ctx.watch: the garden's gate)
     E.moonlight(dt);     // the cape's motif in moonlight
     // the sky light follows the player's "up"; the sun (the moon at night: E.sunPower) fades as that "up" tilts away from the sky
     hemi.position.copy(ctl.upS);
@@ -223,7 +227,7 @@
     E.showRings();
     setPrompt(findTarget());
     $('foxBtn').hidden = !E.ready || E.free || E.mode !== 'walk' || E.bubbleOpen;
-    if (E.mode === 'walk' && E.clock - visitAt > 0.25) { visitAt = E.clock; var vr = roomAt(ctl.pos); if (vr) visited.add(vr.id); E.sunFor(vr); E.skyFor(vr || roomAt(ctl.pos, true)); }
+    if (E.mode === 'walk' && E.clock - visitAt > 0.25) { visitAt = E.clock; var at = E.place.at(), vr = roomAt(at); if (vr) visited.add(vr.id); E.sunFor(vr); E.skyFor(vr || roomAt(at, true)); }
     // the lamps' fades and the sky light's easing take the time that has passed when the next frame is drawn (draw());
     // while the screen is dark (a warp, a cut to a view) they're set at once instead
     E.lightDt += dt;
@@ -239,10 +243,10 @@
   function draw(now) {
     var sc = scene, v = E.viewing ? curView() : null;
     if (E.inside && E.open && E.open.space) sc = E.open.space.scene;
-    else { sky.position.set(camera.position.x, 0, camera.position.z); lights(); followShadow(camera.position); }
+    else { sky.position.set(camera.position.x, 0, camera.position.z); lights(); followShadow(E.place.view == null ? camera.position : E.place.at()); }
     var museum = sc === scene;
     renderer.info.reset();
-    renderer.shadowMap.autoUpdate = !museum;   // the museum's shadow map is drawn by shadowPass(), before the rooms out of sight are hidden
+    renderer.shadowMap.autoUpdate = !museum;   // the museum's shadow map is drawn by shadowPass(), before the rooms out of sight are hidden (for the walking camera, by E.place.picture())
     var w = stage.clientWidth, h = stage.clientHeight;
     // in a view, the picture is centred in the part of the stage above the view bar
     var barH = E.mode === 'view' && !$('viewBar').hidden ? $('viewBar').offsetHeight : 0;
@@ -259,8 +263,8 @@
       var f0 = camera.fov;
       fitWidth(camera, v);
       E.fovDrawn = camera.fov;   // picking must use the field of view the picture was drawn with (engine/puzzles.js, pointerNdc)
-      if (museum) { shadowPass(camera); see(camera); }
-      renderer.render(sc, camera);
+      if (museum && !(v && v.alone)) E.place.picture(camera, [0, 0, w, h], false);
+      else { if (museum) { shadowPass(camera); see(camera); } renderer.render(sc, camera); }
       sampleFrame(camera, w, h, barH);   // the colour sampler reads the frame just drawn, with the camera as it drew
       alone(camera, null);
       if (camera.fov !== f0) { camera.fov = f0; camera.updateProjectionMatrix(); }
@@ -280,7 +284,7 @@
     E.lightDt = 0; E.lightSnap = false;
     eyeK = snap ? stand : eyeK + Math.max(-dt / EYE_SLIDE, Math.min(dt / EYE_SLIDE, stand - eyeK));
     if (E.free) E.skyFor(roomAt(camera.position, true));
-    _eye.copy(ctl.vis).addScaledVector(ctl.upS, 1).lerp(camera.position, eyeK * eyeK * (3 - 2 * eyeK));
+    _eye.copy(E.place.here == null ? ctl.vis : E.place.at()).addScaledVector(ctl.upS, 1).lerp(camera.position, eyeK * eyeK * (3 - 2 * eyeK));
     updateLamps(_eye, dt, snap);
     E.easeSky(dt, snap);
   }
@@ -320,8 +324,8 @@
       renderer.setViewport(r[0], r[1], r[2], r[3]); renderer.setScissor(r[0], r[1], r[2], r[3]);
       alone(c, cv[2]);
       fitWidth(c, cv[2]);
-      if (sc === scene) see(c);
-      renderer.render(sc, c);
+      if (sc === scene && !cv[2].alone) E.place.picture(c, r, true);
+      else { if (sc === scene) see(c); renderer.render(sc, c); }
       alone(c, null);
     });
     renderer.setScissorTest(false);
@@ -334,7 +338,7 @@
   var IDLE_AFTER = 1.5, IDLE_FPS = 30;
   E.busyAt = 0; E.idle = false;
   function busy() {
-    return E.mode !== 'walk' || !!E.seq || E.free || E.bubbleOpen || !!E.filling || E.timeMoving || ctl.speed > 0.02 || !ctl.grounded || fox.speed > 0.05 || E.fadeA > 0;
+    return E.mode !== 'walk' || !!E.seq || E.free || E.bubbleOpen || !!E.filling || E.timeMoving || ctl.speed > 0.02 || E.place.busy() || !ctl.grounded || fox.speed > 0.05 || E.fadeA > 0;
   }
   ['keydown', 'keyup', 'pointerdown', 'pointermove', 'wheel', 'touchstart'].forEach(function (ev) {
     window.addEventListener(ev, function () { E.busyAt = performance.now(); }, { passive: true, capture: true });
@@ -521,7 +525,22 @@
       world.build();
       fitShadow();
       E.sightSetup(roomGroups, exhibitGroups);
+      buildSecond();
     });
+  }
+
+  // The second place (registry.js, PLACE), once the room its way in stands in is built. Without it, its opening is scenery
+  function buildSecond() {
+    var def = M.places()[0], room = def && M.getRoom(def.room);
+    if (!def || def._bad || !room || room._bad) return;
+    try {
+      E.buildPlace({ def: def, THREE: THREE, pal: pal, kit: kit, rng: M.rng(SCENERY_SEED + M.seedFor(def.id)), reduced: reducedMotion, move: MOVE,
+        time: function (fn) { E.timeHooks.push(fn); }, dayLight: E.dayLight, quality: function () { return E.quality; },
+        built: function (id) { return scene.getObjectByName('room:' + id) || null; } });
+    } catch (err) {
+      E.problems.push({ level: 'error', where: 'place ' + def.id, text: 'build() failed: ' + err.message });
+      console.error('[museum] place ' + def.id + ': build() failed', err);
+    }
   }
 
   build().then(function () {
@@ -531,6 +550,7 @@
     goToStart();
     step(0);
     renderer.compile(scene, camera);
+    E.place.warm();
     E.ready = true;
     canvas.hidden = false;
     resize();

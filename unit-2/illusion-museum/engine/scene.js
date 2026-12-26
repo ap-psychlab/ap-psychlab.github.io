@@ -54,7 +54,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
   E.floorDisc = floorDisc; E.followShadow = followShadow; E.qualityOf = qualityOf;
   E.reducedMotion = reducedMotion; E.roomAt = roomAt; E.setQuality = setQuality; E.upAt = upAt;
   E.updateLamps = updateLamps; E.applyTime = applyTime; E.sunFor = sunFor; E.carryLamps = carryLamps;
-  E.skyFor = skyFor; E.easeSky = easeSky;
+  E.skyFor = skyFor; E.easeSky = easeSky; E.dayLight = dayLight;
 
   var PIXEL_RATIO = { high: 1.5, low: 1 };   // caps
   var HEMI = { high: 0.95, low: 1.15 };      // Low has no sun, so the sky light makes up for it
@@ -95,6 +95,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     'garden-arch', 'garden-lacquer', 'garden-wood', 'garden-pine', 'garden-maple', 'garden-bamboo', 'garden-gravel',
     'night-sky-top', 'night-sky-horizon', 'night-sky-light', 'night-bounce', 'night-moon', 'night-haze', 'night-shaft',
     'night-disc', 'night-star', 'night-motif', 'dial-day', 'dial-night',
+    'woods-white', 'woods-black', 'woods-day', 'woods-night', 'woods-day-ground', 'woods-day-wall', 'woods-night-ground', 'woods-night-wall',
     'spin-screen', 'spin-floor', 'spin-stone', 'spin-mark', 'spin-edge', 'stairs-top', 'stairs-side', 'stairs-shade', 'after-wall', 'after-dot', 'drift-wall', 'drift-box'];
   var pal = {};
   (function () {
@@ -356,6 +357,13 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     skyU.night.value = k;
     _tint.setRGB(1, 1, 1).lerp(NIGHT_TINT, k);
     for (var i = 0; i < E.timeHooks.length; i++) E.timeHooks[i](k, _tint);
+  }
+
+  // what flat ground under the open sky is lit with by day, as a colour to multiply an unlit material's own by: with the
+  // renderer's tone mapping the two then look the same (out of the shadows)
+  function dayLight(out) {
+    var s = E.quality === 'high' ? SUN * Math.max(0, sunDir.y) : 0, h = HEMI[E.quality], c = pal.sun, a = pal.skyLight;
+    return out.setRGB((c.r * s + a.r * h) / Math.PI, (c.g * s + a.g * h) / Math.PI, (c.b * s + a.b * h) / Math.PI);
   }
 
   // a square plane lying on the floor at p (along "up" there), raised by lift
