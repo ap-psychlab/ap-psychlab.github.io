@@ -309,16 +309,19 @@
       skin.setIndex(sIdx); skin.computeVertexNormals();
       k.add(skin, mat.coffer);
 
-      // light shafts: soft see-through beams, brighter where they face you, fading at both ends
+      // light shafts: soft see-through beams, brighter where they face you, fading at both ends. The oculus's meets the drum's
+      // wall before the floor, so nothing of a shaft is drawn from the middle of the wall's thickness (WALL_IN) outward
+      var WALL_IN = R + 0.5;
       var shaftMat = new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
-        uniforms: { col: { value: pal.shaft.clone() }, strength: { value: 0.22 } },
-        vertexShader: 'varying float vY; varying float vRim; void main(){ vY = uv.y; vec4 mv = modelViewMatrix*vec4(position,1.0);' +
+        uniforms: { col: { value: pal.shaft.clone() }, strength: { value: 0.22 }, wall: { value: WALL_IN } },
+        vertexShader: 'varying float vY; varying float vRim; varying vec2 vAt; void main(){ vY = uv.y; vAt = position.xz; vec4 mv = modelViewMatrix*vec4(position,1.0);' +
           ' vec3 n = normalize(normalMatrix*normal); vRim = abs(dot(n, normalize(-mv.xyz))); gl_Position = projectionMatrix*mv; }',
         // vec4(col, a), not col * a: with additive blending that would square the alpha and the beams vanish
-        fragmentShader: 'uniform vec3 col; uniform float strength; varying float vY; varying float vRim;' +
-          'void main(){ float ends = smoothstep(0.0,0.25,vY)*smoothstep(1.0,0.75,vY); float a = pow(vRim,1.6)*ends*strength; gl_FragColor = vec4(col, a); }'
+        fragmentShader: 'uniform vec3 col; uniform float strength; uniform float wall; varying float vY; varying float vRim; varying vec2 vAt;' +
+          'void main(){ if (length(vAt) > wall) discard; float ends = smoothstep(0.0,0.25,vY)*smoothstep(1.0,0.75,vY); float a = pow(vRim,1.6)*ends*strength; gl_FragColor = vec4(col, a); }'
       });
+      shaftMat.name = 'light-shafts';
       // the three beams are one mesh (being additive, their order doesn't matter)
       var shafts = [];
       function shaft(from, to, r0, r1) {
@@ -336,15 +339,17 @@
       shaftMesh.renderOrder = 3;
       k.object(shaftMesh);
 
-      // Low quality has no shadow map: the sun is replaced by glowing pools where it would land
-      var poolMat = new THREE.MeshBasicMaterial({ map: k.tex.glow, color: pal.sun, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
-      [[target, 9, 6.5], [ocFloor, 4.2, 3.4]].forEach(function (p) {
-        var m = new THREE.Mesh(new THREE.PlaneGeometry(p[1], p[2]), poolMat);
-        m.rotation.x = -Math.PI / 2; m.rotation.z = 37 * D2R;   // stretched along the sun's direction
-        m.position.copy(p[0]).setY(0.03); m.renderOrder = 1;
-        m.userData.quality = 'low';
-        k.object(m);
-      });
+      // Low quality has no shadow map: the sun is replaced by glowing pools where it would land, one on the floor and the
+      // oculus's on the drum's wall (a curved piece just inside it)
+      var poolMat = new THREE.MeshBasicMaterial({ map: k.tex.glow, color: pal.sun, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      poolMat.name = 'sun-pools';
+      var pool = new THREE.Mesh(new THREE.PlaneGeometry(9, 6.5), poolMat);
+      pool.rotation.x = -Math.PI / 2; pool.rotation.z = 37 * D2R;   // stretched along the sun's direction
+      pool.position.copy(target).setY(0.03);
+      var wallR = R - 0.03, wide = 4.2 / wallR;
+      var wallPool = new THREE.Mesh(new THREE.CylinderGeometry(wallR, wallR, 5.6, 12, 1, true, Math.atan2(ocFloor.x, ocFloor.z) - wide / 2, wide), poolMat);
+      wallPool.position.y = ocY * (1 - wallR / Math.hypot(ocFloor.x, ocFloor.z));   // as high as the beam is there
+      [pool, wallPool].forEach(function (m) { m.renderOrder = 1; m.userData.quality = 'low'; k.object(m); });
 
       /* ---------- The ruins: two heaps either side of the sunlit path to the garden door ---------- */
       var rubbleGeo = new THREE.DodecahedronGeometry(1, 0), N_RUB = 34;

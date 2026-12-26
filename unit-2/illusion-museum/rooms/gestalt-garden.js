@@ -461,7 +461,8 @@
         }
       }
 
-      // ivy hangs from a wall's top down its inner face: [wall (built), where along it]
+      // ivy hangs from a wall's top down its inner face: [wall (built), where along it]. A run's leaves reach 0.85 m either side of
+      // that; the stepping stones' tablet on 'se' takes 23.25 to 25.15
       var LEAVES = 16, leaf = new THREE.IcosahedronGeometry(0.2, 0);
       function hang(run, rand) {
         var w = built[run[0]], top = w.ts.filter(function (s) { return run[1] >= s[0] && run[1] < s[1]; })[0], h = top ? top[2] : 3;
@@ -476,7 +477,7 @@
           if (!skip) k.add(g, mat.vine, { shadow: false });
         }
       }
-      [['nw', 23.9], ['nw', 31.2], ['nw', 33.3], ['nw', 34.7], ['se', 21.6], ['se', 25.2], ['se', 26.8], ['se', 29.3], ['se', 32.5], ['se', 34.4],
+      [['nw', 23.9], ['nw', 31.2], ['nw', 33.3], ['nw', 34.7], ['se', 21.6], ['se', 26.05], ['se', 26.8], ['se', 29.3], ['se', 32.5], ['se', 34.4],
         ['sw', -5.6], ['sw', -3.4], ['sw', 2.9], ['sw', 5.8], ['neA', -5.2], ['neA', -3.2], ['pA', 18.6], ['pB', 19.6], ['pB', 17.3]].forEach(function (run) { hang(run, rnd); });
 
       /* ---------- Butterflies over the lawn (still, wings half open, under reduced motion): one mesh, a wing an instance ---------- */
