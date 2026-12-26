@@ -228,8 +228,9 @@
       var outer = flat([[SIDE.u0, -C_HW], [SIDE.u0, -(SIDE.u0 - SIDE.lim)], [C_END, -SIDE.hw], [FAR, -SIDE.hw], [FAR, SIDE.hw], [C_END, SIDE.hw], [SIDE.u0, SIDE.u0 - SIDE.lim], [SIDE.u0, C_HW],
         [C_END, C_HW], [C_END, -C_HW]], 0);
       k.metreUVs(outer); k.add(outer, lawn, { shadow: false });
-      k.wbox(C_END, FAR, -SIDE.hw, SIDE.hw, -0.3, 0, null);
-      for (var su = SIDE.u0; su < C_END; su++) [-1, 1].forEach(function (s) { k.wbox(su, su + 1, s * C_HW, s * (su + 1.5 - SIDE.lim), -0.3, 0, null); });
+      // (each piece of ground laps over its neighbours: a point exactly on a seam between two boxes has no floor)
+      k.wbox(C_END - 0.05, FAR, -SIDE.hw, SIDE.hw, -0.3, 0, null);
+      for (var su = SIDE.u0; su < C_END; su++) [-1, 1].forEach(function (s) { k.wbox(su - 0.02, su + 1.02, s * (C_HW - 0.05), s * (su + 1.5 - SIDE.lim), -0.3, 0, null); });
       function strip(u0, u1) {
         var g = new THREE.PlaneGeometry(2 * PATH_HW, u1 - u0); g.rotateX(-Math.PI / 2); g.translate(0, LIFT, -(u0 + u1) / 2);
         k.metreUVs(g); k.add(g, mat.floor, { shadow: false });
