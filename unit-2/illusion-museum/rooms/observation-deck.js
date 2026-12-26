@@ -1,8 +1,8 @@
 /* Room: the observation deck (south-west; open to the sky), through the gate in the Gestalt Garden's far wall.
    Registers with APPSYCH_MUSEUM (format: registry.js).
-   A paved causeway 6 m wide between low parapets runs out from the gate (u 35.5 to 52.3 in the garden's frame, bearing
-   225, v + to the right), then two steps up to a round platform (its middle 56 m out, 2.6 m to its parapet) with a
-   ring of paving round the star dial's view circle and a low stone dial stand at its far side. It ends 59 m out;
+   A paved causeway 6 m wide between low parapets runs out from the gate (u 43.5 to 60.3 in the garden's frame, bearing
+   225, v + to the right), then two steps up to a round platform (its middle 64 m out, 2.6 m to its parapet) with a
+   ring of paving round the star dial's view circle and a low stone dial stand at its far side. It ends 67 m out;
    nothing is built beyond that.
    The gate. The garden cuts the arch in its wall (rooms/gestalt-garden.js) and this room closes it: two stone leaves,
    each half the arch, carved with a column of four diamonds between two lines (the Traveler's cape has the same
@@ -23,8 +23,8 @@
    over the carving, each part's strength in its vertices' alpha, drawn only while any of it glows.
    Sight (engine/sight.js): the deck is open to the sky beside the garden, so the two can see each other through the
    gate and over the far wall, and nowhere else. Its portals are the gate's arch and three rectangles standing on
-   that wall's top (OVER: the top is 5.4 m for 3 m either side of the gate's middle and never under 2 m beyond that:
-   HEIGHTS.sw in rooms/gestalt-garden.js; if that wall changes, change OVER), and each room names the other as
+   that wall's top (OVER: the top is 5.4 m for 3 m either side of the gate's middle and never under 3 m beyond that:
+   HEIGHTS.far in rooms/gestalt-garden.js; if that wall changes, change OVER), and each room names the other as
    unseen, so the deck is drawn only when one of those shows. That wall is the garden's, outer face and all, so
    looking out from the deck the garden is in sight wherever the wall is: one more portal, the whole of the wall's
    outer face and the sky above it (FACE_W wide), that counts from the deck's side only.
@@ -36,19 +36,19 @@
   var M = window.APPSYCH_MUSEUM;
   if (!M) return;
   var ID = 'observation-deck', BEARING = 225, F = M.frame(BEARING);
-  var WALL = { u0: 35, u1: 35.5 };                                   // the garden's far wall: its inner and outer faces
-  var GATE = { w: 3, spring: 2.5, at: 35.12, depth: 0.3 };           // the arch; the leaves' near face (u) and their thickness
-  var OVER = [{ v: 0, w: 6, y: 5.4 }, { v: -5, w: 4, y: 2 }, { v: 5, w: 4, y: 2 }];   // the sky over the garden's far wall, as portals
-  var FACE_W = 15;                                                   // that wall's outer face from end to end, its side walls' ends included (rooms/gestalt-garden.js: C_HW and T)
-  var DECK = { end: 59, hw: 3, wall: 0.4, par: 0.95, cope: 0.1 };    // its far end and half-width; a parapet's thickness, height and coping
-  var STEP = { u: 52.3, run: 0.4, rise: 0.16, n: 2 };                // the steps up to the round platform
-  var ROUND = { u: 56, r: 2.6 };                                     // the platform's middle and the inside of its parapet
+  var WALL = { u0: 43, u1: 43.5 };                                   // the garden's far wall: its inner and outer faces
+  var GATE = { w: 3, spring: 2.5, at: 43.12, depth: 0.3 };           // the arch; the leaves' near face (u) and their thickness
+  var OVER = [{ v: 0, w: 6, y: 5.4 }, { v: -13.25, w: 20.5, y: 3 }, { v: 13.25, w: 20.5, y: 3 }];   // the sky over the garden's far wall, as portals
+  var FACE_W = 47;                                                   // that wall's outer face from end to end, its side walls' ends included (rooms/gestalt-garden.js: SIDE.hw and T)
+  var DECK = { end: 67, hw: 3, wall: 0.4, par: 0.95, cope: 0.1 };    // its far end and half-width; a parapet's thickness, height and coping
+  var STEP = { u: 60.3, run: 0.4, rise: 0.16, n: 2 };                // the steps up to the round platform
+  var ROUND = { u: 64, r: 2.6 };                                     // the platform's middle and the inside of its parapet
   var TOP = STEP.rise * STEP.n;                                      // the platform's height
-  var STAND = { u: 58.05, r: 0.42, h: 0.95 };                        // the dial stand
-  var BROKEN = [[-1, 41.2, 43.0, 0.45], [1, 46.4, 47.6, 0.3], [-1, 49.0, 49.9, 0.55]];   // fallen stretches of parapet: side, from, to (u), what's left (m)
+  var STAND = { u: 66.05, r: 0.42, h: 0.95 };                        // the dial stand
+  var BROKEN = [[-1, 49.2, 51.0, 0.45], [1, 54.4, 55.6, 0.3], [-1, 57.0, 57.9, 0.55]];   // fallen stretches of parapet: side, from, to (u), what's left (m)
   var NEED = 4;                                                      // moon shards found before the gate opens: one to a crescent
-  var NEAR = { u: 27.5, v: 4.5 };                                    // the carving glows while the Traveler is beyond u, within v of the axis, at night
-  var CLOSE = { u: 32.7, v: 2.0 };                                   // and the gate opens when she's this close
+  var NEAR = { u: 35.5, v: 4.5 };                                    // the carving glows while the Traveler is beyond u, within v of the axis, at night
+  var CLOSE = { u: 40.7, v: 2.0 };                                   // and the gate opens when she's this close
   var TIMES = { glow: 0.7, out: 0.4, lit: 0.45, next: 0.28, hold: 0.25, slide: 2.0 };   // seconds: the lines and diamonds light; go out; a crescent lights; the next one starts after; a wait; the leaves slide
   var SLIDE = GATE.w / 2 + 0.08;                                     // how far each leaf slides into the wall
   var D2R = Math.PI / 180;
@@ -86,7 +86,7 @@
     })).concat([{ to: 'gestalt-garden', at: WALL.u1, w: FACE_W, h: 60, out: true }]),   // (from the deck: the garden's whole far side, its wall's outer face included)
     unseen: ['gestalt-garden', 'balcony', 'twisting-hall'],   // (the garden shows through this room's portals; the other two from nowhere on the deck)
     outline: [outline],
-    warps: [{ id: ID, name: 'Observation deck', at: P(41.5, 0), facing: BEARING, stone: P(41.0, 1.7) }],
+    warps: [{ id: ID, name: 'Observation deck', at: P(49.5, 0), facing: BEARING, stone: P(49.0, 1.7) }],
     lit: function () { return true; },
 
     build: function (ctx) {

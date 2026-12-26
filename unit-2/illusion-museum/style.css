@@ -109,6 +109,9 @@
   --art-garden-basalt: #584E47; --art-garden-plaster: #F4ECDD; --art-garden-pebble: #A9A297; --art-garden-soil: #6A5140;
   --art-garden-water: #86B9CC; --art-garden-water-deep: #3F6D82;
   --art-garden-petal-moon: #F7F4EA; --art-garden-petal-dusk: #7B60AA; --art-garden-petal-sun: #E9B94C; --art-garden-petal-rose: #DA7A8C;
+  /* the outer garden: the arch's pale stone, the bridge's lacquer and deck, clipped pine, maple, bamboo, raked gravel */
+  --art-garden-arch: #F8F3E8; --art-garden-lacquer: #B4472F; --art-garden-wood: #6F4A34;
+  --art-garden-pine: #3E5E3B; --art-garden-maple: #B93F2C; --art-garden-bamboo: #93A85C; --art-garden-gravel: #DDD6C6;
   /* The Traveler (traveler.js): dark green and gold */
   --art-robe: #2F4A40; --art-robe-cape: #28403A; --art-robe-gold: #D9A85B;
   --art-robe-key: #2A3B33; --art-robe-line: #1A1F1C;            /* the key pattern; the outline either side of the gold */

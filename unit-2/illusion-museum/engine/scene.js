@@ -92,6 +92,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     'change-red', 'change-blue', 'change-green', 'change-gold', 'change-cream', 'change-plum', 'change-teal', 'change-clay',
     'garden-lawn', 'garden-lawn-deep', 'garden-hedge', 'garden-basalt', 'garden-plaster', 'garden-pebble', 'garden-soil',
     'garden-water', 'garden-water-deep', 'garden-petal-moon', 'garden-petal-dusk', 'garden-petal-sun', 'garden-petal-rose',
+    'garden-arch', 'garden-lacquer', 'garden-wood', 'garden-pine', 'garden-maple', 'garden-bamboo', 'garden-gravel',
     'night-sky-top', 'night-sky-horizon', 'night-sky-light', 'night-bounce', 'night-moon', 'night-haze', 'night-shaft',
     'night-disc', 'night-star', 'night-motif', 'dial-day', 'dial-night',
     'spin-screen', 'spin-floor', 'spin-stone', 'spin-mark', 'spin-edge', 'stairs-top', 'stairs-side', 'stairs-shade', 'after-wall', 'after-dot', 'drift-wall', 'drift-box'];

@@ -38,7 +38,7 @@
   if (!M) return;
   var F = M.frame(225), D2R = Math.PI / 180;
   function P(u, v, y) { var a = F.at(u, v); return [a[0], y || 0, a[1]]; }
-  var SPOT = [56, 0, 0.32];                       // the view circle: the middle of the deck's platform (u, v, its height)
+  var SPOT = [64, 0, 0.32];                       // the view circle: the middle of the deck's platform (u, v, its height)
   var AIM = 38, DIST = 240, SCALE = 8.2;          // the sheet: degrees above the horizon, metres off, degrees to one of the figure's units
   var MID = [2.55, 2.1];                          // the point of the figure the view looks at
   var STARS = [[0.62, 0], [1, 0.3], [1.03, 0.71], [1.07, 1.12], [1.13, 1.53], [1.28, 1.91], [1.42, 2.3], [0.99, 2.55], [0.52, 2.72], [0.88, 3.03], [1.31, 3.28],
