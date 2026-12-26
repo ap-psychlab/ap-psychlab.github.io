@@ -301,7 +301,7 @@ window.APPSYCH_INTERACTIVES = [
     review: true,
     template: "stage",
     type: "class-game",
-    status: "listed",
+    status: "unlisted",
     image: "assets/card.webp", alt: "A quiz board with four team panels and rows of point tiles from 100 to 500, one 300 tile glowing gold.",
     howTo: [
       "Choose topics and teams, then teams take turns picking a topic and a point value. Harder questions are worth more.",
