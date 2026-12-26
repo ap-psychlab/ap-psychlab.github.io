@@ -306,21 +306,136 @@ function pineBig(R, cx, by, h, w, extra, T, seed) {
   }
 }
 
+// Faceted pine: a few big, straight-edged tiers in flat planes like the mountains': one sunlit face, one shaded face, a
+// crease in each and a plain shadow under the tier above. No needle texture.
+// T = { rim, lit, crease, shade, deep, trunk, trunkdark } (packed pixels)
+function pineFacet(R, cx, by, h, w, extra, T, seed) {
+  const n = Math.max(3, Math.round(h / 72)), top = by - extra - h, th = h / n, tw = Math.max(4, Math.round(w * .042));
+  for (let y = top + Math.round(h * .5); y < by; y++) {
+    const hw = tw + (y > by - 12 ? Math.round((y - (by - 12)) * .4) : 0);
+    for (let x = cx - hw; x <= cx + hw; x++) R.set(x, y, x < cx + 1 ? T.trunk : T.trunkdark);
+  }
+  const half = (i) => w / 2 * Math.pow((i + 1) / n, .85);          // a tier's half-width at its skirt
+  for (let i = n - 1; i >= 0; i--) {
+    const y0 = Math.round(top + th * i - (i ? th * .5 : 0)), y1 = Math.round(top + th * (i + 1)), e1 = half(i), e0 = i ? half(i - 1) * .3 : 0;
+    const lean = (h2(i, seed) - .5) * .3, cut = .25 + h2(i, seed + 7) * .3;   // where the faces meet, and where the creases start
+    for (let y = y0; y <= y1; y++) {
+      const f = (y - y0) / (y1 - y0), hw = Math.max(1, Math.round(e0 + (e1 - e0) * f));
+      for (let x = cx - hw; x <= cx + hw; x++) {
+        const u = (x - cx) / e1, skirt = y1 - Math.abs(u) * e1 * .16;         // the skirt rises toward its tips
+        if (y > skirt) continue;
+        const fold = lean * f * e1 + e1 * .06; let c = x - cx < fold ? T.lit : T.shade;
+        const run = (f - cut) / (1 - cut);
+        if (run > 0) {
+          const a = cx - e1 * (.1 + .5 * run), b = cx + e1 * (.22 + .5 * run), t = e1 * .13 * Math.sin(Math.PI * Math.min(1, run * .9));
+          if (x > a - t && x < a) c = T.crease; else if (x > b && x < b + t) c = T.deep;
+        }
+        if (i) {                                                             // shadow of the tier above
+          const over = y - (top + th * i - Math.abs(x - cx) * .16); if (over < 7 && Math.abs(x - cx) < half(i - 1)) c = T.deep;
+        }
+        if (x < cx - hw + 2) c = T.rim;
+        R.set(x, y, c);
+      }
+    }
+  }
+}
+
+// Spire: a slim, dark spruce of separate drooping boughs with a ragged outline, edged with sunset light on its left.
+// T = { body, bough, far, rim, trunk, trunkdark } (packed pixels)
+function pineSpire(R, cx, by, h, w, extra, T, seed) {
+  const top = by - extra - h, tw = Math.max(2, Math.round(w * .035)), r = rng(seed), half = (y) => w / 2 * Math.pow(clamp((y - top) / h, 0, 1), .85);
+  for (let y = top + 4; y < by; y++) {
+    const hw = Math.max(1, Math.round(tw * Math.min(1, (y - top) / (h * .5)))) + (y > by - 8 ? Math.round((y - (by - 8)) * .4) : 0);
+    for (let x = cx - hw; x <= cx + hw; x++) R.set(x, y, x <= cx - hw + 1 ? T.trunk : T.trunkdark);
+  }
+  const boughs = [], end = top + h - w * .3;                      // the lowest boughs droop as far as top + h
+  for (let y = top + 8; y < end; y += 7 + 7 * (y - top) / h + r() * 4) for (const d of [1, -1]) boughs.push([Math.round(y + r() * 5), d, (.68 + r() * .42) * half(y + 10) + 3]);
+  for (let j = boughs.length - 1; j >= 0; j--) {                  // lower boughs first
+    const b = boughs[j], L = Math.round(b[2]), slope = .62 + .2 * h2(j, seed), sunny = b[1] < 0;
+    for (let i = 0; i <= L; i++) {
+      const u = i / L, y = b[0] + Math.round(L * slope * (u - .4 * u * u)), x = cx + b[1] * i;
+      const thick = Math.round(3 + (1 - u) * (6 + L * .22)) + ((i + j * 2) % 6 < 3 ? 3 : 0);     // needles hang in points below
+      for (let k = 0; k < thick; k++) R.set(x, y + k, k < 2 && u > .22 ? (sunny ? T.rim : T.far) : k < 5 + (1 - u) * 3 ? T.bough : T.body);
+    }
+  }
+  for (let y = top; y < top + 14; y++) { R.set(cx, y, T.rim); if (y > top + 3) R.set(cx + 1, y, T.bough); }
+}
+
+// Cloud pine: a tall, bending, russet trunk carrying separate rounded clouds of needles on bare branches, with sky between.
+// T = { hi, lit, mid, dark, trunk, trunklit, trunkdark } (packed pixels)
+function pineCloud(R, cx, by, h, w, extra, T, seed) {
+  const r = rng(seed), top = by - extra - h, H0 = by - top, bend = (r() - .5) * w * .3, sway = 5 + r() * 6;
+  const tx = (y) => { const v = (by - y) / H0; return cx + Math.round(bend * v * v + Math.sin(v * 5 + seed) * sway * v); };
+  const tw = (y) => 2 + Math.round((y - top) / H0 * w * .035) + (y > by - 12 ? Math.round((y - (by - 12)) * .4) : 0);
+  const pads = []; let side = r() < .5 ? -1 : 1;
+  for (let y = top + 26; y < top + h - 8; y += 34 + r() * 16) {
+    const v = (y - top) / h, pw = w * (.4 + .34 * Math.sin(Math.PI * Math.min(1, .2 + v * .75))) * (.8 + r() * .4);
+    pads.push([y, pads.length ? side * w * (.14 + .2 * r()) : 0, Math.round(pw)]); side = -side;
+  }
+  for (const p of pads) {                                         // branches, from the trunk out to each cloud
+    const y0 = p[0] + 24, n = Math.abs(Math.round(p[1])) + 4, x0 = tx(y0);
+    for (let i = 0; i <= n; i++) R.rect(x0 + Math.sign(p[1]) * i, Math.round(y0 - i * 18 / n), 1, 3, T.trunkdark);
+  }
+  for (let y = top + 18; y < by; y++) {
+    const c = tx(y), hw = tw(y);
+    for (let x = c - hw; x <= c + hw; x++) { const u = (x - c + hw) / (2 * hw); R.set(x, y, u < .3 ? T.trunklit : u > .7 || h2(x >> 1, (y + x * 2) >> 3) < .22 ? T.trunkdark : T.trunk); }
+  }
+  for (let j = pads.length - 1; j >= 0; j--) {
+    const p = pads[j], mx = tx(p[0]) + Math.round(p[1]), hw = p[2] >> 1, n = Math.max(3, Math.round(p[2] / 20)), base = Math.round(p[0]) + 12, puffs = [];
+    for (let i = 0; i < n; i++) {                                 // a heap of round puffs, highest in the middle
+      const u = (i + .5) / n * 2 - 1, a = Math.round((1 - .45 * u * u) * p[2] * .24 * (.85 + r() * .3));
+      puffs.push([mx + Math.round(u * hw * .72), base - Math.round((1 - u * u) * p[2] * .14 + r() * 4), Math.max(8, a)]);
+    }
+    puffs.sort((a, b) => a[1] - b[1]);                            // higher puffs behind lower ones
+    for (const q of puffs) for (let dy = -q[2]; dy <= q[2] * .7; dy++) for (let dx = -q[2]; dx <= q[2]; dx++) {
+      const e = Math.sqrt(dx * dx + dy * dy) / q[2], x = q[0] + dx, y = q[1] + dy;
+      if (e > 1 - (h2(x >> 1, y >> 1) < .25 ? .12 : 0)) continue;
+      const far = Math.hypot(dx / q[2] + .38, dy / q[2] + .5); let c = far < .42 ? T.hi : far < .86 ? T.lit : far < 1.2 ? T.mid : T.dark;   // rounded light from the upper left
+      if (c === T.mid && clump(x, y, seed + j, 9, 7, .35, 3, 2)) c = T.lit; else if (c === T.lit && clump(x, y, seed + j, 9, 7, .3, 3, 2)) c = T.mid;
+      R.set(x, y, c);
+    }
+  }
+}
+
 // Foreground layer: ground strip plus giant pines. Tree = [x, width, height, bare trunk below the boughs, shade 0..1]
 const FG_H = 1140;
 const FG_TREES = [
   [300, 150, 250, 430, .5], [-6, 200, 380, 520, .42], [524, 190, 360, 300, .34], [196, 110, 170, 56, .55],
   [404, 130, 210, 54, .3], [92, 170, 290, 250, .12], [446, 200, 330, 110, .08], [22, 150, 250, 78, 0], [506, 130, 220, 84, .16]
 ];
-function buildForeground() {
-  const R = new Ras(W, FG_H), gy = FG_H - GROUND, r = rng(5);
-  FG_TREES.forEach((q, i) => {
-    const sh = (c) => pk(mix(c, P.pinedeep, q[4]));
-    pineBig(R, q[0], gy + 4, q[2], q[1], q[3], {
-      tone: [sh(P.pinehi), sh(P.pinelit), sh(P.pine), sh(P.pinedark), pk(mix(P.pinedeep, P.shadow, q[4] * .3))],
-      trunk: sh(P.trunk), trunklit: sh(P.trunklit), trunkdark: sh(P.trunkdark)
-    }, 40 + i * 13);
-  });
+// The pine styles: each has its own trees (as in FG_TREES), its drawing and its colors for a tree's shade (0..1). Players see
+// FG_STYLE; ?dev's Trees menu shows the others.
+const FG_STYLE = 'tiered';
+const FG_STYLES = {
+  tiered: { name: 'Tiered', trees: FG_TREES, draw: pineBig, tones: (q) => {
+    const sh = (c) => pk(mix(c, P.pinedeep, q));
+    return { tone: [sh(P.pinehi), sh(P.pinelit), sh(P.pine), sh(P.pinedark), pk(mix(P.pinedeep, P.shadow, q * .3))], trunk: sh(P.trunk), trunklit: sh(P.trunklit), trunkdark: sh(P.trunkdark) };
+  } },
+  faceted: { name: 'Faceted', draw: pineFacet, tones: (q) => {
+    const sh = (c) => pk(mix(c, P.f6, q));
+    return { rim: sh(mix(P.pinehi, P.sunrim, .45)), lit: sh(mix(P.pinelit, P.pinehi, .2)), crease: sh(P.pine), shade: sh(mix(P.pine, P.f6, .45)), deep: sh(mix(P.pinedeep, P.f6, .35)),
+      trunk: sh(P.trunklit), trunkdark: sh(P.trunk) };
+  }, trees: [
+    [330, 210, 400, 470, .5], [70, 250, 420, 210, .22], [452, 240, 380, 120, .1], [214, 150, 230, 58, .42], [-14, 190, 300, 100, 0]
+  ] },
+  spires: { name: 'Spires', draw: pineSpire, tones: (q) => {
+    const sh = (c) => pk(mix(c, P.f5, q)), base = mix(P.pinedeep, P.shadow, .25);
+    return { body: sh(base), bough: sh(mix(P.pinedeep, P.pinedark, .3)), far: sh(mix(P.pinedark, P.f6, .4)), rim: sh(mix(P.pinelit, P.sunrim, .5)), trunk: sh(mix(P.trunk, P.shadow, .2)), trunkdark: sh(mix(P.trunkdark, P.shadow, .3)) };
+  }, trees: [
+    [344, 116, 420, 400, .48], [136, 104, 400, 300, .4], [404, 104, 330, 190, .34], [44, 130, 520, 250, .24], [236, 84, 220, 46, .4],
+    [478, 136, 560, 210, .16], [118, 92, 250, 112, .14], [430, 96, 270, 80, .06], [-2, 120, 330, 92, 0], [510, 100, 210, 104, 0]
+  ] },
+  clouds: { name: 'Cloud pines', draw: pineCloud, tones: (q) => {
+    const sh = (c) => pk(mix(c, P.f6, q)), rust = mix(P.trunklit, P.rock1, .5);
+    return { hi: sh(mix(P.pinelit, P.sunrim, .3)), lit: sh(mix(P.f6lit, P.pinelit, .45)), mid: sh(mix(P.pinedark, P.f6lit, .3)), dark: sh(mix(P.pinedeep, P.f6, .5)),
+      trunk: sh(rust), trunklit: sh(mix(rust, P.sunrim, .35)), trunkdark: sh(mix(P.trunk, P.trunkdark, .4)) };
+  }, trees: [
+    [316, 160, 260, 500, .42], [70, 190, 420, 380, .25], [446, 180, 400, 190, .12], [186, 124, 160, 100, .34], [502, 150, 230, 84, 0], [4, 150, 270, 130, 0]
+  ] }
+};
+function buildForeground(style) {
+  const R = new Ras(W, FG_H), gy = FG_H - GROUND, r = rng(5), S0 = FG_STYLES[style];
+  S0.trees.forEach((q, i) => S0.draw(R, q[0], gy + 4, q[2], q[1], q[3], S0.tones(q[4]), 40 + i * 13));
   const hi = pk(P.pinehi), lit = pk(P.pinelit), mid = pk(P.pine), dirt = pk(P.dirt), dLit = pk(P.dirtlit), dDark = pk(P.dirtdark);
   for (let x = 0; x < W; x++) {
     const fringe = 6 + (h2(x >> 1, 3) < .4 ? 1 : 0) + ((x % 11) < 2 ? 2 : 0), deep = 30 + Math.round(Math.sin(x / 17) * 3 + Math.sin(x / 7) * 1.5);
@@ -488,7 +603,7 @@ function buildArt() {
     const c = P[d[0]], next = FOREST_DEFS[i + 1];
     return { c: forestLayer(d[1], d[2], d[3], d[4], d[5], c, P[d[0] + 'lit'], next ? P[next[0]] : mix(c, P.shadow, .4)), y: d[6], p: d[7] };
   });
-  art.fg = buildForeground();
+  art.fg = buildForeground(FG_STYLE);
   art.things = buildSkyThings();
   art.lamp = [glowSprite(15, P.lampglow, .6), glowSprite(17, P.lampglow, .5)];
   art.lampQ = [glowSprite(20, P.lampglow, .6), glowSprite(22, P.lampglow, .5)];
@@ -1313,6 +1428,9 @@ if (DEV) {
     b.addEventListener('click', () => { putHero(ft ? plats.find((q) => q.y >= GROUND + ft * PPF) || summit : null); view.focus({ preventScroll: true }); });
     $('devJumps').appendChild(b);
   });
+  Object.keys(FG_STYLES).forEach((k) => { const o = el('option', null, FG_STYLES[k].name); o.value = k; $('devTrees').appendChild(o); });
+  $('devTrees').value = FG_STYLE;
+  $('devTrees').addEventListener('change', () => { art.fg = buildForeground($('devTrees').value); view.focus({ preventScroll: true }); });
   buildDevLayout();
 }
 

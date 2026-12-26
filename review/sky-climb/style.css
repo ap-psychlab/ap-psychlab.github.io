@@ -115,7 +115,7 @@
 .dev-layout legend { padding: 0 8px; color: var(--heading); font-weight: 700; }
 .dev-layout .row { justify-content: center; }
 .dev-layout label { flex-direction: column; gap: 4px; min-height: 0; font-size: .85rem; }
-.dev-layout select { min-height: 40px; min-width: 48px; }
+.dev select { min-height: 40px; min-width: 48px; }
 #devPlaying { font-weight: 700; color: var(--heading); }
 .dev-tables { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 8px 32px; }
 .dev-tables table { border-collapse: collapse; font-size: .85rem; }
