@@ -4,19 +4,19 @@
    you look up at the south-west sky, where three round dials each hold some of the stars. A dial turns its stars a
    quarter turn at a time about its own middle (tap or click it; drag it round; ← → with the keyboard on it): 64 ways
    to set the three, one right. Set right, the brighter stars inside the dials meet the ones outside them along one
-   dotted outline, a sitting fox, though nothing joins the dots (closure). Solving it is the discovery, so the placard
-   shows only the goal until then.
+   dotted outline, a sea turtle seen from above, though nothing joins the dots (closure). Solving it is the discovery,
+   so the placard shows only the goal until then.
    How it behaves:
    - The stars are in the sky from the garden and the deck too, at night, as you left them. The dials' gold rims show
      only from the view circle.
    - When it's solved a faint line runs round the outline once and fades (not under reduced motion); Trace the figure
      shows it on request, and Hide the dials takes the rims away (the dial the keyboard is on keeps its rim). The
-     dials can still be turned, rims or not, to watch the fox fall apart and come back.
+     dials can still be turned, rims or not, to watch the turtle fall apart and come back.
    - Under reduced motion a dial is at its new place at once.
    How it works:
-   - The figure (STARS) is 39 points along the fox's outline, about evenly spaced, in the figure's own units (x right, y
-     up). DISCS are the three dials ([x, y, radius]: over its head, its tail and its feet); a star inside one turns with
-     it, the rest are fixed, which is what makes only one setting right. prove() (the entry's dial.prove, for scripted
+   - The figure (STARS) is 50 points along the turtle's outline, about evenly spaced, in the figure's own units (x right,
+     y up). DISCS are the three dials ([x, y, radius]: over its head, its left side and its right side, down to the rear
+     flippers); a star inside one turns with it, the rest are fixed, which is what makes only one setting right. prove() (the entry's dial.prove, for scripted
      checks) counts, for all 64 settings, the neighbours along the outline that a setting pulls apart: none when set
      right, several for every other setting, and no star turned to a wrong place lands beside a star outside its dial.
    - It is drawn on a flat sheet far off in the sky (DIST m from the view circle, square to the line of sight, SCALE
@@ -40,13 +40,13 @@
   function P(u, v, y) { var a = F.at(u, v); return [a[0], y || 0, a[1]]; }
   var SPOT = [64, 0, 0.32];                       // the view circle: the middle of the deck's platform (u, v, its height)
   var AIM = 38, DIST = 240, SCALE = 8.2;          // the sheet: degrees above the horizon, metres off, degrees to one of the figure's units
-  var MID = [2.55, 2.1];                          // the point of the figure the view looks at
-  var STARS = [[0.62, 0], [1, 0.3], [1.03, 0.71], [1.07, 1.12], [1.13, 1.53], [1.28, 1.91], [1.42, 2.3], [0.99, 2.55], [0.52, 2.72], [0.88, 3.03], [1.31, 3.28],
-    [1.61, 3.66], [1.76, 4.14], [2, 3.58], [2.42, 4.1], [2.4, 3.55], [2.32, 3], [2.48, 2.6], [2.71, 2.25], [2.92, 1.88], [3.07, 1.48], [3.3, 1.12], [3.54, 1.55],
-    [3.59, 2.05], [3.64, 2.56], [3.68, 3.06], [3.88, 2.67], [4.04, 2.27], [4.14, 1.84], [4.18, 1.41], [4.13, 0.98], [3.94, 0.59], [3.7, 0.24], [3.29, 0.09],
-    [2.86, 0], [2.41, 0], [1.96, 0], [1.52, 0], [1.07, 0]];
-  var DISCS = [[1.31, 3.27, 1.22], [3.74, 1.68, 1.26], [1.43, 0.68, 0.98]];   // head, tail, feet
-  var START = [1, 3, 2];                          // quarter turns clockwise from right, each dial
+  var MID = [2.46, 2.2];                          // the point of the figure the view looks at
+  var STARS = [[2.04, 3.57], [1.68, 3.36], [1.4, 3.05], [1, 3.04], [0.63, 2.87], [0.35, 2.59], [0.15, 2.24], [0, 1.86], [0.36, 1.95], [0.71, 2.08], [1.04, 2.27], [0.99, 1.9],
+    [1, 1.55], [1.1, 1.19], [1.29, 0.88], [1.01, 0.69], [0.82, 0.42], [0.71, 0.1], [1.07, 0.12], [1.4, 0.23], [1.69, 0.44], [2.03, 0.22], [2.35, 0], [2.68, 0.22], [3.01, 0.44],
+    [3.3, 0.23], [3.64, 0.12], [3.99, 0.1], [3.89, 0.42], [3.7, 0.69], [3.42, 0.88], [3.6, 1.19], [3.71, 1.55], [3.72, 1.9], [3.67, 2.27], [3.99, 2.08], [4.34, 1.95], [4.7, 1.86],
+    [4.55, 2.24], [4.36, 2.59], [4.07, 2.87], [3.71, 3.04], [3.3, 3.05], [3.02, 3.36], [2.67, 3.57], [2.76, 3.95], [2.68, 4.32], [2.35, 4.51], [2.03, 4.32], [1.94, 3.95]];
+  var DISCS = [[2.72, 3.28, 1.15], [1.44, 1.04, 1.1], [3.76, 1.04, 1.15]];   // head, left side, right side
+  var START = [2, 3, 2];                          // quarter turns clockwise from right, each dial
   var RATE = 3.4;                                 // radians a second while a dial turns to its place
   var SIZE = { star: 0.125, faint: 0.05, rim: 0.011, line: 0.009 };   // half-sizes in the figure's units: a bright star's dot with its halo, a faint star's, the rim's and the line's half-widths
   // how much one star differs from the next: size as a share of SIZE's, brightness (1 is full), and how far its color leans warm or cool
@@ -99,9 +99,9 @@
     placard: {
       goal: 'Three dials each hold part of the sky. Tap a dial to turn its stars a quarter turn, or drag it round. Set all three so that the brighter stars join up into one figure.',
       goalOnly: true,
-      saw: 'Scattered stars, some brighter than the rest. With the three dials set right, the brighter stars line up along the outline of a sitting fox, and you see the whole fox at once.',
-      why: 'There is no fox in the sky. Nothing joins the stars: there are only dots, with gaps between them. (Trace the figure draws the line you’ve been filling in.)\n\nYour brain groups dots that lie close together along a smooth path, then fills the gaps to make one whole shape. That’s closure: seeing a complete figure where parts are missing. It’s one of the principles of Gestalt psychology, which describe how we organize pieces into wholes. It’s also why people everywhere have seen hunters, bears and scorpions in a sky of scattered stars.\n\nWith a dial out of place, the very same stars are all still there. But the dots no longer line up along one path, and the fox is gone.',
-      tryThis: 'Turn one dial a quarter turn and watch the fox fall apart, then bring it back. Press Trace the figure, then take the line away: can you still see the fox? Press Hide the dials: is it still there in a plain sky?'
+      saw: 'Scattered stars, some brighter than the rest. With the three dials set right, the brighter stars line up along the outline of a sea turtle seen from above, and you see the whole turtle at once.',
+      why: 'There is no turtle in the sky. Nothing joins the stars: there are only dots, with gaps between them. (Trace the figure draws the line you’ve been filling in.)\n\nYour brain groups dots that lie close together along a smooth path, then fills the gaps to make one whole shape. That’s closure: seeing a complete figure where parts are missing. It’s one of the principles of Gestalt psychology, which describe how we organize pieces into wholes. It’s also why people everywhere have seen hunters, bears and scorpions in a sky of scattered stars.\n\nWith a dial out of place, the very same stars are all still there. But the dots no longer line up along one path, and the turtle is gone.',
+      tryThis: 'Turn one dial a quarter turn and watch the turtle fall apart, then bring it back. Press Trace the figure, then take the line away: can you still see the turtle? Press Hide the dials: is it still there in a plain sky?'
     },
     // (the field of view leaves room for the view bar at its tallest, with the button and the solved line in it)
     views: [{ id: 'see', label: 'See it', eye: eye, look: centre, fov: 57, hfov: 46 }],
@@ -245,7 +245,7 @@
       function settle(s) {   // a dial has stopped on a quarter
         s.to = null; s.a = mod4(s.q) * Math.PI / 2; s.q = mod4(s.q);
         var now = allRight();
-        if (now && !aligned) {   // the fox has just come together: the line runs round it once
+        if (now && !aligned) {   // the turtle has just come together: the line runs round it once
           ctx.solve();
           if (!ctx.reduced() && !traced) pulse = 0;
         }
