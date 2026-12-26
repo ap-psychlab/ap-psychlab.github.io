@@ -28,7 +28,7 @@
      landing as it lands: nothing to see in See it, a leap down the whole height in every other view.
      The line counts its steps and its times round. Only the ball is lit.
    - Views: From the side (the same far lens, low and from one side: the spiral, the gap under the
-     top flight); Walk around (an ordinary lens you can turn: with perspective back, the top step is
+     top flight); Move the camera (an ordinary lens you can turn: with perspective back, the top step is
      plainly nearer and bigger than the landing); Side by side (See it and From the side).
    - Reduced motion: the ball waits for you, and a step is a move, not a hop.
    - The hall's small model is the same staircase as one lit mesh, a corner toward the ring and
@@ -158,12 +158,12 @@
     placard: {
       saw: 'A square staircase with a ball hopping up it. Every hop is a step up, flight after flight, and yet the ball keeps coming back to the landing it started from. A staircase that only goes up can’t do that.',
       why: 'This one doesn’t. It’s a spiral: four flights that climb to a top step hanging in the air, high above the first landing and nowhere near it. You’re looking down at it from the one direction where that top step lines up with the first landing.\n\nNormally you’d see the difference at once, because things farther away look smaller and parallel edges draw together as they run away from you (linear perspective). This picture is drawn with none of that: every step is the same size on screen however far away it is, and nothing shades or covers anything to say which is nearer. So two steps that are many meters apart can sit side by side in the picture.\n\nYour brain then does what it always does. Steps that meet in the picture nearly always meet in the world, so it joins them (top-down processing) and builds a staircase that can’t exist, rather than a spiral seen from one lucky spot.',
-      tryThis: 'Look From the side to see the spiral and the gap under the top step, and watch the ball drop back to the start. Then Walk around: with an ordinary view, perspective is back, and the top step is plainly nearer and bigger than the landing it seemed to reach.'
+      tryThis: 'Look From the side to see the spiral and the gap under the top step, and watch the ball drop back to the start. Then Move the camera: with an ordinary view, perspective is back, and the top step is plainly nearer and bigger than the landing it seemed to reach.'
     },
     views: [
       viewFrom('see', 'See it', SEE),
       viewFrom('side', 'From the side', SIDE),
-      { id: 'around', label: 'Walk around', eye: [MID[0] + AROUND[0] * REACH * 2.7, MID[1] + AROUND[1] * REACH * 2.7, MID[2] + AROUND[2] * REACH * 2.7], look: MID, fov: 36, hfov: 34, orbit: { pitch: [4, 84] } },
+      { id: 'around', label: 'Move the camera', eye: [MID[0] + AROUND[0] * REACH * 2.7, MID[1] + AROUND[1] * REACH * 2.7, MID[2] + AROUND[2] * REACH * 2.7], look: MID, fov: 36, hfov: 34, orbit: { pitch: [4, 84] } },
       { id: 'both', label: 'Side by side', split: ['see', 'side'] }
     ],
 
@@ -216,7 +216,7 @@
         var laps = Math.floor(steps / n), txt = 'Steps up: ' + steps + '. Times round: ' + laps + '.';
         if (txt !== ui.said) { ui.said = txt; ui.read.textContent = txt; }
       }
-      function setClimbing(on) { climbing = on; if (ui.go) ui.go.textContent = on ? 'Pause' : 'Climb'; }
+      function setClimbing(on) { climbing = on; M_.controls.playing(ui.go, on); }
       function button(label, cls, fn) {
         var el = document.createElement('button');
         el.type = 'button'; el.className = cls; el.textContent = label;
@@ -234,8 +234,8 @@
         },
         controls: function (el) {
           if (sctx.reduced()) setClimbing(false);
-          ui.go = button(climbing ? 'Pause' : 'Climb', 'btn', function () { setClimbing(!climbing); });
-          ui.next = button('Next step', 'btn alt', function () { setClimbing(false); hop(); });
+          ui.go = M_.controls.play(climbing, 'Climb', function () { setClimbing(!climbing); });
+          ui.next = M_.controls.next('Next step', function () { setClimbing(false); hop(); });
           ui.read = document.createElement('span');
           ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
           ui.said = null;

@@ -210,7 +210,8 @@
  *             only with away, so they go and come back in the dark; their shadows, if they cast any, stay
  *   views     required: [{ id, label, eye, look, fov, orbit, split }, …]. The first is See it
  *             (labelled "See it"); the others are Reveal it, as buttons in this order:
- *               id, label  unique within the exhibit; the button's words ("From above")
+ *               id, label  unique within the exhibit; the button's words ("From above"); a label in controls.js's LABELS
+ *                          shows as its icon, with the words beside it while that view is open
  *               eye, look  [x, y, z]: the camera and the point it looks at. World coordinates for
  *                          a full-size exhibit (See it's eye is the ring's spot at eye height),
  *                          the space's own for a pedestal
@@ -269,8 +270,10 @@
  *                        each half): out.eye and out.look (THREE.Vector3s) hold the view's own eye and
  *                        look; change them to move its camera (the hollow dragon's See it sways from side
  *                        to side). Glides to the view follow it
- *     controls(el)       on opening: add the exhibit's own controls to el (an empty .row under the
- *                        views; theme classes, short sentence-case labels); el is shown if filled
+ *     controls(el)       on opening: add the exhibit's own controls to el (an empty row in the view bar;
+ *                        theme classes, short sentence-case labels; Pause, a step by hand, Speed and
+ *                        a button that opens its choices are controls.js's); el is shown if filled. A
+ *                        line of words has class view-read
  *     drag(dx, dy, view, piece, ray)   a drag on the stage in pixels: on a piece (below; ray is
  *                        a THREE.Ray from the camera through the pointer, in the scene's
  *                        coordinates, for sliding a piece along a rail), or elsewhere in a view

@@ -251,7 +251,7 @@
         var r = Math.round(rate), t = running ? r + (r === 1 ? ' picture a second' : ' pictures a second') : 'Paused: picture ' + (pic + 1) + ' of ' + PICS;
         if (ui.read.textContent !== t) ui.read.textContent = t;
       }
-      function setRunning(on) { running = on; clock = 0; if (ui.run) ui.run.textContent = on ? 'Pause' : 'Run'; read(); }
+      function setRunning(on) { running = on; clock = 0; M.controls.playing(ui.run, on); read(); }
       strips.forEach(placeStrip); frame(null); count(); show();
       ctx.animate(function (t, dt) { advance(dt); glide(dt); });   // in the hall and while it's open; not under reduced motion (update() runs it then)
       function glide(dt) {
@@ -350,12 +350,12 @@
         update: function (dt) { if (ctx.reduced()) { advance(dt); glide(dt); } },
         controls: function (el) {
           if (ctx.reduced()) setRunning(false);   // on opening: it holds a picture until asked
-          ui.run = button(running ? 'Pause' : 'Run', 'btn', function () { setRunning(!running); });
+          ui.run = M.controls.play(running, 'Run', function () { setRunning(!running); });
           var lab = document.createElement('label'); lab.className = 'view-range'; lab.appendChild(document.createTextNode('Speed'));
           var r = document.createElement('input'); r.type = 'range'; r.min = RATE.min; r.max = RATE.max; r.step = 1; r.value = rate;
           r.addEventListener('input', function () { rate = +r.value; read(); });
           lab.appendChild(r);
-          var next = button('Next picture', 'btn alt', function () { setRunning(false); step(1); });
+          var next = M.controls.next('Next picture', function () { setRunning(false); step(1); });
           ui.read = document.createElement('span'); ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
           [ui.run, lab, next, ui.read].forEach(function (n) { el.appendChild(n); });
           read();

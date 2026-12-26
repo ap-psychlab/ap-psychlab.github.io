@@ -43,7 +43,7 @@
      everything, drawn last). Once all three are done (solved), a Level control replays any of them.
      Leaving keeps the level and the pieces where they are.
    - Views: From the side and From above use the same far lens, so the glide from See it is the
-     structure turning and the track coming apart; Walk around orbits with it. Side by side has no
+     structure turning and the track coming apart; Move the camera orbits with it. Side by side has no
      picking (the engine's rule): Roll and the keyboard still work there.
    - Reduced motion: pieces turn and the ball moves at once; the fade between levels stays (short).
    - The hall's small model is level 3 as it starts, as one lit mesh, a corner toward the ring and tipped
@@ -267,7 +267,7 @@
     viewFrom('see', 'See it', SEE),
     viewFrom('side', 'From the side', SIDE),
     viewFrom('above', 'From above', ABOVE),
-    viewFrom('around', 'Walk around', AROUND, { orbit: { pitch: [6, 84] } }),
+    viewFrom('around', 'Move the camera', AROUND, { orbit: { pitch: [6, 84] } }),
     { id: 'both', label: 'Side by side', split: ['see', 'side'] }
   ];
 
@@ -379,7 +379,7 @@
       goalOnly: true,
       saw: 'A ball rolling along a stone track into its cup. Each track only joined up once you turned its blue pieces, and the ball rolled across every join without a bump.\n\nOn the last track the ball started on top of a tower and finished at that tower’s foot, and the track was flat all the way.',
       why: 'The pieces never touched. Each stands at its own height, some much nearer to you than others, with open air between them. They line up only from the one place you were looking from.\n\nTwo depth cues would usually give that away. Farther things look smaller, and parallel edges seem to draw together in the distance (linear perspective). And a nearer thing covers part of whatever is behind it (interposition). This view has neither. It’s drawn from so far away that a far piece is as big as a near one, and the pieces are placed so that none covers another.\n\nWith nothing to say otherwise, your brain goes by what it knows about tracks: edges that meet belong to one path (top-down processing). The towers tell you the pieces are at different heights. The track tells you it’s flat. You can see both, and they can’t both be true.',
-      tryThis: 'Look From the side or From above and press Roll: the ball leaps across open air every time it changes piece. Then Walk around and look for the one direction where the track joins up again.\n\nOn the third track, turn the second blue piece toward the short track beside it. Those two really do touch. Where does that way lead?'
+      tryThis: 'Look From the side or From above and press Roll: the ball leaps across open air every time it changes piece. Then Move the camera and look for the one direction where the track joins up again.\n\nOn the third track, turn the second blue piece toward the short track beside it. Those two really do touch. Where does that way lead?'
     },
     views: VIEWS,
 

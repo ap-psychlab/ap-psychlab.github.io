@@ -172,7 +172,7 @@
         running = on;
         if (on) { goal = null; p = ((p % PERIOD) + PERIOD) % PERIOD; }
         else { goal = turn(); if (goal === 0 && p > N - 1) goal = PERIOD; if (ctx.reduced()) { p = goal % PERIOD; goal = null; } over = 0; paint(); }
-        if (ui.go) ui.go.textContent = on ? 'Pause' : 'Chase';
+        M.controls.playing(ui.go, on);
         read();
       }
       function byHand(by) {   // on to the next lamp (or back), from whichever is lit
@@ -200,7 +200,7 @@
         update: function (dt) { if (ctx.reduced()) spin(dt); },
         controls: function (el) {
           if (ctx.reduced() && running) setRunning(false);   // on opening: it stands still until asked
-          ui.go = button(running ? 'Pause' : 'Chase', 'btn', function () { setRunning(!running); });
+          ui.go = M.controls.play(running, 'Chase', function () { setRunning(!running); });
           var lab = document.createElement('label');
           lab.className = 'view-range';
           lab.appendChild(document.createTextNode('Speed'));
@@ -208,7 +208,7 @@
           r.type = 'range'; r.min = RATE.min; r.max = RATE.max; r.step = 1; r.value = rate;
           r.addEventListener('input', function () { rate = +r.value; read(); });
           lab.appendChild(r);
-          var next = button('Next lamp', 'btn alt', function () { byHand(1); });
+          var next = M.controls.next('Next lamp', function () { byHand(1); });
           ui.read = document.createElement('span');
           ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
           [ui.go, lab, next, ui.read].forEach(function (n) { el.appendChild(n); });

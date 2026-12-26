@@ -427,7 +427,8 @@ main > .hint { margin-bottom: 0; }
 }
 .bubble.no-tail::after { display: none; }
 
-/* The view bar: an exhibit's title, its views (See it, Reveal it), the placard and Back */
+/* The view bar: an exhibit's title, its views (See it, Reveal it), its own controls, the placard and Back. Which rows it
+   has is engine/exhibits.js's, layoutBar(): one, two (its controls under the first view button) or stack (a phone) */
 .view-bar {
   position: absolute;
   left: 0;
@@ -437,34 +438,82 @@ main > .hint { margin-bottom: 0; }
   background: var(--bg);
   border-top: 1px solid var(--border);
 }
-.view-bar[hidden] { display: none; }
-.view-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-.view-main h2 { margin: 0; font-size: 1.15rem; }
-.view-btns { margin: 0; flex: 0 1 auto; }
-.view-btns button { padding: 0 12px; white-space: nowrap; }
-.view-acts { display: flex; gap: 8px; margin-left: auto; }
-.view-controls { margin: 8px 0 0; gap: 8px; justify-content: flex-start; }
-.view-controls[hidden] { display: none; }
+.vi { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }   /* an icon of controls.js */
+.view-main { display: flex; align-items: center; gap: 8px 16px; }
+.view-head { flex: none; min-width: 0; white-space: nowrap; }
+.view-head h2 { display: inline; margin: 0; font-size: 1.15rem; }
+.view-now { display: none; }
+.view-btns { flex: none; margin: 0; }
+.view-btns button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 8px; min-width: 44px; padding: 0 12px; white-space: nowrap; }
+.view-btns .has-icon .word { display: none; }   /* its word shows while it's the view you're in */
+.view-btns .has-icon[aria-pressed="true"] .word { display: inline; }
+.view-acts { flex: none; display: flex; gap: 8px; margin-left: auto; }
+.view-acts .btn { display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; white-space: nowrap; }
+.view-controls { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.view-controls > * { flex: none; }
+.view-controls .btn { white-space: nowrap; }
+.view-controls > .view-read, .view-controls > .view-key { flex: 0 1 auto; min-width: 0; line-height: 1.3; }
+.view-controls > .view-read:empty { margin-right: -8px; }   /* no words yet: no gap for them either */
+.view-main.two { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.two .view-acts { grid-column: 4; }
+.two .view-controls { grid-row: 2; grid-column: 2 / -1; flex-wrap: wrap; }
+.stack { flex-wrap: wrap; gap: 8px; }
+.stack .view-head { flex: 1 1 calc(100% - 48px); display: flex; align-items: baseline; gap: 6px; overflow: hidden; }
+.stack .view-head h2 { font-size: 1rem; }
+.stack .view-now { display: block; overflow: hidden; text-overflow: ellipsis; font-size: .95rem; color: var(--text); }
+.stack .view-now:not(:empty)::before { content: "\00b7"; margin-right: 6px; }
+.stack .view-acts { display: contents; }
+.stack #backBtn { order: 1; }
+.stack .view-btns { order: 2; flex: 0 1 auto; }
+.stack .view-btns button { flex: 0 1 auto; padding: 2px 8px; white-space: normal; line-height: 1.15; font-size: .95rem; }
+.stack .view-btns .has-icon .word { display: none; }
+.stack #explainBtn { order: 3; margin-left: auto; padding: 0 12px; }
+.stack #explainBtn .vi { display: none; }
+.stack .view-btns[hidden] ~ .view-acts #explainBtn { order: 0; }   /* one view: beside the title */
+.stack:has(.view-btns[hidden]) .view-head { flex: 1 1 0; }
+.stack .view-controls { order: 4; flex: 1 0 100%; flex-wrap: wrap; }
+.stack .view-controls .btn { padding: 0 12px; }
+:is(.two, .stack) .view-controls > .aside { order: 1; }   /* a reading beside its buttons on one row, after them on more */
+.view-main.measure .view-controls { position: absolute; visibility: hidden; width: max-content; flex-wrap: nowrap; }
+.measure .view-controls > * { white-space: nowrap; }
 .view-range { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--text); }
 .view-range input { width: 120px; height: 40px; accent-color: var(--btn); }
-.view-range .segmented { margin-bottom: 0; }
+.view-range .segmented, .view-pop .segmented { margin-bottom: 0; }
 .view-range .segmented button { flex: 1 0 auto; min-width: 40px; }   /* as wide as its word, and never less than a finger (the impossible track's levels) */
+/* What a button in the bar opens over the picture (controls.js, opens()): a slider, or a row of choices */
+.view-opens { display: inline-flex; }
+.view-opens .btn[aria-expanded="true"] { background-color: var(--btn); color: var(--bg); }
+.view-pop {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 8px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  color: var(--heading);
+  font-size: 1rem;
+  font-weight: 700;
+  transform-origin: 50% 100%;
+  transition: opacity var(--t-medium) var(--ease-arrive), scale var(--t-medium) var(--ease-arrive);
+}
+@starting-style { .view-pop:not([hidden]) { opacity: 0; scale: .85; } }
+.view-pop input { width: 168px; }
+.view-pop.segmented { flex-wrap: wrap; padding: 8px; gap: 8px; border-color: var(--border); overflow: visible; }
+.view-pop.segmented button { flex: 1 0 auto; min-width: 44px; padding: 0 12px; border: 1px solid var(--btn); border-radius: var(--radius-btn); }
 .view-key { font-size: .85rem; color: var(--text); }   /* a legend among an exhibit's controls (the blind spot's rays) */
-.view-key[hidden] { display: none; }
 .view-read { font-size: .9rem; font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; }   /* an exhibit's own readout among its controls */
 .attn-num { min-width: 1.8em; text-align: center; font-size: 1.1rem; }   /* Count the doves: the number between its − and + */
 .attn-step { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }   /* its −, number and +, kept on one line */
 /* a choice that is a row of buttons on a wide screen (when-wide) and one button that steps through it on a narrow one
-   (when-narrow; below), where the row would leave no room for the picture: drifting shapes' shape and direction, the
-   spinning silhouette's edges */
+   (when-narrow; below), where the row would leave no room for the picture: the spinning silhouette's edges */
 .view-controls .when-narrow { display: none; }
 .view-note { margin: 8px 0 0; color: var(--heading); font-weight: 700; }
-.view-note[hidden] { display: none; }
+/* A button's name in running text, with its icon (controls.js, mark()) */
+.named { white-space: nowrap; }
+.named .vi { width: 1.1em; height: 1.1em; margin-right: .25em; vertical-align: -.2em; }
 
 /* The fox's directory */
 .dir-intro { margin-top: 0; }
@@ -550,11 +599,6 @@ main > .hint { margin-bottom: 0; }
 
 @media (max-width: 759px) {
   .stage { min-height: 280px; }
-  .view-main { gap: 8px; }
-  .view-main h2 { flex: 1 0 100%; font-size: 1rem; }
-  .view-btns { flex: 1 0 100%; }
-  .view-btns button { padding: 2px 6px; white-space: normal; line-height: 1.15; font-size: .95rem; }
-  .view-acts { margin-left: 0; }
   .view-controls .when-wide { display: none; }
   .view-controls .when-narrow { display: inline-flex; align-items: center; justify-content: center; }
 }

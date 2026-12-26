@@ -3,8 +3,8 @@
    exhibit, one of shows), its view, transitions (seq: runSeq(), fades(), once()), the fade, the
    fox's fade during a full-size view, and bubbleOpen. Entering (enterExhibit(): a pedestal's lean
    and its own space, buildSpace(); a full-size exhibit's glide), views (openView(), stepView(),
-   viewPose(): orbit, split, glides, the camera hook; setCam(): a view's far lens, deep), leaving (leaveExhibit()), the view bar and the placard (term
-   help), what E does now and its prompt (findTarget(), setPrompt(), act(): an exhibit's ring, a
+   viewPose(): orbit, split, glides, the camera hook; setCam(): a view's far lens, deep), leaving (leaveExhibit()), the view bar (fillViewBar();
+   its rows: layoutBar(); its icons and shared buttons: controls.js) and the placard (term help), what E does now and its prompt (findTarget(), setPrompt(), act(): an exhibit's ring, a
    shard, the moon circle, the day and night dial's ring, a lever, a skip, the fox), the hint under the
    stage (setHint()), the rings (buildRings(); showRings(): a ring can be there only some of the time, EXHIBIT on), the reduced-motion skips through passages
    (buildSkips(), skipThrough(), showSkips(): a skip can be there only some of the time, ROOM skips on),
@@ -200,9 +200,12 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       orbit.yaw = Math.atan2(d.x, d.z); orbit.pitch = Math.asin(Math.max(-1, Math.min(1, d.y / orbit.dist)));
       orbit.min = pr[0] * D2R; orbit.max = pr[1] * D2R;
     }
+    M.controls.close(false);
     Array.prototype.forEach.call($('viewBtns').children, function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+    $('viewNow').textContent = vs.length > 1 && M.controls.iconFor(v.label) ? v.label : '';
     setHint();
     callHook(E.open, 'view', v.id);
+    resetBar();
     if (!E.viewing) return;
     stepView(0);
   }
@@ -296,14 +299,18 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     return true;
   }
 
-  /* The view bar: title, view buttons, the placard, Back; the exhibit's own controls below */
+  /* The view bar: title, view buttons, the exhibit's own controls, the placard, Back. A view has an icon if its label
+     does (controls.js), with its word beside it while it's open (style.css); any other shows its words. */
   function fillViewBar(s) {
     $('viewTitle').textContent = s.def.title;
     var btns = $('viewBtns');
     btns.textContent = '';
     s.def.views.forEach(function (v, i) {
       var b = document.createElement('button');
-      b.type = 'button'; b.textContent = v.label || v.id;
+      var word = document.createElement('span'), ic = M.controls.iconFor(v.label);
+      b.type = 'button'; word.className = 'word'; word.textContent = v.label || v.id;
+      if (ic) { b.innerHTML = M.controls.icon(ic); b.className = 'has-icon'; b.title = v.label; b.setAttribute('aria-label', v.label); }
+      b.appendChild(word);
       b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
       b.addEventListener('click', function () { if (E.viewing && !E.seq && i !== viewI) openView(i); });
       btns.appendChild(b);
@@ -316,23 +323,68 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     callHook(s, 'controls', ctrl);
     ctrl.hidden = !ctrl.children.length;
     $('viewBar').hidden = false;
+    resetBar();
   }
-  function hideViewBar() { $('viewBar').hidden = true; }
+  function hideViewBar() { M.controls.close(false); $('viewBar').hidden = true; }
+
+  /* The bar's rows. One, if the exhibit's own controls fit between the views and the placard's button: centred there when
+     a view opens, and from then on their first button stays where it is, so nothing moves when another appears after it or
+     the words before it change. Otherwise two (class two): they start under the first view button. If even the title, the
+     views and the last two buttons don't fit side by side, or on a phone, the bar is stacked (class stack). A line of words
+     among the controls may take two lines, which are as high as a button. Two rows stay two until another view opens or
+     the width changes. */
+  var GAP = 16, SPACE = 8, phone = window.matchMedia('(max-width: 759px)');
+  var rows = { two: false, first: null };   // first: where the first button is, from the left of the room there is
+  function resetBar() { rows.two = false; rows.first = null; layoutBar(); }
+  function layoutBar() {
+    var main = $('viewMain'), btns = $('viewBtns'), ctrl = $('viewControls'), acts = $('viewActs');
+    if ($('viewBar').hidden || !main.clientWidth) return;
+    main.className = 'view-main measure'; ctrl.style.paddingLeft = '';
+    var free = main.clientWidth - $('viewHead').offsetWidth - acts.offsetWidth - GAP - (btns.hidden ? 0 : btns.offsetWidth + GAP);
+    // the widths of the words before the first button and of everything from it on: as they are, and with every line of words on two lines
+    var lead = 0, leadMin = 0, rest = 0, restMin = 0, words = null;
+    if (!ctrl.hidden) Array.prototype.forEach.call(ctrl.children, function (c) {
+      c.style.maxWidth = '';
+      var w = c.offsetWidth, text = c.classList.contains('view-read') || c.classList.contains('view-key');
+      if (!w) return;
+      var least = text ? Math.min(w, Math.max(180, w * 0.55)) : w;
+      if (text && !rest) { lead += w + SPACE; leadMin += least + SPACE; words = c; }
+      else { rest += (rest ? SPACE : 0) + w; restMin += (restMin ? SPACE : 0) + least; }
+    });
+    var any = lead + rest > 0, stack = phone.matches || free < 0;
+    if (any) free -= GAP;
+    if (leadMin + restMin > free) rows.two = true;
+    main.className = 'view-main' + (stack ? ' stack' : any && rows.two ? ' two' : '');
+    if (stack || !any || rows.two) return;
+    var first = rows.first == null ? Math.max(0, (free - lead - rest) / 2) + Math.min(lead, free - rest) : rows.first;
+    rows.first = first = Math.max(leadMin, Math.min(first, free - restMin));
+    if (words) words.style.maxWidth = (first - SPACE) + 'px';
+    ctrl.style.paddingLeft = Math.max(0, first - lead) + 'px';
+  }
+  new MutationObserver(layoutBar).observe($('viewControls'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+  var barWidth = 0;
+  new ResizeObserver(function () { var w = $('viewMain').clientWidth; if (w && w !== barWidth) { barWidth = w; resetBar(); } }).observe($('viewBar'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resetBar);
+  $('backBtn').innerHTML = M.controls.icon('back');
   $('backBtn').addEventListener('click', function () { leaveExhibit(); });
   $('explainBtn').addEventListener('click', function () { openPlacard(); });
 
   /* The placard: what you saw, why, try this, and the terms with their definitions (term help) */
-  function paras(el, text) {
+  function paras(el, text, marked) {   // marked: with the icons of the buttons it names
     el.textContent = '';
     String(text || '').split(/\n\s*\n/).forEach(function (t) {
       if (!t.trim()) return;
-      var p = document.createElement('p'); p.textContent = t.trim(); el.appendChild(p);
+      var p = document.createElement('p'); p.appendChild(marked ? M.controls.mark(t.trim()) : document.createTextNode(t.trim())); el.appendChild(p);
     });
   }
   // a puzzle whose explanation waits until it's solved (placard.goalOnly) shows only its goal
   // (unless a link has opened its explanation: engine/save.js)
   function locked(s) { return !!(s && s.def.puzzle && s.def.placard && s.def.placard.goalOnly && !E.solved.has(s.def.id) && E.explained !== s.def.id); }
-  function explainLabel() { $('explainBtn').textContent = E.open && locked(E.open) ? 'What’s the goal?' : 'What’s going on?'; }
+  function explainLabel() {
+    var lock = !!E.open && locked(E.open), word = document.createElement('span');
+    word.textContent = lock ? 'What’s the goal?' : 'What’s going on?';
+    $('explainBtn').innerHTML = M.controls.icon(lock ? 'goal' : 'why'); $('explainBtn').appendChild(word);
+  }
   // the open exhibit's, or s's, read from the hall
   function openPlacard(s) {
     s = E.open || s;
@@ -350,7 +402,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     $('placardMain').hidden = lock;
     paras($('placardSaw'), pl.saw); paras($('placardWhy'), pl.why);
     $('placardTryWrap').hidden = !pl.tryThis;
-    paras($('placardTry'), pl.tryThis);
+    paras($('placardTry'), pl.tryThis, true);
     var th = $('placardTerms'), T = window.APPSYCH_TOPICS, TH = window.APPSYCH_TERM_HELP;
     var ids = (d.terms || []).filter(function (id) { return T && T.getTerm && T.getTerm(id); });
     if (lock) th.hidden = true;
@@ -489,8 +541,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     var own = (E.open && E.open.def.hint) || {};   // the exhibit's own line (EXHIBIT, hint), as plain text
     var v = E.mode === 'view' ? curView() : null, orb = !!(v && v.orbit), pcs = !!(v && !v.split && own.pieces !== false && E.piecesOf(E.open).length);
     $('stageHint').innerHTML = E.mode !== 'view' ? E.walkHint :
-      '<span class="keys-hint"><b>Leave:</b> Esc or Back.' + (pcs ? ' <b>Pieces:</b> drag one, or Tab to one and use the arrow keys.' : '') + (orb ? ' <b>Camera:</b> drag, or the arrow keys; scroll to zoom.' : '') + plainHint(own.keys) + '</span>' +
-      '<span class="touch-hint"><b>Leave:</b> Back.' + (pcs ? ' <b>Pieces:</b> drag one.' : '') + (orb ? ' <b>Camera:</b> drag.' : '') + plainHint(own.touch) + '</span>';
+      '<span class="keys-hint"><b>Leave:</b> Esc or <span class="named">' + M.controls.icon('back') + 'Back</span>.' + (pcs ? ' <b>Pieces:</b> drag one, or Tab to one and use the arrow keys.' : '') + (orb ? ' <b>Camera:</b> drag, or the arrow keys; scroll to zoom.' : '') + plainHint(own.keys) + '</span>' +
+      '<span class="touch-hint"><b>Leave:</b> <span class="named">' + M.controls.icon('back') + 'Back</span>.' + (pcs ? ' <b>Pieces:</b> drag one.' : '') + (orb ? ' <b>Camera:</b> drag.' : '') + plainHint(own.touch) + '</span>';
   }
   function plainHint(t) {
     if (typeof t !== 'string' || !t) return '';

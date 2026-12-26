@@ -32,8 +32,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
   window.addEventListener('keydown', function (e) {
     if (!E.ready || E.paused() || e.ctrlKey || e.metaKey || e.altKey) return;
     if (typing(e.target) && !(e.code === 'Escape' && e.target.type === 'range')) return;   // Esc still leaves from a slider
-    if (e.code === 'Escape') {   // closes the bubble, or leaves an exhibit
-      if (E.bubbleOpen) { closeBubble(true); e.preventDefault(); }
+    if (e.code === 'Escape') {   // closes what's open in the view bar or the bubble, or leaves an exhibit
+      if (M.controls.close(true)) e.preventDefault();   // the slider or the choices a button in the view bar opened
+      else if (E.bubbleOpen) { closeBubble(true); e.preventDefault(); }
       else if (E.mode === 'view') { leaveExhibit(); e.preventDefault(); }
       return;
     }

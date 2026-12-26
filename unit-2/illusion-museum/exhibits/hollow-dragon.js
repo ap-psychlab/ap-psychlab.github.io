@@ -9,9 +9,9 @@
      13.4 m away at eye level, behind its circle; the small one through a far lens (45 units away). Close up
      the illusion is weaker, and so it is the bigger the dragon. The dragon never moves: the view's camera does
      (the camera hook), so the floor, the table and the body all show that it's you. From above has you on an arc
-     (the Traveler in stone, labelled, with your line of sight) while the head stays put; Walk around turns
+     (the Traveler in stone, labelled, with your line of sight) while the head stays put; Move the camera turns
      freely, and past about 45° the head suddenly shows as hollow; Side by side is See it and From above. The big
-     one's From above and Walk around leave the dome out (its hanging lamp and wall would be in the way) and keep
+     one's From above and Move the camera leave the dome out (its hanging lamp and wall would be in the way) and keep
      its floor.
    - Controls: Pause / Sway, and Head: Hollow / Solid, which folds the nose out through the frill (at
      once under reduced motion): the same picture from straight ahead, but it no longer follows. That's
@@ -374,7 +374,7 @@
     function setSwaying(on) {
       if (on && !swaying) { amp = Math.max(SWAY.to, Math.abs(yaw)); phase = Math.asin(yaw / amp); rate = 0; }   // carries on from where you are
       swaying = on;
-      if (ui.sway) ui.sway.textContent = on ? 'Pause' : 'Sway';
+      M.controls.playing(ui.sway, on);
     }
     function move(dYaw, dEl) {
       setSwaying(false); rate = 0;
@@ -445,7 +445,7 @@
         if (ui.sway) ui.sway.hidden = id === 'round';   // the sway doesn't show there
       },
       controls: function (host) {
-        ui.sway = button(swaying ? 'Pause' : 'Sway', 'btn', function () { setSwaying(!swaying); });
+        ui.sway = M.controls.play(swaying, 'Sway', function () { setSwaying(!swaying); });
         var wrap = document.createElement('div'), name = document.createElement('span'), seg = document.createElement('div');
         wrap.className = 'view-range'; name.id = 'dragonHeadLabel'; name.textContent = 'Head';
         seg.className = 'segmented'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-labelledby', 'dragonHeadLabel');
@@ -488,7 +488,7 @@
     return [
       Object.assign({ id: 'see', label: 'See it' }, see),
       Object.assign({ id: 'above', label: 'From above' }, above),
-      Object.assign({ id: 'round', label: 'Walk around', orbit: { pitch: [2, 80] } }, round),
+      Object.assign({ id: 'round', label: 'Move the camera', orbit: { pitch: [2, 80] } }, round),
       { id: 'both', label: 'Side by side', split: ['see', 'above'] }
     ];
   }
@@ -513,7 +513,7 @@
     placard: {
       saw: 'The paper dragon sat still while you moved from side to side. Its body showed you one side and then the other, as any solid thing would, but its head probably seemed to turn and keep watching you.',
       why: 'The head is hollow. The tip of its nose is the part farthest from you, and its cheeks and brow come forward from it, like the inside corner of a box.\n\nEvery head you’ve ever seen bulges outward, so that’s what you expect to see, and you see it (top-down processing). The paint helps: it’s shaded like a solid head lit from above. Shading is one of the monocular depth cues, and here it points the wrong way.\n\nWhen you step to your right, you see more of the right-hand cheek of a solid head, but more of the left-hand cheek of a hollow one. A solid head could look like that only if it had turned to follow you, so that’s what you see it do.\n\nWith a real paper dragon, each of your eyes sees it from a slightly different angle (retinal disparity), and up close that shows the head is hollow. A screen gives both eyes the same picture, so that clue is missing.',
-      tryThis: 'Set the head to Solid. From straight ahead the picture is the same, but now the head stays pointed the same way as the body. Set it back to Hollow and it follows you again.\n\nLook From above to see what’s really there: the point of the nose is at the back of the head, and you’re looking at the plain outside of the paper. In Walk around, keep going to one side until the head suddenly looks hollow.\n\nThen go Back and walk across the dome. The big dragon’s head follows you, until you’re so far round it that you can see it’s hollow.'
+      tryThis: 'Set the head to Solid. From straight ahead the picture is the same, but now the head stays pointed the same way as the body. Set it back to Hollow and it follows you again.\n\nLook From above to see what’s really there: the point of the nose is at the back of the head, and you’re looking at the plain outside of the paper. Then Move the camera to one side, and keep going until the head suddenly looks hollow.\n\nThen go Back and walk across the dome. The big dragon’s head follows you, until you’re so far round it that you can see it’s hollow.'
     },
     views: views(
       { eye: hall.apply(null, eyeAt(BIG.stand)), look: hall.apply(null, LOOK), fov: 27, hfov: 27 },
@@ -532,7 +532,7 @@
       g.fillStyle = f; g.fillRect(0, 0, 128, 128);
       var shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 4.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
       shadow.rotation.x = -Math.PI / 2; shadow.position.set(0.12, 0.012, 0.1); root.add(shadow);
-      // From above and Walk around leave the dome out (alone), so they have its floor of their own; it, and the figure of
+      // From above and Move the camera leave the dome out (alone), so they have its floor of their own; it, and the figure of
       // you, are on the layer only such a view draws, so See it's half of Side by side never has them
       var floor = new THREE.Mesh(ctx.kit.metreUVs(new THREE.CircleGeometry(BIG.floor.r, 72).rotateX(-Math.PI / 2).translate(0, 0, -BIG.floor.u)),
         new THREE.MeshBasicMaterial({ map: ctx.kit.mat.floor.map, color: ctx.pal.dragonTable.clone().multiplyScalar(0.8), fog: false }));   // dark and unlit, so the gold line and arc show on it

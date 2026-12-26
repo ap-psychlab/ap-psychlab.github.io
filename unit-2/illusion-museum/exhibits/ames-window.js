@@ -190,7 +190,7 @@
     var base = turner.rotation.y, angle = 0, speed = SPEED.start, turning = !o.reduced(), turned = 0, hasRod = false, rodIn = 0, ui = {};
     function setTurning(on) {
       turning = on;
-      if (ui.turn) ui.turn.textContent = on ? 'Pause' : 'Turn';
+      M.controls.playing(ui.turn, on);
     }
     function setRod(on) {
       hasRod = on;
@@ -234,7 +234,7 @@
       controls: function (el) {
         turned = 0;   // the count is this visit's (the hall's has been turning all along)
         if (o.reduced()) setTurning(false);
-        ui.turn = button(turning ? 'Pause' : 'Turn', 'btn', function () { setTurning(!turning); });
+        ui.turn = M.controls.play(turning, 'Turn', function () { setTurning(!turning); });
         var lab = document.createElement('label');
         lab.className = 'view-range';
         lab.appendChild(document.createTextNode('Speed'));
@@ -246,7 +246,7 @@
         ui.read = document.createElement('span');
         ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
         ui.shown = -1;
-        [ui.turn, lab, ui.rod, ui.read].forEach(function (n) { el.appendChild(n); });
+        [ui.turn, M.controls.speed(lab), ui.rod, ui.read].forEach(function (n) { el.appendChild(n); });
         setRod(hasRod); read();
       },
       drag: function (dx) { setTurning(false); angle += dx * 0.45; place(); },

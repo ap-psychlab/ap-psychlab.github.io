@@ -353,7 +353,7 @@
         if (view === 'both') { /* the line is all */ }
         else if (phase === 'ready') kids.push(button('Start', 'btn', function () { begin(0); }));
         else if (phase === 'look') {
-          kids.push(still ? button('Swap', 'btn', swapOnce) : button(running ? 'Pause' : 'Go', 'btn ghost', toggle), button('Show me', 'btn alt', function () { reveal('shown'); }));
+          kids.push(still ? button('Swap', 'btn', swapOnce) : M.controls.play(running, 'Go', toggle), button('Show me', 'btn alt', function () { reveal('shown'); }));
         } else {
           kids.push(round < N - 1 ? button('Next change', 'btn', function () { begin(round + 1); }) : button('Start over', 'btn', function () { found = 0; begin(0); }));
           kids.push(button(gap ? 'Remove the gap' : 'Add the gap', 'btn alt', function () { gap = !gap; if (stage !== 'show') rest(); show(); draw(); }));

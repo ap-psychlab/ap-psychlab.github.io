@@ -18,6 +18,7 @@
 <script src="../../shared/term-help.js" defer></script>
 <script src="../../shared/vendor/three.min.js" defer></script>
 <script src="registry.js" defer></script>
+<script src="controls.js" defer></script>
 <script src="collision.js" defer></script>
 <script src="kit.js" defer></script>
 <script src="traveler.js" defer></script>
@@ -151,15 +152,15 @@
     </div>
 
     <div class="view-bar" id="viewBar" role="region" aria-labelledby="viewTitle" hidden>
-      <div class="view-main">
-        <h2 id="viewTitle"></h2>
+      <div class="view-main" id="viewMain">
+        <div class="view-head" id="viewHead"><h2 id="viewTitle"></h2><span class="view-now" id="viewNow" aria-hidden="true"></span></div>
         <div class="segmented view-btns" role="group" aria-label="View" id="viewBtns"></div>
-        <div class="view-acts">
-          <button class="btn" type="button" id="explainBtn">What’s going on?</button>
-          <button class="btn ghost" type="button" id="backBtn">Back</button>
+        <div class="view-controls" id="viewControls" hidden></div>
+        <div class="view-acts" id="viewActs">
+          <button class="btn" type="button" id="explainBtn"></button>
+          <button class="icon-btn" type="button" id="backBtn" aria-label="Back" title="Back (Esc)"></button>
         </div>
       </div>
-      <div class="row view-controls" id="viewControls" hidden></div>
       <p class="view-note" id="viewNote" role="status" hidden></p>
     </div>
 

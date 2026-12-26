@@ -3,8 +3,7 @@
    drum's soft shadow falls across the middle of the board. Square A (a dark square in the light)
    and square B (a light square in the shadow) are the same colour on the screen, pixel for
    pixel, yet A looks dark and B looks light. The illusion was published by Edward Adelson in 1995.
-   - See it: the board from the front, looking down. Walk around: the same from any side (it
-     isn't a trick of the angle).
+   - One view, See it: the board from the front, looking down.
    - Controls: Join the squares (two bars of the one gray run from A to B, and their ends can't be
      told from the squares) and Sample colors (the colour sampler, engine/sampler.js: a loupe that
      shows the real colour of the pixel under the pointer), with Square A and Square B to put it
@@ -198,7 +197,7 @@
     terms: ['perceptual-constancy', 'top-down-processing'],
     ced: ['2.1.A.3', '2.1.B.3', '2.1.A.1'],
     hint: {
-      keys: 'Color sampler: point at any spot (in See it, the arrow keys move it too).',
+      keys: 'Color sampler: point at any spot, or move it with the arrow keys.',
       touch: 'Color sampler: touch any spot.'
     },
     placard: {
@@ -207,8 +206,7 @@
       tryThis: 'Press Join the squares. Two bars of that one gray run from A to B, and you can’t tell where the bars end and the squares begin.\n\nThen press Sample colors and try Square A and Square B, or point anywhere on the picture. The loupe shows the real color of the pixel under it: its red, green and blue, each from 0 to 255.\n\nKnowing all this doesn’t make the illusion go away. Remove the bars and A looks dark again, every time.'
     },
     views: [
-      { id: 'see', label: 'See it', eye: [-1.6, 10.6, 14.4], look: [0, VIEW_Y, 0.35], fov: 27, hfov: 31 },
-      { id: 'around', label: 'Walk around', eye: [8.5, 7.5, 9.5], look: [0, VIEW_Y, 0], fov: 38, hfov: 40, orbit: { pitch: [12, 85] } }
+      { id: 'see', label: 'See it', eye: [-1.6, 10.6, 14.4], look: [0, VIEW_Y, 0.35], fov: 27, hfov: 31 }
     ],
 
     // the small model: the board about 0.6 m across, propped up toward the nave
@@ -309,8 +307,8 @@
           ui.a = button('Square A', 'btn ghost', function () { sctx.sampler.aim(aims.A); });
           ui.b = button('Square B', 'btn ghost', function () { sctx.sampler.aim(aims.B); });
           ui.read = document.createElement('span');
-          ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
-          [ui.join, ui.sample, ui.a, ui.b, ui.read].forEach(function (n) { el.appendChild(n); });
+          ui.read.className = 'view-read aside'; ui.read.setAttribute('role', 'status');
+          [ui.read, ui.join, ui.sample, ui.a, ui.b].forEach(function (n) { el.appendChild(n); });
           sync();
         },
         leave: function () { ui = {}; joined = false; fade = 0; bars.visible = false; barMat.opacity = 0; sampling = false; read.A = read.B = null; },

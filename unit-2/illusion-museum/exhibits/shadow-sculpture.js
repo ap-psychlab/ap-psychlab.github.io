@@ -6,7 +6,7 @@
    - See it: straight at the screen from far off (a narrow lens, so the screen is seen flat): the lamp at
      the left, the sculpture in front of the screen's left edge, its shadow in the middle of the screen.
      From the lamp: the camera where the lamp's light comes from, where the sculpture covers its own
-     shadow exactly (a shadow is what the lamp can't see). Walk around opens from the side, where there
+     shadow exactly (a shadow is what the lamp can't see). Move the camera opens from the side, where there
      is no owl anywhere in the sculpture.
    - Turning: a drag anywhere (0.45° a pixel) or the arrow keys (5° a press): left and right turn it
      about its upright axis (all the way round), up and down tip it toward you or away (to ±TILT). Within
@@ -233,12 +233,12 @@
       goalOnly: true,
       saw: 'A tangle of pebbles, sticks and rods, with a shadow that was only scattered shapes. Turned just the right way, the shapes closed up into the shadow of an owl on a branch.',
       why: 'A shadow is flat. It keeps the direction of each piece from the lamp and throws away how far along that line the piece is. The pieces are spread out at different distances, so from anywhere but the lamp they look like a jumble. Only along the lamp’s line of sight do they fall into place.\n\nYou may have seen the owl just before it lined up, while its shadow was still in pieces with gaps between them. Your brain fills in the gaps and sees one whole shape (closure), a dark figure standing out from the lit screen behind it (figure and ground).\n\nAnd it isn’t just any shape. As soon as there are two eyes, a beak and a pair of ear tufts, what you already know about owls takes over and you see an owl (top-down processing). Once you’ve seen it, it’s hard to go back to seeing only scattered shapes.',
-      tryThis: 'Look From the lamp: the sculpture exactly covers its own shadow, because a shadow is whatever the lamp can’t see past. Then Walk around: there’s no owl anywhere in the sculpture.\n\nTurn the sculpture a little way off and back again. How far can you turn it before the owl falls apart? And when it has, can you still see an owl?'
+      tryThis: 'Look From the lamp: the sculpture exactly covers its own shadow, because a shadow is whatever the lamp can’t see past. Then Move the camera: there’s no owl anywhere in the sculpture.\n\nTurn the sculpture a little way off and back again. How far can you turn it before the owl falls apart? And when it has, can you still see an owl?'
     },
     views: [
       { id: 'see', label: 'See it', eye: [SEE_X, SCREEN.y, 24], look: [SEE_X, SCREEN.y, 0], fov: 18.5, hfov: 24.5 },   // fov: the whole screen above the view bar when the bar is three rows high
       { id: 'lamp', label: 'From the lamp', eye: PLACE.lamp, look: [0, 0, 0], fov: 54, hfov: 38 },
-      { id: 'around', label: 'Walk around', eye: [PLACE.pivot[0] + 10.5, PLACE.pivot[1] + 2.2, PLACE.pivot[2] + 1.5], look: [PLACE.pivot[0] + 0.6, PLACE.pivot[1] - 0.3, PLACE.pivot[2] - 1.2], fov: 36, orbit: { pitch: [5, 70] } }
+      { id: 'around', label: 'Move the camera', eye: [PLACE.pivot[0] + 10.5, PLACE.pivot[1] + 2.2, PLACE.pivot[2] + 1.5], look: [PLACE.pivot[0] + 0.6, PLACE.pivot[1] - 0.3, PLACE.pivot[2] - 1.2], fov: 36, orbit: { pitch: [5, 70] } }
     ],
 
     // the small model: the sculpture about 50 cm across on its post, mixed up and turning slowly; one mesh

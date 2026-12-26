@@ -209,7 +209,7 @@
           : 'Lit: she turns ' + (twin ? 'clockwise' : 'counterclockwise') + ', seen from above.';
         if (t !== ui.said) { ui.said = t; ui.read.textContent = t; }
       }
-      function setTurning(on) { turning = on; if (ui.turn) ui.turn.textContent = on ? 'Pause' : 'Turn'; }
+      function setTurning(on) { turning = on; M.controls.playing(ui.turn, on); }
       function apply() {   // the light and the edges, as chosen
         if (sctx.reduced()) { lit = light ? 1 : 0; shown = way; level = way ? 1 : 0; }
         if (ui.light) ui.light.textContent = light ? 'Remove light' : 'Add light';
@@ -248,7 +248,7 @@
         },
         controls: function (el) {
           if (sctx.reduced()) setTurning(false);
-          ui.turn = button(turning ? 'Pause' : 'Turn', 'btn', function () { setTurning(!turning); });
+          ui.turn = M.controls.play(turning, 'Turn', function () { setTurning(!turning); });
           var lab = document.createElement('label');
           lab.className = 'view-range';
           lab.appendChild(document.createTextNode('Speed'));
@@ -276,7 +276,7 @@
           ui.read = document.createElement('span');
           ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
           ui.said = null;
-          [ui.turn, lab, ui.edges, ui.next, ui.light, ui.swap, ui.read].forEach(function (n) { el.appendChild(n); });
+          [ui.turn, M.controls.speed(lab), ui.edges, ui.next, ui.light, ui.swap, ui.read].forEach(function (n) { el.appendChild(n); });
           apply();
         },
         drag: function (dx) { setTurning(false); angle = (angle + dx * 0.45 + 360) % 360; place(); },

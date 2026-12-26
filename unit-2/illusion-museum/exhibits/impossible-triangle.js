@@ -4,7 +4,7 @@
    and 4 m from the ring, the farthest about 5 m long and up to 11 m away. From the ring they close into one solid
    triangle that can't exist, each beam passing in front of the next, all the way round.
    - Views: See it, from the ring, with Step aside: a slider (or ← →, or a drag) that moves you up to 1.6 m to either side
-     while you keep looking at it, so it comes apart as you go and closes as you come back; Walk around (alone, an orbit);
+     while you keep looking at it, so it comes apart as you go and closes as you come back;
      From above (alone), with you on the ring and the line of sight through each corner; Side by side (See it and From above:
      you move in both). And you can walk among the beams.
    How it works:
@@ -129,7 +129,7 @@
     return kept;
   }
 
-  var EYE = world([SPOT.v, SPOT.y, -SPOT.u]), LOOK = world(along(0, PIC.mid, 7)), HUB = world(along(0, 0.02, 7));   // HUB: what the views from outside turn round
+  var EYE = world([SPOT.v, SPOT.y, -SPOT.u]), LOOK = world(along(0, PIC.mid, 7));
 
   M.exhibit({
     id: 'impossible-triangle',
@@ -152,7 +152,6 @@
     },
     views: [
       { id: 'see', label: 'See it', eye: EYE, look: LOOK, fov: 42, hfov: 34 },
-      { id: 'round', label: 'Walk around', eye: world([SPOT.v - 1.5, 7.4, -SPOT.u - 13.5]), look: HUB, fov: 42, hfov: 40, orbit: { pitch: [3, 85] }, alone: true },
       { id: 'above', label: 'From above', eye: world([SPOT.v + 2.4 * AHEAD[0], 24, -SPOT.u + 2.4 * AHEAD[2]]), look: world(along(0, -SPOT.y / 6.3, 6.3)), fov: 40, hfov: 38, alone: true },
       { id: 'both', label: 'Side by side', split: ['see', 'above'] }
     ],
@@ -240,7 +239,7 @@
       plan.traverse(function (o) { o.layers.set(1); }); floor.layers.set(1);
       plan.visible = false;
 
-      var aside = 0, viewId = 'see', ui = {}, step = new V3().fromArray(RF.point(-RIGHT[2], RIGHT[0], 0)).sub(new V3().fromArray(RF.point(0, 0, 0)));   // one metre to your right, in the world
+      var aside = 0, ui = {}, step = new V3().fromArray(RF.point(-RIGHT[2], RIGHT[0], 0)).sub(new V3().fromArray(RF.point(0, 0, 0)));   // one metre to your right, in the world
       function place2() {
         figure.position.set(SPOT.v + aside * RIGHT[0], 0, -SPOT.u + aside * RIGHT[2]);
         if (ui.range) { ui.range.value = aside; ui.range.setAttribute('aria-valuetext', words()); ui.read.textContent = words(); }
@@ -252,8 +251,7 @@
       return {
         camera: function (id, out) { if (id === 'see') out.eye.addScaledVector(step, aside); },
         view: function (id) {
-          viewId = id; plan.visible = id === 'above' || id === 'both';
-          if (ui.wrap) ui.wrap.hidden = ui.read.hidden = id === 'round';   // you aren't in that one
+          plan.visible = id === 'above' || id === 'both';
         },
         controls: function (host) {
           var lab = document.createElement('label'), r = document.createElement('input'), read = document.createElement('span');
@@ -268,11 +266,11 @@
         },
         drag: function (dx) { go(aside - dx * 0.006); },   // the triangle goes with the pointer
         key: function (code) {
-          if ((code !== 'ArrowLeft' && code !== 'ArrowRight') || viewId === 'round') return false;
+          if (code !== 'ArrowLeft' && code !== 'ArrowRight') return false;
           go(Math.round((aside + (code === 'ArrowRight' ? 0.1 : -0.1)) * 10) / 10);
           return true;
         },
-        leave: function () { ui = {}; aside = 0; viewId = 'see'; plan.visible = false; place2(); },
+        leave: function () { ui = {}; aside = 0; plan.visible = false; place2(); },
         /* for scripted checks: the eye; the picture as flat pieces, near to far, each with its corners in the world and its tone (a later one is
            hidden by an earlier one); every beam's corners in the wing's frame; the stones */
         debug: function () {

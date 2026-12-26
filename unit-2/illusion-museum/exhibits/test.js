@@ -2,7 +2,7 @@
    They are fixtures for checking the exhibit system; they aren't part of the museum, so players never see them.
    - test-cube (pedestal, Motion bay 1 west, a spare nook): a wire cube turning in its own space. Seen straight
      on through a narrow lens it can be seen turning either way (a Necker cube); From above (a wide lens, so
-     perspective shows the near edges) and Walk around settle it. Its controls: Pause / Turn; drag or ← → turns
+     perspective shows the near edges) and Move the camera settle it. Its controls: Pause / Turn; drag or ← → turns
      it by hand; Space starts and stops it.
    - test-dials (a pedestal puzzle, the dome's north-west nook, spare): three dials to turn until every arrow points up. It
      checks pieces picked by the pointer, Tab and the arrow keys (the focused dial gets a bright ring), the goal-only placard
@@ -47,7 +47,7 @@
     views: [
       { id: 'see', label: 'See it', eye: [0, 1.9, 20], look: [0, 0, 0], fov: 12 },
       { id: 'above', label: 'From above', eye: [0, 5.5, 3.2], look: [0, 0, 0], fov: 50 },
-      { id: 'around', label: 'Walk around', eye: [5, 2.5, 6], look: [0, 0, 0], fov: 40, orbit: { pitch: [5, 75] } },
+      { id: 'around', label: 'Move the camera', eye: [5, 2.5, 6], look: [0, 0, 0], fov: 40, orbit: { pitch: [5, 75] } },
       { id: 'both', label: 'Side by side', split: ['see', 'above'] }
     ],
     build: function (ctx) {
@@ -69,14 +69,11 @@
       var cube = wireCube(THREE, 2, 0.07, new THREE.MeshBasicMaterial({ color: pal.stone }));
       sc.add(cube);
       var turning = !sctx.reduced(), angle = 0.5, btn = null;
-      function label() { if (btn) btn.textContent = turning ? 'Pause' : 'Turn'; }
+      function label() { M.controls.playing(btn, turning); }
       return {
         update: function (dt) { if (turning) angle += dt * 30 * D2R; cube.rotation.y = angle; },
         controls: function (el) {
-          btn = document.createElement('button');
-          btn.type = 'button'; btn.className = 'btn alt';
-          btn.addEventListener('click', function () { turning = !turning; label(); });
-          label();
+          btn = M.controls.play(turning, 'Turn', function () { turning = !turning; label(); });
           el.appendChild(btn);
         },
         drag: function (dx) { angle += dx * 0.01; },
@@ -110,7 +107,7 @@
     },
     views: [
       { id: 'see', label: 'See it', eye: [0, 0.4, 7.5], look: [0, 0, 0], fov: 40 },
-      { id: 'around', label: 'Walk around', eye: [3, 2, 6.5], look: [0, 0, 0], fov: 40, orbit: { pitch: [5, 60] } }
+      { id: 'around', label: 'Move the camera', eye: [3, 2, 6.5], look: [0, 0, 0], fov: 40, orbit: { pitch: [5, 60] } }
     ],
     build: function (ctx) {
       // the small model: three discs on a slab

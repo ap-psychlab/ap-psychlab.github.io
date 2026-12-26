@@ -27,9 +27,8 @@
      step with the card (the camera hook follows the shape chosen).
    - Reduced motion: the colours wait for Go.
    - Everything is unlit and not tone mapped: the grays on screen are the ones worked out here.
-   - Two sets of controls for the shape and the direction: a row of buttons each on a wide screen,
-     and one button each that steps through them on a narrow one (style.css, .when-wide and
-     .when-narrow), where rows of buttons would leave no room for the picture.
+   - The shape and the direction are each a button that opens its choices over the picture, which goes on
+     changing behind them.
    - The small model in the hall is a card with the bird on it, one mesh, still.
    Colours: grays worked out from MID and AMP; --art-drift-wall and --art-drift-box (style.css).
    Where to change what: a shape, SHAPES (points anticlockwise, any size: fit() scales it); how
@@ -201,11 +200,11 @@
           : !edges ? 'No edges: the card still changes, and the shape stays put.'
           : 'It seems to ' + SAYS[now] + '. Nothing on the screen is moving.';
         if (txt !== ui.said) { ui.said = txt; ui.read.textContent = txt; }
-        ui.go.textContent = running ? 'Pause' : 'Go';
+        M.controls.playing(ui.go, running);
         ui.box.textContent = boxOn ? 'Remove box' : 'Add box';
         ui.edges.textContent = edges ? 'Remove edges' : 'Add edges';
-        ui.shapeStep.textContent = 'Shape: ' + SHAPES[shape].label;
-        ui.moveStep.textContent = 'Moves: ' + MOVES.filter(function (m) { return m[0] === move; })[0][1].toLowerCase();
+        M.controls.say(ui.shapePick, 'Shape: ' + SHAPES[shape].label.toLowerCase());
+        M.controls.say(ui.movePick, 'Moves: ' + MOVES.filter(function (m) { return m[0] === move; })[0][1].toLowerCase());
         ui.shapes.forEach(function (el, i) { el.setAttribute('aria-pressed', i === shape ? 'true' : 'false'); });
         ui.moves.forEach(function (el, i) { el.setAttribute('aria-pressed', MOVES[i][0] === move ? 'true' : 'false'); });
       }
@@ -217,13 +216,11 @@
         el.addEventListener('click', fn);
         return el;
       }
-      function group(name, cls, items, fn) {
-        var wrap = document.createElement('div'), lab = document.createElement('span'), seg = document.createElement('div');
-        wrap.className = 'view-range ' + cls; lab.textContent = name; lab.id = 'drift' + name;
-        seg.className = 'segmented'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-labelledby', lab.id);
+      function pick(name, items, fn) {   // a button that opens its choices
+        var seg = document.createElement('div');
+        seg.className = 'segmented';
         var els = items.map(function (it, i) { var el = button(it, '', function () { fn(i); }); seg.appendChild(el); return el; });
-        wrap.appendChild(lab); wrap.appendChild(seg);
-        return { wrap: wrap, els: els };
+        return { opener: M.controls.opens(name, seg), els: els };
       }
       show(); snap();
 
@@ -245,7 +242,7 @@
         },
         controls: function (el) {
           if (sctx.reduced()) running = false;
-          ui.go = button('', 'btn', function () { running = !running; if (!running) snap(); read(); });
+          ui.go = M.controls.play(running, 'Go', function () { running = !running; if (!running) snap(); read(); });
           var lab = document.createElement('label');
           lab.className = 'view-range';
           lab.appendChild(document.createTextNode('Speed'));
@@ -253,17 +250,15 @@
           r.type = 'range'; r.min = HZ.min; r.max = HZ.max; r.step = HZ.step; r.value = hz;
           r.addEventListener('input', function () { hz = +r.value; });
           lab.appendChild(r);
-          var sg = group('Shape', 'when-wide', SHAPES.map(function (s) { return s.label; }), setShape);
-          var mg = group('Moves', 'when-wide', MOVES.map(function (m) { return m[1]; }), function (i) { setMove(MOVES[i][0]); });
-          ui.shapes = sg.els; ui.moves = mg.els;
-          ui.shapeStep = button('', 'btn alt when-narrow', function () { setShape(shape + 1); });
-          ui.moveStep = button('', 'btn alt when-narrow', function () { var i = 0; MOVES.forEach(function (m, k) { if (m[0] === move) i = k; }); setMove(MOVES[(i + 1) % MOVES.length][0]); });
+          var sg = pick('Shape', SHAPES.map(function (s) { return s.label; }), setShape);
+          var mg = pick('Moves', MOVES.map(function (m) { return m[1]; }), function (i) { setMove(MOVES[i][0]); });
+          ui.shapes = sg.els; ui.moves = mg.els; ui.shapePick = sg.opener; ui.movePick = mg.opener;
           ui.box = button('', 'btn alt', function () { boxOn = !boxOn; show(); read(); });
           ui.edges = button('', 'btn alt', function () { edges = !edges; if (sctx.reduced() || !running) snap(); read(); });
           ui.read = document.createElement('span');
           ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
           ui.said = null;
-          [ui.go, lab, sg.wrap, ui.shapeStep, mg.wrap, ui.moveStep, ui.box, ui.edges, ui.read].forEach(function (x) { el.appendChild(x); });
+          [ui.go, M.controls.speed(lab), ui.shapePick, ui.movePick, ui.box, ui.edges, ui.read].forEach(function (x) { el.appendChild(x); });
           read();
         },
         key: function (code) {

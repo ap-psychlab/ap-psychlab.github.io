@@ -290,7 +290,7 @@
       }
       function setTurning(on) {
         turning = on; tween = null;
-        if (ui.turn) ui.turn.textContent = on ? 'Pause' : 'Turn';
+        M.controls.playing(ui.turn, on);
       }
       function turnTo(deg) {
         setTurning(false);
@@ -318,7 +318,7 @@
           mask.rotation.y = angle * D2R;
         },
         controls: function (el) {
-          ui.turn = button(turning ? 'Pause' : 'Turn', 'btn', function () { setTurning(!turning); });
+          ui.turn = M.controls.play(turning, 'Turn', function () { setTurning(!turning); });
           var lab = document.createElement('label');
           lab.className = 'view-range';
           lab.appendChild(document.createTextNode('Speed'));
@@ -342,7 +342,7 @@
           });
           lit.appendChild(seg);
           setLight(light);
-          [ui.turn, lab, front, away, lit].forEach(function (n) { el.appendChild(n); });
+          [ui.turn, M.controls.speed(lab), front, away, lit].forEach(function (n) { el.appendChild(n); });
         },
         drag: function (dx) { setTurning(false); angle += dx * 0.45; },
         key: function (code) {

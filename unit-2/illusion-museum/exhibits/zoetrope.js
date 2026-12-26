@@ -334,7 +334,7 @@
       }
       function setTurning(on) {
         turning = on;
-        if (ui.turn) ui.turn.textContent = on ? 'Pause' : 'Turn';
+        M.controls.playing(ui.turn, on);
         read();
       }
       function byHand(by) { setTurning(false); now = 0; theta += by; apply(); }
@@ -351,7 +351,7 @@
         update: function (dt) { if (ctx.reduced()) spin(dt); },
         controls: function (el) {
           if (ctx.reduced()) { turning = false; now = 0; apply(); }   // on opening: it stands still until asked
-          ui.turn = button(turning ? 'Pause' : 'Turn', 'btn', function () { setTurning(!turning); });
+          ui.turn = M.controls.play(turning, 'Turn', function () { setTurning(!turning); });
           var lab = document.createElement('label');
           lab.className = 'view-range';
           lab.appendChild(document.createTextNode('Speed'));
@@ -359,7 +359,7 @@
           r.type = 'range'; r.min = 0; r.max = RATE.max; r.step = 1; r.value = rate;
           r.addEventListener('input', function () { rate = +r.value; read(); });
           lab.appendChild(r);
-          var next = button('Next picture', 'btn alt', function () { byHand(STEP); });
+          var next = M.controls.next('Next picture', function () { byHand(STEP); });
           ui.read = document.createElement('span');
           ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
           [ui.turn, lab, next, ui.read].forEach(function (n) { el.appendChild(n); });

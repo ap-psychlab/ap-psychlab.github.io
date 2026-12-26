@@ -47,12 +47,11 @@
     placard: {
       saw: 'From one spot, four scattered beams close into a perfect square. Take a step and it falls apart: the beams are at different distances, they’re different sizes, and they stand on posts of different heights.',
       why: 'Your eye only gets a flat picture, and a flat picture doesn’t say how far away anything is. Each beam here is farther away than the one before it, and bigger by just as much, so from this spot all four land in your view exactly where the four sides of one square would.\n\nYour brain goes with the simplest explanation of that picture (top-down processing): four lines whose ends meet are one square, all at one distance. Relative size and linear perspective usually tell you how far away things are, but here they were set up to agree with the wrong answer.',
-      tryThis: 'Look From the side to see where the beams really are, then Walk around and watch the square break as soon as you leave the spot.'
+      tryThis: 'Look From the side to see where the beams really are, then drag the picture to turn it. From anywhere but the spot, the square stays broken.'
     },
     views: [
       { id: 'see', label: 'See it', eye: EYE, look: C0, fov: 55 },
-      { id: 'side', label: 'From the side', eye: add(add(C0, r, -8), [0, 1, 0], 1.2), look: C0, fov: 55 },
-      { id: 'around', label: 'Walk around', eye: add(add(C0, r, -8), [0, 1, 0], 1.2), look: C0, fov: 55, orbit: { pitch: [5, 70] } },
+      { id: 'side', label: 'From the side', eye: add(add(C0, r, -8), [0, 1, 0], 1.2), look: C0, fov: 55, orbit: { pitch: [5, 70] } },
       { id: 'both', label: 'Side by side', split: ['see', 'side'] }
     ],
     build: function (ctx) {
