@@ -43,8 +43,8 @@
  *   name it (APPSYCH_TOPICS.groupsOf); a CED topic, those whose ced codes fall under it
  *   (matchesCodes). A listed term that isn't in the course (from a link) is in no topic: it shows
  *   only in Chosen and in search. A term in two checked topics shows once.
- * Unit Exam Terms: the checkbox is always offered, even before any term has unitTest (then it
- *   empties the list, which says why). A term passes if it's a Unit Exam Term in a checked group
+ * Unit Exam Terms: the checkbox, with ui.js's question mark beside it (what they are), is always
+ *   offered, even before any term has unitTest (then it empties the list, which says why). A term passes if it's a Unit Exam Term in a checked group
  *   it's in (a "course:group" entry makes it one in that group only); in the CED view, and in a
  *   search of every term, in any of its groups. It narrows the sidebar's counts and the Shown view,
  *   not Chosen.
@@ -93,8 +93,8 @@ window.APPSYCH_TERM_PICKER = (function () {
         '<p class="hint tk-intro"></p>' +
         '<div class="tk-head-row">' +
           '<p class="tk-course">Course: <strong class="tk-course-name"></strong></p>' +
-          '<label class="tp-check tk-exam"><input type="checkbox" data-act="exam">' +
-            '<span class="tp-label">Show Unit Exam Terms only</span></label>' +
+          '<div class="tk-exam"><label class="tp-check"><input type="checkbox" data-act="exam">' +
+            '<span class="tp-label">Show Unit Exam Terms only</span></label><span data-ui="exam-help"></span></div>' +
         '</div>' +
       '</div>' +
       '<div class="tk-body">' +
@@ -132,6 +132,7 @@ window.APPSYCH_TERM_PICKER = (function () {
         '</div>' +
       '</div>';
     document.body.appendChild(dialog);
+    if (UI && UI.refresh) UI.refresh();   // fills the question mark
     var $ = function (sel) { return dialog.querySelector(sel); };
     var closeBtn = $(".tk-title-row .icon-btn");
     closeBtn.innerHTML = UI && UI.icons ? UI.icons.close : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>';

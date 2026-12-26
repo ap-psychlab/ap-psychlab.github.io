@@ -10,7 +10,7 @@
 .tk-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
 .tk-course { margin: 0; color: var(--text); }
 .tk-course strong { color: var(--heading); }
-.tk-exam { font-weight: 700; }
+.tk-exam { display: flex; align-items: center; font-weight: 700; }
 .tk-exam .tp-label, .tk-scope .tp-label { flex: none; }
 
 /* Body: two columns */

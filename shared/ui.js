@@ -124,7 +124,13 @@
  *   Escape or a click outside closes it; Escape returns focus to its button. One open at a time.
  *   It grows out of its button as it opens (theme.css; ui.js points transform-origin at the
  *   button) and fades as it closes; hidden is set at once, so code can read it straight away.
+ *   Inside a <dialog> it stays within the dialog's sides, Escape closes only the popover, and it
+ *   closes with the dialog.
  *   APPSYCH_UI.openPopover(id), APPSYCH_UI.closePopovers()
+ *
+ * UNIT EXAM TERMS HELP — <span data-ui="exam-help"></span> right after a Unit Exam Terms checkbox's
+ *   <label> (outside it, so a click never changes the box). ui.js fills it with a question mark
+ *   button and a popover saying what Unit Exam Terms are. For one added later, call refresh().
  *
  * MODALS — native <dialog class="modal"> (markup in theme.css). Focus stays inside and Escape
  *   closes it (both built into <dialog>); focus returns to whatever opened it. Its motion
@@ -205,14 +211,14 @@
  *   APPSYCH_UI.interactive              this page's interactives.js entry, or null
  *   APPSYCH_UI.homeUrl                  the home page's address (works from file:// too)
  *   APPSYCH_UI.announce(text)           read text aloud to screen readers (polite)
- *   APPSYCH_UI.icons                    SVG markup: info, results, sound, settings, print, restart,
+ *   APPSYCH_UI.icons                    SVG markup: info, help, results, sound, settings, print, restart,
  *                                       close, check, cross, psi, moon, sun, fullscreen, fullscreenExit
  *   APPSYCH_UI.glyph(name)              a new <span class="glyph" aria-hidden="true"> holding that icon,
  *                                       sized to the text around it (theme.css, Icon buttons): a mark
  *                                       beside a word ("Correct"), since the fonts have no symbols.
  *                                       A mark with no word beside it needs a label of its own.
- *   APPSYCH_UI.refresh()                wire popover buttons, results/sound/settings/print icons and
- *                                       mode switches added later
+ *   APPSYCH_UI.refresh()                wire popover buttons, results/sound/settings/print icons,
+ *                                       Unit Exam Terms help and mode switches added later
  *
  * SHARING A LINK — an interactive keeps its shareable choices in the address (e.g. ?mode= when a mode is chosen, ?groups=
  * when topics are chosen), so teachers copy the address bar.
@@ -220,6 +226,7 @@
 window.APPSYCH_UI = (function () {
   var ICONS = {
     info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.5v.01"/></svg>',
+    help: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.5-2.8 4"/><path d="M12 17.3v.01"/></svg>',
     // A clock with a back arrow (history): restart's arc with clock hands
     results: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg>',
     sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/>' +
@@ -710,9 +717,17 @@ window.APPSYCH_UI = (function () {
     pop.style.transform = '';
     var op = pop.offsetParent, base = op ? op.getBoundingClientRect().left + op.clientLeft : 0;
     var left = base + pop.offsetLeft, right = left + pop.offsetWidth;
-    var vw = document.documentElement.clientWidth, dx = 0;
-    if (right > vw - 8) dx = vw - 8 - right;
-    if (left + dx < 8) dx = 8 - left;
+    // Inside a dialog, its sides are the edges (a dialog clips what sticks out)
+    var min = 8, max = document.documentElement.clientWidth - 8, dx = 0;
+    var dlg = pop.closest('dialog');
+    if (dlg) {
+      var dr = dlg.getBoundingClientRect();
+      min = Math.max(min, dr.left + 8);
+      max = Math.min(max, dr.right - 8);
+      dlg.addEventListener('close', function () { if (openPop && openPop.pop === pop) closePopovers(); }, { once: true });
+    }
+    if (right > max) dx = max - right;
+    if (left + dx < min) dx = min - left;
     dx = Math.round(dx);
     if (dx) pop.style.transform = 'translateX(' + dx + 'px)';
     // Grow out of the button: the origin is its middle, just above the panel
@@ -959,7 +974,23 @@ window.APPSYCH_UI = (function () {
     wirePopoverButton(btn);
   }
 
+  /* ---------- Unit Exam Terms help ---------- */
+  var examHelps = 0;
+  function buildExamHelp(span) {
+    var id = 'appsych-exam-help-' + (++examHelps);
+    span.classList.add('help');
+    span.appendChild(el('button', {
+      'class': 'icon-btn', type: 'button', 'aria-controls': id,
+      'aria-label': 'What are Unit Exam Terms?', title: 'What are Unit Exam Terms?'
+    }, ICONS.help));
+    span.appendChild(el('div', { 'class': 'popover', id: id, role: 'dialog', 'aria-label': 'Unit Exam Terms', hidden: '' },
+      '<p><strong>Unit Exam Terms</strong> are the key terms to know for the unit exam. Any of them could be on it, but not all of them will be.</p>'));
+  }
+
   function wireAll() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ui="exam-help"]'), function (s) {
+      if (!s.dataset.uiHelp) { s.dataset.uiHelp = '1'; buildExamHelp(s); }
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-ui="results"]'), function (b) {
       if (b.dataset.uiResults) return;
       b.dataset.uiResults = '1';

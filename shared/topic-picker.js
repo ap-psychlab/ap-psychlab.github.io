@@ -38,7 +38,8 @@
  * Placement: a class-unit topic holds the items whose groups for the course name it
  *   (APPSYCH_TOPICS.groupsOf); a CED topic holds the items whose ced codes fall under it.
  * Unit Exam Terms Only: a checkbox, on by default, shown when the course has Unit Exam Terms
- *   marked. If the chosen topics have none, the pool uses every item and the dialog says so.
+ *   marked, with ui.js's question mark beside it (what Unit Exam Terms are). If the chosen
+ *   topics have none, the pool uses every item and the dialog says so.
  *   A group-limited entry ("ap:group-id") counts when that group is checked; in the CED view,
  *   which has no groups, it counts wherever the term is chosen.
  * Address: reads ?groups=<group ids> or ?ced=<CED topic codes> (AP only) and ?all (Unit Exam
@@ -278,8 +279,8 @@ window.APPSYCH_TOPIC_PICKER = (function () {
           '<button class="btn ghost" type="button" data-act="all">Select all</button>' +
           '<button class="btn ghost" type="button" data-act="none">Clear all</button>' +
         '</div>' +
-        '<label class="tp-check tp-exam" hidden><input type="checkbox" data-act="exam">' +
-          '<span class="tp-label">Unit Exam Terms Only</span></label>' +
+        '<span class="tp-exam" hidden><label class="tp-check"><input type="checkbox" data-act="exam">' +
+          '<span class="tp-label">Unit Exam Terms Only</span></label><span data-ui="exam-help"></span></span>' +
       '</div>' +
       '<div class="tp-body"></div>' +
       '<div class="tp-foot">' +
@@ -290,6 +291,7 @@ window.APPSYCH_TOPIC_PICKER = (function () {
         '</div>' +
       '</div>';
     document.body.appendChild(dialog);
+    if (UI && UI.refresh) UI.refresh();   // fills the question mark
     var tree = dialog.querySelector(".tp-body");
     var doneBtn = dialog.querySelector('[data-act="done"]');
     var countEl = dialog.querySelector(".tp-count");
