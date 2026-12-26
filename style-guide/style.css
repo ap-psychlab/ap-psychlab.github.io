@@ -173,3 +173,8 @@ code {
 .st-grid .st-seg { display: inline-flex; margin: 0; }
 .sg-through { max-width: 360px; }
 .sg-glyph { font-size: 1.5rem; color: var(--heading); }
+
+/* ---------- Figures & images ---------- */
+.vis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; align-items: start; }
+.vis-grid .q-figure { margin: 0; }
+.vis-grid .caption { margin: 8px 0 0; }

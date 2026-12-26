@@ -932,7 +932,7 @@ function renderQuestion() {
   $('qWhere').textContent = (last ? 'Summit · ' + TOP_FT : 'Lantern · ' + ftOf(ledges[s.at])) + ' ft' +
     (s.n > 1 ? ' · ' + (quiz.cur - s.first + 1) + ' of ' + s.n + ' here' : '');
   $('stem').textContent = q.stem;
-  if (window.APPSYCH_FIGURES) APPSYCH_FIGURES.mount($('qFigure'), q.figure);
+  if (window.APPSYCH_VISUALS) APPSYCH_VISUALS.mount($('qFigure'), q);
   if (window.APPSYCH_QUESTION_NOTICE) APPSYCH_QUESTION_NOTICE.mount($('qNotice'), q);
   const list = $('choices'); list.innerHTML = '';
   it.order.forEach((orig, pos) => {

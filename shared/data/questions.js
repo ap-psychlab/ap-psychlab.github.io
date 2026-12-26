@@ -12,8 +12,10 @@
  *   (topic picker, Quiz Board's columns, unit exam questions). May be fewer than its term's groups. A
  *   "course:group" entry applies only in that course; a question with none for a course follows its
  *   term's "course:group" entries there, so most questions need none (rule: topics.js's header).
- * figure (optional): data for a scatterplot, bar graph or line graph drawn by shared/figures.js;
- *   the format is described at the top of that file.
+ * figure (optional): data for a graph drawn by shared/figures.js; the format is described at the top of that
+ *   file.
+ * image (optional, never with a figure): { src, alt, caption? }, an image file in shared/images/; described at
+ *   the top of shared/visuals.js, which shows either one.
  * courses (optional): the course ids ("ap", "dc-intro", "dc-life", "reg") the question is in, for exceptions only.
  *   Without it, a question is in a course when its term and its correct answer's term
  *   (choiceRefs[answer], when not null) are both in that course (APPSYCH_TOPICS.questionInCourse).

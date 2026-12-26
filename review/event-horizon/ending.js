@@ -151,7 +151,7 @@ function details(q, l) {
   const ex = el('p', 'eh-explain'); ex.append(el('strong', '', 'Explanation: '), q.explanation);
   main.append(ex, notice);
   box.append(main, terms);
-  requestAnimationFrame(() => window.APPSYCH_FIGURES.mount(fig, q.figure));   // drawn to its width, so once it's on the page
+  requestAnimationFrame(() => window.APPSYCH_VISUALS.mount(fig, q));   // drawn to its width, so once it's on the page
   window.APPSYCH_QUESTION_NOTICE.mount(notice, q);
   window.APPSYCH_TERM_HELP.mount(terms, q, l.order.map((orig, pos) => ({ letter: LETTERS[pos], orig })));
   return box;

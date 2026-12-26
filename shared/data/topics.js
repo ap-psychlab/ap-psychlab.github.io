@@ -43,7 +43,8 @@
  * items (status "omitted") and return draft and active items alike, so games never read the
  * banks directly. The term helpers read
  * window.APPSYCH_TERMS (and questions() reads window.APPSYCH_QUESTIONS) when first called,
- * so load those banks before calling them.
+ * so load those banks before calling them. termVisuals(termId) gives a term's figures and images
+ * (window.APPSYCH_TERM_VISUALS, data/term-visuals.js): active ones only, and drafts too with ?dev.
  */
 window.APPSYCH_TOPICS = (function () {
   var groups = [
@@ -477,6 +478,15 @@ window.APPSYCH_TOPICS = (function () {
     return (confusedIndex[termId] || []).filter(function (id) { return getTerm(id); });
   }
 
+  // A term's visuals (figures and images), in bank order: active ones, and drafts too with ?dev.
+  // Empty on a page that doesn't load term-visuals.js.
+  var DEV = /[?&]dev(=|&|$)/.test(window.location.search);
+  function termVisuals(termId) {
+    return (window.APPSYCH_TERM_VISUALS || []).filter(function (v) {
+      return (v.status === "active" || (DEV && v.status === "draft")) && v.terms.indexOf(termId) >= 0;
+    });
+  }
+
   /* ---------- Interactives ---------- */
   // Its courses list only (required); groups choose the unit cards (unitsOf).
   function interactiveInCourse(item, courseId) {
@@ -520,6 +530,7 @@ window.APPSYCH_TOPICS = (function () {
     isUnitTestTerm: isUnitTestTerm,
     isUnitTestQuestion: isUnitTestQuestion,
     confusedWith: confusedWith,
+    termVisuals: termVisuals,
     // interactives
     interactiveInCourse: interactiveInCourse
   };

@@ -483,7 +483,7 @@
     $("qStatus").textContent = status;
     if (review) $("qStatus").prepend(mark(resultOf(it)));
     $("stem").textContent = q.stem;
-    if (window.APPSYCH_FIGURES) APPSYCH_FIGURES.mount($("qFigure"), q.figure);
+    if (window.APPSYCH_VISUALS) APPSYCH_VISUALS.mount($("qFigure"), q);
     if (window.APPSYCH_QUESTION_NOTICE) APPSYCH_QUESTION_NOTICE.mount($("qNotice"), q);
 
     // Choices: in a quiz they select an answer; once answers are shown they open and close feedback
@@ -908,7 +908,7 @@
       art.appendChild(el("p", "stem", q.stem));
       const fig = el("div", "q-figure");
       art.appendChild(fig);
-      if (window.APPSYCH_FIGURES) APPSYCH_FIGURES.mount(fig, q.figure); else fig.hidden = true;
+      if (window.APPSYCH_VISUALS) APPSYCH_VISUALS.mount(fig, q); else fig.hidden = true;
       const list = el("ol", "choices");
       list.setAttribute("aria-label", "Answer choices");
       order.forEach((orig, pos) => {

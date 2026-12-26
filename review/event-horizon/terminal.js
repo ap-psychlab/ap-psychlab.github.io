@@ -95,7 +95,7 @@ function render() {
   const q = item.q, done = item.pick !== null;
   drawn = item;
   $('tStem').textContent = q.stem;
-  window.APPSYCH_FIGURES.mount($('tFigure'), q.figure);
+  window.APPSYCH_VISUALS.mount($('tFigure'), q);
   window.APPSYCH_QUESTION_NOTICE.mount($('tNotice'), q);
   const list = $('tChoices');
   list.textContent = '';

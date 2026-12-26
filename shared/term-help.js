@@ -9,10 +9,11 @@
  *          (pass null or [] before the answer is revealed: the list stays hidden, because
  *          naming each choice's term could give the answer away)
  *   Lists the question's own term and the term behind each shown choice (q.choiceRefs) as
- *   "Term (Question Stem, Choice A)", each a <details> that opens to the definition (and
- *   examples, if any). "Question Stem" (the scenario, any graph, and the question) is added
- *   for the question's own term when no shown choice holds it, and for any listed term whose
- *   name or alias appears in the stem text.
+ *   "Term (Question Stem, Choice A)", each a <details> that opens to the definition, and to
+ *   examples and visuals, if any (visuals need data/term-visuals.js, figures.js and
+ *   visuals.js on the page). "Question Stem" (the scenario, any figure or image, and the
+ *   question) is added for the question's own term when no shown choice holds it, and for any
+ *   listed term whose name or alias appears in the stem text.
  *   Items that are open stay open when the same question is re-rendered.
  */
 window.APPSYCH_TERM_HELP = (function () {
@@ -97,6 +98,11 @@ window.APPSYCH_TERM_HELP = (function () {
         ex.appendChild(make("strong", null, "Example: "));
         ex.appendChild(document.createTextNode(text));
         d.appendChild(ex);
+      });
+      if (window.APPSYCH_VISUALS) APPSYCH_TOPICS.termVisuals(id).forEach(function (v) {
+        var box = make("div", "q-figure");
+        d.appendChild(box);
+        APPSYCH_VISUALS.mount(box, v);
       });
       li.appendChild(d);
       ul.appendChild(li);

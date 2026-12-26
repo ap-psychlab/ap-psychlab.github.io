@@ -423,7 +423,7 @@
     $("qCat").textContent = t.cat;
     $("qPts").textContent = t.points + " points";
     $("stem").textContent = q.stem;
-    if (window.APPSYCH_FIGURES) APPSYCH_FIGURES.mount($("qFigure"), q.figure);
+    if (window.APPSYCH_VISUALS) APPSYCH_VISUALS.mount($("qFigure"), q);
     if (window.APPSYCH_QUESTION_NOTICE) APPSYCH_QUESTION_NOTICE.mount($("qNotice"), q);
 
     // Choices: all four, or (open response, after the reveal) only the answer

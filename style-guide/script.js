@@ -58,7 +58,8 @@
     ['sitebar-text', 'sitebar', T, 'Site bar text'], ['banner-text', 'banner', T, 'Banner title'], ['banner-sub', 'banner', T, 'Banner subheading'],
     ['accent', 'card', G, '--accent graphic on cards'], ['sage', 'card', G, '--sage graphic on cards'], ['honey', 'card', G, '--honey graphic on cards'],
     ['blue', 'card', G, '--blue graphic on cards'], ['plum', 'card', G, '--plum graphic on cards'], ['teal', 'card', G, '--teal graphic on cards'],
-    ['error', 'card', G, '--error graphic on cards'], ['btn', 'bg', G, 'Icon-button border on the page'], ['psi', 'sitebar', G, 'Psi on the site bar']
+    ['error', 'card', G, '--error graphic on cards'], ['btn', 'bg', G, 'Icon-button border on the page'], ['psi', 'sitebar', G, 'Psi on the site bar'],
+    ['on-accent', 'image-panel', T, 'Alt text on the image panel']
   ];
   var tbody = document.querySelector('#pairsTable tbody');
   if (tbody) {
@@ -137,6 +138,93 @@
     UI.print.onBefore(function () {
       pOut.textContent = 'onBefore ran at ' + new Date().toLocaleTimeString() + ', in ' + UI.theme.get() + ' mode.';
     });
+  }
+
+  // Figures and images: one example of each kind
+  var V = window.APPSYCH_VISUALS;
+  function example(box, item, note) {
+    var cell = document.createElement('div'), holder = document.createElement('div'), p = document.createElement('p');
+    holder.className = 'q-figure';
+    p.className = 'caption';
+    p.innerHTML = note;
+    cell.append(holder, p);
+    box.appendChild(cell);
+    V.mount(holder, item);
+  }
+  function wave(size, from) {
+    var out = [];
+    for (var i = 0; i <= 16; i++) out.push([i / 4, +(size * Math.sin((i / 4 + (from || 0)) * Math.PI)).toFixed(2)]);
+    return out;
+  }
+  if (V) {
+    var figs = document.getElementById('sgFigures'), imgs = document.getElementById('sgImages');
+    example(figs, { figure: {
+      type: 'scatter', title: 'Sleep and memory score', alt: 'Scatterplot of 12 people. The points rise from lower left to upper right.',
+      x: { label: 'Hours of sleep', min: 4, max: 10, step: 1 }, y: { label: 'Memory score', min: 0, max: 20, step: 5 },
+      points: [[4.5, 6], [5, 8], [5.5, 7], [6, 10], [6.5, 9], [7, 13], [7.2, 11], [7.8, 14], [8, 13], [8.5, 17], [9, 15], [9.4, 18]]
+    } }, '<code>scatter</code>');
+    example(figs, { figure: {
+      type: 'bar', title: 'Words recalled by group', alt: 'Bar graph. Immediate test: spaced group 14, massed group 15. A week later: spaced 11, massed 6.',
+      x: { label: 'Test' }, y: { label: 'Words recalled', min: 0, max: 20, step: 5 }, categories: ['Same day', 'A week later'],
+      series: [{ name: 'Spaced practice', values: [14, 11] }, { name: 'Massed practice', values: [15, 6] }], showValues: true
+    } }, '<code>bar</code>, two series, <code>showValues</code>');
+    example(figs, { figure: {
+      type: 'line', title: 'Voltage across the membrane', smooth: true, dots: false,
+      alt: 'Line graph. Voltage rests at minus 70 millivolts, rises past minus 55, peaks at plus 40, falls below minus 70 and returns to rest.',
+      x: { label: 'Time (ms)', min: 0, max: 6, step: 1 }, y: { label: 'Voltage (mV)', min: -90, max: 60, step: 30 },
+      series: [{ name: 'Voltage', points: [[0, -70], [1, -70], [1.6, -55], [2.1, 40], [2.8, -60], [3.4, -80], [4.6, -70], [6, -70]] }],
+      regions: [{ from: 0, to: 1.6, text: 'Resting' }, { from: 1.6, to: 2.9, text: 'Firing' }, { from: 2.9, to: 4.6, text: 'Recovery period' }, { from: 4.6, to: 6, text: 'Resting' }],
+      guides: [{ y: -55, text: 'Threshold' }], labels: [{ x: 2.1, y: 40, text: 'Peak', place: 'right' }]
+    } }, '<code>line</code> with <code>smooth</code>, <code>dots: false</code>, <code>regions</code>, <code>guides</code> and <code>labels</code>');
+    example(figs, { figure: {
+      type: 'line', title: 'Stages over a night of sleep', step: true, dots: false,
+      alt: 'Step graph over 8 hours. Deep sleep comes mostly in the first half; REM periods get longer toward morning.',
+      x: { label: 'Hours asleep', min: 0, max: 8, step: 1 },
+      y: { label: 'Stage', min: 0, max: 4, step: 1, names: { 4: 'Awake', 3: 'REM', 2: 'Stage 1', 1: 'Stage 2', 0: 'Stage 3' } },
+      series: [{ name: 'Stage', points: [[0, 4], [0.1, 2], [0.3, 1], [0.7, 0], [1.4, 1], [1.6, 3], [1.8, 1], [2.3, 0], [2.9, 1], [3.2, 3], [3.6, 1], [4.2, 0], [4.4, 1], [4.9, 3], [5.5, 1], [6.3, 3], [7, 1], [7.3, 3], [8, 4]] }]
+    } }, '<code>line</code> with <code>step</code> and <code>names</code> on the y-axis');
+    example(figs, { figure: {
+      type: 'line', title: 'Four sounds', smooth: true, alt: 'Line graph of four waves of different heights.',
+      x: { label: 'Time', min: 0, max: 4, step: 1 }, y: { label: 'Air pressure', min: -4, max: 4, step: 2 },
+      series: [{ name: 'Loudest', points: wave(4) }, { name: 'Loud', points: wave(3, 0.25) }, { name: 'Soft', points: wave(2, 0.5) }, { name: 'Softest', points: wave(1, 0.75) }]
+    } }, '<code>line</code>, four series (the most a line graph can have)');
+    example(figs, { figure: {
+      type: 'distribution', title: 'A normal curve', bands: true, markers: [{ stat: 'mean' }],
+      alt: 'Normal curve. 68 percent of scores fall within 1 standard deviation of the mean, 95 percent within 2 and 99.7 percent within 3.',
+      x: { label: 'Standard deviations from the mean', min: -4, max: 4, step: 1, names: { '-3': '\u22123', '-2': '\u22122', '-1': '\u22121', 0: '0', 1: '+1', 2: '+2', 3: '+3' } },
+      y: { label: 'Number of scores' }, curves: [{ name: 'Scores', mean: 0, sd: 1 }]
+    } }, '<code>distribution</code>: a curve with <code>bands</code> and a <code>markers</code> line');
+    example(figs, { figure: {
+      type: 'distribution', title: 'A skewed distribution', markers: [{ stat: 'mean' }, { stat: 'median' }, { stat: 'mode' }],
+      alt: 'Curve with a long tail on the right. The mode is at the peak, the median is to its right and the mean is farthest right.',
+      x: { label: 'Household income (thousands of dollars)', min: 0, max: 200, step: 50 }, y: { label: 'Number of households' },
+      curves: [{ name: 'Incomes', mean: 75, sd: 40, skew: 1.5 }]
+    } }, '<code>distribution</code>: <code>skew</code>, with the mean, median and mode worked out from the curve');
+    example(figs, { figure: {
+      type: 'distribution', title: 'Two sections of a test', markers: [{ x: 86, text: '86' }],
+      alt: 'Two normal curves centered on 78. Section 1 is tall and narrow; Section 2 is low and wide. A line marks a score of 86.',
+      x: { label: 'Score', min: 30, max: 120, step: 10 }, y: { label: 'Number of students' },
+      curves: [{ name: 'Section 1', mean: 78, sd: 4 }, { name: 'Section 2', mean: 78, sd: 14 }]
+    } }, '<code>distribution</code>: two curves on one figure, and a line at a score');
+    example(figs, { figure: {
+      type: 'distribution', title: 'A bimodal distribution', alt: 'Curve with two peaks, one near 55 and a taller one near 85.',
+      x: { label: 'Score', min: 30, max: 110, step: 10 }, y: { label: 'Number of students' },
+      curves: [{ name: 'Scores', peaks: [{ mean: 55, sd: 6, share: 2 }, { mean: 85, sd: 6, share: 3 }] }]
+    } }, '<code>distribution</code>: <code>peaks</code>');
+    example(figs, { figure: {
+      type: 'distribution', title: 'Points per game', alt: 'Histogram for two players. One scores between 13 and 17 in every game; the other from under 5 to over 25.',
+      x: { label: 'Points', min: 0, max: 30, step: 5 }, y: { label: 'Games', min: 0, max: 12, step: 2 }, bins: { from: 0, width: 5 },
+      series: [{ name: 'Player A', counts: [0, 0, 5, 7, 0, 0] }, { name: 'Player B', counts: [2, 2, 2, 2, 2, 2] }]
+    } }, '<code>distribution</code>: a histogram (<code>bins</code>), two series');
+    example(figs, { figure: {
+      type: 'distribution', title: 'Quiz scores and their curve', alt: 'Histogram of 40 quiz scores from 1 to 10, highest at 6, with a normal curve over it.',
+      x: { label: 'Score', min: 0, max: 11, step: 1 }, y: { label: 'Students', min: 0, max: 10, step: 2 }, bins: { from: 0.5, width: 1 },
+      series: [{ name: 'Students', counts: [0, 1, 3, 5, 8, 9, 7, 4, 2, 1] }], curves: [{ name: 'Normal curve', mean: 5.8, sd: 1.8 }]
+    } }, '<code>distribution</code>: a histogram with a curve over it');
+    example(imgs, { image: { src: './samples/diagram.svg', alt: 'Flowchart: Encoding leads to Storage, which leads to Retrieval.', caption: 'A caption, when an image has one' } },
+      'A diagram: an SVG file, with labels');
+    example(imgs, { status: 'draft', terms: [], image: { src: './samples/scene.webp', alt: 'A tree on a hill under the sun.' } },
+      'A scene image: a WebP file, without words (here a term visual that is a draft)');
   }
 
   // Finished results example: a made-up 10-question quiz, Easy and Hard kept separately

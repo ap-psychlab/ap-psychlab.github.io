@@ -98,6 +98,9 @@
   --ph2: #E9DFD1;
   --ph-icon: #B5A08A;
 
+  /* Behind an image file (a diagram or picture with a clear background): light in both modes */
+  --image-panel: #F3EADC;
+
   /* Shadows */
   --shadow: 0 1px 2px rgba(0, 0, 0, .06);
   --shadow-pop: 0 8px 24px rgba(59, 42, 32, .18);  /* popovers and modals */
@@ -146,6 +149,7 @@
   --ph1: #252930;
   --ph2: #2B2F38;
   --ph-icon: #5D6270;
+  --image-panel: #DCDEE3;
 
   --shadow: 0 1px 2px rgba(0, 0, 0, .3);
   --shadow-pop: 0 8px 24px rgba(0, 0, 0, .5);

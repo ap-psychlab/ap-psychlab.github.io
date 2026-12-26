@@ -9,11 +9,14 @@
 <link rel="apple-touch-icon" href="../shared/apple-touch-icon.png">
 <link rel="stylesheet" href="../shared/theme.css">
 <link rel="stylesheet" href="../shared/results.css">
+<link rel="stylesheet" href="../shared/question-extras.css">
 <link rel="stylesheet" href="style.css">
 <script src="../shared/data/topics.js" defer></script>
 <script src="../shared/data/interactives.js" defer></script>
 <script src="../shared/ui.js" defer></script>
 <script src="../shared/results.js" defer></script>
+<script src="../shared/figures.js" defer></script>
+<script src="../shared/visuals.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
@@ -32,6 +35,7 @@
     <a href="#layout">Layout &amp; spacing</a>
     <a href="#motion">Motion</a>
     <a href="#ui">Site bar, title bar &amp; controls</a>
+    <a href="#visuals">Figures &amp; images</a>
     <a href="#a11y">Accessibility</a>
   </nav>
 
@@ -80,6 +84,7 @@
       ph1|Card image placeholder
       ph2|Card image placeholder stripes
       ph-icon|Placeholder icon"></div>
+      image-panel|Behind an image file, in both modes
     <p class="hint"><code>--sitebar-line</code> (borders in the site bar) and <code>--net-line</code> (network lines) are see-through white.</p>
 
     <h3>Text on fills</h3>
@@ -514,6 +519,27 @@
       <li>The results icon (a clock with a back arrow, "Your results") is first in the title bar's tools, only in activities that keep results. It's hidden when storage is blocked.</li>
       <li>A run is recorded automatically when it reaches its end (<code>results.finish</code>), never when it's quit midway and never under <code>?seed</code> or <code>?dev</code>. Bests and counts are split by setting (here Easy and Hard), not by course.</li>
       <li>The window lists bests, counts and past attempts (newest first, at most 50), "Saved only on this device." and Clear history…, which asks first with <code>APPSYCH_UI.confirm</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ============ FIGURES & IMAGES ============ -->
+  <section id="visuals" class="sg">
+    <h2>Figures &amp; images</h2>
+    <p class="hint">A figure is a graph drawn on the page from data (<code>shared/figures.js</code>). An image is a file in <code>shared/images/</code>. Pages show either one with <code>APPSYCH_VISUALS.mount(container, item)</code>, where the item is a question or a term visual. The graphs here use made-up numbers.</p>
+    <h3>Figures</h3>
+    <div class="vis-grid" id="sgFigures"></div>
+    <ul class="notes">
+      <li>A series differs from the others by its pattern, marker or dashes as well as its color.</li>
+      <li>Region names that don't fit (a narrow window) become numbers with a key below the graph.</li>
+      <li>Every figure has alt text and a "Show data as a table" toggle.</li>
+    </ul>
+    <h3>Images</h3>
+    <div class="vis-grid" id="sgImages"></div>
+    <ul class="notes">
+      <li>Images are square, with dark lines and labels, and sit on <code>--image-panel</code>, which stays light in dark mode.</li>
+      <li>A click or tap opens the image large; Escape, the close button or another click closes it. The page's own keys wait meanwhile, and clocks keep running.</li>
+      <li>An SVG's words are drawn as shapes, because an SVG file can't use the page's fonts.</li>
+      <li>A term visual that is a draft shows only with <code>?dev</code>, marked "Draft".</li>
     </ul>
   </section>
 
