@@ -913,7 +913,7 @@ window.APPSYCH_QUESTIONS = [
     id: "q-confirmation-bias-1",
     status: "draft",
     term: "confirmation-bias",
-    ced: ["0.4", "4.2.B.1"], groups: ["research-bias", "attitudes"],
+    ced: ["0.4", "4.2.B.1"], groups: ["research-bias", "attitudes", "thinking"],
     difficulty: 2,
     stem: "Coach Ramírez believes left-handed pitchers get more nervous under pressure. Over the season, he remembers every time a left-hander walked a batter in a close game but forgets the same mistakes made by right-handers. Coach Ramírez is showing",
     choices: ["confirmation bias", "hindsight bias", "overconfidence", "experimenter bias"],

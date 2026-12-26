@@ -114,7 +114,7 @@ window.APPSYCH_TOPIC_PICKER = (function () {
       return t.courses ? TOPICS.termInCourse(t, course) : true;
     }
     function isUnitExam(x, groupIds) {
-      return isQuestion(x) ? TOPICS.isUnitTestQuestion(x, course) : TOPICS.isUnitTestTerm(termOf(x), course, groupIds);
+      return isQuestion(x) ? TOPICS.isUnitTestQuestion(x, course, groupIds) : TOPICS.isUnitTestTerm(termOf(x), course, groupIds);
     }
 
     var courseItems = [], examAvailable = false, UNITS = {};

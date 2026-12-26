@@ -37,7 +37,8 @@
  *   Unit Exam Terms: a term's unitTest lists "ap" (every group the term is in) or "ap:group-id"
  *   (only where it falls in that group). A question is a unit exam question if its term and its
  *   answer's term are both Unit Exam Terms for the course (for group-limited entries, the
- *   question's own groups for the course must include that group).
+ *   question's own groups for the course must include that group, and it must be one of the
+ *   chosen topics when topics are chosen).
  * Term and question lookups go through terms() / questions() / getTerm(), which skip retired
  * items (status "omitted") and return draft and active items alike, so games never read the
  * banks directly. The term helpers read
@@ -446,16 +447,18 @@ window.APPSYCH_TOPICS = (function () {
     if (g === "all" || !groupIds) return true;
     return g.some(function (id) { return groupIds.indexOf(id) >= 0; });
   }
-  function isUnitTestQuestion(q, courseId) {
+  // With groupIds (the chosen topics), a group-limited entry counts only through a chosen group.
+  function isUnitTestQuestion(q, courseId, groupIds) {
     if (!questionInCourse(q, courseId)) return false;
-    var ids = [q.term], a = answerTerm(q);
+    var ids = [q.term], a = answerTerm(q), mine = groupsOf(q, courseId);
     if (a && a !== q.term) ids.push(a);
     return ids.every(function (id) {
       var g = unitTestGroups(termMap()[id], courseId);
       if (!g) return false;
       if (g === "all") return true;
-      var mine = groupsOf(q, courseId);
-      return g.some(function (gid) { return mine.indexOf(gid) >= 0; });
+      return g.some(function (gid) {
+        return mine.indexOf(gid) >= 0 && (!groupIds || groupIds.indexOf(gid) >= 0);
+      });
     });
   }
 
