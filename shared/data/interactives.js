@@ -301,8 +301,8 @@ window.APPSYCH_INTERACTIVES = [
     review: true,
     template: "stage",
     type: "class-game",
-    status: "unlisted",
-    image: "assets/card.webp", alt: "A quiz board with four team panels and rows of point tiles from 100 to 500, one 300 tile glowing gold.",
+    status: "listed",
+    image: "assets/card.webp", alt: "A quiz board with six colored columns of point tiles from 100 to 500, one orange 300 tile lifting out in a golden glow.",
     howTo: [
       "Choose the topics, and whether the board has terms, questions or both. Teams pick a topic and a point value. A term shows its clue, plus an example at 100 to 300 points; harder questions are worth more.",
       "One team can answer at a time, or every team at once. With wrong answers losing points, mark a team wrong before you reveal the answer so another team can try.",
