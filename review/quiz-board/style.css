@@ -6,6 +6,16 @@
 .setup { display: grid; gap: 16px; margin-bottom: 16px; }
 .setup h2 { margin-bottom: 0; }
 .setup .row { margin-bottom: 0; }
+/* What's on the board on the left, teams and options on the right */
+.setup-cols, .setup-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+@media (min-width: 1000px) {
+  .setup-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+}
+.setup .segmented { max-width: 440px; margin: 0; }
+.setup .segmented[hidden] { display: none; }
+.course-name { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--heading); }
+.exam-line { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.exam-line .opt:has(input:disabled) { opacity: .6; cursor: default; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend, .legend { display: block; font-weight: 700; color: var(--heading); margin-bottom: 8px; padding: 0; }
 .field-note { margin: 8px 0 0; font-size: .9rem; color: var(--text); }
@@ -16,7 +26,7 @@ legend, .legend { display: block; font-weight: 700; color: var(--heading); margi
 
 .names {
   list-style: none; margin: 12px 0 0; padding: 0;
-  display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 }
 .names li { display: flex; align-items: center; gap: 8px; }
 .names input {
@@ -51,6 +61,8 @@ legend, .legend { display: block; font-weight: 700; color: var(--heading); margi
 .tb.c5 { border-color: var(--blue); }
 
 /* ---------- Scoreboard ---------- */
+.game-info { margin: 0 0 4px; font-size: .95rem; line-height: 1.3; color: var(--text); }
+.game-info strong { color: var(--heading); }
 .scores {
   list-style: none; margin: 0 0 16px; padding: 0;
   display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -95,14 +107,20 @@ legend, .legend { display: block; font-weight: 700; color: var(--heading); margi
 .cell { display: flex; }
 .tile {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  /* Five rows share the height left under the site bar, title bar, scores and buttons (about
-     560px with 4 teams), so the board fits a 1366×768 window without scrolling */
+  /* Five rows share the height left under the site bar, title bar, one row of scores and the buttons
+     (about 560px), so the board fits a 1366×768 window without scrolling */
   min-height: clamp(44px, calc((100vh - 560px) / 5), 104px); padding: 4px; cursor: pointer;
   background: var(--card); color: var(--heading);
   border: 2px solid var(--border); border-radius: var(--radius-btn);
   font: 700 clamp(1.3rem, min(1rem + 1.5vw, 4.4vh), 2.4rem)/1 var(--font-body);
   font-variant-numeric: lining-nums tabular-nums;
   transition: border-color .15s, background-color .15s;
+}
+.tkind { display: inline-flex; align-items: center; gap: 4px; font-size: clamp(.85rem, .75rem + .25vw, 1.05rem); font-weight: 400; color: var(--text); }
+.tkind .glyph svg { stroke-width: 2.2; }
+/* A short, wide window has room for the label beside the points, not under them */
+@media (max-height: 900px) and (min-width: 1000px) {
+  .tile:not(.used) { flex-direction: row; gap: 10px; }
 }
 .tile:hover { border-color: var(--btn); background: var(--bg-alt); }
 .tile:focus-visible { outline-offset: 1px; }
@@ -144,6 +162,9 @@ legend, .legend { display: block; font-weight: 700; color: var(--heading); margi
   margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px;
   font-size: clamp(1.1rem, .9rem + .7vw, 1.6rem);
 }
+.qwhat { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.qkind { font: 700 clamp(.9rem, .8rem + .4vw, 1.2rem) var(--font-body); color: var(--text); }
+.qkind .glyph { margin-right: 4px; }
 .qb-head .pts { font-family: var(--font-body); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
 .qb-foot { border-top: 1px solid var(--border); max-height: 55%; overflow-y: auto; }
 .qb-foot .row { margin-bottom: 0; }
@@ -154,6 +175,13 @@ legend, .legend { display: block; font-weight: 700; color: var(--heading); margi
   margin: 0 0 16px; color: var(--heading); white-space: pre-line;
   font-size: clamp(1.2rem, .95rem + 1.25vw, 2.1rem); line-height: 1.35;
 }
+/* A term: the ask, its clue (the stem) and an example; after the reveal, its name */
+.ask { margin: 0 0 4px; font-size: clamp(1rem, .9rem + .5vw, 1.35rem); color: var(--text); }
+.example { margin: 0 0 16px; font-size: clamp(1.05rem, .9rem + .8vw, 1.6rem); line-height: 1.35; color: var(--heading); }
+.term-name { font-size: 1.25em; font-weight: 700; }
+.also { display: block; font-size: .8em; }
+.term-pics { font-size: clamp(1rem, .9rem + .3vw, 1.2rem); }
+.term-pics .q-figure { margin-top: 0; }
 /* Figures scale with the projected text (figures use em sizes) */
 .q-figure { font-size: clamp(1rem, .8rem + .7vw, 1.5rem); }
 .choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -193,7 +221,7 @@ button.choice:hover { border-color: var(--btn); }
 /* "Terms used in this question": a card on the right once the answer is shown (stacks below on narrow screens) */
 .qb-body .term-help { font-size: clamp(1rem, .9rem + .3vw, 1.2rem); }
 @media (min-width: 1000px) {
-  .qb-body:has(> .term-help:not([hidden])) {
+  .qb-body:has(> aside:not([hidden])) {
     display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start;
   }
   .qb-body > .term-help { margin: 0; position: sticky; top: 16px; }

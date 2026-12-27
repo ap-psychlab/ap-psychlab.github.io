@@ -1,25 +1,31 @@
-// Classroom Quiz Board — a team review game run from one computer
-// Questions: ../../shared/data/questions.js through APPSYCH_TOPICS.questions() (skips omitted);
-// the shared topic picker (../../shared/topic-picker.js) keeps only the chosen course's questions
-// and calls updateSetup when the topics or the course change. Columns follow the course's units
-// (APPSYCH_TOPICS.unitsFor). Title bar, ⓘ, sound (the site-wide saved setting) and full screen (whole page, for
-// the projector) come from ../../shared/ui.js. The question view is this page's own <dialog>.
-// URL options: ?groups=research-methods,ethics (class topic groups), ?ced=2.3,2.4 (CED topics,
-// AP only), ?all (Unit Exam Terms Only unchecked). ?dev only affects the site bar's course menu.
+// Classroom Quiz Board — a team review activity run from one computer
+// Questions and terms: ../../shared/data/ through APPSYCH_TOPICS (skips omitted); the shared topic
+// picker (../../shared/topic-picker.js) keeps only the chosen course's and calls updateSetup when the
+// topics or the course change. Columns follow the course's units (APPSYCH_TOPICS.unitsFor). Title bar,
+// ⓘ, sound (the site-wide saved setting) and full screen (whole page, for the projector) come from
+// ../../shared/ui.js. The question view is this page's own <dialog>.
+// URL options: ?tiles=terms or ?tiles=questions (what's on the board; without it, both), and the topic
+// picker's ?groups=research-methods,ethics (class topic groups), ?ced=2.3,2.4 (CED topics, AP only)
+// and ?all (Unit Exam Terms Only unchecked). ?dev only affects the site bar's course menu.
 // Test option: ?seed=<number> deals the same boards every time (never written to the address).
 //
-// Board rules: columns are topic groups with at least MIN_Q questions (up to MAX_COLS, chosen
-// at random). A question tagged with several groups is dealt to one column only. Rows are
-// 100–500 points, matched to difficulty 1–5 where the bank allows; a missing level is filled
-// with the nearest question, and columns with fewer than five questions leave blank cells.
+// Board rules: columns are topic groups with at least MIN_ITEMS terms or questions (up to MAX_COLS,
+// chosen at random). An item in several groups is dealt to one column only. Rows are 100–500 points.
+// With both kinds, two or three of a column's tiles are questions and the rest terms; a topic short
+// of one kind gets more of the other. Questions go where their difficulty (1–5) fits best. A term
+// shows its clue and an example at 100–300 and only its clue at 400–500; one whose example names it
+// goes to the 400–500 rows, or shows only its clue. A term that answers a question on the board isn't
+// dealt. Columns with fewer than five items leave blank cells.
 (function () {
   "use strict";
 
   const TOPICS = window.APPSYCH_TOPICS;
   const UI = window.APPSYCH_UI;
-  const BANK = TOPICS ? TOPICS.questions() : [];
+  const QUESTIONS = TOPICS ? TOPICS.questions() : [];
+  const TERMS = TOPICS ? TOPICS.terms().filter((t) => t.clue) : [];
+  const isQ = (x) => Array.isArray(x.choiceRefs);   // a question, not a term
   const PICKER = window.APPSYCH_TOPIC_PICKER;
-  const MAX_COLS = 6, ROWS = 5, MIN_Q = 3, MAX_TEAMS = 12, STEP = 100;
+  const MAX_COLS = 6, ROWS = 5, MIN_ITEMS = 3, EASY_ROWS = 3, MAX_TEAMS = 12, STEP = 100;
   const LETTERS = ["A", "B", "C", "D"];
 
   // ---------- Helpers ----------
@@ -59,9 +65,9 @@
     return b;
   }
 
-  if (!BANK.length || !TOPICS || !PICKER) {
+  if (!TOPICS || !PICKER || !QUESTIONS.length || !TERMS.length) {
     const note = $("setupNote");
-    note.textContent = "The question bank didn't load. Check that shared/data/questions.js, topics.js, and shared/topic-picker.js exist.";
+    note.textContent = "The terms and questions didn't load. Check that shared/data/terms.js, questions.js and topics.js, and shared/topic-picker.js exist.";
     note.classList.add("warn");
     $("startBtn").disabled = true;
     $("topicsBtn").disabled = true;
@@ -112,83 +118,153 @@
     });
   }
 
+  // ---------- Terms ----------
+  // Does the term's example give it away: its name, an alias, or a root of a word in them?
+  const SMALL = new Set("a i an the of and or in to vs for with from on by at as is it be not no non".split(" "));
+  function namedInExample(t) {
+    const text = (t.examples[0] || "").toLowerCase();
+    return !text || [t.term].concat(t.aliases || []).some((name) =>
+      name.toLowerCase().replace(/[’']s\b/g, "").split(/[^a-zà-ÿ0-9]+/).some((w) => {
+        if (!w || SMALL.has(w)) return false;
+        const root = w.length < 4 ? w + "\\b" : /ing$/.test(w) && w.length > 6 ? w.slice(0, -3).slice(0, 5) : w.slice(0, w.length > 6 ? 5 : 4);
+        return new RegExp("(^|[^a-zà-ÿ])" + root).test(text);
+      }));
+  }
+  function termHint(t) {
+    const n = t.term.split(/\s+/).length;
+    return plural(n, "word", "words") + (n > 1 ? ". The first starts with " : ", starting with ") + t.term.replace(/^[^A-Za-z0-9]+/, "")[0].toUpperCase() + ".";
+  }
+
   // ---------- Building a board ----------
-  // Returns { cols: [{ id, name, cells: [tile|null x ROWS] }], tiles, eligible, skipped }
-  function buildBoard(pool, topics, seen) {
-    // Class topics: a question counts only for its groups that are also checked. CED topics
+  // kinds: "both", "terms" or "questions". Returns { course, exam, cols: [{ id, name, cells: [tile|null
+  // x ROWS] }], tiles, eligible, skipped }; tile = { kind: "q"|"t", item, points, col, row, cat, used,
+  // winner, btn, order (a question's choices, shuffled), example (a term's, shown with its clue) }
+  function buildBoard(pool, topics, seen, kinds) {
+    if (kinds !== "both") pool = pool.filter((x) => isQ(x) === (kinds === "questions"));
+    // Class topics: an item counts only for its groups that are also checked. CED topics
     // (no groups to check): it counts for each of its groups in the course, but a group is a
-    // column only if some chosen question is in that group alone, so a question that is also
+    // column only if some chosen item is in that group alone, so a question that is also
     // tagged elsewhere (e.g. a perspective also under disorders) doesn't add that other column.
     const checked = topics && topics.view === "groups" ? new Set(topics.ids) : null;
     const ced = topics && topics.view === "ced";
     const groups = [];
     let skipped = 0;
     const course = UI ? UI.course.get() : TOPICS.defaultCourse;
+    const byGroup = new Map();
+    pool.forEach((x) => {
+      const gs = TOPICS.groupsOf(x, course);
+      gs.forEach((g) => {
+        if (!byGroup.has(g)) byGroup.set(g, { items: [], alone: false });
+        byGroup.get(g).items.push(x);
+        if (gs.length === 1) byGroup.get(g).alone = true;
+      });
+    });
     const done = new Set();
     TOPICS.unitsFor(course).forEach((u) => u.groups.forEach((g) => {
       if (done.has(g.id)) return;
       done.add(g.id);
       if (checked && !checked.has(g.id)) return;
-      const qs = pool.filter((q) => TOPICS.inGroups(q, [g.id], course));
-      if (ced && !qs.some((q) => TOPICS.groupsOf(q, course).length === 1)) return;
-      if (qs.length >= MIN_Q) groups.push({ g: g, order: groups.length, qs: qs, own: [] });
-      else if (qs.length) skipped++;
+      const has = byGroup.get(g.id);
+      if (!has || (ced && !has.alone)) return;
+      if (has.items.length >= MIN_ITEMS) groups.push({ g: g, order: groups.length, items: has.items, qs: [], ts: [] });
+      else skipped++;
     }));
 
-    // Deal each question to one column: the eligible column that has the fewest so far
+    // Deal each item to one column: the eligible column that has the fewest of its kind so far
     function deal(cols) {
-      cols.forEach((c) => { c.own = []; });
+      cols.forEach((c) => { c.qs = []; c.ts = []; });
       const owners = new Map();
-      cols.forEach((c) => c.qs.forEach((q) => { if (!owners.has(q)) owners.set(q, []); owners.get(q).push(c); }));
+      cols.forEach((c) => c.items.forEach((x) => { if (!owners.has(x)) owners.set(x, []); owners.get(x).push(c); }));
       shuffle(Array.from(owners)).sort((a, b) => a[1].length - b[1].length).forEach((e) => {
+        const own = isQ(e[0]) ? "qs" : "ts";
         let best = e[1][0];
-        e[1].forEach((c) => { if (c.own.length < best.own.length) best = c; });
-        best.own.push(e[0]);
+        e[1].forEach((c) => { if (c[own].length < best[own].length) best = c; });
+        best[own].push(e[0]);
       });
     }
+    const size = (c) => c.qs.length + c.ts.length;
     const spare = shuffle(groups);
     const chosen = spare.splice(0, MAX_COLS);
     for (;;) {
       deal(chosen);
-      const thin = chosen.filter((c) => c.own.length < MIN_Q).sort((a, b) => a.own.length - b.own.length)[0];
+      const thin = chosen.filter((c) => size(c) < MIN_ITEMS).sort((a, b) => size(a) - size(b))[0];
       if (!thin) break;
       chosen.splice(chosen.indexOf(thin), 1);          // sharing left it too short; try another topic
       if (spare.length) chosen.push(spare.shift());
     }
     chosen.sort((a, b) => a.order - b.order);
 
+    // Questions first: a different difficulty each if possible, new questions before repeats
+    const fresh = (list) => shuffle(list).sort((a, b) => (seen.has(a.id) ? 1 : 0) - (seen.has(b.id) ? 1 : 0));
+    function addQuestion(c) {
+      const cost = (q) => (c.picked.some((p) => p.difficulty === q.difficulty) ? 2 : 0) + (seen.has(q.id) ? 1 : 0);
+      let best = 0;
+      c.left.forEach((q, i) => { if (cost(q) < cost(c.left[best])) best = i; });
+      c.picked.push(c.left.splice(best, 1)[0]);
+    }
+    chosen.forEach((c) => {
+      c.left = fresh(c.qs);
+      c.picked = [];
+      const n = kinds === "both" ? 2 + Math.floor(rnd() * 2) : ROWS;
+      while (c.picked.length < n && c.left.length) addQuestion(c);
+    });
+    // Then terms, except the ones that answer a question on the board; a column still short of five
+    // takes more questions
+    const answers = new Set();
+    const note = (q) => { answers.add(q.term); answers.add(TOPICS.answerTerm(q)); };
+    chosen.forEach((c) => c.picked.forEach(note));
+    const free = (c) => c.ts.filter((t) => !answers.has(t.id));
+    for (let again = true; again;) {
+      again = false;
+      chosen.forEach((c) => {
+        if (c.left.length && c.picked.length + free(c).length < ROWS && c.picked.length < ROWS) {
+          addQuestion(c);
+          note(c.picked[c.picked.length - 1]);
+          again = true;
+        }
+      });
+    }
+
     const tiles = [];
     const cols = chosen.map((c, ci) => {
-      // Up to five questions: one per difficulty level if possible, new questions before repeats
-      const left = shuffle(c.own).sort((a, b) => (seen.has(a.id) ? 1 : 0) - (seen.has(b.id) ? 1 : 0));
-      const picked = [];
-      for (let d = 1; d <= ROWS; d++) {
-        const i = left.findIndex((q) => q.difficulty === d);
-        if (i >= 0) picked.push(left.splice(i, 1)[0]);
-      }
-      while (picked.length < ROWS && left.length) picked.push(left.shift());
-      picked.sort((a, b) => (a.difficulty || 3) - (b.difficulty || 3));
-
-      // Rows: easy to hard, each as close to its difficulty as the column allows
-      let rows = null, bestCost = Infinity;
-      for (let mask = 0; mask < (1 << ROWS); mask++) {
-        const r = [];
-        for (let i = 0; i < ROWS; i++) if (mask & (1 << i)) r.push(i);
-        if (r.length !== picked.length) continue;
-        const cost = r.reduce((sum, row, i) => sum + Math.abs((picked[i].difficulty || 3) - (row + 1)), 0);
-        if (cost < bestCost) { bestCost = cost; rows = r; }
-      }
       const cells = new Array(ROWS).fill(null);
-      picked.forEach((q, i) => {
-        const order = [0, 1, 2, 3];
-        const t = { q: q, order: q.shuffle === false ? order : shuffle(order), points: (rows[i] + 1) * STEP,
-          col: ci, row: rows[i], cat: c.g.name, used: false, winner: null, btn: null };
-        cells[rows[i]] = t;
-        tiles.push(t);
+      const put = (row, t) => {
+        cells[row] = Object.assign(t, { points: (row + 1) * STEP, col: ci, row: row, cat: c.g.name, used: false, winner: null, btn: null });
+      };
+      // Questions, easy to hard, each as close to the row of its difficulty as the column allows
+      const picked = c.picked.sort((a, b) => (a.difficulty || 3) - (b.difficulty || 3));
+      let rows = [], bestCost = Infinity;
+      for (let mask = 0; mask < (1 << ROWS); mask++) {
+        const rs = [];
+        for (let i = 0; i < ROWS; i++) if (mask & (1 << i)) rs.push(i);
+        if (rs.length !== picked.length) continue;
+        const cost = rs.reduce((sum, row, i) => sum + Math.abs((picked[i].difficulty || 3) - (row + 1)), 0);
+        if (cost < bestCost) { bestCost = cost; rows = rs; }
+      }
+      picked.forEach((q, i) => put(rows[i], questionTile(q)));
+      // Terms in the other rows; those whose example names them last, where only the clue shows
+      const open = cells.map((x, i) => i).filter((i) => !cells[i]);
+      const rest = fresh(free(c));
+      const terms = rest.splice(0, open.length).map((t) => ({ t: t, named: namedInExample(t) }))
+        .sort((a, b) => (a.named ? 1 : 0) - (b.named ? 1 : 0));
+      terms.forEach((x, i) => {
+        if (x.named && open[i] < EASY_ROWS) {
+          const j = rest.findIndex((t) => !namedInExample(t) && seen.has(t.id) === seen.has(x.t.id));
+          if (j >= 0) { x.t = rest[j]; x.named = false; rest.splice(j, 1); }
+        }
+        put(open[i], termTile(x.t, open[i]));
       });
+      cells.forEach((t) => { if (t) tiles.push(t); });
       return { id: c.g.id, name: c.g.name, cells: cells };
     });
-    return { cols: cols, tiles: tiles, eligible: groups.length, skipped: skipped };
+    return { course: course, exam: picker.unitExam(), cols: cols, tiles: tiles, eligible: groups.length, skipped: skipped };
+  }
+  function questionTile(q) {
+    const order = [0, 1, 2, 3];
+    return { kind: "q", item: q, order: q.shuffle === false ? order : shuffle(order) };
+  }
+  function termTile(t, row) {
+    return { kind: "t", item: t, example: row < EASY_ROWS && !namedInExample(t) };
   }
 
   // ---------- Setup ----------
@@ -196,17 +272,45 @@
   for (let i = 0; i < MAX_TEAMS; i++) names.push("");
   let teamCount = 4;
   let pending = null;            // the board Start game will use
-  const seen = new Set();        // question ids already dealt this session
+  const seen = new Set();        // ids of questions and terms already dealt this session
+  const KINDS = ["terms", "questions", "both"];
+  let kinds = (function () {     // what's on the board
+    const m = /[?&]tiles=([a-z]+)/.exec(location.search);
+    return m && KINDS.includes(m[1]) ? m[1] : "both";
+  })();
+  const courseName = (id) => (TOPICS.getCourse(id) || { name: id }).name;
 
   const picker = PICKER.create({
-    items: BANK,
-    noun: ["question", "questions"],
+    items: QUESTIONS.concat(TERMS),
+    noun: ["term or question", "terms and questions"],
     openButton: $("topicsBtn"),
-    summary: $("topicSummary"),
-    intro: "Each topic with at least 3 questions can become a column of the board.",
+    intro: "Each topic with at least " + MIN_ITEMS + " terms or questions can become a column of the board.",
     onChange: updateSetup
   });
-  const newBoard = () => buildBoard(picker.pool(), picker.topics(), seen);
+  const newBoard = () => buildBoard(picker.pool(), picker.topics(), seen, kinds);
+  // "16 terms and 14 questions", leaving out a kind there is none of
+  function mix(terms, questions) {
+    return [terms ? plural(terms, "term", "terms") : "", questions ? plural(questions, "question", "questions") : ""].filter(Boolean).join(" and ") || "nothing";
+  }
+
+  // A .segmented strip: its buttons' data-v values; pick(v) runs on a press
+  function press(id, v) { $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false")); }
+  function segmented(id, pick) {
+    $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) pick(b.dataset.v); });
+  }
+  segmented("kindSeg", (v) => {
+    if (v === kinds) return;
+    kinds = v;
+    const params = location.search.replace(/^\?/, "").split("&").filter((p) => p && !/^tiles(=|$)/.test(p));
+    if (kinds !== "both") params.push("tiles=" + kinds);
+    try {
+      history.replaceState(null, "", location.pathname + (params.length ? "?" + params.join("&") : "") + location.hash);
+    } catch (err) { /* some browsers block this on file:// pages */ }
+    updateSetup();
+  });
+  segmented("courseSeg", (v) => { if (UI) UI.course.set(v); });   // the picker then runs updateSetup
+  $("examBox").addEventListener("change", () => picker.setExam($("examBox").checked));
+
 
   function renderNames() {
     $("teamCount").textContent = plural(teamCount, "team", "teams");
@@ -231,19 +335,49 @@
   $("lessBtn").addEventListener("click", () => { if (teamCount > 1) { teamCount--; renderNames(); } });
   $("moreBtn").addEventListener("click", () => { if (teamCount < MAX_TEAMS) { teamCount++; renderNames(); } });
 
+  // The parts of the setup that follow the course and the topics
+  function renderChoices() {
+    const id = UI ? UI.course.get() : TOPICS.defaultCourse, name = courseName(id);
+    const offered = UI ? UI.course.offered() : [];
+    const seg = $("courseSeg");
+    seg.hidden = offered.length < 2;
+    $("courseName").hidden = offered.length > 1;
+    $("courseName").textContent = name;
+    if (seg.children.length !== offered.length) {
+      seg.innerHTML = "";
+      offered.forEach((c) => { const b = el("button", null, c.name); b.type = "button"; b.dataset.v = c.id; seg.appendChild(b); });
+    }
+    press("courseSeg", id);
+    press("kindSeg", kinds);
+    $("startBtn").textContent = "Start " + name + " game";
+
+    const pool = picker.pool(), qs = pool.filter(isQ).length;
+    $("topicSummary").textContent = picker.label() + " · " + mix(kinds === "questions" ? 0 : pool.length - qs, kinds === "terms" ? 0 : qs);
+    const exam = picker.exam();
+    $("examBox").checked = exam.on && exam.available;
+    $("examBox").disabled = !exam.available;
+    const why = !exam.available ? "No Unit Exam Terms are marked for " + name + " yet, so everything in the chosen topics is used."
+      : exam.on && !exam.used ? "The chosen topics have no Unit Exam Terms, so everything in them is used." : "";
+    $("examNote").textContent = why;
+    $("examNote").hidden = !why;
+  }
+
   function updateSetup() {
+    renderChoices();
     pending = newBoard();
     const note = $("setupNote");
     const n = pending.cols.length;
+    const what = kinds === "both" ? "terms or questions" : kinds;
     let text;
     if (n < 2) {
-      text = "A board needs at least 2 topics with " + MIN_Q + " or more questions each. " +
+      text = "A board needs at least 2 topics with " + MIN_ITEMS + " or more " + what + " each. " +
         (pending.eligible === 1 ? "Only 1 of the chosen topics has enough" : "None of the chosen topics have enough") +
-        ". Choose more topics.";
+        ". Choose more topics" + (kinds === "questions" ? " or add terms" : "") + ".";
     } else {
-      text = "Board: " + n + " topics, " + plural(pending.tiles.length, "question", "questions") + ".";
+      const qs = pending.tiles.filter((t) => t.kind === "q").length;
+      text = "Board: " + n + " topics with " + mix(pending.tiles.length - qs, qs) + ".";
       if (pending.eligible > n) text += " " + n + " of " + pending.eligible + " topics were chosen at random.";
-      if (pending.skipped) text += " " + plural(pending.skipped, "topic", "topics") + " with fewer than " + MIN_Q + " questions " + (pending.skipped === 1 ? "was" : "were") + " left out.";
+      if (pending.skipped) text += " " + plural(pending.skipped, "topic", "topics") + " with fewer than " + MIN_ITEMS + " " + what + " " + (pending.skipped === 1 ? "was" : "were") + " left out.";
     }
     note.textContent = text;
     note.classList.toggle("warn", n < 2);
@@ -277,8 +411,10 @@
     G.history = [];
     G.pick = 0;
     G.teams.forEach((t) => { t.score = 0; });
-    board.tiles.forEach((t) => seen.add(t.q.id));
+    board.tiles.forEach((t) => seen.add(t.item.id));
     show("game");
+    $("gameCourse").textContent = courseName(board.course);
+    $("gameExam").textContent = board.exam ? " · Unit Exam Terms Only" : "";
     renderBoard();
     renderScores();
     updateTools();
@@ -333,8 +469,20 @@
   }
 
   // ---------- Board ----------
+  const KIND = { t: "Term", q: "Question" };
+  const KIND_ICON = {
+    t: '<svg viewBox="0 0 24 24"><path d="M3.5 3.5h8l9 9-8 8-9-9z"/><path d="M8 8v.01"/></svg>',
+    q: '<svg viewBox="0 0 24 24"><path d="M7.5 8.5a4.5 4.5 0 1 1 7 3.7c-1.6 1.1-2.5 1.900-2.5 3.8"/><path d="M12 20.5v.01"/></svg>'
+  };
+  function kindTag(t, cls) {
+    const tag = el("span", cls, KIND[t.kind]), icon = el("span", "glyph");
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = KIND_ICON[t.kind];
+    tag.prepend(icon);
+    return tag;
+  }
   function tileLabel(t) {
-    if (!t.used) return t.cat + ", " + t.points + " points";
+    if (!t.used) return t.cat + ", " + t.points + " points, " + KIND[t.kind].toLowerCase();
     return t.cat + ", " + t.points + " points, used, " + (t.winner == null ? "no one scored" : G.teams[t.winner].name + " scored");
   }
   function paintTile(t) {
@@ -349,7 +497,8 @@
       b.appendChild(who);
     } else {
       b.removeAttribute("aria-disabled");
-      b.textContent = String(t.points);
+      b.appendChild(el("span", "tpts", String(t.points)));
+      b.appendChild(kindTag(t, "tkind"));
     }
     b.setAttribute("aria-label", tileLabel(t));
   }
@@ -422,8 +571,8 @@
   const dlg = $("qDialog"), qBody = $("qBody");
   function openTile(t, revealed) {
     if (t.used) { say("That tile has been used."); return; }
-    V = { tile: t, revealed: !!revealed, hint: false, choices: G.opts.choices, miss: new Set(),
-      fb: new Set(revealed ? [t.q.answer] : []) };   // fb: choices whose feedback is open
+    V = { tile: t, revealed: !!revealed, hint: false, choices: t.kind === "q" && G.opts.choices, miss: new Set(),
+      fb: new Set(revealed && t.kind === "q" ? [t.item.answer] : []) };   // fb: choices whose feedback is open
     renderQuestion();
     if (!dlg.open) {
       if (typeof dlg.showModal === "function") dlg.showModal();
@@ -435,10 +584,77 @@
   }
 
   function renderQuestion() {
-    const t = V.tile, q = t.q;
+    const t = V.tile, isTerm = t.kind === "t";
     $("qCat").textContent = t.cat;
+    $("qKind").textContent = "";
+    $("qKind").appendChild(kindTag(t));
     $("qPts").textContent = t.points + " points";
+    $("ask").hidden = !isTerm;
+    if (isTerm) renderTerm(t); else renderAsked(t);
+
+    // Before the reveal: hint, choices, reveal. After: award buttons.
+    $("hintBox").hidden = !V.hint || (isTerm && V.revealed);
+    $("hintBox").textContent = "Hint: " + hintOf(t);
+    $("closeBtn").hidden = V.revealed;
+    $("hintBtn").hidden = V.revealed;
+    $("hintBtn").disabled = V.hint;
+    $("hintBtn").setAttribute("aria-expanded", V.hint ? "true" : "false");
+    $("hintBtn").textContent = V.hint ? "Hint shown" : "Show hint";
+    $("choicesBtn").hidden = isTerm || V.choices;
+    $("revealBtn").hidden = V.revealed;
+    $("askRow").hidden = V.revealed && (isTerm || V.choices);
+    $("awardBox").hidden = !V.revealed;
+    if (V.revealed) renderAward();
+  }
+  const hintOf = (t) => (t.kind === "t" ? termHint(t.item) : t.item.hint);
+  const answerOf = (t) => (t.kind === "t" ? t.item.term : t.item.choices[t.item.answer]);
+  const explanationOf = (t) => (t.kind === "t" ? "Definition: " + t.item.definition : "Explanation: " + t.item.explanation);
+
+  // The chosen answer's box, with its "Correct answer" mark
+  function answerMark() {
+    const tag = el("span", "tag", " Correct answer");
+    tag.prepend(UI.glyph("check"));
+    return tag;
+  }
+
+  // A term: its clue (and example), then its name, definition and any figures or images of it
+  function renderTerm(t) {
+    const m = t.item, list = $("choices"), pics = $("termPics");
+    $("stem").textContent = m.clue;
+    const example = m.examples[0] && (t.example || V.revealed) ? m.examples[0] : "";
+    $("example").hidden = !example;
+    $("example").textContent = example ? "Example: " + example : "";
+    list.innerHTML = "";
+    list.hidden = !V.revealed;
+    list.setAttribute("aria-label", "Answer");
+    if (V.revealed) {
+      const li = el("li"), c = el("div", "choice is-answer"), body = el("span", "cbody");
+      body.appendChild(el("span", "term-name", m.term));
+      if (m.aliases && m.aliases.length) body.appendChild(el("span", "also", "Also called: " + m.aliases.join(", ")));
+      body.appendChild(answerMark());
+      c.appendChild(body);
+      li.appendChild(c);
+      list.appendChild(li);
+    }
+    $("explain").hidden = !V.revealed;
+    $("explain").textContent = V.revealed ? explanationOf(t) : "";
+    if (window.APPSYCH_VISUALS) APPSYCH_VISUALS.mount($("qFigure"), null);
+    if (window.APPSYCH_QUESTION_NOTICE) APPSYCH_QUESTION_NOTICE.mount($("qNotice"), null);
+    if (window.APPSYCH_TERM_HELP) APPSYCH_TERM_HELP.mount($("termHelp"), null, null);
+    const shown = V.revealed && window.APPSYCH_VISUALS ? TOPICS.termVisuals(m.id) : [];
+    if (pics.dataset.of !== m.id || !shown.length) {
+      pics.textContent = "";
+      pics.dataset.of = shown.length ? m.id : "";
+      shown.forEach((v) => { const box = el("div", "q-figure"); pics.appendChild(box); APPSYCH_VISUALS.mount(box, v); });
+    }
+    pics.hidden = !shown.length;
+  }
+
+  function renderAsked(t) {
+    const q = t.item;
     $("stem").textContent = q.stem;
+    $("example").hidden = true;
+    $("termPics").hidden = true;
     if (window.APPSYCH_VISUALS) APPSYCH_VISUALS.mount($("qFigure"), q);
     if (window.APPSYCH_QUESTION_NOTICE) APPSYCH_QUESTION_NOTICE.mount($("qNotice"), q);
 
@@ -446,6 +662,7 @@
     const list = $("choices");
     list.innerHTML = "";
     list.hidden = !V.choices && !V.revealed;
+    list.setAttribute("aria-label", V.choices ? "Answer choices" : "Answer");
     t.order.forEach((orig, pos) => {
       const isAns = orig === q.answer;
       if (!V.choices && !isAns) return;
@@ -473,9 +690,7 @@
       body.appendChild(el("span", null, q.choices[orig]));
       if (V.revealed && isAns) {
         c.classList.add("is-answer");
-        const tag = el("span", "tag", " Correct answer");
-        tag.prepend(UI.glyph("check"));
-        body.appendChild(tag);
+        body.appendChild(answerMark());
       }
       c.appendChild(body);
       li.appendChild(c);
@@ -483,10 +698,8 @@
       list.appendChild(li);
     });
 
-    $("hintBox").hidden = !V.hint;
-    $("hintBox").textContent = "Hint: " + q.hint;
     $("explain").hidden = !V.revealed;
-    $("explain").textContent = V.revealed ? "Explanation: " + q.explanation : "";
+    $("explain").textContent = V.revealed ? explanationOf(t) : "";
     // "Terms used in this question" after the reveal, for the choices on screen
     if (window.APPSYCH_TERM_HELP) {
       const shown = V.revealed ? t.order.map((orig, pos) => ({ letter: LETTERS[pos], orig: orig }))
@@ -494,18 +707,6 @@
       if (shown && !V.choices) shown.forEach((s) => { s.label = "Answer"; });
       APPSYCH_TERM_HELP.mount($("termHelp"), q, shown);
     }
-
-    // Before the reveal: hint, choices, reveal. After: award buttons.
-    $("closeBtn").hidden = V.revealed;
-    $("hintBtn").hidden = V.revealed;
-    $("hintBtn").disabled = V.hint;
-    $("hintBtn").setAttribute("aria-expanded", V.hint ? "true" : "false");
-    $("hintBtn").textContent = V.hint ? "Hint shown" : "Show hint";
-    $("choicesBtn").hidden = V.choices;
-    $("revealBtn").hidden = V.revealed;
-    $("askRow").hidden = V.revealed && V.choices;
-    $("awardBox").hidden = !V.revealed;
-    if (V.revealed) renderAward();
   }
 
   function awardButton(i, miss) {
@@ -545,22 +746,21 @@
   function reveal() {
     if (!V || V.revealed) return;
     V.revealed = true;
-    V.fb.add(V.tile.q.answer);   // the correct answer's feedback starts open
+    if (V.tile.kind === "q") V.fb.add(V.tile.item.answer);   // the correct answer's feedback starts open
     renderQuestion();
     sfx("reveal");
-    const q = V.tile.q;
-    say("Correct answer: " + q.choices[q.answer] + ". " + q.explanation);
+    say("Correct answer: " + answerOf(V.tile) + ". " + explanationOf(V.tile));
     qBody.focus({ preventScroll: true });
   }
   function showHint() {
     if (!V || V.revealed || V.hint) return;
     V.hint = true;
     renderQuestion();
-    say("Hint: " + V.tile.q.hint);
+    say("Hint: " + hintOf(V.tile));
     $("revealBtn").focus({ preventScroll: true });
   }
   function showChoices() {
-    if (!V || V.choices) return;
+    if (!V || V.choices || V.tile.kind === "t") return;
     V.choices = true;
     renderQuestion();
     ($("revealBtn").hidden ? qBody : $("revealBtn")).focus({ preventScroll: true });

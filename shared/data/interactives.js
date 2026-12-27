@@ -294,7 +294,7 @@ window.APPSYCH_INTERACTIVES = [
   {
     id: "quiz-board",
     title: "Classroom Quiz Board",
-    description: "A projector-friendly team game: pick a topic and a point value, answer the question, and keep score for up to 12 teams.",
+    description: "A projector-friendly team game: pick a topic and a point value, answer a question or name a term, and keep score for up to 12 teams.",
     path: "review/quiz-board/",
     courses: ["ap", "dc-intro", "dc-life", "reg"],
     ced: [], groups: [],
@@ -304,7 +304,7 @@ window.APPSYCH_INTERACTIVES = [
     status: "unlisted",
     image: "assets/card.webp", alt: "A quiz board with four team panels and rows of point tiles from 100 to 500, one 300 tile glowing gold.",
     howTo: [
-      "Choose topics and teams, then teams take turns picking a topic and a point value. Harder questions are worth more.",
+      "Choose the topics, and whether the board has terms, questions or both. Teams pick a topic and a point value. A term shows its clue, plus an example at 100 to 300 points; harder questions are worth more.",
       "On the board, arrow keys move between tiles and Enter opens one. In a question: H hint, R reveal, the number keys award a team (for teams 10 to 12, the next three keys along), N no one.",
       "Full screen (top right) fills the projector; keep score for up to 12 teams."
     ]

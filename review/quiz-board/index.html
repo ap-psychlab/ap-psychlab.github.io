@@ -38,11 +38,29 @@
 </header>
 
 <main class="wide">
-  <p class="hint" id="pageHint">A team review activity to run from one computer on a projector. Teams pick a topic and a point value; harder questions are worth more.</p>
+  <p class="hint" id="pageHint">A team review activity to run from one computer on a projector. Teams pick a topic and a point value, then answer a question or name a term from its clue.</p>
 
   <!-- ---------- Setup ---------- -->
   <section class="card setup" id="setup" aria-labelledby="setupH">
     <h2 id="setupH">Set up a game</h2>
+
+    <div class="setup-cols">
+    <div class="setup-col">
+    <div class="field">
+      <span class="legend" id="courseL">Course</span>
+      <p class="course-name" id="courseName"></p>
+      <div class="segmented" id="courseSeg" role="group" aria-labelledby="courseL" hidden></div>
+    </div>
+
+    <div class="field">
+      <span class="legend" id="kindL">On the board</span>
+      <div class="segmented" id="kindSeg" role="group" aria-labelledby="kindL">
+        <button type="button" data-v="terms" aria-pressed="false">Terms</button>
+        <button type="button" data-v="questions" aria-pressed="false">Questions</button>
+        <button type="button" data-v="both" aria-pressed="true">Both</button>
+      </div>
+      <p class="field-note">A term shows its clue, plus an example at 100 to 300 points, and the team names the term.</p>
+    </div>
 
     <div class="field">
       <span class="legend">Topics</span>
@@ -50,9 +68,16 @@
         <span id="topicSummary">All topics</span>
         <button class="btn alt" id="topicsBtn" type="button" aria-haspopup="dialog">Choose topics</button>
       </div>
-      <p class="field-note">Each column of the board is one topic (up to 6, chosen at random if you check more).</p>
+      <div class="exam-line">
+        <label class="opt"><input type="checkbox" id="examBox"><span>Unit Exam Terms Only</span></label>
+        <span data-ui="exam-help"></span>
+      </div>
+      <p class="field-note" id="examNote" aria-live="polite" hidden></p>
+      <p class="field-note">Each column is one topic (up to 6, chosen at random if you check more).</p>
+    </div>
     </div>
 
+    <div class="setup-col">
     <fieldset class="field">
       <legend>Teams</legend>
       <div class="count-line">
@@ -66,9 +91,11 @@
     <fieldset class="field">
       <legend>Options</legend>
       <label class="opt"><input type="checkbox" id="optPenalty"><span>Wrong answers lose points</span></label>
-      <label class="opt"><input type="checkbox" id="optChoices" checked><span>Show answer choices <small>(turn off for open response; choices can still be shown on request)</small></span></label>
+      <label class="opt"><input type="checkbox" id="optChoices" checked><span>Show answer choices to questions <small>(turn off for open response; you can still show them)</small></span></label>
       <label class="opt"><input type="checkbox" id="optPick" checked><span>Mark whose pick it is <small>(the team that last answered correctly)</small></span></label>
     </fieldset>
+    </div>
+    </div>
 
     <p class="setup-note" id="setupNote" aria-live="polite"></p>
     <div class="row">
@@ -78,6 +105,7 @@
 
   <!-- ---------- Game ---------- -->
   <section id="game" aria-label="Quiz board" hidden>
+    <p class="game-info"><strong id="gameCourse"></strong><span id="gameExam"></span></p>
     <ul class="scores" id="scores" aria-label="Scoreboard"></ul>
 
     <div class="board-wrap">
@@ -108,11 +136,13 @@
   <!-- ---------- Question view ---------- -->
   <dialog class="qb-dialog" id="qDialog" aria-labelledby="qHead">
     <div class="qb-head">
-      <h2 id="qHead"><span id="qCat"></span> <span class="pts" id="qPts"></span></h2>
+      <h2 id="qHead"><span class="qwhat"><span id="qCat"></span> <span class="qkind" id="qKind"></span></span> <span class="pts" id="qPts"></span></h2>
     </div>
     <div class="qb-body" id="qBody" tabindex="-1" role="group" aria-labelledby="qHead">
       <div class="q-main">
+        <p class="ask" id="ask" hidden>Which term fits this clue?</p>
         <p class="stem" id="stem"></p>
+        <p class="example" id="example" hidden></p>
         <div class="q-figure" id="qFigure" hidden></div>
         <ol class="choices" id="choices" aria-label="Answer choices"></ol>
         <p class="hint-box" id="hintBox" hidden></p>
@@ -120,6 +150,7 @@
         <p class="q-notice" id="qNotice" hidden></p>
       </div>
       <aside class="card term-help" id="termHelp" aria-label="Terms used in this question" hidden></aside>
+      <aside class="term-pics" id="termPics" aria-label="Figures and images of this term" hidden></aside>
     </div>
     <div class="qb-foot">
       <div class="row" id="askRow">

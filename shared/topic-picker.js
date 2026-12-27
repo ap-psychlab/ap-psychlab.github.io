@@ -29,6 +29,10 @@
  *                      // CED view, { view: "ced", ids: [CED topic codes] }; every enabled one
  *                      // for All topics
  *   picker.unitExam()  // true when the pool is limited to Unit Exam Terms
+ *   picker.exam()      // the Unit Exam Terms Only setting, for a page with a checkbox of its own:
+ *                      // { on: the setting, available: the course has some marked, used: unitExam() }
+ *   picker.setExam(on) // what that checkbox does: changes the setting at once, as Done would (saved,
+ *                      // written to the address, onChange), without asking confirmChange
  *   picker.open(start) // opens the dialog; start (optional) is a selection to begin from instead
  *                      // of the applied one, e.g. preview.sel from an earlier confirmChange
  *
@@ -481,6 +485,12 @@ window.APPSYCH_TOPIC_PICKER = (function () {
       label: label,
       topics: function () { return { view: selection.mode === "ced" ? "ced" : "groups", ids: idsOf(selection) }; },
       unitExam: function () { return result.examUsed; },
+      exam: function () { return { on: selection.exam, available: examAvailable, used: result.examUsed }; },
+      setExam: function (on) {
+        if (selection.exam === !!on) return;
+        apply({ mode: selection.mode, ids: selection.ids, exam: !!on });
+        if (opts.onChange) opts.onChange(result.pool);
+      },
       open: open
     };
   }
