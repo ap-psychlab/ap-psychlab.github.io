@@ -647,6 +647,12 @@
         var ui = Math.sqrt(R * R - hw * hw) + 0.02;
         [-1, 1].forEach(function (s) { f.wbox(ui, back, s * hw, s * (hw + 0.6), 0, Math.max(top, ROUND.NOOK_WALL_H), null); });
         f.wbox(R - 0.05, back, -hw, hw, top, H, null);
+        // the sun's shade: beside the opening the round wall curves in from what continues the opening, and where the two meet the
+        // stone is thinner along the sun's way than the shadow map can tell from no stone, so an unseen block fills the corner
+        [-1, 1].forEach(function (s) {
+          var tall = (op.kind === 'nook' ? ROUND.NOOK_WALL_H : H - 0.4) + 0.05, block = new THREE.BoxGeometry(WING.WALL - 0.02, tall, 0.7);
+          block.translate(s * (hw + 0.01 + WING.WALL / 2), tall / 2 - 0.05, -(op.out - 0.2)); f.shade(block);
+        });
         if (op.kind === 'nook') {
           var T = WING.WALL, W = ROUND.NOOK_WALL_H;
           f.wbox(back, back + T, -hw - T, hw + T, -0.05, W, mat.wall);                                                    // back wall, its foot below the floor's 4 mm
