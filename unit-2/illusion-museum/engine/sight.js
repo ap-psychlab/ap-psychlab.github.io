@@ -45,6 +45,8 @@
      then told the opening's room and the part of the opening in the picture, and works as if looking into that room
      through a portal there. sightShows() says whether a box in a room is in what the last see() found (the
      opening itself, from the museum's side: beyond a wall, nothing is drawn through it).
+   - An opening can be shut by a door of the room that names it (a portal's shut): nothing is looked for through it from
+     inside that room meanwhile. From the other side it still counts, since the door is that room's.
    - The exhibit that's open, and its room, are always drawn. So is any piece a room marks
      userData.always (the ground outside, rooms/hub.js: walls meet floors with hairline gaps
      here and there, and a pixel of sky through one shows where a pixel of ground doesn't;
@@ -107,7 +109,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
         if (!to) return;   // check() has said so
         var f = M.frame(n.def.bearing || 0), hw = p.w / 2 + MARGIN, y0 = (p.y || 0) - MARGIN, y1 = (p.y || 0) + p.h + MARGIN;
         var l = f.at(p.at, (p.v || 0) - hw), r = f.at(p.at, (p.v || 0) + hw);
-        var link = { a: n, b: to, out: p.out === true, quad: [new V3(l[0], y0, l[1]), new V3(r[0], y0, r[1]), new V3(r[0], y1, r[1]), new V3(l[0], y1, l[1])] };
+        var link = { a: n, b: to, out: p.out === true, shut: p.shut || null, quad: [new V3(l[0], y0, l[1]), new V3(r[0], y0, r[1]), new V3(r[0], y1, r[1]), new V3(l[0], y1, l[1])] };
         link.normal = new V3().crossVectors(_a.subVectors(link.quad[1], link.quad[0]), _b.subVectors(link.quad[3], link.quad[0])).normalize();
         links.push(link); n.links.push(link); if (!link.out) to.links.push(link);   // (out: looked through from the room that names it only)
       });
@@ -117,8 +119,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
     // Not an upside-down room (its floor is its roof), a passage or the hub (built their own way)
     rooms.forEach(function (n) {
       var d = n.def;
-      n.inner = n.open || typeof d.inverted === 'number' || ['wing', 'annex', 'space'].indexOf(d.kind) < 0 ? [] :
-        n.group.children.filter(function (o) { return o.isMesh && !o.userData.quality && !o.userData.always && INNER.indexOf(o.material.name) >= 0; });
+      var kits = !(n.open || typeof d.inverted === 'number' || ['wing', 'annex', 'space'].indexOf(d.kind) < 0);
+      // (and in any room, a mesh that says it shows only from inside: userData.inner)
+      n.inner = n.group.children.filter(function (o) { return o.isMesh && !o.userData.quality && !o.userData.always && (o.userData.inner || (kits && INNER.indexOf(o.material.name) >= 0)); });
     });
     // a piece marked userData.always moves out of its room's group, so it's drawn whatever is in sight
     var always = [];
@@ -285,7 +288,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
   function look(n, planes, eye, near, from, depth, sky) {
     for (var i = 0; i < n.links.length; i++) {
       var link = n.links[i];
-      if (link === from) continue;
+      if (link === from || (link.shut && link.a === n && link.shut())) continue;
       var other = link.a === n ? link.b : link.a;
       if (other.state === 2 && other.full) continue;   // already looked out of with the whole view
       var part = clip(link.quad, planes);
@@ -361,7 +364,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
         for (i = 0; i < rooms.length; i++) if (holds(rooms[i], at)) { start.push(rooms[i]); if (rooms[i].open) { rooms[i].over = true; sky = true; } }
         // (beside an opening, the room on its other side counts too. If that one is open to the sky and the camera's own
         // isn't, other rooms show over its walls; if the camera's own is, its list already says what shows)
-        for (i = 0; i < links.length; i++) if (!links[i].out && distTo(links[i], at) < NEAR) { start.push(links[i].a, links[i].b); }
+        for (i = 0; i < links.length; i++) if (!links[i].out && !(links[i].shut && links[i].shut() && holds(links[i].a, at)) && distTo(links[i], at) < NEAR) { start.push(links[i].a, links[i].b); }
         // (out past the edge of an open room's floor, an open room next door shows wherever it is in the picture, not
         // only through the openings between the two: the garden's far wall from beside the observation deck)
         if (pass) for (i = start.length - 1; i >= 0; i--) if (start[i].open) for (var j = 0; j < start[i].links.length; j++) {

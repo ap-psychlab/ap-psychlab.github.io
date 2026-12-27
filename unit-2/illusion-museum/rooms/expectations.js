@@ -6,7 +6,8 @@
    the camera has rolled with you, so it looks like any other wing. mirrored: your left is world
    south.
    Sides as you walk in: bay 1, the endless staircase (left nook: exhibits/endless-staircase.js) and the impossible
-   track (right nook: exhibits/impossible-track.js); bay 2 left, a plain wall; bay 3 left, a spare nook. Bays 2 and 3 right:
+   track (right nook: exhibits/impossible-track.js); bay 2 left, a plain wall; bay 3 left, a nook with the doorway to the painted
+   hall in its back wall (through: rooms/painted-hall.js). Bays 2 and 3 right:
    the Ames room (exhibits/ames-room.js), behind a wall that runs the length of both, with its peephole and a low door in bay
    3 (its openings). Then an open hall 12 × 12 m (the impossible triangle, exhibits/impossible-triangle.js: its ring in the
    near left-hand corner, its beams from there to the far right, with a clear way past on the left), the apse and the sealed
@@ -47,7 +48,7 @@
       { u: BAYS[0], left: 'nook', right: 'nook' },
       { u: BAYS[1], left: 'wall', right: 'wall' },
       // the Ames room's peephole (at eye height) and its low door near the bay's far end
-      { u: BAYS[2], left: 'nook', right: 'door', openings: { right: [{ at: 1.8, w: 0.24, y: 1.48, h: 1.72 }, { at: 4.9, w: 0.9, h: 2.3 }] } }
+      { u: BAYS[2], left: 'nook', through: { left: { to: 'painted-hall', w: 1.8, h: 3 } }, right: 'door', openings: { right: [{ at: 1.8, w: 0.24, y: 1.48, h: 1.72 }, { at: 4.9, w: 0.9, h: 2.3 }] } }
     ],
     hall: { length: 12, width: 12 },
     outline: outline,

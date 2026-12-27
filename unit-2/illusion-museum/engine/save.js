@@ -15,7 +15,7 @@
    (link()), so copying it gives the link. With &explain its explanation opens too, a puzzle's as well, which
    stays unsolved and gives no shard; it can be read until the exhibit is closed. A link opens nothing that is shut:
    where a find-the-spot puzzle isn't solved, or the exhibit's ring isn't there now, it only takes you to the room,
-   and for a room still hidden (ROOM hidden) to the one it opens from.
+   for a side room with no warp point to its parent, and for a room still hidden (ROOM hidden) to the one it opens from.
    startOver() clears the save and the time of day and loads the page afresh, so every room and puzzle is as new.
    ?dev neither loads nor saves progress, unless &save is there too.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
@@ -102,7 +102,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('save', function (E, 
 
   /* ---------- Links ---------- */
   function hidden(r) { try { return typeof r.hidden === 'function' && !!r.hidden(); } catch (err) { return false; } }
-  function warpIn(r) { var w = r.warps && r.warps[0]; if (w) E.placeAt(new V3().fromArray(w.at), w.facing || 0); return !!w; }
+  function warpIn(r) { var w = r.warps && r.warps[0]; if (!w && r.kind === 'side') return warpIn(M.getRoom(r.parent)); if (w) E.placeAt(new V3().fromArray(w.at), w.facing || 0); return !!w; }
   function arriveByLink() {
     var id = params.get('exhibit'), s = id && E.byId(id), room = s && M.getRoom(s.def.room);
     if (!s || !room || room._bad) return false;

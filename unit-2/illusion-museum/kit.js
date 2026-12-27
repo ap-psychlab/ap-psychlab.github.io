@@ -78,7 +78,8 @@
  *   The first bay may start beyond the entry wall (plain wall fills the gap: the Attention gallery).
  *   Bays: "nook" (an arched recess 4 × 3 m, 4.5 m high, for a pedestal), "wall" (plain), "door"
  *   (the wall with the bay's openings: doorways, windows, a peephole; registry.js, ROOM bays);
- *   the side room behind a door is its exhibit's to build. room.hall adds an open hall after
+ *   the side room behind a door is its exhibit's to build. A nook with a way through (registry.js, ROOM bays) has a doorway
+ *   in its back wall and its floor runs on through it; the room beyond begins at that wall's outer face. room.hall adds an open hall after
  *   the bays: walls 9 m high (hall.height for another height), a flat coffered ceiling under a roof slab, a sconce
  *   pair a third and two thirds along and a hanging lamp; its entry wall is cut to the nave's cross-section. hall.floors: true paves
  *   its side walls and ceiling like its floor and leaves the kit's lights, cornice and plinth
@@ -796,9 +797,16 @@
           if (side === 'nook') {
             k.wbox(u0, u0 + 1, vi, vo, 0, WALL_H, null); k.wbox(u0 + 5, u0 + BAY, vi, vo, 0, WALL_H, null);
             k.wbox(u0 + 1, u0 + 5, vi, vo, NOOK_H, WALL_H, null);
-            var vb = s * (NAVE + NOOK_D);
+            var vb = s * (NAVE + NOOK_D), way = (bay.through || {})[sd[0]];
+            if (way && !ctx.hasRoom(way.to)) way = null;
             k.wbox(u0 + 1, u0 + 5, vi, vb, -0.3, 0, mat.floor, FLOOR);                              // nook floor
-            k.wbox(u0 + 1, u0 + 5, vb, vb + s * T, 0, WALL_H, mat.wall);                             // back wall
+            if (!way) k.wbox(u0 + 1, u0 + 5, vb, vb + s * T, 0, WALL_H, mat.wall);                   // back wall
+            else {                                                                                   // … with the way through to a side room in it
+              var w0 = u0 + 3 - way.w / 2, w1 = u0 + 3 + way.w / 2;
+              k.wbox(u0 + 1, w0, vb, vb + s * T, 0, WALL_H, mat.wall); k.wbox(w1, u0 + 5, vb, vb + s * T, 0, WALL_H, mat.wall);
+              k.wbox(w0, w1, vb, vb + s * T, way.h, WALL_H, mat.wall);
+              k.wbox(w0, w1, vb, vb + s * T, -0.3, 0, mat.floor, FLOOR);
+            }
             k.wbox(u0 + 1 - T, u0 + 1, vo, vb + s * T, 0, WALL_H, mat.wall);                         // side walls
             k.wbox(u0 + 5, u0 + 5 + T, vo, vb + s * T, 0, WALL_H, mat.wall);
             k.wbox(u0 + 1, u0 + 5, vo, vb, NOOK_H, WALL_H, mat.stone);                               // ceiling

@@ -157,15 +157,19 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
   function openDirectory() {
     if (!UI || !UI.openModal) return false;
     var at = E.place.at(), here = roomAt(at), chosen = null;   // (in the second place: the room its way in stands in)
+    // a side room (ROOM kind "side") is part of its parent here: its floor, its exhibits, "you're here" and "visited"
+    function sides(r) { return M.rooms().filter(function (x) { return !x._bad && x.kind === 'side' && x.parent === r.id; }); }
+    if (here && here.kind === 'side') here = M.getRoom(here.parent);
     M.directory.render($('dirMap'), $('dirList'), {
       you: [at.x, at.z],
       go: function (id) { chosen = id; UI.closeModal('directory'); },
       passages: M.rooms().filter(function (r) { return !r._bad && r.kind === 'passage' && r.outline; }).map(function (r) { return { outline: r.outline }; }),
-      rooms: M.rooms().filter(function (r) { return !r._bad && r.kind !== 'passage' && !unlisted(r); }).map(function (r) {
+      rooms: M.rooms().filter(function (r) { return !r._bad && r.kind !== 'passage' && r.kind !== 'side' && !unlisted(r); }).map(function (r) {
+        var parts = [r].concat(sides(r)), ids = parts.map(function (x) { return x.id; });
         return {
-          id: r.id, name: r.name, label: r.label, sub: r.sub, kind: r.kind, outline: r.outline, warps: r.warps || [],
-          here: !!here && here.id === r.id, visited: E.visited.has(r.id),
-          exhibits: E.shows.filter(function (s) { return s.def.room === r.id && !s.main; }).map(function (s) { return { id: s.def.id, title: s.def.title, seen: E.seen.has(s.def.id), puzzle: !!s.def.puzzle, solved: E.solved.has(s.def.id) }; })
+          id: r.id, name: r.name, label: r.label, sub: r.sub, kind: r.kind, outline: [].concat.apply([], parts.map(function (x) { return x.outline || []; })), warps: r.warps || [],
+          here: !!here && here.id === r.id, visited: ids.some(function (id) { return E.visited.has(id); }),
+          exhibits: E.shows.filter(function (s) { return ids.indexOf(s.def.room) >= 0 && !s.main; }).map(function (s) { return { id: s.def.id, title: s.def.title, seen: E.seen.has(s.def.id), puzzle: !!s.def.puzzle, solved: E.solved.has(s.def.id) }; })
         };
       })
     });

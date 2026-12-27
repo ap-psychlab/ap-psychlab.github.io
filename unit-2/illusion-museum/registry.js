@@ -31,8 +31,10 @@
  *   soft      optional, true: soft ground underfoot (grass, gravel), for her footsteps; otherwise stone
  *   order     required; its place in the directory list (lower first; hub 0, then 10, 20…)
  *   kind      required: "hub", "wing", "space" (a diagonal space: garden, gallery), "annex",
- *             "upper" (the balcony) or "passage" (the twisting hall, the stair: not in the
- *             directory and no warp point)
+ *             "upper" (the balcony), "passage" (the twisting hall, the stair: not in the
+ *             directory and no warp point) or "side" (a side room, entered from its parent only: the painted
+ *             hall. It has no warp point and no line of its own in the directory: its floor is drawn as part of
+ *             its parent's, and its exhibits are listed there)
  *   bearing   sections: the compass bearing their u runs along; mirrored: true to swap sides
  *   inverted  optional, a number: the room is built upside down (the Expectations wing). Its
  *             build works as in any room (ctx.kit in its frame, y up from its floor), and the
@@ -40,7 +42,8 @@
  *             this height (world y; 4 for Expectations). Needs mirrored: true, so that v + is
  *             still the player's right once upside down. roomFrame(id) gives its world points
  *   parent    annexes: the section whose sealed doorway (and future-hallway strip) it opens
- *             (kit.js, THE ANNEX KIT: the parent's doorway opens once the annex is registered)
+ *             (kit.js, THE ANNEX KIT: the parent's doorway opens once the annex is registered). Side rooms: the
+ *             room it is entered from
  *   bays      wings and annexes with nooks: [{ u: 17, left: "nook", right: "wall" }, …], one per
  *             6 m bay from the hub outward; each side is "nook", "wall" or "door" (a wall with
  *             openings into a side room that an exhibit builds behind it). A "door" side lists
@@ -49,6 +52,8 @@
  *             (default 0, a doorway; above 0, a window or a peephole) and h its top; arch: true
  *             gives it a round top (its spring is then h − w / 2). Doorways get gaps in the
  *             wall's collision; windows don't.
+ *             A nook can be the way into a side room: the bay's through: { left: { to: roomId, w, h } } cuts a
+ *             flat-topped doorway w wide and h high in the middle of the nook's back wall, once that room is registered
  *             Pedestal exhibits take a "nook" by { bay, side }; bays count from 1.
  *   hall      wings and annexes, optional: { length, width, height, floors }: an open hall after the last
  *             bay (the zoetrope's, the impossible triangle's), length m from the last bay's end
@@ -109,7 +114,11 @@
  *             this room, not into it: for a wall of the other room's that faces this one (the
  *             garden's far wall is the garden's own, so from the observation deck the garden is in
  *             sight wherever that wall is, while from the garden the deck shows only through the
- *             gate and over the wall). A room names only its own way in (the hub names none:
+ *             gate and over the wall). shut: optional, a function saying whether the opening is closed
+ *             just now by a door of this room's: while it is, nothing beyond it is drawn from in here (the
+ *             painted hall; from the other side the room is still drawn, its door being part of it). A
+ *             piece of a room that shows only from inside it can say so (userData.inner = true on a mesh): it
+ *             isn't drawn while only the room's outside is in sight. A room names only its own way in (the hub names none:
  *             portals: []); a room on its own, reached without an opening, gives []. Left out,
  *             the room is always drawn and nothing is hidden while the camera is in it
  *   roofed, unseen   a room open to the sky (kind "space", unless roofed: true) sees other rooms'
@@ -152,10 +161,10 @@
  *   registered): hub, balcony, depth, expectations, light-and-color, motion, gestalt-garden,
  *   attention, observation-deck (through the garden's gate); the annexes depth-annex,
  *   expectations-annex and light-and-color-annex (an annex is <its parent's id>-annex and comes 2
- *   after its parent in the directory); passages twisting-hall and spiral-stair.
+ *   after its parent in the directory); passages twisting-hall and spiral-stair; the side room painted-hall.
  *   Directory order: hub 0, balcony 10, spiral-stair 15, depth 20, depth-annex 22, twisting-hall 25,
- *   expectations 30, expectations-annex 32, light-and-color 40, light-and-color-annex 42, motion 50,
- *   gestalt-garden 60, observation-deck 62, attention 70 (passages aren't listed, but their up() and carry() are
+ *   expectations 30, painted-hall 31, expectations-annex 32, light-and-color 40, light-and-color-annex 42, motion 50,
+ *   gestalt-garden 60, observation-deck 62, attention 70 (passages and side rooms aren't listed, but their up() and carry() are
  *   asked in this order too: Expectations answers for its doorway before its annex does).
  *
  * EXHIBIT — APPSYCH_MUSEUM.exhibit({ … }). Every exhibit is seen the same way: step into its
@@ -301,10 +310,14 @@
  * PUZZLES — optional, each gives one moon shard when solved. Fields, beside an exhibit's:
  *   puzzle    true
  *   spot      full size, optional (a find-the-spot puzzle): { eye: [x, y, z], look: [x, y, z],
- *             within, angle }. Solved by the engine when the walking camera comes within `within`
+ *             within, angle, hold, ready, settle }. Solved by the engine when the walking camera comes within `within`
  *             metres of eye (default 0.6) with look within `angle` degrees of the middle of the
  *             view (default 25). The camera is what lines up, so eye is where the camera must be,
- *             not the character. Its ring stays hidden until it's solved
+ *             not the character. Its ring stays hidden until it's solved. Optional: hold, how many seconds the
+ *             camera must stay there (0 if left out), so running past solves nothing; ready(), whether it can be
+ *             solved just now; settle: true, once it's solved the character takes the last step onto the ring,
+ *             with the camera behind her at its usual distance and tilt, so that the camera ends exactly at eye
+ *             (eye must be where that puts it; a short fade under reduced motion)
  *   reach     full size, optional (a reach-the-place puzzle): { at: [x, y, z], within }. Solved by
  *             the engine when the character, on its feet, comes within `within` metres of at
  *             (default 1.5). Or { places: [{ at, within }, …] }: several places, each reached once, in
@@ -406,7 +419,10 @@
  *   ctx.watch(fn)    fn(dt, at) runs on every frame of the game, reduced motion or not (ask
  *               ctx.reduced()): for a part of the building that acts by itself when the Traveler
  *               comes near (the garden's gate). at is where the Traveler
- *               stands (a THREE.Vector3: read it, don't keep it). Keep it cheap
+ *               stands (a THREE.Vector3: read it, don't keep it). Keep it cheap. It is given a third argument, eye, where the
+ *               camera is (a door must not shut between the two)
+ *   ctx.warm(texture)   sends a texture to the graphics card now, not when it's first drawn: for a picture
+ *               that arrives after the museum is built
  *   ctx.reduced()    whether to keep still (reduced motion), asked each time: for a full-size
  *               exhibit's own moves (a piece gliding to its place); ctx.animate already stops
  *   ctx.shards()     how many moon shards the player has found so far (carried or placed in the
@@ -461,6 +477,8 @@
  *   the character's model), .fox (fox.js, the fox's model), .moon (moon.js, the moon shards and
  *   the moon circle), .directory (directory.js, the fox's directory: map and list) and .dial
  *   (dial.js, the day and night dial); each documents itself at its top.
+ *   APPSYCH_MUSEUM.pictures: pictures kept as data in files of their own, by id, each { size, src }: size its width and
+ *   height in pixels, src a data: address (painted-hall-picture.js, added to the page when it's needed)
  *   APPSYCH_MUSEUM.engine: the engine's parts (engine/<part>.js call .part(name, fn)) and the
  *   state they share; script.js's header says which part does what.
  */
@@ -468,7 +486,7 @@ window.APPSYCH_MUSEUM = (function () {
   'use strict';
   var rooms = [], exhibits = [], places = [], problems = [];
   var ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-  var ROOM_KINDS = ['hub', 'wing', 'space', 'annex', 'upper', 'passage'];
+  var ROOM_KINDS = ['hub', 'wing', 'space', 'annex', 'upper', 'passage', 'side'];
   var EX_KINDS = ['pedestal', 'full'];
   var SLOTS = ['nook', 'wall', 'door'];
 
@@ -578,7 +596,7 @@ window.APPSYCH_MUSEUM = (function () {
         if (!Array.isArray(r.portals)) p('error', w, 'portals must be a list', r);
         else r.portals.forEach(function (po, pi) {
           var pw = w + ', portal ' + (pi + 1);
-          if (!po || !(po.w > 0) || !(po.h > 0) || typeof po.at !== 'number' || (po.y != null && typeof po.y !== 'number') || (po.v != null && typeof po.v !== 'number') || (po.out != null && typeof po.out !== 'boolean')) p('error', pw, 'a portal needs to, at, w and h (metres; y and v optional; out true or false)', r);
+          if (!po || !(po.w > 0) || !(po.h > 0) || typeof po.at !== 'number' || (po.y != null && typeof po.y !== 'number') || (po.v != null && typeof po.v !== 'number') || (po.out != null && typeof po.out !== 'boolean') || (po.shut != null && typeof po.shut !== 'function')) p('error', pw, 'a portal needs to, at, w and h (metres; y and v optional; out true or false; shut a function)', r);
           else if (!po.to || !getRoom(po.to) || po.to === r.id) p('error', pw, 'to must name another registered room', r);
         });
       } else if (r.id) p('warn', w, 'no portals: it is always drawn, and nothing is hidden while the camera is in it (engine/sight.js)');
@@ -586,10 +604,11 @@ window.APPSYCH_MUSEUM = (function () {
       if (r.kind === 'hub') hubs++;
       if (['wing', 'space', 'annex'].indexOf(r.kind) >= 0 && typeof r.bearing !== 'number') p('error', w, 'sections need a bearing', r);
       if (r.kind === 'annex' && !r.parent) p('error', w, 'an annex needs a parent section', r);
+      if (r.kind === 'side' && !(r.parent && getRoom(r.parent) && r.parent !== r.id)) p('error', w, 'a side room needs a parent, the room it is entered from', r);
       if (r.kind !== 'passage') {
         if (!Array.isArray(r.outline) || !r.outline.length || !r.outline.every(function (poly) { return Array.isArray(poly) && poly.length >= 3 && poly.every(function (q) { return isPoint(q, 2); }); }))
           p('warn', w, 'outline should be a list of polygons of [x, z] points (the directory map)');
-        if (!Array.isArray(r.warps) || !r.warps.length) p('warn', w, 'no warp point (every room but a passage has one)');
+        if (r.kind !== 'side' && (!Array.isArray(r.warps) || !r.warps.length)) p('warn', w, 'no warp point (every room but a passage and a side room has one)');
       }
       (r.warps || []).forEach(function (wp) {
         var ww = w + ', warp ' + (wp.id || '?');
@@ -609,6 +628,9 @@ window.APPSYCH_MUSEUM = (function () {
           if (ops != null && b[side] !== 'door') p('warn', w + ', bay ' + (bi + 1), side + ' has openings but isn\'t a door (ignored)');
           if (ops != null && !(Array.isArray(ops) && ops.every(function (o) { return o && o.at > 0 && o.at < 6 && o.w > 0 && o.h > (o.y || 0); })))
             p('error', w + ', bay ' + (bi + 1), side + ' openings must be [{ at, w, h, y }] within the bay', r);
+          var th = (b.through || {})[side];
+          if (th != null && !(b[side] === 'nook' && typeof th.to === 'string' && th.w > 0 && th.w < 4 && th.h > 0 && th.h < 4.5))
+            p('error', w + ', bay ' + (bi + 1), side + ' through must be { to, w, h }, a doorway inside a nook\'s back wall', r);
         });
       });
     });
@@ -705,6 +727,7 @@ window.APPSYCH_MUSEUM = (function () {
         if (e.spot != null) {
           if (e.kind !== 'full') p('error', w, 'only a full-size puzzle can have a spot', e);
           else if (!isPoint(e.spot.eye, 3) || !isPoint(e.spot.look, 3)) p('error', w, 'spot needs eye and look [x, y, z]', e);
+          else if ((e.spot.hold != null && !(e.spot.hold >= 0)) || (e.spot.ready != null && typeof e.spot.ready !== 'function')) p('error', w, 'spot: hold must be seconds, ready a function', e);
         }
         if (e.reach != null) {
           if (e.kind !== 'full') p('error', w, 'only a full-size puzzle can have a reach', e);
@@ -730,6 +753,7 @@ window.APPSYCH_MUSEUM = (function () {
 
   return {
     engine: engine,
+    pictures: {},
     room: room,
     exhibit: exhibit,
     place: place,

@@ -641,7 +641,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     if (d.kind === 'full' && typeof d.on === 'function') s.on = d.on;   // its ring is there only while on() says so
     if (d.puzzle && d.spot && d.kind === 'full') {
       s.ringHidden = true;
-      s.spot = { eye: new V3().fromArray(d.spot.eye), look: new V3().fromArray(d.spot.look), within: d.spot.within || 0.6, cos: Math.cos((d.spot.angle || 25) * D2R) };
+      s.spot = { eye: new V3().fromArray(d.spot.eye), look: new V3().fromArray(d.spot.look), within: d.spot.within || 0.6, cos: Math.cos((d.spot.angle || 25) * D2R), hold: d.spot.hold || 0, settle: !!d.spot.settle, since: null };
     }
     // a reach-the-place puzzle's places (one, or several to reach in any order) and the ones reached so far (engine/puzzles.js)
     if (d.puzzle && d.reach && d.kind === 'full') s.reach = { got: [], places: (d.reach.places || [d.reach]).map(function (pl) { return { at: new V3().fromArray(pl.at), within: pl.within || 1.5 }; }) };

@@ -226,7 +226,7 @@
     E.stepSave(dt);
     E.stepSound(dt);
     stepTime(dt);        // day and night changing over (engine/time.js)
-    for (var wi = 0; wi < watchers.length; wi++) watchers[wi](dt, E.place.at());   // (ctx.watch: the garden's gate)
+    for (var wi = 0; wi < watchers.length; wi++) watchers[wi](dt, E.place.at(), camera.position);   // (ctx.watch: the garden's gate)
     E.moonlight(dt);     // the cape's motif in moonlight
     // the sky light follows the player's "up"; the sun (the moon at night: E.sunPower) fades as that "up" tilts away from the sky
     hemi.position.copy(ctl.upS);
@@ -417,6 +417,7 @@
       },
       animate: function (fn) { animations.push(fn); },
       watch: function (fn) { watchers.push(fn); },
+      warm: function (texture) { renderer.initTexture(texture); E.longFrame = true; },
       time: function (fn) { E.timeHooks.push(fn); },
       // something E pulls where it stands, and a move of the building's that the player waits through (engine/exhibits.js)
       lever: function (o) { return E.addLever(o); },

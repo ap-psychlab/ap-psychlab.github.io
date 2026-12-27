@@ -20,7 +20,9 @@
    a hit on any child of a listed piece picks that piece; a drag that starts on a piece belongs to
    it until the pointer lifts. Find the spot tests the camera, not the character (the camera is
    what lines up), so a spot's eye is a camera position about 5 m behind the character.
-   Where to change what: shard timings and reach, SHARD; where a pedestal's shard hovers,
+   A spot can ask that the camera stay there a moment (hold), and have the character take the last step so that the
+   camera ends exactly at the spot (settle(): a move of hers, not of the camera's, so the camera is handed back where it is).
+   Where to change what: shard timings and reach, SHARD; how long the last step takes, SETTLE; where a pedestal's shard hovers,
    spawnShard(); how spots are tested, checkSpots(); the solved note's wording, solvePuzzle(); the
    counter's, updateCounter(). The models are moon.js's. */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (E, M) {
@@ -123,10 +125,33 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
       var s = shows[i];
       if (s.reach && !solved.has(s.def.id) && ctl.grounded) reachPlaces(s);
       if (!s.spot || solved.has(s.def.id)) continue;
-      if (camera.position.distanceTo(s.spot.eye) > s.spot.within) continue;
-      _sd.subVectors(s.spot.look, camera.position).normalize();
-      if (camera.getWorldDirection(_t).dot(_sd) >= s.spot.cos) solvePuzzle(s);
+      if (!onSpot(s)) { s.spot.since = null; continue; }
+      if (s.spot.since == null) s.spot.since = E.clock;
+      if (E.clock - s.spot.since < s.spot.hold) continue;
+      solvePuzzle(s);
+      if (s.spot.settle) settle(s);
     }
+  }
+  function onSpot(s) {
+    if (camera.position.distanceTo(s.spot.eye) > s.spot.within) return false;
+    _sd.subVectors(s.spot.look, camera.position).normalize();
+    if (camera.getWorldDirection(_t).dot(_sd) < s.spot.cos) return false;
+    if (!s.def.spot.ready) return true;
+    try { return !!s.def.spot.ready(); } catch (err) { return false; }
+  }
+  // the character's last step onto the ring, the camera easing to its usual place behind her: it ends exactly at the spot
+  var SETTLE = 0.9;
+  function settle(s) {
+    var cam = E.cam, from = ctl.pos.clone(), yaw = E.headingFor(s.facing), h0 = ctl.heading, y0 = cam.yaw, p0 = cam.pitch, z0 = cam.zoom, oy = cam.oy, op = cam.op;
+    function turn(a, b, k) { var d = b - a; return a + Math.atan2(Math.sin(d), Math.cos(d)) * k; }
+    function at(k) {
+      ctl.pos.lerpVectors(from, s.ring, k);
+      ctl.heading = turn(h0, yaw, k); cam.yaw = turn(y0, yaw, k); cam.pitch = p0 + (E.CAM.pitch * E.D2R - p0) * k; cam.zoom = z0 + (1 - z0) * k;
+      cam.oy = oy * (1 - k); cam.op = op * (1 - k); cam.tgt = [0, 0]; cam.lastManual = E.clock;
+      ctl.vel.set(0, 0, 0);
+    }
+    if (reducedMotion()) { E.runSeq([E.fades(E.TIME.cut, 0, 1), E.once(function () { at(1); cam.cur = 99; }), E.fades(E.TIME.cut, 1, 0)]); return; }
+    E.runSeq([{ dur: SETTLE, tick: function (k) { at(ease(k)); } }]);
   }
 
   /* ---------- Moon shards and the moon circle (moon.js) ---------- */
