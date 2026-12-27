@@ -933,19 +933,21 @@
   // ---------- Board size ----------
   // The automatic size is modest: the largest square that lets the grid and its stats fit the
   // window below the page's header, from AUTO_MIN to AUTO_MAX, or smaller where the width or the
-  // window calls for it (big boards, short windows, phones). The player can make the board bigger
+  // window calls for it (big boards, short windows, phones), or a little smaller so the clues beside
+  // it keep two columns. The player can make the board bigger
   // or smaller with the corner handle ("The player's own size" below), up to CAP or the width.
-  // Letters start at R_MIN of the square; as space runs out the squares shrink first while the
-  // letters keep their size (up to R_MAX of the square), and only then do the letters shrink. The
+  // Letters are R_FIT of the square, up to FONT_TOP. When that would be under the letter floor
+  // (PV.minFont) they hold the floor, up to R_MAX of the square, and only then shrink further. The
   // clues move below the board when the width beside them would make the letters smaller than the
   // floor (PV.minFont), whatever size the board has now. The window's height shrinks the board only
   // down to that same letter size; past it the page scrolls.
-  const CAP = 56, R_MIN = 0.55, R_MAX = 0.75, GAP = 2;   // GAP must match .grid's gap
+  const CAP = 56, R_FIT = 0.67, R_MAX = 0.75, GAP = 2;   // GAP must match .grid's gap
   const AUTO_MIN = 24, AUTO_MAX = 32;
-  const FONT_TOP = Math.round(CAP * R_MIN);      // 31px: the letters' size until the squares reach FONT_TOP / R_MAX
-  const FONT_MIN = 11, FIT_SLACK = 16, SPLIT_GAP = 16;
+  const FONT_TOP = 31, FONT_MIN = 11, FIT_SLACK = 16, SPLIT_GAP = 16;
+  const CLUES_MIN = 280;   // the clues' card beside the board, on very short windows
   // 11px letters at the least, but never wider than 90% of a phone's tiny squares
-  const fontFor = (tile) => Math.max(Math.min(FONT_MIN, Math.floor(tile * 0.9)), Math.min(FONT_TOP, Math.floor(tile * R_MAX)));
+  const fontFor = (tile) => Math.max(Math.min(FONT_MIN, Math.floor(tile * 0.9)),
+    Math.min(PV.minFont, Math.floor(tile * R_MAX)), Math.min(FONT_TOP, Math.round(tile * R_FIT)));
   const SQUARE_KEY = "word-search.square";
   let ownSquare = (() => { const v = UI.store.get(SQUARE_KEY, null); return Number.isInteger(v) && v >= 1 && v <= CAP ? v : null; })();
   let sizeInfo = null;
@@ -980,12 +982,17 @@
     const fitH = heightFor(availH), fitV = heightFor(availH - top);   // the window alone; the window below the header
     const floor = Math.ceil(PV.minFont / R_MAX);   // the smallest square the height may force
     const most = Math.max(1, Math.min(CAP, fitW));
-    const auto = Math.max(1, Math.min(most, AUTO_MAX, Math.max(fitH, floor), Math.max(fitV, AUTO_MIN)));
+    // Beside the board, two columns of clues where that leaves squares of AUTO_MIN or more
+    const cluesCs = getComputedStyle($("cluesCard"));
+    const twoColW = COL_MIN * 2 + COL_GAP + parseFloat(cluesCs.paddingLeft) + parseFloat(cluesCs.paddingRight) + parseFloat(cluesCs.borderLeftWidth) + parseFloat(cluesCs.borderRightWidth);
+    const roomy = beside ? fitWFor(split.clientWidth - SPLIT_GAP - twoColW) : 0;
+    const auto = Math.max(1, Math.min(most, AUTO_MAX, Math.max(fitH, floor), Math.max(fitV, AUTO_MIN), roomy >= AUTO_MIN ? roomy : AUTO_MAX));
     const least = Math.min(floor, auto);
     const tile = ownSquare === null ? auto : clamp(ownSquare, least, most);
     const font = fontFor(tile);
     const limit = ownSquare !== null ? "the player's own size" : tile === AUTO_MAX ? "the 32px automatic size"
       : tile === fitW ? "width" : tile === fitV || tile === fitH ? "window height"
+      : tile === roomy ? "room for two columns of clues"
       : tile === AUTO_MIN ? "the 24px automatic floor (the page may scroll)" : "letter floor (the page scrolls)";
     const gridW = tile * cols + GAP * (cols - 1);
     fitEl.style.setProperty("--cols", cols);
@@ -994,6 +1001,8 @@
     fitEl.style.setProperty("--cell-r", (tile < 20 ? 2 : 4) + "px");
     fitEl.style.setProperty("--grid-w", gridW + "px");
     split.style.setProperty("--board-w", Math.ceil(gridW + padX) + "px");   // beside the clues, the card hugs the board
+    // Beside the board, the clues' card ends inside the window and its list scrolls (style.css)
+    split.style.setProperty("--clues-h", Math.max(CLUES_MIN, Math.floor(window.innerHeight - top - FIT_SLACK)) + "px");
     $("grid").style.fontSize = font + "px";
     board.cell = tile;
     renderOverlay();
@@ -1001,6 +1010,7 @@
     renderHandle();
     renderSizes();
     renderAskBar();
+    markMore();
   }
   if ("ResizeObserver" in window) new ResizeObserver(sizeBoard).observe($("split"));
   window.addEventListener("resize", sizeBoard);
@@ -1094,9 +1104,6 @@
   function renderClues() {
     const ul = $("clues");
     ul.innerHTML = "";
-    $("cluesHint").textContent = setup.hints
-      ? "Each term you find is revealed here, colored to match its spot in the grid. Stuck? Use a clue's hint button."
-      : "Each term you find is revealed here, colored to match its spot in the grid.";
     clueEls = board.words.map((w, i) => {
       w.sunk = w.found && !isAsked(i);   // a reopened puzzle's found clues are already at the bottom
       const li = el("li", "clue");
@@ -1125,7 +1132,7 @@
   // ones at the bottom of their column ("Found clues move down" below): one or two beside the board, as many as fit below it. From the card's width, not the lists' (their
   // scrollbar would change it); a column that's there stays until it's clearly too narrow, so a
   // page scrollbar coming and going can't flip it.
-  const COL_MIN = 320, COL_KEEP = 300, COL_GAP = 8;
+  const COL_MIN = 280, COL_KEEP = 265, COL_GAP = 6;   // COL_GAP must match .clues' gap
   let clueEls = [], clueCols = 0;
   function layoutClues(fresh) {
     if (!board || !clueEls.length) return;
@@ -1151,9 +1158,16 @@
     box.style.setProperty("--clue-cols", n);
     box.replaceChildren(...cols);
     box.scrollTop = top;
+    markMore();
     if (focus) focus.focus({ preventScroll: true });
   }
-  if ("ResizeObserver" in window) new ResizeObserver(() => layoutClues()).observe($("cluesCard"));
+  // The list fades at its bottom edge while more clues are below it
+  function markMore() {
+    const box = $("clues");
+    box.classList.toggle("more", box.scrollHeight - box.clientHeight - box.scrollTop > 4);
+  }
+  $("clues").addEventListener("scroll", markMore, { passive: true });
+  if ("ResizeObserver" in window) new ResizeObserver(() => { layoutClues(); markMore(); }).observe($("cluesCard"));
 
   // ---------- Found clues move down ----------
   // One thing at a time: the letters and the clue take the color together and the term opens;
@@ -1422,7 +1436,6 @@
   function renderAsk() {
     const on = !!board && setup.match && board.status === "playing", q = on && board.asking;
     $("ask").hidden = !on;
-    $("cluesHint").hidden = on;
     $("ask").classList.toggle("open", !!q);
     $("ask").style.background = q ? "var(--hl-" + askedTerm().color + ")" : "";
     $("askQ").replaceChildren(...(q ? ["Which clue matches ", el("strong", null, askedTerm().term), "?"]

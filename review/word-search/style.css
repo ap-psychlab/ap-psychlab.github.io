@@ -111,8 +111,10 @@
 @media (min-width: 1000px) {
   /* The board's card is as wide as the board (sizeBoard sets --board-w); the clues get the rest */
   .split:not(.below) { grid-template-columns: var(--board-w, minmax(0, 2fr)) minmax(0, 1fr); }
-  .clues-card { max-height: calc(100vh - 32px); }
-  .clues-card .clues { overflow-y: auto; padding-right: 4px; margin-right: -4px; }
+  /* The clues' card ends inside the window (sizeBoard sets --clues-h) and its list scrolls */
+  .clues-card { max-height: var(--clues-h, calc(100vh - 32px)); }
+  .clues-card .clues { overflow-y: auto; min-height: 0; padding-right: 4px; margin-right: -4px; }
+  .split:not(.below) .clues.more { -webkit-mask-image: linear-gradient(to top, transparent, var(--heading) 32px); mask-image: linear-gradient(to top, transparent, var(--heading) 32px); }
   /* Big boards: the board takes the page's width and the clues sit under it, in columns */
   .split.below { grid-template-columns: minmax(0, 1fr); }
   .split.below > .side { position: static; }
@@ -120,31 +122,31 @@
   .split.below .clues { overflow: visible; }
 }
 /* Columns, each its own list (script.js, layoutClues, sets --clue-cols) */
-.clues { display: grid; grid-template-columns: repeat(var(--clue-cols, 1), minmax(0, 1fr)); gap: 8px; align-items: start; align-content: start;
+.clues { display: grid; grid-template-columns: repeat(var(--clue-cols, 1), minmax(0, 1fr)); gap: 6px; align-items: start; align-content: start;
   overflow-anchor: none;   /* a found clue moving down never scrolls the list or the page */
 }
-.clue-col { isolation: isolate; list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.clue-col { isolation: isolate; list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: start; min-width: 0; }
 .clue {
-  display: flex; gap: 12px; align-items: flex-start;
+  display: flex; gap: 10px; align-items: flex-start;
   background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn);
-  padding: 10px 12px; transition: background-color .25s;
+  padding: 6px 10px; transition: background-color .25s;
 }
 .clue.sinking { z-index: 1; }   /* in front of the clues it passes, so the eye can follow it (script.js, sinkFound) */
 .clue .num {
-  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  flex: none; width: 24px; height: 24px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: var(--bg-alt); color: var(--heading); font-weight: 700; font-size: .9rem;
+  background: var(--bg-alt); color: var(--heading); font-weight: 700; font-size: .85rem;
   font-variant-numeric: lining-nums tabular-nums;
 }
 .clue-body { flex: 1; min-width: 0; }
 .clue .term { display: none; font-weight: 700; color: var(--heading); letter-spacing: .03em; }
-.clue .def { margin: 0; font-size: .95rem; }
+.clue .def { margin: 0; font-size: .9rem; line-height: 1.35; }
 .clue.found .term, .clue.hinted .term, .clue.revealed .term { display: block; }
 .clue.hinted:not(.found):not(.revealed) .term { color: var(--muted); font-style: italic; }
 .clue.found .def, .clue.found .term { color: var(--hl-ink); }
 .clue.found .num { background: var(--bg); }
 /* --edge is the word's outline color (set per clue in renderClues) */
-.clue.revealed { border: 2px dashed var(--edge); padding: 9px 11px; }
+.clue.revealed { border: 2px dashed var(--edge); padding: 5px 9px; }
 .clue:focus-visible { outline: 3px solid var(--heading); outline-offset: 2px; }
 .tag {
   display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px;
@@ -152,7 +154,7 @@
   font: 700 .75rem/1.6 var(--font-body); font-style: normal; letter-spacing: 0; color: var(--heading);
   vertical-align: 1px;
 }
-.hint-btn { margin: -8px -6px -8px 0; border-color: var(--border); }
+.hint-btn { align-self: center; margin: -2px -4px -2px 0; border-color: var(--border); }
 .hint-btn:disabled { opacity: .45; cursor: default; }
 
 /* ---------- Match the clue ---------- */
