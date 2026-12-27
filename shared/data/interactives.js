@@ -249,7 +249,7 @@ window.APPSYCH_INTERACTIVES = [
     image: "assets/card.webp", alt: "Rows of letter tiles with NEURON glowing inside a rounded outline, and a magnifying glass beside it.",
     howTo: [
       "Read each clue and find its term in the grid: drag across it, or tap its first and last letter. On a keyboard, use the arrow keys and press Enter at each end (Esc cancels). Each term you find shows on its clue, in the same color as its spot in the grid. Stuck? A clue's hint button shows the term or the area it's in.",
-      "New puzzle\u2026 sets the difficulty (Easy: across and down; Medium adds diagonals; Hard adds every direction, even backward), the size, the number of terms and the topics. With Match the clue on, you also pick the clue each word answers. To change the board's size on screen, drag its bottom-right corner.",
+      "New puzzle\u2026 sets the difficulty (Easy: across and down; Medium adds diagonals; Hard adds every direction, even backward), the size, the number of terms and the topics. With Match the clue on (it starts on), you also pick the clue each word answers, from up to four choices. To change the board's size on screen, drag its bottom-right corner.",
       "To share a puzzle, copy the address: everyone who opens it gets the same board. Site updates can change a shared board."
     ]
   },

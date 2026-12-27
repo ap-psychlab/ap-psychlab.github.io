@@ -8,7 +8,7 @@
 // Address options (setup options are written only when they differ from DEFAULTS; ?board= and
 // ?course= are always written; a link with ?board= or any setup option takes its whole setup
 // from the address, missing options meaning the defaults):
-//   ?level=easy|medium|hard   ?size=WxH (e.g. 26x18)   ?count=<terms>   ?hints=off   ?match=on
+//   ?level=easy|medium|hard   ?size=WxH (e.g. 26x18)   ?count=<terms>   ?hints=off   ?match=off
 //   ?title=<text, URL-encoded>   ?board=<6-digit board code>   ?course= (read by ui.js)
 //   ?board=<code>-<number> (123456-3): puzzle 3 of that board's class set ("Class set versions")
 //   ?terms=<term ids, comma-separated> (a chosen term list; unknown ids are dropped)
@@ -281,8 +281,8 @@
   const maxTerms = (w, h) => Math.min(COUNT_CAP, Math.floor(w * h / 20));
   // Part of the link format: links leave out options at these values, so changing one changes
   // what older links deal. The size is Regular's.
-  const DEFAULTS = { level: "medium", w: 22, h: 22, count: 10, hints: true, match: false, title: "" };
-  const SETUP_VERSION = 1;  // format of the saved "word-search.setup"
+  const DEFAULTS = { level: "medium", w: 22, h: 22, count: 10, hints: true, match: true, title: "" };
+  const SETUP_VERSION = 2;  // format of the saved "word-search.setup"
   const COLORS = 10;
   const dirType = ([dr, dc]) => (dr === 0 ? "H" : dc === 0 ? "V" : "D");
   const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -367,7 +367,7 @@
     s.preset = presetFor(s.w, s.h);
     s.count = clamp(Number.isInteger(raw.count) ? raw.count : s.count, COUNT_MIN, maxTerms(s.w, s.h));
     s.hints = raw.hints !== false;
-    s.match = raw.match === true;
+    s.match = raw.match !== false;
     const t = typeof raw.title === "string" ? cleanTitle(raw.title) : "";
     s.title = t && !titleBlocked(t) ? t : "";
     // A term list: playable ids only (any course), once each, sorted; none left means topics
@@ -379,7 +379,7 @@
   const FROM_LINK = SETUP_KEYS.some((k) => Q.has(k));
   function readSetup() {
     if (FROM_LINK) {
-      const raw = { level: Q.get("level"), hints: Q.get("hints") !== "off", match: Q.get("match") === "on", title: Q.get("title") || "" };
+      const raw = { level: Q.get("level"), hints: Q.get("hints") !== "off", match: Q.get("match") !== "off", title: Q.get("title") || "" };
       const m = /^(\d{1,2})x(\d{1,2})$/i.exec(Q.get("size") || "");
       if (m) { raw.w = Number(m[1]); raw.h = Number(m[2]); }
       if (/^\d{1,3}$/.test(Q.get("count") || "")) raw.count = Number(Q.get("count"));
@@ -750,10 +750,10 @@
   const BOARDS_KEY = "word-search.boards", BOARDS_VERSION = 1;
   const DIR_KEYS = ALL8.map((d) => d.join(","));
   const slotFor = (s) => (s.terms ? "list" : UI.course.get());
-  // match is in the signature only when it's on, so a save without it still fits; any choice added here must do the same, or
-  // every puzzle in progress is dropped
-  const setupSig = (s) => Object.assign({ level: s.level, w: s.w, h: s.h, count: s.count, hints: s.hints, title: s.title,
-    terms: s.terms ? s.terms.join(",") : "" }, s.match ? { match: true } : null);
+  // Match the clue isn't in the signature: turning it on or off leaves the board as it is. A choice
+  // added here must be left out at its default, or every puzzle in progress is dropped.
+  const setupSig = (s) => ({ level: s.level, w: s.w, h: s.h, count: s.count, hints: s.hints, title: s.title,
+    terms: s.terms ? s.terms.join(",") : "" });
   function topicsSig() {
     const t = picker.topics();
     return { view: t.view, ids: t.ids.slice().sort(), unitExam: picker.unitExam() };
@@ -824,7 +824,8 @@
       .map((p) => ({ term: p.term, picked: p.picked }));
     const q = x.asking, qi = q ? at(q.id) : -1;
     const asking = setup.match && x.status === "playing" && qi >= 0 && words[qi].found
-      ? { i: qi, wrong: (Array.isArray(q.wrong) ? q.wrong : []).map(at).filter((i) => i >= 0 && !words[i].found) } : null;
+      ? { i: qi, wrong: [], choices: choicesFor(words, x.code, qi) } : null;
+    if (asking) asking.wrong = (Array.isArray(q.wrong) ? q.wrong : []).map(at).filter((i) => i !== qi && asking.choices.includes(i));
     return {
       picks, asking,
       code: x.code, version: v, rows, cols, letters, words, requested: setup.count,
@@ -908,7 +909,7 @@
     if (s.w !== DEFAULTS.w || s.h !== DEFAULTS.h) add.push("size=" + s.w + "x" + s.h);
     if (s.count !== DEFAULTS.count) add.push("count=" + s.count);
     if (!s.hints) add.push("hints=off");
-    if (s.match) add.push("match=on");
+    if (!s.match) add.push("match=off");
     if (s.title) add.push("title=" + encodeURIComponent(s.title));
     if (s.terms) add.push("terms=" + s.terms.map(encodeURIComponent).join(","));
     if (board) add.push("board=" + codeText(board));
@@ -1010,6 +1011,8 @@
     renderHandle();
     renderSizes();
     renderAskBar();
+    if (!beside) showOnly(null, true);
+    else if (board.asking) showOnly(board.asking.choices, true);
     markMore();
   }
   if ("ResizeObserver" in window) new ResizeObserver(sizeBoard).observe($("split"));
@@ -1125,6 +1128,9 @@
       }
       return li;
     });
+    only = laid = null;
+    cluesOf = board;
+    $("cluesCard").classList.remove("asking");
     layoutClues(true);
     clueEls.forEach((li, i) => updateClue(i));
   }
@@ -1140,7 +1146,8 @@
     const w = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const most = sizeInfo && sizeInfo.beside ? 2 : clueEls.length;
     const fits = (min) => clamp(Math.floor((w + COL_GAP) / (min + COL_GAP)), 1, most);
-    const n = !fresh && clueCols > fits(COL_MIN) ? Math.min(clueCols, fits(COL_KEEP)) : fits(COL_MIN);
+    const ids = laid || range(0, clueEls.length);
+    const n = laid ? 1 : !fresh && clueCols > fits(COL_MIN) ? Math.min(clueCols, fits(COL_KEEP)) : fits(COL_MIN);
     if (!fresh && n === clueCols) return;
     clueCols = n;
     clueEls.forEach(stopMove);
@@ -1148,10 +1155,10 @@
     const cols = [];
     let at = 0;
     for (let k = 0; k < n; k++) {
-      const len = Math.ceil((clueEls.length - at) / (n - k));
+      const len = Math.ceil((ids.length - at) / (n - k));
       const col = el("ol", "clue-col");
       if (n > 1) col.setAttribute("aria-label", "Clues " + (at + 1) + " to " + (at + len));
-      col.append(...columnOrder(range(at, len)));
+      col.append(...columnOrder(ids.slice(at, at + len)));
       cols.push(col);
       at += len;
     }
@@ -1193,8 +1200,13 @@
     setTimeout(() => { if (board === of) sinkFound(); }, REST_MS + 20);
   }
   function sinkFound() {
-    if (!board || !clueEls.length || cluesInUse()) return;
+    if (!board || !clueEls.length) return;
     const now = performance.now();
+    if (only || laid) {   // the question's clues are showing: once the answer has rested, back to the whole list
+      if (only && !board.asking && !UI.pause.active() && board.words.every((w) => !w.found || now >= (w.restUntil || 0))) showOnly(null);
+      return;
+    }
+    if (cluesInUse()) return;
     const due = board.words.map((w, i) => i).filter((i) => { const w = board.words[i]; return w.found && !isAsked(i) && !w.sunk && now >= (w.restUntil || 0); });
     if (!due.length) return;
     const cols = new Map();
@@ -1250,7 +1262,7 @@
     const hb = li.querySelector(".hint-btn");
     if (hb) {
       hb.hidden = got || w.revealed || board.status !== "playing";
-      hb.style.visibility = board.asking ? "hidden" : "";   // its space stays, so the clue doesn't rewrap
+      hb.style.visibility = board.asking || laid ? "hidden" : "";   // its space stays, so the clue doesn't rewrap
       const both = w.termHint && !!w.box;
       hb.disabled = both;
       hb.setAttribute("aria-label", (both ? "Both hints used for clue " : "Hint for clue ") + (i + 1));
@@ -1383,7 +1395,7 @@
     board.found.push(w.id);
     w.cells.forEach((p) => board.cellColor[p.r][p.c].push(w.color));
     const ask = !quiet && needsMatch(idx);
-    if (ask) { w.asked = true; board.asking = { i: idx, wrong: [] }; }
+    if (ask) { w.asked = true; board.asking = { i: idx, wrong: [], choices: choicesFor(board.words, board.code, idx) }; }
     paint();
     renderOverlay();
     updateProgress();
@@ -1401,10 +1413,10 @@
 
   // ---------- Match the clue ----------
   // With setup.match on, a found word colors its letters but not its clue: the player picks which
-  // clue it answers (board.asking: the word, and the clues ruled out for it). The grid waits, and
-  // so do clues on their way down (cluesInUse). The choices are the clues of the words not found
-  // yet, in the clue list itself; when the list is under the board (one column, big boards) the
-  // same choices also open in a dialog (#askDialog), so the page needn't scroll back and forth,
+  // clue it answers (board.asking: the word, its choices, and the clues ruled out for it). The grid
+  // waits, and so do clues on their way down (cluesInUse). The choices are its own clue and up to
+  // CHOICES - 1 others not solved yet. Beside the board, the clue list shows only them ("The
+  // question's clues"); when the list is under the board (one column, big boards) they open in a dialog (#askDialog), so the page needn't scroll back and forth,
   // with a bar under the grid (#askBar) to open it again. No question when the answer is already
   // known: a hint was used on the clue (the box carries its number), or it's the only one left.
   // A wrong pick never says whose clue it was, since that would give away a hidden word;
@@ -1412,7 +1424,13 @@
   const ASK_REST_MS = 700, ASK_DONE_MS = 1100;   // the find alone before the dialog; the answer alone before it closes
   const isAsked = (i) => !!board && !!board.asking && board.asking.i === i;
   const known = (w) => w.termHint || !!w.box;
-  const isChoice = (i) => !!board.asking && (isAsked(i) || (!board.words[i].found && !known(board.words[i])));
+  const isChoice = (i) => !!board.asking && (isAsked(i) || (board.asking.choices.includes(i) && !board.words[i].found));
+  // The choices for word i, in clue order. Drawn from the board code, so a reload has the same ones.
+  const CHOICES = 4;
+  function choicesFor(words, code, i) {
+    const others = range(0, words.length).filter((k) => k !== i && !words[k].found && !known(words[k]));
+    return shuffleR(others, mulberry32(code * 64 + i)).slice(0, CHOICES - 1).concat(i).sort((a, b) => a - b);
+  }
   const needsMatch = (idx) => setup.match && !known(board.words[idx]) && board.words.some((w) => !w.found && !known(w));
   const askedTerm = () => board.words[board.asking.i];
   let askTimer = 0;
@@ -1421,6 +1439,7 @@
     pending = null;
     setAskMsg("");
     refreshAsk();
+    showOnly(sizeInfo.beside ? board.asking.choices : null);
     saveBoard();
     say("Found " + w.term + ". Which clue does it match?");
     if (sizeInfo.beside) $("ask").focus({ preventScroll: true });   // Tab goes on to the choices
@@ -1439,9 +1458,34 @@
     $("ask").classList.toggle("open", !!q);
     $("ask").style.background = q ? "var(--hl-" + askedTerm().color + ")" : "";
     $("askQ").replaceChildren(...(q ? ["Which clue matches ", el("strong", null, askedTerm().term), "?"]
-      : ["Find a term in the grid, then pick the clue it answers." + (setup.hints ? " Stuck? Use a clue's hint button." : "")]));
+      : ["Find a term, then pick its clue."]));
     gridEl.classList.toggle("waiting", !!q);
     renderAskBar();
+  }
+  // The question's clues: beside the board, the list shows only the choices, in one column, from the
+  // question until the answer has rested (sinkFound). Then the whole list comes back where it was,
+  // with the found clue already at the bottom of its column. only: what the list should show (null:
+  // every clue); laid: what it shows now, which follows once the old list has faded out.
+  let only = null, laid = null, cluesOf = null, keepTop = 0;
+  function showOnly(ids, now) {
+    if (!board || cluesOf !== board || (ids === only && ids === laid)) return;
+    only = ids;
+    if (now) layOnly(); else UI.motion.through($("clues"), layOnly);
+  }
+  function layOnly() {
+    if (!board || cluesOf !== board || only === laid) return;
+    const box = $("clues"), card = $("cluesCard");
+    if (!laid) { keepTop = box.scrollTop; card.style.setProperty("--keep-h", card.offsetHeight + "px"); }
+    laid = only;
+    card.classList.toggle("asking", !!laid);   // the card keeps its height (style.css)
+    if (!laid) {
+      setAskMsg("");
+      board.words.forEach((w, i) => { if (w.found && !isAsked(i)) w.sunk = true; });
+    }
+    layoutClues(true);
+    board.words.forEach((w, i) => updateClue(i));
+    box.scrollTop = laid ? 0 : keepTop;
+    markMore();
   }
   function renderAskBar() {
     const show = !!board && !!board.asking && !!sizeInfo && !sizeInfo.beside;
@@ -1597,6 +1641,7 @@
     $("changeBtn").hidden = !!setup.terms && !termPicker;
     $("done").hidden = false;
     refreshAsk();
+    showOnly(null);
     updateProgress();
   }
   // During a question, the word just found shows its clue as found

@@ -158,10 +158,11 @@
 .hint-btn:disabled { opacity: .45; cursor: default; }
 
 /* ---------- Match the clue ---------- */
-/* The question's place above the clues is there for the whole puzzle, with room for a message, so
-   asking never moves the list. While it asks, it takes the found word's color. */
+/* The question's place above the clues is there for the whole puzzle. While it asks, it takes the
+   found word's color and makes room for a message, and the list below shows only the choices
+   (script.js, showOnly) in a card that keeps its height. */
 .ask {
-  flex: none; margin: 0 0 12px; padding: 10px 12px; min-height: 76px;
+  flex: none; margin: 0 0 12px; padding: 8px 12px;
   border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--bg-alt);
   color: var(--heading); transition: background-color var(--t-medium);
 }
@@ -171,7 +172,9 @@
 .ask.open { color: var(--hl-ink); }
 .ask.open #askQ { font-size: 1.05rem; }
 .ask-msg { font-weight: 700; }
-.ask .ask-msg { min-height: 1.5em; }
+.ask .ask-msg { min-height: 0; transition: min-height var(--t-medium) var(--ease-move); }
+.ask.open .ask-msg, .asking .ask-msg { min-height: 1.5em; }
+.clues-card.asking { min-height: min(var(--keep-h, 0px), var(--clues-h, 100vh)); }
 #askDlgMsg { position: sticky; top: 0; z-index: 1; margin: 0; padding: 4px 0 8px; min-height: 2.25em; background: var(--bg); color: var(--heading); }   /* stays in view over a long list */
 .clue { position: relative; }
 .pick {
