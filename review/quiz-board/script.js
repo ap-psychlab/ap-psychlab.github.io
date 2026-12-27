@@ -19,7 +19,8 @@
 //
 // Saved on the device (APPSYCH_UI.store): "quiz-board.game", the game in progress, after every change to
 // it (it reopens whatever the course and topics are now, and New setup clears it); "quiz-board.setup",
-// the team names and the options that don't change what's dealt.
+// the team names and the options that don't change what's dealt; "quiz-board.muted", the title bar's
+// Settings, Muted board colors (style.css has both sets).
 (function () {
   "use strict";
 
@@ -64,7 +65,7 @@
   const fmt = (n) => (n < 0 ? "−" : "") + Math.abs(n);   // true minus sign
   function say(msg) { if (UI) UI.announce(msg); }
   function badge(i) {
-    const b = el("span", "tb c" + (i % 6) + (i >= 6 ? " sq" : ""), String(i + 1));
+    const b = el("span", "tb" + (i >= 6 ? " sq" : ""), String(i + 1));
     b.setAttribute("aria-hidden", "true");
     return b;
   }
@@ -122,6 +123,19 @@
       } catch (err) { /* not supported here */ }
     });
   }
+
+  // ---------- Settings ----------
+  // Muted board colors: the second set of column colors (style.css)
+  function showMuted(on) {
+    if (on) document.documentElement.setAttribute("data-board", "muted");
+    else document.documentElement.removeAttribute("data-board");
+  }
+  $("mutedBox").checked = !!(UI && UI.store.get("quiz-board.muted", false));
+  showMuted($("mutedBox").checked);
+  $("mutedBox").addEventListener("change", () => {
+    showMuted($("mutedBox").checked);
+    if (UI) UI.store.set("quiz-board.muted", $("mutedBox").checked);
+  });
 
   // ---------- Terms ----------
   // Does the term's example give it away: its name, an alias, or a root of a word in them?

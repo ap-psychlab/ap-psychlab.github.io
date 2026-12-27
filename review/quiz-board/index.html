@@ -32,6 +32,12 @@
     <div class="brand"><h1>Classroom Quiz Board</h1></div>
     <div class="tools">
       <button class="icon-btn" type="button" data-ui="sound"></button>
+      <button class="icon-btn" type="button" data-ui="settings" aria-controls="settings"></button>
+      <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>
+        <h2>Settings</h2>
+        <label class="opt"><input type="checkbox" id="mutedBox"><span>Muted board colors</span></label>
+        <p class="hint">Try both on your screen: a TV or projector shows colors differently.</p>
+      </div>
       <button class="icon-btn" type="button" data-ui="fullscreen"></button>
     </div>
   </div>

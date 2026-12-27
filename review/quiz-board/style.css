@@ -1,6 +1,42 @@
 /* Classroom Quiz Board — styles for this interactive (theme comes from ../../shared/theme.css) */
 
+/* This page's own light mode: white cards and navy controls. Dark mode is the site's. */
+:root:not([data-theme="dark"]) {
+  --bg-alt: #F1EBE1; --card: #FFFFFF; --heading: #232B38; --text: #454C5C; --muted: #5E6270; --border: #D8D0C4;
+  --btn: #2F3B52; --btn2: #CBD3E0; --link: #2F5597; --accent: #6F86AD;
+}
+
+:root {
+  /* Art palette: a color for each column of the board, in order (blue, teal, green, orange, pink,
+     purple): the tiles (--col, white numbers), the headings (--head, text --head-ink) and the
+     Term / Question pill on a tile (--pill, white text). The second set is Settings, Muted board colors. */
+  --tile-ink: #FFFFFF; --head-ink: #FFFFFF;
+  --col1: #6191CE; --col2: #439C9B; --col3: #639B65; --col4: #DF6F33; --col5: #D07093; --col6: #A57FC6;
+  --head1: #3F74B6; --head2: #008081; --head3: #418044; --head4: #CA4616; --head5: #B74F78; --head6: #8B61AE;
+  --pill1: #3F74B6; --pill2: #008081; --pill3: #418044; --pill4: #CA4616; --pill5: #B74F78; --pill6: #8B61AE;
+}
+:root[data-board="muted"] {
+  --col1: #5A779D; --col2: #4B7D7D; --col3: #5B7D5B; --col4: #A96342; --col5: #9F6378; --col6: #836C98;
+  --head1: #3B587E; --head2: #295F5F; --head3: #3C5F3D; --head4: #8B412A; --head5: #80455A; --head6: #654D7A;
+  --pill1: transparent; --pill2: transparent; --pill3: transparent; --pill4: transparent; --pill5: transparent; --pill6: transparent;
+}
+[data-theme="dark"] {
+  --head-ink: #1D2027;
+  --col1: #5A86BD; --col2: #3F908F; --col3: #5C8F5F; --col4: #CC6732; --col5: #BE6888; --col6: #9776B6;
+  --head1: #BDD1EA; --head2: #B0D5D5; --head3: #BDD5BE; --head4: #F2C3A9; --head5: #EBC3D2; --head6: #D9C9E7;
+  --pill1: #386399; --pill2: #066D6F; --pill3: #3A6D3E; --pill4: #A73E19; --pill5: #984668; --pill6: #755493;
+}
+[data-theme="dark"][data-board="muted"] {
+  --col1: #557094; --col2: #477676; --col3: #567657; --col4: #9E5E40; --col5: #955E72; --col6: #7B668F;
+  --head1: #BAC6D6; --head2: #B3C8C8; --head3: #BAC8BA; --head4: #DBBDB0; --head5: #D7BDC6; --head6: #CBC1D4;
+  --pill1: transparent; --pill2: transparent; --pill3: transparent; --pill4: transparent; --pill5: transparent; --pill6: transparent;
+}
+
 .center { text-align: center; }
+
+/* ---------- Settings (title bar) ---------- */
+#settings h2 { margin-bottom: 0; }
+#settings .hint { margin: 0; }
 
 /* ---------- Setup ---------- */
 .setup { display: grid; gap: 16px; margin-bottom: 16px; }
@@ -45,21 +81,16 @@
 .setup-note:empty { display: none; }
 
 /* ---------- Team badges ---------- */
-/* The number identifies the team; ring color and shape (circle 1–6, square 7–12) reinforce it. */
+/* The number identifies the team; teams 7–12 have a square one. One ring color for all: colors belong to
+   the board's columns. */
 .tb {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: 32px; height: 32px; border-radius: 50%;
-  background: var(--bg); border: 4px solid var(--accent);
+  background: var(--bg); border: 3px solid var(--heading);
   color: var(--heading); font: 700 .95rem var(--font-body);
   font-variant-numeric: lining-nums tabular-nums; line-height: 1;
 }
 .tb.sq { border-radius: 6px; }
-.tb.c0 { border-color: var(--accent); }
-.tb.c1 { border-color: var(--teal); }
-.tb.c2 { border-color: var(--honey); }
-.tb.c3 { border-color: var(--plum); }
-.tb.c4 { border-color: var(--sage); }
-.tb.c5 { border-color: var(--blue); }
 
 /* ---------- Scoreboard ---------- */
 .game-info { margin: 0 0 4px; font-size: .95rem; line-height: 1.3; color: var(--text); }
@@ -85,12 +116,14 @@
   color: var(--heading); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn);
 }
 .team .adj button:hover { border-color: var(--btn); }
+/* The team that picks next: a filled band along the bottom edge of its card, room for it on every card */
 .team .pick {
-  grid-column: 1 / -1; text-align: center; font-size: .85rem; font-weight: 700; color: var(--heading);
+  order: 1; grid-column: 1 / -1; margin: 2px -8px -8px; padding: 3px 0; border-radius: 0 0 9px 9px;
+  text-align: center; font-size: .95rem; font-weight: 700; color: var(--heading);
   visibility: hidden;
 }
 .team.has-pick { border-color: var(--btn); background: var(--bg-alt); }
-.team.has-pick .pick { visibility: visible; }
+.team.has-pick .pick { visibility: visible; background: var(--btn); color: var(--bg); }
 .team .pick .glyph svg { fill: currentColor; }
 .scores.no-pick .pick { display: none; }
 
@@ -98,36 +131,46 @@
 .board-wrap { overflow-x: auto; padding: 4px; margin: 0 -4px 8px; }
 .board { display: grid; gap: 8px; grid-template-columns: repeat(var(--cols, 5), minmax(104px, 1fr)); }
 .board [role="row"] { display: contents; }
+.board [role="row"] > :nth-child(1) { --col: var(--col1); --head: var(--head1); --pill: var(--pill1); }
+.board [role="row"] > :nth-child(2) { --col: var(--col2); --head: var(--head2); --pill: var(--pill2); }
+.board [role="row"] > :nth-child(3) { --col: var(--col3); --head: var(--head3); --pill: var(--pill3); }
+.board [role="row"] > :nth-child(4) { --col: var(--col4); --head: var(--head4); --pill: var(--pill4); }
+.board [role="row"] > :nth-child(5) { --col: var(--col5); --head: var(--head5); --pill: var(--pill5); }
+.board [role="row"] > :nth-child(6) { --col: var(--col6); --head: var(--head6); --pill: var(--pill6); }
 .cat {
   display: flex; align-items: center; justify-content: center; text-align: center;
   min-height: 56px; padding: 8px; border-radius: var(--radius-btn);
-  background: var(--btn); color: var(--bg);
+  background: var(--head); color: var(--head-ink);
   font: 700 clamp(.85rem, .65rem + .55vw, 1.2rem)/1.2 var(--font-body);
   overflow-wrap: anywhere;
 }
-.cell { display: flex; }
+.cell { display: flex; min-width: 0; }
 .tile {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   /* Five rows share the height left under the site bar, title bar, one row of scores and the buttons
      (about 560px), so the board fits a 1366×768 window without scrolling */
   min-height: clamp(44px, calc((100vh - 560px) / 5), 104px); padding: 4px; cursor: pointer;
-  background: var(--card); color: var(--heading);
-  border: 2px solid var(--border); border-radius: var(--radius-btn);
+  background: var(--col); color: var(--tile-ink);
+  border: 2px solid transparent; border-radius: var(--radius-btn);
   font: 700 clamp(1.3rem, min(1rem + 1.5vw, 4.4vh), 2.4rem)/1 var(--font-body);
   font-variant-numeric: lining-nums tabular-nums;
   transition: border-color .15s, background-color .15s;
 }
-.tkind { display: inline-flex; align-items: center; gap: 4px; font-size: clamp(.85rem, .75rem + .25vw, 1.05rem); font-weight: 400; color: var(--text); }
+.tkind {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 12px; border-radius: 99px;
+  background: var(--pill); font-size: clamp(.85rem, .75rem + .25vw, 1.05rem); font-weight: 400;
+}
 .tkind .glyph svg { stroke-width: 2.2; }
-/* A short, wide window has room for the label beside the points, not under them */
+/* A short, wide window has room for the label beside the points, not under them. Every label is the same
+   width, so the points line up down a column. */
 @media (max-height: 900px) and (min-width: 1000px) {
   .tile:not(.used) { flex-direction: row; gap: 10px; }
+  .tkind { width: 6.4em; padding: 3px 0; font-size: .85rem; }
 }
-.tile:hover { border-color: var(--btn); background: var(--bg-alt); }
+.tile:hover { background: color-mix(in srgb, var(--col) 86%, black); }
 .tile:focus-visible { outline-offset: 1px; }
 /* Used tiles: labeled "Used" with who scored, outlined instead of filled */
-.tile.used { background: transparent; border-style: dashed; cursor: default; color: var(--text); }
-.tile.used:hover { border-color: var(--border); background: transparent; }
+.tile.used { background: transparent; border: 2px dashed var(--col); cursor: default; color: var(--text); }
 .tile .tused { font-size: .85rem; font-weight: 700; text-decoration: line-through; }
 .tile .twho { max-width: 100%; font-size: .8rem; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cell.none { border: 2px dashed var(--border); border-radius: var(--radius-btn); opacity: .5; }
@@ -183,7 +226,7 @@
 .qkind .glyph { margin-right: 4px; }
 .qpick { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font: 700 clamp(.9rem, .8rem + .4vw, 1.2rem) var(--font-body); color: var(--text); }
 .qpick[hidden] { display: none; }
-.qpick .tb { width: 28px; height: 28px; border-width: 3px; font-size: .85rem; }
+.qpick .tb { width: 28px; height: 28px; font-size: .85rem; }
 .timer { display: inline-flex; align-items: center; gap: 8px; }
 .timer[hidden] { display: none; }
 .timer .icon-btn:disabled { opacity: .5; cursor: default; }
@@ -270,7 +313,7 @@ button.choice:hover { border-color: var(--btn); }
   background: var(--bg); border: 2px solid var(--btn); border-radius: var(--radius-btn);
 }
 .many .award { min-height: 40px; padding: 2px 8px; gap: 6px; font-size: .95rem; }
-.many .award .tb { width: 28px; height: 28px; border-width: 3px; font-size: .85rem; }
+.many .award .tb { width: 28px; height: 28px; font-size: .85rem; }
 .many .award .tname { max-width: 5.5em; }
 .many .award .sc { display: none; }
 .award:hover { background: var(--card); }
@@ -286,10 +329,11 @@ button.choice:hover { border-color: var(--btn); }
 }
 
 @media (max-width: 520px) {
+  .tkind { padding: 3px 8px; font-size: .8rem; }
   /* Compact scoreboard: name and score on one line */
   .team { grid-template-columns: auto minmax(0, 1fr) auto; }
   .team strong { grid-column: 3; grid-row: 1; font-size: 1.3rem; }
-  .team .pick { font-size: .8rem; }
+  .team .pick { font-size: .85rem; }
   .standings li { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 8px; padding: 8px; font-size: 1rem; }
   .fb { margin-left: 0; }
   .go-over button { grid-template-columns: minmax(0, 1fr) auto; }
