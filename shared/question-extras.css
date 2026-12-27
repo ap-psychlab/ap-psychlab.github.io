@@ -19,16 +19,16 @@
 
 /* Series: 1 = solid --btn; 2 = --teal, dashed line or hatched bar; 3 = --plum, dotted line or cross-hatched bar;
    4 (line graphs) = --accent, long and short dashes */
-.fig-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.fig-line { fill: none; stroke-width: 3.5; stroke-linejoin: round; }
 .fig-area { fill-opacity: .16; }
 .fig-mark { stroke: var(--bg); stroke-width: 1.5; }
 .fig-s0 .fig-line { stroke: var(--btn); }
 .fig-s0 .fig-mark, .fig-s0 .fig-bar, .fig-s0 .fig-area { fill: var(--btn); }
-.fig-s1 .fig-line { stroke: var(--teal); stroke-dasharray: 8 5; }
+.fig-s1 .fig-line { stroke: var(--teal); stroke-dasharray: 9 6; }
 .fig-s1 .fig-mark, .fig-s1 .fig-area { fill: var(--teal); }
-.fig-s2 .fig-line { stroke: var(--plum); stroke-dasharray: 2 4; stroke-linecap: round; }
+.fig-s2 .fig-line { stroke: var(--plum); stroke-dasharray: 1 6.5; stroke-linecap: round; }
 .fig-s2 .fig-mark, .fig-s2 .fig-area { fill: var(--plum); }
-.fig-s3 .fig-line { stroke: var(--accent); stroke-dasharray: 10 4 2 4; }
+.fig-s3 .fig-line { stroke: var(--accent); stroke-dasharray: 11 5 3 5; }
 .fig-s3 .fig-mark { fill: var(--accent); }
 .fig-s1 .fig-bar, .fig-s2 .fig-bar { stroke: var(--heading); stroke-width: 1; }
 .fig-pat-bg1 { fill: var(--btn2); }
