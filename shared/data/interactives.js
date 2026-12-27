@@ -305,7 +305,7 @@ window.APPSYCH_INTERACTIVES = [
     image: "assets/card.webp", alt: "A quiz board with four team panels and rows of point tiles from 100 to 500, one 300 tile glowing gold.",
     howTo: [
       "Choose topics and teams, then teams take turns picking a topic and a point value. Harder questions are worth more.",
-      "On the board, arrow keys move between tiles and Enter opens one. In a question: H hint, R reveal, 1–9 award a team, N no one.",
+      "On the board, arrow keys move between tiles and Enter opens one. In a question: H hint, R reveal, the number keys award a team (for teams 10 to 12, the next three keys along), N no one.",
       "Full screen (top right) fills the projector; keep score for up to 12 teams."
     ]
   },

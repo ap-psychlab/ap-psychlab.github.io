@@ -6,6 +6,7 @@
 // the projector) come from ../../shared/ui.js. The question view is this page's own <dialog>.
 // URL options: ?groups=research-methods,ethics (class topic groups), ?ced=2.3,2.4 (CED topics,
 // AP only), ?all (Unit Exam Terms Only unchecked). ?dev only affects the site bar's course menu.
+// Test option: ?seed=<number> deals the same boards every time (never written to the address).
 //
 // Board rules: columns are topic groups with at least MIN_Q questions (up to MAX_COLS, chosen
 // at random). A question tagged with several groups is dealt to one column only. Rows are
@@ -22,6 +23,18 @@
   const LETTERS = ["A", "B", "C", "D"];
 
   // ---------- Helpers ----------
+  // Dealing draws from Math.random, or from a seeded stream with ?seed=
+  const rnd = (function () {
+    const m = /[?&]seed=(\d+)/.exec(location.search);
+    if (!m) return Math.random;
+    let a = Number(m[1]) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  })();
   const $ = (id) => document.getElementById(id);
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -32,7 +45,7 @@
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(rnd() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
@@ -239,7 +252,7 @@
 
   // ---------- Game state ----------
   // G = { teams: [{ name, score }], opts, board, history, pick, started }
-  // history entry = { tile, deltas: [{ team, pts }], prevPick }
+  // history entry = { tile, deltas: [{ team, pts }], prevPick }; a ±100 correction has no tile
   let G = null;
   let V = null;                  // open question: { tile, revealed, hint, choices, miss: Set, fb: Set }
   let focusPos = { col: 0, row: 0 };
@@ -300,7 +313,9 @@
         b.setAttribute("aria-label", (d < 0 ? "Take " + STEP + " from " : "Give " + STEP + " to ") + t.name);
         b.addEventListener("click", () => {
           t.score += d;
+          G.history.push({ tile: null, deltas: [{ team: i, pts: d }], prevPick: G.pick });
           renderScores();
+          updateTools();
           const again = $("scores").children[i].querySelectorAll(".adj button")[d < 0 ? 0 : 1];
           again.focus({ preventScroll: true });
           say(t.name + ": " + t.score + " points");
@@ -313,8 +328,7 @@
   }
 
   function updateTools() {
-    const anyUsed = G.board.tiles.some((t) => t.used);
-    $("reshuffleBtn").disabled = anyUsed;
+    $("reshuffleBtn").disabled = G.history.length > 0 || G.board.tiles.some((t) => t.used);
     $("undoBtn").disabled = !G.history.length;
   }
 
@@ -403,7 +417,9 @@
   });
 
   // ---------- Question view ----------
-  const dlg = $("qDialog");
+  // The heading and the buttons stay put; only #qBody scrolls. It takes the focus when a tile opens
+  // and after the reveal, so the arrow keys scroll it and a second or held Enter presses nothing.
+  const dlg = $("qDialog"), qBody = $("qBody");
   function openTile(t, revealed) {
     if (t.used) { say("That tile has been used."); return; }
     V = { tile: t, revealed: !!revealed, hint: false, choices: G.opts.choices, miss: new Set(),
@@ -413,8 +429,8 @@
       if (typeof dlg.showModal === "function") dlg.showModal();
       else dlg.setAttribute("open", "");
     }
-    dlg.scrollTop = 0;
-    $("qHead").focus({ preventScroll: true });
+    qBody.scrollTop = 0;
+    qBody.focus({ preventScroll: true });
     sfx("open");
   }
 
@@ -511,8 +527,9 @@
   }
   function renderAward() {
     const pts = V.tile.points;
+    $("awardBox").classList.toggle("many", G.teams.length > 4);
     $("wrongGroup").hidden = !G.opts.penalty;
-    $("wrongLabel").textContent = " Answered wrong (−" + pts + " each; select again to take it back)";
+    $("wrongLabel").textContent = " Answered wrong (−" + pts + ")";
     $("wrongLabel").prepend(UI.glyph("cross"));
     $("rightLabel").textContent = " Answered correctly (+" + pts + ")";
     $("rightLabel").prepend(UI.glyph("check"));
@@ -533,8 +550,7 @@
     sfx("reveal");
     const q = V.tile.q;
     say("Correct answer: " + q.choices[q.answer] + ". " + q.explanation);
-    const first = $("rightRow").querySelector("button");
-    if (first) first.focus({ preventScroll: true });
+    qBody.focus({ preventScroll: true });
   }
   function showHint() {
     if (!V || V.revealed || V.hint) return;
@@ -547,7 +563,7 @@
     if (!V || V.choices) return;
     V.choices = true;
     renderQuestion();
-    ($("revealBtn").hidden ? $("qHead") : $("revealBtn")).focus({ preventScroll: true });
+    ($("revealBtn").hidden ? qBody : $("revealBtn")).focus({ preventScroll: true });
   }
 
   // Wrong answers apply at once (so the scores on the buttons stay true) and can be toggled off
@@ -601,6 +617,14 @@
     if (!h) return;
     h.deltas.forEach((d) => { G.teams[d.team].score -= d.pts; });
     G.pick = h.prevPick;
+    if (!h.tile) {                 // a ±100 correction: only taken back
+      const t = G.teams[h.deltas[0].team];
+      renderScores();
+      updateTools();
+      if ($("undoBtn").disabled) setFocusTile(G.board.tiles.find((x) => !x.used) || G.board.tiles[0], true);
+      say("Correction undone. " + t.name + ": " + t.score + " points");
+      return;
+    }
     h.tile.used = false;
     h.tile.winner = null;
     paintTile(h.tile);
@@ -623,19 +647,29 @@
     if (!V) return;
     if (V.revealed) finishTile(null); else backOut();
   });
+  // The team a key stands for: 1–9, then the next keys along the number row (0, minus, equals) for
+  // teams 10–12. By place on the keyboard first, so Shift and the number pad work too. -1: none.
+  const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
+  function teamKey(e) {
+    const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+    const k = m ? m[1] : e.code === "Minus" ? "-" : e.code === "Equal" ? "=" : e.key;
+    const i = KEYS.indexOf(k);
+    return i < G.teams.length ? i : -1;
+  }
   dlg.addEventListener("keydown", (e) => {
     if (!V || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.repeat && !/^(Arrow|Page|Tab| )/.test(e.key)) { e.preventDefault(); return; }   // a held key acts once
     if (e.key === "Escape" && typeof dlg.showModal !== "function") { e.preventDefault(); V.revealed ? finishTile(null) : backOut(); return; }
     const k = e.key.toLowerCase();
-    const digit = /^Digit[1-9]$/.test(e.code) ? Number(e.code.slice(5)) : /^[1-9]$/.test(e.key) ? Number(e.key) : 0;
+    const team = teamKey(e);
     if (k === "r") { e.preventDefault(); reveal(); }
     else if (k === "h") { e.preventDefault(); showHint(); }
     else if (k === "c") { e.preventDefault(); showChoices(); }
     else if (k === "n" && V.revealed) { e.preventDefault(); finishTile(null); }
-    else if (digit && V.revealed && digit <= G.teams.length) {
+    else if (team >= 0 && V.revealed) {
       e.preventDefault();
-      if (e.shiftKey) { if (G.opts.penalty) toggleMiss(digit - 1); }
-      else finishTile(digit - 1);
+      if (e.shiftKey) { if (G.opts.penalty) toggleMiss(team); }
+      else finishTile(team);
     }
   });
 

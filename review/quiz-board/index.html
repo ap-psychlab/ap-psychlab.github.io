@@ -108,9 +108,9 @@
   <!-- ---------- Question view ---------- -->
   <dialog class="qb-dialog" id="qDialog" aria-labelledby="qHead">
     <div class="qb-head">
-      <h2 id="qHead" tabindex="-1"><span id="qCat"></span> <span class="pts" id="qPts"></span></h2>
+      <h2 id="qHead"><span id="qCat"></span> <span class="pts" id="qPts"></span></h2>
     </div>
-    <div class="qb-body">
+    <div class="qb-body" id="qBody" tabindex="-1" role="group" aria-labelledby="qHead">
       <div class="q-main">
         <p class="stem" id="stem"></p>
         <div class="q-figure" id="qFigure" hidden></div>
@@ -133,11 +133,9 @@
           <p class="award-label" id="wrongLabel"></p>
           <div class="row" id="wrongRow"></div>
         </div>
-        <div class="award-group" role="group" aria-labelledby="rightLabel">
+        <div class="award-group" id="rightGroup" role="group" aria-labelledby="rightLabel">
           <p class="award-label" id="rightLabel"></p>
           <div class="row" id="rightRow"></div>
-        </div>
-        <div class="row">
           <button class="btn ghost" id="noneBtn" type="button">No one</button>
         </div>
       </div>

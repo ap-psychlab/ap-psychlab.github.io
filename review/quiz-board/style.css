@@ -132,24 +132,23 @@ legend, .legend { display: block; font-weight: 700; color: var(--heading); margi
 /* ---------- Question view ---------- */
 .qb-dialog {
   width: min(1400px, calc(100% - 24px)); max-width: none;
-  max-height: calc(100% - 24px); overflow-y: auto;   /* the whole view scrolls if a screen is short */
+  max-height: calc(100% - 24px); overflow: hidden;   /* only the question (.qb-body) scrolls */
   padding: 0; border: 1px solid var(--border); border-radius: var(--radius-card);
   background: var(--bg); color: var(--text); box-shadow: var(--shadow);
 }
 .qb-dialog[open] { display: flex; flex-direction: column; }
 .qb-dialog::backdrop { background: var(--scrim); }
-.qb-head, .qb-foot { padding: 12px 16px; background: var(--bg-alt); }
+.qb-head, .qb-foot { flex: none; padding: 12px 16px; background: var(--bg-alt); }
 .qb-head { border-bottom: 1px solid var(--border); }
 .qb-head h2 {
   margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px;
   font-size: clamp(1.1rem, .9rem + .7vw, 1.6rem);
 }
-.qb-head h2:focus { outline: none; }
 .qb-head .pts { font-family: var(--font-body); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
-.qb-foot { border-top: 1px solid var(--border); }
+.qb-foot { border-top: 1px solid var(--border); max-height: 55%; overflow-y: auto; }
 .qb-foot .row { margin-bottom: 0; }
-.qb-foot .row + .row, .award-group + .award-group, .award-group + .row { margin-top: 8px; }
-.qb-body { padding: 16px clamp(16px, 3vw, 40px); flex: 1 0 auto; }
+.qb-body { padding: 16px clamp(16px, 3vw, 40px); flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.qb-body:focus { outline: none; }
 
 .stem {
   margin: 0 0 16px; color: var(--heading); white-space: pre-line;
@@ -200,15 +199,30 @@ button.choice:hover { border-color: var(--btn); }
   .qb-body > .term-help { margin: 0; position: sticky; top: 16px; }
 }
 
-/* Award buttons */
-.award-label { margin: 0 0 4px; text-align: center; font-weight: 700; color: var(--heading); }
+/* Award buttons: a label, a button per team and "No one", as compact as the number of teams needs,
+   so the question keeps most of the height */
+.award-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
+.award-group[hidden] { display: none; }
+.award-group + .award-group { margin-top: 8px; }
+.award-label { margin: 0; font-weight: 700; color: var(--heading); }
+.award-group .row { gap: 6px; }
+@media (min-width: 760px) {
+  .many .award-group { flex-wrap: nowrap; }
+  .many .award-group .row { flex: 0 1 auto; justify-content: flex-start; }
+  .many .award-label { flex: none; width: 13.5em; text-align: right; }
+  .many .award-group .btn { flex: none; }
+}
 .award {
   display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px; cursor: pointer;
   font: 700 1rem var(--font-body); color: var(--heading);
   background: var(--bg); border: 2px solid var(--btn); border-radius: var(--radius-btn);
 }
+.many .award { min-height: 40px; padding: 2px 8px; gap: 6px; font-size: .95rem; }
+.many .award .tb { width: 28px; height: 28px; border-width: 3px; font-size: .85rem; }
+.many .award .tname { max-width: 5.5em; }
+.many .award .sc { display: none; }
 .award:hover { background: var(--card); }
-.award .tname { max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.award .tname { max-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .award .sc { font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
 .award.miss { border-style: dashed; border-color: var(--error); }
 .award.miss[aria-pressed="true"] { background: var(--error); color: var(--bg); border-style: solid; }
@@ -224,4 +238,10 @@ button.choice:hover { border-color: var(--btn); }
   .team .pick { font-size: .8rem; }
   .standings li { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 8px; padding: 8px; font-size: 1rem; }
   .fb { margin-left: 0; }
+  /* With many teams, the award buttons show only the team's number */
+  .award { min-height: 40px; padding: 2px 8px; }
+  .many .award { min-width: 44px; justify-content: center; }
+  .many .award .tname { display: none; }
+  .award-label { width: 100%; text-align: center; font-size: .9rem; }
+  .qb-head, .qb-foot { padding: 8px 12px; }
 }
