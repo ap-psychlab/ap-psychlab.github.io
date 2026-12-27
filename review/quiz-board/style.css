@@ -250,8 +250,7 @@ button.choice:hover { border-color: var(--btn); }
   .qb-body > .term-help { margin: 0; position: sticky; top: 16px; }
 }
 
-#askRow + #awardBox:not([hidden]) { margin-top: 8px; }
-#askRow[hidden] + #awardBox { margin-top: 0; }
+#askRow:not([hidden]) ~ #awardBox:not([hidden]) { margin-top: 8px; }
 /* Award buttons: a label, a button per team and "No one", as compact as the number of teams needs,
    so the question keeps most of the height */
 .award-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }

@@ -16,6 +16,10 @@
 // shows its clue and an example at 100–300 and only its clue at 400–500; one whose example names it
 // goes to the 400–500 rows, or shows only its clue. A term that answers a question on the board isn't
 // dealt. Columns with fewer than five items leave blank cells.
+//
+// Saved on the device (APPSYCH_UI.store): "quiz-board.game", the game in progress, after every change to
+// it (it reopens whatever the course and topics are now, and New setup clears it); "quiz-board.setup",
+// the team names and the options that don't change what's dealt.
 (function () {
   "use strict";
 
@@ -439,6 +443,13 @@
     G.pick = 0;
     G.teams.forEach((t) => { t.score = 0; });
     board.tiles.forEach((t) => seen.add(t.item.id));
+    drawGame();
+    (G.board.tiles.find((t) => t.col === 0) || G.board.tiles[0]).btn.focus({ preventScroll: true });
+    saveGame();
+  }
+  // Puts G on the page
+  function drawGame() {
+    const board = G.board;
     show("game");
     $("gameCourse").textContent = courseName(board.course);
     $("gameExam").textContent = board.exam ? " · Unit Exam Terms Only" : "";
@@ -446,8 +457,7 @@
     renderBoard();
     renderScores();
     updateTools();
-    const first = board.tiles.find((t) => t.col === 0) || board.tiles[0];
-    setFocusTile(first, true);
+    setFocusTile(board.tiles.find((t) => !t.used) || board.tiles[0], false);
   }
 
   // ---------- Scoreboard ----------
@@ -480,6 +490,7 @@
           G.history.push({ tile: null, deltas: [{ team: i, pts: d }], prevPick: G.pick });
           renderScores();
           updateTools();
+          saveGame();
           const again = $("scores").children[i].querySelectorAll(".adj button")[d < 0 ? 0 : 1];
           again.focus({ preventScroll: true });
           say(t.name + ": " + t.score + " points");
@@ -911,7 +922,7 @@
       say(t.winners.map((i) => G.teams[i].name + " gets " + t.points + ". Score: " + G.teams[i].score + ".").join(" "));
     }
     if (G.board.tiles.every((x) => x.used)) showFinal();
-    else setFocusTile(t, true);
+    else { setFocusTile(t, true); saveGame(); }
   }
 
   $("undoBtn").addEventListener("click", () => {
@@ -919,12 +930,12 @@
     if (!h) return;
     h.deltas.forEach((d) => { G.teams[d.team].score -= d.pts; });
     G.pick = h.prevPick;
-    if (!h.tile) {                 // a ±100 correction: only taken back
-      const t = G.teams[h.deltas[0].team];
+    if (!h.tile) {                 // a ±100 correction (or a tile no longer on the board): only taken back
       renderScores();
       updateTools();
+      saveGame();
       if ($("undoBtn").disabled) setFocusTile(G.board.tiles.find((x) => !x.used) || G.board.tiles[0], true);
-      say("Correction undone. " + t.name + ": " + t.score + " points");
+      say("Undone. " + h.deltas.map((d) => G.teams[d.team].name + ": " + G.teams[d.team].score + " points").join(", "));
       return;
     }
     h.tile.used = false;
@@ -932,6 +943,7 @@
     paintTile(h.tile);
     renderScores();
     updateTools();
+    saveGame();
     setFocusTile(h.tile, false);
     openTile(h.tile, true);        // reopened with the answer showing, ready to award again
     say("Last score undone. " + tileLabel(h.tile) + " is open again.");
@@ -989,7 +1001,7 @@
   });
 
   // ---------- Final standings ----------
-  function showFinal() {
+  function showFinal(restored) {
     const ranked = G.teams.map((t, i) => ({ t: t, i: i })).sort((a, b) => b.t.score - a.t.score || a.i - b.i);
     // Tied teams share a place, and the next place skips ahead (1, 1, 3)
     ranked.forEach((r, n) => { r.place = n > 0 && ranked[n - 1].t.score === r.t.score ? ranked[n - 1].place : n + 1; });
@@ -1018,13 +1030,15 @@
     });
     renderMissed();
     show("final");
+    if (restored) return;
+    saveGame();
     $("finalH").focus({ preventScroll: true });
     window.scrollTo(0, 0);
     sfx("end");
     say(win.textContent);
   }
   // The used tiles no team got right, each a button that shows it with its answer
-  const missed = () => G.board.tiles.filter((t) => t.used && !t.winners.length);
+  const missed = () => G.board.tiles.filter((t) => t.used && !t.winners.length && !t.swapped);
   function renderMissed() {
     const list = $("goOverList");
     list.innerHTML = "";
@@ -1040,9 +1054,10 @@
     });
     $("goOver").hidden = !list.children.length;
   }
-  $("endBtn").addEventListener("click", showFinal);
+  $("endBtn").addEventListener("click", () => showFinal());
   $("backBtn").addEventListener("click", () => {
     show("game");
+    saveGame();
     const t = G.board.tiles.find((x) => !x.used) || G.board.tiles[0];
     setFocusTile(t, true);
   });
@@ -1053,11 +1068,92 @@
   });
   $("newBtn").addEventListener("click", () => {
     G = null;
+    clearGame();
     show("setup");
     updateSetup();
     $("startBtn").focus();
   });
 
+  // ---------- Saving ----------
+  const STORE = UI ? UI.store : null, GAME = "quiz-board.game", SETUP = "quiz-board.setup", VERSION = 1;
+  function saveSetup() {
+    if (STORE) STORE.set(SETUP, { version: VERSION, names: names, teams: teamCount, who: who, pick: pickRule, seconds: seconds,
+      penalty: $("optPenalty").checked, choices: $("optChoices").checked });
+  }
+  function loadSetup() {
+    const d = STORE ? STORE.get(SETUP, null) : null;
+    if (!d || d.version !== VERSION) return;
+    (d.names || []).slice(0, MAX_TEAMS).forEach((n, i) => { names[i] = String(n).slice(0, 20); });
+    if (d.teams >= 1 && d.teams <= MAX_TEAMS) teamCount = Math.floor(d.teams);
+    if (["one", "every"].includes(d.who)) who = d.who;
+    if (["last", "turns", "none"].includes(d.pick)) pickRule = d.pick === "last" && who === "every" ? "turns" : d.pick;
+    if ([0, 30, 60].includes(d.seconds)) seconds = d.seconds;
+    $("optPenalty").checked = !!d.penalty;
+    $("optChoices").checked = d.choices !== false;
+  }
+  ["input", "change", "click"].forEach((type) => $("setup").addEventListener(type, saveSetup));
+
+  // The game between tiles: a tile that is open is saved as still unused
+  function saveGame() {
+    if (!STORE || !G) return;
+    STORE.set(GAME, {
+      version: VERSION, course: G.board.course, exam: G.board.exam, teams: G.teams, opts: G.opts, pick: G.pick,
+      final: !$("final").hidden,
+      cols: G.board.cols.map((c) => ({ id: c.id, cells: c.cells.map((t) => t && {
+        kind: t.kind, id: t.item.id, order: t.order, example: t.example, used: t.used, winners: t.winners }) })),
+      history: G.history.map((h) => ({ at: h.tile ? [h.tile.col, h.tile.row] : null, deltas: h.deltas, prevPick: h.prevPick }))
+    });
+  }
+  function clearGame() { if (STORE) STORE.remove(GAME); }
+
+  // The saved game as a G, or null. A term or question no longer in the bank is replaced by another of its
+  // kind from the column's topic, or its cell goes blank.
+  function loadGame() {
+    const d = STORE ? STORE.get(GAME, null) : null;
+    if (!d) return null;
+    try {
+      if (d.version !== VERSION || !TOPICS.getCourse(d.course) || !d.teams.length || !d.cols.length) throw 0;
+      const byId = new Map(QUESTIONS.concat(TERMS).map((x) => [x.id, x]));
+      const on = new Set();
+      d.cols.forEach((c) => c.cells.forEach((t) => { if (t) on.add(t.id); }));
+      const tiles = [];
+      const cols = d.cols.map((c, ci) => {
+        const name = TOPICS.getGroup(c.id).name;
+        const cells = c.cells.slice(0, ROWS).map((x, row) => {
+          if (!x) return null;
+          let item = byId.get(x.id), t = { kind: x.kind, item: item, order: x.order, example: x.example }, swapped = false;
+          if (!item || isQ(item) !== (x.kind === "q")) {
+            item = shuffle(x.kind === "q" ? QUESTIONS : TERMS).find((y) => !on.has(y.id) &&
+              (isQ(y) ? TOPICS.questionInCourse(y, d.course) : TOPICS.termInCourse(y, d.course)) && TOPICS.inGroups(y, [c.id], d.course));
+            if (!item) return null;
+            on.add(item.id);
+            t = isQ(item) ? questionTile(item) : termTile(item, row);
+            swapped = true;
+          }
+          Object.assign(t, { points: (row + 1) * STEP, col: ci, row: row, cat: name, used: !!x.used, winners: x.winners || [], btn: null, swapped: swapped });
+          tiles.push(t);
+          return t;
+        });
+        return { id: c.id, name: name, cells: cells };
+      });
+      if (!tiles.length) throw 0;
+      const history = d.history.map((h) => ({ tile: h.at ? cols[h.at[0]].cells[h.at[1]] : null, deltas: h.deltas, prevPick: h.prevPick }));
+      return { teams: d.teams, opts: d.opts, pick: d.pick, history: history, final: d.final,
+        board: { course: d.course, exam: d.exam, cols: cols, tiles: tiles } };
+    } catch (err) {
+      clearGame();
+      return null;
+    }
+  }
+
+  loadSetup();
   renderNames();
   updateSetup();
+  const saved = loadGame();
+  if (saved) {
+    G = saved;
+    G.board.tiles.forEach((t) => seen.add(t.item.id));
+    drawGame();
+    if (saved.final || G.board.tiles.every((t) => t.used)) showFinal(true);
+  }
 })();
