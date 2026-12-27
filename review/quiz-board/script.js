@@ -81,6 +81,7 @@
     reveal: [[392, 0, .1], [587, .1, .18]],
     right: [[523, 0, .1], [659, .1, .1], [784, .2, .22]],
     wrong: [[196, 0, .16, "sawtooth"], [147, .16, .26, "sawtooth"]],
+    time: [[440, 0, .16], [440, .24, .16], [330, .48, .3]],
     end: [[392, 0, .12], [523, .12, .12], [659, .24, .12], [784, .36, .3]]
   };
   function sfx(name) {
@@ -272,6 +273,7 @@
   for (let i = 0; i < MAX_TEAMS; i++) names.push("");
   let teamCount = 4;
   let who = "one", pickRule = "last";   // who answers; who picks next: "last" (to score), "turns" or "none"
+  let seconds = 0;               // the timer for each tile; 0: off
   let pending = null;            // the board Start game will use
   const seen = new Set();        // ids of questions and terms already dealt this session
   const KINDS = ["terms", "questions", "both"];
@@ -315,10 +317,12 @@
     if (who === "every" && pickRule === "last") pickRule = "turns";   // several teams can score, so none is the last
     renderRules();
   });
+  segmented("timeSeg", (v) => { seconds = Number(v); renderRules(); });
   segmented("pickSeg", (v) => { pickRule = v; renderRules(); });
   function renderRules() {
     press("whoSeg", who);
     press("pickSeg", pickRule);
+    press("timeSeg", String(seconds));
     $("pickSeg").querySelector('[data-v="last"]').disabled = who === "every";
     $("pickField").hidden = teamCount < 2;
     $("whoNote").textContent = who === "every"
@@ -367,6 +371,7 @@
     }
     press("courseSeg", id);
     press("kindSeg", kinds);
+    $("choicesOpt").hidden = kinds === "terms";
     $("startBtn").textContent = "Start " + name + " game";
 
     const pool = picker.pool(), qs = pool.filter(isQ).length;
@@ -404,11 +409,12 @@
 
   // ---------- Game state ----------
   // G = { teams: [{ name, score }], opts, board, history, pick }
-  // opts = { penalty, choices, every (every team answers), pick: "last" | "turns" | "none" }
+  // opts = { penalty, choices, every (every team answers), pick: "last" | "turns" | "none",
+  //          timer: seconds, 0 for none }
   // history entry = { tile, deltas: [{ team, pts }], prevPick }; a ±100 correction has no tile
   let G = null;
-  // The open tile: { tile, revealed, hint, choices, marks: Map (team → "right" or "wrong"), fb: Set }.
-  // A mark changes the team's score at once.
+  // The open tile: { tile, revealed, hint, choices, marks: Map (team → "right" or "wrong"), fb: Set,
+  // review (opened from the standings: nothing to score) }. A mark changes the team's score at once.
   let V = null;
   let focusPos = { col: 0, row: 0 };
 
@@ -422,7 +428,7 @@
     const teams = [];
     for (let i = 0; i < teamCount; i++) teams.push({ name: names[i].trim() || "Team " + (i + 1), score: 0 });
     G = { teams: teams, board: null, history: [], pick: 0,
-      opts: { penalty: $("optPenalty").checked, choices: $("optChoices").checked, every: who === "every", pick: teamCount > 1 ? pickRule : "none" } };
+      opts: { penalty: $("optPenalty").checked, choices: $("optChoices").checked, every: who === "every", pick: teamCount > 1 ? pickRule : "none", timer: seconds } };
     dealBoard(pending);
     pending = null;
   });
@@ -489,7 +495,7 @@
     const o = G.opts;
     $("keysHint").textContent = "Arrow keys move between tiles and Enter opens one. In a tile: H shows the hint, R reveals the answer, " +
       (o.every ? "a team’s number marks it right" : "a team’s number gives it the points") +
-      (o.penalty ? " (with Shift, wrong)" : "") + ", " + (o.every ? "D is done" : "N is no one") + ", and Esc closes.";
+      (o.penalty ? " (with Shift, wrong)" : "") + ", " + (o.every ? "D is done" : "N is no one") + (o.timer ? ", T starts and pauses the timer" : "") + ", and Esc closes.";
   }
   function updateTools() {
     $("reshuffleBtn").disabled = G.history.length > 0 || G.board.tiles.some((t) => t.used);
@@ -598,10 +604,11 @@
   // The heading and the buttons stay put; only #qBody scrolls. It takes the focus when a tile opens
   // and after the reveal, so the arrow keys scroll it and a second or held Enter presses nothing.
   const dlg = $("qDialog"), qBody = $("qBody");
-  function openTile(t, revealed) {
-    if (t.used) { say("That tile has been used."); return; }
-    V = { tile: t, revealed: !!revealed, hint: false, choices: t.kind === "q" && G.opts.choices, marks: new Map(),
+  function openTile(t, revealed, review) {
+    if (t.used && !review) { say("That tile has been used."); return; }
+    V = { tile: t, revealed: !!revealed, review: !!review, hint: false, choices: t.kind === "q" && G.opts.choices, marks: new Map(),
       fb: new Set(revealed && t.kind === "q" ? [t.item.answer] : []) };   // fb: choices whose feedback is open
+    resetTimer();
     renderQuestion();
     if (!dlg.open) {
       if (typeof dlg.showModal === "function") dlg.showModal();
@@ -618,8 +625,9 @@
     $("qKind").textContent = "";
     $("qKind").appendChild(kindTag(t));
     $("qPts").textContent = t.points + " points";
-    $("qPick").hidden = G.opts.pick === "none";
-    if (G.opts.pick !== "none") {
+    const byTeam = G.opts.pick !== "none" && !V.review;
+    $("qPick").hidden = !byTeam;
+    if (byTeam) {
       $("qPick").textContent = "";
       $("qPick").appendChild(badge(G.pick));
       $("qPick").appendChild(el("span", null, "Picked by " + G.teams[G.pick].name));
@@ -639,9 +647,11 @@
     $("choicesBtn").hidden = isTerm || V.choices;
     $("revealBtn").hidden = V.revealed;
     $("askRow").hidden = V.revealed && (isTerm || V.choices);
-    const early = !V.revealed && G.opts.penalty && !G.opts.every;
-    $("awardBox").hidden = !V.revealed && !early;
-    if (V.revealed || early) renderAward();
+    $("reviewRow").hidden = !V.review;
+    renderTimer();
+    const early = !V.revealed && G.opts.penalty && !G.opts.every, award = !V.review && (V.revealed || early);
+    $("awardBox").hidden = !award;
+    if (award) renderAward();
   }
   const hintOf = (t) => (t.kind === "t" ? termHint(t.item) : t.item.hint);
   const answerOf = (t) => (t.kind === "t" ? t.item.term : t.item.choices[t.item.answer]);
@@ -746,6 +756,47 @@
     }
   }
 
+  // ---------- Timer ----------
+  // Only counts: it never reveals or scores. The teacher starts it. It stands still while something
+  // covers the page (UI.pause; this dialog doesn't count) or the tab is hidden.
+  const clock = { left: 0, last: 0, running: false, id: 0 };
+  function stopTimer() { clearInterval(clock.id); clock.running = false; }
+  function resetTimer() { stopTimer(); clock.left = G.opts.timer * 1000; }
+  function tick() {
+    const now = performance.now(), step = Math.min(now - clock.last, 500);   // a longer gap: the device slept
+    clock.last = now;
+    if (UI && UI.pause.active()) return;
+    clock.left -= step;
+    if (clock.left <= 0) {
+      clock.left = 0;
+      stopTimer();
+      sfx("time");
+      say("Time’s up");
+    }
+    renderTimer();
+  }
+  function toggleTimer() {
+    if (!V || V.revealed || !G.opts.timer) return;
+    if (clock.running) stopTimer();
+    else {
+      if (clock.left <= 0) resetTimer();
+      clock.running = true;
+      clock.last = performance.now();
+      clock.id = setInterval(tick, 100);
+    }
+    renderTimer();
+  }
+  function renderTimer() {
+    const all = G.opts.timer * 1000, s = Math.ceil(clock.left / 1000);
+    $("timer").hidden = !all || V.revealed;
+    $("timeLeft").textContent = clock.left > 0 ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : "Time’s up";
+    $("timerBtn").textContent = clock.running ? "Pause" : clock.left > 0 && clock.left < all ? "Resume" : "Start timer";
+    $("timerReset").disabled = clock.left === all;
+  }
+  $("timerReset").innerHTML = UI ? UI.icons.restart : "";
+  $("timerBtn").addEventListener("click", toggleTimer);
+  $("timerReset").addEventListener("click", () => { resetTimer(); renderTimer(); $("timerBtn").focus({ preventScroll: true }); });
+
   // One team's button in the "wrong" or "right" row. A press marks the team, or takes the mark back;
   // with one team at a time, "right" also closes the tile.
   function awardButton(i, mark) {
@@ -789,6 +840,7 @@
   function reveal() {
     if (!V || V.revealed) return;
     V.revealed = true;
+    stopTimer();
     if (V.tile.kind === "q") V.fb.add(V.tile.item.answer);   // the correct answer's feedback starts open
     renderQuestion();
     sfx("reveal");
@@ -825,6 +877,7 @@
   }
 
   function closeDialog() {
+    stopTimer();
     V = null;
     if (typeof dlg.close === "function" && dlg.open) dlg.close();
     else dlg.removeAttribute("open");
@@ -891,11 +944,19 @@
   $("noneBtn").addEventListener("click", () => finishTile(null));
   $("doneBtn").addEventListener("click", () => finishTile(null));
 
+  // A tile opened from the standings: back to its line in the list
+  function closeReview() {
+    const i = missed().indexOf(V.tile);
+    closeDialog();
+    const b = $("goOverList").querySelectorAll("button")[i];
+    if (b) b.focus();
+  }
+  $("reviewClose").addEventListener("click", closeReview);
   // Esc: back out before the reveal; after it, the answer has been seen, so it counts as "No one" (or Done)
+  function leave() { if (V.review) closeReview(); else if (V.revealed) finishTile(null); else backOut(); }
   dlg.addEventListener("cancel", (e) => {
     e.preventDefault();
-    if (!V) return;
-    if (V.revealed) finishTile(null); else backOut();
+    if (V) leave();
   });
   // The team a key stands for: 1–9, then the next keys along the number row (0, minus, equals) for
   // teams 10–12. By place on the keyboard first, so Shift and the number pad work too. -1: none.
@@ -909,10 +970,12 @@
   dlg.addEventListener("keydown", (e) => {
     if (!V || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.repeat && !/^(Arrow|Page|Tab| )/.test(e.key)) { e.preventDefault(); return; }   // a held key acts once
-    if (e.key === "Escape" && typeof dlg.showModal !== "function") { e.preventDefault(); V.revealed ? finishTile(null) : backOut(); return; }
+    if (e.key === "Escape" && typeof dlg.showModal !== "function") { e.preventDefault(); leave(); return; }
+    if (V.review) return;
     const k = e.key.toLowerCase();
     const team = teamKey(e);
     if (k === "r") { e.preventDefault(); reveal(); }
+    else if (k === "t") { e.preventDefault(); toggleTimer(); }
     else if (k === "h") { e.preventDefault(); showHint(); }
     else if (k === "c") { e.preventDefault(); showChoices(); }
     else if (k === (G.opts.every ? "d" : "n") && V.revealed) { e.preventDefault(); finishTile(null); }
@@ -953,11 +1016,29 @@
       li.appendChild(s);
       list.appendChild(li);
     });
+    renderMissed();
     show("final");
     $("finalH").focus({ preventScroll: true });
     window.scrollTo(0, 0);
     sfx("end");
     say(win.textContent);
+  }
+  // The used tiles no team got right, each a button that shows it with its answer
+  const missed = () => G.board.tiles.filter((t) => t.used && !t.winners.length);
+  function renderMissed() {
+    const list = $("goOverList");
+    list.innerHTML = "";
+    missed().forEach((t) => {
+      const li = el("li"), b = el("button", "state-layer");
+      b.type = "button";
+      b.appendChild(kindTag(t, "go-kind"));
+      b.appendChild(el("span", "go-what", t.kind === "t" ? t.item.term : t.item.stem));
+      b.appendChild(el("span", "go-where", t.cat + ", " + t.points));
+      b.addEventListener("click", () => openTile(t, true, true));
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    $("goOver").hidden = !list.children.length;
   }
   $("endBtn").addEventListener("click", showFinal);
   $("backBtn").addEventListener("click", () => {

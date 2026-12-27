@@ -12,21 +12,22 @@
   .setup-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
 }
 .setup .segmented { max-width: 440px; margin: 0; }
+.setup .field-note + .opt { margin-top: 4px; }
 .setup .segmented[hidden] { display: none; }
 .course-name { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--heading); }
 .exam-line { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
 .exam-line .opt:has(input:disabled) { opacity: .6; cursor: default; }
-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-legend, .legend { display: block; font-weight: 700; color: var(--heading); margin-bottom: 8px; padding: 0; }
+.legend { display: block; font-weight: 700; color: var(--heading); margin-bottom: 8px; padding: 0; }
 .field-note { margin: 8px 0 0; font-size: .9rem; color: var(--text); }
 .topic-line, .count-line { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.count-line .legend { margin: 0 8px 0 0; }
 #topicSummary { color: var(--heading); }
 .step { min-width: 40px; padding: 0; font-size: 1.25rem; }
 #teamCount { min-width: 5em; text-align: center; font-weight: 700; color: var(--heading); font-variant-numeric: lining-nums tabular-nums; }
 
 .names {
-  list-style: none; margin: 12px 0 0; padding: 0;
-  display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  list-style: none; margin: 8px 0 0; padding: 0;
+  display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 }
 .names li { display: flex; align-items: center; gap: 8px; }
 .names input {
@@ -147,6 +148,20 @@ legend, .legend { display: block; font-weight: 700; color: var(--heading); margi
 .standings .tname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .standings strong { font-size: 1.5rem; font-variant-numeric: lining-nums tabular-nums; }
 
+/* What no team got right */
+.go-over { max-width: 900px; margin: 24px auto 0; }
+.go-over h3 { margin: 0 0 4px; }
+.go-over ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.go-over button {
+  width: 100%; min-height: 48px; padding: 8px 12px; cursor: pointer; text-align: left;
+  display: grid; grid-template-columns: 6.5em minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
+  font: 400 1rem var(--font-body); color: var(--heading);
+  background-color: var(--card); border: 1px solid var(--border); border-radius: var(--radius-btn);
+}
+.go-over button .glyph { margin-right: 4px; }
+.go-what { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.go-kind, .go-where { color: var(--text); }
+
 /* ---------- Question view ---------- */
 .qb-dialog {
   width: min(1400px, calc(100% - 24px)); max-width: none;
@@ -158,8 +173,9 @@ legend, .legend { display: block; font-weight: 700; color: var(--heading); margi
 .qb-dialog::backdrop { background: var(--scrim); }
 .qb-head, .qb-foot { flex: none; padding: 12px 16px; background: var(--bg-alt); }
 .qb-head { border-bottom: 1px solid var(--border); }
+.qb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
 .qb-head h2 {
-  margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px;
+  flex: 1 1 auto; margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px;
   font-size: clamp(1.1rem, .9rem + .7vw, 1.6rem);
 }
 .qwhat { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
@@ -168,6 +184,10 @@ legend, .legend { display: block; font-weight: 700; color: var(--heading); margi
 .qpick { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font: 700 clamp(.9rem, .8rem + .4vw, 1.2rem) var(--font-body); color: var(--text); }
 .qpick[hidden] { display: none; }
 .qpick .tb { width: 28px; height: 28px; border-width: 3px; font-size: .85rem; }
+.timer { display: inline-flex; align-items: center; gap: 8px; }
+.timer[hidden] { display: none; }
+.timer .icon-btn:disabled { opacity: .5; cursor: default; }
+.timer .time { color: var(--heading); min-width: 2.4em; text-align: center; font: 700 clamp(1.3rem, 1rem + .9vw, 2rem)/1 var(--font-body); font-variant-numeric: lining-nums tabular-nums; }
 .qb-head .pts { font-family: var(--font-body); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
 .qb-foot { border-top: 1px solid var(--border); max-height: 55%; overflow-y: auto; }
 .qb-foot .row { margin-bottom: 0; }
@@ -273,10 +293,13 @@ button.choice:hover { border-color: var(--btn); }
   .team .pick { font-size: .8rem; }
   .standings li { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 8px; padding: 8px; font-size: 1rem; }
   .fb { margin-left: 0; }
+  .go-over button { grid-template-columns: minmax(0, 1fr) auto; }
+  .go-what { grid-column: 1 / -1; grid-row: 1; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   /* With many teams, the award buttons show only the team's number */
   .award { min-height: 40px; padding: 2px 8px; }
   .many .award { min-width: 44px; justify-content: center; }
   .many .award .tname { display: none; }
   .award-label { width: 100%; text-align: center; font-size: .9rem; }
   .qb-head, .qb-foot { padding: 8px 12px; }
+  .qpick { margin-left: 0; }
 }

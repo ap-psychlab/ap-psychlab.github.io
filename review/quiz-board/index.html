@@ -45,73 +45,78 @@
     <h2 id="setupH">Set up a game</h2>
 
     <div class="setup-cols">
-    <div class="setup-col">
-    <div class="field">
-      <span class="legend" id="courseL">Course</span>
-      <p class="course-name" id="courseName"></p>
-      <div class="segmented" id="courseSeg" role="group" aria-labelledby="courseL" hidden></div>
-    </div>
+      <div class="setup-col">
+        <div class="field">
+          <span class="legend" id="courseL">Course</span>
+          <p class="course-name" id="courseName"></p>
+          <div class="segmented" id="courseSeg" role="group" aria-labelledby="courseL" hidden></div>
+        </div>
 
-    <div class="field">
-      <span class="legend" id="kindL">On the board</span>
-      <div class="segmented" id="kindSeg" role="group" aria-labelledby="kindL">
-        <button type="button" data-v="terms" aria-pressed="false">Terms</button>
-        <button type="button" data-v="questions" aria-pressed="false">Questions</button>
-        <button type="button" data-v="both" aria-pressed="true">Both</button>
-      </div>
-      <p class="field-note">A term shows its clue, plus an example at 100 to 300 points, and the team names the term.</p>
-    </div>
+        <div class="field">
+          <span class="legend" id="kindL">On the board</span>
+          <div class="segmented" id="kindSeg" role="group" aria-labelledby="kindL">
+            <button type="button" data-v="terms" aria-pressed="false">Terms</button>
+            <button type="button" data-v="questions" aria-pressed="false">Questions</button>
+            <button type="button" data-v="both" aria-pressed="true">Both</button>
+          </div>
+          <p class="field-note">A term shows its clue, plus an example at 100 to 300 points, and the team names the term.</p>
+          <label class="opt" id="choicesOpt"><input type="checkbox" id="optChoices" checked><span>Show answer choices to questions <small>(turn off for open response)</small></span></label>
+        </div>
 
-    <div class="field">
-      <span class="legend">Topics</span>
-      <div class="topic-line">
-        <span id="topicSummary">All topics</span>
-        <button class="btn alt" id="topicsBtn" type="button" aria-haspopup="dialog">Choose topics</button>
+        <div class="field">
+          <span class="legend">Topics</span>
+          <div class="topic-line">
+            <span id="topicSummary">All topics</span>
+            <button class="btn alt" id="topicsBtn" type="button" aria-haspopup="dialog">Choose topics</button>
+          </div>
+          <div class="exam-line">
+            <label class="opt"><input type="checkbox" id="examBox"><span>Unit Exam Terms Only</span></label>
+            <span data-ui="exam-help"></span>
+          </div>
+          <p class="field-note" id="examNote" aria-live="polite" hidden></p>
+          <p class="field-note">Each column is one topic (up to 6, chosen at random if you check more).</p>
+        </div>
       </div>
-      <div class="exam-line">
-        <label class="opt"><input type="checkbox" id="examBox"><span>Unit Exam Terms Only</span></label>
-        <span data-ui="exam-help"></span>
-      </div>
-      <p class="field-note" id="examNote" aria-live="polite" hidden></p>
-      <p class="field-note">Each column is one topic (up to 6, chosen at random if you check more).</p>
-    </div>
-    </div>
 
-    <div class="setup-col">
-    <fieldset class="field">
-      <legend>Teams</legend>
-      <div class="count-line">
-        <button class="btn ghost step" id="lessBtn" type="button" aria-label="One fewer team">−</button>
-        <output id="teamCount" aria-live="polite">4 teams</output>
-        <button class="btn ghost step" id="moreBtn" type="button" aria-label="One more team">+</button>
-      </div>
-      <ol class="names" id="names"></ol>
-    </fieldset>
+      <div class="setup-col">
+        <div class="field" role="group" aria-labelledby="teamsL">
+          <div class="count-line">
+            <span class="legend" id="teamsL">Teams</span>
+            <button class="btn ghost step" id="lessBtn" type="button" aria-label="One fewer team">−</button>
+            <output id="teamCount" aria-live="polite">4 teams</output>
+            <button class="btn ghost step" id="moreBtn" type="button" aria-label="One more team">+</button>
+          </div>
+          <ol class="names" id="names"></ol>
+        </div>
 
-    <div class="field">
-      <span class="legend" id="whoL">Who answers</span>
-      <div class="segmented" id="whoSeg" role="group" aria-labelledby="whoL">
-        <button type="button" data-v="one">One team at a time</button>
-        <button type="button" data-v="every">Every team</button>
-      </div>
-      <p class="field-note" id="whoNote"></p>
-    </div>
+        <div class="field">
+          <span class="legend" id="whoL">Who answers</span>
+          <div class="segmented" id="whoSeg" role="group" aria-labelledby="whoL">
+            <button type="button" data-v="one">One team at a time</button>
+            <button type="button" data-v="every">Every team</button>
+          </div>
+          <p class="field-note" id="whoNote"></p>
+          <label class="opt"><input type="checkbox" id="optPenalty"><span>Wrong answers lose points</span></label>
+        </div>
 
-    <div class="field" id="pickField">
-      <span class="legend" id="pickL">Who picks next</span>
-      <div class="segmented" id="pickSeg" role="group" aria-labelledby="pickL">
-        <button type="button" data-v="last">Last to score</button>
-        <button type="button" data-v="turns">Take turns</button>
-        <button type="button" data-v="none">Don’t show</button>
-      </div>
-    </div>
+        <div class="field" id="pickField">
+          <span class="legend" id="pickL">Who picks next</span>
+          <div class="segmented" id="pickSeg" role="group" aria-labelledby="pickL">
+            <button type="button" data-v="last">Last to score</button>
+            <button type="button" data-v="turns">Take turns</button>
+            <button type="button" data-v="none">Don’t show</button>
+          </div>
+        </div>
 
-    <fieldset class="field">
-      <legend>Options</legend>
-      <label class="opt"><input type="checkbox" id="optPenalty"><span>Wrong answers lose points</span></label>
-      <label class="opt"><input type="checkbox" id="optChoices" checked><span>Show answer choices to questions <small>(turn off for open response; you can still show them)</small></span></label>
-    </fieldset>
-    </div>
+        <div class="field">
+          <span class="legend" id="timeL">Timer</span>
+          <div class="segmented" id="timeSeg" role="group" aria-labelledby="timeL">
+            <button type="button" data-v="0">Off</button>
+            <button type="button" data-v="30">30 seconds</button>
+            <button type="button" data-v="60">1 minute</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <p class="setup-note" id="setupNote" aria-live="polite"></p>
@@ -148,12 +153,22 @@
       <button class="btn ghost" id="newBtn" type="button">New setup</button>
     </div>
     <p class="hint center">Play again keeps the same teams and deals a new board.</p>
+    <section class="go-over" id="goOver" aria-labelledby="goOverH" hidden>
+      <h3 id="goOverH">Questions to go over</h3>
+      <p class="hint">No team got these. Select one to see it with its answer.</p>
+      <ul id="goOverList"></ul>
+    </section>
   </section>
 
   <!-- ---------- Question view ---------- -->
   <dialog class="qb-dialog" id="qDialog" aria-labelledby="qHead">
     <div class="qb-head">
       <h2 id="qHead"><span class="qwhat"><span id="qCat"></span> <span class="qkind" id="qKind"></span></span> <span class="qpick" id="qPick" hidden></span> <span class="pts" id="qPts"></span></h2>
+      <div class="timer" id="timer" role="group" aria-label="Timer" hidden>
+        <span class="time" id="timeLeft"></span>
+        <button class="btn ghost" id="timerBtn" type="button">Start timer</button>
+        <button class="icon-btn" id="timerReset" type="button" title="Set the timer back" aria-label="Set the timer back"></button>
+      </div>
     </div>
     <div class="qb-body" id="qBody" tabindex="-1" role="group" aria-labelledby="qHead">
       <div class="q-main">
@@ -175,6 +190,9 @@
         <button class="btn ghost" id="hintBtn" type="button" aria-expanded="false" aria-controls="hintBox">Show hint</button>
         <button class="btn ghost" id="choicesBtn" type="button">Show choices</button>
         <button class="btn" id="revealBtn" type="button">Reveal answer</button>
+      </div>
+      <div class="row" id="reviewRow" hidden>
+        <button class="btn" id="reviewClose" type="button">Close</button>
       </div>
       <div id="awardBox" hidden>
         <div class="award-group" id="wrongGroup" role="group" aria-labelledby="wrongLabel">

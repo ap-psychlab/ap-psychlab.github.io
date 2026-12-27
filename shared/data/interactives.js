@@ -306,7 +306,7 @@ window.APPSYCH_INTERACTIVES = [
     howTo: [
       "Choose the topics, and whether the board has terms, questions or both. Teams pick a topic and a point value. A term shows its clue, plus an example at 100 to 300 points; harder questions are worth more.",
       "One team can answer at a time, or every team at once. With wrong answers losing points, mark a team wrong before you reveal the answer so another team can try.",
-      "On the board, arrow keys move between tiles and Enter opens one. In a tile: H hint, R reveal, the number keys give a team the points (for teams 10 to 12, the next three keys along; with Shift, wrong), N no one. When every team answers, D is done.",
+      "On the board, arrow keys move between tiles and Enter opens one. In a tile: H hint, R reveal, the number keys give a team the points (for teams 10 to 12, the next three keys along; with Shift, wrong), N no one. When every team answers, D is done. T starts and pauses the timer, if you set one.",
       "Full screen (top right) fills the projector; keep score for up to 12 teams."
     ]
   },
