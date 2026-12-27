@@ -1,6 +1,6 @@
 /* Exhibit: the afterimage (Light and Color bay 1 north, a pedestal). Format: registry.js, EXHIBIT. A
    flag in odd colours hangs on a plain gray wall. Keep your eyes on the dot in its middle for half a
-   minute; the flag fades away, and on the bare wall the same flag appears in other colours.
+   minute; the flag disappears, and on the bare wall the same flag appears in other colours.
    It isn't on the screen: it's an afterimage, in the player's own eyes, so it works on any screen: the wall itself stays one
    flat gray.
    - The flag: a red field, a blue stripe at the hoist with a white crescent, a gold sun (FLAG.real). What hangs on the wall
@@ -10,9 +10,9 @@
    - Everything is unlit and not tone mapped, so the colours on screen are the ones written here, and the wall is neutral
      gray, not the museum's warm stone, so it doesn't tint what you see.
    - It always waits for Start. Then STARE seconds count down in the line (words changing in
-     place); Show the wall now ends the wait early. The flag goes out in one short fade (FADE; a
-     cut under reduced motion) and never comes back by itself: nothing flashes. The dot stays, so
-     your eyes have somewhere to rest. Again puts the flag back.
+     place); Show the wall now ends the wait early. The flag goes at once, one change a run, and
+     never comes back by itself: nothing flashes. The dot stays, so your eyes have somewhere to
+     rest. Again puts the flag back.
    - Views: See it; Both flags (the camera steps back: the real flag hangs to the right, drawn in
      that view only, since a wide screen would show it beside the wall). Changing view puts the
      flag back and stops the count.
@@ -25,7 +25,7 @@
   var M = window.APPSYCH_MUSEUM;
   if (!M) return;
   var D2R = Math.PI / 180;
-  var STARE = 30, FADE = 0.4;                       // seconds: how long to look, and the flag's fade out
+  var STARE = 30;                                   // seconds: how long to look
   var SIZE = { w: 3, h: 2, gap: 1.1 };              // the flag (the space's units), and the space between the two flags
   var FLAG = { real: { field: [208, 52, 44], stripe: [36, 84, 184], moon: [255, 255, 255], sun: [244, 196, 48] } };
   function odd(c) { return [255 - c[0], 255 - c[1], 255 - c[2]]; }
@@ -72,7 +72,7 @@
     terms: ['afterimage', 'opponent-process-theory'],
     ced: ['1.6.B.4.ii'],
     placard: {
-      saw: 'A flag in odd colors: a blue-green field, a gold stripe with a black crescent, and a deep blue sun. After you stared at it and it faded, the same flag seemed to hang on the bare wall in other colors: a red field, a blue stripe with a white crescent, a gold sun. Nothing was there. The wall is plain gray from edge to edge.',
+      saw: 'A flag in odd colors: a blue-green field, a gold stripe with a black crescent, and a deep blue sun. After you stared at it and it disappeared, the same flag seemed to hang on the bare wall in other colors: a red field, a blue stripe with a white crescent, a gold sun. Nothing was there. The wall is plain gray from edge to edge.',
       why: 'What you saw is an afterimage. Staring at one color for a while tires the cells in your eye that respond to it. When the color goes away, those cells answer weakly for a few seconds and their partners win.\n\nThe partners come in pairs, which is what opponent-process theory describes: red against green, blue against yellow, black against white. A cell in one of these pairs signals one color by firing more and the other by firing less, so it can never signal both at once. Tire the green side and plain gray looks reddish. Tire the yellow side and it looks blue. Tire black and it looks white. That is why every part of the flag turned into its opposite.\n\nThe afterimage moves when your eyes move, because it is in your eyes, not on the wall.',
       tryThis: 'Press Again and stare for the full 30 seconds without letting your eyes wander: the longer and steadier you look, the stronger the afterimage. When the wall is bare, blink a few times to bring the flag back. Then open Both flags to see the flag in its real colors beside the one you stared at.'
     },
@@ -96,8 +96,7 @@
       var THREE = sctx.THREE, sc = sctx.scene, pal = sctx.pal;
       function flat(o) { o.fog = false; o.toneMapped = false; return new THREE.MeshBasicMaterial(o); }
       var wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), flat({ color: pal.afterWall }));
-      var flagMat = flat({ map: texture(THREE, paint(FLAG.odd)), transparent: true });
-      var flag = new THREE.Mesh(new THREE.PlaneGeometry(SIZE.w, SIZE.h), flagMat);
+      var flag = new THREE.Mesh(new THREE.PlaneGeometry(SIZE.w, SIZE.h), flat({ map: texture(THREE, paint(FLAG.odd)) }));
       flag.position.z = 0.01; flag.name = 'afterimage-flag';
       var real = new THREE.Mesh(new THREE.PlaneGeometry(SIZE.w, SIZE.h), flat({ map: texture(THREE, paint(FLAG.real)) }));
       real.position.set(REAL_X, 0, 0.01); real.name = 'afterimage-real'; real.visible = false;
@@ -107,14 +106,13 @@
       rim.position.z = 0.02; dot.position.z = 0.03; dot.name = 'afterimage-dot';
       sc.add(wall, flag, real, rim, dot);
 
-      var phase = 'ready', left = STARE, shown = 1, view = 'see', ui = {};
+      var phase = 'ready', left = STARE, view = 'see', ui = {};
       function set(p) {
         phase = p;
-        if (p === 'ready') { left = STARE; shown = 1; }
-        if (p === 'wall' && sctx.reduced()) shown = 0;
+        if (p === 'ready') left = STARE;
         draw(); read();
       }
-      function draw() { flagMat.opacity = shown; flag.visible = shown > 0; real.visible = view === 'both'; }
+      function draw() { flag.visible = phase !== 'wall'; real.visible = view === 'both'; }
       function read() {
         if (!ui.read) return;
         var both = view === 'both';
@@ -132,8 +130,9 @@
 
       return {
         update: function (dt) {
-          if (phase === 'stare') { left -= dt; if (left <= 0) { left = 0; set('wall'); } else read(); }
-          else if (phase === 'wall' && shown > 0) { shown = Math.max(0, shown - dt / FADE); draw(); }
+          if (phase !== 'stare') return;
+          left -= dt;
+          if (left <= 0) { left = 0; set('wall'); } else read();
         },
         view: function (id) { view = id; set('ready'); },
         controls: function (el) {
@@ -150,7 +149,7 @@
         leave: function () { ui = {}; view = 'see'; set('ready'); },
         // for scripted checks: its state and its colours; wait(s) sets how many seconds are left
         wait: function (s) { if (phase === 'stare') { left = s; read(); } },
-        debug: function () { return { phase: phase, left: left, shown: shown, view: view, real: real.visible, stare: STARE, flag: FLAG, wall: '#' + pal.afterWall.getHexString(), size: [SIZE.w, SIZE.h], realX: REAL_X }; }
+        debug: function () { return { phase: phase, left: left, shown: flag.visible ? 1 : 0, view: view, real: real.visible, stare: STARE, flag: FLAG, wall: '#' + pal.afterWall.getHexString(), size: [SIZE.w, SIZE.h], realX: REAL_X }; }
       };
     }
   });

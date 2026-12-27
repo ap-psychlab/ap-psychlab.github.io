@@ -3,8 +3,10 @@
    Four beams on posts, each at its own distance from one spot and scaled to fill the same place
    in the view from there, so from that spot (and only there) they close into a square. There is
    no ring to start with: the player finds the spot by walking and turning the camera, and the
-   puzzle is solved when the walking camera gets there (engine/puzzles.js, checkSpots). The beams then
-   glow, a moon shard rises under the square and the ring appears where the character stood.
+   puzzle is solved when the walking camera has stayed within WITHIN of it for HOLD seconds
+   (engine/puzzles.js, checkSpots). The Traveler then takes the last step, so that the square closes
+   exactly (settle), the beams glow, a moon shard rises under the square and the ring appears where
+   she stands.
 
    The spot is where the follow camera sits (5 m back, 16° down: engine/controller.js CAM) when the
    character stands on RING facing FACING with the camera's default pitch and zoom, so a player
@@ -20,6 +22,7 @@
   var CAM_BACK = 5 * Math.cos(16 * D2R), CAM_UP = 1.55 + 5 * Math.sin(16 * D2R);   // engine/controller.js CAM: dist, pitch, height
   var D0 = 9, ELEV = -3 * D2R, HALF = 8 * D2R;   // the square: its distance, the angle down to it, its half-size (as seen)
   var BEAM_T = 0.15;                         // a beam's thickness at D0
+  var WITHIN = 0.75, HOLD = 0.45;            // how near the camera must be (m), and for how long (s)
   // each edge: [along r, along u' (half-sides), vertical?, distance from the spot]
   var EDGES = [[0, 1, false, 12], [1, 0, true, 8.2], [0, -1, false, 7], [-1, 0, true, 10.4]];
 
@@ -40,7 +43,7 @@
     kind: 'full',
     puzzle: true,
     ring: { at: RING, facing: FACING },
-    spot: { eye: EYE, look: C0, within: 0.4, angle: 25 },   // 0.6 m off, the corners visibly overshoot
+    spot: { eye: EYE, look: C0, within: WITHIN, angle: 25, hold: HOLD, settle: true },
     shard: { at: UNDER },
     terms: ['linear-perspective', 'relative-size', 'top-down-processing'],
     ced: ['2.1.B.2', '2.1.A.1'],
