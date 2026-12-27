@@ -11,12 +11,14 @@
  *   update(dt, s)   once per frame, after root is placed: s = { speed (m/s), sit (0 standing to
  *             1 sitting), reduced (reduced motion: no motes, no glow pulse, no tail sway) }
  *   fade(a)   how visible it is, 0 to 1 (the engine fades it when it blinks to you)
+ *   night(k)  its eyes and markings, from the day's look (0) to the night's (1)
  *   carry(m)  the world moved by m (a rigid THREE.Matrix4) and the fox with it, in one frame (a
  *             passage's carry() returning "all": the spiral stair's loop): moves the motes too
  * }
  * opts.glowTex: a soft round texture for the halo, the floor glow and the motes (kit.tex.glow).
  * opts.tails: how many tails, 1 to 9 (default TAILS; script.js passes ?dev&tails=<n>).
- * Colours: the --art-fox-* group in style.css (pal.foxCore, foxRim, foxEye, foxGlow, foxMark).
+ * Colours: the --art-fox-* group in style.css (pal.foxCore, foxRim, foxEye, foxGlow, foxMark), and at night
+ * --art-night-fox-* (pal.nightFoxMark, nightFoxCore, nightFoxDim).
  *
  * The white fox. Its body is a sculpted model: fox-body.js's triangles (load that file first; its header says where the
  * model is from and its licence). Its tails are made here, so each can sway: a tube round a long curve for each
@@ -26,9 +28,10 @@
  * head, three bones a leg, a tail base and four bones a tail). shape()'s guide pieces (points with radii down the spine, the
  * head and each leg, each naming its bones) give the bones their places and the body's vertices their weights (weigh()); a
  * tail's points follow its own four bones by how far along it they are.
- * Its eyes and its markings (a crescent moon on the forehead, the Big Dipper along its left flank, Orion
- * along its right, a few small stars; colour --art-fox-mark) are flat triangles lying on the body, from
- * fox-body.js too: one more skinned mesh, so they move with the skin.
+ * Its eyes and its markings (a crescent moon on the forehead; along each flank five stars joined by lines, the same
+ * figure mirrored) are flat triangles lying on the body, from fox-body.js too: one more skinned mesh, so they move
+ * with the skin. By day the markings are gold and the eyes dark. At night both glow an icy blue: pale stars with a
+ * haze round them, on a body a shade dimmer just under them. markLook() has the two looks, night(k) goes between them.
  *
  * Drawing: two passes of the same skinned mesh, after everything else that's see-through: depth
  * only, then the glow (so only its front surface shows, never the tails through the body), plus
@@ -36,7 +39,8 @@
  * a soft glowing disc under it, not a light (a fifth real light would recompile every shader and
  * cost every pixel). It casts no shadow.
  *
- * The markings are drawn in a strong gold, not added as light: on a white fox added light doesn't show.
+ * On a white fox added light doesn't show and pale colours hardly do: by day the markings are drawn in a strong gold,
+ * at night the blue is drawn on the fox and only the light round it is added.
  * Pitfalls: boundingSphere is set by hand on the skinned meshes (computing it skins every vertex
  * on the CPU; it must hold the tails folded back at a run); the two passes share one vertex shader
  * so their depths match. A tube's faces must wind outward (only front faces are drawn). The guide pieces and SIT fit this model's legs: for another model, move the guide's
@@ -267,17 +271,33 @@
     for (var i = 0; i < q.length; i++) pos[i] = D.lo[i % 3] + q[i] * k;
     return { pos: pos, nor: normals(pos, idx), idx: idx };
   }
-  // the eyes and the markings: fox-body.js's flat triangles, coloured by kind (0 an eye, 1 a marking,
-  // 2 a marking's soft glow)
-  function marksMesh(D, eye, mark) {
+  /* ---------- The eyes and the markings: fox-body.js's flat triangles, coloured by kind ----------
+     For each kind (fox-body.js's header): its colour and strength by day, its colour and strength at night, and
+     whether it's added as light (1) or drawn on the fox (0). */
+  function markLook(pal) {
+    var gold = pal.foxMark, ice = pal.nightFoxMark, pale = pal.nightFoxCore, dim = pal.nightFoxDim, eye = pal.foxEye;
+    return [
+      [eye, 1, ice, 1, 0],            // 0 an eye's rim
+      [gold, 1, pale, 0.85, 0],       // 1 a star, or the crescent
+      [gold, 0.9, pale, 0.95, 0],     // 2 a line
+      [ice, 0, ice, 0.75, 0],         // 3 the haze round a star or the crescent
+      [dim, 0, dim, 0.55, 0],         // 4 the dimmer body under them
+      [gold, 0, pale, 1, 0],          // 5 a star's or the crescent's pale core
+      [ice, 0, ice, 0.3, 1],          // 6 the light round them, beyond the body too
+      [ice, 0, ice, 0.55, 1],         // 7 the light round an eye
+      [eye, 1, pale, 1, 0],           // 8 an eye's middle
+      [ice, 0, ice, 0.75, 0]          // 9 the haze along a line
+    ];
+  }
+  function marksMesh(D, look) {
     var pos = new Float32Array(bytes(D.pos)), kind = new Uint8Array(bytes(D.kind)), al = new Uint8Array(bytes(D.a)), u8 = new Uint8Array(bytes(D.uv));
-    var nv = kind.length, col = new Float32Array(nv * 4), uv = new Float32Array(nv * 2);
+    var nv = kind.length, day = new Float32Array(nv * 4), night = new Float32Array(nv * 4), add = new Float32Array(nv), uv = new Float32Array(nv * 2);
     for (var i = 0; i < nv; i++) {
-      var c = kind[i] ? mark : eye;
-      col[i * 4] = c.r; col[i * 4 + 1] = c.g; col[i * 4 + 2] = c.b; col[i * 4 + 3] = al[i] / 255;
-      uv[i * 2] = u8[i * 2] / 255; uv[i * 2 + 1] = u8[i * 2 + 1] / 255;
+      var L = look[kind[i]], a = al[i] / 255;
+      day.set([L[0].r, L[0].g, L[0].b, L[1] * a], i * 4); night.set([L[2].r, L[2].g, L[2].b, L[3] * a], i * 4);
+      add[i] = L[4]; uv[i * 2] = u8[i * 2] / 255; uv[i * 2 + 1] = u8[i * 2 + 1] / 255;
     }
-    return { pos: pos, col: col, uv: uv };
+    return { pos: pos, day: day, night: night, add: add, uv: uv };
   }
 
   /* ---------- Skinning: each vertex to the bones of the pieces nearest it ---------- */
@@ -431,19 +451,42 @@
     prepass.bind(skeleton);
     skin1.bind(skeleton, prepass.bindMatrix);
 
-    // the eyes and the markings: flat triangles lying on the body, skinned like it, drawn after the
-    // glow with a polygon offset so they never flicker into it. The glow texture gives a marking's halo
-    // and the lines their soft edges; solid pieces take its middle. Not tone mapped, like the fox's own glow: tone mapped,
-    // the gold washes out to pale yellow in the sunlit rooms.
-    var mk = marksMesh(M.foxBody.marks, pal.foxEye, pal.foxMark || pal.foxRim), mkSkin = weigh(sh, mk.pos, boneIndex);
+    // the eyes and the markings: flat triangles lying on the body, skinned like it, drawn after the glow with a
+    // polygon offset so they never flicker into it. The glow texture gives a haze and the lines their soft edges;
+    // solid pieces take its middle. uN runs from the day's look (0) to the night's (1). A point is drawn on the fox or
+    // added as light in the same pass: its colour comes already multiplied by its strength, and light adds none of its
+    // strength to what it covers. Not tone mapped, like the fox's own glow: tone mapped, the gold washes out to pale
+    // yellow in the sunlit rooms.
+    var mk = marksMesh(M.foxBody.marks, markLook(pal)), mkSkin = weigh(sh, mk.pos, boneIndex);
     var markGeo = new THREE.BufferGeometry();
     markGeo.setAttribute('position', new THREE.BufferAttribute(mk.pos, 3));
-    markGeo.setAttribute('color', new THREE.BufferAttribute(mk.col, 4));
+    markGeo.setAttribute('aDay', new THREE.BufferAttribute(mk.day, 4));
+    markGeo.setAttribute('aNight', new THREE.BufferAttribute(mk.night, 4));
+    markGeo.setAttribute('aAdd', new THREE.BufferAttribute(mk.add, 1));
     markGeo.setAttribute('uv', new THREE.BufferAttribute(mk.uv, 2));
     markGeo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(mkSkin.si, 4));
     markGeo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(mkSkin.sw, 4));
-    var eyeM = new THREE.MeshBasicMaterial({ map: glowTex, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false,
-      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    var eyeM = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, premultipliedAlpha: true, toneMapped: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      uniforms: { map: { value: glowTex }, uN: { value: 0 }, uA: { value: 1 } },
+      vertexShader: [
+        '#include <common>', '#include <skinning_pars_vertex>',
+        'attribute vec4 aDay; attribute vec4 aNight; attribute float aAdd; uniform float uN;',
+        'varying vec4 vC; varying float vAdd; varying vec2 vUv;',
+        'void main(){',
+        '#include <skinbase_vertex>', '#include <begin_vertex>', '#include <skinning_vertex>',
+        '  vC = mix(aDay, aNight, uN); vAdd = aAdd; vUv = uv;',
+        '  gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);',
+        '}'].join('\n'),
+      fragmentShader: [
+        'uniform sampler2D map; uniform float uA; varying vec4 vC; varying float vAdd; varying vec2 vUv;',
+        'void main(){',
+        '  float a = vC.a * texture2D(map, vUv).a * uA;',
+        '  gl_FragColor = vec4(linearToOutputTexel(vec4(vC.rgb, 1.0)).rgb * a, a * (1.0 - vAdd));',
+        '}'].join('\n')
+    });
+    eyeM.customProgramCacheKey = function () { return 'fox-marks'; };
     var eyes = new THREE.SkinnedMesh(markGeo, eyeM);
     eyes.renderOrder = 7; eyes.castShadow = false; eyes.receiveShadow = false;
     eyes.boundingSphere = new THREE.Sphere(new V3(0, 0.5, 0.2), 1.25);
@@ -473,9 +516,10 @@
     var tailBones = sh.tails.map(function (tl, k) { return [0, 1, 2, 3].map(function (s) { return bones['tail' + k + '_' + s]; }); });
     function fade(a) {
       alpha = Math.max(0, Math.min(1, a));
-      mat.uniforms.uA.value = alpha; eyeM.opacity = alpha; poolMat.opacity = 0.5 * alpha; motesMat.opacity = 0.8 * alpha;
+      mat.uniforms.uA.value = alpha; eyeM.uniforms.uA.value = alpha; poolMat.opacity = 0.5 * alpha; motesMat.opacity = 0.8 * alpha;
       prepass.visible = skin1.visible = eyes.visible = alpha > 0.02;
     }
+    function night(k) { eyeM.uniforms.uN.value = k; }
     function rest(b) { var r = b.userData.rest; b.position.copy(r.p); b.rotation.set(0, 0, r.z); }
     function update(dt, s) {
       var speed = s.speed || 0, sitK = s.sit || 0, reduced = !!s.reduced;
@@ -541,7 +585,7 @@
       mg.attributes.position.needsUpdate = true;
     }
     update(0, { speed: 0, sit: 0, reduced: true });
-    return { root: root, extras: [motes], update: update, fade: fade, carry: carry };
+    return { root: root, extras: [motes], update: update, fade: fade, night: night, carry: carry };
   }
 
   M.fox = { create: create, TAILS: TAILS, MAX_TAILS: MAX_TAILS,

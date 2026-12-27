@@ -133,7 +133,9 @@
   --art-lineup-bed: #C4B08C; --art-lineup-rail: #6B5540; --art-lineup-statue: #DCD0BA;
   /* The spirit fox (fox.js): white, glowing a cool white toward its edges */
   --art-fox-core: #E9EEF6; --art-fox-rim: #FFFFFF; --art-fox-eye: #1F2633; --art-fox-glow: #D6E8FF;
-  --art-fox-mark: #E9A12E;   /* its markings: the crescent on its forehead and its stars */
+  --art-fox-mark: #EDA93C;   /* its markings by day: the crescent on its forehead, its stars and the lines between them */
+  /* … and at night, its eyes with them: their icy glow, their pale middles, and the dimmer body just under them */
+  --art-night-fox-mark: #5CC0FF; --art-night-fox-core: #F0FBFF; --art-night-fox-dim: #5A7CAE;
   /* Overlays drawn on the scene (the ?dev readout, the touch joystick) */
   --art-chip: rgba(28, 24, 20, .74); --art-chip-text: #F4EEE4;
   --art-joy-ring: rgba(244, 238, 228, .55); --art-joy-fill: rgba(28, 24, 20, .25); --art-joy-knob: rgba(244, 238, 228, .65);

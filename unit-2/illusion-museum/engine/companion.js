@@ -31,6 +31,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
   var foxModel = M.fox.create(THREE, pal, { glowTex: kit.tex.glow, tails: TAILS });
   scene.add(foxModel.root);
   foxModel.extras.forEach(function (o) { scene.add(o); });
+  E.timeHooks.push(function (k) { foxModel.night(k); });   // its eyes and markings follow day and night
   var fox = { pos: new V3(), vel: new V3(), up: new V3(0, 1, 0), heading: 0, idle: 0, blink: 0, blinkA: 1, blinkTo: null, sit: 0, speed: 0 };
   var _ft = new V3(), _fd = new V3(), _fq = new Q(), _fu = new V3(), _fr = new V3(), _fi = new Q(), _fl = new V3();
   function stepFox(dt) {
