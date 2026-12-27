@@ -196,7 +196,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
           view: Object.assign({}, view),
           mode: E.mode, exhibit: E.open ? E.open.def.id : null, exhibitView: E.open ? curView().id : null, viewing: E.viewing, inside: E.inside,
           moving: !!E.seq, fade: +E.fadeA.toFixed(2), prompt: E.promptKey, bubble: E.bubbleOpen, foxVis: +E.foxVis.toFixed(2),
-          exhibits: shows.map(function (s) { return { id: s.def.id, kind: s.kind, jump: !!s.main, ring: r3(s.ring), facing: +s.facing.toFixed(1) }; }),
+          exhibits: shows.map(function (s) { return { id: s.def.id, kind: s.kind, ring: r3(s.ring), facing: +s.facing.toFixed(1) }; }),
           seen: Array.from(seen), visited: Array.from(visited),
           puzzles: { solved: Array.from(solved), piece: E.pieceI, dragging: !!E.pieceDrag,
             reached: shows.reduce(function (o, sh) { if (sh.reach && sh.reach.places.length > 1) o[sh.def.id] = sh.reach.got.slice(); return o; }, {}) },
@@ -225,8 +225,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       },
       problems: function () { return E.problems.slice(); },
       act: function () { setPrompt(findTarget()); return act(); },
-      enter: function (id, jump) {   // jump: true for a full-size exhibit's jump (its second ring)
-        var sh = shows.filter(function (x) { return x.def.id === id && !!x.main === !!jump; })[0];
+      enter: function (id) {
+        var sh = shows.filter(function (x) { return x.def.id === id; })[0];
         if (!sh) return false;
         if (E.mode === 'view') return false;
         setFree(false); placeAt(sh.ring, sh.facing); E.step(0);

@@ -191,11 +191,6 @@
  *   space     pedestals, required: function (sctx) that builds the illusion at full size in its
  *             own scene (SPACE CONTEXT, below), the first time the player jumps in; returns its
  *             HOOKS. While the player is inside, only that scene is drawn
- *   jump      full size, optional (not a puzzle's): { ring: { at, facing }, look: [x, y, z], space, views, hint }: the
- *             same exhibit with a pedestal's kind of space as well, reached from a second ring in the hall
- *             ("Jump in", where the first says "Look"). space(sctx) and views are as a pedestal's; look is the point
- *             in the hall the camera leans toward as it fades; hint as below (left out: the exhibit's own).
- *             One title, placard and directory line serve both (the hollow dragon, the Ames window)
  *   indoors   full size, optional: true if nothing of it shows from outside its room (it stands under a whole
  *             roof), so it isn't drawn when only the room's outside is in sight, as from the garden
  *   bounds    full size, optional: [x, y, z, r], a sphere (world coordinates, metres) that holds every piece of it wherever
@@ -693,13 +688,6 @@ window.APPSYCH_MUSEUM = (function () {
       checkViews(e, w, e.views);
       if (e.without != null && !(Array.isArray(e.without) && e.away && e.kind === 'full' && e.without.every(function (id) { return id !== e.id && getExhibit(id); })))
         p('warn', w, 'without must list other exhibits\' ids, on a full-size exhibit with away');
-      if (e.jump != null) {
-        var j = e.jump, jw = w + ', jump';
-        if (e.kind !== 'full' || e.puzzle) p('error', jw, 'only a full-size exhibit that isn\'t a puzzle can have a jump', e);
-        if (!j.ring || !isPoint(j.ring.at, 3) || !isPoint(j.look, 3)) p('error', jw, 'ring.at and look must be [x, y, z]', e);
-        if (typeof j.space !== 'function') p('error', jw, 'needs space(sctx)', e);
-        checkViews(e, jw, j.views);
-      }
       var pl = e.placard || {};
       if (typeof pl.saw !== 'string' || typeof pl.why !== 'string') p('warn', w, 'placard needs saw and why (text)');
       if (!Array.isArray(e.terms)) p('warn', w, 'missing terms');

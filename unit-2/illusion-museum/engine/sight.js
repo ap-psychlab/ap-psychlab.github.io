@@ -399,7 +399,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
       for (var q = 0; q < n.inner.length; q++) n.inner[q].visible = n.state !== 1;
     }
     // (the exhibit that has just closed may have left its pieces somewhere new)
-    if (wasOpen && wasOpen !== E.open) for (i = 0; i < exhibits.length; i++) if (exhibits[i].show === wasOpen || exhibits[i].show === wasOpen.main) grow(exhibits[i]);
+    if (wasOpen && wasOpen !== E.open) for (i = 0; i < exhibits.length; i++) if (exhibits[i].show === wasOpen) grow(exhibits[i]);
     wasOpen = E.open;
     // an alone view (script.js, alone()) draws the open exhibit only: other exhibits keep pieces on its layer too
     var alone = !(camera.layers.mask & 1);

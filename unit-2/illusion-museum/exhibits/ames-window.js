@@ -1,18 +1,15 @@
-/* Exhibit: the Ames window (Depth's dome, against its west wall, full size, with a jump). Format: registry.js, EXHIBIT.
+/* Exhibit: the Ames window (Depth's dome, against its west wall, full size). Format: registry.js, EXHIBIT.
    A flat board cut and painted to look like a window seen from one side turns all the way round
    on a rod, yet seems to swing back and forth; a rod pushed through one pane turns the way it
    really does, so it seems to pass through the frame.
-   - Two of it, one exhibit: the big one in the dome (3.2 m wide, BIG), which turns whether or not you're looking and which
-     you can walk right up to and see go round; and one in a dark space of its own, which you jump into from the ring beside
-     the big one's (the jump field). perform() builds and runs either, so their views, controls and keys are the same.
-   - See it: the big one from its own ring, straight across the dome, 9.6 m from its axis with its
+   - It's 3.2 m wide (BIG) and turns whether or not you're looking, and you can walk right up to it and see it go
+     round.
+   - See it: from its ring, straight across the dome, 9.6 m from its axis with its
      middle at eye level. From there real perspective makes whichever side is nearer at most 1.4
      times the other, less than the 1.75 to 1 painted into the board, so the tall side is the taller on
      screen at every angle, which is what keeps it looking like the near one (a ring nearer than about
-     6 m would lose that at some angles). The jump's is straight on through a narrow lens (fov 9 from 30
-     units away, the hollow mask's idea), where real perspective changes the two sides by only 12%. From
-     above and Side by side show what's really there; the big one's From above leaves the dome out (its
-     hanging lamp and ceiling would be in the way) and has its floor.
+     6 m would lose that at some angles). From above and Side by side show what's really there; From above leaves the
+     dome out (its hanging lamp and ceiling would be in the way) and has its floor.
    - Controls: Pause / Turn, Speed, Add the rod / Remove the rod (it slides in through the pane
      and lands softly, and leaves quicker, gathering speed; at once under reduced motion), and a line that counts the full turns made, so the proof is
      there without leaving See it. Drag turns it by hand; ← → turn it 15°; Space starts and stops
@@ -37,18 +34,16 @@
      more of them but slope the top and bottom edges differently, and the trapezoid must stay
      symmetric to turn evenly.
    - The board is unlit (its paint is the only shading, as it turns it never darkens: a real
-     change of shading would be a true cue to its turn) and not tone mapped, so its colours are
-     the palette's. The rod, its ball and the stand are lit: their shading, and the rod's
-     covering and being covered by the frame, are what show its real turn.
+     change of shading would be a true cue to its turn), but tone mapped with the hall and warmed toward its
+     lamplight, like the dragon's paper; it and the stand it turns on are one mesh, coloured by vertex. The rod and its
+     ball are lit: their shading, and the rod's covering and being covered by the frame, are what show its real turn.
    - The rod crosses the board at the middle of the upper middle pane's opening, ROD.lean off the
      board's normal, so it and the board are never both edge-on.
-   - The hall's is unlit too, but tone mapped with the hall and warmed toward its lamplight, like the
-     dragon's paper; the board and the stand it turns on are one mesh, coloured by vertex.
    - THICK is as thin as a real one's plywood for its size: a thick sheet's cut edges show on one
      side of every pane as it turns, a true cue to which way it faces.
-   - bounds: the big one turns in the hall by itself, so where it is can't be measured from where it was built; a
+   - bounds: it turns in the hall by itself, so where it is can't be measured from where it was built; a
      sphere round its whole sweep, the rod's too, says when Depth's doorway doesn't show it (engine/sight.js).
-   Colours: --art-trap-* (style.css); the jump's lights and both stands are the hollow mask's. */
+   Colours: --art-trap-* (style.css); the stand's is the hollow mask's. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -151,26 +146,21 @@
   })();
 
   var SPEED = { min: 10, max: 90, start: 30 };   // degrees a second (30: a turn every 12 s)
-  var LIGHT = { key: [0.7, 1.6, 3.2], fill: [-3, 0.3, 2], keyPower: 1.7, fillPower: 0.3, sky: 0.45 };   // the hollow mask's gallery
-  var LOOK_Y = -0.3;                             // the height the cameras look at: a little under the board's middle, so the stand shows
-  var STAND = { to: -1.9, r: 0.035 };            // the rod the board turns on: down to the plinth's top
   var ROD = { length: 3, r: 0.045, ball: 0.15, lean: 30 * D2R, slide: 0.7, out: 0.45 };   // the rod through the pane; slide, out: seconds to push it in and to pull it out
   var ROD_AT = BOARD.centre(BOARD.holes[1][1]);  // where it crosses the board: the upper middle pane
 
-  /* The hall's: metres to a unit, the height of its middle (metres), its axis (u out from the rotunda, v to the east), its
-     ring's v, straight across the dome, and the jump's ring, beside that one (to your right as you look at the window):
-     both clear of the dome's warp point, its stone and the way in */
+  /* Its size and place: metres to a unit, the height of its middle (metres), its axis (u out from the rotunda, v to the
+     east) and its ring's v, straight across the dome: clear of the dome's warp point, its stone and the way in */
   var BIG = { S: 1.6 / BOARD.half, y: 1.75, u: 44, v: -5.4, ring: 4.2, eye: 1.65, clear: 0.2, foot: 0.24, floor: 5 };
-  var JUMP = { u: BIG.u + 2.6, v: BIG.ring };
-  // a point of the big window's (x to the right and z toward you, seen from its ring), in the hall
+  // a point of the window's (x to the right and z toward you, seen from its ring), in the hall
   function hall(x, y, z) { return [BIG.v + z * BIG.S, BIG.y + y * BIG.S, -BIG.u - x * BIG.S]; }
 
   function tonesOf(pal) { return { face: pal.trapFace, side: pal.trapSide, sill: pal.trapSill, under: pal.trapUnder, edge: pal.trapEdge }; }
 
-  /* One window and what you can do with it, the same in the hall and in the jump's own space. root: the group everything
-     that turns goes in, in the board's units (its middle at the origin). o: THREE, pal, root, reduced(), board (its
-     material), rod (the rod's), stand (BOARD.geometry's: the rod it turns on, in the same mesh), hall (true: ctx.animate
-     turns it, so update() needn't unless under reduced motion). Returns the exhibit's hooks, and spin(dt) */
+  /* The window and what you can do with it. root: the group everything that turns goes in, in the board's units (its
+     middle at the origin). o: THREE, pal, root, reduced(), board (its material), rod (the rod's), stand
+     (BOARD.geometry's: the rod it turns on, in the same mesh). Returns the exhibit's hooks, and spin(dt), which
+     ctx.animate calls (it doesn't run under reduced motion: update() turns it then) */
   function perform(o) {
     var THREE = o.THREE, pal = o.pal, turner = o.root;
     var board = new THREE.Mesh(BOARD.geometry(THREE, tonesOf(pal), o.stand), o.board);
@@ -226,13 +216,13 @@
     return {
       spin: spin,
       update: function (dt) {
-        if (!o.hall || o.reduced()) spin(dt);
+        if (o.reduced()) spin(dt);
         var to = hasRod ? 1 : 0;
         if (rodIn !== to) rodIn = o.reduced() ? to : Math.max(0, Math.min(1, rodIn + (to > rodIn ? dt / ROD.slide : -dt / ROD.out)));
         place(); read();
       },
       controls: function (el) {
-        turned = 0;   // the count is this visit's (the hall's has been turning all along)
+        turned = 0;   // the count is this visit's (it has been turning all along)
         if (o.reduced()) setTurning(false);
         ui.turn = M.controls.play(turning, 'Turn', function () { setTurning(!turning); });
         var lab = document.createElement('label');
@@ -270,15 +260,6 @@
     };
   }
 
-  // the views' names and order are the same for both
-  function views(see, above) {
-    return [
-      Object.assign({ id: 'see', label: 'See it' }, see),
-      Object.assign({ id: 'above', label: 'From above' }, above),   // the whole sweep of the board and the rod, in half a split too
-      { id: 'both', label: 'Side by side', split: ['see', 'above'] }
-    ];
-  }
-
   M.exhibit({
     id: 'ames-window',
     title: 'Ames window',
@@ -297,20 +278,22 @@
     placard: {
       saw: 'The window turned all the way round, again and again, always the same way. But it probably looked as if it swung back and forth like a door, with its tall side always the nearer one.\n\nWith the rod added, the rod seemed to turn by itself and pass straight through the frame.',
       why: 'The window isn’t a rectangle. It’s a flat board with one side taller than the other, painted with shadows so that it looks like an ordinary window seen from one side.\n\nWhenever a real window is turned away from you, its nearer side looks taller and its top and bottom edges seem to come together toward the far side (linear perspective). You know windows are rectangles, and you see them as keeping that shape however they’re turned (perceptual constancy). So what you know (top-down processing) tells you the tall side must be the near one, even when it’s really at the back, and a turn that carries it away from you looks like a swing back toward you.\n\nThe rod has no painted perspective, so you see it turn the way it really does. For half of every turn the rod and the window seem to go opposite ways, and then the rod seems to cut through the frame.',
-      tryThis: 'Look From above: the window turns all the way round and never swings back. Side by side shows both at once.\n\nAdd the rod and watch where it meets the frame. Pause the window and turn it by hand, slowly, until its short side is the one nearest you. Can you see it that way?\n\nThen go Back and walk right up to the big window. The closer you are, the harder it is to miss that it really goes round.'
+      tryThis: 'Look From above: the window turns all the way round and never swings back. Side by side shows both at once.\n\nAdd the rod and watch where it meets the frame. Pause the window and turn it by hand, slowly, until its short side is the one nearest you. Can you see it that way?\n\nThen go Back and walk right up to the window. The closer you are, the harder it is to miss that it really goes round.'
     },
-    views: views(
-      { eye: [BIG.ring, BIG.eye, -BIG.u], look: [BIG.v, BIG.eye - 0.02, -BIG.u], fov: 30, hfov: 27 },
-      { eye: hall(0, 11, 4.4), look: hall(0, -0.2, 0), fov: 28, hfov: 22, alone: true }),
+    views: [
+      { id: 'see', label: 'See it', eye: [BIG.ring, BIG.eye, -BIG.u], look: [BIG.v, BIG.eye - 0.02, -BIG.u], fov: 30, hfov: 27 },
+      { id: 'above', label: 'From above', eye: hall(0, 11, 4.4), look: hall(0, -0.2, 0), fov: 28, hfov: 22, alone: true },   // the whole sweep of the board and the rod, in half a split too
+      { id: 'both', label: 'Side by side', split: ['see', 'above'] }
+    ],
 
-    // the big window, in the dome: it turns all the time (still under reduced motion)
+    // it turns all the time (still under reduced motion)
     build: function (ctx) {
       var THREE = ctx.THREE, k = ctx.kit, root = new THREE.Group();
       root.position.fromArray(hall(0, 0, 0)); root.rotation.y = Math.PI / 2; root.scale.setScalar(BIG.S); root.name = 'ames-window-big';
       ctx.group.add(root);
       var paint = new THREE.MeshBasicMaterial({ vertexColors: true });
       paint.color.lerp(ctx.pal.lamp, 0.35);   // it hangs in lamplight: plain white paint looks cold against the stone
-      var hooks = perform({ THREE: THREE, pal: ctx.pal, root: root, reduced: ctx.reduced, hall: true, board: paint,
+      var hooks = perform({ THREE: THREE, pal: ctx.pal, root: root, reduced: ctx.reduced, board: paint,
         rod: new THREE.MeshLambertMaterial({ color: ctx.pal.trapRod }), stand: { to: (BIG.foot - BIG.y) / BIG.S, r: 0.05, color: ctx.pal.maskStand } });
       // the stone it stands on: a low round step (nothing casts: the dome's lamps cast no shadows)
       [[1.05, 0.12, 0], [0.72, BIG.foot - 0.12, 0.12]].forEach(function (c) {
@@ -324,33 +307,6 @@
       ctx.collide(new M.collision.Cyl(BIG.v, -BIG.u, 1.6 + BIG.clear, 0, BIG.y + BOARD.tall[1] * BIG.S + 0.3));   // round its whole sweep
       ctx.animate(function (t, dt) { hooks.spin(dt); });
       return hooks;
-    },
-
-    // the jump: the same window in a dark space of its own, through a far lens
-    jump: {
-      ring: { at: [JUMP.v, 0, -JUMP.u], facing: (Math.atan2(BIG.v - JUMP.v, BIG.u - JUMP.u) / D2R + 360) % 360 },
-      look: hall(0, 0, 0),
-      views: views(
-        { eye: [0, LOOK_Y, 30], look: [0, LOOK_Y, 0], fov: 9, hfov: 8 },
-        { eye: [0, 11, 4.4], look: [0, 0, 0], fov: 28, hfov: 22 }),
-      space: function (sctx) {
-        var THREE = sctx.THREE, sc = sctx.scene, pal = sctx.pal;
-        var turner = new THREE.Group();   // everything that turns: the board, its rod stand, the rod through it
-        var hooks = perform({ THREE: THREE, pal: pal, root: turner, reduced: sctx.reduced, board: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
-          rod: new THREE.MeshStandardMaterial({ color: pal.trapRod, roughness: 0.55 }) });
-        var dark = new THREE.MeshStandardMaterial({ color: pal.maskStand, roughness: 0.7 });
-        var foot = BOARD.foot(0), post = new THREE.Mesh(new THREE.CylinderGeometry(STAND.r, STAND.r, foot - STAND.to, 16), dark);
-        post.position.y = (foot + STAND.to) / 2;
-        turner.add(post);
-        var plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 1.6, 64), dark);
-        plinth.position.y = STAND.to - 0.8;
-        sc.add(turner, plinth);
-        var hemi = new THREE.HemisphereLight(pal.maskKey, pal.maskGround, LIGHT.sky);
-        var key = new THREE.DirectionalLight(pal.maskKey, LIGHT.keyPower), fill = new THREE.DirectionalLight(pal.maskFill, LIGHT.fillPower);
-        key.position.fromArray(LIGHT.key); fill.position.fromArray(LIGHT.fill);
-        sc.add(hemi, key, fill);
-        return hooks;
-      }
     }
   });
 })();

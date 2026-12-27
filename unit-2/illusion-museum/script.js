@@ -71,7 +71,7 @@
             .motion(reduced: true / false / null for the device's setting), .loop(on), .render(),
             .state(), .problems(), .quality("low"), .shapes(on), .probe(x, y, z),
             .map(x0, z0, x1, z1, step, y); exhibits and the fox: .act() (what E does now),
-            .enter(exhibitId, jump) (from its ring; jump: true from a full-size exhibit's second one), .leave(), .show(viewId), .placard(), .fox() (the
+            .enter(exhibitId) (from its ring), .leave(), .show(viewId), .placard(), .fox() (the
             speech bubble), .directory(), .go(warpId) (warp with the fade); puzzles and shards:
             .solve(exhibitId) (as if the player solved it), .piece(i) (the keyboard on piece i of
             the open exhibit, -1 none), state().puzzles (.reached: for a puzzle of several places to
@@ -511,7 +511,7 @@
             else o.traverse(function (c) { if (c.isMesh) c.castShadow = false; });
           });
           shapes.forEach(function (s) { world.add(s); });
-          if (job.type === 'exhibit') { var sh = showFor(job, hooks); sh.group = group; shows.push(sh); if (job.def.jump) shows.push(E.jumpFor(sh)); exhibitGroups.push({ room: job.room.id, group: group, show: sh }); }
+          if (job.type === 'exhibit') { var sh = showFor(job, hooks); sh.group = group; shows.push(sh); exhibitGroups.push({ room: job.room.id, group: group, show: sh }); }
           else roomGroups[job.def.id] = group;
         } catch (err) {
           scene.remove(group);

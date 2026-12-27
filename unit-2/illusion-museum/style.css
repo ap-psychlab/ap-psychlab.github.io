@@ -32,14 +32,14 @@
   --art-mask-key: #FFF1E0; --art-mask-fill: #DDE6FF; --art-mask-ground: #5A4E44;
   /* The Ames window (exhibits/ames-window.js): a flat board painted as a window seen from one side: the front of its
      bars, the sides of the bars that would show (in shade), the sills (catching the light) and the undersides (the
-     darkest), the board's cut edge, and the rod pushed through a pane; its stand and its gallery's lights are the mask's */
+     darkest), the board's cut edge, and the rod pushed through a pane; its stand is the mask's */
   --art-trap-face: #F3EEDF; --art-trap-side: #7C95AB; --art-trap-sill: #FFFDF5; --art-trap-under: #4B5E73;
   --art-trap-edge: #3B3A3D; --art-trap-rod: #C8553A;
   /* The hollow dragon (exhibits/hollow-dragon.js): printed paper: its skin, its horns, belly and spines, its wings and
-     frill, the bare paper on the sheet's other side (and its teeth and claws), the ink; the cutting mat it sits on, the
-     mat's lines and the table */
+     frill, the bare paper on the sheet's other side (and its teeth and claws), the ink; and the dark
+     floor under it in the views that leave the dome out (the Ames window's and the impossible triangle's too) */
   --art-dragon-skin: #D4573A; --art-dragon-gold: #EDBB55; --art-dragon-wing: #8E3B46; --art-dragon-paper: #F4EBDA; --art-dragon-ink: #2C1D1E;
-  --art-dragon-mat: #3E5C57; --art-dragon-mat-line: #7E9C93; --art-dragon-table: #6E523B;
+  --art-dragon-table: #6E523B;
   /* The twisting hall (rooms/twisting-hall.js): a tint for each face, so the roll is plain to see */
   --art-tube-floor: #E2CFAE; --art-tube-a: #E9D2C6; --art-tube-ceil: #BFC8D6; --art-tube-b: #CFDCC4;
   /* …and its ends: a gold sun with warm banners at the rotunda end, a pale moon with blue ones at the far end */

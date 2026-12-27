@@ -9,8 +9,8 @@
    stage (setHint()), the rings (buildRings(); showRings(): a ring can be there only some of the time, EXHIBIT on), the reduced-motion skips through passages
    (buildSkips(), skipThrough(), showSkips(): a skip can be there only some of the time, ROOM skips on),
    levers (addLever(), ctx.lever: a thing E pulls where it stands, with no ring and no view) and a move
-   of the building's that the player waits through (hold(), ctx.hold), and a built exhibit's record (showFor(); jumpFor(): a full-size
-   exhibit's jump, a second record with its own ring that acts as a pedestal's). Also seen and visited.
+   of the building's that the player waits through (hold(), ctx.hold), and a built exhibit's record (showFor()).
+   Also seen and visited.
    RING (in a ring: distance) and TIME (the jump in, fades, glides).
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine).
@@ -37,7 +37,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   E.curView = curView; E.ease = ease; E.enterExhibit = enterExhibit; E.explainLabel = explainLabel;
   E.fades = fades; E.findTarget = findTarget; E.flat = flat; E.hooksOf = hooksOf;
   E.leaveExhibit = leaveExhibit; E.once = once; E.openPlacard = openPlacard; E.openView = openView;
-  E.jumpFor = jumpFor; E.runSeq = runSeq; E.setHint = setHint; E.setPrompt = setPrompt; E.showFor = showFor;
+  E.runSeq = runSeq; E.setHint = setHint; E.setPrompt = setPrompt; E.showFor = showFor;
   E.stepSeq = stepSeq; E.stepView = stepView; E.viewOf = viewOf; E.walking = walking;
 
   var RING = { r: 0.75, dy: 1.2 };   // in a ring: within r of its centre on the floor (and dy of its height)
@@ -645,19 +645,6 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     }
     // a reach-the-place puzzle's places (one, or several to reach in any order) and the ones reached so far (engine/puzzles.js)
     if (d.puzzle && d.reach && d.kind === 'full') s.reach = { got: [], places: (d.reach.places || [d.reach]).map(function (pl) { return { at: new V3().fromArray(pl.at), within: pl.within || 1.5 }; }) };
-    return s;
-  }
-
-  /* A full-size exhibit's jump (registry.js, EXHIBIT jump): a second record with its own ring, which acts as a pedestal's.
-     Its def is the exhibit's with the jump's space, views and hint over it, so its id, title and placard are the same
-     ones. main: the exhibit's own record, which comes first in shows (whoever looks an id up finds that one) */
-  function jumpFor(main) {
-    var j = main.def.jump, d = Object.create(main.def), s;
-    d.kind = 'pedestal'; d.space = j.space; d.views = j.views; if (j.hint) d.hint = j.hint;
-    s = { def: d, kind: 'pedestal', hooks: null, space: null, main: main, ring: new V3().fromArray(j.ring.at), facing: j.ring.facing || 0, lean: newPose() };
-    upAt(s.ring, s.lean.up);
-    s.lean.look.fromArray(j.look);
-    s.lean.eye.copy(s.ring).addScaledVector(s.lean.up, 1.6).lerp(s.lean.look, 0.35);
     return s;
   }
 

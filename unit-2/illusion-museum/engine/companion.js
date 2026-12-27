@@ -124,7 +124,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
     var place = E.place.here != null && M.places()[0];
     if (place && place.fox) return place.fox;
     var at = E.place.at(), here = roomAt(at, true), id = here && here.id, first = here && here.fox && here.fox.here ? here.fox.here + ' ' : '';
-    var known = E.shows.filter(function (s) { var r = M.getRoom(s.def.room); return !s.main && s.def.fox && r && !r._bad && !unlisted(r); });
+    var known = E.shows.filter(function (s) { var r = M.getRoom(s.def.room); return s.def.fox && r && !r._bad && !unlisted(r); });
     function left(s) { return !E.seen.has(s.def.id) && !E.solved.has(s.def.id); }
     function unsolved(s) { return s.def.puzzle && !E.solved.has(s.def.id); }
     // the nearest that passes: what is only to look at comes before a puzzle
@@ -169,7 +169,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
         return {
           id: r.id, name: r.name, label: r.label, sub: r.sub, kind: r.kind, outline: [].concat.apply([], parts.map(function (x) { return x.outline || []; })), warps: r.warps || [],
           here: !!here && here.id === r.id, visited: ids.some(function (id) { return E.visited.has(id); }),
-          exhibits: E.shows.filter(function (s) { return ids.indexOf(s.def.room) >= 0 && !s.main; }).map(function (s) { return { id: s.def.id, title: s.def.title, seen: E.seen.has(s.def.id), puzzle: !!s.def.puzzle, solved: E.solved.has(s.def.id) }; })
+          exhibits: E.shows.filter(function (s) { return ids.indexOf(s.def.room) >= 0; }).map(function (s) { return { id: s.def.id, title: s.def.title, seen: E.seen.has(s.def.id), puzzle: !!s.def.puzzle, solved: E.solved.has(s.def.id) }; })
         };
       })
     });

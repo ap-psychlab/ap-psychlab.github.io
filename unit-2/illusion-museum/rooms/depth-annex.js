@@ -8,7 +8,7 @@
      deep so its rails can run away from you (DEEP), the others spare;
    - 90 a blind doorway;
    - 270 plain wall, behind the window, which is watched from across the dome. The dragon stands on the centre line toward the back,
-     facing the way in, its two rings across the dome from it.
+     facing the way in, its ring across the dome from it.
    Its middle is worked out from Depth's own entry (kit.annexEntry), so it follows the wing if the wing's
    bays ever change. It's clear of Depth's nooks, the stair's tower and every strip. From the Gestalt Garden its dome shows
    over the wall when the camera is high, so it isn't in the garden's unseen list. */
@@ -43,7 +43,7 @@
     portals: [{ to: PARENT, at: IN.start, w: IN.w, h: IN.top }],   // Depth's doorway, at the outer face of its back wall
     round: round,
     outline: outline,
-    // a little to the right of the way in, clear of the dragon's rings and far enough in for the camera, 5 m behind you
+    // a little to the right of the way in, clear of the dragon's ring and far enough in for the camera, 5 m behind you
     warps: [{ id: ID, name: 'Depth annex', at: [2.2, 0, -(U - 4.2)], facing: 0, stone: [3.4, 0, -(U - 3.6)] }],
 
     build: function (ctx) {
