@@ -88,11 +88,28 @@
       <ol class="names" id="names"></ol>
     </fieldset>
 
+    <div class="field">
+      <span class="legend" id="whoL">Who answers</span>
+      <div class="segmented" id="whoSeg" role="group" aria-labelledby="whoL">
+        <button type="button" data-v="one">One team at a time</button>
+        <button type="button" data-v="every">Every team</button>
+      </div>
+      <p class="field-note" id="whoNote"></p>
+    </div>
+
+    <div class="field" id="pickField">
+      <span class="legend" id="pickL">Who picks next</span>
+      <div class="segmented" id="pickSeg" role="group" aria-labelledby="pickL">
+        <button type="button" data-v="last">Last to score</button>
+        <button type="button" data-v="turns">Take turns</button>
+        <button type="button" data-v="none">Don’t show</button>
+      </div>
+    </div>
+
     <fieldset class="field">
       <legend>Options</legend>
       <label class="opt"><input type="checkbox" id="optPenalty"><span>Wrong answers lose points</span></label>
       <label class="opt"><input type="checkbox" id="optChoices" checked><span>Show answer choices to questions <small>(turn off for open response; you can still show them)</small></span></label>
-      <label class="opt"><input type="checkbox" id="optPick" checked><span>Mark whose pick it is <small>(the team that last answered correctly)</small></span></label>
     </fieldset>
     </div>
     </div>
@@ -111,7 +128,7 @@
     <div class="board-wrap">
       <div class="board" id="board" role="grid" aria-label="Question board"></div>
     </div>
-    <p class="hint center">Arrow keys move between tiles and Enter opens one. In a question: H shows the hint, R reveals the answer, 1–9 award a team, N is no one, and Esc closes.</p>
+    <p class="hint center" id="keysHint"></p>
 
     <div class="row">
       <button class="btn ghost" id="reshuffleBtn" type="button">Reshuffle board</button>
@@ -136,7 +153,7 @@
   <!-- ---------- Question view ---------- -->
   <dialog class="qb-dialog" id="qDialog" aria-labelledby="qHead">
     <div class="qb-head">
-      <h2 id="qHead"><span class="qwhat"><span id="qCat"></span> <span class="qkind" id="qKind"></span></span> <span class="pts" id="qPts"></span></h2>
+      <h2 id="qHead"><span class="qwhat"><span id="qCat"></span> <span class="qkind" id="qKind"></span></span> <span class="qpick" id="qPick" hidden></span> <span class="pts" id="qPts"></span></h2>
     </div>
     <div class="qb-body" id="qBody" tabindex="-1" role="group" aria-labelledby="qHead">
       <div class="q-main">
@@ -168,6 +185,7 @@
           <p class="award-label" id="rightLabel"></p>
           <div class="row" id="rightRow"></div>
           <button class="btn ghost" id="noneBtn" type="button">No one</button>
+          <button class="btn" id="doneBtn" type="button" hidden>Done</button>
         </div>
       </div>
     </div>

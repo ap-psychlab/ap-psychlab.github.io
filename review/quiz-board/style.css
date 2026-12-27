@@ -165,6 +165,9 @@ legend, .legend { display: block; font-weight: 700; color: var(--heading); margi
 .qwhat { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
 .qkind { font: 700 clamp(.9rem, .8rem + .4vw, 1.2rem) var(--font-body); color: var(--text); }
 .qkind .glyph { margin-right: 4px; }
+.qpick { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font: 700 clamp(.9rem, .8rem + .4vw, 1.2rem) var(--font-body); color: var(--text); }
+.qpick[hidden] { display: none; }
+.qpick .tb { width: 28px; height: 28px; border-width: 3px; font-size: .85rem; }
 .qb-head .pts { font-family: var(--font-body); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
 .qb-foot { border-top: 1px solid var(--border); max-height: 55%; overflow-y: auto; }
 .qb-foot .row { margin-bottom: 0; }
@@ -227,6 +230,8 @@ button.choice:hover { border-color: var(--btn); }
   .qb-body > .term-help { margin: 0; position: sticky; top: 16px; }
 }
 
+#askRow + #awardBox:not([hidden]) { margin-top: 8px; }
+#askRow[hidden] + #awardBox { margin-top: 0; }
 /* Award buttons: a label, a button per team and "No one", as compact as the number of teams needs,
    so the question keeps most of the height */
 .award-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
@@ -253,6 +258,8 @@ button.choice:hover { border-color: var(--btn); }
 .award .tname { max-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .award .sc { font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
 .award.miss { border-style: dashed; border-color: var(--error); }
+.award[aria-pressed="true"] { background: var(--sage); color: var(--on-accent); }
+.award[aria-pressed="true"] .tb { color: var(--heading); }
 .award.miss[aria-pressed="true"] { background: var(--error); color: var(--bg); border-style: solid; }
 
 @media (prefers-reduced-motion: reduce) {

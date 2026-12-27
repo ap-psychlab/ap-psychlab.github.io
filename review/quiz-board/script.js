@@ -138,7 +138,7 @@
   // ---------- Building a board ----------
   // kinds: "both", "terms" or "questions". Returns { course, exam, cols: [{ id, name, cells: [tile|null
   // x ROWS] }], tiles, eligible, skipped }; tile = { kind: "q"|"t", item, points, col, row, cat, used,
-  // winner, btn, order (a question's choices, shuffled), example (a term's, shown with its clue) }
+  // winners (team indexes), btn, order (a question's choices, shuffled), example (a term's, shown with its clue) }
   function buildBoard(pool, topics, seen, kinds) {
     if (kinds !== "both") pool = pool.filter((x) => isQ(x) === (kinds === "questions"));
     // Class topics: an item counts only for its groups that are also checked. CED topics
@@ -229,7 +229,7 @@
     const cols = chosen.map((c, ci) => {
       const cells = new Array(ROWS).fill(null);
       const put = (row, t) => {
-        cells[row] = Object.assign(t, { points: (row + 1) * STEP, col: ci, row: row, cat: c.g.name, used: false, winner: null, btn: null });
+        cells[row] = Object.assign(t, { points: (row + 1) * STEP, col: ci, row: row, cat: c.g.name, used: false, winners: [], btn: null });
       };
       // Questions, easy to hard, each as close to the row of its difficulty as the column allows
       const picked = c.picked.sort((a, b) => (a.difficulty || 3) - (b.difficulty || 3));
@@ -271,6 +271,7 @@
   const names = [];
   for (let i = 0; i < MAX_TEAMS; i++) names.push("");
   let teamCount = 4;
+  let who = "one", pickRule = "last";   // who answers; who picks next: "last" (to score), "turns" or "none"
   let pending = null;            // the board Start game will use
   const seen = new Set();        // ids of questions and terms already dealt this session
   const KINDS = ["terms", "questions", "both"];
@@ -308,6 +309,22 @@
     } catch (err) { /* some browsers block this on file:// pages */ }
     updateSetup();
   });
+  segmented("whoSeg", (v) => {
+    if (v === who) return;
+    who = v;
+    if (who === "every" && pickRule === "last") pickRule = "turns";   // several teams can score, so none is the last
+    renderRules();
+  });
+  segmented("pickSeg", (v) => { pickRule = v; renderRules(); });
+  function renderRules() {
+    press("whoSeg", who);
+    press("pickSeg", pickRule);
+    $("pickSeg").querySelector('[data-v="last"]').disabled = who === "every";
+    $("pickField").hidden = teamCount < 2;
+    $("whoNote").textContent = who === "every"
+      ? "All teams answer each one, on whiteboards for example. Every team that is right scores."
+      : "The team that picked answers. If it misses, another team can try.";
+  }
   segmented("courseSeg", (v) => { if (UI) UI.course.set(v); });   // the picker then runs updateSetup
   $("examBox").addEventListener("change", () => picker.setExam($("examBox").checked));
 
@@ -316,6 +333,7 @@
     $("teamCount").textContent = plural(teamCount, "team", "teams");
     $("lessBtn").disabled = teamCount <= 1;
     $("moreBtn").disabled = teamCount >= MAX_TEAMS;
+    renderRules();
     const list = $("names");
     list.innerHTML = "";
     for (let i = 0; i < teamCount; i++) {
@@ -385,10 +403,13 @@
   }
 
   // ---------- Game state ----------
-  // G = { teams: [{ name, score }], opts, board, history, pick, started }
+  // G = { teams: [{ name, score }], opts, board, history, pick }
+  // opts = { penalty, choices, every (every team answers), pick: "last" | "turns" | "none" }
   // history entry = { tile, deltas: [{ team, pts }], prevPick }; a ±100 correction has no tile
   let G = null;
-  let V = null;                  // open question: { tile, revealed, hint, choices, miss: Set, fb: Set }
+  // The open tile: { tile, revealed, hint, choices, marks: Map (team → "right" or "wrong"), fb: Set }.
+  // A mark changes the team's score at once.
+  let V = null;
   let focusPos = { col: 0, row: 0 };
 
   function show(name) {
@@ -401,7 +422,7 @@
     const teams = [];
     for (let i = 0; i < teamCount; i++) teams.push({ name: names[i].trim() || "Team " + (i + 1), score: 0 });
     G = { teams: teams, board: null, history: [], pick: 0,
-      opts: { penalty: $("optPenalty").checked, choices: $("optChoices").checked, pick: $("optPick").checked && teamCount > 1 } };
+      opts: { penalty: $("optPenalty").checked, choices: $("optChoices").checked, every: who === "every", pick: teamCount > 1 ? pickRule : "none" } };
     dealBoard(pending);
     pending = null;
   });
@@ -415,6 +436,7 @@
     show("game");
     $("gameCourse").textContent = courseName(board.course);
     $("gameExam").textContent = board.exam ? " · Unit Exam Terms Only" : "";
+    renderKeys();
     renderBoard();
     renderScores();
     updateTools();
@@ -426,9 +448,9 @@
   function renderScores() {
     const list = $("scores");
     list.innerHTML = "";
-    list.classList.toggle("no-pick", !G.opts.pick);
+    list.classList.toggle("no-pick", G.opts.pick === "none");
     G.teams.forEach((t, i) => {
-      const hasPick = G.opts.pick && G.pick === i;
+      const hasPick = G.opts.pick !== "none" && G.pick === i;
       const li = el("li", "team" + (hasPick ? " has-pick" : ""));
       li.appendChild(badge(i));
       li.appendChild(el("span", "tname", t.name));
@@ -463,6 +485,12 @@
     });
   }
 
+  function renderKeys() {
+    const o = G.opts;
+    $("keysHint").textContent = "Arrow keys move between tiles and Enter opens one. In a tile: H shows the hint, R reveals the answer, " +
+      (o.every ? "a team’s number marks it right" : "a team’s number gives it the points") +
+      (o.penalty ? " (with Shift, wrong)" : "") + ", " + (o.every ? "D is done" : "N is no one") + ", and Esc closes.";
+  }
   function updateTools() {
     $("reshuffleBtn").disabled = G.history.length > 0 || G.board.tiles.some((t) => t.used);
     $("undoBtn").disabled = !G.history.length;
@@ -483,7 +511,7 @@
   }
   function tileLabel(t) {
     if (!t.used) return t.cat + ", " + t.points + " points, " + KIND[t.kind].toLowerCase();
-    return t.cat + ", " + t.points + " points, used, " + (t.winner == null ? "no one scored" : G.teams[t.winner].name + " scored");
+    return t.cat + ", " + t.points + " points, used, " + (t.winners.length ? t.winners.map((i) => G.teams[i].name).join(", ") + " scored" : "no one scored");
   }
   function paintTile(t) {
     const b = t.btn;
@@ -492,9 +520,10 @@
     if (t.used) {
       b.setAttribute("aria-disabled", "true");
       b.appendChild(el("span", "tused", "Used"));
-      const who = el("span", "twho", t.winner == null ? "No one" : " " + G.teams[t.winner].name);
-      if (t.winner != null) who.prepend(UI.glyph("check"));
-      b.appendChild(who);
+      const n = t.winners.length;
+      const by = el("span", "twho", !n ? "No one" : " " + (n === 1 ? G.teams[t.winners[0]].name : n + " teams"));
+      if (n) by.prepend(UI.glyph("check"));
+      b.appendChild(by);
     } else {
       b.removeAttribute("aria-disabled");
       b.appendChild(el("span", "tpts", String(t.points)));
@@ -571,7 +600,7 @@
   const dlg = $("qDialog"), qBody = $("qBody");
   function openTile(t, revealed) {
     if (t.used) { say("That tile has been used."); return; }
-    V = { tile: t, revealed: !!revealed, hint: false, choices: t.kind === "q" && G.opts.choices, miss: new Set(),
+    V = { tile: t, revealed: !!revealed, hint: false, choices: t.kind === "q" && G.opts.choices, marks: new Map(),
       fb: new Set(revealed && t.kind === "q" ? [t.item.answer] : []) };   // fb: choices whose feedback is open
     renderQuestion();
     if (!dlg.open) {
@@ -589,10 +618,17 @@
     $("qKind").textContent = "";
     $("qKind").appendChild(kindTag(t));
     $("qPts").textContent = t.points + " points";
+    $("qPick").hidden = G.opts.pick === "none";
+    if (G.opts.pick !== "none") {
+      $("qPick").textContent = "";
+      $("qPick").appendChild(badge(G.pick));
+      $("qPick").appendChild(el("span", null, "Picked by " + G.teams[G.pick].name));
+    }
     $("ask").hidden = !isTerm;
     if (isTerm) renderTerm(t); else renderAsked(t);
 
-    // Before the reveal: hint, choices, reveal. After: award buttons.
+    // Before the reveal: hint, choices, reveal, and marking a miss (so another team can try).
+    // After: the award buttons.
     $("hintBox").hidden = !V.hint || (isTerm && V.revealed);
     $("hintBox").textContent = "Hint: " + hintOf(t);
     $("closeBtn").hidden = V.revealed;
@@ -603,8 +639,9 @@
     $("choicesBtn").hidden = isTerm || V.choices;
     $("revealBtn").hidden = V.revealed;
     $("askRow").hidden = V.revealed && (isTerm || V.choices);
-    $("awardBox").hidden = !V.revealed;
-    if (V.revealed) renderAward();
+    const early = !V.revealed && G.opts.penalty && !G.opts.every;
+    $("awardBox").hidden = !V.revealed && !early;
+    if (V.revealed || early) renderAward();
   }
   const hintOf = (t) => (t.kind === "t" ? termHint(t.item) : t.item.hint);
   const answerOf = (t) => (t.kind === "t" ? t.item.term : t.item.choices[t.item.answer]);
@@ -709,37 +746,43 @@
     }
   }
 
-  function awardButton(i, miss) {
-    const team = G.teams[i];
-    const b = el("button", "award" + (miss ? " miss" : ""));
+  // One team's button in the "wrong" or "right" row. A press marks the team, or takes the mark back;
+  // with one team at a time, "right" also closes the tile.
+  function awardButton(i, mark) {
+    const team = G.teams[i], wrong = mark === "wrong", toggle = wrong || G.opts.every;
+    const b = el("button", "award" + (wrong ? " miss" : ""));
     b.type = "button";
     b.appendChild(badge(i));
     b.appendChild(el("span", "tname", team.name));
     b.appendChild(el("span", "sc", fmt(team.score)));
-    if (miss) {
-      b.setAttribute("aria-pressed", V.miss.has(i) ? "true" : "false");
-      b.setAttribute("aria-label", team.name + " answered wrong, lose " + V.tile.points);
-      b.addEventListener("click", () => toggleMiss(i));
-    } else {
-      b.setAttribute("aria-label", team.name + " answered correctly, add " + V.tile.points);
-      b.addEventListener("click", () => finishTile(i));
+    if (toggle) {
+      const on = V.marks.get(i) === mark;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on) b.appendChild(UI.glyph(wrong ? "cross" : "check"));
     }
+    b.setAttribute("aria-label", team.name + (wrong ? " answered wrong, lose " : " answered correctly, add ") + V.tile.points);
+    b.addEventListener("click", () => {
+      if (!toggle) { finishTile(i); return; }
+      toggleMark(i, mark);
+      $(mark + "Row").children[i].focus({ preventScroll: true });
+    });
     return b;
   }
   function renderAward() {
     const pts = V.tile.points;
     $("awardBox").classList.toggle("many", G.teams.length > 4);
     $("wrongGroup").hidden = !G.opts.penalty;
+    $("rightGroup").hidden = !V.revealed;
+    $("noneBtn").hidden = G.opts.every;
+    $("doneBtn").hidden = !G.opts.every;
     $("wrongLabel").textContent = " Answered wrong (−" + pts + ")";
     $("wrongLabel").prepend(UI.glyph("cross"));
     $("rightLabel").textContent = " Answered correctly (+" + pts + ")";
     $("rightLabel").prepend(UI.glyph("check"));
-    const wrong = $("wrongRow"), right = $("rightRow");
-    wrong.innerHTML = "";
-    right.innerHTML = "";
-    G.teams.forEach((t, i) => {
-      if (G.opts.penalty) wrong.appendChild(awardButton(i, true));
-      right.appendChild(awardButton(i, false));
+    ["wrong", "right"].forEach((mark) => {
+      const row = $(mark + "Row");
+      row.innerHTML = "";
+      if (mark === "right" || G.opts.penalty) G.teams.forEach((t, i) => row.appendChild(awardButton(i, mark)));
     });
   }
 
@@ -766,15 +809,19 @@
     ($("revealBtn").hidden ? qBody : $("revealBtn")).focus({ preventScroll: true });
   }
 
-  // Wrong answers apply at once (so the scores on the buttons stay true) and can be toggled off
-  function toggleMiss(i) {
-    const pts = V.tile.points;
-    if (V.miss.has(i)) { V.miss.delete(i); G.teams[i].score += pts; }
-    else { V.miss.add(i); G.teams[i].score -= pts; sfx("wrong"); }
+  const worth = (mark) => (mark === "right" ? V.tile.points : mark === "wrong" ? -V.tile.points : 0);
+  // Marks a team right, wrong or neither (null), and moves its score by the difference
+  function setMark(i, mark) {
+    G.teams[i].score += worth(mark) - worth(V.marks.get(i));
+    if (mark) V.marks.set(i, mark); else V.marks.delete(i);
+  }
+  function toggleMark(i, mark) {
+    const on = V.marks.get(i) !== mark;
+    setMark(i, on ? mark : null);
+    if (on && mark === "wrong") sfx("wrong");
     renderScores();
     renderAward();
-    $("wrongRow").children[i].focus({ preventScroll: true });
-    say(G.teams[i].name + ": " + G.teams[i].score + " points");
+    say(G.teams[i].name + ": " + (on ? mark + ", " : "") + G.teams[i].score + " points");
   }
 
   function closeDialog() {
@@ -786,28 +833,30 @@
   // Before the reveal: back to the board with the tile still available
   function backOut() {
     const t = V.tile;
+    Array.from(V.marks.keys()).forEach((i) => setMark(i, null));   // the tile is still open, so nothing counts yet
+    renderScores();
     closeDialog();
     setFocusTile(t, true);
   }
 
-  // winner: team index, or null for "No one"
+  // Closes the tile with its marks. winner (one team at a time): that team's index, or null for "No one"
   function finishTile(winner) {
     const t = V.tile;
-    const deltas = Array.from(V.miss).filter((i) => i !== winner).map((i) => ({ team: i, pts: -t.points }));
-    if (winner != null) {
-      if (V.miss.has(winner)) G.teams[winner].score += t.points;   // marked wrong by mistake
-      G.teams[winner].score += t.points;
-      deltas.push({ team: winner, pts: t.points });
-    }
-    G.history.push({ tile: t, deltas: deltas, prevPick: G.pick });
-    if (winner != null) G.pick = winner;
+    if (winner != null) setMark(winner, "right");
+    const marks = Array.from(V.marks).sort((a, b) => a[0] - b[0]);
     t.used = true;
-    t.winner = winner;
+    t.winners = marks.filter((m) => m[1] === "right").map((m) => m[0]);
+    G.history.push({ tile: t, deltas: marks.map((m) => ({ team: m[0], pts: worth(m[1]) })), prevPick: G.pick });
+    if (G.opts.pick === "turns") G.pick = (G.pick + 1) % G.teams.length;
+    else if (t.winners.length === 1) G.pick = t.winners[0];
     paintTile(t);
     renderScores();
     updateTools();
     closeDialog();
-    if (winner != null) { sfx("right"); say(G.teams[winner].name + " gets " + t.points + ". Score: " + G.teams[winner].score + "."); }
+    if (t.winners.length) {
+      sfx("right");
+      say(t.winners.map((i) => G.teams[i].name + " gets " + t.points + ". Score: " + G.teams[i].score + ".").join(" "));
+    }
     if (G.board.tiles.every((x) => x.used)) showFinal();
     else setFocusTile(t, true);
   }
@@ -826,7 +875,7 @@
       return;
     }
     h.tile.used = false;
-    h.tile.winner = null;
+    h.tile.winners = [];
     paintTile(h.tile);
     renderScores();
     updateTools();
@@ -840,8 +889,9 @@
   $("choicesBtn").addEventListener("click", showChoices);
   $("revealBtn").addEventListener("click", reveal);
   $("noneBtn").addEventListener("click", () => finishTile(null));
+  $("doneBtn").addEventListener("click", () => finishTile(null));
 
-  // Esc: back out before the reveal; after it, the answer has been seen, so it counts as "No one"
+  // Esc: back out before the reveal; after it, the answer has been seen, so it counts as "No one" (or Done)
   dlg.addEventListener("cancel", (e) => {
     e.preventDefault();
     if (!V) return;
@@ -865,11 +915,13 @@
     if (k === "r") { e.preventDefault(); reveal(); }
     else if (k === "h") { e.preventDefault(); showHint(); }
     else if (k === "c") { e.preventDefault(); showChoices(); }
-    else if (k === "n" && V.revealed) { e.preventDefault(); finishTile(null); }
-    else if (team >= 0 && V.revealed) {
+    else if (k === (G.opts.every ? "d" : "n") && V.revealed) { e.preventDefault(); finishTile(null); }
+    else if (team >= 0 && e.shiftKey) {
       e.preventDefault();
-      if (e.shiftKey) { if (G.opts.penalty) toggleMiss(team); }
-      else finishTile(team);
+      if (G.opts.penalty && (V.revealed || !G.opts.every)) toggleMark(team, "wrong");
+    } else if (team >= 0 && V.revealed) {
+      e.preventDefault();
+      if (G.opts.every) toggleMark(team, "right"); else finishTile(team);
     }
   });
 
