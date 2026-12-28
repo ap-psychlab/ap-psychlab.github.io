@@ -52,6 +52,9 @@
   /* The impossible track (exhibits/impossible-track.js): the slab its posts stand on, the pieces that turn (their tops
      and their channels) and the ball; its fixed tiles, posts and marks are the hall's stone, the dial's gold and the moon's */
   --art-track-floor: #94836A; --art-track-turn: #9CC3DD; --art-track-turn-groove: #4F7FA6; --art-track-ball: #C8443A;
+  /* The forced-perspective paths (paths.js): a cool pale stone, its kerbs and the edges of its steps (flat tones), the line laid in it
+     before and after it lights up, and the faces where a piece is cut */
+  --art-path-stone: #B9BFCB; --art-path-kerb: #A3ABBB; --art-path-edge: #7E879A; --art-path-line: #A8894F; --art-path-lit: #FFE9B0; --art-path-cut: #D8D3C8;
   /* The impossible triangle (exhibits/impossible-triangle.js): old bronze in three flat tones, one for each way a beam's faces
      point, and the pale faces where the near beam is cut */
   --art-tri-a: #8FC2B1; --art-tri-b: #2F5F5B; --art-tri-c: #5A978A; --art-tri-cut: #E7D3A6;

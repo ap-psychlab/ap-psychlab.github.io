@@ -133,7 +133,7 @@
 
   /* ---------- Can this device draw it? ---------- */
   var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'puzzles', 'time', 'save', 'sound', 'bar', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
-  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.dial || !M.engine ||
+  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.dial || !M.paths || !M.engine ||
     PARTS.some(function (p) { return !M.engine.parts[p]; })) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
     return;

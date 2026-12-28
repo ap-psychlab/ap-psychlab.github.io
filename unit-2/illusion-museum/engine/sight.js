@@ -34,6 +34,7 @@
      place is in what one of them shows (placeSeen()): the projector, on the wall beside Motion's apse, shows through
      the wing's arch from the middle of the rotunda but not from the balcony, and a pedestal's nook to one side of a
      wing doesn't show from across the rotunda.
+     An exhibit whose pieces reach out of its own room into the next says so (EXHIBIT drawnWith) and goes by that room.
    - An open room beside another open room (the observation deck, beyond the garden's far wall) is seen through its gate
      and over that wall. Its portals say both: the gate's rectangle, and rectangles standing on the wall's top (a
      portal's v puts one off the room's axis), so that every line of sight from one room to the other crosses one of
@@ -131,7 +132,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
     // what's left in its group and round its exhibits (one can stand outside its room's walls)
     rooms.forEach(function (n) { n.reach = boxOf(n.group); });
     exhibits = exhibitGroups.map(function (x) {
-      var b = x.show.def.bounds, e = { room: byId[x.room], group: x.group, show: x.show, spheres: b ? (typeof b[0] === 'number' ? [b] : b) : null, box: null };
+      var b = x.show.def.bounds, e = { room: byId[x.show.def.drawnWith || x.room], group: x.group, show: x.show, spheres: b ? (typeof b[0] === 'number' ? [b] : b) : null, box: null };
       if (!e.room) return e;
       if (e.spheres) e.spheres.forEach(function (c) { if (e.room.reach) e.room.reach.expandByPoint(_a.set(c[0] - c[3], c[1] - c[3], c[2] - c[3])).expandByPoint(_a.set(c[0] + c[3], c[1] + c[3], c[2] + c[3])); });
       else { e.box = boxOf(x.group); if (e.box && e.room.reach) e.room.reach.union(e.box); else e.room.reach = null; }

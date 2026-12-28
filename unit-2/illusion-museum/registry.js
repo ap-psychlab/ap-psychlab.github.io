@@ -5,7 +5,7 @@
  * whatever is registered. A new one is a new file plus one <script> line in index.html, in this
  * order:
  *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, traveler.js, fox.js,
- *   moon.js, directory.js, dial.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
+ *   moon.js, directory.js, dial.js, paths.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
  *   PARTS in script.js), script.js
  * (topics.js, terms.js, ui.js and term-help.js come first: the placards' term help.)
  * (Classic scripts, not ES modules, because pages must work from file://.)
@@ -191,6 +191,8 @@
  *   space     pedestals, required: function (sctx) that builds the illusion at full size in its
  *             own scene (SPACE CONTEXT, below), the first time the player jumps in; returns its
  *             HOOKS. While the player is inside, only that scene is drawn
+ *   drawnWith full size, optional: the id of another room its pieces stand in, when they reach out of its own (the broken bridge
+ *             belongs to the balcony and hangs over the rotunda): it's drawn whenever that room is in sight (engine/sight.js)
  *   indoors   full size, optional: true if nothing of it shows from outside its room (it stands under a whole
  *             roof), so it isn't drawn when only the room's outside is in sight, as from the garden
  *   bounds    full size, optional: [x, y, z, r], a sphere (world coordinates, metres) that holds every piece of it wherever
@@ -487,8 +489,8 @@
  *                                               so a new entry never moves another's scenery
  *   Added by the other files: .collision (collision.js), .kit (kit.js), .traveler (traveler.js,
  *   the character's model), .fox (fox.js, the fox's model), .moon (moon.js, the moon shards and
- *   the moon circle), .directory (directory.js, the fox's directory: map and list) and .dial
- *   (dial.js, the day and night dial); each documents itself at its top.
+ *   the moon circle), .directory (directory.js, the fox's directory: map and list), .dial
+ *   (dial.js, the day and night dial) and .paths (paths.js, the forced-perspective paths); each documents itself at its top.
  *   APPSYCH_MUSEUM.pictures: pictures kept as data in files of their own, by id, each { size, src }: size its width and
  *   height in pixels, src a data: address (painted-hall-picture.js, added to the page when it's needed)
  *   APPSYCH_MUSEUM.engine: the engine's parts (engine/<part>.js call .part(name, fn)) and the
@@ -714,6 +716,7 @@ window.APPSYCH_MUSEUM = (function () {
         p('warn', w, 'hint must be { keys, touch } (plain text; ignored)');
       if (e.keep != null && !(Array.isArray(e.keep) && e.keep.every(function (c) { return isPoint(c, 3); }))) p('warn', w, 'keep must be a list of [x, z, r] circles');
       if (e.bounds != null && !(e.kind === 'full' && (isSphere(e.bounds) || (Array.isArray(e.bounds) && e.bounds.length > 0 && e.bounds.every(isSphere))))) p('error', w, 'bounds must be [x, y, z, r], or a list of them (a full-size exhibit\'s)', e);
+      if (e.drawnWith != null && !(e.kind === 'full' && getRoom(e.drawnWith))) p('error', w, 'drawnWith must name a registered room (a full-size exhibit\'s)', e);
       if (e.company != null && !(e.kind === 'full' && isPoint(e.company, 3))) p('error', w, 'company must be [x, y, z] (a full-size exhibit\'s)', e);
       if (e.on != null && !(e.kind === 'full' && typeof e.on === 'function')) p('error', w, 'on must be a function (a full-size exhibit\'s)', e);
       if (e.puzzle != null && e.puzzle !== true) p('error', w, 'puzzle must be true or left out', e);
