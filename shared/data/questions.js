@@ -1948,5 +1948,1129 @@ window.APPSYCH_QUESTIONS = [
       "Correct: other experts screen a study for flaws before publication, but replication is still needed to confirm findings.",
       "Repeating a study is replication, usually done by other researchers; peer review is experts evaluating the submitted work."
     ]
+  },
+
+  // ===== Neuroscience =====
+  // heredity
+  {
+    id: "q-heredity-1",
+    status: "draft",
+    term: "heredity",
+    ced: ["1.1.A.1.i"], groups: ["heredity"],
+    difficulty: 1,
+    stem: "Which of the following observations is best explained by heredity?",
+    choices: [
+      "A girl who moves to Brazil soon speaks Portuguese like her classmates.",
+      "Two unrelated foster brothers both learn to cook from their foster father.",
+      "A boy adopted at birth is color-blind, as his biological grandfather is.",
+      "Students at a school with a daily reading hour finish more books each year."
+    ],
+    answer: 2,
+    choiceRefs: ["nurture", "nurture", "heredity", "nurture"],
+    hint: "Look for a similarity that a shared home, school, or teacher can't explain.",
+    explanation: "Heredity is the passing of traits through genes. The boy never lived with his biological grandfather, so living together can't explain why both are color-blind.",
+    feedback: [
+      "Speaking a particular language comes from hearing and using it, so this shows the environment's influence, not genes.",
+      "The brothers share a home but not genes, so their cooking skill comes from what they were taught.",
+      "Correct: the boy didn't grow up with his biological family, so the shared trait points to genes passed down from them.",
+      "A school schedule is part of the environment; nothing here was passed from parents to children through genes."
+    ]
+  },
+  {
+    id: "q-nature-1",
+    status: "draft",
+    term: "nature",
+    ced: ["1.1.A.1.i"], groups: ["heredity"],
+    difficulty: 2,
+    stem: "Two psychologists disagree about why some children are shy. Dr. Okafor says shyness comes mostly from nature, while Dr. Lund says it comes mostly from nurture. Which finding would best support Dr. Okafor?",
+    choices: [
+      "Adopted children's shyness closely matches that of the parents who raise them.",
+      "Identical twins raised in different homes have very similar levels of shyness.",
+      "Children become less shy after a year in a preschool with lots of group play.",
+      "Shyness is more common in countries where parents praise children for being quiet."
+    ],
+    answer: 1,
+    choiceRefs: ["nurture", "nature", "nurture", "nurture"],
+    hint: "Ask which similarity couldn't have come from how the children were raised.",
+    explanation: "The nature side credits genes and inborn characteristics. Identical twins raised apart share their genes but not their homes, so strong similarity between them points to nature.",
+    feedback: [
+      "Adopted children don't share genes with the parents who raise them, so this match would support nurture and Dr. Lund.",
+      "Correct: the twins share genes but not homes, so their similarity points to inborn influences, the nature side.",
+      "A change that follows a preschool experience points to the environment, which supports Dr. Lund.",
+      "What parents praise is part of culture and family life, so this supports the nurture side."
+    ]
+  },
+  {
+    id: "q-nurture-1",
+    status: "draft",
+    term: "nurture",
+    ced: ["1.1.A.1.ii"], groups: ["heredity"],
+    difficulty: 2,
+    stem: "Identical twins Anjali and Meera were adopted by different families as babies. Anjali's parents, both musicians, gave her daily violin lessons, and she now performs in concerts. Meera's family had no instruments, and she has never played one. The difference in the sisters' violin skill is best explained by",
+    choices: ["nurture", "heredity", "natural selection", "genetic predisposition"],
+    answer: 0,
+    choiceRefs: ["nurture", "heredity", "natural-selection", "genetic-predisposition"],
+    hint: "Ask what the twins share and what they don't.",
+    explanation: "Identical twins have the same genes, so a difference between them must come from something else. Anjali's lessons and musical home are environmental influences, or nurture.",
+    feedback: [
+      "Correct: the sisters have the same genes but had very different homes and training, so the difference comes from their environments.",
+      "Identical twins inherit the same genes, so heredity can't explain why their skills are so different.",
+      "Natural selection changes how common inherited traits are over many generations; it doesn't explain a difference between two sisters.",
+      "Any inherited tendency toward music would be the same in both twins, so it can't account for the difference between them."
+    ]
+  },
+  {
+    id: "q-genetic-predisposition-1",
+    status: "draft",
+    term: "genetic-predisposition",
+    ced: ["1.1.A.1.i"], groups: ["heredity"],
+    difficulty: 3,
+    stem: "Depression runs in Tomasz's family: his mother, a grandmother, and two uncles have all had it. After a year of severe stress, Tomasz develops depression. His sister Ola, who had a calmer year, does not. Which of the following best explains the siblings' different outcomes?",
+    choices: [
+      "Ola must not have inherited the risk, or she would also have developed depression.",
+      "Tomasz's stress was the only cause, because genes don't affect mental disorders.",
+      "Genes made depression certain for both siblings, and stress only sets the date.",
+      "Inherited risk makes depression more likely, but experiences also play a part."
+    ],
+    answer: 3,
+    choiceRefs: ["genetic-predisposition", "nurture", "heredity", "genetic-predisposition"],
+    hint: "Consider whether a higher risk is the same thing as a sure outcome.",
+    explanation: "Depression running in the family suggests a genetic predisposition: a greater chance of depression, not a certainty. Experiences such as severe stress help determine whether the condition develops.",
+    feedback: [
+      "Ola may well have inherited the same risk. A predisposition isn't a guarantee, so someone can carry the risk and never develop depression.",
+      "Genes do affect the risk of many disorders, including depression; stress and inherited risk can work together.",
+      "An inherited risk never makes depression certain; Ola may go her whole life without developing it.",
+      "Correct: a genetic predisposition raises the chance of a condition without making it certain, and stress can affect whether it appears."
+    ]
+  },
+  {
+    id: "q-natural-selection-1",
+    status: "draft",
+    term: "natural-selection",
+    ced: ["1.1.A.2"], groups: ["heredity"],
+    difficulty: 3,
+    stem: "Dr. Halvorsen argues that disgust at the smell of rotting food became common in humans through natural selection. Which of the following statements best matches her argument?",
+    choices: [
+      "Early humans learned from illness to avoid rotting food and taught this to their children.",
+      "Early humans developed disgust because they needed it, then passed on the new trait.",
+      "Early humans born with stronger disgust got sick less often and left more children.",
+      "Early humans decided that only people with strong disgust should have children."
+    ],
+    answer: 2,
+    choiceRefs: ["nurture", "natural-selection", "natural-selection", "eugenics"],
+    hint: "Natural selection needs an inherited difference and an effect on survival or reproduction.",
+    explanation: "In natural selection, people already differ in an inherited trait. Those whose version helps them survive and reproduce leave more children, so over generations the trait becomes more common.",
+    feedback: [
+      "Teaching passes on knowledge through the environment. Natural selection works on traits that are inherited.",
+      "Needing a trait doesn't create it. Natural selection acts on inherited differences that already exist among people.",
+      "Correct: an inherited difference helped some people survive and have more children, so the trait became more common over generations.",
+      "Natural selection isn't a plan or a decision; controlling who may have children is the idea behind eugenics."
+    ]
+  },
+  {
+    id: "q-eugenics-1",
+    status: "draft",
+    term: "eugenics",
+    ced: ["1.1.A.2"], groups: ["heredity"],
+    difficulty: 3,
+    stem: "In a history class, Beatriz reads a 1920s pamphlet promoting eugenics. It says that poverty and low test scores are inherited, so poor families should be kept from having children. Which of the following best explains why psychologists today reject the pamphlet's claims?",
+    choices: [
+      "They misuse ideas about heredity to justify discrimination and ignore environment.",
+      "They depend on natural selection, which researchers have since shown to be false.",
+      "They say genes can affect behavior, which twin studies have shown to be impossible.",
+      "They give too much credit to upbringing and too little to the genes a child inherits."
+    ],
+    answer: 0,
+    choiceRefs: ["eugenics", "natural-selection", "twin-studies", "nurture"],
+    hint: "Think about what else could explain poverty and low test scores, and about who was harmed.",
+    explanation: "Eugenics claimed to improve the population by controlling who could have children. It blamed genes for problems shaped by environment and was used to discriminate against poor people, people with disabilities, and minority groups.",
+    feedback: [
+      "Correct: eugenics treated the effects of poverty and unequal schooling as genetic, then used that claim to take away people's rights.",
+      "Natural selection is well supported; the problem is that eugenics misused such ideas to control and harm people.",
+      "Twin studies suggest that genes do influence many traits; the error was treating social conditions as purely genetic.",
+      "This is backward: the pamphlet credits genes for everything and leaves out upbringing, schooling, and opportunity."
+    ]
+  },
+  {
+    id: "q-twin-studies-1",
+    status: "draft",
+    term: "twin-studies",
+    ced: ["1.1.A.3"], groups: ["heredity"],
+    difficulty: 5,
+    stem: "Dr. Zielinski measured two traits in pairs of twins who grew up together. On the graph, a higher number means that the twins in a pair were more alike. Which conclusion is best supported by the graph?",
+    figure: {
+      type: "bar",
+      title: "How alike twins are on two traits",
+      alt: "Bar graph of twin similarity. Sociability: identical twins 0.52, fraternal twins 0.24. Music preference: identical twins 0.46, fraternal twins 0.45.",
+      x: { label: "Trait" },
+      y: { label: "Similarity (correlation)", min: 0, max: 0.8, step: 0.2, decimals: 2 },
+      categories: ["Sociability", "Music preference"],
+      series: [
+        { name: "Identical twins", values: [0.52, 0.46] },
+        { name: "Fraternal twins", values: [0.24, 0.45] }
+      ],
+      showValues: true
+    },
+    choices: [
+      "Genes seem to influence both traits equally, since identical twins were alike on both.",
+      "Genes seem to influence sociability more than they influence music preference.",
+      "Environment has no influence on sociability, since identical twins were the most alike.",
+      "Music preference is mostly inherited, since both kinds of twins were about as alike."
+    ],
+    answer: 1,
+    choiceRefs: ["twin-studies", "twin-studies", "nurture", "heredity"],
+    hint: "For each trait, compare the gap between identical and fraternal twins.",
+    explanation: "Identical twins share all their genes, and fraternal twins share about half. When genes matter, identical twins should be more alike. That gap is large for sociability (0.52 and 0.24) and almost zero for music preference (0.46 and 0.45).",
+    feedback: [
+      "Compare the two kinds of twins: fraternal twins were just as alike on music preference, so genes explain little there.",
+      "Correct: identical twins were much more alike than fraternal twins only on sociability, the pattern expected when genes matter.",
+      "Identical twins' similarity was only 0.52. If genes were everything, their scores would match almost perfectly.",
+      "Equal similarity points away from genes: identical twins share more genes, yet were no more alike than fraternal twins."
+    ]
+  },
+  {
+    id: "q-family-studies-1",
+    status: "draft",
+    term: "family-studies",
+    ced: ["1.1.A.3"], groups: ["heredity"],
+    difficulty: 4,
+    stem: "Dr. Wojcik records how common a disorder is among the relatives of people who have it:\n\nBrothers and sisters: 9%\nFirst cousins: 2%\nGeneral population: 1%\n\nWhich of the following conclusions is most appropriate?",
+    choices: [
+      "The results show that genes cause the disorder, because siblings had the highest rate.",
+      "The results rule out a genetic influence, because 91% of siblings lack the disorder.",
+      "The results show that the disorder is learned, because siblings grow up together.",
+      "The results fit a genetic influence, but siblings also share more of their surroundings."
+    ],
+    answer: 3,
+    choiceRefs: ["heredity", "genetic-predisposition", "nurture", "family-studies"],
+    hint: "Siblings have more than one thing in common.",
+    explanation: "The rate climbs as relatives share more genes, which fits a genetic influence. But siblings usually share a home as well, and a family study can't tell the two apart. Twin and adoption studies help do that.",
+    feedback: [
+      "Siblings usually grow up in the same home, so their higher rate could also reflect shared experiences.",
+      "A genetic influence can raise risk without making a disorder certain; 9% is far above the general rate of 1%.",
+      "Growing up together is one possible reason, but siblings also share more genes than cousins do.",
+      "Correct: risk rises with shared genes, but close relatives usually share homes and habits too, so family studies can't separate the two."
+    ]
+  },
+  {
+    id: "q-adoption-studies-1",
+    status: "draft",
+    term: "adoption-studies",
+    ced: ["1.1.A.3"], groups: ["heredity"],
+    difficulty: 2,
+    stem: "Dr. Adeyemi wants to know whether children's reading ability depends more on inherited genes or on the home they grow up in. She has reading scores for 300 children raised since birth by parents who are not related to them, and for both of each child's families. Which plan makes the best use of these scores?",
+    choices: [
+      "Compare how alike identical twins are in reading with how alike fraternal twins are.",
+      "Compare each child's reading with that of the birth parents and the parents at home.",
+      "Count how often reading problems appear in each child's siblings, cousins, and aunts.",
+      "Study the strongest reader in the group closely for several years to see what helped."
+    ],
+    answer: 1,
+    choiceRefs: ["twin-studies", "adoption-studies", "family-studies", "case-study"],
+    hint: "Decide which two influences the plan has to pull apart, then see which plan can do that with these children.",
+    explanation: "Children raised by unrelated parents get their genes from one couple and their home environment from another. Comparing the children with both couples, as adoption studies do, helps separate the two influences.",
+    feedback: [
+      "That is a twin study, which needs many pairs of both kinds of twins, not children raised by unrelated parents.",
+      "Correct: these children got their genes from one set of parents and their home from another, so the comparison separates the two.",
+      "That is a family study. It leaves out the parents who raised the children, so it ignores the home.",
+      "That is a case study. One child's story can't show whether genes or homes matter more in general."
+    ]
+  },
+  // neurons
+  {
+    id: "q-central-nervous-system-1",
+    status: "draft",
+    term: "central-nervous-system",
+    ced: ["1.2.A.1"], groups: ["neurons"],
+    difficulty: 1,
+    stem: "Which of the following injuries damages the central nervous system?",
+    choices: [
+      "A deep cut to the palm severs a nerve in the hand.",
+      "A broken arm crushes a nerve near the elbow.",
+      "A burn destroys touch receptors in the fingertips.",
+      "A bike crash bruises a rider's spinal cord."
+    ],
+    answer: 3,
+    choiceRefs: ["peripheral-nervous-system", "peripheral-nervous-system", "peripheral-nervous-system", "central-nervous-system"],
+    hint: "Only two structures make up the central nervous system.",
+    explanation: "The central nervous system is the brain and spinal cord. Nerves and receptors in the hands and arms are outside it.",
+    feedback: [
+      "Nerves in the hand lie outside the brain and spinal cord, so they belong to the peripheral nervous system.",
+      "A nerve near the elbow is outside the brain and spinal cord, so this injury affects the peripheral nervous system.",
+      "Receptors in the fingertips send messages toward the central nervous system, but they aren't part of it.",
+      "Correct: the central nervous system is the brain and spinal cord, so a bruised spinal cord is damage to it."
+    ]
+  },
+  {
+    id: "q-peripheral-nervous-system-1",
+    status: "draft",
+    term: "peripheral-nervous-system",
+    ced: ["1.2.A.2"], groups: ["neurons"],
+    difficulty: 2,
+    stem: "After a motorcycle accident, scans show that Lamar's brain and spinal cord are unharmed. Even so, he can't feel anything in his left hand, can't move its fingers, and no longer sweats there. The damage is most likely in Lamar's",
+    choices: ["peripheral nervous system", "central nervous system", "parasympathetic nervous system", "endocrine system"],
+    answer: 0,
+    choiceRefs: ["peripheral-nervous-system", "central-nervous-system", "parasympathetic-nervous-system", "endocrine-system"],
+    hint: "Think about what connects the hand to the parts that were scanned.",
+    explanation: "Messages between the hand and the spinal cord travel along peripheral nerves. Losing feeling, movement, and sweating in one hand, with the brain and spinal cord unharmed, points to those nerves.",
+    feedback: [
+      "Correct: nerves between the spinal cord and the hand carry feeling in and commands out, and they are peripheral.",
+      "The central nervous system is the brain and spinal cord, and the scans show that both are unharmed.",
+      "This division calms the body after arousal. Damage to it alone wouldn't take away feeling and finger movement.",
+      "The endocrine system sends hormones through the blood; it doesn't carry touch from the hand or move the fingers."
+    ]
+  },
+  {
+    id: "q-autonomic-nervous-system-1",
+    status: "draft",
+    term: "autonomic-nervous-system",
+    ced: ["1.2.A.2.i"], groups: ["neurons"],
+    difficulty: 4,
+    stem: "Zainab has a rare condition. Her heart doesn't speed up when she is frightened, and it doesn't slow back down normally when she rests. She has no trouble walking, writing, or feeling objects. Which part of the nervous system best accounts for all of her symptoms?",
+    choices: [
+      "The sympathetic nervous system",
+      "The parasympathetic nervous system",
+      "The autonomic nervous system",
+      "The somatic nervous system"
+    ],
+    answer: 2,
+    choiceRefs: ["sympathetic-nervous-system", "parasympathetic-nervous-system", "autonomic-nervous-system", "somatic-nervous-system"],
+    hint: "Zainab has two different heart problems. Find the part that covers both.",
+    explanation: "The sympathetic division speeds up the heart, and the parasympathetic division slows it. Zainab has trouble with both, so the best answer is the system that includes both divisions: the autonomic nervous system.",
+    feedback: [
+      "A sympathetic problem could explain why her heart doesn't speed up, but not why it fails to slow down at rest.",
+      "A parasympathetic problem could explain why her heart doesn't slow down, but not why it fails to speed up.",
+      "Correct: both speeding up and slowing down the heart are involuntary, and the autonomic nervous system handles both.",
+      "The somatic nervous system runs voluntary movements such as walking and writing, which Zainab can do normally."
+    ]
+  },
+  {
+    id: "q-sympathetic-nervous-system-1",
+    status: "draft",
+    term: "sympathetic-nervous-system",
+    ced: ["1.2.A.2.i"], groups: ["neurons"],
+    difficulty: 1,
+    stem: "As Diego walks up to take the final penalty kick, his pupils widen, his mouth goes dry, and his heart starts to pound. Which part of the nervous system is most directly producing these changes?",
+    choices: ["Parasympathetic", "Sympathetic", "Somatic", "Central"],
+    answer: 1,
+    choiceRefs: ["parasympathetic-nervous-system", "sympathetic-nervous-system", "somatic-nervous-system", "central-nervous-system"],
+    hint: "Ask whether Diego's body is gearing up or settling down.",
+    explanation: "A pounding heart, wide pupils, and a dry mouth are signs of fight or flight. The sympathetic nervous system produces them.",
+    feedback: [
+      "The parasympathetic division does the opposite: it slows the heart and calms the body after the stress has passed.",
+      "Correct: the sympathetic division prepares the body for action under stress, with a faster heartbeat and wider pupils.",
+      "The somatic nervous system will move Diego's leg for the kick, but it doesn't control his heartbeat or pupils.",
+      "The brain notices the pressure, but the nerves that carry the signals out to the heart and eyes aren't in the central nervous system."
+    ]
+  },
+  {
+    id: "q-parasympathetic-nervous-system-1",
+    status: "draft",
+    term: "parasympathetic-nervous-system",
+    ced: ["1.2.A.2.i"], groups: ["neurons"],
+    difficulty: 3,
+    stem: "Chidi wore a heart-rate monitor before, during, and after giving a speech. Based on the graph, which part of his nervous system was most responsible for the change from minute 15 to minute 30?",
+    figure: {
+      type: "line",
+      title: "Chidi's heart rate",
+      alt: "Line graph of heart rate over 30 minutes. It stays near 72 beats per minute until minute 5, climbs to 115 by minute 15, then falls to 72 by minute 30. The speech lasts from minute 5 to minute 15.",
+      x: { label: "Time (minutes)", min: 0, max: 30, step: 5 },
+      y: { label: "Heart rate (beats per minute)", min: 40, max: 120, step: 20 },
+      series: [
+        { name: "Heart rate", points: [[0, 72], [5, 74], [10, 112], [15, 115], [20, 88], [25, 76], [30, 72]] }
+      ],
+      regions: [{ from: 0, to: 5, text: "Before" }, { from: 5, to: 15, text: "Speech" }, { from: 15, to: 30, text: "After" }]
+    },
+    choices: ["Sympathetic", "Somatic", "Parasympathetic", "Central"],
+    answer: 2,
+    choiceRefs: ["sympathetic-nervous-system", "somatic-nervous-system", "parasympathetic-nervous-system", "central-nervous-system"],
+    hint: "Find minutes 15 to 30 and note which way the line is going.",
+    explanation: "From minute 15 to minute 30, Chidi's heart rate drops back to its starting level. Returning the body to calm after stress is the work of the parasympathetic nervous system.",
+    feedback: [
+      "The sympathetic division explains the climb from minute 5 to minute 15; the question asks about the drop that follows.",
+      "The somatic nervous system controls voluntary muscle movements, not the speed of the heart.",
+      "Correct: his heart rate falls from 115 to 72 after the speech, and the parasympathetic division calms the body after stress.",
+      "The central nervous system is the brain and spinal cord; slowing the heart after stress is the job of a calming peripheral division."
+    ]
+  },
+  {
+    id: "q-somatic-nervous-system-1",
+    status: "draft",
+    term: "somatic-nervous-system",
+    ced: ["1.2.A.2.ii"], groups: ["neurons"],
+    difficulty: 3,
+    stem: "Suppose a safe, temporary drug could block only the somatic nervous system's signals to the muscles of the right arm. While the drug is working, a volunteer would most likely be unable to",
+    choices: [
+      "get sweaty on the right palm when nervous",
+      "get goosebumps on the right arm when cold",
+      "have a faster heartbeat when startled",
+      "raise the right hand when asked"
+    ],
+    answer: 3,
+    choiceRefs: ["autonomic-nervous-system", "autonomic-nervous-system", "sympathetic-nervous-system", "somatic-nervous-system"],
+    hint: "Sort the actions into ones a person chooses to do and ones that just happen.",
+    explanation: "The somatic nervous system controls voluntary movements of skeletal muscles. Raising a hand is voluntary; sweating, goosebumps, and heart rate are controlled automatically by the autonomic nervous system.",
+    feedback: [
+      "Sweating is involuntary, so it is controlled by the autonomic nervous system, which this drug doesn't block.",
+      "Goosebumps form without any decision, through the autonomic nervous system, so they would still appear.",
+      "A startled heart speeds up through the sympathetic division of the autonomic nervous system, which isn't affected.",
+      "Correct: raising a hand is a voluntary movement of skeletal muscles, which the somatic nervous system controls."
+    ]
+  },
+  {
+    id: "q-neuron-1",
+    status: "draft",
+    term: "neuron",
+    ced: ["1.3.A.1"], groups: ["neurons"],
+    difficulty: 2,
+    stem: "Under a microscope, Dr. Quintero watches two cells from a rat's brain. Cell A gives off brief electrical signals and then releases chemicals onto a third cell. Cell B is wrapped around part of Cell A and never gives off an electrical signal of its own. Which of the following correctly identifies the cells?",
+    choices: [
+      "Cell A is a neuron, and Cell B is a glial cell.",
+      "Cell A is a glial cell, and Cell B is a neuron.",
+      "Cell A is a motor neuron, and Cell B is a sensory neuron.",
+      "Cell A is a sensory neuron, and Cell B is an interneuron."
+    ],
+    answer: 0,
+    choiceRefs: ["neuron", "glial-cell", "sensory-neuron", "interneuron"],
+    hint: "Decide which cell is sending messages and which one is giving support.",
+    explanation: "Neurons carry information with electrical signals and pass it on with chemicals, as Cell A does. Cell B insulates Cell A without firing, which is the work of a glial cell.",
+    feedback: [
+      "Correct: neurons send electrical and chemical messages, while glial cells support them, for example by wrapping their axons.",
+      "This reverses them: the cell that fires and passes a message on is the neuron, and the one wrapped around it gives support.",
+      "A sensory neuron would fire signals of its own. Cell B never does; it only wraps around Cell A.",
+      "An interneuron passes messages between neurons, so it would fire. Cell B never fires."
+    ]
+  },
+  {
+    id: "q-glial-cell-1",
+    status: "draft",
+    term: "glial-cell",
+    ced: ["1.3.A.1"], groups: ["neurons"],
+    difficulty: 3,
+    stem: "Dr. Eriksen is testing a chemical that damages glial cells in rats but leaves neurons unharmed at first. Which of the following changes is he most likely to see in the rats' brains?",
+    choices: [
+      "Signals travel faster, because nothing is wrapped around the axons.",
+      "Signals travel more slowly, and waste builds up around neurons.",
+      "Each neuron fires with a stronger signal than it did before.",
+      "Touch messages stop, because glial cells carry them to the brain."
+    ],
+    answer: 1,
+    choiceRefs: ["glial-cell", "glial-cell", "all-or-none-principle", "sensory-neuron"],
+    hint: "List the jobs glial cells do for neurons.",
+    explanation: "Glial cells give neurons structure and insulation, help them communicate, and remove waste. Without them, signals slow down and waste collects.",
+    feedback: [
+      "The wrapping helps: insulation from glial cells speeds signals up, so losing it slows them down.",
+      "Correct: glial cells insulate axons, which speeds up signals, and they clear away waste, so losing them affects both.",
+      "A neuron fires at full strength or not at all, so losing support cells wouldn't make each signal stronger.",
+      "Sensory neurons carry touch messages, and they weren't the cells that were damaged."
+    ]
+  },
+  {
+    id: "q-reflex-arc-1",
+    status: "draft",
+    term: "reflex-arc",
+    ced: ["1.3.A.2"], groups: ["neurons"],
+    difficulty: 4,
+    stem: "A complete injury to Rosalind's upper spinal cord means that no messages can pass between her legs and her brain. She can't feel or move her legs on purpose. Yet when a doctor pricks her foot, her leg pulls away. Which of the following best explains this response?",
+    choices: [
+      "Her brain still receives the pain message but can't make her aware of it.",
+      "Her somatic nervous system lets her choose to move when the need is great.",
+      "Neurons in her lower spinal cord can trigger the movement without her brain.",
+      "Her sympathetic nervous system releases hormones that move the leg."
+    ],
+    answer: 2,
+    choiceRefs: ["central-nervous-system", "somatic-nervous-system", "reflex-arc", "sympathetic-nervous-system"],
+    hint: "The message from her foot can travel only part of the usual way. Think about how far it gets.",
+    explanation: "In a reflex arc, a sensory neuron signals an interneuron in the spinal cord, which signals a motor neuron. The brain isn't needed, so the reflex can still work below Rosalind's injury.",
+    feedback: [
+      "Her injury blocks messages between her legs and brain, so the pain message never gets there.",
+      "Rosalind can't choose to move her legs at all; this movement happens automatically.",
+      "Correct: a reflex arc runs through the spinal cord, and the part below her injury still works on its own.",
+      "The sympathetic division prepares organs for fight or flight; it doesn't pull a leg away from a pinprick."
+    ]
+  },
+  {
+    id: "q-sensory-neuron-1",
+    status: "draft",
+    term: "sensory-neuron",
+    ced: ["1.3.A.2"], groups: ["neurons"],
+    difficulty: 1,
+    stem: "An illness has damaged one type of neuron in Ingrid's right arm. She can still move her fingers normally, but with her eyes closed she can't tell whether she is touching ice or warm bread. Which cells were most likely damaged?",
+    choices: ["Motor neurons", "Interneurons", "Glial cells", "Sensory neurons"],
+    answer: 3,
+    choiceRefs: ["motor-neuron", "interneuron", "glial-cell", "sensory-neuron"],
+    hint: "Compare what Ingrid can still do with what she has lost.",
+    explanation: "Ingrid can move but can't feel. Sensory neurons carry touch and temperature messages from the skin to the central nervous system, so they are the ones damaged.",
+    feedback: [
+      "Motor neurons carry commands to muscles. Ingrid can still move her fingers, so these are working.",
+      "Interneurons are in the brain and spinal cord, not in the arm.",
+      "Glial cells support neurons but aren't neurons themselves, and the illness damaged a type of neuron.",
+      "Correct: sensory neurons carry messages from the skin toward the brain, and Ingrid has lost touch and temperature."
+    ]
+  },
+  {
+    id: "q-motor-neuron-1",
+    status: "draft",
+    term: "motor-neuron",
+    ced: ["1.3.A.2"], groups: ["neurons"],
+    difficulty: 3,
+    stem: "After a viral infection damages one type of neuron, Hassan can still feel a pinprick on his left foot, and tests show that his brain and the pathways within his spinal cord are working normally. However, he can't move the foot on purpose, and it doesn't pull away from the pin. The infection most likely damaged his",
+    choices: ["motor neurons", "sensory neurons", "interneurons", "glial cells"],
+    answer: 0,
+    choiceRefs: ["motor-neuron", "sensory-neuron", "interneuron", "glial-cell"],
+    hint: "Trace the message from the foot in and back out, and find the step that fails.",
+    explanation: "The message gets in, because Hassan feels the pin. The command doesn't get out, either on purpose or as a reflex. Motor neurons carry commands from the central nervous system to the muscles.",
+    feedback: [
+      "Correct: both chosen movements and reflexes depend on motor neurons to carry the command to the muscles.",
+      "Hassan feels the pinprick, so sensory neurons are carrying the message from his foot.",
+      "Interneurons lie within the brain and spinal cord, and tests show that those pathways are working.",
+      "Glial cells support neurons but aren't neurons themselves, and the infection damaged a type of neuron."
+    ]
+  },
+  {
+    id: "q-interneuron-1",
+    status: "draft",
+    term: "interneuron",
+    ced: ["1.3.A.2"], groups: ["neurons"],
+    difficulty: 3,
+    stem: "Dr. Baptiste gives rats a drug that shuts down one type of neuron. When a rat's paw touches something hot, neurons carrying the message from the paw still fire. When she stimulates the neurons that run to the paw's muscles, the muscles still contract. But the paw no longer pulls back from heat. The drug most likely shuts down",
+    choices: ["sensory neurons", "interneurons", "motor neurons", "glial cells"],
+    answer: 1,
+    choiceRefs: ["sensory-neuron", "interneuron", "motor-neuron", "glial-cell"],
+    hint: "Two of the three steps in the reflex still work.",
+    explanation: "In this reflex, sensory neurons bring the message in, interneurons in the spinal cord pass it along, and motor neurons carry the command out. The first and last steps work, so the interneurons must be shut down.",
+    feedback: [
+      "Sensory neurons carry the message from the paw, and those neurons still fire.",
+      "Correct: messages still come in and muscles still respond to commands, so the missing link is the neurons connecting the two.",
+      "Motor neurons run to the paw's muscles, and the muscles still contract when those neurons are stimulated.",
+      "Glial cells support neurons rather than passing along the message, and the drug shuts down a type of neuron."
+    ]
+  },
+  {
+    id: "q-neural-transmission-1",
+    status: "draft",
+    term: "neural-transmission",
+    ced: ["1.3.B.1"], groups: ["neurons"],
+    difficulty: 2,
+    stem: "To model neural transmission, Mr. Keller's class lines up dominoes along a table. When the last domino falls, it knocks marbles across a gap to a second table, where they start another line of dominoes. What do the falling dominoes and the marbles represent?",
+    choices: [
+      "Dominoes: neurotransmitters; marbles: the electrical signal",
+      "Dominoes: the electrical signal; marbles: hormones",
+      "Dominoes: reuptake; marbles: neurotransmitters",
+      "Dominoes: the electrical signal; marbles: neurotransmitters"
+    ],
+    answer: 3,
+    choiceRefs: ["action-potential", "hormone", "reuptake", "neural-transmission"],
+    hint: "The gap between the tables stands for the space between two neurons.",
+    explanation: "Neural transmission is electrical within a neuron and chemical between neurons. The dominoes model the action potential moving down the axon, and the marbles model neurotransmitters crossing the synapse.",
+    feedback: [
+      "This reverses the steps: the electrical signal travels within a neuron, and neurotransmitters cross the gap between neurons.",
+      "The dominoes are right, but hormones travel through the bloodstream rather than across a synapse.",
+      "The marbles are right, but reuptake returns chemicals to the sending neuron; it isn't a signal moving along the axon.",
+      "Correct: the electrical signal runs down the axon like falling dominoes, and then chemicals cross the gap to the next neuron."
+    ]
+  },
+  {
+    id: "q-action-potential-1",
+    status: "draft",
+    term: "action-potential",
+    ced: ["1.3.B.1", "1.3.B.2"], groups: ["neurons", "neurotransmitters"],
+    difficulty: 3,
+    stem: "Before stitching a cut on Femi's hand, a doctor injects a numbing drug. The drug keeps charged particles from entering the axons of nearby sensory neurons, so the neurons can't fire and Femi feels no pain. The drug works by preventing",
+    choices: ["resting potentials", "reuptake", "action potentials", "hormone release"],
+    answer: 2,
+    choiceRefs: ["resting-potential", "reuptake", "action-potential", "hormone"],
+    hint: "Identify what normally travels down an axon when charged particles rush in.",
+    explanation: "When positive particles rush into an axon, the neuron depolarizes and an action potential moves along it. With that blocked, pain messages never leave Femi's hand.",
+    feedback: [
+      "The neurons stay at rest while the drug is working; what they can't do is leave that state and fire.",
+      "Reuptake happens at the synapse, after a neuron has fired and released neurotransmitters. These neurons never fire.",
+      "Correct: a neuron's message travels down the axon as an action potential, which starts when charged particles rush in.",
+      "Hormones travel in the blood. This drug acts on the axons of sensory neurons."
+    ]
+  },
+  {
+    id: "q-all-or-none-principle-1",
+    status: "draft",
+    term: "all-or-none-principle",
+    ced: ["1.3.B.1"], groups: ["neurons"],
+    difficulty: 3,
+    stem: "Dr. Virtanen records one sensory neuron while pressing on a rat's paw. A light press produces no signals. A medium press produces 12 signals per second, each 100 millivolts in size. Based on the all-or-none principle, what should she expect from a much firmer press?",
+    choices: [
+      "More than 12 signals per second, each 100 millivolts",
+      "About 12 signals per second, each over 100 millivolts",
+      "More than 12 signals per second, each over 100 millivolts",
+      "About 12 signals per second, each 100 millivolts"
+    ],
+    answer: 0,
+    choiceRefs: ["all-or-none-principle", "all-or-none-principle", "all-or-none-principle", null],
+    hint: "Decide which can change when a neuron fires: how often, how strongly, both, or neither.",
+    explanation: "A neuron either fires at full strength or doesn't fire. A firmer press can't make each signal bigger, so the neuron shows it by firing more often.",
+    feedback: [
+      "Correct: a stronger stimulus makes a neuron fire more often, but every signal stays at full strength.",
+      "This has it backward: a firmer press changes how often the neuron fires, not the size of each signal.",
+      "The rate should rise, but the size shouldn't: a neuron fires at the same full strength every time.",
+      "The size is right, but a stronger stimulus makes a neuron fire more often, so the rate should rise."
+    ]
+  },
+  {
+    id: "q-depolarization-1",
+    status: "draft",
+    term: "depolarization",
+    ced: ["1.3.B.1"], groups: ["neurons"],
+    difficulty: 3,
+    stem: "Dr. Mbeki recorded the electrical charge inside one neuron as it fired. At which labeled point on the graph is the neuron depolarizing?",
+    figure: {
+      type: "line",
+      title: "Charge inside a neuron as it fires",
+      alt: "Line graph of the charge inside a neuron over 6 milliseconds. It is flat at minus 70 millivolts at point A, climbs to plus 30 through point B, drops through point C, dips to minus 80 at point D, then returns to minus 70.",
+      x: { label: "Time (milliseconds)", min: 0, max: 6, step: 1 },
+      y: { label: "Charge (millivolts)", min: -100, max: 40, step: 20 },
+      series: [
+        { name: "Charge inside the neuron", points: [[0, -70], [1, -70], [1.5, -55], [2, 30], [2.8, -60], [3.4, -80], [4.6, -70], [6, -70]] }
+      ],
+      smooth: true,
+      dots: false,
+      labels: [{ x: 0.5, y: -70, text: "A", place: "above" }, { x: 1.75, y: -13, text: "B", place: "left" }, { x: 2.4, y: -15, text: "C", place: "right" }, { x: 3.4, y: -80, text: "D", place: "below" }]
+    },
+    choices: ["Point A", "Point B", "Point C", "Point D"],
+    answer: 1,
+    choiceRefs: ["resting-potential", "depolarization", "refractory-period", "refractory-period"],
+    shuffle: false,
+    hint: "Follow the line and find where the inside of the neuron is becoming less negative.",
+    explanation: "Depolarization is the shift of a neuron's inside charge from negative toward positive. On the graph, that is the steep climb through point B.",
+    feedback: [
+      "At A the charge holds steady near -70 millivolts. The neuron is at its resting potential.",
+      "Correct: at B the charge is climbing from negative toward positive, which is depolarization.",
+      "At C the charge is falling back toward negative, the reverse of depolarization. The neuron is recovering from firing.",
+      "At D the charge has dipped below its resting level, and the neuron is still recovering before it settles back."
+    ]
+  },
+  {
+    id: "q-refractory-period-1",
+    status: "draft",
+    term: "refractory-period",
+    ced: ["1.3.B.1"], groups: ["neurons"],
+    difficulty: 4,
+    stem: "Dr. Castellanos gives an axon two identical pulses, each strong enough to make a resting neuron fire. When the pulses are 10 milliseconds apart, the neuron fires twice. When they are half a millisecond apart, it fires only once. Which of the following best explains the difference?",
+    choices: [
+      "At the short gap, the second pulse was too weak to make a resting neuron fire.",
+      "At the short gap, the neuron was already back at rest when the second pulse came.",
+      "At the short gap, the two pulses combined into one signal of double strength.",
+      "At the short gap, the neuron hadn't yet recovered from firing the first time."
+    ],
+    answer: 3,
+    choiceRefs: ["threshold", "resting-potential", "all-or-none-principle", "refractory-period"],
+    hint: "The pulses were the same each time, so think about the state of the neuron.",
+    explanation: "After a neuron fires, there is a brief refractory period when it can't fire again. Half a millisecond wasn't long enough for it to recover, but 10 milliseconds was.",
+    feedback: [
+      "Both pulses were identical and strong enough for a resting neuron. What changed was the neuron's readiness, not the pulse.",
+      "A neuron at rest would have fired to the second pulse. It didn't because it hadn't returned to rest yet.",
+      "A neuron fires at full strength or not at all, so two pulses can't add up to a double-strength signal.",
+      "Correct: right after firing, a neuron goes through a refractory period when it can't fire again, even to a strong pulse."
+    ]
+  },
+  {
+    id: "q-resting-potential-1",
+    status: "draft",
+    term: "resting-potential",
+    ced: ["1.3.B.1"], groups: ["neurons"],
+    difficulty: 1,
+    stem: "Dr. Farouk places a tiny electrode inside a neuron that is not being stimulated. For two full minutes, the charge inside the cell holds steady at about -70 millivolts. The reading shows the neuron's",
+    choices: ["resting potential", "action potential", "refractory period", "depolarization"],
+    answer: 0,
+    choiceRefs: ["resting-potential", "action-potential", "refractory-period", "depolarization"],
+    hint: "Nothing is happening to this neuron, and its charge isn't changing.",
+    explanation: "When a neuron isn't firing, its inside stays slightly negative compared with the outside. That stable charge is the resting potential.",
+    feedback: [
+      "Correct: a steady negative charge in a neuron that isn't firing is its resting potential.",
+      "An action potential is a quick jump in charge when a neuron fires; this reading never changed.",
+      "A refractory period is the brief recovery just after firing. This neuron hadn't fired, and the reading lasted two minutes.",
+      "Depolarization is a shift from negative toward positive, but this charge stayed at -70 millivolts."
+    ]
+  },
+  {
+    id: "q-reuptake-1",
+    status: "draft",
+    term: "reuptake",
+    ced: ["1.3.B.1"], groups: ["neurons"],
+    difficulty: 3,
+    stem: "Dr. Santoro studies mice with a gene change that makes reuptake of serotonin unusually slow. Their neurons release a normal amount of serotonin. Compared with other mice, what should she find just after serotonin is released?",
+    choices: [
+      "Serotonin disappears from the synapse sooner than usual.",
+      "Serotonin stays in the synapse longer than usual.",
+      "Serotonin moves into the bloodstream and acts as a hormone.",
+      "Serotonin can no longer reach the receiving neurons."
+    ],
+    answer: 1,
+    choiceRefs: ["reuptake", "reuptake", "hormone", "antagonist"],
+    hint: "Work out what reuptake normally removes, and from where.",
+    explanation: "In reuptake, the sending neuron reabsorbs leftover neurotransmitters. When this is slow, serotonin stays in the synapse longer and can keep affecting the receiving neuron.",
+    feedback: [
+      "That would happen if reuptake were faster than normal. Slow reuptake clears the synapse more slowly.",
+      "Correct: reuptake pulls leftover serotonin back into the sending neuron, so when it is slow, more stays in the synapse.",
+      "Slowing reuptake doesn't send serotonin into the blood; the leftover serotonin remains between the neurons.",
+      "Reuptake doesn't block the receiving neurons. With more serotonin left over, they can keep responding longer."
+    ]
+  },
+  {
+    id: "q-threshold-1",
+    status: "draft",
+    term: "threshold",
+    ced: ["1.3.B.1"], groups: ["neurons"],
+    difficulty: 2,
+    stem: "Students in Ms. Delacroix's class are inventing comparisons for how neurons work. Which comparison best represents a neuron's threshold?",
+    choices: [
+      "A camera flash can't go off again until it has had a moment to recharge.",
+      "A light switch turns a lamp fully on or leaves it off, with nothing between.",
+      "A vending machine gives a snack only after enough coins have been added.",
+      "A vacuum pulls spilled beads back into the jar that they came from."
+    ],
+    answer: 2,
+    choiceRefs: ["refractory-period", "all-or-none-principle", "threshold", "reuptake"],
+    hint: "Sort the comparisons by when they would happen: before, during, or after a neuron fires.",
+    explanation: "A neuron's threshold is the level of stimulation it must reach before it fires. The vending machine also needs a certain amount before anything happens.",
+    feedback: [
+      "Needing a moment to recover after going off is like the refractory period, not the threshold.",
+      "Fully on or off, with nothing between, is like the all-or-none principle.",
+      "Correct: a neuron fires only when it has received enough stimulation, just as the machine waits for enough coins.",
+      "Pulling something back to where it came from is like reuptake."
+    ]
+  },
+  {
+    id: "q-multiple-sclerosis-1",
+    status: "draft",
+    term: "multiple-sclerosis",
+    ced: ["1.3.B.1"], groups: ["neurons"],
+    difficulty: 3,
+    stem: "Caroline, 34, has multiple sclerosis. She has had blurry vision, numb feet, and trouble keeping her balance. Which of the following best explains her symptoms?",
+    choices: [
+      "Damaged insulation on her axons slows or blocks signals.",
+      "Messages from motor neurons fail to reach her muscles.",
+      "Too little dopamine is available in movement areas of her brain.",
+      "Her neurons fire so strongly that they wear out her muscles."
+    ],
+    answer: 0,
+    choiceRefs: ["multiple-sclerosis", "myasthenia-gravis", "dopamine", "all-or-none-principle"],
+    hint: "Her symptoms involve sight, touch, and movement, so look for a problem that could affect many pathways.",
+    explanation: "In multiple sclerosis, the myelin sheath that insulates axons breaks down. Signals slow down or don't arrive, which can affect vision, sensation, and movement.",
+    feedback: [
+      "Correct: multiple sclerosis breaks down the myelin around axons, so signals for sight, touch, and movement slow down or get lost.",
+      "This describes myasthenia gravis, which weakens muscles. It wouldn't explain Caroline's numb feet.",
+      "Low dopamine is linked to Parkinson's disease, which causes tremor and slow movement, not numb feet.",
+      "A neuron always fires at the same strength, so firing too strongly can't be the cause."
+    ]
+  },
+  {
+    id: "q-myasthenia-gravis-1",
+    status: "draft",
+    term: "myasthenia-gravis",
+    ced: ["1.3.B.1"], groups: ["neurons"],
+    difficulty: 4,
+    stem: "By the end of a meal, Goran can barely chew, and climbing one flight of stairs leaves his legs weak. After a rest, his strength returns. His sense of touch is normal, and scans show healthy myelin. His doctor diagnoses myasthenia gravis. Which kind of medicine would most likely help him?",
+    choices: [
+      "One that keeps acetylcholine from reaching his muscles",
+      "One that leaves more acetylcholine where nerves meet muscles",
+      "One that slows the breakdown of the insulation around his axons",
+      "One that raises his endorphins to relieve pain in his muscles"
+    ],
+    answer: 1,
+    choiceRefs: ["antagonist", "myasthenia-gravis", "multiple-sclerosis", "endorphins"],
+    hint: "Recall which neurotransmitter tells muscles to contract, and what this disease does to its messages.",
+    explanation: "Myasthenia gravis disrupts acetylcholine's messages from motor neurons to muscles, so muscles tire with use and recover with rest. Medicine that leaves more acetylcholine in place helps those messages get through.",
+    feedback: [
+      "Too little of acetylcholine's message is already getting through; blocking it further would make Goran weaker.",
+      "Correct: in myasthenia gravis, acetylcholine's messages to muscles are disrupted, so having more available helps them get through.",
+      "That would suit multiple sclerosis. Goran's scans show healthy myelin.",
+      "Goran's problem is weakness, not pain, and endorphins don't carry messages from nerves to muscles."
+    ]
+  },
+  // neurotransmitters
+  {
+    id: "q-neurotransmitter-1",
+    status: "draft",
+    term: "neurotransmitter",
+    ced: ["1.3.B.2"], groups: ["neurotransmitters"],
+    difficulty: 4,
+    stem: "In 1921, Otto Loewi stimulated a nerve attached to a beating frog heart, and the heart slowed down. He then moved some of the fluid around that heart to a second heart, whose nerve he had not stimulated. The second heart slowed down too. What did this experiment show?",
+    choices: [
+      "Nerve cells affect other cells only through electrical signals.",
+      "A nerve cell fires at full strength or doesn't fire at all.",
+      "Nerve cells can affect other cells by releasing chemicals.",
+      "Hearts slow down only when a gland releases a hormone."
+    ],
+    answer: 2,
+    choiceRefs: ["action-potential", "all-or-none-principle", "neurotransmitter", "hormone"],
+    hint: "Ask what the two hearts had in common after the fluid was moved.",
+    explanation: "The second heart slowed without any nerve stimulation, so something in the fluid carried the message. That something was a chemical released by the nerve of the first heart: a neurotransmitter.",
+    feedback: [
+      "An electrical signal couldn't have reached the second heart. The only thing that moved between them was fluid.",
+      "That is true of neurons, but Loewi didn't vary or measure how strongly the nerve fired.",
+      "Correct: only fluid passed between the hearts, so a chemical released by the first nerve, a neurotransmitter, must have carried the message.",
+      "No gland was involved. The effect began when Loewi stimulated a nerve."
+    ]
+  },
+  {
+    id: "q-excitatory-neurotransmitter-1",
+    status: "draft",
+    term: "excitatory-neurotransmitter",
+    ced: ["1.3.B.2"], groups: ["neurotransmitters"],
+    difficulty: 3,
+    stem: "Dr. Szabo studies a chemical that some neurons release naturally. Whenever it reaches the next neuron, that neuron's charge moves from -70 toward its threshold of -55 millivolts. The chemical is best described as",
+    choices: ["an excitatory neurotransmitter", "an inhibitory neurotransmitter", "an antagonist", "a hormone"],
+    answer: 0,
+    choiceRefs: ["excitatory-neurotransmitter", "inhibitory-neurotransmitter", "antagonist", "hormone"],
+    hint: "Decide whether the next neuron has become more or less likely to fire.",
+    explanation: "A neuron fires when its charge reaches threshold. A neurotransmitter that moves the charge from -70 toward -55 millivolts makes firing more likely, so it is excitatory.",
+    feedback: [
+      "Correct: moving a neuron closer to its threshold makes it more likely to fire, which is what excitatory neurotransmitters do.",
+      "An inhibitory neurotransmitter would move the charge away from threshold, making the neuron less likely to fire.",
+      "An antagonist is a drug that blocks or reduces a neurotransmitter's effect. This chemical is made by neurons and has its own effect.",
+      "A hormone is made by a gland and travels in the blood. This chemical passes from one neuron to the next."
+    ]
+  },
+  {
+    id: "q-inhibitory-neurotransmitter-1",
+    status: "draft",
+    term: "inhibitory-neurotransmitter",
+    ced: ["1.3.B.2"], groups: ["neurotransmitters"],
+    difficulty: 4,
+    stem: "A neuron is receiving just enough excitatory signals to reach its threshold and fire again and again. Then a neighboring neuron starts releasing an inhibitory neurotransmitter onto it, while the excitatory signals stay the same. What will the first neuron most likely do?",
+    choices: [
+      "Fire just as often, but with a weaker signal each time",
+      "Fire more often, because it is now receiving more signals in total",
+      "Fire just as often, because the excitatory signals haven't changed",
+      "Fire less often or stop, because it no longer reaches threshold"
+    ],
+    answer: 3,
+    choiceRefs: ["all-or-none-principle", "excitatory-neurotransmitter", null, "inhibitory-neurotransmitter"],
+    hint: "The neuron was only just reaching threshold before the change.",
+    explanation: "A neuron combines excitatory and inhibitory signals. This one was barely reaching threshold, so inhibitory signals will keep it below threshold at least some of the time.",
+    feedback: [
+      "A neuron fires at full strength or not at all. Inhibition changes whether it fires, not the size of the signal.",
+      "The type of signal matters, not just the number. Inhibitory signals make firing less likely.",
+      "A neuron responds to the combined effect of all its signals, so adding inhibition changes the result.",
+      "Correct: inhibitory signals work against excitatory ones, so a neuron that was just reaching threshold will now often fall short."
+    ]
+  },
+  {
+    id: "q-dopamine-1",
+    status: "draft",
+    term: "dopamine",
+    ced: ["1.3.B.2"], groups: ["neurotransmitters"],
+    difficulty: 2,
+    stem: "Walter has Parkinson's disease. His new medicine raises the level of one neurotransmitter in his brain. His movements become smoother, but he also develops a strong new urge to gamble. Which neurotransmitter does the medicine most likely increase?",
+    choices: ["Acetylcholine", "Dopamine", "Serotonin", "GABA"],
+    answer: 1,
+    choiceRefs: ["acetylcholine", "dopamine", "serotonin", "gaba"],
+    hint: "Look for one neurotransmitter that fits both the improvement and the side effect.",
+    explanation: "Parkinson's disease is linked to low dopamine, so raising dopamine improves movement. Dopamine is also part of the brain's reward system, which can explain the new urge to gamble.",
+    feedback: [
+      "Acetylcholine triggers muscle contractions, but low dopamine is what is linked to Parkinson's disease, and dopamine is tied to reward.",
+      "Correct: dopamine is involved in both movement and reward, so raising it can ease Parkinson's symptoms and also strengthen reward seeking.",
+      "Serotonin affects mood, hunger, and sleep. It isn't the neurotransmitter most closely tied to Parkinson's disease.",
+      "GABA calms neural activity, so raising it wouldn't be expected to create a new urge to gamble."
+    ]
+  },
+  {
+    id: "q-serotonin-1",
+    status: "draft",
+    term: "serotonin",
+    ced: ["1.3.B.2", "0.3"], groups: ["neurotransmitters", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Petrova wants to test whether low levels of the neurotransmitter most often linked to depression can worsen mood. Her volunteers agree to take a drink that safely changes brain chemistry for a few hours. Which study would best test her idea?",
+    choices: [
+      "Randomly give a drink that lowers dopamine or a look-alike drink, then compare moods.",
+      "Give everyone a drink that lowers serotonin, then ask them to rate their moods.",
+      "Randomly give a drink that lowers serotonin or a look-alike drink, then compare moods.",
+      "Let volunteers choose a drink that lowers serotonin or a look-alike, then compare moods."
+    ],
+    answer: 2,
+    choiceRefs: ["dopamine", "control-group", "serotonin", "random-assignment"],
+    hint: "Check each plan for two things: the right neurotransmitter and a fair comparison.",
+    explanation: "Low serotonin is linked to depression, so serotonin is what must differ between the groups. A fair test also needs a look-alike drink for comparison and random assignment.",
+    feedback: [
+      "This is a fair experiment on the wrong chemical: dopamine is tied mainly to movement and reward, while serotonin is the one most often linked to depression.",
+      "Without a comparison group, she couldn't tell whether serotonin, expectations, or something else changed their moods.",
+      "Correct: only serotonin differs between the randomly assigned groups, so a difference in mood can be traced to it.",
+      "People who choose a certain drink may already differ in mood. Random assignment is needed to make the groups similar."
+    ]
+  },
+  {
+    id: "q-norepinephrine-1",
+    status: "draft",
+    term: "norepinephrine",
+    ced: ["1.3.B.2"], groups: ["neurotransmitters"],
+    difficulty: 3,
+    stem: "Late in a quiet night shift, a warning light flashes in front of Soo-jin, an air traffic controller. Neurons in her brain release a chemical into their synapses, and she becomes fully alert and focused. Which chemical was most likely released?",
+    choices: ["Adrenaline", "Norepinephrine", "Endorphins", "GABA"],
+    answer: 1,
+    choiceRefs: ["adrenaline", "norepinephrine", "endorphins", "gaba"],
+    hint: "Two of the choices fit an emergency. Check where this chemical was released.",
+    explanation: "Norepinephrine is a neurotransmitter that helps control alertness. Adrenaline has related effects, but it is a hormone that travels through the bloodstream.",
+    feedback: [
+      "Adrenaline also prepares the body for emergencies, but it is a hormone released into the blood, not by neurons into synapses.",
+      "Correct: norepinephrine is a neurotransmitter that raises alertness and arousal.",
+      "Endorphins reduce pain and boost pleasure; they aren't the main chemicals for becoming alert.",
+      "GABA calms neural activity, so releasing more of it would make her less alert."
+    ]
+  },
+  {
+    id: "q-glutamate-1",
+    status: "draft",
+    term: "glutamate",
+    ced: ["1.3.B.2"], groups: ["neurotransmitters"],
+    difficulty: 4,
+    stem: "Dr. Hashemi randomly gives rats either a drug that blocks glutamate or salt water. She trains them to swim to a platform hidden under cloudy water, and then to one they can see. Based on what glutamate is known to do, which result is most likely?",
+    choices: [
+      "The drugged rats learn the hidden spot faster, because their neurons fire more easily.",
+      "The drugged rats learn the hidden spot normally but swim stiffly to both platforms.",
+      "The drugged rats learn normally at first but swim more weakly with each trial.",
+      "The drugged rats are slow to learn the hidden spot but swim normally to the visible one."
+    ],
+    answer: 3,
+    choiceRefs: ["gaba", "dopamine", "acetylcholine", "glutamate"],
+    hint: "Glutamate is excitatory. Think about which mental process it is best known for supporting.",
+    explanation: "Glutamate is the brain's main excitatory neurotransmitter and is important for learning and memory. Blocking it should make a new location harder to learn, while swimming to a platform in plain sight takes little new learning.",
+    feedback: [
+      "Blocking glutamate makes neurons less likely to fire. Easier firing would be expected from blocking GABA, the main inhibitory neurotransmitter.",
+      "Stiff movement with normal learning would fit low dopamine, as in Parkinson's disease, not blocked glutamate.",
+      "Muscles that weaken with use point to trouble with acetylcholine's messages to muscles, as in myasthenia gravis.",
+      "Correct: glutamate is important for learning and memory, so blocking it should hurt learning a new location more than simply swimming to a goal."
+    ]
+  },
+  {
+    id: "q-gaba-1",
+    status: "draft",
+    term: "gaba",
+    ced: ["1.3.B.2"], groups: ["neurotransmitters"],
+    difficulty: 3,
+    stem: "A dog eats a poison that works by blocking one neurotransmitter. Soon many of the dog's neurons are firing out of control, and it becomes restless and has seizures. The poison most likely blocks",
+    choices: ["GABA", "glutamate", "acetylcholine", "substance P"],
+    answer: 0,
+    choiceRefs: ["gaba", "glutamate", "acetylcholine", "substance-p"],
+    hint: "The poison takes something away, and the result is too much firing.",
+    explanation: "GABA is the brain's main inhibitory neurotransmitter. Blocking it removes the brakes on neural activity, which can lead to restlessness and seizures.",
+    feedback: [
+      "Correct: GABA normally calms neural activity. When it is blocked, neurons can fire too much and cause seizures.",
+      "Glutamate is excitatory, so blocking it would reduce firing. Too much glutamate activity, not too little, would fit these signs.",
+      "Blocking acetylcholine would weaken muscle contractions, not make neurons fire out of control.",
+      "Substance P helps send pain signals, so blocking it would mainly reduce pain."
+    ]
+  },
+  {
+    id: "q-endorphins-1",
+    status: "draft",
+    term: "endorphins",
+    ced: ["1.3.B.2", "0.3"], groups: ["neurotransmitters", "experimental-design"],
+    difficulty: 5,
+    stem: "After dental surgery, patients in Dr. Lombardi's study took a placebo they were told was a painkiller, and most felt less pain. He then gave half of them, chosen at random, a drug that blocks endorphins. Pain returned in that group but not in the other. Which conclusion is best supported?",
+    choices: [
+      "Expecting relief led patients' bodies to release their own painkillers.",
+      "Patients only said they felt better, because a placebo can't change the body.",
+      "The placebo contained a painkiller that the second drug washed away.",
+      "Endorphins cause pain, because pain changed when they were blocked."
+    ],
+    answer: 0,
+    choiceRefs: ["endorphins", "placebo-effect", "placebo", "substance-p"],
+    hint: "Work out what must have been producing the relief if blocking endorphins ended it.",
+    explanation: "The placebo had no active ingredient, yet the relief ended when endorphins were blocked. This suggests that expecting relief triggered endorphins, the body's natural painkillers.",
+    feedback: [
+      "Correct: the relief disappeared when endorphins were blocked, so the placebo effect depended at least partly on them.",
+      "If the relief were only talk, blocking endorphins wouldn't have brought the pain back in one group.",
+      "A placebo has no active ingredient. The relief came from patients' expectations.",
+      "Pain went up when endorphins were blocked, so endorphins must have been holding pain down."
+    ]
+  },
+  {
+    id: "q-substance-p-1",
+    status: "draft",
+    term: "substance-p",
+    ced: ["1.3.B.2"], groups: ["neurotransmitters"],
+    difficulty: 2,
+    stem: "Yolanda rubs a chili-pepper cream on her sore knuckles every day for a month, and her pain fades. One effect of the cream is to use up a neurotransmitter in the nerve endings there. Which neurotransmitter does the cream most likely use up?",
+    choices: ["Endorphins", "Dopamine", "Serotonin", "Substance P"],
+    answer: 3,
+    choiceRefs: ["endorphins", "dopamine", "serotonin", "substance-p"],
+    hint: "Losing this neurotransmitter made the pain fade, so think about what it normally does.",
+    explanation: "Substance P is involved in sending pain signals. When there is less of it in the nerve endings, fewer pain messages are sent, and Yolanda feels less pain.",
+    feedback: [
+      "Endorphins reduce pain, so using them up would be expected to make the pain worse.",
+      "Dopamine is involved in movement, motivation, and reward, not mainly in sending pain signals.",
+      "Serotonin is best known for affecting mood, hunger, and sleep, not for sending pain signals from the hands.",
+      "Correct: substance P helps send pain signals, so with less of it, fewer pain messages get through."
+    ]
+  },
+  {
+    id: "q-acetylcholine-1",
+    status: "draft",
+    term: "acetylcholine",
+    ced: ["1.3.B.2"], groups: ["neurotransmitters"],
+    difficulty: 3,
+    stem: "Mr. Bjornstad's new medicine for Alzheimer's disease raises the level of one neurotransmitter. His memory improves slightly, but he starts to have muscle cramps. Which neurotransmitter does the medicine most likely raise?",
+    choices: ["Glutamate", "Dopamine", "Acetylcholine", "GABA"],
+    answer: 2,
+    choiceRefs: ["glutamate", "dopamine", "acetylcholine", "gaba"],
+    hint: "Find the neurotransmitter that fits both the benefit and the side effect.",
+    explanation: "Acetylcholine is reduced in Alzheimer's disease and is important for memory. It is also the messenger that tells muscles to contract, which explains the cramps.",
+    feedback: [
+      "Glutamate is important for memory, but it isn't the neurotransmitter that makes muscles contract.",
+      "Dopamine helps control movement from within the brain, but low acetylcholine is what is linked to Alzheimer's disease.",
+      "Correct: acetylcholine helps with memory and also triggers muscle contractions, so raising it can improve memory and cause cramps.",
+      "GABA calms neural activity, so raising it wouldn't be expected to improve memory or cause cramps."
+    ]
+  },
+  {
+    id: "q-endocrine-system-1",
+    status: "draft",
+    term: "endocrine-system",
+    ced: ["1.3.B.3"], groups: ["neurotransmitters"],
+    difficulty: 2,
+    stem: "Dr. Achebe is comparing two of the body's communication systems. System 1 sends messages that reach a particular muscle in a fraction of a second. System 2 sends messages that take longer to arrive, affect many organs at once, and keep working after System 1's messages have ended. System 2 is most likely the",
+    choices: ["somatic nervous system", "endocrine system", "central nervous system", "reflex arc"],
+    answer: 1,
+    choiceRefs: ["somatic-nervous-system", "endocrine-system", "central-nervous-system", "reflex-arc"],
+    hint: "Think about how a message would have to travel to reach many organs at once.",
+    explanation: "The nervous system sends fast, targeted messages. The endocrine system releases hormones into the bloodstream, which is slower but reaches many organs and has longer-lasting effects.",
+    feedback: [
+      "The somatic nervous system sends fast messages to particular muscles, which matches System 1.",
+      "Correct: hormones travel through the blood, so their effects start more slowly, spread widely, and last longer.",
+      "The brain and spinal cord communicate with fast neural signals, not slow, widespread ones.",
+      "A reflex arc is one of the fastest responses in the body, and it targets particular muscles."
+    ]
+  },
+  {
+    id: "q-hormone-1",
+    status: "draft",
+    term: "hormone",
+    ced: ["1.3.B.3"], groups: ["neurotransmitters"],
+    difficulty: 4,
+    stem: "Dr. Ishikawa takes blood from hungry rats and puts it into rats that have just eaten. The well-fed rats soon start eating again. Other well-fed rats, given blood from rats that aren't hungry, do not. Which of the following best explains these results?",
+    choices: [
+      "Neurotransmitters crossed synapses from the hungry rats to the well-fed rats.",
+      "Receiving blood from any other rat makes a well-fed rat start eating again.",
+      "Action potentials in the hungry rats' blood set off a reflex to start eating.",
+      "A hormone in the hungry rats' blood signaled hunger in the rats that received it."
+    ],
+    answer: 3,
+    choiceRefs: ["neurotransmitter", null, "action-potential", "hormone"],
+    hint: "Only blood moved from one animal to the other. Think about which messengers it can carry.",
+    explanation: "Only blood from hungry rats caused eating, so that blood must have carried a hunger signal. Chemical messengers that travel in the bloodstream are hormones.",
+    feedback: [
+      "Neurotransmitters cross the tiny gap from one neuron to the next cell; there are no synapses between two rats.",
+      "The comparison group rules this out: rats given blood from rats that weren't hungry didn't start eating.",
+      "Action potentials travel along the axons of neurons, not through blood.",
+      "Correct: hormones travel in the bloodstream, so a hunger signal could move from one rat to another with the blood."
+    ]
+  },
+  {
+    id: "q-adrenaline-1",
+    status: "draft",
+    term: "adrenaline",
+    ced: ["1.3.B.3"], groups: ["neurotransmitters"],
+    difficulty: 1,
+    stem: "While hiking, Mikael nearly steps on a rattlesnake. A hormone pours into his bloodstream, raising his heart rate, blood pressure, and blood sugar so that he is ready to run. Which hormone is most responsible?",
+    choices: ["Melatonin", "Leptin", "Adrenaline", "Oxytocin"],
+    answer: 2,
+    choiceRefs: ["melatonin", "leptin", "adrenaline", "oxytocin"],
+    hint: "Mikael's body is preparing to fight or run.",
+    explanation: "Adrenaline raises heart rate, blood pressure, and blood sugar, giving the body quick energy to face or escape a threat.",
+    feedback: [
+      "Melatonin is released in darkness and makes people sleepy, the opposite of what Mikael feels.",
+      "Leptin tells the brain that the body has enough stored energy, which reduces hunger.",
+      "Correct: adrenaline is the hormone that readies the body for fight or flight.",
+      "Oxytocin is involved in bonding and trust, not in getting ready to run from danger."
+    ]
+  },
+  {
+    id: "q-leptin-1",
+    status: "draft",
+    term: "leptin",
+    ced: ["1.3.B.3", "4.6.B.1.i"], groups: ["neurotransmitters", "motivation"],
+    difficulty: 3,
+    stem: "From birth, Emre's body has been unable to make a certain hormone. He was hungry all the time, even though his body had plenty of stored fat. After doctors began giving him daily shots of the hormone, his appetite dropped to normal. Which hormone was missing?",
+    choices: ["Leptin", "Ghrelin", "Melatonin", "Adrenaline"],
+    answer: 0,
+    choiceRefs: ["leptin", "ghrelin", "melatonin", "adrenaline"],
+    hint: "Getting more of the hormone lowered his hunger, so think about what message it sends.",
+    explanation: "Leptin is made by fat cells and tells the brain that enough energy is stored, which reduces hunger. Without leptin, Emre's brain never got that message, no matter how much fat he had.",
+    feedback: [
+      "Correct: leptin tells the brain that the body has enough stored energy. Without it, Emre's brain kept signaling hunger.",
+      "Ghrelin increases hunger, so being without it wouldn't make him hungry all the time, and shots of it wouldn't lower his appetite.",
+      "Melatonin helps regulate sleep. Lacking it wouldn't explain constant hunger.",
+      "Adrenaline prepares the body for emergencies; it isn't the signal that the body has enough stored energy."
+    ]
+  },
+  {
+    id: "q-ghrelin-1",
+    status: "draft",
+    term: "ghrelin",
+    ced: ["1.3.B.3", "4.6.B.1.i", "0.5"], groups: ["neurotransmitters", "motivation", "statistics"],
+    difficulty: 5,
+    stem: "Dr. Vang measures ghrelin once in each of 80 adults just before lunch and asks how hungry they are. People with more ghrelin report more hunger. Which of the following is the most appropriate conclusion?",
+    choices: [
+      "The result shows that higher ghrelin levels caused these adults to feel hungrier.",
+      "The result fits ghrelin's role in hunger but doesn't show that it caused the hunger.",
+      "The result is surprising, because ghrelin tells the brain that the body is full.",
+      "The result is meaningless, because hunger ratings can't be compared with ghrelin."
+    ],
+    answer: 1,
+    choiceRefs: ["correlation-does-not-equal-causation", "ghrelin", "leptin", "correlation"],
+    hint: "Check two things: what ghrelin normally signals, and what kind of study this is.",
+    explanation: "Ghrelin signals hunger, so a positive correlation is what we would expect. But Dr. Vang only measured ghrelin and hunger. Showing cause would take an experiment that changes ghrelin levels.",
+    feedback: [
+      "Dr. Vang didn't change anyone's ghrelin. A correlation can't show cause, even when the idea makes sense.",
+      "Correct: ghrelin does signal hunger, but this study only measured two things together, so it can't show cause by itself.",
+      "Ghrelin signals hunger. Leptin is the hormone that tells the brain the body has enough energy stored.",
+      "Ratings can be compared with hormone levels. The study shows a real relationship, just not its cause."
+    ]
+  },
+  {
+    id: "q-melatonin-1",
+    status: "draft",
+    term: "melatonin",
+    ced: ["1.3.B.3"], groups: ["neurotransmitters"],
+    difficulty: 2,
+    stem: "Dr. Lindgren thinks that bright screens at night make it harder to fall asleep by affecting melatonin. In a dim room, she randomly assigns adults to read from a bright tablet or a printed book, then checks their melatonin every half hour until midnight. Which result would best support her idea?",
+    choices: [
+      "Melatonin rises earlier in the tablet group than in the book group.",
+      "Melatonin rises at the same time and by the same amount in both groups.",
+      "Melatonin stays high in the tablet group and doesn't rise in the book group.",
+      "Melatonin rises later in the tablet group than in the book group."
+    ],
+    answer: 3,
+    choiceRefs: ["melatonin", "melatonin", "melatonin", "melatonin"],
+    hint: "Recall how melatonin makes people feel, and what usually triggers its release.",
+    explanation: "Melatonin is released as it gets dark and makes people sleepy. If bright screens delay that rise, people should feel sleepy later, which would support Dr. Lindgren's idea.",
+    feedback: [
+      "An earlier rise would make the tablet group sleepy sooner, the opposite of what she expects.",
+      "If melatonin were the same in both groups, it couldn't explain why screens make falling asleep harder.",
+      "High melatonin makes people sleepy, so this would suggest that screens help people fall asleep.",
+      "Correct: melatonin brings on sleepiness, so a later rise after bright light would help explain trouble falling asleep."
+    ]
+  },
+  {
+    id: "q-oxytocin-1",
+    status: "draft",
+    term: "oxytocin",
+    ced: ["1.3.B.3"], groups: ["neurotransmitters"],
+    difficulty: 2,
+    stem: "Dr. Benavides plans an experiment in which adults use a nasal spray that contains either oxytocin or a placebo. Based on what is known about this hormone, which hypothesis makes the most sense for her to test?",
+    choices: [
+      "The oxytocin group will trust a stranger with more money.",
+      "The oxytocin group will feel sleepier in a dark room.",
+      "The oxytocin group will want a larger lunch than usual.",
+      "The oxytocin group will have a faster heartbeat and more energy."
+    ],
+    answer: 0,
+    choiceRefs: ["oxytocin", "melatonin", "ghrelin", "adrenaline"],
+    hint: "Match the hormone to the kind of behavior it is known for.",
+    explanation: "Oxytocin plays a part in bonding and trust. The other hypotheses fit melatonin, ghrelin, and adrenaline.",
+    feedback: [
+      "Correct: oxytocin is involved in social bonding and trust, so a trust task is a sensible place to look for its effects.",
+      "Sleepiness in the dark is linked to melatonin, not oxytocin.",
+      "Ghrelin is the hormone that signals hunger.",
+      "A racing heart and a burst of energy are effects of adrenaline."
+    ]
   }
 ];
