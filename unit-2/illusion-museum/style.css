@@ -106,6 +106,9 @@
      them (a tone both show against), and the penguin */
   --art-attn-dove: #FBF8F0; --art-attn-crow: #2B2A31; --art-attn-wall: #A98F6C;
   --art-attn-penguin: #1E2330; --art-attn-belly: #F3EEE2; --art-attn-beak: #E39A3B;
+  /* Shell game (exhibits/shell-game.js): the cups and their rims, the cloth and its gold edge, the curtain, and the bird */
+  --art-shell-cup: #E6B65A; --art-shell-band: #7A4B22; --art-shell-cloth: #6A64A6; --art-shell-trim: #C9A24B;
+  --art-shell-curtain: #B4545A; --art-shell-bird: #4C8FC4; --art-shell-breast: #F2C48A;
   /* The Gestalt Garden (rooms/gestalt-garden.js) and its exhibits: lawn, cypress and bush green, the dark
      stone of the figure-ground columns and the Kanizsa stones against pale plaster, the pool, and the petals */
   --art-garden-lawn: #93B262; --art-garden-lawn-deep: #6C9146; --art-garden-hedge: #4E7244;

@@ -126,6 +126,9 @@
  *             ids in unseen: [roomId, …], the ones that can't be seen from anywhere in it. Two open
  *             rooms side by side (the garden and the observation deck) name each other there, and
  *             the outer one's portals cover the gate between them and the sky over the wall
+ *   inner     optional: names of the kit's materials (kit.js, TEXTURES AND MATERIALS) whose pieces in this room show only from inside it,
+ *             beside the flames and glows, so they aren't drawn while only its outside is in sight: for a room whose foot
+ *             stands where no open room can see it (the Attention gallery and its annex)
  *   hidden    optional: function () returning true while the room isn't to be found from the directory:
  *             it's left off the map and the list, and its warp points don't work (the observation
  *             deck, until the garden's gate has opened). Asked each time the directory opens
@@ -160,11 +163,11 @@
  *   Room ids so far (the hub's arches and doors name them; a door stays sealed until its room is
  *   registered): hub, balcony, depth, expectations, light-and-color, motion, gestalt-garden,
  *   attention, observation-deck (through the garden's gate); the annexes depth-annex,
- *   expectations-annex and light-and-color-annex (an annex is <its parent's id>-annex and comes 2
+ *   expectations-annex, light-and-color-annex and attention-annex (an annex is <its parent's id>-annex and comes 2
  *   after its parent in the directory); passages twisting-hall and spiral-stair; the side room painted-hall.
  *   Directory order: hub 0, balcony 10, spiral-stair 15, depth 20, depth-annex 22, twisting-hall 25,
  *   expectations 30, painted-hall 31, expectations-annex 32, light-and-color 40, light-and-color-annex 42, motion 50,
- *   gestalt-garden 60, observation-deck 62, attention 70 (passages and side rooms aren't listed, but their up() and carry() are
+ *   gestalt-garden 60, observation-deck 62, attention 70, attention-annex 72 (passages and side rooms aren't listed, but their up() and carry() are
  *   asked in this order too: Expectations answers for its doorway before its annex does).
  *
  * EXHIBIT — APPSYCH_MUSEUM.exhibit({ … }). Every exhibit is seen the same way: step into its
@@ -486,6 +489,7 @@
  *   ctx.holdBar(on)  while the exhibit is open: the views' and the placard's buttons are off while on, for something it shows
  *               from beginning to end. Back still leaves
  *   ctx.cut(fn)      while the exhibit is open: a short fade to dark, fn(), and back, for a change of view under reduced motion
+ *   ctx.sfx(name, n)   one of the museum's own sounds, if sound is on (engine/sound.js, sfx())
  *   ctx.announce(text)   says it to a screen reader
  *
  * OTHER
@@ -630,6 +634,7 @@ window.APPSYCH_MUSEUM = (function () {
         });
       } else if (r.id) p('warn', w, 'no portals: it is always drawn, and nothing is hidden while the camera is in it (engine/sight.js)');
       if (r.unseen != null && !(Array.isArray(r.unseen) && r.unseen.every(function (id) { return typeof id === 'string'; }))) p('error', w, 'unseen must be a list of room ids', r);
+      if (r.inner != null && !(Array.isArray(r.inner) && r.inner.every(function (n) { return typeof n === 'string'; }))) p('error', w, 'inner must be a list of material names', r);
       if (r.kind === 'hub') hubs++;
       if (['wing', 'space', 'annex'].indexOf(r.kind) >= 0 && typeof r.bearing !== 'number') p('error', w, 'sections need a bearing', r);
       if (r.kind === 'annex' && !r.parent) p('error', w, 'an annex needs a parent section', r);

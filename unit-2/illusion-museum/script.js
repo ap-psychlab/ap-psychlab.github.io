@@ -448,6 +448,7 @@
       takeShard: function (to) { return E.giveShard(byId(job.def.id), to); },
       holdBar: function (on) { if (E.open && E.open.def === job.def) E.holdBar(on); },
       cut: function (fn) { return E.cut(fn); },
+      sfx: function (name, n) { E.sfx(name, n); },
       announce: function (text) { if (UI && UI.announce) UI.announce(text); },
       sampler: E.sampler
     };

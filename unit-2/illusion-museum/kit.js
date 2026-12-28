@@ -738,7 +738,7 @@
         var cup = new THREE.CylinderGeometry(0.12, 0.06, 0.1, 8); cup.translate(q3[0], LY + 0.1, q3[2]); d.add(cup, mat.stoneDark, NO);
         var fl2 = new THREE.SphereGeometry(0.07, 8, 6); fl2.scale(1, 1.9, 1); fl2.translate(q3[0], LY + 0.24, q3[2]); d.add(fl2, mat.flame);
       }
-      ctx.lamp({ at: d.toWorld(0, LY, 0).toArray(), power: ROUND.LAMP, range: 2.4 * R });
+      ctx.lamp({ at: d.toWorld(0, LY, 0).toArray(), power: ROUND.LAMP, range: 2.4 * R, far: 2.8 * R });
       return wingEnds(ctx.room);
     }
 

@@ -122,7 +122,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
       var d = n.def;
       var kits = !(n.open || typeof d.inverted === 'number' || ['wing', 'annex', 'space'].indexOf(d.kind) < 0);
       // (and in any room, a mesh that says it shows only from inside: userData.inner)
-      n.inner = n.group.children.filter(function (o) { return o.isMesh && !o.userData.quality && !o.userData.always && (o.userData.inner || (kits && INNER.indexOf(o.material.name) >= 0)); });
+      n.inner = n.group.children.filter(function (o) { return o.isMesh && !o.userData.quality && !o.userData.always && (o.userData.inner || (kits && INNER.concat(n.def.inner || []).indexOf(o.material.name) >= 0)); });
     });
     // a piece marked userData.always moves out of its room's group, so it's drawn whatever is in sight
     var always = [];

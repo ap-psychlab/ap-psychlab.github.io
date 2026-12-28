@@ -6,7 +6,8 @@
    by its lamps like a wing.
    Sides as you walk in (north-west): your left is south-west. The left nook: Count the doves
    (inattentional blindness, exhibits/inattentional-blindness.js); the right nook: Spot the
-   change (change blindness, exhibits/change-blindness.js). */
+   change (change blindness, exhibits/change-blindness.js). Its far doorway opens into its annex
+   (rooms/attention-annex.js: the shell game). */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -29,6 +30,7 @@
     roofed: true,
     bearing: 315,
     portals: [{ to: 'hub', at: 16.2, w: DOOR.w, h: DOOR.spring + DOOR.w / 2 }],   // its door, where the drum meets the gallery
+    inner: ['nave', 'floor'],   // behind Light and Color its foot never shows from outside
     bays: BAYS,
     outline: outline,
     // between the nooks, on the centre line: the camera 5 m behind you is then just inside the door, with the whole

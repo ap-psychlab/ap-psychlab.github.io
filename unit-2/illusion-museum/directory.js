@@ -15,7 +15,7 @@
  * The map (an SVG, north up, drawn from the rooms' floor outlines in theme colours): the room
  * you're in filled with the accent, a "you are here" ring, a dot for each warp point (filled once
  * its room is visited) and the room names (hidden under 600px; the list carries them there; an
- * annex's is the one word "annex", and a room that gives a label shows that in place of its name; "annex" east and west of the rotunda sits below its floor,
+ * annex's is the one word "annex", and a room that gives a label shows that in place of its name; "annex" east and west of the rotunda sits below its floor and to the north-west above it,
  * since a wing's name there is longer than the wing and would run under it; the names' size
  * stops growing once the map is about 125 m across, LABEL_MAX). The
  * dots answer the mouse and touch only and aren't focusable: the list's Go buttons are the
@@ -93,8 +93,10 @@
       if (annex) {
         var all = [].concat.apply([], r.outline), ax = all.map(function (q) { return q[0]; }), az = all.map(function (q) { return q[1]; });
         cx = (Math.min.apply(null, ax) + Math.max.apply(null, ax)) / 2; cz = (Math.min.apply(null, az) + Math.max.apply(null, az)) / 2;
-        below = Math.abs(cx) > Math.abs(cz);
-        if (below) cz = Math.max.apply(null, az) + fs * 0.75;
+        var diagonal = cz < 0 && Math.abs(Math.abs(cx) - Math.abs(cz)) < 5;   // (the gallery's name fills the ground below that one)
+        below = diagonal || Math.abs(cx) > Math.abs(cz);
+        if (diagonal) cz = Math.min.apply(null, az) - fs * 0.75;
+        else if (below) cz = Math.max.apply(null, az) + fs * 0.75;
       }
       var t = svg('text', { x: cx.toFixed(2), y: cz.toFixed(2), class: 'dir-label' + (r.here && !below ? ' here' : ''), 'font-size': fs.toFixed(2), 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
       t.textContent = annex ? 'annex' : r.label || r.name;

@@ -8,7 +8,8 @@
    Now and then: a bird by day, an owl at night, as often as the place has air (NOW_AND_THEN: seconds between them).
    As things happen: her footsteps, on the frames her feet come down (traveler.js, stride()), on stone or on soft
    ground (ROOM soft, and the second place); the dial's stone turning, while day and night change and she is near it; and sfx(name),
-   which other parts call: "fox" (it starts to speak), "shard" (one is taken, or a puzzle's token is found), "notch" (one lands in the
+   which other parts and exhibits (ctx.sfx) call: "fox" (it starts to speak), "ring" (a bell struck twice, off to one side; n, from −1, the left, to 1: the
+   shell game), "shard" (one is taken, or a puzzle's token is found), "notch" (one lands in the
    moon circle, or a token is put in its place; n, how many are in).
    Footsteps, birds and bells also go through an echo (a long one indoors, hardly any outside).
    Day to night, the mix follows E.night, so the birds give way to the crickets as the light goes.
@@ -122,6 +123,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
     K.play = {
       fox: function (t) { K.bell(t, 1174.7, 0.7, 0.7, -0.1); K.bell(t + 0.11, 1760, 0.9, 0.6, 0.1); },
       shard: function (t) { [659.3, 987.8, 1318.5, 1661.2, 1975.5].forEach(function (f, i) { K.bell(t + i * 0.085, f, 1.1 + i * 0.12, 1 - i * 0.1, (i - 2) * 0.2); }); },
+      ring: function (t, side) { [0, 0.42].forEach(function (s) { K.bell(t + s, 880, 0.8, 1, side); K.bell(t + s, 1108.7, 0.6, 0.5, side); }); },
       notch: function (t, n) { K.bell(t, 523.3 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.max(0, Math.min(8, (n || 1) - 1))] / 12), 0.9, 0.8); }
     };
     return K;
