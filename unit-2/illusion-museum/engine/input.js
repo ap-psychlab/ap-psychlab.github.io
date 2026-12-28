@@ -82,7 +82,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
   canvas.addEventListener('pointerdown', function (e) {
     if (!E.ready) return;
     canvas.focus({ preventScroll: true });
-    if (E.bubbleOpen) closeBubble(false);
+    if (E.bubbleOpen) E.nextLine(false);
     var r = canvas.getBoundingClientRect();
     if (E.mode === 'view' && !E.pieceDrag) {   // a puzzle's piece under the pointer: drag it
       var hit = pickPiece(e);

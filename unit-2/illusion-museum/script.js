@@ -75,7 +75,7 @@
             speech bubble), .directory(), .go(warpId) (warp with the fade); puzzles and shards:
             .solve(exhibitId) (as if the player solved it), .piece(i) (the keyboard on piece i of
             the open exhibit, -1 none), state().puzzles (.reached: for a puzzle of several places to
-            reach, the ones reached so far) and state().shards; state().sampler (the
+            reach, the ones reached so far; .tokens: the ones found, 1, or in place, 2) and state().shards; state().sampler (the
             colour sampler's reading, { x, y, rgb }, or null); what's drawn: .sight(on) (false
             draws every room, to compare), state().drawn (the rooms drawn in the last frame) and
             .sightDiff() (draws the frame with and without hiding and counts the pixels that
@@ -183,6 +183,13 @@
 
   /* ---------- Animations from the rooms (ctx.animate): never under reduced motion ---------- */
   var animations = [];
+  // is the world point p in the picture, no nearer its edges than the share m of it (0: anywhere in it), and the camera in the museum? (ctx.inPicture)
+  var _ip = new V3();
+  function inPicture(p, m) {
+    if (E.place.here != null || E.place.view != null || E.fadeA > 0.5 || E.inside) return false;
+    _ip.fromArray(p).project(camera);
+    return _ip.z < 1 && Math.abs(_ip.x) < 1 - m && Math.abs(_ip.y) < 1 - m;
+  }
   // what a room or an exhibit watches for on every frame of the game, reduced motion or not (ctx.watch)
   var watchers = [];
   function animate(t, dt) {
@@ -422,6 +429,10 @@
       // something E pulls where it stands, and a move of the building's that the player waits through (engine/exhibits.js)
       lever: function (o) { return E.addLever(o); },
       hold: function (dur, tick, done) { return E.hold(dur, tick, done); },
+      say: function (list) { return E.say(list); },
+      token: function (id) { return E.tokenAt(job.def.id, id); },
+      placeToken: function (id) { return E.placeToken(job.def.id, id); },
+      inPicture: function (p, m) { return inPicture(p, m || 0); },
       reduced: reducedMotion,
       shards: function () { return E.shardsFound; },
       hasRoom: function (id) { var r = M.getRoom(id); return !!(r && !r._bad); },
@@ -547,6 +558,7 @@
     try {
       E.buildPlace({ def: def, THREE: THREE, pal: pal, kit: kit, rng: M.rng(SCENERY_SEED + M.seedFor(def.id)), reduced: reducedMotion, move: MOVE,
         time: function (fn) { E.timeHooks.push(fn); }, dayLight: E.dayLight, quality: function () { return E.quality; },
+        token: E.tokenAt, takeToken: E.takeToken,
         built: function (id) { return scene.getObjectByName('room:' + id) || null; } });
     } catch (err) {
       E.problems.push({ level: 'error', where: 'place ' + def.id, text: 'build() failed: ' + err.message });

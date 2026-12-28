@@ -146,6 +146,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     if (!walking() || !s) return false;
     closeBubble(false);
     setPrompt(null);
+    var stays = !!s.def.company;   // the fox is in the picture (registry.js, EXHIBIT company)
     E.mode = 'view'; E.open = s; viewI = 0; E.viewing = false; E.inside = false; E.glide = null;
     seen.add(s.def.id);
     E.link(s.def.id);
@@ -167,9 +168,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       else list.push({ dur: TIME.glide, tick: function (k) {
         viewPose(s.def.views[0], _pose);
         setCam(camera, mixPose(pose, from, _pose, ease(k)));
-        E.foxVis = 1 - k;
+        if (!stays) E.foxVis = 1 - k;
       } });
-      list.push(once(function () { E.foxVis = 0; turn(); beginView(); }));
+      list.push(once(function () { E.foxVis = stays ? 1 : 0; if (stays && red) { fox.pos.fromArray(s.def.company); fox.vel.set(0, 0, 0); } turn(); beginView(); }));
       if (red) list.push(fades(TIME.cut, 1, 0));
     }
     runSeq(list);
@@ -238,6 +239,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   function leaveExhibit() {
     if (E.mode !== 'view' || E.seq || !E.open) return false;
     var s = E.open, red = reducedMotion() || away(s), list = [];
+    closeBubble(false);
     callHook(s, 'leave');
     hideViewBar();
     if (s.kind === 'pedestal' || red) {
@@ -247,7 +249,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     } else {
       E.viewing = false;
       var from = copyPose(newPose(), pose), to = newPose();
-      list.push({ dur: TIME.glide, tick: function (k) { followTarget(to); setCam(camera, mixPose(pose, from, to, ease(k))); E.foxVis = k; } });
+      list.push({ dur: TIME.glide, tick: function (k) { followTarget(to); setCam(camera, mixPose(pose, from, to, ease(k))); if (!s.def.company) E.foxVis = k; } });
       list.push(once(endView));
     }
     runSeq(list);
@@ -389,6 +391,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   function openPlacard(s) {
     s = E.open || s;
     if (!s || !UI || !UI.openModal) return;
+    closeBubble(false);
     var d = s.def, pl = d.placard || {}, lock = locked(s);
     $('placardBack').textContent = E.open ? 'Back to the exhibit' : 'Keep playing';
     $('placardTitle').textContent = d.title;

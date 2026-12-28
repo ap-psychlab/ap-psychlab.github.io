@@ -206,6 +206,8 @@
  *   on        full size, optional: function () returning whether the exhibit's ring is there now (the star dial's, at
  *             night only). Its ring is then drawn, and E works in it, only while on() says so. Asked every frame: keep
  *             it cheap. The ring is one of the exhibit's own pieces, so bounds, if given, must hold it
+ *   company   full size, optional: [x, y, z]: where the fox goes and sits while the exhibit is open. It is then in the
+ *             picture (in any other full-size exhibit it fades out meanwhile), so it can speak there (BUILD CONTEXT, ctx.say())
  *   away      full size, optional: true if See it isn't seen from the ring but from farther off: opening and
  *             leaving are then a short fade, not a glide past the Traveler, and she isn't drawn meanwhile
  *             (she'd stand in the way)
@@ -324,6 +326,12 @@
  *             the floor). A reach puzzle with several places may leave it out: the shard then rises
  *             from the place reached last. A pedestal's shard rises from its model and hovers in the
  *             nook, between the ring and the pedestal (the engine)
+ *   tokens    full size, optional: { id: { name, found, placed }, … }: things the puzzle needs that are found somewhere else
+ *             and put in their place when she comes back (the portrait's two, in the black and white woods). name: what Start
+ *             over says will be lost ("the sun you found"); found: the line over the picture when one is taken; placed: what a
+ *             screen reader hears when it's put in its place. Where they are found takes them (PLACE, takeToken()); the exhibit
+ *             asks for them (BUILD CONTEXT, ctx.token()) and puts them in place (ctx.placeToken()). They are saved, unlike the
+ *             rest of a puzzle part way (engine/save.js)
  *   The exhibit calls ctx.solve() (sctx.solve() in a pedestal's space) when the player solves it;
  *   the shard rises (a pedestal's once the player is back in the hall; at once under reduced
  *   motion), the view bar says so, the placard shows the rest and the directory marks it with a
@@ -345,7 +353,8 @@
  *   entered, left   what a screen reader hears on the way in and on the way out
  *   build     required: function (pctx) → the place. pctx: THREE, pal, kit (the kit itself, not a builder), rng, reduced(),
  *             move (the walking and running speeds), time(fn) (as ctx.time), dayLight(out) (engine/scene.js), built(id) (as
- *             ctx.built), traveler, camera, and way ({ o, n, t, hw, spring, ring }: the opening's middle, the unit
+ *             ctx.built), token(exhibitId, id) and takeToken(exhibitId, id) (PUZZLES, tokens: how far one has got, as ctx.token();
+ *             and she has just found it: false if she had it already), traveler, camera, and way ({ o, n, t, hw, spring, ring }: the opening's middle, the unit
  *             vectors along facing and along the opening, half its width). It returns:
  *     scene          its own THREE.Scene; its background is what fills the picture behind everything
  *     world(k)       side k's collision: { push, inside, floorRay }, as collision.js's World
@@ -416,6 +425,14 @@
  *               comes near (the garden's gate). at is where the Traveler
  *               stands (a THREE.Vector3: read it, don't keep it). Keep it cheap. It is given a third argument, eye, where the
  *               camera is (a door must not shut between the two)
+ *   ctx.inPicture([x, y, z], m)   whether that place is in the picture now, in the museum, and no nearer its edges than the
+ *               share m of it (0 if left out). Walls aren't asked: it may be behind one
+ *   ctx.say([{ text, fox, who, at }, …])   lines said one after another in a speech bubble, each until its button is pressed:
+ *               fox: true for the fox's (over its head), otherwise something else's, with its middle at the place at
+ *               ([x, y, z]) on a wide stage; who: the name over the line; text may have line breaks. For an exhibit that's
+ *               open; leaving it, or its placard, closes the bubble
+ *   ctx.token(id), ctx.placeToken(id)   puzzles with tokens: how far one has got (0 not found, 1 found, 2 in its place, as
+ *               all are once it's solved); and put one that has been found in its place
  *   ctx.warm(texture)   sends a texture to the graphics card now, not when it's first drawn: for a picture
  *               that arrives after the museum is built
  *   ctx.reduced()    whether to keep still (reduced motion), asked each time: for a full-size
@@ -697,6 +714,7 @@ window.APPSYCH_MUSEUM = (function () {
         p('warn', w, 'hint must be { keys, touch } (plain text; ignored)');
       if (e.keep != null && !(Array.isArray(e.keep) && e.keep.every(function (c) { return isPoint(c, 3); }))) p('warn', w, 'keep must be a list of [x, z, r] circles');
       if (e.bounds != null && !(e.kind === 'full' && (isSphere(e.bounds) || (Array.isArray(e.bounds) && e.bounds.length > 0 && e.bounds.every(isSphere))))) p('error', w, 'bounds must be [x, y, z, r], or a list of them (a full-size exhibit\'s)', e);
+      if (e.company != null && !(e.kind === 'full' && isPoint(e.company, 3))) p('error', w, 'company must be [x, y, z] (a full-size exhibit\'s)', e);
       if (e.on != null && !(e.kind === 'full' && typeof e.on === 'function')) p('error', w, 'on must be a function (a full-size exhibit\'s)', e);
       if (e.puzzle != null && e.puzzle !== true) p('error', w, 'puzzle must be true or left out', e);
       if (e.puzzle) {
@@ -712,6 +730,8 @@ window.APPSYCH_MUSEUM = (function () {
           else if (!e.shard || !isPoint(e.shard.at, 3)) p('error', w, 'a full-size puzzle needs shard.at [x, y, z] (only a reach with several places may leave it out)', e);
           else if (e.shard.from != null && !isPoint(e.shard.from, 3)) p('error', w, 'shard.from must be [x, y, z]', e);
         }
+        if (e.tokens != null && !(e.kind === 'full' && typeof e.tokens === 'object' && Object.keys(e.tokens).every(function (t) { return ID.test(t) && ['name', 'found', 'placed'].every(function (k) { return e.tokens[t] && typeof e.tokens[t][k] === 'string'; }); })))
+          p('error', w, 'tokens must be { id: { name, found, placed } } (text), on a full-size puzzle', e);
         if (e.spot != null) {
           if (e.kind !== 'full') p('error', w, 'only a full-size puzzle can have a spot', e);
           else if (!isPoint(e.spot.eye, 3) || !isPoint(e.spot.look, 3)) p('error', w, 'spot needs eye and look [x, y, z]', e);
@@ -722,7 +742,7 @@ window.APPSYCH_MUSEUM = (function () {
           else if (places ? !(places.length > 0 && places.every(function (pl) { return pl && isPoint(pl.at, 3) && (pl.within == null || pl.within > 0); })) : (!isPoint(e.reach.at, 3) || (e.reach.within != null && !(e.reach.within > 0))))
             p('error', w, 'reach needs at [x, y, z] (within: metres, optional), or places: a list of them', e);
         }
-      } else if (e.spot != null || e.reach != null || e.shard != null || pl.goalOnly || pl.goalArt != null) p('warn', w, 'spot, reach, shard, goalOnly and goalArt need puzzle: true (ignored)');
+      } else if (e.spot != null || e.reach != null || e.shard != null || e.tokens != null || pl.goalOnly || pl.goalArt != null) p('warn', w, 'spot, reach, shard, tokens, goalOnly and goalArt need puzzle: true (ignored)');
     });
     places.forEach(function (d, i) {
       var w = 'place ' + (d.id || '#' + (i + 1)), y = d.way || {};

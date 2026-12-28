@@ -198,7 +198,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
           moving: !!E.seq, fade: +E.fadeA.toFixed(2), prompt: E.promptKey, bubble: E.bubbleOpen, foxVis: +E.foxVis.toFixed(2),
           exhibits: shows.map(function (s) { return { id: s.def.id, kind: s.kind, ring: r3(s.ring), facing: +s.facing.toFixed(1) }; }),
           seen: Array.from(seen), visited: Array.from(visited),
-          puzzles: { solved: Array.from(solved), piece: E.pieceI, dragging: !!E.pieceDrag,
+          puzzles: { solved: Array.from(solved), tokens: Object.assign({}, E.tokens), piece: E.pieceI, dragging: !!E.pieceDrag,
             reached: shows.reduce(function (o, sh) { if (sh.reach && sh.reach.places.length > 1) o[sh.def.id] = sh.reach.got.slice(); return o; }, {}) },
           shards: { found: E.shardsFound, carried: E.shardsCarried, placed: E.shardsPlaced, filling: !!E.filling,
             out: shardList.map(function (sh) { return { id: sh.id, state: sh.state, pos: r3(sh.pos), alpha: +sh.model.root.children[0].material.opacity.toFixed(2) }; }) },

@@ -1,7 +1,9 @@
 /* Hall of Illusions — engine part "companion": the fox (its model in fox.js) following your
    footsteps (stepFox(): to one side when there's room, blinking to you when far behind, sitting
-   when you stop, staying put while you're near a seated fox), its speech bubble (openBubble(),
-   closeBubble(), placeBubble(): over its head, kept inside the stage), what it says (says(): a line about the room
+   when you stop, staying put while you're near a seated fox; while an exhibit that has it for company is open, EXHIBIT
+   company, it sits there), its speech bubble (openBubble(), closeBubble(), placeBubble(): over its head, kept inside the
+   stage; say(): what an exhibit has said in the same bubble, one line after another, by the fox or by something else:
+   ctx.say), what it says (says(): a line about the room
    she's in, then something there she hasn't seen, or else the nearest puzzle she hasn't solved, or else a room with
    something left to see; the words are the rooms' and the exhibits' own, their fox fields: registry.js; it never says
    how a puzzle is solved, and never speaks of a room that's still hidden) and the directory hand-off
@@ -13,7 +15,7 @@
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
-   Where to change what: following and talking distances, FOX; what the fox says and in what order, says();
+   Where to change what: following and talking distances, FOX; the width under which an exhibit's line goes to the bottom, NARROW; what the fox says and in what order, says();
    what the directory lists, openDirectory(). */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function (E, M) {
   'use strict';
@@ -23,7 +25,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
     scene = E.scene, stage = E.stage, trail = E.trail, upAt = E.upAt, world = E.world;
   var _down = new V3(), _fwd = new V3(), _o = new V3(), _right = new V3(), _t = new V3();   // scratch
   E.closeBubble = closeBubble; E.openBubble = openBubble; E.openDirectory = openDirectory;
-  E.placeBubble = placeBubble; E.stepFox = stepFox; E.warpTo = warpTo;
+  E.nextLine = nextLine; E.placeBubble = placeBubble; E.say = say; E.stepFox = stepFox; E.warpTo = warpTo;
 
   var FOX = { gap: 1.8, side: 0.75, blinkAfter: 9, talk: 1.4, faceCos: 0.34, stay: 2.6 };   // talk: within 1.4 m and facing it (within 70°); a seated fox stays while you're within stay m
 
@@ -43,7 +45,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
       if (seg >= need) { _ft.lerpVectors(trail[i], trail[i - 1], need / seg); need = 0; break; }
       need -= seg; _ft.copy(trail[i - 1]);
     }
-    var waits = E.place.post();
+    var waits = E.place.post() || company();
     if (waits) _ft.copy(waits);
     upAt(_ft, _fu);
     frameAxes(ctl.heading, _fd, _fr);
@@ -82,42 +84,70 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
     fox.sit += ((fox.idle > 1.6 ? 1 : 0) - fox.sit) * Math.min(1, dt * 4);
   }
 
-  /* The fox's speech bubble (E near the fox, the Fox button or F from anywhere) */
-  var _bp = new V3();
+  // where the fox sits while an exhibit that has it for company is open (EXHIBIT company), or null
+  var _co = new V3();
+  function company() { var c = E.open && E.open.def.company; return c ? _co.fromArray(c) : null; }
+
+  /* The speech bubble (the fox's: E near it, the Fox button or F from anywhere; an exhibit's lines: say()) */
+  var _bp = new V3(), lines = [], lineI = 0, shownAt = 0;
   function openBubble() {
     if (!E.walking() || !E.ready) return false;
     if (E.place.here == null && fox.pos.distanceTo(ctl.pos) > 4 && fox.blink === 0) {   // too far to talk to: it blinks to your side
       frameAxes(ctl.heading, _fwd, _right);
       fox.blink = 0.5; fox.blinkTo = ctl.pos.clone().addScaledVector(_fwd, -1.5).addScaledVector(_right, -0.6);
     }
+    return say([{ fox: true, text: says() }]);
+  }
+  // list: [{ text, fox, who, at }, …] (registry.js, BUILD CONTEXT ctx.say); its button leads on to the next, and from the last closes it
+  function say(list) {
+    if (!E.ready || E.seq || !list.length) return false;
+    lines = list; lineI = -1;
     E.bubbleOpen = true;
     E.setPrompt(null);
-    $('bubbleText').textContent = says();
+    nextLine(true);
+    return true;
+  }
+  function nextLine(refocus) {
+    if (!E.bubbleOpen) return;
+    if (lineI + 1 >= lines.length) { closeBubble(refocus); return; }
+    var l = lines[++lineI];
+    $('bubbleWho').textContent = l.who || ''; $('bubbleWho').hidden = !l.who;
+    $('bubbleText').textContent = l.text;
+    $('bubbleClose').textContent = lineI + 1 < lines.length ? 'Next' : 'Thanks';
+    $('bubble').classList.toggle('verse', !l.fox);
     $('bubble').hidden = false;
-    E.sfx('fox');
+    if (l.fox) E.sfx('fox');
     placeBubble();
     $('bubbleClose').focus({ preventScroll: true });
-    return true;
+    if (lineI && UI && UI.announce) UI.announce((l.who ? l.who + ': ' : '') + l.text);   // (the keyboard was on the button already, so nothing would be read)
+    shownAt = performance.now();
   }
   function closeBubble(refocus) {
     if (!E.bubbleOpen) return;
-    E.bubbleOpen = false;
+    E.bubbleOpen = false; lines = [];
     $('bubble').hidden = true;
     if (refocus) canvas.focus({ preventScroll: true });
   }
   // over the fox's head, kept inside the stage; at the bottom with no tail if the fox is off screen, and in the middle if it
-  // isn't in the same place as the Traveler at all
+  // isn't in the same place as the Traveler at all. In an exhibit, above the view bar. A line that isn't the fox's has no tail
+  // and stands with its middle at its own place (at), or at the bottom on a narrow stage
+  var NARROW = 760;
   function placeBubble() {
-    var b = $('bubble'), w = stage.clientWidth, h = stage.clientHeight, bw = b.offsetWidth, bh = b.offsetHeight;
-    _bp.copy(fox.pos).addScaledVector(fox.up, 0.8).project(camera);
-    var away = E.place.here != null, on = !away && _bp.z < 1 && Math.abs(_bp.x) < 1 && Math.abs(_bp.y) < 1;
-    var x = on ? (_bp.x + 1) / 2 * w : w / 2, y = on ? (1 - _bp.y) / 2 * h - 16 : away ? (h + bh) / 2 : h - 24;
+    var b = $('bubble'), w = stage.clientWidth, h = stage.clientHeight, bw = b.offsetWidth, bh = b.offsetHeight, l = lines[lineI] || {}, own = !l.fox;
+    if (E.mode === 'view' && !$('viewBar').hidden) h -= $('viewBar').offsetHeight;
+    var f0 = camera.fov, f = E.mode === 'view' && E.fovDrawn ? E.fovDrawn : f0;   // (as the picture was drawn: an hfov view is wider on a narrow stage)
+    if (f !== f0) { camera.fov = f; camera.updateProjectionMatrix(); }
+    if (own) _bp.fromArray(l.at || [0, 0, 0]); else _bp.copy(fox.pos).addScaledVector(fox.up, 0.8);
+    _bp.project(camera);
+    if (f !== f0) { camera.fov = f0; camera.updateProjectionMatrix(); }
+    var away = E.place.here != null, on = !away && _bp.z < 1 && Math.abs(_bp.x) < 1 && Math.abs(_bp.y) < 1 && (!own || (!!l.at && w >= NARROW));
+    var x = on ? (_bp.x + 1) / 2 * w : w / 2, y = on ? (1 - _bp.y) / 2 * stage.clientHeight + (own ? bh / 2 : -16) : away ? (h + bh) / 2 : h - (E.mode === 'view' ? 8 : 24);
     var left = Math.max(8, Math.min(w - bw - 8, x - bw / 2)), top = Math.max(8, Math.min(h - bh - 8, y - bh));
     b.style.left = left + 'px'; b.style.top = top + 'px';
     b.style.setProperty('--tail', Math.max(20, Math.min(bw - 20, x - left)) + 'px');
-    b.classList.toggle('no-tail', !on || top + bh > y + 2);
+    b.classList.toggle('no-tail', own || !on || top + bh > y + 2);
   }
-  $('bubbleClose').addEventListener('click', function () { closeBubble(true); });
+  $('bubbleClose').addEventListener('click', function () { if (lineI && performance.now() - shownAt < 300) return; nextLine(true); });   // (a double click doesn't skip a line)
 
   /* What the fox says. An exhibit with no fox line of its own (?dev's test ones) is never mentioned */
   function says() {

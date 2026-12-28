@@ -6,7 +6,9 @@
    its places and the ones reached so far, got), and moon shards (spawnShard(),
    stepShards(): rising, hovering, taken by walking into them or by E; takeShard()), the moon
    circle (buildMoonCircle(), placeShards(): one notch every FILL_GAP s) and the counter
-   (updateCounter()). Owns solved, the shard counts (found, carried, placed), shardList and the
+   (updateCounter()). Also tokens: things a puzzle needs that are found somewhere else (registry.js, PUZZLES tokens; the two in the
+   black and white woods): tokenAt() says how far one has got (0 not found, 1 found, 2 put in its place), takeToken() and
+   placeToken() move it on; and the note over the picture that says what was found (note(), stepNote()). Owns solved, tokens, the shard counts (found, carried, placed), shardList and the
    piece the keyboard or a drag is on (pieceI, pieceDrag). SHARD holds hover heights, reach and
    timings; SHARDS_NEEDED the moon circle's notches.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
@@ -22,7 +24,7 @@
    what lines up), so a spot's eye is a camera position about 5 m behind the character.
    A spot can ask that the camera stay there a moment (hold), and have the character take the last step so that the
    camera ends exactly at the spot (settle(): a move of hers, not of the camera's, so the camera is handed back where it is).
-   Where to change what: shard timings and reach, SHARD; how long the last step takes, SETTLE; where a pedestal's shard hovers,
+   Where to change what: how long a note stays, NOTE; shard timings and reach, SHARD; how long the last step takes, SETTLE; where a pedestal's shard hovers,
    spawnShard(); how spots are tested, checkSpots(); the solved note's wording, solvePuzzle(); the
    counter's, updateCounter(). The models are moon.js's. */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (E, M) {
@@ -37,7 +39,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   E.pickPiece = pickPiece; E.piecesOf = piecesOf; E.placeShards = placeShards;
   E.pointerNdc = pointerNdc; E.returnShard = returnShard; E.setPieceFocus = setPieceFocus; E.solvePuzzle = solvePuzzle;
   E.stepShards = stepShards; E.tabPiece = tabPiece; E.takeShard = takeShard;
-  E.updateCounter = updateCounter;
+  E.updateCounter = updateCounter; E.note = note; E.tokenAt = tokenAt; E.takeToken = takeToken; E.placeToken = placeToken;
 
   // moon shards: hover this high (m), taken within take m on the floor (E within prompt m); rise and fly-to-you seconds
   var SHARD = { hover: 1.25, pedestalHover: 1.4, take: 0.55, prompt: 1.5, rise: 2.4, fly: 0.35 };
@@ -154,6 +156,32 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     E.runSeq([{ dur: SETTLE, tick: function (k) { at(ease(k)); } }]);
   }
 
+  /* ---------- Tokens: found somewhere else, for a puzzle here ---------- */
+  var tokens = {};   // "<puzzle's id>:<token's id>": 1 found, 2 put in its place
+  function tokenDef(ex, id) { var d = M.getExhibit(ex); return d && !d._bad && d.tokens && d.tokens[id] || null; }
+  function tokenAt(ex, id) { return !tokenDef(ex, id) || solved.has(ex) ? 2 : tokens[ex + ':' + id] || 0; }
+  function takeToken(ex, id) {
+    if (tokenAt(ex, id)) return false;
+    tokens[ex + ':' + id] = 1;
+    E.sfx('shard');
+    note(tokenDef(ex, id).found);
+    return true;
+  }
+  function placeToken(ex, id) {
+    if (tokenAt(ex, id) !== 1) return false;
+    tokens[ex + ':' + id] = 2;
+    E.sfx('notch', Object.keys(tokens).length);
+    if (E.UI && E.UI.announce) E.UI.announce(tokenDef(ex, id).placed);
+    return true;
+  }
+
+  /* A line over the picture for a few seconds of the game's clock, read aloud too */
+  var NOTE = 7, noteLeft = 0;
+  function note(text) { $('stageNote').textContent = text; $('stageNote').classList.add('on'); noteLeft = NOTE; if (E.UI && E.UI.announce) E.UI.announce(text); }
+  function stepNote(dt) {   // (looking at an exhibit puts it away: it would lie over the view)
+    if (noteLeft > 0 && (E.mode === 'view' || (noteLeft -= dt) <= 0)) { noteLeft = 0; $('stageNote').classList.remove('on'); }
+  }
+
   /* ---------- Moon shards and the moon circle (moon.js) ---------- */
   var moon = M.moon.create(THREE, pal, kit.tex.glow);
   var shardList = [];         // { id, model, from, at, up, pos, t, state: wait | rise | hover | take }
@@ -212,6 +240,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   var _sp2 = new V3();
   function stepShards(dt) {
     var reduced = reducedMotion();
+    stepNote(dt);
     for (var i = shardList.length - 1; i >= 0; i--) {
       var sh = shardList[i];
       if (sh.state === 'wait') { startShard(sh); if (sh.state === 'wait') continue; }
@@ -288,5 +317,5 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     E.moonCircle = c;
   }
 
-  E.SHARD = SHARD; E.SHARDS_NEEDED = SHARDS_NEEDED; E.shardList = shardList; E.solved = solved;
+  E.SHARD = SHARD; E.SHARDS_NEEDED = SHARDS_NEEDED; E.shardList = shardList; E.solved = solved; E.tokens = tokens;
 });

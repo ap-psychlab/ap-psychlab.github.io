@@ -19,8 +19,10 @@
    off a tree is drawn thinner and thinner until at SIGHT there is none; one between the camera and her, or right by the
    camera, slims away. Trunks run up out of sight. The museum shows through the arch from nearby; farther off, and in the
    arches of the other stretches, a plain stand-in fills it.
+   TOKENS: in each wood one thing in color to find, for the garden's portrait (exhibits/light-and-dark.js): by day a sun, by night
+   a full moon, floating close behind a tree well in. See "The tokens".
    RUNNER: now and then another Traveler, in the trees' color, runs across in the distance: see "The runner".
-   Where to change what: sizes and spacing, the constants below; how far you see, CLEAR and SIGHT; the runner, RUN; the colors,
+   Where to change what: sizes and spacing, the constants below; how far you see, CLEAR and SIGHT; the runner, RUN; where the tokens are, TOKEN; the colors,
    --art-woods-* in style.css. */
 (function () {
   'use strict';
@@ -35,6 +37,9 @@
   var AGAIN = [100, 135];                                 // an arch farther off than the first is drawn smaller, and from the second not at all
   var NEAR = 14;                                          // nearer than this a tree has its finer shape
   var RUN = { every: 10, into: 12, near: 9, far: 32, thin: 0.3, wide: 0.34, clear: 0.42, shy: 6 };
+  // the tokens: the puzzle they belong to; each side's, near which place in its wood; how high they float; within how far she takes one; the
+  // distances from the camera between which one shrinks away (short of the nearest anyone in the garden can be to it); seconds it flies to her
+  var TOKEN = { puzzle: 'light-and-dark', ids: ['sun', 'moon'], near: [[15, -38], [-17, -41]], y: 1.25, take: 0.8, seen: [25, 30], fly: 0.35 };
   var BODY = 0.3;                                         // her collision radius (engine/controller.js)
 
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -211,6 +216,56 @@
         });
       })();
 
+      /* ---------- The tokens: flat, always turned to the camera, in two tones of the side's color so that they read on the ground
+         and on a trunk alike. Each hangs behind a trunk as seen from the arch, with room to walk up to it; it is drawn in whichever
+         stretch is nearest (the next is out of its reach), never through the arch ---------- */
+      function behindOf(t) { var l = Math.hypot(t.x, t.z), k = t.r + 0.5; return [t.x + t.x / l * k, t.z + t.z / l * k]; }
+      var tokens = TOKEN.ids.map(function (id, k) {
+        var at = null, best = 1e9, c = k ? pal.woodsNight : pal.woodsDay, deep = c.clone().multiplyScalar(0.5), list = [];
+        trees.forEach(function (t) {
+          if (t.r < 0.29) return;
+          var p = behindOf(t), d = Math.hypot(t.x - TOKEN.near[k][0], t.z - TOKEN.near[k][1]);
+          if (d < best && trees.concat(rocks).every(function (q) { return q === t || Math.hypot(apart(p[0], q.x), p[1] - q.z) > q.r * 1.25 + 1.1; })) { best = d; at = p; }
+        });
+        function piece(shape, col, z) {
+          var g = new THREE.ShapeGeometry(shape, 28).toNonIndexed(), n = g.attributes.position.count, a = new Float32Array(n * 3);
+          for (var i = 0; i < n; i++) col.toArray(a, i * 3);
+          g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g.translate(0, 0, z); list.push(g);
+        }
+        function disc(x, y, r) { var s = new THREE.Shape(); s.absarc(x, y, r, 0, Math.PI * 2, false); return s; }
+        if (k) {   // a full moon: a disc with a rim and a few seas
+          piece(disc(0, 0, 0.3), deep, 0); piece(disc(0, 0, 0.27), c, 0.004);
+          [[-0.09, 0.08, 0.075], [0.1, 0.11, 0.045], [0.06, -0.09, 0.09], [-0.12, -0.1, 0.04]].forEach(function (q) { piece(disc(q[0], q[1], q[2]), deep, 0.008); });
+        } else {   // a sun: a disc with a rim, and rays
+          piece(disc(0, 0, 0.23), deep, 0.004); piece(disc(0, 0, 0.195), c, 0.008);
+          for (var r = 0; r < 12; r++) {
+            var a = r * Math.PI / 6, l = r % 2 ? 0.34 : 0.42, w = 0.13, s = new THREE.Shape();
+            s.moveTo(Math.cos(a - w * 1.7) * 0.25, Math.sin(a - w * 1.7) * 0.25); s.lineTo(Math.cos(a) * l, Math.sin(a) * l); s.lineTo(Math.cos(a + w * 1.7) * 0.25, Math.sin(a + w * 1.7) * 0.25); s.closePath(); piece(s, deep, 0);
+          }
+        }
+        var m = new THREE.Mesh(THREE.mergeGeometries(list), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false, side: THREE.DoubleSide }));
+        m.name = 'woods-token-' + id; m.visible = false; m.frustumCulled = false; root.add(m);
+        return { id: id, at: at, mesh: m, fly: null, bob: 0 };
+      });
+      function nearestCopy(x, to) { return x + Math.round((to - x) / WIDE) * WIDE; }
+      function left(k) { return !!tokens[k].at && !ctx.token(TOKEN.puzzle, tokens[k].id); }
+      function showTokens(k, through) {   // for the picture from eye
+        tokens.forEach(function (t, j) {
+          var m = t.mesh; m.visible = false; if (j !== k || through || !(t.fly || left(j))) return;
+          var x = nearestCopy(t.at[0], eye.x), z = t.at[1], y = TOKEN.y + Math.sin(t.bob * 1.6) * 0.06, s;
+          s = clamp((TOKEN.seen[1] - Math.hypot(x - eye.x, z - eye.z)) / (TOKEN.seen[1] - TOKEN.seen[0]), 0, 1);
+          if (t.fly) { var f = ease(clamp(t.fly.t / TOKEN.fly, 0, 1)); x += (me.x - x) * f; z += (me.z - z) * f; y += (1 - y) * f; s *= 1 - f; }
+          if (s < 0.01) return;
+          m.visible = true; m.position.set(x, y, z); m.scale.setScalar(s); m.rotation.y = Math.atan2(eye.x - x, eye.z - z);
+        });
+      }
+      function stepTokens(dt, k) {   // she takes one by walking into it
+        var t = tokens[k]; if (!ctx.reduced()) t.bob += dt;
+        if (t.fly && (t.fly.t += dt) >= TOKEN.fly) t.fly = null;
+        if (!left(k) || Math.hypot(nearestCopy(t.at[0], me.x) - me.x, t.at[1] - me.z) > TOKEN.take) return;
+        if (ctx.takeToken(TOKEN.puzzle, t.id) && !ctx.reduced()) t.fly = { t: 0 };
+      }
+
       /* ---------- What is near her, the next stretches' included: for walking, and for the runner ---------- */
       var me = new V3(), eye = new V3(), rounds = [], pillars = [], stones = [], from = [1e9, 1e9];
       function nearby(force) {
@@ -320,6 +375,7 @@
           [arches, lawns[k][0], lawns[k][1]].concat(i ? [stands] : []).forEach(function (m) { m.setMatrixAt(m.count++, one); m.instanceMatrix.needsUpdate = true; });
         }
         [arches, stands].concat(lawns[k]).forEach(function (m) { m.visible = m.count > 0; });
+        showTokens(k, !!poly);
         backdrop.visible = !poly && fade < 1; backdrop.position.copy(eye);
         stand.visible = !poly && fade > 0; stand.material.opacity = fade; line.visible = !poly; line.position.x = eye.x;
         if (runner.on && poly) other.root.visible = false; else other.root.visible = runner.on;
@@ -421,14 +477,16 @@
           return s ? toWorldDir(k, s, 0, _m) : null;
         },
         step: function (dt, here, view) {
+          if (here != null) stepTokens(dt, here); else tokens.forEach(function (t) { t.fly = null; });
           if (here == null || view !== here) { if (runner.on) endRun(); return; }
           walker = true; local(here, _d.setFromMatrixPosition(ctx.camera.matrixWorld), eye);
           stepRunner(dt, here);
         },
-        busy: function () { return runner.on; },
+        busy: function () { return runner.on || tokens.some(function (t) { return !!t.fly; }); },
         debug: function () {
           return { wide: WIDE, edge: EDGE, far: FAR, line: LINE, front: FRONT, back: BACK, me: me.toArray(), eye: eye.toArray(), drawn: Object.assign({}, drawn), dealt: { trees: trees.length, rocks: rocks.length, tufts: tufts.length },
-            runner: { on: runner.on, x: runner.x, z: runner.z, fade: runner.fade, seen: runner.seen, wait: runner.wait }, trees: trees, rocks: rocks, paper: paper, tall: TOP, sight: SIGHT };
+            runner: { on: runner.on, x: runner.x, z: runner.z, fade: runner.fade, seen: runner.seen, wait: runner.wait }, trees: trees,
+            tokens: tokens.map(function (t, k) { return { id: t.id, at: t.at, left: left(k), shown: t.mesh.visible, scale: t.mesh.visible ? t.mesh.scale.x : 0, pos: t.mesh.position.toArray(), mesh: t.mesh }; }), rocks: rocks, paper: paper, tall: TOP, sight: SIGHT };
         },
         point: function (k, x, z) { return new V3(x, 0, z).applyMatrix4(turn[k].m).toArray(); },
         runner: other.root   // (scripted checks)

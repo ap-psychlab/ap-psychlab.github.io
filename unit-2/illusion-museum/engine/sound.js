@@ -8,8 +8,8 @@
    Now and then: a bird by day, an owl at night, as often as the place has air (NOW_AND_THEN: seconds between them).
    As things happen: her footsteps, on the frames her feet come down (traveler.js, stride()), on stone or on soft
    ground (ROOM soft, and the second place); the dial's stone turning, while day and night change and she is near it; and sfx(name),
-   which other parts call: "fox" (it starts to speak), "shard" (one is taken), "notch" (one lands in the
-   moon circle; n, how many are in).
+   which other parts call: "fox" (it starts to speak), "shard" (one is taken, or a puzzle's token is found), "notch" (one lands in the
+   moon circle, or a token is put in its place; n, how many are in).
    Footsteps, birds and bells also go through an echo (a long one indoors, hardly any outside).
    Day to night, the mix follows E.night, so the birds give way to the crickets as the light goes.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state

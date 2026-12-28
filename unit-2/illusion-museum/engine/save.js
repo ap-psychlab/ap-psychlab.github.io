@@ -2,8 +2,8 @@
    exhibit, and starting over.
    Saved (illusion-museum.progress, through APPSYCH_UI.store): where the Traveler stands and faces, the exhibits
    seen, the rooms visited, the puzzles solved, the moon shards found and placed, the shards risen but not taken
-   (they come back hovering), and whether the garden's gate has opened. In the second place (engine/place.js) the
-   place kept is in front of its opening. Not saved: an open view, or a puzzle part way. The quality and the time of
+   (they come back hovering), the tokens found for a puzzle not solved yet (engine/puzzles.js), and whether the garden's gate has opened. In the second place (engine/place.js) the
+   place kept is in front of its opening. Not saved: an open view, or a puzzle part way (but for its tokens). The quality and the time of
    day are settings of their own (engine/scene.js, engine/time.js).
    Loading: load() runs as this part does, before anything is built, so a room or an exhibit can ask ctx.isSolved()
    and ctx.shards() as it's built and stand as it was left; arrive() runs once all is built: the shards still out, the
@@ -42,7 +42,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('save', function (E, 
       version: VERSION, stand: stand, seen: Array.from(E.seen), visited: Array.from(E.visited), solved: Array.from(E.solved),
       found: E.shardsFound, placed: E.shardsPlaced,
       out: E.shardList.filter(function (s) { return s.state !== 'take'; }).map(function (s) { return s.id; }),
-      gates: gates().filter(function (r) { return r.gate.isOpen(); }).map(function (r) { return r.id; })
+      gates: gates().filter(function (r) { return r.gate.isOpen(); }).map(function (r) { return r.id; }),
+      tokens: Object.assign({}, E.tokens)
     };
   }
   function save() {
@@ -75,6 +76,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('save', function (E, 
     ids(d.seen).forEach(function (id) { if (known[id]) E.seen.add(id); });
     ids(d.visited).forEach(function (id) { if (rooms[id]) E.visited.add(id); });
     ids(d.solved).forEach(function (id) { if (known[id] && known[id].puzzle) E.solved.add(id); });
+    M.exhibits().forEach(function (x) { Object.keys(x.tokens || {}).forEach(function (t) { var k = x.id + ':' + t, v = d.tokens && d.tokens[k]; if (v === 1 || v === 2) E.tokens[k] = v; }); });
     E.shardsFound = count(d.found);
     E.shardsPlaced = Math.min(count(d.placed), E.shardsFound, E.SHARDS_NEEDED);
     E.shardsCarried = E.shardsFound - E.shardsPlaced;
@@ -137,8 +139,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('save', function (E, 
     if (n) out.push(n === 1 ? 'your moon shard' : 'your ' + n + ' moon shards');
     if (p) out.push(p === 1 ? 'the puzzle you’ve solved' : 'the ' + p + ' puzzles you’ve solved');
     if (x) out.push(x === 1 ? 'the exhibit you’ve seen' : 'the ' + x + ' exhibits you’ve seen');
+    M.exhibits().forEach(function (e) { Object.keys(e.tokens || {}).forEach(function (t) { if (E.tokens[e.id + ':' + t] && !E.solved.has(e.id)) out.push(e.tokens[t].name); }); });
     if (!out.length) return '';
-    return out.length < 3 ? out.join(' and ') : out[0] + ', ' + out[1] + ' and ' + out[2];
+    return out.length < 2 ? out[0] : out.slice(0, -1).join(', ') + ' and ' + out[out.length - 1];
   }
   function startOver() {
     on = false;   // nothing more is saved on the way out

@@ -71,6 +71,7 @@
 <script src="exhibits/kanizsa-stones.js" defer></script>
 <script src="exhibits/garden-sorting.js" defer></script>
 <script src="exhibits/star-dial.js" defer></script>
+<script src="exhibits/light-and-dark.js" defer></script>
 <script src="exhibits/test.js" defer></script>
 <script src="engine/scene.js" defer></script>
 <script src="engine/sight.js" defer></script>
@@ -146,7 +147,10 @@
     </div>
     <button class="btn prompt" type="button" id="prompt" hidden><kbd class="key-chip" aria-hidden="true">E</kbd><span id="promptText"></span></button>
 
-    <div class="bubble" id="bubble" role="dialog" aria-labelledby="bubbleText" hidden>
+    <p class="stage-note" id="stageNote" aria-hidden="true"></p>
+
+    <div class="bubble" id="bubble" role="dialog" aria-labelledby="bubbleWho bubbleText" hidden>
+      <p class="bubble-who" id="bubbleWho" hidden></p>
       <p id="bubbleText"></p>
       <div class="row">
         <button class="btn" type="button" id="bubbleClose">Thanks</button>

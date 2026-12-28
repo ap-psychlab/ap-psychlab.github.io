@@ -118,6 +118,9 @@
   /* the garden as it looks through that arch from far off (by day): its ground and what stands behind, from the day woods
      (the court's wall) and from the night woods (bamboo) */
   --art-woods-day-ground: #B9B484; --art-woods-day-wall: #887151; --art-woods-night-ground: #8C8E55; --art-woods-night-wall: #6A5F38;
+  /* The portrait (exhibits/light-and-dark.js): its ground, as far from white as from black, and the line of its outline; its two
+     halves are the woods' white and black, its frame the garden's dark stone and gold */
+  --art-portrait-ground: #6F695E; --art-portrait-line: #F0E2C0;
   /* The Traveler (traveler.js): dark green and gold */
   --art-robe: #2F4A40; --art-robe-cape: #28403A; --art-robe-gold: #D9A85B;
   --art-robe-key: #2A3B33; --art-robe-line: #1A1F1C;            /* the key pattern; the outline either side of the gold */
@@ -428,6 +431,41 @@ main > .hint { margin-bottom: 0; }
   transform: rotate(45deg);
 }
 .bubble.no-tail::after { display: none; }
+.bubble .bubble-who { margin-bottom: 4px; font-size: .85rem; font-weight: 700; color: var(--heading); }
+.bubble-who[hidden] { display: none; }
+.bubble.verse #bubbleText { margin-bottom: 12px; font-size: 1.1rem; line-height: 1.6; white-space: pre-line; color: var(--heading); }
+
+/* A line over the picture for a few seconds: what was just found (engine/puzzles.js, note()) */
+.stage-note {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  width: max-content;
+  max-width: min(480px, calc(100% - 32px));
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--bg);
+  color: var(--heading);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+  translate: -50% -8px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--t-short) var(--ease-leave), translate var(--t-short) var(--ease-leave), visibility 0s var(--t-short);
+}
+.stage-note.on {
+  opacity: 1;
+  translate: -50% 0;
+  visibility: visible;
+  transition: opacity var(--t-medium) var(--ease-arrive), translate var(--t-medium) var(--ease-arrive);
+}
+@media (max-width: 351px) { .stage-note { top: 108px; } }   /* (the counter is on a row of its own there) */
+@media (prefers-reduced-motion: reduce) { .stage-note { translate: -50% 0; } }
 
 /* The view bar: an exhibit's title, its views (See it, Reveal it), its own controls, the placard and Back. Which rows it
    has is engine/exhibits.js's, layoutBar(): one, two (its controls under the first view button) or stack (a phone) */
