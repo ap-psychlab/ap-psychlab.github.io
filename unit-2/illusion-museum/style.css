@@ -118,6 +118,8 @@
   /* the garden as it looks through that arch from far off (by day): its ground and what stands behind, from the day woods
      (the court's wall) and from the night woods (bamboo) */
   --art-woods-day-ground: #B9B484; --art-woods-day-wall: #887151; --art-woods-night-ground: #8C8E55; --art-woods-night-wall: #6A5F38;
+  /* The moon to find in the night woods (the sun by day is the arch's color there); it lights the edge of the portrait's black half too */
+  --art-woods-moon: #F1E3A0;
   /* The portrait (exhibits/light-and-dark.js): its ground, as far from white as from black, and the line of its outline; its two
      halves are the woods' white and black, its frame the garden's dark stone and gold */
   --art-portrait-ground: #6F695E; --art-portrait-line: #F0E2C0;

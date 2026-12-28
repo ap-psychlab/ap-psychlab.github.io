@@ -2,7 +2,8 @@
    stone arch. Registers with APPSYCH_MUSEUM (format: registry.js, EXHIBIT and PUZZLES).
    The portrait has only the outline of the Traveler. In each of the two black and white woods (rooms/black-and-white-woods.js,
    through the arch) something in color can be found, a sun by day and a full moon by night: the puzzle's two tokens. Each
-   fills one half of the figure, in the color she has in that wood: white on your left, black on your right. With both in,
+   fills one half of the figure, in the color she has in that wood: black on your left, white on your right. On her chest each half
+   carries half an emblem in the other color, split down the middle: a white crescent on the black, half a black sun on the white. With both in,
    the puzzle is solved and the shard rises beside the portrait. Either order works.
    How it behaves:
    - A half fills from the foot up once she is back in the garden within NEAR metres with the portrait in the picture for LOOK
@@ -12,11 +13,11 @@
    - The tokens are saved (engine/save.js), so a half that is in stays in.
    How it's drawn: one mesh, one material, lit as the wall round it is. What each point of the picture is comes from a mask
    drawn once from the Traveler's own model (traveler.js, statue()), seen from the front: red where the figure is, green where
-   its outline is. The shader puts the ground, the line and the two halves together, with how far each half has filled
+   its outline is, blue where the whole one is white (its right half and the crescent, but not the sun). The shader puts the ground, the line and the two halves together, with how far each half has filled
    (uFill), so nothing is drawn afresh while one fills. The frame is the same mesh, colored by vertex. LIFT adds a little light
    of its own (it dims at night with the sky light: ctx.time), so that white is white in the wall's shade.
    Coordinates: the mesh's own, metres: x to your right as you look at it, y up from the ground, z out of the wall.
-   Where to change what: sizes, W, H, Y0; where it hangs, PORTRAIT in rooms/gestalt-garden.js; where she and the fox stand and the
+   Where to change what: sizes, W, H, Y0; the emblem's place and size, EMBLEM; where it hangs, PORTRAIT in rooms/gestalt-garden.js; where she and the fox stand and the
    shard rises, RING, COMPANY, SHARD; timings, FILL. */
 (function () {
   'use strict';
@@ -52,8 +53,8 @@
     shard: { at: P(SHARD[0], SHARD[1]), from: P(0, 0.2, MID) },
     keep: [[0, 0.4, 1.0], [0, RING, 0.95], [COMPANY[0], COMPANY[1], 0.5]].map(function (c) { var p = P(c[0], c[1]); return [p[0], p[2], c[2]]; }),
     tokens: {
-      sun: { name: 'the sun you found', found: 'You found a sun. Something in the garden is waiting for it.', placed: 'The left half of the portrait fills with white.' },
-      moon: { name: 'the full moon you found', found: 'You found a full moon. Something in the garden is waiting for it.', placed: 'The right half of the portrait fills with black.' }
+      sun: { name: 'the sun you found', found: 'You found a sun. Something in the garden is waiting for it.', placed: 'The right half of the portrait fills with white, with half a black sun on it.' },
+      moon: { name: 'the full moon you found', found: 'You found a full moon. Something in the garden is waiting for it.', placed: 'The left half of the portrait fills with black, with a white crescent moon on it.' }
     },
     terms: ['figure-and-ground', 'monocular-depth-cues', 'interposition', 'relative-size'],
     ced: ['2.1.A.4', '2.1.B.2'],
@@ -71,6 +72,20 @@
 
       /* ---------- The mask: the Traveler from the front, and a line round her ---------- */
       var PX = 520, LINE = 0.011, FOOT = 0.16;   // pixels a metre; half the outline's width; from the picture's lower edge to her feet
+      var EMBLEM = { y: 1.03, r: 0.13, moon: 0.52, sun: 0.56 };   // how high its middle is above her feet, its radius (m); as shares of that, the crescent's thickness and the sun's disc
+      // what is white once both halves are in, in blue: the right half but for the sun, and on the left the crescent
+      function whites(e, w, h, y, r) {
+        var x = w / 2;
+        var t = r * (1 - EMBLEM.moon), c = (r * r - t * t) / (2 * t), b = Math.atan2(r, c), k, a, o;   // the crescent's inner edge: a circle through its two horns
+        e.fillStyle = '#00f'; e.fillRect(x, 0, x, h);
+        e.beginPath(); e.arc(x, y, r, -Math.PI / 2, Math.PI / 2, true); e.arc(x + c, y, Math.hypot(c, r), Math.PI - b, Math.PI + b); e.fill();
+        e.globalCompositeOperation = 'destination-out';
+        e.beginPath(); e.arc(x, y, r * EMBLEM.sun, -Math.PI / 2, Math.PI / 2); e.fill();
+        for (k = -3; k < 3; k++) {
+          a = (k + 0.5) * Math.PI / 6; o = k % 2 ? 0.96 : 1.12;
+          e.beginPath(); e.moveTo(x + Math.cos(a - 0.18) * r * 0.68, y + Math.sin(a - 0.18) * r * 0.68); e.lineTo(x + Math.cos(a) * r * o, y + Math.sin(a) * r * o); e.lineTo(x + Math.cos(a + 0.18) * r * 0.68, y + Math.sin(a + 0.18) * r * 0.68); e.fill();
+        }
+      }
       function mask() {
         var w = Math.round(W * PX), h = Math.round(H * PX), g = M.traveler.statue(THREE, pal), p = g.attributes.position.array;
         function sheet() { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -94,6 +109,7 @@
         ringOf(o, not, r); o.drawImage(not, 0, 0);
         l.globalCompositeOperation = 'destination-in'; l.drawImage(hole, 0, 0);
         var out = sheet(), c = out.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'lighter'; c.drawImage(fig, 0, 0); c.drawImage(line, 0, 0);
+        var em = sheet(); whites(em.getContext('2d'), w, h, h - (FOOT + EMBLEM.y) * PX, EMBLEM.r * PX); c.drawImage(em, 0, 0);
         var tex = new THREE.CanvasTexture(out); tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 4;
         return tex;
       }
@@ -119,7 +135,7 @@
 
       var U = {
         uMask: { value: mask() }, uFill: { value: new THREE.Vector2(0, 0) }, uSeen: { value: new THREE.Vector2(1, 1) }, uLift: { value: new THREE.Color(1, 1, 1) },
-        uGround: { value: pal.portraitGround }, uLine: { value: pal.portraitLine }, uLight: { value: pal.woodsWhite }, uDark: { value: pal.woodsBlack }, uEdge: { value: [pal.woodsDay, pal.woodsNight] }
+        uGround: { value: pal.portraitGround }, uLine: { value: pal.portraitLine }, uLight: { value: pal.woodsWhite }, uDark: { value: pal.woodsBlack }, uEdge: { value: [pal.woodsMoon, pal.woodsDay] }, uTexel: { value: 1 / Math.round(W * PX) }
       };
       var LIFT = 0.62, mat = new THREE.MeshLambertMaterial({ vertexColors: true }); mat.name = 'portrait';
       mat.onBeforeCompile = function (sh) {
@@ -127,14 +143,14 @@
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float pic; varying float vPic; varying vec2 vAt;')
           .replace('#include <begin_vertex>', '#include <begin_vertex>\n vPic = pic; vAt = uv;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPic; varying vec2 vAt;\n' +
-          'uniform sampler2D uMask; uniform vec2 uFill, uSeen; uniform vec3 uLift, uGround, uLine, uLight, uDark, uEdge[2];')
+          'uniform sampler2D uMask; uniform vec2 uFill, uSeen; uniform vec3 uLift, uGround, uLine, uLight, uDark, uEdge[2]; uniform float uTexel;')
           .replace('#include <color_fragment>', '#include <color_fragment>\n if (vPic > 0.5) {\n' +
-            // which half (a pixel wide where they meet), how far it has filled, and the bright edge of what is filling
-            '  vec2 m = texture2D(uMask, vAt).rg; float px = max(fwidth(vAt.x), 1e-5), right = smoothstep(-px, px, vAt.x - 0.5);\n' +
-            '  float to = mix(uFill.x, uFill.y, right) * 1.06, seen = mix(uSeen.x, uSeen.y, right), y = vAt.y - to;\n' +
+            // which half (a pixel wide where they meet; each is read from the mask no nearer the line than two of its pixels, so neither shows in the other), how far it has filled, and the bright edge of what is filling
+            '  vec2 m = texture2D(uMask, vAt).rg; vec2 half1 = vec2(min(vAt.x, 0.5 - 2.0 * uTexel), vAt.y), half2 = vec2(max(vAt.x, 0.5 + 2.0 * uTexel), vAt.y); float px = max(fwidth(vAt.x), 1e-5), right = smoothstep(-px, px, vAt.x - 0.5);\n' +
+            '  float to = mix(uFill.y, uFill.x, right) * 1.06, seen = mix(uSeen.y, uSeen.x, right), y = vAt.y - to;\n' +
             '  float full = (1.0 - smoothstep(-0.012, 0.0, y)) * step(0.0001, to) * seen, edge = exp(-abs(y + 0.006) * 70.0) * step(0.0001, to) * step(to, 1.055);\n' +
             '  vec3 c = mix(uGround, uLine, m.g * (1.0 - full));\n' +
-            '  c = mix(c, mix(uLight, uDark, right), m.r * full);\n' +
+            '  c = mix(c, mix(uDark, uLight, mix(texture2D(uMask, half1).b, texture2D(uMask, half2).b, right)), m.r * full);\n' +
             '  c = mix(c, mix(uEdge[0], uEdge[1], right), m.r * edge);\n' +
             '  diffuseColor.rgb = c;\n }')
           .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift;');
@@ -147,7 +163,6 @@
 
       /* ---------- Filling it in ---------- */
       var IDS = ['sun', 'moon'], fill = U.uFill.value, seen = U.uSeen.value, going = null, looked = 0, rest = 0, open = false, spoke = false, inView = 0, centre = P(0, 0.05, MID);
-      function get(v, i) { return i ? v.y : v.x; }
       function set(v, i, k) { if (i) v.y = k; else v.x = k; }
       IDS.forEach(function (id, i) { if (ctx.token(id) === 2) set(fill, i, 1); });
       function watching(at) { return Math.hypot(at.x - A[0], at.z - A[1]) < NEAR && ctx.inPicture(centre, 0.12); }
@@ -188,7 +203,7 @@
           el.appendChild(b);
         },
         leave: function () { open = false; },
-        debug: function () { return { fill: [fill.x, fill.y], seen: [seen.x, seen.y], going: going ? IDS[going.i] : null, centre: centre, width: W, height: H, y0: Y0, bar: BAR, corners: [P(-hw - BAR, 0.1, Y0 - BAR), P(hw + BAR, 0.1, Y0 + H + BAR)], halves: [P(-0.09, 0.05, Y0 + 0.75), P(0.09, 0.05, Y0 + 0.75)], ground: P(-0.5, 0.05, Y0 + 1.7), ring: P(0, RING) }; }
+        debug: function () { return { fill: [fill.x, fill.y], seen: [seen.x, seen.y], going: going ? IDS[going.i] : null, centre: centre, width: W, height: H, y0: Y0, bar: BAR, corners: [P(-hw - BAR, 0.1, Y0 - BAR), P(hw + BAR, 0.1, Y0 + H + BAR)], halves: [P(0.09, 0.05, Y0 + 0.75), P(-0.09, 0.05, Y0 + 0.75)], emblem: [P(0.03, 0.05, Y0 + FOOT + EMBLEM.y), P(-0.1, 0.05, Y0 + FOOT + EMBLEM.y)], ground: P(-0.5, 0.05, Y0 + 1.7), ring: P(0, RING) }; }
       };
     }
   });
