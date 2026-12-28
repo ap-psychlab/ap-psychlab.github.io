@@ -18,8 +18,9 @@
    columns' middles) and takes in the door's threshold through the drum. Nothing here casts the
    sun's shadow: the sun comes in over it and lands far from it, so it is never lit.
    The balustrade has an opening (OPEN) where the bridge starts (exhibits/broken-bridge.js), once that is registered. A piece of
-   balustrade in two halves closes it; rail.open() sends each half along the curve into the balustrade beside it by a whole
-   number of balusters, so that it ends exactly on what is there, and it's then taken away. It opens for good.
+   balustrade in two halves closes it; rail.slide(true) sends each half along the curve into the balustrade beside it by a whole
+   number of balusters, so that it ends exactly on what is there, and it's then left out until rail.slide(false) brings it back.
+   It is for show: what stops you there stays, open or shut.
    floor: 6.4 tells "you're in" which of the two rooms you stand in (their outlines overlap).
    Where to change what: the deck, DECK; the balustrade, RAIL; the opening in it, OPEN. */
 (function () {
@@ -33,11 +34,11 @@
   var DOOR_W = 2.4, DRUM_T = 1.2;
   var RM = DECK.r0 + RAIL.w / 2, STEP = 0.26 / RM / D2R;            // the balustrade's middle, and a baluster every 26 cm (degrees)
   // the opening, between balusters: from the middle of the gap after baluster `from`, `left` balusters wide on one side of where it
-  // parts and `right` on the other; and how long it takes to open (s)
+  // parts and `right` on the other; and how long it takes to open or shut (s)
   var OPEN = { from: 37, left: 4, right: 3, time: 1.3 };
   function edge(n) { return DECK.a0 + STEP * (n + 0.5); }
   OPEN.a0 = edge(OPEN.from); OPEN.part = edge(OPEN.from + OPEN.left); OPEN.a1 = edge(OPEN.from + OPEN.left + OPEN.right);
-  var leaves = null;   // the closed opening, once built: { shapes, to(k), at (how far open, 0 to 1), want }
+  var leaves = null;   // the closed opening, once built: { to(k), k (how far through its slide), at (how far open, 0 to 1), want }
 
   function at(r, a, y) { return [r * Math.sin(a * D2R), y, -r * Math.cos(a * D2R)]; }
   function flat(r, a) { return [+(r * Math.sin(a * D2R)).toFixed(2), +(-r * Math.cos(a * D2R)).toFixed(2)]; }
@@ -61,8 +62,8 @@
     floor: DECK.y,
     portals: [{ to: 'hub', at: 9.6, w: 23.2, y: -40, h: 53 }],   // the chord just inside the deck, right across the rotunda (header)
     outline: outline,
-    // the opening in the balustrade: its middle (a bearing), the deck's edge there, open(now) (now: at once, with no slide) and isOpen()
-    rail: { middle: (OPEN.a0 + OPEN.a1) / 2, r: DECK.r0, open: function (now) { if (!leaves) return; leaves.want = 1; if (now) leaves.to(1); }, isOpen: function () { return !leaves || leaves.at >= 1; } },
+    // the opening in the balustrade: its middle (a bearing), the deck's edge there, slide(open) and at() (how far open it is, 0 to 1)
+    rail: { middle: (OPEN.a0 + OPEN.a1) / 2, r: DECK.r0, slide: function (open) { if (leaves) leaves.want = open ? 1 : 0; }, at: function () { return leaves ? leaves.at : 0; } },
     // just out of the stair's door, looking across the rotunda, so the camera has the doorway behind it for room
     warps: [{ id: 'balcony', name: 'Balcony', at: at(13.3, 45, DECK.y), facing: 225, stone: at(12.3, 39.5, DECK.y) }],
 
@@ -145,15 +146,13 @@
         block(rm, pa + inset, 0.34, 0.34, y, y + RAIL.h + 0.08, mat.stone);
         block(rm, pa + inset, 0.42, 0.42, y + RAIL.h + 0.08, y + RAIL.h + 0.16, mat.stoneDark);
       }
-      // what stops you: a box every 2 degrees or so, over the opening too while it's closed
+      // what stops you: a box every 2 degrees or so, over the opening too
       function stop(b0, b1) {
-        var n = Math.ceil((b1 - b0) / 2 - 1e-6), w = (b1 - b0) / n, out = [];
-        for (var j = 0; j < n; j++) out.push(block(rm, b0 + (j + 0.5) * w, 2 * rm * Math.tan((w / 2 + 0.05) * D2R), RAIL.w, y, y + RAIL.h, null, true));
-        return out;
+        var n = Math.ceil((b1 - b0) / 2 - 1e-6), w = (b1 - b0) / n;
+        for (var j = 0; j < n; j++) block(rm, b0 + (j + 0.5) * w, 2 * rm * Math.tan((w / 2 + 0.05) * D2R), RAIL.w, y, y + RAIL.h, null, true);
       }
-      if (!gap) stop(a0, a1);
-      else {
-        stop(a0, OPEN.a0); stop(OPEN.a1, a1);
+      stop(a0, a1);
+      if (gap) {
         // the opening's two halves: one mesh in the stones' colours, its vertices turned about the rotunda's middle as it opens
         var halves = [[OPEN.a0, OPEN.part, -OPEN.left], [OPEN.part, OPEN.a1, OPEN.right]], parts = [], ends = [], count = 0;
         halves.forEach(function (h) {
@@ -171,21 +170,18 @@
         var mesh = new THREE.Mesh(geoL, new THREE.MeshLambertMaterial({ vertexColors: true })); mesh.name = 'balcony-rail'; mesh.receiveShadow = true;
         mesh.userData.inner = true;   // (nothing of it shows from outside the rotunda: engine/sight.js)
         k.object(mesh);
-        leaves = { shapes: stop(OPEN.a0, OPEN.a1), at: 0, want: 0, to: function (e) {
+        leaves = { k: 0, at: 0, want: 0, to: function (e) {
           leaves.at = e;
           for (var q = 0; q < P.count; q++) {
             var t = halves[q < ends[0] ? 0 : 1][2] * STEP * D2R * e, x = home[q * 3], z = home[q * 3 + 2], c = Math.cos(t), s = Math.sin(t);
             P.setXYZ(q, x * c - z * s, home[q * 3 + 1], x * s + z * c);
           }
           P.needsUpdate = true;
-          if (e >= 1) mesh.removeFromParent();   // (not only hidden: engine/sight.js shows and hides an inner piece itself)
-          leaves.shapes.forEach(function (b) { b.off = e >= 1; });
+          if (e >= 1) mesh.removeFromParent(); else if (!mesh.parent) ctx.group.add(mesh);   // (not only hidden: engine/sight.js shows and hides an inner piece itself)
         } };
-        var run0 = 0;   // seconds into opening
         ctx.watch(function (dt) {
-          if (leaves.at >= leaves.want) return;
-          run0 += dt;
-          var q = ctx.reduced() ? 1 : Math.min(1, run0 / OPEN.time);
+          if (leaves.k === leaves.want) return;
+          var q = leaves.k = ctx.reduced() ? leaves.want : Math.max(0, Math.min(1, leaves.k + (leaves.want ? 1 : -1) * dt / OPEN.time));
           leaves.to(q * q * (3 - 2 * q));
         });
       }

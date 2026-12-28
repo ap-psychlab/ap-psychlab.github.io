@@ -213,6 +213,8 @@
  *   away      full size, optional: true if See it isn't seen from the ring but from farther off: opening and
  *             leaving are then a short fade, not a glide past the Traveler, and she isn't drawn meanwhile
  *             (she'd stand in the way)
+ *   glide     full size, optional: how many seconds the camera takes from the ring to See it and back (0.9 without it), for a view
+ *             far from the ring
  *   without   full size, optional: ids of exhibits in the same room that aren't drawn while it's open, because they'd
  *             stand in its views' way (the Ames window, when you sway far to one side of the hollow dragon). Give it
  *             only with away, so they go and come back in the dark; their shadows, if they cast any, stay
@@ -278,6 +280,10 @@
  *                        each half): out.eye and out.look (THREE.Vector3s) hold the view's own eye and
  *                        look; change them to move its camera (the hollow dragon's See it sways from side
  *                        to side). Glides to the view follow it
+ *     traveler(out)      full size, each frame: the exhibit has the Traveler in its picture, somewhere else than on its ring (the
+ *                        broken bridge). Set out.pos (a THREE.Vector3, her feet), out.yaw (radians, as ctl.heading: 0 faces
+ *                        north), out.scale (1 is her own size) and out.speed (m/s, for her stride) and return true; false
+ *                        leaves her on the ring
  *     controls(el)       on opening: add the exhibit's own controls to el (an empty row in the view bar;
  *                        theme classes, short sentence-case labels; Pause, a step by hand, Speed and
  *                        a button that opens its choices are controls.js's); el is shown if filled. A
@@ -327,7 +333,8 @@
  *             over (1.25 m up, along "up" there) and where it rises from (default: at, just above
  *             the floor). A reach puzzle with several places may leave it out: the shard then rises
  *             from the place reached last. A pedestal's shard rises from its model and hovers in the
- *             nook, between the ring and the pedestal (the engine)
+ *             nook, between the ring and the pedestal (the engine). given: true if she never walks to it: the exhibit gives it
+ *             (ctx.takeShard()), in its picture, and one that was still out when the page was closed is hers on the next visit
  *   tokens    full size, optional: { id: { name, found, placed }, … }: things the puzzle needs that are found somewhere else
  *             and put in their place when she comes back (the portrait's two, in the black and white woods). name: what Start
  *             over says will be lost ("the sun you found"); found: the line over the picture when one is taken; placed: what a
@@ -472,6 +479,12 @@
  *               (exhibits/checker-shadow.js)
  *   ctx.solve()      puzzles: the player has solved it (a second call does nothing)
  *   ctx.isSolved()   puzzles: whether it's solved (for a piece of the hall that shows it)
+ *   ctx.takeShard([x, y, z])   puzzles whose shard is given: she takes it now, at that place (her feet; without it, where she
+ *               stands). A second call does nothing
+ *   ctx.holdBar(on)  while the exhibit is open: the views' and the placard's buttons are off while on, for something it shows
+ *               from beginning to end. Back still leaves
+ *   ctx.cut(fn)      while the exhibit is open: a short fade to dark, fn(), and back, for a change of view under reduced motion
+ *   ctx.announce(text)   says it to a screen reader
  *
  * OTHER
  *   APPSYCH_MUSEUM.rooms(), .exhibits()       registered entries, in directory order
@@ -732,6 +745,7 @@ window.APPSYCH_MUSEUM = (function () {
           if (places && e.shard == null) { /* the shard rises from the place reached last */ }
           else if (!e.shard || !isPoint(e.shard.at, 3)) p('error', w, 'a full-size puzzle needs shard.at [x, y, z] (only a reach with several places may leave it out)', e);
           else if (e.shard.from != null && !isPoint(e.shard.from, 3)) p('error', w, 'shard.from must be [x, y, z]', e);
+          if (e.shard && e.shard.given && (e.spot || e.reach)) p('warn', w, 'a given shard is for a puzzle solved in its views, not a spot or a reach');
         }
         if (e.tokens != null && !(e.kind === 'full' && typeof e.tokens === 'object' && Object.keys(e.tokens).every(function (t) { return ID.test(t) && ['name', 'found', 'placed'].every(function (k) { return e.tokens[t] && typeof e.tokens[t][k] === 'string'; }); })))
           p('error', w, 'tokens must be { id: { name, found, placed } } (text), on a full-size puzzle', e);

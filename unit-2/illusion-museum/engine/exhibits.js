@@ -1,7 +1,8 @@
 /* Hall of Illusions — engine part "exhibits": rings, the prompt and viewing an exhibit (See it,
    Reveal it, Explain it). Owns mode ("walk", or "view" while an exhibit is open), open (the open
    exhibit, one of shows), its view, transitions (seq: runSeq(), fades(), once()), the fade, the
-   fox's fade during a full-size view, and bubbleOpen. Entering (enterExhibit(): a pedestal's lean
+   fox's fade during a full-size view, and bubbleOpen. For an exhibit that shows something from beginning to end: holdBar() (the
+   bar's buttons off) and cut() (a change in the dark, for reduced motion). Entering (enterExhibit(): a pedestal's lean
    and its own space, buildSpace(); a full-size exhibit's glide), views (openView(), stepView(),
    viewPose(): orbit, split, glides, the camera hook; setCam(): a view's far lens, deep), leaving (leaveExhibit()), the view bar (fillViewBar();
    its rows: layoutBar(); its icons and shared buttons: controls.js) and the placard (term help), what E does now and its prompt (findTarget(), setPrompt(), act(): an exhibit's ring, a
@@ -36,7 +37,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   E.act = act; E.addLever = addLever; E.buildRings = buildRings; E.buildSkips = buildSkips; E.callHook = callHook; E.hold = hold; E.showRings = showRings; E.showSkips = showSkips;
   E.curView = curView; E.ease = ease; E.enterExhibit = enterExhibit; E.explainLabel = explainLabel;
   E.fades = fades; E.findTarget = findTarget; E.flat = flat; E.hooksOf = hooksOf;
-  E.leaveExhibit = leaveExhibit; E.once = once; E.openPlacard = openPlacard; E.openView = openView;
+  E.leaveExhibit = leaveExhibit; E.holdBar = holdBar; E.cut = cut; E.once = once; E.openPlacard = openPlacard; E.openView = openView;
   E.runSeq = runSeq; E.setHint = setHint; E.setPrompt = setPrompt; E.showFor = showFor;
   E.stepSeq = stepSeq; E.stepView = stepView; E.viewOf = viewOf; E.walking = walking;
 
@@ -165,7 +166,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       list.push(fades(TIME.fadeIn, 1, 0));
     } else {
       if (red) list.push(fades(TIME.cut, 0, 1));
-      else list.push({ dur: TIME.glide, tick: function (k) {
+      else list.push({ dur: s.def.glide || TIME.glide, tick: function (k) {
         viewPose(s.def.views[0], _pose);
         setCam(camera, mixPose(pose, from, _pose, ease(k)));
         if (!stays) E.foxVis = 1 - k;
@@ -249,7 +250,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     } else {
       E.viewing = false;
       var from = copyPose(newPose(), pose), to = newPose();
-      list.push({ dur: TIME.glide, tick: function (k) { followTarget(to); setCam(camera, mixPose(pose, from, to, ease(k))); if (!s.def.company) E.foxVis = k; } });
+      list.push({ dur: s.def.glide || TIME.glide, tick: function (k) { followTarget(to); setCam(camera, mixPose(pose, from, to, ease(k))); if (!s.def.company) E.foxVis = k; } });
       list.push(once(endView));
     }
     runSeq(list);
@@ -327,7 +328,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     $('viewBar').hidden = false;
     resetBar();
   }
-  function hideViewBar() { M.controls.close(false); $('viewBar').hidden = true; }
+  function hideViewBar() { M.controls.close(false); holdBar(false); $('viewBar').hidden = true; }
+  // the views' buttons and the placard's, off while an exhibit shows something from beginning to end (ctx.holdBar)
+  function holdBar(on) { [].concat(Array.prototype.slice.call($('viewBtns').children), $('explainBtn')).forEach(function (b) { b.disabled = !!on; }); }
+  // a change of an open exhibit's picture in the dark, for reduced motion (ctx.cut); false if something else is going on
+  function cut(fn) { if (E.seq || !E.viewing) return false; runSeq([fades(TIME.cut, 0, 1), once(fn), fades(TIME.cut, 1, 0)]); return true; }
 
   /* The bar's rows. One, if the exhibit's own controls fit between the views and the placard's button: centred there when
      a view opens, and from then on their first button stays where it is, so nothing moves when another appears after it or

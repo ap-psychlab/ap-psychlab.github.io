@@ -4,7 +4,7 @@
    reach-the-place (checkSpots(): the walking camera near a spot's eye, looking at it; the
    character within reach of a place, or of each of several in any order: a show's reach holds
    its places and the ones reached so far, got), and moon shards (spawnShard(),
-   stepShards(): rising, hovering, taken by walking into them or by E; takeShard()), the moon
+   stepShards(): rising, hovering, taken by walking into them or by E; takeShard(); or given by their exhibit, giveShard()), the moon
    circle (buildMoonCircle(), placeShards(): one notch every FILL_GAP s) and the counter
    (updateCounter()). Also tokens: things a puzzle needs that are found somewhere else (registry.js, PUZZLES tokens; the two in the
    black and white woods): tokenAt() says how far one has got (0 not found, 1 found, 2 put in its place), takeToken() and
@@ -38,7 +38,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   E.buildMoonCircle = buildMoonCircle; E.byId = byId; E.checkSpots = checkSpots;
   E.pickPiece = pickPiece; E.piecesOf = piecesOf; E.placeShards = placeShards;
   E.pointerNdc = pointerNdc; E.returnShard = returnShard; E.setPieceFocus = setPieceFocus; E.solvePuzzle = solvePuzzle;
-  E.stepShards = stepShards; E.tabPiece = tabPiece; E.takeShard = takeShard;
+  E.stepShards = stepShards; E.tabPiece = tabPiece; E.takeShard = takeShard; E.giveShard = giveShard;
   E.updateCounter = updateCounter; E.note = note; E.tokenAt = tokenAt; E.takeToken = takeToken; E.placeToken = placeToken;
 
   // moon shards: hover this high (m), taken within take m on the floor (E within prompt m); rise and fly-to-you seconds
@@ -102,7 +102,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     spawnShard(s);
     callHook(s, 'solved');
     if (E.open === s) {
-      $('viewNote').textContent = s.kind === 'pedestal' ? 'Solved! A moon shard is waiting for you by the pedestal.' : 'Solved! A moon shard is waiting for you.';
+      $('viewNote').textContent = s.def.shard && s.def.shard.given ? 'Solved!' : s.kind === 'pedestal' ? 'Solved! A moon shard is waiting for you by the pedestal.' : 'Solved! A moon shard is waiting for you.';
       $('viewNote').hidden = false;
       explainLabel();
     }
@@ -206,14 +206,15 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     }
     var model = moon.shard();
     scene.add(model.root);
-    var sh = { id: s.def.id, model: model, from: from, at: at, up: up, pos: from.clone(), t: 0, state: 'wait' };
+    var sh = { id: s.def.id, model: model, from: from, at: at, up: up, pos: from.clone(), t: 0, state: 'wait', given: !!(s.def.shard && s.def.shard.given) };
     model.alpha(0);
     shardList.push(sh);
     startShard(sh);
     return sh;
   }
-  // a shard that had risen on an earlier visit and wasn't taken: it hovers there (engine/save.js)
+  // a shard that had risen on an earlier visit and wasn't taken: it hovers there (engine/save.js), or is hers if its exhibit gives it
   function returnShard(s) {
+    if (s.def.shard && s.def.shard.given) { E.shardsFound++; E.shardsCarried++; updateCounter(); return; }
     var sh = spawnShard(s);
     sh.state = 'hover'; sh.t = 0; sh.pos.copy(sh.at); sh.model.alpha(1);
   }
@@ -223,6 +224,16 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     sh.t = 0;
     if (reducedMotion()) { sh.state = 'hover'; sh.pos.copy(sh.at); sh.model.alpha(1); }
     else sh.state = 'rise';
+  }
+  // a shard its exhibit gives (registry.js, PUZZLES shard given), to the place `to` ([x, y, z]; without one, to her)
+  function giveShard(s, to) {
+    var sh = shardList.filter(function (x) { return s && x.id === s.def.id; })[0];
+    if (!sh || sh.state === 'take') return false;
+    if (sh.state === 'wait') sh.state = 'hover';
+    if (to) sh.to = new V3().fromArray(to);
+    takeShard(sh);
+    if (E.open === s) $('viewNote').textContent = 'Solved! You have the moon shard.';
+    return true;
   }
   function takeShard(sh) {
     if (!sh || (sh.state !== 'hover' && sh.state !== 'rise')) return false;
@@ -257,7 +268,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
       } else if (sh.state === 'take') {
         sh.t += dt;
         var kt = Math.min(1, sh.t / SHARD.fly);
-        _sp2.copy(ctl.vis).addScaledVector(ctl.upS, 1.0);
+        if (sh.to) _sp2.copy(sh.to).addScaledVector(sh.up, 1.0); else _sp2.copy(ctl.vis).addScaledVector(ctl.upS, 1.0);
         sh.pos.lerpVectors(sh.from, _sp2, ease(kt));
         sh.model.alpha(1 - kt);
         sh.model.root.scale.setScalar(1 - kt * 0.6);
@@ -266,7 +277,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
       sh.model.root.position.copy(sh.pos);
       sh.model.update(dt, camera, reduced);
       // walking into it takes it
-      if (walking() && !E.free && E.place.here == null && (sh.state === 'hover' || (sh.state === 'rise' && sh.t > SHARD.rise * 0.6))) {
+      if (walking() && !E.free && E.place.here == null && !sh.given && (sh.state === 'hover' || (sh.state === 'rise' && sh.t > SHARD.rise * 0.6))) {
         var hy = flat(sh.pos, _rd);
         if (_rd.lengthSq() < SHARD.take * SHARD.take && hy > 0 && hy < 2.2) takeShard(sh);
       }

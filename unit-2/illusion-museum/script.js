@@ -198,7 +198,7 @@
   }
 
   /* ---------- One frame of the game ---------- */
-  var _hq = new Q();
+  var _hq = new Q(), _her = { pos: new V3(), yaw: 0, scale: 1, speed: 0 };
   function step(dt) {
     // physics in steps of at most 1/30 s, so a slow frame never lets the character through a wall
     var n = Math.max(1, Math.ceil(dt / (1 / 30))), h = dt / n;
@@ -209,9 +209,12 @@
     }
     if (E.seq) stepSeq(dt);
     var reduced = reducedMotion();
-    traveler.root.position.copy(ctl.vis);
-    traveler.root.quaternion.copy(ctl.frameQ).multiply(_hq.setFromAxisAngle(WORLD_UP, ctl.heading));
-    traveler.update(dt, ctl.speed, { walk: MOVE.walk, run: MOVE.run, reduced: reduced });
+    // (an open exhibit may have her somewhere in its picture: registry.js, HOOKS traveler)
+    var her = E.mode === 'view' && E.open && callHook(E.open, 'traveler', _her) === true;
+    traveler.root.position.copy(her ? _her.pos : ctl.vis);
+    if (her) traveler.root.quaternion.setFromAxisAngle(WORLD_UP, _her.yaw); else traveler.root.quaternion.copy(ctl.frameQ).multiply(_hq.setFromAxisAngle(WORLD_UP, ctl.heading));
+    traveler.root.scale.setScalar(her ? _her.scale : 1);
+    traveler.update(dt, her ? _her.speed : ctl.speed, { walk: MOVE.walk, run: MOVE.run, reduced: reduced });
     foxModel.root.position.copy(fox.pos);
     foxModel.root.quaternion.copy(_fq.setFromUnitVectors(WORLD_UP, fox.up)).multiply(_hq.setFromAxisAngle(WORLD_UP, fox.heading));
     foxModel.update(dt, { speed: fox.speed, sit: fox.sit, reduced: reduced });
@@ -223,7 +226,7 @@
       // a full-size exhibit's eye is where the character's head is: hide it as the camera gets there
       // (and while the camera leans or glides past it, a little sooner)
       _t.copy(ctl.vis).addScaledVector(ctl.upS, CAM.height);
-      traveler.root.visible = camera.position.distanceTo(_t) > (E.seq ? 1.4 : 0.9) &&
+      traveler.root.visible = her || camera.position.distanceTo(_t) > (E.seq ? 1.4 : 0.9) &&
         !(E.viewing && E.open.kind === 'full' && E.open.def.away);   // (seen from behind her: registry.js, EXHIBIT away)
     }
     if (E.viewing && !E.seq) callHook(E.open, 'update', dt, curView().id);
@@ -442,6 +445,10 @@
       aimSun: function (dir, target) { if (room.kind === 'hub') aimSun(dir, target); },
       solve: function () { solvePuzzle(byId(job.def.id)); },
       isSolved: function () { return solved.has(job.def.id); },
+      takeShard: function (to) { return E.giveShard(byId(job.def.id), to); },
+      holdBar: function (on) { if (E.open && E.open.def === job.def) E.holdBar(on); },
+      cut: function (fn) { return E.cut(fn); },
+      announce: function (text) { if (UI && UI.announce) UI.announce(text); },
       sampler: E.sampler
     };
     ctx.kit = kit.builder(ctx);
