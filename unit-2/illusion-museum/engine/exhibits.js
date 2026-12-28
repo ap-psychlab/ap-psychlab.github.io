@@ -183,9 +183,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     E.pieceI = -1; E.pieceDrag = null;
     fillViewBar(E.open);
     openView(0, true);
-    // a puzzle with pieces starts on the 3D view (Tab steps through the pieces); others on See it
+    // a puzzle with pieces starts on the 3D view (Tab steps through the pieces), as does an exhibit with one view (no view buttons); others on See it
     var first = $('viewBtns').querySelector('button');
-    if (E.piecesOf(E.open).length) canvas.focus({ preventScroll: true });
+    if (E.piecesOf(E.open).length || E.open.def.views.length < 2) canvas.focus({ preventScroll: true });
     else if (first) first.focus({ preventScroll: true });
   }
   function openView(i, instant) {

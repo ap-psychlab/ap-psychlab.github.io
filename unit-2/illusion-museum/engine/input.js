@@ -146,8 +146,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
       return;
     }
     if (e.pointerId === joy.id) { joy.id = null; joy.active = false; joy.x = joy.y = 0; $('joy').hidden = true; }
-    looks.delete(e.pointerId);
+    var was = looks.delete(e.pointerId);
     if (!looks.size) canvas.classList.remove('dragging');
+    if (was && E.mode === 'view' && E.open && E.viewing && !curView().orbit) callHook(E.open, 'released', curView().id);
   }
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);

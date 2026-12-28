@@ -1,59 +1,58 @@
 /* Exhibit: the impossible track (Expectations, bay 1's right nook; a pedestal puzzle). Format:
    registry.js, EXHIBIT and PUZZLES.
-   A ball, a cup, and a stone track between them that is broken until its blue pieces are turned.
-   Three tracks, one after another (LEVELS); the third ends at the foot of the tower it starts on top
-   of. Every join the ball has to cross is between pieces at different heights, with open air between
-   them: they meet only on screen. One moon shard for all three; the placard explains once solved.
-   - See it is drawn from 3 km away through a lens a fifth of a degree wide (FAR; the view's deep:
-     registry.js, EXHIBIT views), looking down the cube's diagonal (SEE = 1, 1, 1). From there a point
+   A ball, a cup, and a stone track between them in pieces at different heights. The whole diorama turns about its
+   upright axis and rests at four corners; pieces meet only from the right corner. Three tracks, one after another
+   (LEVELS); the second has one blue piece that turns by itself, the third two, and it ends at the foot of the tower it
+   starts on top of. One moon shard for all three; the placard explains once solved.
+   - The view: 3 km away through a lens a fifth of a degree wide (FAR; the view's deep: registry.js, EXHIBIT views),
+     looking down the cube's diagonal (SEE = 1, 1, 1). The camera never moves; the diorama turns in front of it. From there a point
      looks the same wherever it is along that line, so a tile whose top is at height y over (x, z) is
-     drawn exactly where a tile on the floor at (x − y, z − y) would be: its screen cell. The rules
-     know nothing else: two tiles are joined when their screen cells are neighbours and their channels
-     open toward each other, whatever their heights. A join between pieces at one height is real; any
-     other is the illusion. A nearer lens can't do it: at 33 m (the hollow mask's) a join 6 m off the
+     drawn exactly where a tile on the floor at (x − y, z − y) would be: its screen cell, x and z being
+     its place once the diorama is turned. At 33 m (the hollow mask's lens) a join 6 m off the
      middle between pieces 7 m apart in depth would miss by more than a metre; at 3 km, by under 2 cm
      (a pixel).
-   - Nothing covers anything (the placard's interposition): the layout keeps every tile's top clear of
-     every post standing nearer than it, in every way the pieces can be turned, and no two tiles ever
-     share a screen cell (prove() checks both, and that nothing shares a place in space).
+   - The rules: at a corner, two tiles are joined when their screen cells are neighbours, their channels
+     open toward each other and both are in plain sight, whatever their heights. A join between pieces at one height is
+     real and holds from every corner; any other holds from one. A tile partly behind a post joins nothing, and prove() counts any
+     would-be join with one end hidden (half), any two tiles in one screen cell (buried), any tile but the cup's behind a post (hidden) and any
+     join whose higher tile isn't the lower on screen (ledge, below): 0 in every level, from
+     every corner and in every way the blue pieces can be turned.
    - What makes a join seamless: tiles are thin slabs with a gap between them (GAP), and a tile's
-     four sides are one tone. Through a gap you see a sliver of the next tile's side; at a join between
-     two heights the nearer tile's side lies across the farther tile's edge and makes the same sliver.
-     Thick blocks, or sides in two tones, would show a join as a step.
-   - Heights are told by the posts alone: each raised piece stands on one (a long one on two), down to
-     the floor slab. Everything but the ball is drawn unlit in flat tones (a top, and a tone for each
-     way a side faces), with no shadows: a shadow on the floor would give every height away.
-   - Pieces: a turning piece (blue, a gold ring round its pivot) is an arm that turns a quarter turn at
-     a time about the post under its pivot tile. A tap or click turns it clockwise (seen from above); a
-     drag turns it with the pointer and lets it settle on the nearest quarter; with the keyboard, Tab
+     four sides are one tone. Through a gap you see a sliver of the farther tile's side. At a join between
+     two heights the higher tile is always the one lower on screen, so its edge covers all but the same sliver; the
+     other way round, its whole side would show across the join (THICK, where the sliver is GAP).
+   - Heights are told by the posts alone: each raised piece stands on one, down to
+     the floor slab. Everything but the ball is drawn unlit in flat tones with no shadows. The posts' and the slab's sides
+     are toned by where they face on screen, the left-hand one lighter, and change as the diorama turns (shade()).
+   - Turning the diorama: a drag anywhere on the stage turns it with the pointer and it settles on the nearest corner;
+     Turn left and Turn right, or ← →, a quarter turn. Under reduced motion it's a short fade to the next corner.
+   - Blue pieces: a turning piece (blue, a gold ring round its pivot) is an arm that turns a quarter turn at
+     a time about the post under its pivot tile, carrying the ball if it's on it. A tap or click turns it clockwise (seen from above); with the keyboard, Tab
      to it (a pale ring shows which) and ← → turn it. An unseen box round each arm is what the pointer
-     picks, so a finger needn't land on a tile 22 px wide. A turn carries the ball if it's on the arm.
+     picks, so a finger needn't land on a tile. A drag that starts on one turns the diorama.
+   - ← → and a drag go the same way for both: the near side follows the arrow or the pointer.
    - The ball: Roll (the button, Space or Enter) sends it on along its channel until the next tile
-     isn't joined; if it can't go on at all, it rolls back the way it came (roll()). So a pivot's dead
-     end is a place to ride: roll onto the arm, turn it, roll off. Nothing is one-way, and prove() walks
-     every state of every level to show the cup can still be reached from each (no soft lock). A channel has two openings at
+     isn't joined; if it can't go on at all, it rolls back the way it came (roll()). It stays on its tile while the
+     diorama turns. Nothing is one-way, and prove() walks
+     every state of every level to show the cup can still be reached from each. A channel has two openings at
      most, so the way on is never a choice.
-     Where the ball changes piece it jumps along the line of sight at the tile's edge: nothing to see
-     in See it, a leap across open air in every other view. In See it alone the ball is drawn over
-     everything (its depth test is switched off for a camera looking down SEE): on the far side of a
-     join it's behind the nearer tile in space, and its top would be cut off.
-   - Level 3's decoy: beside the second arm stands a short track at the arm's own height. That join is
-     real, and it's a dead end (the placard's Try this).
+     Where the ball changes piece it jumps along the line of sight at the tile's edge: nothing to see from that corner.
+     At rest at a corner the ball is drawn over
+     everything (no depth test) while its tile is in plain sight: on the far side of a
+     join it's behind the nearer tile in space, and its top would be cut off. During a turn it takes its place in depth.
+   - Pressed while the ball rolls or a track changes, a turn of the diorama waits its turn (later); Roll waits for whatever is turning (queued).
+   - Level 3's real join: beside its first arm stands a short track at the arm's own height, a dead end (the placard's Try this).
    - Levels: the next one comes by itself, through a short fade to the gallery's dark (a sphere round
      everything, drawn last). Once all three are done (solved), a Level control replays any of them.
-     Leaving keeps the level and the pieces where they are.
-   - Views: From the side and From above use the same far lens, so the glide from See it is the
-     structure turning and the track coming apart; Move the camera orbits with it. Side by side has no
-     picking (the engine's rule): Roll and the keyboard still work there.
-   - Reduced motion: pieces turn and the ball moves at once; the fade between levels stays (short).
-   - The hall's small model is level 3 as it starts, as one lit mesh, a corner toward the ring and tipped
-     up 30° on a prop, so the ring sees it much as See it does.
-   Each level is centred on the views' look point by its own picture from SEE (frameOf()), and the
-   views' fields of view are worked out from the levels (VIEW), so a new or changed level still fits.
+     Leaving keeps the level, the corner and the pieces where they are.
+   - The hall's small model is level 3 as it starts, as one lit mesh, tipped
+     up 30° toward the ring on a round plate, turning slowly (still under reduced motion).
+   Each level turns about the middle of its own slab, its height set by its pictures from the four corners (FIT), and the
+   view's field of view is worked out from the levels (VIEW), so a new or changed level still fits.
    The layout is LEVELS, read by the rules, the drawing, prove() and scripted checks (through debug() and the entry's own
    field, track). Colours: --art-track-* (style.css) with the hall's stone.
    Where to change what: a level, LEVELS (then check it with prove()); sizes, GAP, THICK, CH, POST, BALL; how fast things
-   move, TURN, SPEED; the lens, FAR and DEEP. */
+   move, TURN, SPIN, SPEED; how far a drag goes, DRAG; the lens, FAR and DEEP. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -61,148 +60,173 @@
   var ID = 'impossible-track', D2R = Math.PI / 180;
 
   /* ---------- The tracks (the layout table) ----------
-     Cells are 1 unit; x runs down the screen to the right, z down to the left, y up. A piece: at [x, y, z] (its
+     Cells are 1 unit; seen from corner 0, x runs down the screen to the right, z down to the left; y is up. A piece: at [x, y, z] (its
      first tile's cell, y the height of its tiles' tops), tiles [dx, dz, openings] from there (openings: the sides
-     its channel reaches, E +x, S +z, W −x, N −z), posts (which tiles stand on a post; default the first, none at
+     its channel reaches, E +x, S +z, W −x, N −z), post (the tile that stands on one; default the first, none at
      height 0). A turning piece (turn: true) is listed pointing east and starts turned r quarter turns clockwise
      (seen from above: east, south, west, north); its first tile is its pivot. floor: the slab, [x0, z0, x1, z1].
-     start, goal: [piece, tile]. Screen cells (x − y, z − y) are noted where a join depends on them. */
+     start, goal: [piece, tile]. view: the corner it starts at, 0 to 3: how many quarter turns clockwise (seen from above) the diorama has made. */
   var E_ = 0, S_ = 1, W_ = 2, N_ = 3, DX = [1, 0, -1, 0], DZ = [0, 1, 0, -1];
   function arm(n) { var t = [[0, 0, [E_]]]; for (var i = 1; i <= n; i++) t.push([i, 0, [E_, W_]]); return t; }
   var LEVELS = [
-    // 1: a bridge on a tower, a path on the floor. The ball starts on the pivot (screen 6, 1); pointing west, the
-    //    bridge's tip (4, 1) meets the path's end (3, 1), three levels below it
-    { floor: [0.4, 0.4, 10.6, 5.6], start: [0, 0], goal: [1, 4], pieces: [
-      { at: [9, 3, 4], turn: true, r: 0, tiles: arm(2) },
-      { at: [1, 0, 1], tiles: [[2, 0, [E_, W_]], [1, 0, [E_, W_]], [0, 0, [E_, S_]], [0, 1, [N_, S_]], [0, 2, [N_]]] }
+    // 1: from the floor up to a tower, and down to a lower one. Each of the two joins has a corner of its own (3, then 0)
+    { floor: [-0.25, -0.25, 5.25, 5.25], view: 1, start: [0, 0], goal: [2, 2], pieces: [
+      { at: [3, 0, 0], tiles: [[0, 0, [S_]], [0, 1, [N_, W_]], [-1, 1, [E_, S_]]] },
+      { at: [0, 2, 4], post: 1, tiles: [[0, 0, [N_, E_]], [1, 0, [W_, E_]], [2, 0, [W_, N_]], [2, -1, [S_, W_]]] },
+      { at: [0, 1, 2], tiles: [[0, 0, [E_, N_]], [0, -1, [S_, N_]], [0, -2, [S_]]] }
     ] },
-    // 2: ride the bridge. From the floor (screen 0..2, 2) onto the arm pointing west (3..5, 2), up to its pivot; turned
-    //    north (5, 1..0) it meets the top of the tall tower (5, −1), two levels above it, and the cup is up there
-    { floor: [-0.6, 1.4, 10.6, 5.6], start: [0, 0], goal: [2, 2], pieces: [
-      { at: [0, 0, 2], tiles: [[0, 0, [E_]], [1, 0, [E_, W_]], [2, 0, [E_, W_]]] },
-      { at: [7, 2, 4], turn: true, r: 1, tiles: arm(2) },
-      { at: [9, 4, 2], tiles: [[0, 0, [S_, E_]], [0, 1, [N_, S_]], [1, 0, [W_]]] }
+    // 2: off a tower onto the arm, off it down to the winding path, and up to the cup: three joins, three corners (0, 3, 2)
+    { floor: [-0.25, -0.25, 6.25, 5.25], view: 2, start: [0, 0], goal: [3, 0], pieces: [
+      { at: [0, 2, 0], tiles: [[0, 0, [S_]]] },
+      { at: [1, 3, 3], turn: true, r: 3, tiles: arm(1) },
+      { at: [5, 1, 1], tiles: [[0, 0, [W_, S_]], [0, 1, [N_, S_]], [0, 2, [N_, W_]]] },
+      { at: [2, 3, 1], tiles: [[0, 0, [E_]]] }
     ] },
-    // 3: from the top of a tower to its own foot. Screen: the start (3, 0); the first arm east (0..2, 0) then south
-    //    (0, 0..2); the raised track (0, 3..4 and 1..2, 4); the second arm west (3..4, 4) then east (4..5, 4); the cup
-    //    (6, 4), on the floor beside the tower's foot (6, 3). South, the second arm really does touch the short track
-    //    (4, 6 and 5, 6), which goes nowhere
-    { floor: [0.4, 0.4, 7.6, 8.6], start: [0, 0], goal: [4, 0], pieces: [
-      { at: [6, 3, 3], tiles: [[0, 0, [W_]]] },
-      { at: [1, 1, 1], turn: true, r: 3, tiles: arm(2) },
-      { at: [2, 2, 5], posts: [1], tiles: [[0, 0, [N_, S_]], [0, 1, [N_, E_]], [1, 1, [W_, E_]], [2, 1, [W_, E_]]] },
-      { at: [5, 1, 5], turn: true, r: 1, tiles: arm(1) },
-      { at: [6, 0, 4], tiles: [[0, 0, [W_]]] },
-      { at: [5, 1, 7], tiles: [[0, 0, [N_, E_]], [1, 0, [W_]]] }
+    // 3: from the top of a tower to its own foot, by both arms: four joins, three corners. Pointing north, the second arm really does
+    //    touch the short track beside it, which goes nowhere
+    { floor: [-0.25, -0.25, 7.25, 6.25], view: 2, start: [0, 0], goal: [4, 0], pieces: [
+      { at: [6, 4, 4], tiles: [[0, 0, [N_]]] },
+      { at: [5, 3, 1], turn: true, r: 3, tiles: arm(1) },
+      { at: [3, 1, 5], post: 1, tiles: [[0, 0, [N_, W_]], [-1, 0, [E_, W_]], [-2, 0, [E_, W_]], [-3, 0, [E_, N_]]] },
+      { at: [1, 2, 2], turn: true, r: 3, tiles: arm(1) },
+      { at: [5, 0, 4], tiles: [[0, 0, [W_]]] },
+      { at: [1, 2, 0], post: 1, tiles: [[0, 0, [S_, E_]], [1, 0, [W_]]] }
     ] }
   ];
 
   /* ---------- The rules (no drawing): where tiles are, what joins what, rolling, and the proof ----------
-     rs: each piece's quarter turns (0 for a fixed one). ball: { p, t, from }: its piece and tile, and the side of
+     rs: each piece's quarter turns (0 for a fixed one). v: the corner (LEVELS, view). ball: { p, t, from }: its piece and tile, and the side of
      that tile (in the piece's own terms, so it turns with the piece) it rolled in through; −1 at the start. */
   function quarter(dx, dz, r) { for (; r > 0; r--) { var t = dx; dx = -dz; dz = t; } return [dx, dz]; }
-  function startOf(L) { return { rs: L.pieces.map(function (P) { return P.turn ? P.r : 0; }), ball: { p: L.start[0], t: L.start[1], from: -1 } }; }
-  // tile t of piece p as it stands: its cell, its height and its screen cell (a, b)
-  function place(L, rs, p, t) {
+  function startOf(L) { return { v: L.view, rs: L.pieces.map(function (P) { return P.turn ? P.r : 0; }), ball: { p: L.start[0], t: L.start[1], from: -1 } }; }
+  function isGoal(L, p, t) { return p === L.goal[0] && t === L.goal[1]; }
+  // tile t of piece p as it stands: its cell and height, its cell once the diorama is turned (X, Z), and its screen cell (a, b)
+  function place(L, rs, v, p, t) {
     var P = L.pieces[p], d = quarter(P.tiles[t][0], P.tiles[t][1], rs[p]);
-    var x = P.at[0] + d[0], y = P.at[1], z = P.at[2] + d[1];
-    return { x: x, y: y, z: z, a: x - y, b: z - y };
+    var x = P.at[0] + d[0], y = P.at[1], z = P.at[2] + d[1], q = quarter(x + 0.5, z + 0.5, v), X = q[0] - 0.5, Z = q[1] - 0.5;
+    return { p: p, t: t, x: x, y: y, z: z, X: X, Z: Z, a: X - y, b: Z - y };
   }
-  function board(L, rs) {   // screen cell → [piece, tile]
-    var map = {};
-    L.pieces.forEach(function (P, p) { P.tiles.forEach(function (T, t) { var q = place(L, rs, p, t); map[q.a + ',' + q.b] = [p, t]; }); });
-    return map;
+  // whether the post under tile o hides part of tile q's top: its square (POST wide, in the middle of its cell) at height h is
+  // drawn at its place less h both ways, and lies in front of the tile wherever it's higher there
+  function hides(o, q) {
+    var lo = Math.max(o.X + 0.5 - POST / 2 - (q.a + 1), o.Z + 0.5 - POST / 2 - (q.b + 1), q.y), hi = Math.min(o.X + 0.5 + POST / 2 - q.a, o.Z + 0.5 + POST / 2 - q.b, o.y - THICK);
+    return hi - lo > 1e-6;
   }
-  // through side s (the piece's own terms) of a tile: the tile joined to it there, as a ball arriving on it, or null
-  function next(L, rs, map, p, t, s) {
-    if (L.pieces[p].tiles[t][2].indexOf(s) < 0) return null;
-    var w = (s + rs[p]) % 4, q = place(L, rs, p, t), hit = map[(q.a + DX[w]) + ',' + (q.b + DZ[w])];
-    if (!hit) return null;
-    var back = (w + 2 - rs[hit[0]] + 4) % 4;
-    return L.pieces[hit[0]].tiles[hit[1]][2].indexOf(back) >= 0 ? { p: hit[0], t: hit[1], from: back, side: w } : null;
+  // the board from corner v: every tile, whether a post hides part of it (cov), and what each screen cell shows (the nearest tile there)
+  function board(L, rs, v) {
+    var posts = [], out = { cells: {}, tiles: [], buried: 0 };
+    L.pieces.forEach(function (P, p) { if (P.at[1] > 0) posts.push(place(L, rs, v, p, P.post || 0)); });
+    L.pieces.forEach(function (P, p) { P.tiles.forEach(function (T, t) {
+      var q = place(L, rs, v, p, t), k = q.a + ',' + q.b, there = out.cells[k];
+      q.cov = posts.some(function (o) { return hides(o, q); });
+      out.tiles.push(q);
+      if (there) out.buried++;
+      if (!there || there.y < q.y) out.cells[k] = q;
+    }); });
+    return out;
+  }
+  function opens(L, rs, v, q, w) { return L.pieces[q.p].tiles[q.t][2].indexOf((w - rs[q.p] - v + 8) % 4) >= 0; }   // whether tile q's channel reaches its side w on screen
+  function plain(b, p, t) { return b.tiles.some(function (q) { return q.p === p && q.t === t && !q.cov && b.cells[q.a + ',' + q.b] === q; }); }
+  // through side s (the piece's own terms) of a tile: the tile joined to it there, as a ball arriving on it, or null.
+  // side: which way that is on the diorama itself
+  function next(L, rs, v, b, p, t, s) {
+    if (L.pieces[p].tiles[t][2].indexOf(s) < 0 || !plain(b, p, t)) return null;
+    var w = (s + rs[p] + v) % 4, q = place(L, rs, v, p, t), hit = b.cells[(q.a + DX[w]) + ',' + (q.b + DZ[w])], back = (w + 2) % 4;
+    if (!hit || hit.cov || !opens(L, rs, v, hit, back)) return null;
+    return { p: hit.p, t: hit.t, from: (back - rs[hit.p] - v + 8) % 4, side: (s + rs[p]) % 4 };
   }
   /* Roll: on through the opening the ball didn't come in by, tile after tile, until the next isn't joined or it's in
      the cup; if it can't go on at all, back the way it came instead. Returns the tiles it passes, the first where it is */
-  function roll(L, rs, ball) {
-    var map = board(L, rs), path = [{ p: ball.p, t: ball.t, from: ball.from }], cur = path[0], first = true;
+  function roll(L, rs, v, ball) {
+    var b = board(L, rs, v), path = [{ p: ball.p, t: ball.t, from: ball.from }], cur = path[0], first = true;
     for (;;) {
-      if (cur.p === L.goal[0] && cur.t === L.goal[1]) break;
-      var opens = L.pieces[cur.p].tiles[cur.t][2], ways = opens.filter(function (s) { return s !== cur.from; });
+      if (isGoal(L, cur.p, cur.t)) break;
+      var ways = L.pieces[cur.p].tiles[cur.t][2].filter(function (s) { return s !== cur.from; });
       if (first && cur.from >= 0) ways.push(cur.from);
       var n = null;
-      for (var i = 0; i < ways.length && !n; i++) n = next(L, rs, map, cur.p, cur.t, ways[i]);
+      for (var i = 0; i < ways.length && !n; i++) n = next(L, rs, v, b, cur.p, cur.t, ways[i]);
       if (!n || path.length > 200) break;
       path.push(n); cur = n; first = false;
     }
     return path;
   }
-  function won(L, ball) { return ball.p === L.goal[0] && ball.t === L.goal[1]; }
-  /* The proof for one level. Over every way its pieces can be turned: no two tiles in one screen cell, nothing sharing
-     a place in space (tiles, posts), no tile's top behind a post standing nearer, no tile in front of a post of another
-     height (a post that seems to stand on a tile, or to pass behind one). Then every state a player can reach
-     (turning any piece either way, rolling): the cup can be reached from each, and the fewest moves from the start. */
+  function won(L, ball) { return isGoal(L, ball.p, ball.t); }
+  /* The proof for one level. Over every way its blue pieces can be turned: nothing sharing a place in space or off the slab (clashes);
+     and from every corner, two tiles in one screen cell (buried), a tile but the cup's partly behind a post (hidden), a would-be join with an end partly
+     hidden (half) or with the higher tile the upper on screen (ledge); how many corners each join between two heights holds from (twice: more than one) and each real one (short: fewer than four). Then
+     every state a player can reach (turning the diorama or any piece either way, rolling): the cup can be reached from each (stuck),
+     the ball's tile is in plain sight in each but in the cup (lost), and the shortest way from the start: its moves, the moves
+     themselves (way: "v+1", "v-1" the diorama, "2+1" piece 2, "roll") and the corners it rolls from (views). */
   function prove(L) {
-    var turners = [], out = { layouts: 0, overlaps: 0, clashes: 0, hidden: 0, crossed: 0, states: 0, stuck: 0, moves: -1, turns: -1 };
+    var turners = [], boards = {};
+    var out = { layouts: 0, clashes: 0, buried: 0, hidden: 0, half: 0, ledge: 0, cross: 0, twice: 0, real: 0, short: 0, states: 0, stuck: 0, lost: 0, moves: -1, way: [], views: [] };
     L.pieces.forEach(function (P, p) { if (P.turn) turners.push(p); });
-    function posts(rs) {
-      var list = [];
-      L.pieces.forEach(function (P, p) { if (P.at[1] > 0) (P.posts || [0]).forEach(function (t) { var q = place(L, rs, p, t); list.push({ x: q.x, z: q.z, h: q.y, p: p }); }); });
-      return list;
-    }
     for (var n = 0, all = Math.pow(4, turners.length); n < all; n++) {
-      var rs = L.pieces.map(function () { return 0; }), cells = {}, solid = {};
+      var rs = L.pieces.map(function () { return 0; }), solid = {}, joins = {}, f = L.floor;
       turners.forEach(function (p, i) { rs[p] = Math.floor(n / Math.pow(4, i)) % 4; });
       out.layouts++;
-      var ps = posts(rs), tiles = [];
-      L.pieces.forEach(function (P, p) { P.tiles.forEach(function (T, t) { tiles.push(place(L, rs, p, t)); }); });
-      tiles.forEach(function (q) {
-        var k = q.a + ',' + q.b, k3 = q.x + ',' + q.y + ',' + q.z;
-        if (cells[k]) out.overlaps++; cells[k] = 1;
-        if (solid[k3]) out.clashes++; solid[k3] = 1;
-        ps.forEach(function (o) {
-          if (o.x === q.x && o.z === q.z && q.y < o.h) out.clashes++;   // a tile inside a post
-          // the post's square (POST wide, in the middle of its cell) at height h is drawn at its place less h both ways;
-          // it covers part of this tile's top wherever it's higher than the tile there
-          var lo = Math.max(o.x + 0.5 - POST / 2 - (q.a + 1), o.z + 0.5 - POST / 2 - (q.b + 1), 0), hi = Math.min(o.x + 0.5 + POST / 2 - q.a, o.z + 0.5 + POST / 2 - q.b, o.h - THICK);
-          if (hi - Math.max(lo, q.y) > 1e-6) out.hidden++;
-          // …and wherever it's lower, the tile covers part of the post: as it should beside a post at its own height
-          // (its piece's own, or a piece really joined to it), clutter anywhere else
-          if (q.y !== o.h && Math.min(hi, q.y - THICK) - lo > 1e-6) out.crossed++;
+      L.pieces.forEach(function (P, p) { P.tiles.forEach(function (T, t) {
+        var q = place(L, rs, 0, p, t), k = q.x + ',' + q.z + ',' + q.y;
+        if (solid[k] || q.x < f[0] || q.z < f[1] || q.x + 1 > f[2] || q.z + 1 > f[3]) out.clashes++;
+        solid[k] = 1;
+        L.pieces.forEach(function (O, o) { if (O.at[1] > q.y) { var c = place(L, rs, 0, o, O.post || 0); if (c.x === q.x && c.z === q.z) out.clashes++; } });   // a tile inside a post
+      }); });
+      for (var v = 0; v < 4; v++) {
+        var b = boards[v + rs.join('')] = board(L, rs, v);
+        out.buried += b.buried;
+        b.tiles.forEach(function (q) {
+          if (q.cov && !isGoal(L, q.p, q.t)) out.hidden++;
+          for (var w = 0; w < 4; w++) if (opens(L, rs, v, q, w)) b.tiles.forEach(function (o) {
+            if (o.a !== q.a + DX[w] || o.b !== q.b + DZ[w] || !opens(L, rs, v, o, (w + 2) % 4)) return;
+            if (q.cov || o.cov) out.half++;
+            else if (q.p < o.p) { if (o.y !== q.y && (o.y > q.y) !== (w < 2)) out.ledge++; var k = [q.p, q.t, o.p, o.t].join(); joins[k] = (joins[k] || 0) + 1; }
+          });
         });
+      }
+      Object.keys(joins).forEach(function (k) {
+        var a = k.split(',');
+        if (L.pieces[a[0]].at[1] === L.pieces[a[2]].at[1]) { out.real++; if (joins[k] < 4) out.short++; }
+        else { out.cross++; if (joins[k] > 1) out.twice++; }
       });
     }
     // every state a player can reach, and the moves between them
-    var s0 = startOf(L), seen = {}, list = [], edges = [];
-    function key(s) { return s.rs.join('') + ':' + s.ball.p + ',' + s.ball.t + ',' + s.ball.from; }
-    function add(s, d, turns) { var k = key(s); if (seen[k] == null) { seen[k] = list.length; list.push({ s: s, d: d, turns: turns }); edges.push([]); } return seen[k]; }
-    add(s0, 0, 0);
+    var seen = {}, list = [], edges = [], end = -1;
+    function add(v, rs, ball, by, how) {
+      var k = v + rs.join('') + ':' + ball.p + ',' + ball.t + ',' + ball.from;
+      if (seen[k] == null) { seen[k] = list.length; list.push({ v: v, rs: rs, ball: ball, by: by, how: how }); edges.push([]); }
+      if (by >= 0) edges[by].push(seen[k]);
+    }
+    var s0 = startOf(L);
+    add(s0.v, s0.rs, s0.ball, -1, '');
     for (var i = 0; i < list.length; i++) {
-      var cur = list[i], here = cur.s;
-      if (won(L, here.ball)) { if (out.moves < 0) { out.moves = cur.d; out.turns = cur.turns; } continue; }
-      turners.forEach(function (p) {
-        [1, 3].forEach(function (d) { var rs2 = here.rs.slice(); rs2[p] = (rs2[p] + d) % 4; edges[i].push(add({ rs: rs2, ball: here.ball }, cur.d + 1, cur.turns + 1)); });
+      var c = list[i];
+      if (won(L, c.ball)) { if (end < 0) end = i; continue; }
+      if (!plain(boards[c.v + c.rs.join('')], c.ball.p, c.ball.t)) out.lost++;
+      [1, 3].forEach(function (d) {
+        add((c.v + d) % 4, c.rs, c.ball, i, d === 1 ? 'v+1' : 'v-1');
+        turners.forEach(function (p) { var r2 = c.rs.slice(); r2[p] = (r2[p] + d) % 4; add(c.v, r2, c.ball, i, p + (d === 1 ? '+1' : '-1')); });
       });
-      var path = roll(L, here.rs, here.ball);
-      if (path.length > 1) { var e = path[path.length - 1]; edges[i].push(add({ rs: here.rs, ball: { p: e.p, t: e.t, from: e.from } }, cur.d + 1, cur.turns)); }
+      var path = roll(L, c.rs, c.v, c.ball), e = path[path.length - 1];
+      if (path.length > 1) add(c.v, c.rs, { p: e.p, t: e.t, from: e.from }, i, 'roll');
     }
     out.states = list.length;
+    for (var j = end; j > 0; j = list[j].by) { out.way.unshift(list[j].how); if (list[j].how === 'roll' && out.views.indexOf(list[j].v) < 0) out.views.unshift(list[j].v); }
+    if (end >= 0) out.moves = out.way.length;
     // which states can still reach the cup: back along the moves from the states where it's in
-    var can = list.map(function (o) { return won(L, o.s.ball); }), grew = true;
-    while (grew) { grew = false; for (var j = 0; j < list.length; j++) if (!can[j] && edges[j].some(function (k) { return can[k]; })) { can[j] = grew = true; } }
-    out.stuck = can.filter(function (c) { return !c; }).length;
+    var can = list.map(function (o) { return won(L, o.ball); }), grew = true;
+    while (grew) { grew = false; for (var m = 0; m < list.length; m++) if (!can[m] && edges[m].some(function (k) { return can[k]; })) { can[m] = grew = true; } }
+    out.stuck = can.filter(function (ok) { return !ok; }).length;
     return out;
   }
 
-  /* ---------- Sizes, the lens and the views ---------- */
+  /* ---------- Sizes, the lens and the view ---------- */
   var GAP = 0.06, THICK = 0.16, CH = 0.3;   // between tiles; a tile's thickness; its channel's width
   var POST = 0.5, SLAB = 0.5, BALL = 0.23;  // a post's width, the floor slab's thickness, the ball's radius
-  var TURN = 0.32, SPEED = 4.5;             // a quarter turn (s); the ball (cells a second)
-  var FAR = 3000, DEEP = 80;                // how far off the views' cameras are, and how much depth they keep (a view's deep)
+  var TURN = 0.32, SPIN = 0.5, SPEED = 4.5; // a quarter turn of a piece, of the diorama (s); the ball (cells a second)
+  var DRAG = 200;                           // a drag of the diorama: pixels to a quarter turn
+  var FAR = 3000, DEEP = 80;                // how far off the view's camera is, and how much depth it keeps (a view's deep)
   function unit(v) { var n = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); return [v[0] / n, v[1] / n, v[2] / n]; }
-  function dirOf(az, el) { return [Math.cos(el * D2R) * Math.sin(az * D2R), Math.sin(el * D2R), Math.cos(el * D2R) * Math.cos(az * D2R)]; }   // az from +z toward +x
-  var SEE = unit([1, 1, 1]), SIDE = dirOf(78, 9), ABOVE = dirOf(45, 78), AROUND = dirOf(8, 24);
-  // a camera looking back along dir: its right and up
-  function axesOf(d) { var r = unit([d[2], 0, -d[0]]); return { d: d, r: r, u: [d[1] * r[2] - d[2] * r[1], d[2] * r[0] - d[0] * r[2], d[0] * r[1] - d[1] * r[0]] }; }
+  var SEE = unit([1, 1, 1]), RIGHT = unit([1, 0, -1]), UP = unit([-1, 2, -1]);
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   // every corner a level can show: the slab, each tile however its piece is turned, and the ball on it
   function cornersOf(L) {
@@ -217,69 +241,51 @@
     });
     return pts;
   }
-  /* Each level is put on the views' look point by its picture from SEE (the middle of that picture's box, and of its
-     depth), and is as big as SEE's frame allows: the frame is the biggest level's picture, and a smaller level is
-     scaled up to fill it (k), so the first tracks' tiles are bigger. FIT: each level's { c, k } */
+  // a point of a level, from its middle c, with the diorama turned ang quarter turns clockwise
+  function turned(q, c, ang) {
+    var a = ang * Math.PI / 2, cs = Math.cos(a), sn = Math.sin(a), x = q[0] - c[0], z = q[2] - c[2];
+    return [x * cs - z * sn, q[1] - c[1], x * sn + z * cs];
+  }
+  /* Each level turns about the middle of its slab, at the height that centres its pictures from the four corners, and is
+     as big as the frame allows: the frame is the biggest level's pictures, and a smaller level is
+     scaled up to fill it (k). FIT: each level's { c, k }; FRAME: half the frame's width and height */
+  var FRAME = { w: 0, h: 0 };
   var FIT = (function () {
-    var ax = axesOf(SEE), W = 0, H = 0;
     var fits = LEVELS.map(function (L) {
-      var lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-      cornersOf(L).forEach(function (q) { [dot(q, ax.r), dot(q, ax.u), dot(q, ax.d)].forEach(function (v, i) { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); }); });
-      var m = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
-      W = Math.max(W, hi[0] - lo[0]); H = Math.max(H, hi[1] - lo[1]);
-      var c = [0, 1, 2].map(function (i) { return ax.r[i] * m[0] + ax.u[i] * m[1] + ax.d[i] * m[2]; });
-      // SEE's picture doesn't change with depth, so the depth is the one that best centres the other views' pictures
-      var num = 0, den = 0;
-      [SIDE, ABOVE].forEach(function (dir) {
-        var o = axesOf(dir), l2 = [1e9, 1e9], h2 = [-1e9, -1e9];
-        cornersOf(L).forEach(function (q) { [dot(q, o.r) - dot(c, o.r), dot(q, o.u) - dot(c, o.u)].forEach(function (v, i) { l2[i] = Math.min(l2[i], v); h2[i] = Math.max(h2[i], v); }); });
-        [o.r, o.u].forEach(function (a, i) { var off = (l2[i] + h2[i]) / 2, g = dot(ax.d, a); num += off * g; den += g * g; });
-      });
-      var shift = num / den;
-      return { c: c.map(function (v, i) { return v + ax.d[i] * shift; }), w: hi[0] - lo[0], h: hi[1] - lo[1] };
+      var f = L.floor, c = [(f[0] + f[2]) / 2, 0, (f[1] + f[3]) / 2], w = 0, lo = 1e9, hi = -1e9, pts = cornersOf(L);
+      for (var v = 0; v < 4; v++) pts.forEach(function (q) { var t = turned(q, c, v), u = dot(t, UP); w = Math.max(w, Math.abs(dot(t, RIGHT))); lo = Math.min(lo, u); hi = Math.max(hi, u); });
+      c[1] = (lo + hi) / 2 / UP[1];
+      return { c: c, w: w, h: (hi - lo) / 2 };
     });
-    fits.forEach(function (f) { f.k = Math.min(W / f.w, H / f.h, 1.5); });
+    fits.forEach(function (f) { FRAME.w = Math.max(FRAME.w, f.w); FRAME.h = Math.max(FRAME.h, f.h); });
+    fits.forEach(function (f) { f.k = Math.min(FRAME.w / f.w, FRAME.h / f.h, 1.5); });
     return fits;
   })();
-  // half the width and height of the biggest picture of a level from dir, and how far its farthest corner is from the middle
-  function sizeFrom(dir) {
-    var ax = axesOf(dir), w = 0, h = 0, far = 0;
-    LEVELS.forEach(function (L, i) {
-      cornersOf(L).forEach(function (q) {
-        var f = FIT[i], v = [(q[0] - f.c[0]) * f.k, (q[1] - f.c[1]) * f.k, (q[2] - f.c[2]) * f.k];
-        w = Math.max(w, Math.abs(dot(v, ax.r))); h = Math.max(h, Math.abs(dot(v, ax.u))); far = Math.max(far, Math.sqrt(dot(v, v)));
-      });
-    });
-    return { w: w, h: h, far: far };
-  }
-  /* A view from dir: the whole of every level in the part of the stage above the view bar. BAR: the least share of the
+  /* The view: the whole of every level, from every corner, in the part of the stage above the view bar. BAR: the least share of the
      stage's height that's left there on a wide screen. On a narrow one the hfov sets the size, and what's left above
      the bar can be as tall as it is wide and no taller (NARROW: that part's height over its width, at most), so a
      picture taller than that asks for more width */
   var BAR = 0.74, NARROW = 1.05;
-  function viewFrom(id, label, dir, more) {
-    var s = sizeFrom(dir), v = { id: id, label: label, eye: dir.map(function (c) { return c * FAR; }), look: [0, 0, 0], deep: DEEP,
-      fov: 2 * Math.atan(s.h * 1.05 / BAR / FAR) / D2R, hfov: 2 * Math.atan(Math.max(s.w, s.h * NARROW) * 1.05 / FAR) / D2R };
-    if (more && more.orbit) { v.orbit = more.orbit; v.fov = 2 * Math.atan(s.far / BAR / FAR) / D2R; v.hfov = 2 * Math.atan(s.far * NARROW / FAR) / D2R; }
-    return v;
-  }
-  var VIEWS = [
-    viewFrom('see', 'See it', SEE),
-    viewFrom('side', 'From the side', SIDE),
-    viewFrom('above', 'From above', ABOVE),
-    viewFrom('around', 'Move the camera', AROUND, { orbit: { pitch: [6, 84] } }),
-    { id: 'both', label: 'Side by side', split: ['see', 'side'] }
-  ];
+  var VIEW = { id: 'see', label: 'See it', eye: SEE.map(function (c) { return c * FAR; }), look: [0, 0, 0], deep: DEEP,
+    fov: 2 * Math.atan(FRAME.h * 1.05 / BAR / FAR) / D2R, hfov: 2 * Math.atan(Math.max(FRAME.w, FRAME.h * NARROW) * 1.05 / FAR) / D2R };
 
   /* ---------- Drawing: flat-toned boxes and discs, gathered into one geometry ---------- */
-  function Buf() { this.p = []; this.c = []; }
+  function Buf() { this.p = []; this.c = []; this.sides = []; }   // sides: which vertices are toned by where they face (shade()): { at, n, dir, tone }
   Buf.prototype.quad = function (a, b, c, d, col) {   // counter-clockwise seen from outside
     var p = this.p, cl = this.c;
     [a, b, c, a, c, d].forEach(function (v) { p.push(v[0], v[1], v[2]); cl.push(col.r, col.g, col.b); });
   };
-  // a box; cols: { top, e, s, w, n }: a face without a colour is left out
+  // a quad whose tone depends on which way it faces on screen (dir: 0 east, 1 south, 2 west, 3 north, on the diorama itself)
+  Buf.prototype.side = function (a, b, c, d, dir, tone) { this.sides.push({ at: this.c.length, n: 6, dir: dir, tone: tone }); this.quad(a, b, c, d, tone.lit ? tone.col : shaded(tone, dir, 0)); };
+  // a box; cols: { top, e, s, w, n }: a face without a colour is left out; or { top, sides }, a tone for all four sides (tonesOf())
   Buf.prototype.box = function (x0, y0, z0, x1, y1, z1, cols) {
     if (cols.top) this.quad([x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], cols.top);
+    if (cols.sides) {
+      this.side([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], E_, cols.sides);
+      this.side([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], S_, cols.sides);
+      this.side([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], W_, cols.sides);
+      this.side([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], N_, cols.sides);
+    }
     if (cols.e) this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], cols.e);
     if (cols.s) this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], cols.s);
     if (cols.w) this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], cols.w);
@@ -304,19 +310,26 @@
     if (lit) g.computeVertexNormals();
     return g;
   };
-  /* The tones. Unlit (the space): a top, and a tone for each way a side faces, as if lit from the upper left; a
-     tile's sides are one tone all round (header). lit (the hall's model): the plain colours, for the lamp to shade */
+  /* The tones. Unlit (the space): a tile's sides are one tone all round (header); a post's or the slab's runs from hi, facing
+     the lower left of the screen, to lo, facing the lower right. lit (the hall's model): the plain colours, for the lamp to shade */
   function tonesOf(pal, lit) {
     function k(c, f) { return c.clone().multiplyScalar(lit ? 1 : f); }
-    function sides(c, fs) { return { e: k(c, fs[0]), s: k(c, fs[1]), w: k(c, fs[2]), n: k(c, fs[3]) }; }
-    var floor = sides(pal.trackFloor, [0.74, 0.55, 0.48, 0.64]), post = sides(pal.stoneDark, [0.84, 0.62, 0.52, 0.72]);
-    floor.top = pal.trackFloor;
     return {
-      floor: floor, post: post,
+      floor: { top: pal.trackFloor, sides: { col: pal.trackFloor, hi: 0.76, lo: 0.52, lit: lit } }, post: { sides: { col: pal.stoneDark, hi: 0.86, lo: 0.58, lit: lit } },
       tile: { top: pal.stone, groove: pal.grout, side: k(pal.grout, 0.7) },
       turn: { top: pal.trackTurn, groove: pal.trackTurnGroove, side: k(pal.trackTurnGroove, 0.82) },
       knob: pal.hallSun, cup: pal.robeLine, rim: pal.moon, ball: pal.trackBall, band: pal.stone
     };
+  }
+  // a side's colour with the diorama turned ang quarter turns: by how far it faces the lower left (+z) rather than the lower right (+x)
+  function shaded(tone, dir, ang) {
+    var a = (dir + ang) * Math.PI / 2, left = Math.sin(a) - Math.cos(a);
+    return tone.col.clone().multiplyScalar((tone.hi + tone.lo) / 2 + (tone.hi - tone.lo) / 2 * left);
+  }
+  function shade(geo, sides, ang) {
+    var at = geo.attributes.color, arr = at.array;
+    sides.forEach(function (s) { var c = shaded(s.tone, s.dir, ang); for (var i = 0; i < s.n; i++) { arr[s.at + 3 * i] = c.r; arr[s.at + 3 * i + 1] = c.g; arr[s.at + 3 * i + 2] = c.b; } });
+    at.needsUpdate = true;
   }
   // one tile, its middle at (cx, cz) and its top at y: a thin slab, its top in nine patches so the channel is part of it
   function drawTile(b, cx, y, cz, opens, tone) {
@@ -340,21 +353,21 @@
       if (p === L.goal[0] && t === L.goal[1]) b.ring(cx, P.at[1] + 0.004, cz, 0, 0.29, tones.cup, 24);
     });
   }
-  // what never moves: the slab, the posts and the fixed pieces
+  // what never moves on the diorama: the slab, the posts and the fixed pieces
   function drawFixed(b, L, tones) {
     var f = L.floor;
     b.box(f[0], -THICK - SLAB, f[1], f[2], -THICK, f[3], tones.floor);
     L.pieces.forEach(function (P, p) {
-      if (P.at[1] > 0) (P.posts || [0]).forEach(function (t) {
-        var cx = P.at[0] + P.tiles[t][0] + 0.5, cz = P.at[2] + P.tiles[t][1] + 0.5;
+      if (P.at[1] > 0) {
+        var T = P.tiles[P.post || 0], cx = P.at[0] + T[0] + 0.5, cz = P.at[2] + T[1] + 0.5;
         b.box(cx - POST / 2, -THICK, cz - POST / 2, cx + POST / 2, P.at[1] - THICK, cz + POST / 2, tones.post);
-      });
+      }
       if (!P.turn) drawPiece(b, L, p, tones);
     });
   }
   // the cup's rim, apart from the rest so it can light up
   function rimOf(THREE, L) {
-    var b = new Buf(), q = place(L, startOf(L).rs, L.goal[0], L.goal[1]);
+    var b = new Buf(), q = place(L, startOf(L).rs, 0, L.goal[0], L.goal[1]);
     b.ring(q.x + 0.5, q.y + 0.008, q.z + 0.5, 0.29, 0.38, { r: 1, g: 1, b: 1 }, 28);
     return b.geometry(THREE);
   }
@@ -371,36 +384,43 @@
     ced: ['2.1.A.1', '2.1.B.2'],
     track: { levels: LEVELS, prove: prove, roll: roll, start: startOf },   // the layout and its rules, for scripted checks
     hint: {
-      keys: 'Track: click a blue piece to turn it, or Tab to it and press the left or right arrow key. Space rolls the ball.',
-      touch: 'Track: tap a blue piece to turn it.'
+      keys: 'Track: drag it, or press the left or right arrow key, to turn it. Click a blue piece to turn that piece. Space rolls the ball.',
+      touch: 'Track: drag it to turn it. Tap a blue piece to turn that piece.',
+      pieces: false
     },
     placard: {
-      goal: 'Get the ball into the cup, on three tracks, one after another.\n\nThe blue pieces turn: tap or click one, or Tab to it and press the left or right arrow key. Roll sends the ball along the track as far as it can go.',
+      goal: 'Get the ball into the cup, on three tracks, one after another.\n\nTurn the whole track to see it from another corner: drag it, press Turn left or Turn right, or use the left and right arrow keys. Roll sends the ball along the track as far as it can go.\n\nThe second and third tracks have blue pieces that also turn by themselves: tap or click one, or Tab to it and press the left or right arrow key.',
       goalOnly: true,
-      saw: 'A ball rolling along a stone track into its cup. Each track only joined up once you turned its blue pieces, and the ball rolled across every join without a bump.\n\nOn the last track the ball started on top of a tower and finished at that tower’s foot, and the track was flat all the way.',
-      why: 'The pieces never touched. Each stands at its own height, some much nearer to you than others, with open air between them. They line up only from the one place you were looking from.\n\nTwo depth cues would usually give that away. Farther things look smaller, and parallel edges seem to draw together in the distance (linear perspective). And a nearer thing covers part of whatever is behind it (interposition). This view has neither. It’s drawn from so far away that a far piece is as big as a near one, and the pieces are placed so that none covers another.\n\nWith nothing to say otherwise, your brain goes by what it knows about tracks: edges that meet belong to one path (top-down processing). The towers tell you the pieces are at different heights. The track tells you it’s flat. You can see both, and they can’t both be true.',
-      tryThis: 'Look From the side or From above and press Roll: the ball leaps across open air every time it changes piece. Then Move the camera and look for the one direction where the track joins up again.\n\nOn the third track, turn the second blue piece toward the short track beside it. Those two really do touch. Where does that way lead?'
+      saw: 'A ball rolling along a stone track into its cup. Pieces that stood well apart joined into one track when you turned it to the right corner, and came apart again as you turned on. The ball rolled across every join without a bump.\n\nOn the last track the ball started on top of a tower and finished at that tower’s foot, though every stretch it rolled along looked flat.',
+      why: 'The pieces never touched. They stand at different heights, with open air between them, and each join works from only one of the four corners.\n\nFrom that corner, nothing tells you that the two ends are at different heights. Two depth cues usually would. Farther things look smaller, and parallel edges seem to draw together in the distance (linear perspective), but this view is drawn from so far away that a far piece is as big as a near one. And a nearer thing covers part of whatever is behind it (interposition), but nothing covers any part of a join.\n\nSo your brain goes by what it knows about tracks: edges that meet belong to one path (top-down processing). The towers tell you the pieces are at different heights. The track tells you it’s flat. You can see both, and they can’t both be true.',
+      tryThis: 'Line up a join, then drag the track slowly and watch the join open.\n\nOn the third track, one join holds from every corner. To find it, turn the second blue piece the ball rides toward the short track beside it. Those two really do touch. Where does that way lead?'
     },
-    views: VIEWS,
+    views: [VIEW],
 
-    // the small model: level 3 as it starts, a corner toward you and tipped up on a prop, so the ring sees it much
-    // as See it does; one lit mesh (the prop is part of the pedestal's dark stone)
+    // the small model: level 3 as it starts, tipped up toward the ring on a round plate and turning about its own upright; one lit
+    // mesh (the plate and the prop under it are part of the pedestal's dark stone)
     build: function (ctx) {
       var THREE = ctx.THREE, k = ctx.kit, L = LEVELS[2], b = new Buf(), tones = tonesOf(ctx.pal, true), f = L.floor, s0 = startOf(L);
-      var S = 0.066, TIP = 30 * D2R, reach = (f[2] - f[0] + f[3] - f[1]) / 2 / Math.SQRT2 * S;   // from the slab's middle to its near corner
+      var S = 0.066, TIP = 30 * D2R, reach = Math.sqrt(Math.pow(f[2] - f[0], 2) + Math.pow(f[3] - f[1], 2)) / 2 * S;   // from the slab's middle to its corners
+      var R = 0.2, PLATE = 0.03, sin = Math.sin(TIP), cos = Math.cos(TIP), lift = reach * sin + 0.012, z0 = 0.03;   // the plate's radius and thickness; the height of the middle of the slab's underside
       drawFixed(b, L, tones);
       L.pieces.forEach(function (P, p) { if (P.turn) drawPiece(b, L, p, tones, P.r); });
-      var q = place(L, s0.rs, L.start[0], L.start[1]);
+      var q = place(L, s0.rs, 0, L.start[0], L.start[1]);
       b.sphere(THREE, q.x + 0.5, q.y + BALL, q.z + 0.5, BALL, function () { return tones.ball; });
       var g = b.geometry(THREE, true);
       g.translate(-(f[0] + f[2]) / 2, THICK + SLAB, -(f[1] + f[3]) / 2);
       var mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
       mesh.name = 'impossible-track-model';
-      mesh.scale.setScalar(S); mesh.rotation.set(TIP, -Math.PI / 4, 0);
-      mesh.position.set(0, reach * Math.sin(TIP) + 0.004, 0.04);
+      function turnTo(a) { mesh.rotation.set(TIP, a, 0); }   // about its own upright first, then tipped
+      mesh.scale.setScalar(S); turnTo(-Math.PI / 4 - L.view * Math.PI / 2);
+      mesh.position.set(0, lift, z0);
       k.place(mesh);
-      var back = -0.55 * reach * Math.cos(TIP), h = reach * Math.sin(TIP) - back * Math.tan(TIP);   // the slab's underside, that far back
-      k.box(0, h / 2 - 0.004, 0.04 + back, 0.26, h - 0.008, 0.05, k.mat.stoneDark, { collide: false, shadow: false });
+      var plate = new THREE.CylinderGeometry(R, R, PLATE, 32);
+      plate.translate(0, -PLATE / 2 - 0.002, 0); plate.rotateX(TIP); plate.translate(0, lift, z0);
+      k.add(plate, k.mat.stoneDark, { shadow: false });
+      var h = lift - PLATE / cos;   // the plate's underside, over the middle
+      k.box(0, h / 2, z0, 0.1, h, 0.1, k.mat.stoneDark, { collide: false, shadow: false });
+      ctx.animate(function (t) { turnTo(-Math.PI / 4 - L.view * Math.PI / 2 + t * 0.25); });
     },
 
     space: function (sctx) {
@@ -413,14 +433,16 @@
       var unseen = new THREE.MeshBasicMaterial({ visible: false });
       var focusMat = new THREE.MeshBasicMaterial({ color: pal.ring, toneMapped: false });
 
-      // every level, built now (they're small) and shown one at a time
+      // every level, built now (they're small) and shown one at a time: root turns about the slab's middle, body holds the
+      // level in its own coordinates (LEVELS')
       var levels = LEVELS.map(function (L, i) {
-        var root = new THREE.Group(), c = FIT[i].c, k = FIT[i].k, b = new Buf(), turners = [];
-        root.scale.setScalar(k); root.position.set(-c[0] * k, -c[1] * k, -c[2] * k);
+        var root = new THREE.Group(), body = new THREE.Group(), c = FIT[i].c, b = new Buf(), turners = [];
+        root.scale.setScalar(FIT[i].k); body.position.set(-c[0], -c[1], -c[2]); root.add(body);
         drawFixed(b, L, tones);
-        root.add(new THREE.Mesh(b.geometry(THREE), flat));
+        var geo = b.geometry(THREE);
+        body.add(new THREE.Mesh(geo, flat));
         var rim = new THREE.Mesh(rimOf(THREE, L), new THREE.MeshBasicMaterial({ color: tones.rim, toneMapped: false }));
-        root.add(rim);
+        body.add(rim);
         L.pieces.forEach(function (P, p) {
           if (!P.turn) return;
           var g = new THREE.Group(), pb = new Buf(), n = P.tiles.length - 1;
@@ -428,87 +450,94 @@
           g.position.set(P.at[0] + 0.5, 0, P.at[2] + 0.5);
           g.add(new THREE.Mesh(pb.geometry(THREE), flat));
           // what the pointer picks: a box round the arm, bigger than the tiles
-          var grip = new THREE.Mesh(new THREE.BoxGeometry(n + 1.7, 0.9, 1.7), unseen);
+          var grip = new THREE.Mesh(new THREE.BoxGeometry(n + 1.5, 0.9, 1.5), unseen);
           grip.position.set(n / 2, P.at[1] + 0.15, 0);
           var fb = new Buf(); fb.ring(0, P.at[1] + 0.012, 0, 0.5, 0.64, { r: 1, g: 1, b: 1 }, 36);
           var focus = new THREE.Mesh(fb.geometry(THREE), focusMat);
           focus.visible = false;
           g.add(grip, focus);
           g.userData = { p: p, ang: P.r, from: P.r, to: P.r, t: 1, focus: focus };
-          root.add(g); turners.push(g);
+          body.add(g); turners.push(g);
         });
         root.visible = false;
         sc.add(root);
-        return { L: L, root: root, turners: turners, rim: rim, k: k };
+        return { L: L, root: root, body: body, turners: turners, rim: rim, k: FIT[i].k, geo: geo, sides: b.sides };
       });
 
-      // the ball: red with a pale band, so its rolling shows
+      // the ball: red with a pale band, so its rolling shows. It stands on the diorama (load() moves it to the level's body)
       var bb = new Buf();
       bb.sphere(THREE, 0, 0, 0, BALL, function (y) { return Math.abs(y) < 0.28 ? tones.band : tones.ball; });
       var ball = new THREE.Mesh(bb.geometry(THREE, true), new THREE.MeshLambertMaterial({ vertexColors: true }));
       ball.renderOrder = 10;
-      // in See it the ball is drawn over everything (header); from anywhere else it takes its place in depth
-      var _look = new THREE.Vector3(), seeIn = new THREE.Vector3(-SEE[0], -SEE[1], -SEE[2]);
-      ball.onBeforeRender = function (r, s, cam) { ball.material.depthTest = cam.getWorldDirection(_look).dot(seeIn) < 0.9999995; };
-      sc.add(ball);
 
-      // the fade between levels: a sphere of the gallery's dark round everything, drawn last
-      var curtain = new THREE.Mesh(new THREE.SphereGeometry(DEEP * 0.8, 24, 16), new THREE.MeshBasicMaterial({ color: pal.gallery, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false }));
+      // the fade between levels (and between corners under reduced motion): a sphere of the gallery's dark round everything, drawn last
+      var curtain = new THREE.Mesh(new THREE.SphereGeometry(DEEP * 0.8, 24, 16), new THREE.MeshBasicMaterial({ color: pal.gallery, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
       curtain.renderOrder = 1000; curtain.visible = false;
       sc.add(curtain);
 
-      var st = { level: 0, rs: [], ball: null, done: LEVELS.map(function () { return false; }) };
-      var run = null;        // the ball rolling: { path, places, t, dur, goal }
+      var st = { level: 0, v: 0, rs: [], ball: null, done: LEVELS.map(function () { return false; }) };
+      var spin = { ang: 0, from: 0, to: 0, t: 1 };   // the diorama, in quarter turns clockwise seen from above
+      var run = null;        // the ball rolling: { path, t, s, dur }
       var sink = null;       // the ball settling into the cup: { t }
       var bump = null;       // the ball rocking where it can't roll: { t, side }
-      var swap = null;       // a change of level: { to, t, phase: "wait" | "out" | "in" }
-      var queued = false;    // Roll pressed while a piece was still turning
-      var grabbed = null;    // a piece under the pointer: { g, px, moved, base }
+      var swap = null;       // a change in the dark: { act, t, phase: "wait" | "out" | "in" }
+      var queued = false;    // Roll pressed while something was still turning
+      var later = 0;         // a turn of the diorama pressed while it couldn't turn
+      var held = null;       // a drag: { g (the blue piece it began on, or null), px, moved, base }
       var msg = '', ui = {}, proof = null;
       var _p = new THREE.Vector3(), _axis = new THREE.Vector3(), _q = new THREE.Quaternion();
       function lv() { return levels[st.level]; }
       function ease(k) { return 1 - Math.pow(1 - k, 3); }
       function easeBoth(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
       function turnerOf(p) { return lv().turners.filter(function (g) { return g.userData.p === p; })[0] || null; }
-      function turning() { return lv().turners.some(function (g) { return g.userData.t < 1; }); }
+      function dragging() { return !!held && held.moved > 8; }
+      function settled() { return spin.t >= 1 && !dragging(); }
+      function turning() { return !settled() || lv().turners.some(function (g) { return g.userData.t < 1; }); }
       function locked() { return !!(run || sink || swap); }
 
-      // the middle of a tile's top in the scene, with its piece wherever its turn has got to
+      // the middle of a tile's top on the diorama (the body's coordinates), with its piece wherever its turn has got to
       function topOf(p, t, out) {
-        var L = lv().L, P = L.pieces[p], g = P.turn ? turnerOf(p) : null;
-        if (g) { var a = -g.userData.ang * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), T = P.tiles[t]; out.set(g.position.x + T[0] * c + T[1] * s, P.at[1], g.position.z - T[0] * s + T[1] * c); }
-        else out.set(P.at[0] + P.tiles[t][0] + 0.5, P.at[1], P.at[2] + P.tiles[t][1] + 0.5);
-        return out.multiplyScalar(lv().k).add(lv().root.position);
+        var P = lv().L.pieces[p], g = P.turn ? turnerOf(p) : null, T = P.tiles[t];
+        if (!g) return out.set(P.at[0] + T[0] + 0.5, P.at[1], P.at[2] + T[1] + 0.5);
+        var a = g.userData.ang * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+        return out.set(g.position.x + T[0] * c - T[1] * s, P.at[1], g.position.z + T[0] * s + T[1] * c);
       }
       function placeBall() {
-        var k = lv().k;
-        ball.scale.setScalar(k);
+        // over everything only at rest at a corner, on a tile in plain sight (or rolling: every tile it crosses is)
+        ball.material.depthTest = !(settled() && (run || plain(board(lv().L, st.rs, st.v), st.ball.p, st.ball.t)));
         if (run) {
           var n = run.path.length - 1, s = n * easeBoth(Math.min(1, run.t)), i = Math.min(n - 1, Math.floor(s)), f = s - i;
           var side = run.path[i + 1].side, on = f < 0.5 ? i : i + 1, off = f < 0.5 ? f : f - 1;
           topOf(run.path[on].p, run.path[on].t, _p);
-          ball.position.set(_p.x + DX[side] * off * k, _p.y + BALL * k, _p.z + DZ[side] * off * k);
+          ball.position.set(_p.x + DX[side] * off, _p.y + BALL, _p.z + DZ[side] * off);
           var moved = s - run.s; run.s = s;
           ball.quaternion.premultiply(_q.setFromAxisAngle(_axis.set(DZ[side], 0, -DX[side]), moved / BALL));
           return;
         }
         topOf(st.ball.p, st.ball.t, _p);
-        ball.position.set(_p.x, _p.y + BALL * k, _p.z);
-        if (bump) { var o = Math.sin(Math.PI * Math.min(1, bump.t)) * 0.1 * k; ball.position.x += DX[bump.side] * o; ball.position.z += DZ[bump.side] * o; }
-        if (won(lv().L, st.ball)) ball.position.y -= 0.1 * k * (sink ? ease(Math.min(1, sink.t)) : 1);
+        ball.position.set(_p.x, _p.y + BALL, _p.z);
+        if (bump) { var o = Math.sin(Math.PI * Math.min(1, bump.t)) * 0.1; ball.position.x += DX[bump.side] * o; ball.position.z += DZ[bump.side] * o; }
+        if (won(lv().L, st.ball)) ball.position.y -= 0.1 * (sink ? ease(Math.min(1, sink.t)) : 1);
       }
       function placePieces() { lv().turners.forEach(function (g) { g.rotation.y = -g.userData.ang * Math.PI / 2; }); }
+      function placeAll() {
+        var o = lv(), a = -spin.ang * Math.PI / 2;
+        if (o.root.rotation.y !== a || o.shown !== spin.ang) { o.root.rotation.y = a; o.shown = spin.ang; shade(o.geo, o.sides, spin.ang); }
+        placePieces(); placeBall();
+      }
       function cupLit(on) { lv().rim.material.color.copy(on ? pal.glow : tones.rim); }
 
       function load(i) {
         var s0 = startOf(LEVELS[i]);
-        st.level = i; st.rs = s0.rs; st.ball = s0.ball;
-        run = sink = bump = null; queued = false; grabbed = null; msg = '';
+        st.level = i; st.v = s0.v; st.rs = s0.rs; st.ball = s0.ball;
+        run = sink = bump = null; queued = false; later = 0; held = null; msg = '';
+        spin.ang = spin.from = spin.to = s0.v; spin.t = 1;
         levels.forEach(function (o, j) { o.root.visible = j === i; });
+        lv().body.add(ball);
         lv().turners.forEach(function (g) { var u = g.userData; u.ang = u.from = u.to = st.rs[u.p]; u.t = 1; });
         ball.quaternion.identity();
         cupLit(false);
-        placePieces(); placeBall(); refresh();
+        placeAll(); refresh();
       }
       function refresh() {
         // (once the Level control is there it says which level this is)
@@ -516,19 +545,30 @@
         if (ui.levels) ui.levels.forEach(function (b, j) { b.setAttribute('aria-pressed', j === st.level ? 'true' : 'false'); });
       }
       function say(text) { msg = text; refresh(); }
+      function dark(act, wait) { swap = { act: act, t: 0, phase: wait ? 'wait' : 'out' }; }
 
-      // a quarter turn (dir 1: clockwise seen from above), carrying the ball if it's on the piece
+      // the diorama on to the corner n quarter turns clockwise from the nearest one (0: settling there after a drag)
+      function spinBy(n) {
+        if (locked()) { later = n; return; }
+        var to = (held || spin.t >= 1 ? Math.round(spin.ang) : spin.to) + n;
+        bump = null; if (((to % 4) + 4) % 4 !== st.v) say('');
+        function there() { st.v = ((to % 4) + 4) % 4; }
+        if (sctx.reduced()) { if (n) dark(function () { there(); spin.ang = spin.from = spin.to = to; spin.t = 1; placeAll(); }); return; }
+        there();
+        spin.from = spin.ang; spin.to = to; spin.t = Math.abs(to - spin.ang) < 1e-6 ? 1 : 0;
+      }
+      // a quarter turn of a blue piece (dir 1: clockwise seen from above), carrying the ball if it's on it
       function turn(g, dir) {
         if (locked() || !g) return false;
         var u = g.userData;
         st.rs[u.p] = (st.rs[u.p] + dir + 4) % 4;
         u.from = u.ang; u.to += dir; u.t = 0;
-        if (sctx.reduced()) { u.ang = u.to; u.t = 1; placePieces(); placeBall(); }
+        if (sctx.reduced()) { u.ang = u.to; u.t = 1; placeAll(); }
         bump = null; say('');
         return true;
       }
       function rollNow() {
-        var L = lv().L, path = roll(L, st.rs, st.ball);
+        var L = lv().L, path = roll(L, st.rs, st.v, st.ball);
         queued = false; bump = null;
         if (path.length < 2) {
           if (won(L, st.ball)) return;
@@ -554,6 +594,7 @@
       function arrive() {
         run = null;
         if (!won(lv().L, st.ball)) { placeBall(); say('The track stops here'); return; }
+        later = 0;
         if (sctx.reduced()) { cupLit(true); placeBall(); finish(); }
         else sink = { t: 0 };
       }
@@ -562,24 +603,30 @@
         var first = !sctx.isSolved();
         st.done[st.level] = true;
         say('In the cup!');
-        if (first && st.level + 1 < LEVELS.length) swap = { to: st.level + 1, t: 0, phase: 'wait' };
+        if (first && st.level + 1 < LEVELS.length) dark(load.bind(null, st.level + 1), true);
         else if (first && st.done.every(Boolean)) sctx.solve();
       }
       function goTo(i) {
-        if (i === st.level && !won(lv().L, st.ball) && st.rs.join() === startOf(lv().L).rs.join() && st.ball.from < 0) return;
-        if (run || sink) { run = sink = null; }
-        swap = { to: i, t: 0, phase: 'out' };
+        var s0 = startOf(lv().L);
+        if (i === st.level && st.v === s0.v && !won(lv().L, st.ball) && st.rs.join() === s0.rs.join() && st.ball.from < 0) return;
+        run = sink = null;
+        dark(load.bind(null, i));
       }
 
+      function button(word, fn) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn alt'; b.textContent = word;
+        b.addEventListener('click', fn);
+        return b;
+      }
       function showControls() {
         var el = ui.el;
         if (!el) return;
-        var had = el.contains(document.activeElement);   // solving rebuilds the row: the keyboard stays on Roll
+        var had = Array.prototype.indexOf.call(el.children, document.activeElement);   // solving rebuilds the row: the keyboard stays on its button
         el.textContent = '';
-        var btn = document.createElement('button');
-        btn.type = 'button'; btn.className = 'btn alt'; btn.textContent = 'Roll';
-        btn.addEventListener('click', onRoll);
-        el.appendChild(btn);
+        el.appendChild(button('Roll', onRoll));
+        el.appendChild(button('Turn left', function () { spinBy(1); }));
+        el.appendChild(button('Turn right', function () { spinBy(-1); }));
         ui.levels = null;
         if (sctx.isSolved()) {   // every level is done: any of them again
           var box = document.createElement('div'), name = document.createElement('span'), seg = document.createElement('div');
@@ -599,25 +646,39 @@
         ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
         el.appendChild(ui.read);
         el.hidden = false;
-        if (had) btn.focus({ preventScroll: true });
+        if (had >= 0 && had < 3) el.children[had].focus({ preventScroll: true });
         refresh();
       }
 
       load(0);
 
+      // a drag, wherever it began, turns the diorama with the pointer: its near side goes the way the pointer does
+      function pull(dx, dy) {
+        held.px += dx; held.moved += Math.abs(dx) + Math.abs(dy);
+        if (!dragging() || locked() || sctx.reduced()) return;
+        spin.ang = spin.from = spin.to = held.base - held.px / DRAG; spin.t = 1;
+        placeAll();
+      }
+      function letGo() {
+        var h = held;
+        if (!h) return;
+        if (h.moved <= 8) { held = null; if (h.g) turn(h.g, 1); else if (spin.ang !== Math.round(spin.ang)) spinBy(0); return; }   // a tap or a click: the piece, a quarter turn clockwise
+        if (sctx.reduced()) { held = null; spinBy(Math.max(-1, Math.min(1, Math.round(-h.px / DRAG * 1.5)))); return; }
+        spinBy(0); held = null;
+      }
+
       return {
         pieces: function () { return lv().turners; },
         update: function (dt) {
-          var busy = false;
           lv().turners.forEach(function (g) {
             var u = g.userData;
             if (u.t >= 1) return;
             u.t = Math.min(1, u.t + dt / TURN);
             u.ang = u.from + (u.to - u.from) * ease(u.t);
-            if (u.t < 1) busy = true;
           });
-          placePieces();
-          if (queued && !busy && !grabbed) rollNow();
+          if (spin.t < 1) { spin.t = Math.min(1, spin.t + dt / SPIN); spin.ang = spin.t < 1 ? spin.from + (spin.to - spin.from) * ease(spin.t) : spin.to; }
+          if (later && !locked()) { var n = later; later = 0; spinBy(n); }
+          if (queued && !turning() && !held && !locked()) rollNow();
           if (run) { run.t += dt / run.dur; if (run.t >= 1) { run.t = 1; placeBall(); arrive(); } }
           if (sink) { sink.t += dt / 0.3; if (sink.t >= 0.5) cupLit(true); if (sink.t >= 1) { placeBall(); finish(); } }
           if (bump) { bump.t += dt / 0.3; if (bump.t >= 1) bump = null; }
@@ -626,69 +687,62 @@
             if (swap.phase === 'wait' && swap.t >= 0.9) { swap.phase = 'out'; swap.t = 0; }
             if (swap.phase === 'out') {
               curtain.visible = true; curtain.material.opacity = Math.min(1, swap.t / 0.15);
-              if (swap.t >= 0.15) { load(swap.to); swap.phase = 'in'; swap.t = 0; curtain.material.opacity = 1; }
+              if (swap.t >= 0.15) { swap.act(); swap.phase = 'in'; swap.t = 0; curtain.material.opacity = 1; }
             } else if (swap.phase === 'in') {
               curtain.material.opacity = 1 - Math.min(1, swap.t / 0.35);
               if (swap.t >= 0.35) { curtain.visible = false; swap = null; }
             }
           }
-          placeBall();
+          placeAll();
         },
         controls: function (el) { ui = { el: el }; showControls(); },
         solved: function () { showControls(); },
         grab: function (g) {
           if (locked()) return false;
-          grabbed = { g: g, px: 0, moved: 0, base: g.userData.to };
+          held = { g: g, px: 0, moved: 0, base: spin.ang };
           return true;
         },
-        // a drag turns the piece with the pointer: its near side goes the way the pointer does
         drag: function (dx, dy, view, g) {
-          if (!g || !grabbed || grabbed.g !== g) return;
-          grabbed.px += dx; grabbed.moved += Math.abs(dx) + Math.abs(dy);
-          if (grabbed.moved <= 8) return;
-          var u = g.userData;
-          u.ang = grabbed.base - Math.max(-2, Math.min(2, grabbed.px / 90)); u.from = u.to = u.ang; u.t = 1;
-          placePieces(); placeBall();
+          if (!held) { if (g || locked()) return; held = { g: null, px: 0, moved: 0, base: spin.ang }; }
+          pull(dx, dy);
         },
-        drop: function (g) {
-          var gr = grabbed, u = g.userData;
-          grabbed = null;
-          if (!gr || gr.g !== g) return;
-          if (gr.moved <= 8) { turn(g, 1); return; }   // a tap or a click: a quarter turn clockwise
-          var to = Math.round(u.ang), d = to - gr.base;
-          st.rs[u.p] = (((st.rs[u.p] + d) % 4) + 4) % 4;
-          u.from = u.ang; u.to = to; u.t = sctx.reduced() ? 1 : 0;
-          if (u.t === 1) { u.ang = to; placePieces(); placeBall(); }
-          if (d) { bump = null; say(''); }
-        },
+        drop: letGo,
+        released: letGo,
         focus: function (g) { levels.forEach(function (o) { o.turners.forEach(function (x) { x.userData.focus.visible = x === g; }); }); },
         key: function (code, view, g) {
           if (code === 'Space' || code === 'Enter') { onRoll(); return true; }
-          if (g && (code === 'ArrowRight' || code === 'ArrowLeft')) { turn(g, code === 'ArrowRight' ? 1 : -1); return true; }
-          return false;
+          if (code !== 'ArrowRight' && code !== 'ArrowLeft') return false;
+          var dir = code === 'ArrowRight' ? -1 : 1;
+          if (g) turn(g, dir); else spinBy(dir);
+          return true;
         },
-        // everything comes to rest where it was going; the level and the pieces stay as they are
+        // everything comes to rest where it was going; the level, the corner and the pieces stay as they are
         leave: function () {
-          grabbed = null; queued = false; bump = null;
+          if (held) { spinBy(0); held = null; }
+          queued = false; later = 0; bump = null;
           lv().turners.forEach(function (g) { var u = g.userData; u.ang = u.to; u.t = 1; });
+          spin.ang = spin.from = spin.to = st.v; spin.t = 1;
           if (run) { run = null; if (won(lv().L, st.ball)) { cupLit(true); finish(); } else say('The track stops here'); }
           if (sink) { cupLit(true); finish(); }
-          if (swap) { if (swap.phase !== 'in') load(swap.to); swap = null; curtain.visible = false; }
-          placePieces(); placeBall();
+          if (swap) { if (swap.phase !== 'in') swap.act(); swap = null; curtain.visible = false; }
+          placeAll();
           ui = {};
         },
         // for scripted checks: the state, where things are in the space, and each level's proof
         debug: function () {
           var L = lv().L, v = new THREE.Vector3();
-          function at(p, t) { topOf(p, t, v); return [v.x, v.y, v.z]; }
+          lv().root.updateWorldMatrix(true, true);
+          function out(p) { return lv().body.localToWorld(p).toArray(); }
+          function at(p, t) { return out(topOf(p, t, v)); }
           if (!proof) proof = LEVELS.map(prove);
+          var b = board(L, st.rs, st.v);
           return {
-            level: st.level, levels: LEVELS.length, rs: st.rs.slice(), ball: { p: st.ball.p, t: st.ball.t, from: st.ball.from }, done: st.done.slice(), solved: sctx.isSolved(),
-            busy: locked() || turning(), rolling: !!run, swapping: !!swap, msg: msg, won: won(L, st.ball),
-            ballAt: ball.position.toArray(), ballOnTop: !ball.material.depthTest, cup: at(L.goal[0], L.goal[1]), start: at(L.start[0], L.start[1]),
+            level: st.level, levels: LEVELS.length, view: st.v, ang: spin.ang, rs: st.rs.slice(), ball: { p: st.ball.p, t: st.ball.t, from: st.ball.from }, done: st.done.slice(), solved: sctx.isSolved(),
+            busy: locked() || turning(), rolling: !!run, swapping: !!swap, dark: curtain.visible ? curtain.material.opacity : 0, msg: msg, won: won(L, st.ball),
+            ballAt: out(v.copy(ball.position)), ballOnTop: !ball.material.depthTest, cup: at(L.goal[0], L.goal[1]), start: at(L.start[0], L.start[1]),
             turners: lv().turners.map(function (g) { var P = L.pieces[g.userData.p]; return { p: g.userData.p, r: st.rs[g.userData.p], pivot: at(g.userData.p, 0), tip: at(g.userData.p, P.tiles.length - 1), focus: g.userData.focus.visible }; }),
-            tiles: L.pieces.map(function (P, p) { return P.tiles.map(function (T, t) { var q = place(L, st.rs, p, t); return { at: at(p, t), cell: [q.a, q.b], y: q.y }; }); }),
-            corners: cornersOf(L).map(function (q) { var f = FIT[st.level]; return [(q[0] - f.c[0]) * f.k, (q[1] - f.c[1]) * f.k, (q[2] - f.c[2]) * f.k]; }),
+            tiles: L.pieces.map(function (P, p) { return P.tiles.map(function (T, t) { var q = b.tiles.filter(function (o) { return o.p === p && o.t === t; })[0]; return { at: at(p, t), cell: [q.a, q.b], y: q.y, hidden: q.cov }; }); }),
+            corners: cornersOf(L).map(function (q) { return out(v.fromArray(q)); }),
             scale: lv().k, see: SEE, far: FAR, gap: GAP, proof: proof
           };
         }
