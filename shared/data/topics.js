@@ -149,6 +149,8 @@ window.APPSYCH_TOPICS = (function () {
   var SOCIAL = ["attribution", "attitudes", "social-influence", "groups"];
   var PERSONALITY = ["personality-psychodynamic", "personality-trait"];
   var LEARNING = ["classical-conditioning", "operant-conditioning", "social-cognitive-learning"];
+  var CLINICAL = ["defining-disorders", "schizophrenia", "mood-disorders", "anxiety", "dissociative-trauma-eating",
+                  "personality-disorders", "therapies", "biological-treatments"];
 
   var units = [
     { id: "perspectives-methods", name: "Perspectives & Research Methods",
@@ -162,27 +164,26 @@ window.APPSYCH_TOPICS = (function () {
     { id: "learning", name: "Learning", groups: LEARNING },
     { id: "development", name: "Development", groups: DEV },
     { id: "intelligence-development", name: "Intelligence & Development", groups: ["intelligence"].concat(DEV) },
-    // DC Intro: no Social Contexts of Development
+    // DC Intro: no Social Contexts of Development, and language comes right after intelligence
     { id: "intelligence-development-identity", name: "Intelligence & Development",
-      groups: ["intelligence", "development-themes", "physical-development", "cognitive-development", "language", "attachment", "identity"] },
+      groups: ["intelligence", "language", "development-themes", "physical-development", "cognitive-development", "attachment", "identity"] },
     { id: "social-personality", name: "Social Psychology & Personality", groups: SOCIAL.concat(PERSONALITY) },
     { id: "personality-social", name: "Personality & Social Psychology", groups: PERSONALITY.concat(SOCIAL) },
     { id: "personality", name: "Personality", groups: PERSONALITY },
-    // DC Intro: heredity is with personality, so its Neuroscience and Personality units differ
+    // Neuroscience without heredity
     { id: "neuroscience-brain", name: "Neuroscience",
       groups: ["neurons", "neurotransmitters", "drugs", "brain-structures", "brain-research", "sleep"] },
-    // DC Intro: no Psychoactive Drugs, Biases in Research or Sampling Methods
+    // DC Intro: heredity is in its Unit E, and there is no Psychoactive Drugs, Biases in Research or Sampling Methods
     { id: "neuroscience-brain-sleep", name: "Neuroscience",
       groups: ["neurons", "neurotransmitters", "brain-structures", "brain-research", "sleep"] },
     { id: "perspectives-methods-ethics", name: "Perspectives & Research Methods",
       groups: ["perspectives", "research-methods", "experimental-design", "statistics", "ethics"] },
-    { id: "personality-social-heredity", name: "Personality & Social Psychology",
-      groups: ["personality-trait", "heredity", "personality-psychodynamic"].concat(SOCIAL) },
+    // DC Intro: personality (with heredity), social and clinical psychology in one unit
+    { id: "personality-social-clinical", name: "Personality, Social & Clinical Psychology",
+      groups: ["personality-trait", "heredity", "personality-psychodynamic"].concat(SOCIAL, CLINICAL) },
     { id: "social", name: "Social Psychology", groups: SOCIAL },
     { id: "mes", name: "Positive Psychology (MES)", groups: ["motivation", "emotion", "stress", "positive-psychology"] },
-    { id: "clinical", name: "Clinical Psychology",
-      groups: ["defining-disorders", "schizophrenia", "mood-disorders", "anxiety", "dissociative-trauma-eating",
-               "personality-disorders", "therapies", "biological-treatments"] },
+    { id: "clinical", name: "Clinical Psychology", groups: CLINICAL },
     // DC Lifespan
     { id: "life-foundations", name: "Foundations & Prenatal",
       groups: ["life-perspective", "life-research-methods", "life-heredity", "life-prenatal", "life-birth"] },
@@ -205,7 +206,7 @@ window.APPSYCH_TOPICS = (function () {
     { id: "ap", name: "AP", offered: true, units: ["perspectives-methods", "neuroscience", "sensation-perception", "cognition",
       "learning", "development", "social-personality", "mes", "clinical"] },
     { id: "dc-intro", name: "DC Intro", offered: false, units: ["perspectives-methods-ethics", "neuroscience-brain-sleep", "learning-cognition",
-      "intelligence-development-identity", "personality-social-heredity", "clinical"] },
+      "intelligence-development-identity", "personality-social-clinical"] },
     { id: "dc-life", name: "DC Lifespan", offered: false, units: ["life-foundations", "life-infancy",
       "life-early-middle-childhood", "life-adolescence-emerging", "life-adulthood-aging"] },
     { id: "reg", name: "On-Level", offered: false, units: ["personality", "perspectives-methods", "development", "neuroscience",
