@@ -46,7 +46,7 @@ window.APPSYCH_QUESTIONS = [
       "Psychology studies both behavior and mental processes, so thoughts and feelings are part of the field, not outside it.",
       "Psychologists do study mental processes scientifically, using reaction times, ratings, and brain scans; that isn't why obvious ideas need testing.",
       "Correct: findings feel obvious once known, but some common-sense beliefs turn out to be false, so psychology tests them scientifically.",
-      "Common sense isn't tied to any one perspective, and every perspective in psychology relies on testing ideas with research."
+      "Common sense isn't tied to any one perspective, and some psychologists still use psychodynamic ideas. This also doesn't explain why obvious ideas need testing."
     ]
   },
   {
@@ -1119,7 +1119,7 @@ window.APPSYCH_QUESTIONS = [
     choices: ["median", "mean", "range", "standard deviation"],
     answer: 0,
     choiceRefs: ["median", "mean", "range", "standard-deviation"],
-    hint: "Ask which measure would change a lot if one of the millionaires moved away.",
+    hint: "Ask which measure would barely change if one of the millionaires moved away.",
     explanation: "The three very high incomes pull the mean far above what most households earn. The median is the middle income, so it stays close to what a typical household earns.",
     feedback: [
       "Correct: the median is the middle value, so a few extreme incomes don't pull it away from typical households.",
