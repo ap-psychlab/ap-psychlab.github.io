@@ -292,11 +292,11 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-theory-1",
-    status: "draft",
+    status: "active",
     term: "theory",
     ced: ["0.2"], groups: ["research-methods"],
     difficulty: 3,
-    stem: "After reviewing many studies showing that people remember more when practice is spread out, Dr. Lin proposes a broad explanation of why spacing helps memory. She then predicts that students who take weekly quizzes will score higher on a final exam than students who take one review quiz. Dr. Lin's broad explanation and her specific prediction are best described as",
+    stem: "After reviewing dozens of experiments, Dr. Lin argues that spacing out practice helps memory because each return to the material makes the brain retrieve it again. If she is right, she says, students who take weekly quizzes will outscore students who take one review quiz on the final exam. Dr. Lin's argument about retrieval and her statement about the quizzes are best described as",
     choices: [
       "a theory and a hypothesis, respectively",
       "a hypothesis and a theory, respectively",
@@ -892,21 +892,21 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-research-confederates-1",
-    status: "draft",
+    status: "active",
     term: "research-confederate",
     ced: ["0.3", "0.7"], groups: ["experimental-design", "ethics"],
-    difficulty: 1,
-    stem: "In a study on helping behavior, a man who appears to be another participant drops a stack of papers in the hallway, and researchers record whether the real participant stops to help. The man actually works for the researchers. He is best described as",
-    choices: ["a member of the control group", "a research confederate", "the dependent variable", "a placebo"],
+    difficulty: 2,
+    stem: "In Dr. Silva's study of helping behavior, each participant fills out forms next to a man holding a stack of papers. After exactly two minutes, the man drops the papers, and a hidden camera records whether the participant helps pick them up. The same man does this with all 60 participants. He is best described as",
+    choices: ["a member of the control group", "a research confederate", "a member of the experimental group", "a confounding variable"],
     answer: 1,
-    choiceRefs: ["control-group", "research-confederate", "dependent-variable", "placebo"],
-    hint: "Notice that the man is pretending to be something he isn't.",
-    explanation: "The man poses as a participant but secretly works for the researchers. That makes him a research confederate, and his role involves deception.",
+    choiceRefs: ["control-group", "research-confederate", "experimental-group", "confounding-variable"],
+    hint: "Ask how he knows exactly when to drop the papers, 60 times in a row.",
+    explanation: "The man drops the same papers at the same moment for every participant, so he must be following Dr. Silva's instructions. Someone who secretly works with the researcher is a research confederate.",
     feedback: [
-      "The control group is made up of real participants who don't receive the treatment, but this man works for the researchers.",
-      "Correct: a confederate pretends to be a participant while secretly working for the researcher, often as part of a deception.",
-      "The dependent variable is whether the real participant helps, which is what researchers measure.",
-      "A placebo is an inactive treatment, like a sugar pill, given to a control group; it isn't a person in the study."
+      "A control group is made up of participants who don't get the treatment. This man isn't being studied; the people beside him are.",
+      "Correct: he acts on cue for every participant, so he is secretly working with the researcher.",
+      "An experimental group is made up of participants who get the treatment. This man's behavior is planned, and no one is measuring it.",
+      "A confounding variable differs between groups and could affect the results. The man does the same thing with every participant."
     ]
   },
 
@@ -1111,24 +1111,19 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-median-1",
-    status: "draft",
+    status: "active",
     term: "median",
     ced: ["0.5"], groups: ["statistics"],
     difficulty: 2,
     stem: "A town of 300 households includes three households that each earn over $5 million a year. Most households earn between $45,000 and $70,000. A reporter wants one number that best represents a typical household's income. The reporter should use the",
-    choices: [
-      "median, because the few extreme incomes barely affect it",
-      "mean, because it includes every household's income",
-      "range, because it shows the full spread of incomes",
-      "standard deviation, because it shows how far incomes are from the mean"
-    ],
+    choices: ["median", "mean", "range", "standard deviation"],
     answer: 0,
     choiceRefs: ["median", "mean", "range", "standard-deviation"],
     hint: "Ask which measure would change a lot if one of the millionaires moved away.",
     explanation: "The three very high incomes pull the mean far above what most households earn. The median is the middle income, so it stays close to what a typical household earns.",
     feedback: [
       "Correct: the median is the middle value, so a few extreme incomes don't pull it away from typical households.",
-      "Including every income is the problem here: three multimillion-dollar incomes pull the mean far above what most households earn.",
+      "The mean uses every income, so three multimillion-dollar incomes pull it far above what most households earn.",
       "The range describes spread, not a typical value, and it would be huge here because of the extreme incomes.",
       "Standard deviation describes how spread out incomes are, not what a typical household earns."
     ]
@@ -1706,16 +1701,16 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-convenience-sampling-1",
-    status: "draft",
+    status: "active",
     term: "convenience-sampling",
     ced: ["0.6"], groups: ["sampling"],
     difficulty: 1,
-    stem: "For a class project on teen sleep habits, Mia surveys the 28 students in her own first-period class because they are the easiest people for her to reach. Mia's method of choosing participants is",
+    stem: "For a class project on teen sleep habits, Mia surveys all 28 students in her own first-period class. Mia's method of choosing participants is",
     choices: ["convenience sampling", "random sampling", "random assignment", "a case study"],
     answer: 0,
     choiceRefs: ["convenience-sampling", "random-sampling", "random-assignment", "case-study"],
     hint: "Ask whether every teen had an equal chance of being picked.",
-    explanation: "Mia chose participants because they were easy to reach, not by giving every teen an equal chance. That is convenience sampling, and her class may not represent teens in general.",
+    explanation: "Mia surveyed a group she already sees every day, not one in which every teen had an equal chance. That is convenience sampling, and her class may not represent teens in general.",
     feedback: [
       "Correct: Mia chose the people who were easiest for her to reach, which is convenience sampling.",
       "Random sampling gives every member of the population an equal chance of being chosen; most teens had no chance here.",
@@ -1750,21 +1745,21 @@ window.APPSYCH_QUESTIONS = [
   // ethics
   {
     id: "q-institutional-review-1",
-    status: "draft",
+    status: "active",
     term: "institutional-review",
     ced: ["0.7"], groups: ["ethics"],
-    difficulty: 1,
-    stem: "Before Dr. Abara can begin a study in which participants receive mild electric shocks, her university requires a committee to examine her procedures and decide whether the risks are acceptable. This requirement is an example of",
-    choices: ["debriefing", "informed consent", "confidentiality", "institutional review"],
+    difficulty: 2,
+    stem: "Dr. Abara plans a study in which participants receive mild electric shocks. Before she can recruit anyone, she sends her plan to a group at her university that includes professors, a nurse, and a lawyer. They tell her to lower the strongest shock. This step is an example of",
+    choices: ["peer review", "informed consent", "confidentiality", "institutional review"],
     answer: 3,
-    choiceRefs: ["debriefing", "informed-consent", "confidentiality", "institutional-review"],
+    choiceRefs: ["peer-review", "informed-consent", "confidentiality", "institutional-review"],
     hint: "Notice who is making the decision and when it happens.",
-    explanation: "A committee reviews the study's procedures before it begins to protect participants' rights and welfare. That is institutional review.",
+    explanation: "A committee looks over the plan before the study begins, to protect the people who will take part. That is institutional review.",
     feedback: [
-      "Debriefing happens after a study, when participants learn its true purpose; this review happens before the study begins.",
-      "Informed consent comes from participants agreeing to take part; here a committee, not the participants, makes the decision.",
-      "Confidentiality means keeping participants' information private, not having a committee approve procedures.",
-      "Correct: a committee examining the procedures and risks before the study begins is institutional review."
+      "In peer review, experts in the field evaluate a finished study before it's published; here the study hasn't started.",
+      "Informed consent comes from participants agreeing to take part; no one has been recruited yet.",
+      "Confidentiality means keeping participants' information private; this group is judging the study's risks.",
+      "Correct: a committee checked the plan for risks to participants before the study could begin."
     ]
   },
   {
