@@ -9577,5 +9577,1069 @@ window.APPSYCH_QUESTIONS = [
       "Amnesia can affect them too. Losing memories from before an injury is retrograde amnesia.",
       "Correct: ordinary forgetting happens to everyone, for reasons such as interference or the passing of time."
     ]
+  },
+
+  // ===== Learning =====
+  // classical-conditioning
+  {
+    id: "q-behaviorist-1",
+    status: "draft",
+    term: "behaviorist",
+    ced: ["3.7.A.1"], groups: ["classical-conditioning"],
+    difficulty: 2,
+    stem: "Dr. Aguirre, a strict behaviorist, is editing a student's report. One sentence reads, \"The rats pressed the lever because they remembered the food and hoped for more.\" Which revision would she most likely prefer?",
+    choices: [
+      "The rats pressed the lever because they expected that food would follow.",
+      "The rats pressed the lever because of urges that they weren't aware of.",
+      "The rats pressed the lever more often after presses were followed by food.",
+      "The rats pressed the lever after they pictured where the food was kept."
+    ],
+    answer: 2,
+    choiceRefs: ["cognitive-perspective", "psychodynamic-perspective", "behaviorist", "cognitive-map"],
+    hint: "Ask which parts of each sentence someone watching the rats could actually see.",
+    explanation: "Strict behaviorists describe what can be observed and leave out mental processes. \"Remembered\" and \"hoped\" describe the rats' minds, so Dr. Aguirre would want only the lever presses and what followed them.",
+    feedback: [
+      "An expectation is a mental process. A psychologist with a cognitive approach might like this version, but a strict behaviorist leaves such processes out.",
+      "Unconscious urges belong to the psychodynamic perspective. They can't be observed, so a strict behaviorist wouldn't use them.",
+      "Correct: this version sticks to what anyone could observe, the presses and the food, and leaves out what the rats might be thinking.",
+      "A mental picture can't be seen from outside. Someone who studies cognitive maps might write this, but a strict behaviorist wouldn't."
+    ]
+  },
+  {
+    id: "q-classical-conditioning-1",
+    status: "draft",
+    term: "classical-conditioning",
+    ced: ["3.7.A.2"], groups: ["classical-conditioning"],
+    difficulty: 1,
+    stem: "Which of the following best illustrates classical conditioning?",
+    choices: [
+      "Hearing an ice cream truck's song makes a girl's mouth water.",
+      "Getting laughs for a joke leads a boy to tell it more often.",
+      "Getting a speeding ticket leads a driver to slow down.",
+      "Watching her aunt knit leads a girl to hold the needles the same way."
+    ],
+    answer: 0,
+    choiceRefs: ["classical-conditioning", "positive-reinforcement", "positive-punishment", "modeling"],
+    hint: "For each example, ask whether the reaction is something the person chooses to do.",
+    explanation: "A song has no natural power to make a mouth water. It gained that power by being paired with ice cream. The other examples depend on consequences or on copying someone.",
+    feedback: [
+      "Correct: the song has come before ice cream so often that it now sets off an automatic response by itself.",
+      "This is operant conditioning: telling the joke became more frequent because of the laughs that followed it.",
+      "This is operant conditioning: speeding became less frequent because of the ticket that followed it.",
+      "This is modeling: she copies what she saw another person do. No signal has come to set off an automatic response."
+    ]
+  },
+  {
+    id: "q-association-1",
+    status: "draft",
+    term: "association",
+    ced: ["3.7.A.2"], groups: ["classical-conditioning"],
+    difficulty: 3,
+    stem: "In Dr. Bassett's study, a blue square on a screen is always followed by a sudden loud noise. A yellow circle never is. By the end, volunteers flinch at the blue square before the noise comes. Which added finding would best show that they learned an association between the square and the noise, rather than just becoming jumpy?",
+    choices: [
+      "They flinch just as much at the yellow circle.",
+      "They flinch whenever they hear the loud noise.",
+      "They flinch less at the noise by the end of the study.",
+      "They don't flinch at the yellow circle."
+    ],
+    answer: 3,
+    choiceRefs: [null, "unconditioned-response", "habituation", "association"],
+    hint: "Think about what a person who was simply on edge would do when any shape appeared.",
+    explanation: "Only the square was followed by the noise. If volunteers flinch at the square but not at the circle, their reaction must come from the link between the square and the noise, not from being jumpy in general.",
+    feedback: [
+      "Flinching at both shapes would suggest that they were jumpy in general, since only the square was ever linked with the noise.",
+      "People flinch at a sudden loud noise without any learning, so this says nothing about a link with the square.",
+      "A weaker reaction to a repeated noise is habituation. It doesn't show that the square became linked with the noise.",
+      "Correct: if they were just jumpy, any shape would make them flinch. Flinching only at the square shows that they linked it with the noise."
+    ]
+  },
+  {
+    id: "q-acquisition-1",
+    status: "draft",
+    term: "acquisition",
+    ced: ["3.7.A.2"], groups: ["classical-conditioning"],
+    difficulty: 4,
+    stem: "Dr. Chowdhury played a tone just before each of 60 gentle puffs of air to volunteers' eyes. The graph shows how often they blinked at the tone before the puff arrived. During which part of the study was acquisition happening fastest?",
+    figure: {
+      type: "line",
+      title: "Blinking at the tone during the study",
+      alt: "Line graph of blinking at the tone. It rises from 3% to 10% over the first 10 pairings, then to 48% at 20, 68% at 30, 77% at 40, and 80% at 50 and 60.",
+      x: { label: "Pairings of tone and air so far", min: 0, max: 60, step: 10 },
+      y: { label: "Blinked at the tone (%)", min: 0, max: 100, step: 20 },
+      series: [
+        { name: "Volunteers", points: [[0, 3], [10, 10], [20, 48], [30, 68], [40, 77], [50, 80], [60, 80]] }
+      ]
+    },
+    choices: ["Pairings 1 to 10", "Pairings 11 to 20", "Pairings 31 to 40", "Pairings 51 to 60"],
+    answer: 1,
+    choiceRefs: [null, null, null, null],
+    shuffle: false,
+    hint: "Look for where the response is changing the most, not where it is the highest.",
+    explanation: "During acquisition, the response to the tone grows stronger with each pairing. The line climbs most steeply between 10 and 20 pairings, from 10% to 48%, so that is when learning was fastest.",
+    feedback: [
+      "Acquisition had begun, but blinking rose only from 3% to 10%. The gain over the next ten pairings was much larger.",
+      "Correct: blinking at the tone rose from 10% to 48% here, the largest gain on the graph, so the association was growing fastest.",
+      "Blinking rose from 68% to 77% here, a much smaller gain than earlier in the study.",
+      "Blinking was at its highest here, 80%, but it had stopped rising. A flat line means that little new learning was taking place."
+    ]
+  },
+  {
+    id: "q-associative-learning-1",
+    status: "draft",
+    term: "associative-learning",
+    ced: ["3.7.A.2"], groups: ["classical-conditioning"],
+    difficulty: 3,
+    stem: "Tyrell's cat drools when it hears a can being opened, because that sound has always come just before its dinner. His dog rings a small bell by the door, because ringing it gets someone to let the dog out. Which type of learning have both pets shown?",
+    choices: ["Associative learning", "Classical conditioning", "Operant conditioning", "Habituation"],
+    answer: 0,
+    choiceRefs: ["associative-learning", "classical-conditioning", "operant-conditioning", "habituation"],
+    hint: "Name what each pet learned, and then ask which choice covers both.",
+    explanation: "The cat learned that one stimulus (the can) signals another (dinner). The dog learned that a behavior (ringing the bell) leads to a consequence (going out). Both learned that two events go together.",
+    feedback: [
+      "Correct: the cat linked two stimuli, and the dog linked a behavior with its consequence. Associative learning includes both kinds of link.",
+      "This fits only the cat, which drools at a sound that signals food. The dog's bell ringing is a behavior learned from its consequence.",
+      "This fits only the dog, whose bell ringing pays off. The cat's drooling is an automatic response to a signal, not a behavior that earns something.",
+      "Habituation is a weaker and weaker response to something repeated. Both pets learned to respond, not to stop responding."
+    ]
+  },
+  {
+    id: "q-unconditioned-stimulus-1",
+    status: "draft",
+    term: "unconditioned-stimulus",
+    ced: ["3.7.A.2.i"], groups: ["classical-conditioning"],
+    difficulty: 2,
+    stem: "At the frozen food warehouse where Hamza works, a buzzer always sounds just before a rush of icy air makes him shiver. After a few weeks, he starts to shiver as soon as he hears the buzzer. What is the unconditioned stimulus?",
+    choices: ["The buzzer", "Shivering in the icy air", "The icy air", "Shivering at the buzzer"],
+    answer: 2,
+    choiceRefs: ["conditioned-stimulus", "unconditioned-response", "unconditioned-stimulus", "conditioned-response"],
+    hint: "Ask what would have made Hamza shiver on his very first day.",
+    explanation: "Icy air makes anyone shiver, with no learning needed. The buzzer made Hamza shiver only after it had been paired with the air.",
+    feedback: [
+      "The buzzer is the conditioned stimulus. It made Hamza shiver only after it had come before the cold air many times.",
+      "Shivering in the cold is the unconditioned response. It is a reaction, not the thing that causes the reaction.",
+      "Correct: cold air makes people shiver without any learning.",
+      "Shivering at the buzzer is the conditioned response, the reaction that Hamza learned."
+    ]
+  },
+  {
+    id: "q-unconditioned-response-1",
+    status: "draft",
+    term: "unconditioned-response",
+    ced: ["3.7.A.2.i"], groups: ["classical-conditioning"],
+    difficulty: 3,
+    stem: "Dr. Ghosh has paired a tone with a puff of air to a volunteer's eye 50 times. On the next trial, she records these events:\n0.0 seconds: the tone plays\n0.3 seconds: the volunteer blinks\n0.5 seconds: a puff of air hits the eye\n0.6 seconds: the volunteer blinks again\nWhich event is the unconditioned response?",
+    choices: ["The tone at 0.0 seconds", "The blink at 0.3 seconds", "The puff of air at 0.5 seconds", "The blink at 0.6 seconds"],
+    answer: 3,
+    choiceRefs: ["conditioned-stimulus", "conditioned-response", "unconditioned-stimulus", "unconditioned-response"],
+    shuffle: false,
+    hint: "Work out what set off each blink.",
+    explanation: "The two blinks look alike, but they have different causes. The one at 0.3 seconds is a learned reaction to the tone. The one at 0.6 seconds is the natural reaction to the puff of air at 0.5 seconds.",
+    feedback: [
+      "The tone is the conditioned stimulus. It comes to cause a blink only because it has been paired with the air.",
+      "This blink comes before the air does, so the tone set it off. That makes it the conditioned response, which had to be learned.",
+      "The puff is the unconditioned stimulus. It causes a natural reaction, but it isn't the reaction.",
+      "Correct: this blink comes right after the puff of air, which makes people blink without any learning."
+    ]
+  },
+  {
+    id: "q-conditioned-response-1",
+    status: "draft",
+    term: "conditioned-response",
+    ced: ["3.7.A.2.i"], groups: ["classical-conditioning"],
+    difficulty: 2,
+    stem: "Pilar hums the same tune just before each time she feeds her newborn. The baby has always started to suck when the bottle touches his lips. After two weeks, he makes sucking motions as soon as Pilar hums, before the bottle comes near. The sucking motions that the humming sets off are",
+    choices: ["an unconditioned response", "a conditioned response", "a conditioned stimulus", "an unconditioned stimulus"],
+    answer: 1,
+    choiceRefs: ["unconditioned-response", "conditioned-response", "conditioned-stimulus", "unconditioned-stimulus"],
+    hint: "Ask whether a newborn would react this way to humming on his first day.",
+    explanation: "Humming doesn't naturally make a baby suck. It gained that power by coming just before the bottle, so sucking at the humming is a learned reaction to a learned signal.",
+    feedback: [
+      "Sucking when the bottle touches his lips is unlearned. Sucking at the sound of humming happens only because of what he has learned.",
+      "Correct: the baby sucks at the sound of humming only because humming has come before the bottle so many times.",
+      "The humming is the conditioned stimulus. The sucking motions are the baby's reaction to it.",
+      "The bottle touching his lips is the unconditioned stimulus. The sucking motions are a reaction, not a trigger."
+    ]
+  },
+  {
+    id: "q-conditioned-stimulus-1",
+    status: "draft",
+    term: "conditioned-stimulus",
+    ced: ["3.7.A.2.i"], groups: ["classical-conditioning"],
+    difficulty: 3,
+    stem: "Lemon juice on the tongue makes people's mouths water. Dr. Ito wants to use the juice to classically condition her volunteers so that their mouths water at something new. Which of the following would work best as the conditioned stimulus?",
+    choices: [
+      "A drop of vinegar that makes their mouths water right away",
+      "The saliva that they make when they taste the lemon juice",
+      "A soft tone that has no effect on their saliva at first",
+      "A small prize that they get whenever their mouths water"
+    ],
+    answer: 2,
+    choiceRefs: ["unconditioned-stimulus", "unconditioned-response", "conditioned-stimulus", "positive-reinforcement"],
+    hint: "Think about what this stimulus should do to volunteers before the training starts.",
+    explanation: "A conditioned stimulus has to start out neutral and gain its power by being paired with something that already works. The tone does nothing to saliva at first, so Dr. Ito can tell whether the pairings with lemon juice changed that.",
+    feedback: [
+      "Vinegar causes the response without any learning, so it would be another unconditioned stimulus, like the lemon juice.",
+      "Saliva made in response to lemon juice is the unconditioned response. It is what she measures, not a signal to pair with the juice.",
+      "Correct: the tone starts out neutral, so if mouths water at it after it is paired with lemon juice, the pairing must be the reason.",
+      "A prize that follows a response is a consequence, as in operant conditioning. A conditioned stimulus has to come before the response."
+    ]
+  },
+  {
+    id: "q-extinction-1",
+    status: "draft",
+    term: "extinction",
+    ced: ["3.7.A.2.iii"], groups: ["classical-conditioning"],
+    difficulty: 2,
+    stem: "Whenever the printer near Viktor's desk beeped, its heavy drawer banged shut a second later and made him jump. Soon he was jumping at the beep. Now the drawer has been fixed and closes silently, but the printer still beeps dozens of times a day. What will most likely happen?",
+    choices: [
+      "He will stop jumping the first time that no bang follows.",
+      "He will jump less and less at the beep until he stops.",
+      "He will jump at the beep for as long as he works there.",
+      "He will begin to jump at phones and other quiet sounds."
+    ],
+    answer: 1,
+    choiceRefs: [null, "extinction", null, "stimulus-generalization"],
+    hint: "Think about what the beep used to signal and whether it still does.",
+    explanation: "Viktor jumps at the beep because it signaled a bang. Now the beep comes dozens of times a day with no bang, so his learned reaction should gradually weaken and disappear.",
+    feedback: [
+      "A learned reaction usually fades over many trials. One beep without a bang isn't likely to end it.",
+      "Correct: the beep now comes again and again without the bang, so the learned reaction fades over time.",
+      "A conditioned response lasts only if the pairing continues at least some of the time. The bang never follows the beep anymore.",
+      "Reacting to similar sounds would be stimulus generalization. Nothing here would make his reaction spread now that the bangs have ended."
+    ]
+  },
+  {
+    id: "q-spontaneous-recovery-1",
+    status: "draft",
+    term: "spontaneous-recovery",
+    ced: ["3.7.A.2.iii"], groups: ["classical-conditioning"],
+    difficulty: 3,
+    stem: "In Part P of a study, Dr. Sakamoto played a tone before each puff of air to volunteers' eyes. In Parts Q and R, she played the tone with no puffs. Two weeks passed between Sessions 8 and 9. Based on the graph, which concept best explains the result in Session 9?",
+    figure: {
+      type: "line",
+      title: "Blinking at the tone in each session",
+      alt: "Line graph of blinking at the tone. In Part P it rises from 20% to 88%. In Part Q it falls from 70% to 4%. In Part R it starts at 42% in Session 9 and falls to 3% by Session 11.",
+      x: { label: "Session", min: 0, max: 12, step: 1 },
+      y: { label: "Blinked at the tone (%)", min: 0, max: 100, step: 20 },
+      series: [
+        { name: "Volunteers", points: [[1, 20], [2, 55], [3, 80], [4, 88], [5, 70], [6, 38], [7, 15], [8, 4], [9, 42], [10, 17], [11, 3]] }
+      ],
+      regions: [{ from: 0.5, to: 4.5, text: "Part P" }, { from: 4.5, to: 8.5, text: "Part Q" }, { from: 8.5, to: 11.5, text: "Part R" }]
+    },
+    choices: ["Acquisition", "Extinction", "Spontaneous recovery", "Stimulus generalization"],
+    answer: 2,
+    choiceRefs: ["acquisition", "extinction", "spontaneous-recovery", "stimulus-generalization"],
+    hint: "Compare Session 9 with Session 8, and ask what happened in between.",
+    explanation: "By Session 8, volunteers had almost stopped blinking at the tone (4%). After two weeks off, the same tone made them blink again 42% of the time, even though it had not been paired with air again.",
+    feedback: [
+      "Acquisition is the rise in Part P, when the tone was paired with air. No puffs came in Part R, so nothing new was being learned.",
+      "Extinction is the drop from 70% to 4% in Part Q. In Session 9, blinking went up, to 42%.",
+      "Correct: blinking had dropped to 4% by Session 8, but after two weeks of rest, with no new puffs, it came back to 42%.",
+      "Generalization is responding to a stimulus that is similar to the original. The same tone was used in all three parts."
+    ]
+  },
+  {
+    id: "q-stimulus-discrimination-1",
+    status: "draft",
+    term: "stimulus-discrimination",
+    ced: ["3.7.A.2.iv"], groups: ["classical-conditioning"],
+    difficulty: 3,
+    stem: "Freya's thermometer gives a high beep when she turns it on, just before she takes her cat's temperature. After many checks, the cat tenses up whenever it hears that beep. It doesn't tense up at the slightly lower beep of her microwave, which nothing unpleasant has ever followed. The cat's reactions to the two beeps best illustrate",
+    choices: ["stimulus generalization", "stimulus discrimination", "reinforcement discrimination", "higher-order conditioning"],
+    answer: 1,
+    choiceRefs: ["stimulus-generalization", "stimulus-discrimination", "reinforcement-discrimination", "higher-order-conditioning"],
+    hint: "Compare how the cat reacts to the two similar sounds.",
+    explanation: "The two beeps are similar, but only the thermometer's has come with something unpleasant. The cat has learned to react to that beep and not to the microwave's.",
+    feedback: [
+      "Generalization would be tensing up at the microwave too, because its beep sounds similar. The cat does the opposite.",
+      "Correct: the cat reacts to the beep that has signaled something unpleasant and not to a similar one that hasn't.",
+      "That is learning where a behavior pays off. The cat's tension is an automatic response to a signal, not a behavior that earns something.",
+      "That would take a new signal paired with the thermometer's beep. The microwave has never been paired with it."
+    ]
+  },
+  {
+    id: "q-stimulus-generalization-1",
+    status: "draft",
+    term: "stimulus-generalization",
+    ced: ["3.7.A.2.iv"], groups: ["classical-conditioning"],
+    difficulty: 3,
+    stem: "Omar has been stung by wasps twice, and now his heart races whenever one flies near him. His heart also races near hoverflies, harmless insects with the same yellow and black stripes. It stays calm near moths and beetles. Which concept best explains his reaction to hoverflies?",
+    choices: ["Stimulus discrimination", "Higher-order conditioning", "Spontaneous recovery", "Stimulus generalization"],
+    answer: 3,
+    choiceRefs: ["stimulus-discrimination", "higher-order-conditioning", "spontaneous-recovery", "stimulus-generalization"],
+    hint: "Ask what hoverflies have in common with the insects that stung him.",
+    explanation: "Hoverflies have never hurt Omar, but their stripes make them look like wasps. A learned response often spreads to things that resemble the original stimulus.",
+    feedback: [
+      "This fits his calm reaction to moths and beetles, which he tells apart from wasps. He isn't telling hoverflies apart from wasps.",
+      "This would require hoverflies to have been paired with wasps. Omar reacts because the two look alike.",
+      "This is the return of a learned response that had faded. Omar's fear has never gone away.",
+      "Correct: hoverflies look like wasps, so his learned fear of wasps spreads to them."
+    ]
+  },
+  {
+    id: "q-higher-order-conditioning-1",
+    status: "draft",
+    term: "higher-order-conditioning",
+    ced: ["3.7.A.2.v"], groups: ["classical-conditioning"],
+    difficulty: 4,
+    stem: "When Roman was a child, a certain jingle always played just before he got sour candy, and the jingle came to make his mouth water. Now a phone app shows him a blue star just before it plays the jingle, with no candy. Soon the star alone makes his mouth water. What role did the jingle play in his learning about the star?",
+    choices: [
+      "It took the place of an unconditioned stimulus.",
+      "It was a neutral stimulus that had no effect yet.",
+      "It reinforced him for looking at the star.",
+      "It was so similar to the star that his response spread."
+    ],
+    answer: 0,
+    choiceRefs: ["higher-order-conditioning", null, "positive-reinforcement", "stimulus-generalization"],
+    hint: "Think about what the jingle could already do before the star ever appeared.",
+    explanation: "This is higher-order conditioning. The jingle had become a conditioned stimulus in childhood. When the star was paired with it, the jingle did the job that the sour candy had done the first time.",
+    feedback: [
+      "Correct: the jingle already made his mouth water, so pairing the star with it worked much as pairing the star with candy would have.",
+      "The jingle was neutral only before it was paired with candy. By the time the star appeared, it already made his mouth water.",
+      "Reinforcement makes a voluntary behavior more frequent. What changed was an automatic response, his mouth watering at the star.",
+      "That would be stimulus generalization, but a sound and a picture of a star aren't alike. The star was paired with the jingle."
+    ]
+  },
+  {
+    id: "q-counterconditioning-1",
+    status: "draft",
+    term: "counterconditioning",
+    ced: ["3.7.A.3"], groups: ["classical-conditioning"],
+    difficulty: 3,
+    stem: "Milos, 3, was startled by the roar of the vacuum cleaner. Now he cries whenever he sees it, even when it is off. Which of the following plans uses counterconditioning to help him?",
+    choices: [
+      "Bringing it into the room, turned off, while he enjoys his favorite snack",
+      "Leaving it in plain sight, turned off, day after day until he stops crying",
+      "Taking away one of his toys each time he cries when he sees it",
+      "Having him watch his older cousin calmly use it to clean a rug"
+    ],
+    answer: 0,
+    choiceRefs: ["counterconditioning", "extinction", "negative-punishment", "modeling"],
+    hint: "More than one plan might make him cry less. Ask what else each plan would change.",
+    explanation: "Milos has learned to fear the sight of the vacuum. Pairing that sight with a snack he loves brings out a pleasant feeling that can't easily happen along with fear and can take its place.",
+    feedback: [
+      "Correct: the snack brings a pleasant feeling that competes with fear, so that feeling can take the fear's place when he sees the vacuum.",
+      "This could weaken his fear through extinction, since he sees the vacuum without the roar. But it adds no new response to take the fear's place.",
+      "This is meant as negative punishment. It might reduce his crying, but it wouldn't replace his fear with a better feeling.",
+      "This uses modeling. It shows him how someone else acts, but it doesn't pair the vacuum with a pleasant feeling of his own."
+    ]
+  },
+  {
+    id: "q-taste-aversion-1",
+    status: "draft",
+    term: "taste-aversion",
+    ced: ["3.7.A.4"], groups: ["classical-conditioning"],
+    difficulty: 1,
+    stem: "On a ferry, Ilse ate dried mango for the first time. Two hours later, rough waves made her throw up. She knows that the waves were to blame, but now even the smell of mango turns her stomach. Which concept best explains her reaction to mango?",
+    choices: ["Sensory adaptation", "Habituation", "Vicarious conditioning", "Taste aversion"],
+    answer: 3,
+    choiceRefs: ["sensory-adaptation", "habituation", "vicarious-conditioning", "taste-aversion"],
+    hint: "Think about what happened a few hours after she ate the mango.",
+    explanation: "Ilse got sick after eating a new food, and now that food disgusts her. This kind of learning can happen even when the illness comes hours later and the person knows that the food didn't cause it.",
+    feedback: [
+      "Sensory adaptation would make a constant smell seem weaker. Ilse's reaction to mango has become stronger.",
+      "Habituation is reacting less to something that is repeated. Ilse has begun to react strongly to mango.",
+      "This is learning from what happens to someone else. Ilse got sick herself.",
+      "Correct: her body linked a new food with the illness that followed, even though she knows that the waves caused it."
+    ]
+  },
+  {
+    id: "q-one-trial-conditioning-1",
+    status: "draft",
+    term: "one-trial-conditioning",
+    ced: ["3.7.A.4"], groups: ["classical-conditioning"],
+    difficulty: 4,
+    stem: "Dr. Velez gave three groups of rats a sweet drink that was new to them. In two of the groups, a drug given afterward made them mildly queasy. A week later, she measured how much of the drink each rat chose to have:\nNever queasy: 20 milliliters\nQueasy after the drink once: 3 milliliters\nQueasy after the drink five times: 3 milliliters\nWhich concept do the results best support?",
+    choices: ["Biological preparedness", "Stimulus generalization", "One-trial conditioning", "Higher-order conditioning"],
+    answer: 2,
+    choiceRefs: ["biological-preparedness", "stimulus-generalization", "one-trial-conditioning", "higher-order-conditioning"],
+    hint: "Compare the last two groups, and think about what the extra four times added.",
+    explanation: "Rats that got queasy once avoided the drink just as much as rats that got queasy five times (3 milliliters each). A single pairing was enough, and more pairings didn't make the learning stronger.",
+    feedback: [
+      "Showing this would take a comparison of different cues, such as a taste and a sound. Here only the number of pairings changed.",
+      "This would be avoiding other drinks that taste similar. The rats were tested only on the original drink.",
+      "Correct: one pairing cut drinking from 20 to 3 milliliters, and four more pairings added nothing.",
+      "This would require pairing a new signal with the drink after the rats had learned to avoid it. No new signal was used."
+    ]
+  },
+  {
+    id: "q-biological-preparedness-1",
+    status: "draft",
+    term: "biological-preparedness",
+    ced: ["3.7.A.4"], groups: ["classical-conditioning"],
+    difficulty: 3,
+    stem: "Quail find food mainly by sight, and rats find it mainly by smell and taste. Dr. Oduya gave both kinds of animals water that was blue, tasted sour, and made them mildly queasy. Later, the quail avoided blue water, while the rats avoided sour water. Which concept best explains the difference?",
+    choices: ["Instinctive drift", "Biological preparedness", "Stimulus generalization", "Latent learning"],
+    answer: 1,
+    choiceRefs: ["instinctive-drift", "biological-preparedness", "stimulus-generalization", "latent-learning"],
+    hint: "Think about which cues matter most to each animal in the wild.",
+    explanation: "Both species had the same experience but learned different things. Quail, which rely on sight, linked the color with feeling ill, and rats, which rely on smell and taste, linked the flavor with it.",
+    feedback: [
+      "This is a trained animal slipping back into natural behaviors. No one trained these animals to perform anything.",
+      "Correct: each species most easily linked illness with the kind of cue that it depends on to find food.",
+      "This would be avoiding other drinks that are like the first one. It doesn't explain why the two species learned about different cues.",
+      "Latent learning stays hidden until there is a reason to show it. Both species showed what they had learned by avoiding the water."
+    ]
+  },
+  {
+    id: "q-habituation-1",
+    status: "draft",
+    term: "habituation",
+    ced: ["3.7.A.5"], groups: ["classical-conditioning"],
+    difficulty: 3,
+    stem: "When Kwame moves in above a bowling alley, he jumps at every crash of the pins. A month later, he no longer jumps. He says that each crash sounds just as loud and clear as it did on his first night. Which concept best explains the change?",
+    choices: ["Sensory adaptation", "Extinction", "Habituation", "Counterconditioning"],
+    answer: 2,
+    choiceRefs: ["sensory-adaptation", "extinction", "habituation", "counterconditioning"],
+    hint: "Decide whether his hearing or his reaction has changed.",
+    explanation: "The crashes sound the same to Kwame, so his senses haven't changed. What has faded is his reaction to a sound that he has now heard over and over.",
+    feedback: [
+      "With sensory adaptation, he would sense the sound less. Kwame says that it is just as loud and clear as ever.",
+      "Extinction weakens a learned response. Jumping at a sudden crash is natural, not something that Kwame learned from a signal.",
+      "Correct: he still hears each crash clearly, but he has stopped reacting to a sound that keeps repeating.",
+      "This would replace his jump with another response, such as relaxing, by pairing the crashes with something pleasant. Nothing was paired with them."
+    ]
+  },
+  // operant-conditioning
+  {
+    id: "q-operant-conditioning-1",
+    status: "draft",
+    term: "operant-conditioning",
+    ced: ["3.8.A.1"], groups: ["operant-conditioning"],
+    difficulty: 4,
+    stem: "Dr. Hollis is planning two studies with parrots. Both will use a bell and sunflower seeds, but one will use operant conditioning and the other will use classical conditioning. How should the two procedures differ?",
+    choices: [
+      "Only in the operant study should the bell ring before the seeds arrive.",
+      "Only in the classical study should the parrots get seeds every time.",
+      "Only in the classical study should the parrots learn to link two events.",
+      "Only in the operant study should a parrot have to act to get the seeds."
+    ],
+    answer: 3,
+    choiceRefs: ["classical-conditioning", "continuous-reinforcement", "associative-learning", "operant-conditioning"],
+    hint: "Ask what makes the seeds arrive in each study.",
+    explanation: "The bell and the seeds can appear in both studies. What matters is what the seeds depend on: something the parrot does (operant) or only the bell that comes before them (classical).",
+    feedback: [
+      "This is backward. In the classical study, the bell has to come before the seeds so that it can become a signal for them.",
+      "How often seeds come doesn't separate the two. An operant study can also give seeds every time, as in continuous reinforcement.",
+      "Both kinds of conditioning are associative learning. The operant study would link a behavior with a consequence.",
+      "Correct: in operant conditioning, seeds are a consequence of behavior. In classical conditioning, they follow the bell no matter what the parrot does."
+    ]
+  },
+  {
+    id: "q-law-of-effect-1",
+    status: "draft",
+    term: "law-of-effect",
+    ced: ["3.8.A.1"], groups: ["operant-conditioning"],
+    difficulty: 1,
+    stem: "At his first comedy shows, Desmond tries three kinds of jokes. His puns get boos, his sports jokes get silence, and his stories about his family get loud laughter. Based on the law of effect, how will his act most likely change over the next few months?",
+    choices: [
+      "He will tell more puns as the crowd gets used to them.",
+      "He will tell more family stories and fewer puns.",
+      "He will tell more sports jokes, since no one boos them.",
+      "He will keep telling all three kinds equally often."
+    ],
+    answer: 1,
+    choiceRefs: ["habituation", "law-of-effect", null, null],
+    hint: "Match each kind of joke with what followed it.",
+    explanation: "The law of effect says that consequences shape what we repeat. Laughter is pleasant and boos are unpleasant, so Desmond's stories should become more frequent and his puns less frequent.",
+    feedback: [
+      "Boos are an unpleasant consequence, so the law of effect predicts fewer puns, whatever the crowd may get used to.",
+      "Correct: laughter should make the stories more likely, and boos should make the puns less likely.",
+      "Silence isn't a pleasant consequence. The law of effect predicts an increase in what is followed by something pleasant, such as laughter.",
+      "This would mean that the crowd's reactions had no effect. The law of effect says that consequences change how often a behavior occurs."
+    ]
+  },
+  {
+    id: "q-positive-reinforcement-1",
+    status: "draft",
+    term: "positive-reinforcement",
+    ced: ["3.8.A.2"], groups: ["operant-conditioning"],
+    difficulty: 3,
+    stem: "Beau, 5, gets little attention at dinner while his parents talk about work. One night he makes a silly noise, and both parents turn and tell him to stop. They do this every time, and over the next few weeks he makes more and more silly noises. For Beau, his parents' comments are acting as",
+    choices: ["positive reinforcement", "positive punishment", "negative reinforcement", "negative punishment"],
+    answer: 0,
+    choiceRefs: ["positive-reinforcement", "positive-punishment", "negative-reinforcement", "negative-punishment"],
+    hint: "Go by what happened to the noises, not by what his parents intended.",
+    explanation: "What counts is the effect on behavior. The comments gave Beau attention that he otherwise lacked, and he made more silly noises, so something added made the behavior more frequent.",
+    feedback: [
+      "Correct: the comments add attention, which Beau rarely gets at dinner, and his silly noises become more frequent.",
+      "His parents may mean to punish him, but punishment makes a behavior less frequent. Beau's silly noises increased.",
+      "Negative reinforcement also makes a behavior more frequent, but by taking away something unpleasant. Here, attention was added.",
+      "Negative punishment takes away something pleasant and makes a behavior less frequent. Beau gained attention, and the noises increased."
+    ]
+  },
+  {
+    id: "q-negative-reinforcement-1",
+    status: "draft",
+    term: "negative-reinforcement",
+    ced: ["3.8.A.2"], groups: ["operant-conditioning"],
+    difficulty: 2,
+    stem: "The teenager upstairs plays drums late at night. When Sunita taps on her ceiling with a broom, the drumming stops for the night. She now taps sooner and more often than she used to. Which process best explains the change in Sunita's behavior?",
+    choices: ["Positive reinforcement", "Positive punishment", "Negative punishment", "Negative reinforcement"],
+    answer: 3,
+    choiceRefs: ["positive-reinforcement", "positive-punishment", "negative-punishment", "negative-reinforcement"],
+    hint: "Ask whether Sunita taps more or less now, and what each tap adds or takes away.",
+    explanation: "Each time Sunita taps, an unpleasant noise ends, and she has come to tap more often. Taking away something unpleasant has made her behavior more likely.",
+    feedback: [
+      "Positive reinforcement also makes a behavior more frequent, but by adding something pleasant. Tapping takes the noise away.",
+      "Positive punishment would make Sunita tap less often by adding something unpleasant. Her tapping increased.",
+      "Something is taken away here, but it is unpleasant, and Sunita taps more. Negative punishment takes away something pleasant and reduces a behavior.",
+      "Correct: tapping takes away the unpleasant drumming, and Sunita now taps more often."
+    ]
+  },
+  {
+    id: "q-positive-punishment-1",
+    status: "draft",
+    term: "positive-punishment",
+    ced: ["3.8.A.2"], groups: ["operant-conditioning"],
+    difficulty: 5,
+    stem: "Ms. Forsythe tried a different plan for lateness in each of four classes and counted weekly late arrivals:\nClass W: late students write an extra paragraph (12 before, 4 during)\nClass X: late students lose free time (11 before, 5 during)\nClass Y: late students get a private talk with her (9 before, 15 during)\nClass Z: students who are on time skip a homework problem (13 before, 6 during)\nWhich class's results show positive punishment of lateness?",
+    choices: ["Class W", "Class X", "Class Y", "Class Z"],
+    answer: 0,
+    choiceRefs: ["positive-punishment", "negative-punishment", "positive-reinforcement", "negative-reinforcement"],
+    shuffle: false,
+    hint: "For each class, ask what was added or taken away after a late arrival and whether lateness went down.",
+    explanation: "Positive punishment has two parts: something is added after a behavior, and the behavior becomes less frequent. In Class W, a paragraph was added and lateness dropped from 12 to 4. In Class Y, something was added but lateness rose.",
+    feedback: [
+      "Correct: extra writing was added after lateness, and lateness fell from 12 to 4.",
+      "Lateness fell from 11 to 5, but free time was taken away. That is negative punishment.",
+      "A talk was added, but lateness rose from 9 to 15, so the talks reinforced it. Punishment makes a behavior less frequent.",
+      "Being on time was rewarded by taking away a homework problem, which is negative reinforcement of being on time."
+    ]
+  },
+  {
+    id: "q-negative-punishment-1",
+    status: "draft",
+    term: "negative-punishment",
+    ced: ["3.8.A.2"], groups: ["operant-conditioning"],
+    difficulty: 2,
+    stem: "Dev's pet ferret nips his fingers when they play tug with a toy. Dev starts putting the toy away for a few minutes after every nip. Within two weeks, the ferret hardly ever nips. Which process best explains the change in the ferret's behavior?",
+    choices: ["Positive punishment", "Negative reinforcement", "Negative punishment", "Positive reinforcement"],
+    answer: 2,
+    choiceRefs: ["positive-punishment", "negative-reinforcement", "negative-punishment", "positive-reinforcement"],
+    hint: "Decide whether nipping went up or down, and whether Dev gave or took something.",
+    explanation: "After every nip, the game of tug ended for a few minutes, and the ferret came to nip less. Taking away something pleasant made the behavior less likely.",
+    feedback: [
+      "Positive punishment also makes a behavior less frequent, but by adding something unpleasant. Dev took away a toy.",
+      "Something was taken away, but it was pleasant, and nipping decreased. Negative reinforcement takes away something unpleasant and increases a behavior.",
+      "Correct: each nip made something the ferret enjoys go away, and nipping became less frequent.",
+      "Positive reinforcement adds something pleasant and makes a behavior more frequent. The ferret lost its game and nipped less."
+    ]
+  },
+  {
+    id: "q-primary-reinforcer-1",
+    status: "draft",
+    term: "primary-reinforcer",
+    ced: ["3.8.A.2"], groups: ["operant-conditioning"],
+    difficulty: 3,
+    stem: "Which of the following best illustrates the use of a primary reinforcer?",
+    choices: [
+      "A boy does more chores because each one earns a token to trade for pizza.",
+      "A puppy comes when called more often because its owner says, \"Good dog!\"",
+      "A chilly lizard presses a switch more often because it turns on a heat lamp.",
+      "A salesperson makes more calls because each sale brings a cash bonus."
+    ],
+    answer: 2,
+    choiceRefs: ["secondary-reinforcer", "secondary-reinforcer", "primary-reinforcer", "secondary-reinforcer"],
+    hint: "Ask which reinforcer would work even for an animal that had never come across it before.",
+    explanation: "The lizard needs warmth to survive, so the heat lamp is reinforcing from the start. Tokens, praise, and money work only after someone has learned what they lead to.",
+    feedback: [
+      "Pizza is a primary reinforcer, but the boy is given tokens. They have value only because he has learned what they can buy.",
+      "Praise is a secondary reinforcer. The words mean something to the puppy only because they have come with treats or petting.",
+      "Correct: warmth meets a biological need, so it is reinforcing without any learning.",
+      "Money is a secondary reinforcer. Its value comes from learning what it can be exchanged for."
+    ]
+  },
+  {
+    id: "q-secondary-reinforcer-1",
+    status: "draft",
+    term: "secondary-reinforcer",
+    ced: ["3.8.A.2"], groups: ["operant-conditioning"],
+    difficulty: 3,
+    stem: "Dr. Prasad trains sea lions by giving them fish. She wants the sound of a whistle to work as a secondary reinforcer, so that she can reward a trick from far away. What should she do first?",
+    choices: [
+      "Blow the whistle by itself until the sea lions ignore it",
+      "Blow the whistle just before giving a fish, many times",
+      "Check that untrained sea lions already enjoy the whistle",
+      "Stop giving fish, and blow the whistle after each trick"
+    ],
+    answer: 1,
+    choiceRefs: ["habituation", "secondary-reinforcer", "primary-reinforcer", "extinction"],
+    hint: "Think about how a sound that means nothing to an animal could come to be worth working for.",
+    explanation: "At first, a whistle is just a noise. If it comes just before fish again and again, it takes on some of the value of fish and can then reward a trick by itself.",
+    feedback: [
+      "Getting them to ignore the sound is habituation. A whistle that means nothing to them couldn't reward a trick.",
+      "Correct: the whistle gains its power to reinforce by being linked with fish, which the sea lions want without any learning.",
+      "If they enjoyed it with no training, it would work more like a primary reinforcer. A secondary reinforcer gets its value from learning.",
+      "A whistle that has never been linked with fish isn't a reward, so without fish the tricks would fade through extinction."
+    ]
+  },
+  {
+    id: "q-reinforcement-discrimination-1",
+    status: "draft",
+    term: "reinforcement-discrimination",
+    ced: ["3.8.A.2"], groups: ["operant-conditioning"],
+    difficulty: 2,
+    stem: "Elijah has two part-time jobs, and at first he told jokes at both. His boss at the bike shop always laughs, but his boss at the library never does. Now Elijah jokes every day at the bike shop and never at the library. Which concept best explains this pattern?",
+    choices: ["Reinforcement generalization", "Superstitious behavior", "Reinforcement discrimination", "Shaping"],
+    answer: 2,
+    choiceRefs: ["reinforcement-generalization", "superstitious-behavior", "reinforcement-discrimination", "shaping"],
+    hint: "Compare what joking gets him in each place.",
+    explanation: "Laughter reinforces joking at the bike shop but never at the library. Elijah has learned the difference and jokes only where it is reinforced.",
+    feedback: [
+      "This would be joking at the library too, because it is also a job. Elijah has learned to treat the two places differently.",
+      "This is repeating something that only happened to come before a reward. Elijah's jokes really do cause his boss's laughter.",
+      "Correct: Elijah has learned where joking pays off, and he does it only there.",
+      "Shaping builds a new behavior by reinforcing small steps toward it. Elijah already knew how to tell jokes."
+    ]
+  },
+  {
+    id: "q-reinforcement-generalization-1",
+    status: "draft",
+    term: "reinforcement-generalization",
+    ced: ["3.8.A.2"], groups: ["operant-conditioning"],
+    difficulty: 4,
+    stem: "In Dr. Yoon's program, 7-year-olds earned praise for sharing crayons in art class, and they began to share them more. She now wants to find out whether the program led to reinforcement generalization. What should she measure next?",
+    choices: [
+      "How often they share crayons in art class once the praise stops",
+      "How quickly they began to share crayons once the program started",
+      "How often classmates who only watched the program share crayons",
+      "How often they share balls at recess, where no one praises sharing"
+    ],
+    answer: 3,
+    choiceRefs: ["extinction", "acquisition", "vicarious-conditioning", "reinforcement-generalization"],
+    hint: "Think about where the behavior would have to show up for it to have spread.",
+    explanation: "Praise made sharing crayons in art class more frequent. To see whether the behavior carries over, Dr. Yoon has to look at a similar situation where it hasn't been praised, such as sharing balls at recess.",
+    feedback: [
+      "This would show whether sharing goes through extinction in the same situation, not whether it has spread to a new one.",
+      "This would show how fast the behavior was learned in art class. It says nothing about other situations.",
+      "This would test vicarious conditioning, learning from the praise that others received, not whether the praised children share in new situations.",
+      "Correct: more sharing in a similar situation, where sharing hasn't been praised, would show that the behavior spread."
+    ]
+  },
+  {
+    id: "q-shaping-1",
+    status: "draft",
+    term: "shaping",
+    ced: ["3.8.A.3"], groups: ["operant-conditioning"],
+    difficulty: 2,
+    stem: "Wyatt wants his cat to walk into its new carrier, which it has never done. Which of the following plans uses shaping?",
+    choices: [
+      "Waiting for the cat to go into the carrier by itself and then giving it a treat every time",
+      "Giving a treat for looking at the carrier, then only for touching it, then only for going in",
+      "Putting the cat in the carrier and letting it out as soon as it stops meowing for a while",
+      "Letting the cat watch from across the room as another cat walks in and lies down"
+    ],
+    answer: 1,
+    choiceRefs: ["continuous-reinforcement", "shaping", "negative-reinforcement", "modeling"],
+    hint: "Think about how to teach something that the cat doesn't do yet, so there is nothing to reward at first.",
+    explanation: "The cat never goes into the carrier, so there is no finished behavior to reward. Wyatt can reward looking, then touching, then going in, moving closer to the goal each time.",
+    feedback: [
+      "This is continuous reinforcement of the finished behavior. The cat may never go in by itself, and no smaller steps are rewarded.",
+      "Correct: each treat rewards a step that is a little closer to the goal, and earlier steps stop earning treats.",
+      "This reinforces being quiet by ending something unpleasant. It doesn't build up to walking in.",
+      "This uses modeling. The cat's own behavior isn't being reinforced at all."
+    ]
+  },
+  {
+    id: "q-instinctive-drift-1",
+    status: "draft",
+    term: "instinctive-drift",
+    ced: ["3.8.A.3"], groups: ["operant-conditioning"],
+    difficulty: 2,
+    stem: "Dr. Egan taught an otter to drop plastic rings into a basket, giving it a fish for each one. At first it worked quickly. Now it spends more and more time rolling the rings between its paws, as wild otters do with shellfish, although this delays its fish. Which concept best explains the change?",
+    choices: ["Instinctive drift", "Biological preparedness", "Superstitious behavior", "Extinction"],
+    answer: 0,
+    choiceRefs: ["instinctive-drift", "biological-preparedness", "superstitious-behavior", "extinction"],
+    hint: "Think about where the new behavior comes from.",
+    explanation: "The otter still earns fish, but it has slipped into rolling the rings the way that wild otters roll shellfish. Natural behaviors like this one limit what training can do.",
+    feedback: [
+      "Correct: the otter's natural way of handling food is taking over the trained behavior, even though it costs time.",
+      "This is learning some associations more easily than others. The otter learned the trick, but a natural behavior is now getting in the way.",
+      "This is repeating something because a reward happened to follow it. Rolling the rings delays the reward, and wild otters do it naturally.",
+      "Extinction happens when reinforcement stops. The otter still gets a fish for every ring that it drops in the basket."
+    ]
+  },
+  {
+    id: "q-superstitious-behavior-1",
+    status: "draft",
+    term: "superstitious-behavior",
+    ced: ["3.8.A.4"], groups: ["operant-conditioning"],
+    difficulty: 4,
+    stem: "An old copier often freezes and then starts again. Once, it started right after Hana tapped its lid twice, and she has tapped the lid ever since. A coworker calls this superstitious behavior. Which finding would best support the coworker?",
+    choices: [
+      "Hana taps the lid more often in weeks when the copier freezes more.",
+      "Others in the office tapped the lid after they saw Hana do it.",
+      "The copier starts again just as quickly when no one taps the lid.",
+      "Hana stops tapping the lid once the copier has been replaced."
+    ],
+    answer: 2,
+    choiceRefs: [null, "modeling", "superstitious-behavior", "extinction"],
+    hint: "Ask what has to be true about the link between the taps and the copier.",
+    explanation: "A superstitious behavior is reinforced by an outcome that it didn't cause. If the copier starts just as quickly without any taps, then Hana's tapping only happened to come first.",
+    feedback: [
+      "She would do this whether or not tapping works, so it doesn't show whether tapping causes the copier to start.",
+      "This would show modeling. People can copy a behavior that works as well as one that doesn't.",
+      "Correct: if tapping makes no difference, the copier's restart followed her taps only by chance.",
+      "She would stop either way, since the new copier doesn't freeze. This doesn't show whether tapping ever helped."
+    ]
+  },
+  {
+    id: "q-learned-helplessness-1",
+    status: "draft",
+    term: "learned-helplessness",
+    ced: ["3.8.A.4", "0.3"], groups: ["operant-conditioning", "stress", "experimental-design"],
+    difficulty: 5,
+    stem: "Dr. Mukherjee wants to show that mild learned helplessness, and not loud noise itself, affects how people do on puzzles later. Volunteers are randomly assigned to two groups. Group 1 hears bursts of noise and can end each one by pressing a button. What should Group 2 do before the puzzles?",
+    choices: [
+      "Sit in a quiet room, with a button that does nothing",
+      "Hear louder bursts of noise, with a button that ends each one",
+      "Hear more bursts of noise, with a button that does nothing",
+      "Hear the same amount of noise, with a button that does nothing"
+    ],
+    answer: 3,
+    choiceRefs: [null, null, "confounding-variable", "learned-helplessness"],
+    hint: "Think about what leads to learned helplessness, and make that the only difference between the groups.",
+    explanation: "Learned helplessness develops when people learn that nothing they do can control something unpleasant. If Group 2 gets the same noise as Group 1 but can't stop it, control is the only difference. If Group 2 then gives up on the puzzles sooner, learned helplessness is the likely reason, not the noise.",
+    feedback: [
+      "Without noise, Group 2 has nothing unpleasant to feel helpless about. The groups would also differ in noise, the very thing she wants to rule out.",
+      "Both groups would have control over the noise, so neither should learn to be helpless. This tests only whether louder noise matters.",
+      "Group 2 would lack control, but it would also hear more noise. Dr. Mukherjee couldn't tell which one affected the puzzles.",
+      "Correct: the noise is the same for both groups, but only Group 2 learns that nothing it does can stop it."
+    ]
+  },
+  {
+    id: "q-reinforcement-schedules-1",
+    status: "draft",
+    term: "reinforcement-schedules",
+    ced: ["3.8.A.5", "0.3"], groups: ["operant-conditioning", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Abbasi randomly assigns puppies to earn a small treat for every sit or for about one sit in four. Once all the puppies have learned to sit on command, the treats stop. He then counts how many more times each puppy sits. Which choice correctly identifies the variables?",
+    choices: [
+      "Independent: sits after the treats stop; dependent: reinforcement schedule",
+      "Independent: reinforcement schedule; dependent: sits after the treats stop",
+      "Independent: type of reinforcer; dependent: sits after the treats stop",
+      "Independent: reinforcement schedule; dependent: type of reinforcer"
+    ],
+    answer: 1,
+    choiceRefs: [null, "reinforcement-schedules", null, null],
+    hint: "Find what Dr. Abbasi makes different between the groups, and then find what he counts at the end.",
+    explanation: "The groups differ in how often a sit earns a treat (every time or about one time in four), so the schedule is the independent variable. The outcome he counts is how many times each puppy sits once the treats end.",
+    feedback: [
+      "This switches the two. The schedule is what he controls, and the number of sits is what he measures.",
+      "Correct: he sets how often sitting is reinforced and then measures how long sitting lasts without treats.",
+      "Both groups get the same reinforcer, a small treat. What differs is how often they get it.",
+      "The type of reinforcer is a small treat for every puppy, so it can't be what he measures."
+    ]
+  },
+  {
+    id: "q-continuous-reinforcement-1",
+    status: "draft",
+    term: "continuous-reinforcement",
+    ced: ["3.8.A.5.i"], groups: ["operant-conditioning"],
+    difficulty: 4,
+    stem: "For two years, the coffee machine at Vivian's office worked every time she pushed its button. Today no coffee came out, and she gave up after two tries. At home, her old radio turns on only some of the time, and she will push its button 20 times. Which of the following best explains why she gave up so quickly on the coffee machine?",
+    choices: [
+      "Pushing its button had always been reinforced, so the change was easy to notice.",
+      "Pushing its button had been reinforced only some of the time, so the habit was weak.",
+      "Pushing its button had been punished today, because no coffee came out.",
+      "Pushing its button had earned her coffee, a weaker reinforcer than music."
+    ],
+    answer: 0,
+    choiceRefs: ["continuous-reinforcement", "partial-reinforcement", "positive-punishment", null],
+    hint: "Compare how often each button had worked before.",
+    explanation: "The coffee machine had worked every time, so failure stood out at once, and her behavior faded fast. The radio often fails, so a few failures in a row don't tell her that it has stopped working.",
+    feedback: [
+      "Correct: after two years of coffee every time, two failures in a row were a clear sign that pushing no longer worked.",
+      "This describes her radio, not the coffee machine. Partial reinforcement also makes a behavior last longer, which is why she keeps trying the radio.",
+      "Nothing unpleasant was added, and nothing that she had was taken away. The usual reinforcer just didn't come.",
+      "Nothing suggests that Vivian likes music more. The clear difference is how often each button had worked in the past."
+    ]
+  },
+  {
+    id: "q-partial-reinforcement-1",
+    status: "draft",
+    term: "partial-reinforcement",
+    ced: ["3.8.A.5.ii"], groups: ["operant-conditioning"],
+    difficulty: 4,
+    stem: "Dr. Roth trained two groups of rats to press a lever. One group earned food for every press, and the other earned food for only some presses. Then he stopped giving food to both groups. Based on the graph, which group had been on partial reinforcement, and what shows this?",
+    figure: {
+      type: "line",
+      title: "Lever pressing after the food stopped",
+      alt: "Line graph of average lever presses over six sessions without food. Both groups start at 56. Group X falls slowly to 26. Group Y falls quickly, to 14 by Session 3 and 1 by Session 6.",
+      x: { label: "Session without food", min: 1, max: 6, step: 1 },
+      y: { label: "Average number of presses", min: 0, max: 60, step: 10 },
+      series: [
+        { name: "Group X", points: [[1, 56], [2, 50], [3, 43], [4, 37], [5, 31], [6, 26]] },
+        { name: "Group Y", points: [[1, 56], [2, 31], [3, 14], [4, 6], [5, 2], [6, 1]] }
+      ]
+    },
+    choices: [
+      "Group X, because it began by pressing more often than Group Y",
+      "Group Y, because it stopped pressing sooner after the food stopped",
+      "Group X, because it kept pressing longer after the food stopped",
+      "Group Y, because it learned to wait for the food to come back"
+    ],
+    answer: 2,
+    choiceRefs: [null, "continuous-reinforcement", "partial-reinforcement", null],
+    hint: "Think about which rats would find it harder to tell that the food had stopped.",
+    explanation: "Rats used to unrewarded presses take longer to stop when the food ends. Group X's pressing fell slowly, to 26 by Session 6, while Group Y's fell to 1, so Group X is the one that had earned food only some of the time.",
+    feedback: [
+      "The group is right, but the reason isn't. Both groups averaged 56 presses in the first session.",
+      "Group Y's pressing fell to 14 by Session 3. Such fast extinction is typical after continuous reinforcement.",
+      "Correct: Group X still averaged 26 presses in Session 6. Partial reinforcement makes a behavior more resistant to extinction.",
+      "Group Y's pressing fell almost to zero and never came back. The graph shows extinction, not waiting."
+    ]
+  },
+  {
+    id: "q-fixed-interval-1",
+    status: "draft",
+    term: "fixed-interval",
+    ced: ["3.8.A.5.ii"], groups: ["operant-conditioning"],
+    difficulty: 2,
+    stem: "In Finn's favorite video game, a treasure chest refills exactly 30 minutes after it was last opened. Trying to open it any sooner gets him nothing. He ignores the chest at first and then tries it more and more often as the half hour runs out. On which schedule is trying the chest reinforced?",
+    choices: ["Variable interval", "Fixed interval", "Fixed ratio", "Variable ratio"],
+    answer: 1,
+    choiceRefs: ["variable-interval", "fixed-interval", "fixed-ratio", "variable-ratio"],
+    hint: "Ask what has to happen before a try will work, and whether that ever changes.",
+    explanation: "The chest opens for the first try after 30 minutes. What matters is time, not the number of tries, and the time is always the same.",
+    feedback: [
+      "The wait would have to change in ways that Finn couldn't predict. This chest always takes exactly 30 minutes.",
+      "Correct: the first try after a set time, 30 minutes, is the one that pays off.",
+      "The chest would have to open after a set number of tries. Here, extra tries don't help until the time is up.",
+      "The chest would have to open after a changing number of tries. Here, time decides, not the number of tries."
+    ]
+  },
+  {
+    id: "q-variable-interval-1",
+    status: "draft",
+    term: "variable-interval",
+    ced: ["3.8.A.5.ii"], groups: ["operant-conditioning"],
+    difficulty: 5,
+    stem: "Dr. Wu's parakeets get a seed after every tenth pull on a string. Which change would put their pulling on a variable-interval schedule?",
+    choices: [
+      "Giving a seed after a number of pulls that changes each time",
+      "Giving a seed for the first pull after each 30-second wait",
+      "Giving a seed at times that keep changing, pull or no pull",
+      "Giving a seed for the first pull after a wait that changes each time"
+    ],
+    answer: 3,
+    choiceRefs: ["variable-ratio", "fixed-interval", null, "variable-interval"],
+    hint: "Check each plan for three things: what the seed depends on, whether that changes, and whether the bird has to do anything.",
+    explanation: "Right now, seeds depend on a set number of pulls. A variable-interval schedule changes two things: seeds depend on time instead, and the amount of time keeps changing. A bird still has to pull to get the seed.",
+    feedback: [
+      "This is a variable-ratio schedule. It is unpredictable, but it depends on the number of pulls, not on time.",
+      "This is a fixed-interval schedule. It depends on time, but the wait never changes.",
+      "The times are unpredictable, but the seeds don't depend on pulling. A reinforcement schedule needs a response to reinforce.",
+      "Correct: a seed would depend on a pull made after some time had passed, and that time would be unpredictable."
+    ]
+  },
+  {
+    id: "q-fixed-ratio-1",
+    status: "draft",
+    term: "fixed-ratio",
+    ced: ["3.8.A.5.ii"], groups: ["operant-conditioning"],
+    difficulty: 2,
+    stem: "Imani's math app uncovers one piece of a hidden picture after every five correct answers, no matter how long they take. When a new piece appears, she usually rests for a minute. Then she works quickly until she gets the next one. On which schedule are her correct answers reinforced?",
+    choices: ["Fixed ratio", "Variable ratio", "Fixed interval", "Variable interval"],
+    answer: 0,
+    choiceRefs: ["fixed-ratio", "variable-ratio", "fixed-interval", "variable-interval"],
+    hint: "Decide whether the app is counting answers or minutes, and whether the count ever changes.",
+    explanation: "The app counts correct answers, not time, and it always takes five. A short rest after each reward, followed by quick work, is also typical of this schedule.",
+    feedback: [
+      "Correct: a new piece always takes the same number of correct answers, five.",
+      "The number of correct answers would have to change in ways that Imani couldn't predict. It is always five.",
+      "A piece would have to come for the first correct answer after a set time. Here, time doesn't matter.",
+      "A piece would have to come for the first correct answer after a changing amount of time. Here, answers are counted, not minutes."
+    ]
+  },
+  {
+    id: "q-variable-ratio-1",
+    status: "draft",
+    term: "variable-ratio",
+    ced: ["3.8.A.5.ii"], groups: ["operant-conditioning"],
+    difficulty: 4,
+    stem: "Two feeders in Dr. Lindholm's yard give squirrels a nut for some of their presses on a pedal. Feeder X uses a variable-ratio schedule, and Feeder Y uses a variable-interval schedule. Which of the following best explains why squirrels will probably press faster at Feeder X?",
+    choices: [
+      "At Feeder X, they can tell how many presses the next nut will take, so they hurry.",
+      "At Feeder X, nuts depend on how many presses they make, not on how much time passes.",
+      "At Feeder X, nuts come after a set amount of time, so they press to be ready.",
+      "At Feeder X, every press earns a nut, so they learn what to do more quickly."
+    ],
+    answer: 1,
+    choiceRefs: ["fixed-ratio", "variable-ratio", "fixed-interval", "continuous-reinforcement"],
+    hint: "Ask what a squirrel gains by speeding up at each feeder.",
+    explanation: "Both schedules are unpredictable, but on a ratio schedule each press brings the next nut closer. On an interval schedule, pressing faster does little, because time has to pass first.",
+    feedback: [
+      "That would be true of a fixed-ratio schedule. On a variable-ratio schedule, the number keeps changing.",
+      "Correct: more presses bring more nuts at Feeder X, so fast pressing pays off. At Feeder Y, they still have to wait.",
+      "That describes a fixed-interval schedule. Time doesn't decide when a nut comes at Feeder X.",
+      "That describes continuous reinforcement. On a variable-ratio schedule, only some presses earn a nut."
+    ]
+  },
+  {
+    id: "q-scalloped-graph-1",
+    status: "draft",
+    term: "scalloped-graph",
+    ced: ["3.8.A.5", "3.8.A.5.ii"], groups: ["operant-conditioning"],
+    difficulty: 4,
+    stem: "Dr. Toma's rat could earn food by pressing a lever, but only some of its presses paid off. The same rule decided which ones did for the whole four minutes. Based on the pattern in the graph, which rule was most likely used?",
+    figure: {
+      type: "line",
+      title: "One rat's lever presses over four minutes",
+      alt: "Line graph of a rat's total lever presses over 4 minutes. In each minute, the line is nearly flat at first and then climbs more and more steeply. The total is 36 after 1 minute, 64 after 2, 105 after 3, and 138 after 4.",
+      x: { label: "Time (minutes)", min: 0, max: 4, step: 1 },
+      y: { label: "Total presses so far", min: 0, max: 140, step: 20 },
+      series: [
+        { name: "Rat", points: [[0, 0], [0.25, 1], [0.5, 4], [0.7, 10], [0.85, 20], [1, 36], [1.25, 37], [1.5, 39], [1.7, 44], [1.85, 52], [2, 64], [2.25, 65], [2.5, 68], [2.7, 75], [2.85, 87], [3, 105], [3.25, 106], [3.5, 108], [3.7, 114], [3.85, 123], [4, 138]] }
+      ],
+      dots: false
+    },
+    choices: [
+      "The first press after a changing amount of time earned food.",
+      "The last press in a set number of presses earned food.",
+      "The last press in a changing number of presses earned food.",
+      "The first press after a set amount of time earned food."
+    ],
+    answer: 3,
+    choiceRefs: ["variable-interval", "fixed-ratio", "variable-ratio", "fixed-interval"],
+    hint: "Notice when the rat hardly presses and when it presses the most, and ask what it seems to be waiting for.",
+    explanation: "Four times, the line is almost flat and then curves upward more and more steeply. The rat slows down right after food and speeds up as the next food gets close, as animals do when food depends on a set amount of time.",
+    feedback: [
+      "When food could be ready at any moment, pressing stays slow and steady, so the line would climb at an even slope.",
+      "This often gives a pause after food, but then fast, steady pressing. The pressing here speeds up little by little.",
+      "This gives fast, steady pressing with hardly any pauses, so the line would be steep and nearly straight.",
+      "Correct: when the wait is always the same, a rat presses little right after food and then faster and faster as the time runs out."
+    ]
+  },
+  // social-cognitive-learning
+  {
+    id: "q-social-learning-theory-1",
+    status: "draft",
+    term: "social-learning-theory",
+    ced: ["3.9.A.1"], groups: ["social-cognitive-learning"],
+    difficulty: 2,
+    stem: "Dr. Kaplan gives preschoolers a new tool for picking up blocks and records how they learn to use it. Which finding would best support social learning theory?",
+    choices: [
+      "After only watching another child use it, most use it correctly on their first try.",
+      "After getting a sticker for each block they lift, most use it more and more often.",
+      "After staring at it for a while, most suddenly see how it must work.",
+      "After trying many ways to hold it, most slowly get better at using it."
+    ],
+    answer: 0,
+    choiceRefs: ["social-learning-theory", "positive-reinforcement", "insight-learning", null],
+    hint: "Ask where the children get their information in each finding.",
+    explanation: "Social learning theory says that people can learn by observing others, without being rewarded themselves. Getting it right on the first try after only watching fits this idea.",
+    feedback: [
+      "Correct: they learned by watching someone else, before they had practiced or been rewarded.",
+      "This shows operant conditioning. The stickers reinforce the children's own behavior.",
+      "This shows insight learning. The answer comes to them suddenly, with no one to watch.",
+      "This is learning by trial and error. The children learn from their own results, not from someone else."
+    ]
+  },
+  {
+    id: "q-vicarious-conditioning-1",
+    status: "draft",
+    term: "vicarious-conditioning",
+    ced: ["3.9.A.1"], groups: ["social-cognitive-learning"],
+    difficulty: 3,
+    stem: "Bruno has never worn a helmet at the skate park. One afternoon, he sees a guard send another skater home for not wearing one. The next day, Bruno shows up in a helmet, and he wears it from then on. Which concept best explains the change in Bruno's behavior?",
+    choices: ["Modeling", "Negative punishment", "Vicarious conditioning", "Latent learning"],
+    answer: 2,
+    choiceRefs: ["modeling", "negative-punishment", "vicarious-conditioning", "latent-learning"],
+    hint: "Ask who was sent home and who changed.",
+    explanation: "The other skater was sent home, but Bruno is the one who started to wear a helmet. He learned from someone else's consequence without having to experience it.",
+    feedback: [
+      "Modeling is copying what someone else does. Bruno did the opposite of what the other skater had done.",
+      "Being sent home was a punishment for the other skater. Bruno himself never lost anything.",
+      "Correct: he changed his behavior because of a consequence that happened to someone else.",
+      "Latent learning stays hidden until there is a reason to show it. Bruno changed right after he saw what happened."
+    ]
+  },
+  {
+    id: "q-modeling-1",
+    status: "draft",
+    term: "modeling",
+    ced: ["3.9.A.1"], groups: ["social-cognitive-learning"],
+    difficulty: 1,
+    stem: "Dr. Joshi is making a video to get 9-year-old girls to try building things out of wood. Based on research on modeling, whom should the video show building a birdhouse?",
+    choices: ["A 16-year-old boy", "A famous carpenter", "A friendly grandfather", "A 9-year-old girl"],
+    answer: 3,
+    choiceRefs: [null, null, null, "modeling"],
+    hint: "Recall what research says makes viewers more likely to copy a model.",
+    explanation: "The more similar a model is to the person watching, the more likely the behavior is to be copied. A girl of the same age is the most similar to these viewers.",
+    feedback: [
+      "The girls might copy a teenager, but he differs from them in age and gender. A model who is more like them should work better.",
+      "A famous person may get the girls' attention, but research on modeling shows that similarity to the viewer makes copying more likely.",
+      "Friendliness may help, but he is much older than the viewers. A model who is more like them should work better.",
+      "Correct: people are more likely to copy someone who is like them, and she is the same age and gender as the viewers."
+    ]
+  },
+  {
+    id: "q-insight-learning-1",
+    status: "draft",
+    term: "insight-learning",
+    ced: ["3.9.B.1"], groups: ["social-cognitive-learning"],
+    difficulty: 1,
+    stem: "Rhys's keys slide under a heavy bookcase, out of reach. For ten minutes he sits and stares, trying nothing. All at once he jumps up, tapes a refrigerator magnet to a yardstick, and pulls the keys out on his first try. He has never done or seen anything like it. Which concept best explains how he solved the problem?",
+    choices: ["Modeling", "Insight learning", "Shaping", "Latent learning"],
+    answer: 1,
+    choiceRefs: ["modeling", "insight-learning", "shaping", "latent-learning"],
+    hint: "Notice how quickly the answer came and what he did before it.",
+    explanation: "Rhys tried nothing for ten minutes and then suddenly knew what to do. He had no trial and error, no reward, and no one to copy.",
+    feedback: [
+      "Modeling is copying someone else. Rhys had never seen anyone do anything like this.",
+      "Correct: the solution came to him all at once, without practice, a reward, or anyone to copy.",
+      "Shaping reinforces small steps toward a goal. Rhys got no rewards along the way and solved the problem in one step.",
+      "Latent learning is something learned earlier that shows up when it is needed. Rhys worked out something new on the spot."
+    ]
+  },
+  {
+    id: "q-latent-learning-1",
+    status: "draft",
+    term: "latent-learning",
+    ced: ["3.9.B.2"], groups: ["social-cognitive-learning"],
+    difficulty: 5,
+    stem: "Volunteers in Dr. Nakagawa's study took a virtual bus tour of a made-up town, with no goal or reward. Afterward, he offered half of them, chosen at random, $20 for drawing an accurate map of the town. He simply asked the others to draw one. The paid group's maps were much better, so he concluded that only that group had learned the town's layout. Which of the following best explains what is wrong with his conclusion?",
+    choices: [
+      "The paid group learned it faster, because the money reinforced them on the tour.",
+      "The other group learned it too, but getting no money extinguished what they knew.",
+      "Both groups may have learned it, but only one had a strong reason to show it.",
+      "The groups probably differed from the start, because they were chosen at random."
+    ],
+    answer: 2,
+    choiceRefs: ["positive-reinforcement", "extinction", "latent-learning", "random-assignment"],
+    hint: "Pay attention to when the money was offered, and separate what people know from what they show.",
+    explanation: "Both groups took the same tour, and money was offered only after it ended. It could affect how hard people tried to show what they knew, but not what they had learned on the tour. The other group may have had latent learning that didn't show in their maps.",
+    feedback: [
+      "The money wasn't offered until the tour was over, so it couldn't have reinforced anything during the tour.",
+      "Extinction takes place when an expected reinforcer stops coming. This group was never given one or promised one.",
+      "Correct: people can learn without a reward and not show it until there is a reason to, such as $20.",
+      "Random assignment does the reverse: it makes the groups likely to be similar at the start."
+    ]
+  },
+  {
+    id: "q-cognitive-map-1",
+    status: "draft",
+    term: "cognitive-map",
+    ced: ["3.9.B.2"], groups: ["social-cognitive-learning"],
+    difficulty: 3,
+    stem: "Dr. Zhang wants to know whether new mail carriers have formed cognitive maps of their neighborhoods or have only memorized the turns on their routes. Which test would best tell the difference?",
+    choices: [
+      "Closing a street and seeing whether they find a good way around it",
+      "Timing how quickly they finish their usual route on a clear day",
+      "Asking them to list the turns on their route in the right order",
+      "Showing them photos and asking which houses are on their route"
+    ],
+    answer: 0,
+    choiceRefs: ["cognitive-map", null, null, "recognition"],
+    hint: "Look for a task that a memorized list of directions couldn't handle.",
+    explanation: "Both kinds of carriers could follow the usual route. Only someone who knows how the streets fit together could find a good new way when one is closed.",
+    feedback: [
+      "Correct: a memorized list of turns wouldn't help with a detour, but a mental picture of the whole neighborhood would.",
+      "They could go quickly on their usual route by following memorized turns, so this wouldn't tell the difference.",
+      "This tests the memorized turns themselves. A carrier with no picture of the neighborhood's layout could still do it.",
+      "This tests recognition of single houses. It doesn't show whether they know how the places are laid out."
+    ]
   }
 ];
