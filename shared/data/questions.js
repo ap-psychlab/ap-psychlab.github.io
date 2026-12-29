@@ -3067,5 +3067,895 @@ window.APPSYCH_QUESTIONS = [
       "Ghrelin is the hormone that signals hunger.",
       "A racing heart and a burst of energy are effects of adrenaline."
     ]
+  },
+
+  // drugs
+  {
+    id: "q-psychoactive-drug-1",
+    status: "draft",
+    term: "psychoactive-drug",
+    ced: ["1.3.C.1"], groups: ["drugs"],
+    difficulty: 2,
+    stem: "Which of the following best illustrates the effect of taking a psychoactive drug?",
+    choices: [
+      "An antibiotic clears up Bianca's throat infection.",
+      "An allergy pill leaves Arjun drowsy and slow to think.",
+      "Endorphins lift Cedric's mood during a long run.",
+      "Insulin brings down the sugar level in Camila's blood."
+    ],
+    answer: 1,
+    choiceRefs: [null, "psychoactive-drug", "endorphins", null],
+    hint: "For each person, work out what changed and what caused the change.",
+    explanation: "The allergy pill comes from outside Arjun's body and changes his alertness and thinking. The antibiotic and insulin act on the body without a described change in the mind, and endorphins are made by the body itself.",
+    feedback: [
+      "The antibiotic is a drug, but it works on bacteria. Nothing here suggests a change in Bianca's mood, thinking, or behavior.",
+      "Correct: the pill is a drug, and it changes Arjun's alertness and thinking, so it must be affecting communication between neurons in his brain.",
+      "Endorphins do change mood, but they are neurotransmitters Cedric's own body makes, not a drug he took.",
+      "The insulin changes Camila's blood sugar. A psychoactive drug would change how she feels, thinks, perceives, or acts."
+    ]
+  },
+  {
+    id: "q-agonist-1",
+    status: "draft",
+    term: "agonist",
+    ced: ["1.3.C.1"], groups: ["drugs"],
+    difficulty: 3,
+    stem: "Dr. Agarwal keeps a rat's nerve from releasing any acetylcholine, and the muscle attached to it stops contracting. When she adds Drug X, the muscle contracts again, even though there is still no acetylcholine. Drug X is most likely acting as",
+    choices: ["an antagonist", "a reuptake inhibitor", "an agonist", "a depressant"],
+    answer: 2,
+    choiceRefs: ["antagonist", "reuptake-inhibitor", "agonist", "depressant"],
+    hint: "Acetylcholine is missing, so ask what must be making the muscle respond.",
+    explanation: "The muscle normally contracts when acetylcholine reaches it. Drug X makes it contract with no acetylcholine there, so the drug must be standing in for the neurotransmitter.",
+    feedback: [
+      "An antagonist blocks a neurotransmitter's effect. It would keep the muscle still, not make it contract.",
+      "A reuptake inhibitor keeps released neurotransmitter in the synapse longer. No acetylcholine was released here, so there was none to keep.",
+      "Correct: with no acetylcholine present, Drug X must be producing the same effect itself, which is what an agonist can do.",
+      "A depressant slows neural activity and body functions, so it wouldn't be expected to restart a muscle's contractions."
+    ]
+  },
+  {
+    id: "q-antagonist-1",
+    status: "draft",
+    term: "antagonist",
+    ced: ["1.3.C.1"], groups: ["drugs"],
+    difficulty: 2,
+    stem: "After surgery, Ayumi's pain medicine, an opioid, slows her breathing too much. A nurse gives her a second drug, which attaches to the same receptors as the opioid but doesn't activate them. Her breathing soon returns to normal. The second drug is best described as",
+    choices: ["an agonist", "a reuptake inhibitor", "a stimulant", "an antagonist"],
+    answer: 3,
+    choiceRefs: ["agonist", "reuptake-inhibitor", "stimulant", "antagonist"],
+    hint: "Think about what happens to the opioid once its receptors are already taken.",
+    explanation: "The second drug takes up the receptors but doesn't activate them, so the opioid can't act there. Blocking an effect in this way is how an antagonist works.",
+    feedback: [
+      "An agonist would activate the receptors, as the opioid does, and could slow Ayumi's breathing even more.",
+      "A reuptake inhibitor keeps the sending neuron from reabsorbing a neurotransmitter. This drug works at the receptors instead.",
+      "A stimulant raises neural activity. Ayumi's breathing sped up only because the opioid was kept from slowing it.",
+      "Correct: the second drug fills the receptors without activating them, so the opioid can no longer have its effect there."
+    ]
+  },
+  {
+    id: "q-reuptake-inhibitor-1",
+    status: "draft",
+    term: "reuptake-inhibitor",
+    ced: ["1.3.C.1"], groups: ["drugs", "biological-treatments"],
+    difficulty: 5,
+    stem: "Dr. Huang is testing two possible antidepressants in mice. After a neuron releases serotonin, she measures how much is still in the synapse. Which conclusion is best supported by the graph?",
+    figure: {
+      type: "line",
+      title: "Serotonin in the synapse after release",
+      alt: "Line graph over 40 milliseconds. With no drug, serotonin falls from 100 units to 10. With Drug A, it falls slowly from 100 to 63. With Drug B, it starts at 50 and falls to 5.",
+      x: { label: "Time after release (milliseconds)", min: 0, max: 40, step: 10 },
+      y: { label: "Serotonin in the synapse (units)", min: 0, max: 100, step: 20 },
+      series: [
+        { name: "No drug", points: [[0, 100], [10, 60], [20, 35], [30, 20], [40, 10]] },
+        { name: "Drug A", points: [[0, 100], [10, 90], [20, 80], [30, 71], [40, 63]] },
+        { name: "Drug B", points: [[0, 50], [10, 30], [20, 17.5], [30, 10], [40, 5]] }
+      ]
+    },
+    choices: [
+      "Only Drug A acts like a reuptake inhibitor, because serotonin clears more slowly with it.",
+      "Only Drug B acts like a reuptake inhibitor, because less serotonin is in the synapse with it.",
+      "Both drugs act like reuptake inhibitors, because both change the amount of serotonin in the synapse.",
+      "Neither drug acts like a reuptake inhibitor, because serotonin falls over time with both."
+    ],
+    answer: 0,
+    choiceRefs: ["reuptake-inhibitor", "reuptake-inhibitor", "reuptake-inhibitor", "reuptake-inhibitor"],
+    hint: "Compare how quickly each line falls, not just where it starts.",
+    explanation: "A reuptake inhibitor keeps the sending neuron from taking serotonin back, so it should leave the synapse slowly. That happens only with Drug A. With Drug B, less serotonin is there from the start, and it drops by the same share as with no drug.",
+    feedback: [
+      "Correct: with Drug A, 63 of 100 units remain after 40 milliseconds, compared with 10 with no drug, so reuptake seems to be blocked.",
+      "Drug B starts at 50 units instead of 100, so less serotonin was released. Blocking reuptake would leave more in the synapse, not less.",
+      "The direction matters. Drug A keeps serotonin in the synapse, but with Drug B it starts lower and clears as fast as usual.",
+      "Some serotonin can clear even when reuptake is partly blocked. What matters is that it clears much more slowly with Drug A."
+    ]
+  },
+  {
+    id: "q-stimulant-1",
+    status: "draft",
+    term: "stimulant",
+    ced: ["1.3.C.2.i"], groups: ["drugs"],
+    difficulty: 3,
+    stem: "Dr. Kamau gave volunteers one of four approved medicines. Average changes an hour later:\nDrug A: heart rate down 9 beats per minute, reaction time up 60 milliseconds\nDrug B: heart rate up 11 beats per minute, reaction time up 45 milliseconds\nDrug C: heart rate up 14 beats per minute, reaction time down 25 milliseconds\nDrug D: no change in heart rate or reaction time\nWhich drug is most likely a stimulant?",
+    choices: ["Drug A", "Drug B", "Drug C", "Drug D"],
+    answer: 2,
+    choiceRefs: ["depressant", null, "stimulant", null],
+    shuffle: false,
+    hint: "Decide whether a quicker response would make reaction time go up or down.",
+    explanation: "Stimulants raise neural activity and speed up the body. Only Drug C made hearts beat faster and also shortened reaction time, which means quicker responses.",
+    feedback: [
+      "Drug A slowed the heart, and a longer reaction time means slower responses. That pattern fits a depressant.",
+      "Drug B raised heart rate, but reaction time went up by 45 milliseconds, so people responded more slowly. A stimulant would speed up both.",
+      "Correct: hearts beat 14 beats per minute faster, and people responded 25 milliseconds sooner, so both the body and the nervous system sped up.",
+      "Drug D changed neither measure, but a stimulant should speed up the body and its responses."
+    ]
+  },
+  {
+    id: "q-caffeine-1",
+    status: "draft",
+    term: "caffeine",
+    ced: ["1.3.C.2.i"], groups: ["drugs"],
+    difficulty: 1,
+    stem: "While studying one evening, Elena has three glasses of iced tea and a large piece of dark chocolate. Hours later, she is wide awake and fidgety, and her heart is beating fast. Which drug most likely explains how she feels?",
+    choices: ["Caffeine", "Alcohol", "Marijuana", "Heroin"],
+    answer: 0,
+    choiceRefs: ["caffeine", "alcohol", "marijuana", "heroin"],
+    hint: "Think about what tea and chocolate have in common.",
+    explanation: "Iced tea and dark chocolate both contain caffeine. As a stimulant, it increases neural activity, which fits Elena's alertness, fidgeting, and fast heartbeat.",
+    feedback: [
+      "Correct: tea and dark chocolate both contain caffeine, a stimulant that raises alertness and can speed up the heart.",
+      "Alcohol is a depressant, so it would slow Elena's neural activity. It also isn't found in iced tea or plain chocolate.",
+      "Marijuana can distort perception and impair memory. It isn't in the foods Elena had, and she shows no change in perception.",
+      "Heroin is an opioid that relieves pain and slows breathing. It wouldn't be in tea or chocolate or leave Elena wide awake."
+    ]
+  },
+  {
+    id: "q-cocaine-1",
+    status: "draft",
+    term: "cocaine",
+    ced: ["1.3.C.2.i"], groups: ["drugs"],
+    difficulty: 3,
+    stem: "Caffeine and cocaine are both stimulants, but cocaine has a much stronger effect on mood, followed by a severe crash. Which of the following best explains cocaine's effect on mood and the crash?",
+    choices: [
+      "Cocaine takes the place of endorphins at their receptors, and mood drops once the drug lets go.",
+      "Cocaine makes dopamine build up in the synapse, and mood drops once that extra dopamine is gone.",
+      "Cocaine slows neural activity at first, and mood drops once that activity speeds up again.",
+      "Cocaine blocks the receptors for dopamine, and mood drops once too little of it gets through."
+    ],
+    answer: 1,
+    choiceRefs: ["opioid", "cocaine", "depressant", "antagonist"],
+    hint: "Consider which neurotransmitter is tied to reward and what cocaine keeps neurons from doing with it.",
+    explanation: "Cocaine blocks the reuptake of dopamine, a neurotransmitter tied to reward, so it builds up in the synapse and strongly affects mood. When the drug wears off, that extra dopamine is gone, which brings the crash.",
+    feedback: [
+      "Acting at endorphin receptors is how opioids such as heroin work. Cocaine mainly affects dopamine and similar neurotransmitters.",
+      "Correct: cocaine blocks dopamine's reuptake, so dopamine builds up. When the drug wears off, the extra dopamine is gone and mood falls sharply.",
+      "Slowing neural activity describes a depressant. The question says that cocaine is a stimulant, so it increases neural activity.",
+      "Blocking receptors is what an antagonist does. Cocaine blocks reuptake instead, so at first more dopamine reaches the receptors."
+    ]
+  },
+  {
+    id: "q-depressant-1",
+    status: "draft",
+    term: "depressant",
+    ced: ["1.3.C.2.ii"], groups: ["drugs"],
+    difficulty: 2,
+    stem: "Before a medical procedure, Kavya's doctor offers her a depressant. Kavya turns it down because she thinks it will make her depressed. Which of the following best corrects her misunderstanding?",
+    choices: [
+      "Depressants speed up neural activity, so the drug is meant to give her energy.",
+      "Depressants distort perception, so the drug is meant to take her mind off things.",
+      "Depressants relieve depression, so the drug is meant to lift her mood.",
+      "Depressants slow neural activity, so the drug is meant to relax her."
+    ],
+    answer: 3,
+    choiceRefs: ["stimulant", "hallucinogen", null, "depressant"],
+    hint: "Ask what the drug lowers, or \"depresses,\" in the body.",
+    explanation: "Kavya assumes that a depressant is named for the mood disorder. The name actually means that the drug lowers neural activity, which can calm a patient before a procedure.",
+    feedback: [
+      "Speeding up neural activity describes a stimulant, which could make a nervous patient feel more on edge.",
+      "Distorting perception describes a hallucinogen. A depressant is given before a procedure for a different effect.",
+      "Medicines that treat depression are antidepressants. The name depressant describes the drug's effect on neural activity, not a treatment for depression.",
+      "Correct: the name describes slower neural activity, not a sad mood, and that slowing can help a nervous patient relax."
+    ]
+  },
+  {
+    id: "q-alcohol-1",
+    status: "draft",
+    term: "alcohol",
+    ced: ["1.3.C.2.ii", "0.3"], groups: ["drugs", "experimental-design"],
+    difficulty: 5,
+    stem: "Dr. Eze randomly assigned adults to drink alcohol or a placebo that tasted the same. All were told that their drink had alcohol. They then drove in a simulator and rated their own driving from 1 to 10 (10 = excellent). Average results:\nAlcohol: 1.5 seconds to brake, self-rating 8\nPlacebo: 0.9 seconds to brake, self-rating 6\nWhich conclusion is best supported?",
+    choices: [
+      "Alcohol acted as a stimulant, because it raised people's confidence in their driving.",
+      "Alcohol slowed people's reactions and made them worse judges of their own driving.",
+      "Expecting alcohol slowed people's reactions, because both groups were told they had it.",
+      "Alcohol slowed people's reactions but not their judgment, because they still rated themselves."
+    ],
+    answer: 1,
+    choiceRefs: ["stimulant", "alcohol", "placebo-effect", null],
+    hint: "Compare how each group actually drove with how well it thought it drove.",
+    explanation: "Both groups expected alcohol, so the drug itself explains the differences between them. The alcohol group braked more slowly (1.5 seconds, not 0.9) but rated its driving better (8, not 6), a sign of impaired judgment.",
+    feedback: [
+      "Alcohol is a depressant, and the slower braking fits that. Higher confidence here reflects poorer judgment, not faster neural activity.",
+      "Correct: the alcohol group took 0.6 seconds longer to brake yet rated its driving higher, so both reactions and judgment suffered.",
+      "Both groups expected alcohol, so expectations can't explain why only the group that really drank it braked more slowly.",
+      "Being able to give a rating doesn't make it accurate. The slower drivers gave themselves the higher rating, 8 compared with 6."
+    ]
+  },
+  {
+    id: "q-hallucinogen-1",
+    status: "draft",
+    term: "hallucinogen",
+    ced: ["1.3.C.2.iii"], groups: ["drugs"],
+    difficulty: 1,
+    stem: "In a supervised medical study, Cyrus is given a drug. As he looks at a blank white wall, he sees colored patterns moving across it, and ten minutes feels to him like hours. Which type of drug was he most likely given?",
+    choices: ["Hallucinogen", "Stimulant", "Depressant", "Opioid"],
+    answer: 0,
+    choiceRefs: ["hallucinogen", "stimulant", "depressant", "opioid"],
+    hint: "Compare what is really on the wall with what Cyrus sees.",
+    explanation: "Cyrus sees patterns that aren't there, and his sense of time is distorted. Changes like these in perception are typical of hallucinogens.",
+    feedback: [
+      "Correct: seeing patterns on a blank wall and misjudging time are changes in perception, the main effect of a hallucinogen.",
+      "A stimulant mainly speeds up the body and raises alertness. Moving patterns on a blank wall point to a change in perception.",
+      "A depressant mainly slows neural activity, making a person relaxed or drowsy. It wouldn't usually make someone see moving patterns.",
+      "An opioid mainly relieves pain. The study describes changes in what Cyrus sees and how he senses time."
+    ]
+  },
+  {
+    id: "q-marijuana-1",
+    status: "draft",
+    term: "marijuana",
+    ced: ["1.3.C.2.iii", "0.2"], groups: ["drugs", "research-methods"],
+    difficulty: 2,
+    stem: "Dr. Ibrahim plans a study in a place where marijuana is legal for adults. Adult volunteers will be randomly assigned to receive marijuana or a placebo and will then do several tasks. Based on what is known about marijuana, which hypothesis makes the most sense?",
+    choices: [
+      "The marijuana group will recall as many words as the placebo group.",
+      "The marijuana group will react faster than the placebo group.",
+      "The marijuana group will recall fewer words than the placebo group.",
+      "The marijuana group will balance better than the placebo group."
+    ],
+    answer: 2,
+    choiceRefs: [null, "stimulant", "marijuana", null],
+    hint: "Recall what the drug does to thinking and coordination, not just to mood.",
+    explanation: "A good hypothesis is testable and fits what is already known. Marijuana impairs memory and coordination, so Dr. Ibrahim should expect the marijuana group to remember fewer words.",
+    feedback: [
+      "This is testable, but it doesn't fit what is known: marijuana affects thinking and memory, not just mood.",
+      "Faster reactions would fit a stimulant such as caffeine. Marijuana tends to impair coordination and slow responses.",
+      "Correct: marijuana is known to impair memory, so lower recall in the marijuana group is a sensible, testable prediction.",
+      "Marijuana impairs coordination, so the marijuana group would be expected to balance worse, not better."
+    ]
+  },
+  {
+    id: "q-opioid-1",
+    status: "draft",
+    term: "opioid",
+    ced: ["1.3.C.2.iv"], groups: ["drugs"],
+    difficulty: 3,
+    stem: "Which of the following most accurately compares the opioids that doctors give after surgery with endorphins?",
+    choices: [
+      "Both reduce pain, but opioids do it by blocking the receptors that endorphins use.",
+      "Both reduce pain, but only endorphins can also produce feelings of pleasure.",
+      "Opioids reduce pain, while endorphins carry pain signals toward the brain.",
+      "Both reduce pain at the same receptors, but only endorphins are made by the body."
+    ],
+    answer: 3,
+    choiceRefs: ["antagonist", "endorphins", "substance-p", "opioid"],
+    hint: "Think about why nerve cells would have receptors that opioids happen to fit.",
+    explanation: "Opioids relieve pain because they mimic endorphins, acting at the same receptors. The difference is the source: the body makes endorphins, while the opioids are drugs.",
+    feedback: [
+      "A drug that blocked those receptors would be an antagonist, and it would cancel pain relief. Opioids activate the receptors.",
+      "Opioids can produce strong feelings of pleasure too, which is one reason they carry a risk of addiction.",
+      "Carrying pain signals describes substance P. Endorphins reduce pain, much as opioids do.",
+      "Correct: opioids relieve pain by acting like endorphins at their receptors, but they come from outside the body."
+    ]
+  },
+  {
+    id: "q-heroin-1",
+    status: "draft",
+    term: "heroin",
+    ced: ["1.3.C.2.iv", "1.3.C.3"], groups: ["drugs"],
+    difficulty: 4,
+    stem: "Dr. Fujita treats people recovering from heroin addiction. During their first week without the drug, many of them say that small bumps and aches hurt far more than they used to. Which of the following best explains this change?",
+    choices: [
+      "Heroin had been standing in for endorphins, so the body's own pain relief had weakened.",
+      "Heroin had been blocking dopamine's reuptake, so pain signals had built up in the synapses.",
+      "Heroin had been blocking endorphin receptors, so the body had stopped sensing pain relief.",
+      "Heroin had been speeding up neural activity, so the body had become worn out and sore."
+    ],
+    answer: 0,
+    choiceRefs: ["heroin", "cocaine", "antagonist", "stimulant"],
+    hint: "Think about which natural chemicals heroin acts like and how the body might adjust to that.",
+    explanation: "Heroin relieves pain by mimicking endorphins. With repeated use, the body adjusts to having the drug, so when it is gone, the body's own pain relief is too weak and small aches hurt more.",
+    feedback: [
+      "Correct: heroin mimics endorphins, so the body comes to rely on it. Without the drug, natural pain relief is weak for a while.",
+      "Blocking dopamine's reuptake describes cocaine, and it wouldn't make pain signals build up. Heroin is an opioid that mimics endorphins.",
+      "Blocking those receptors would make pain worse during use. Heroin activates them, which is why it relieves pain.",
+      "Speeding up neural activity describes a stimulant. Heroin relieves pain and slows functions such as breathing."
+    ]
+  },
+  {
+    id: "q-tolerance-1",
+    status: "draft",
+    term: "tolerance",
+    ced: ["1.3.C.3", "0.2"], groups: ["drugs", "research-methods"],
+    difficulty: 4,
+    stem: "Dr. Haas gives rats the same dose of a pain medicine every day for a month. She wants to know whether the rats develop tolerance, and not addiction or withdrawal. Which of the following should she compare?",
+    choices: [
+      "The rats' behavior on day 30 and on the day after the medicine stops",
+      "The effort the rats make to get the medicine on day 1 and on day 30",
+      "The pain relief the rats get from this medicine and from another on day 1",
+      "The pain relief the rats get from one dose on day 1 and on day 30"
+    ],
+    answer: 3,
+    choiceRefs: ["withdrawal", "addiction", null, "tolerance"],
+    hint: "Decide which measurement she would have to repeat after weeks of use, and why.",
+    explanation: "Tolerance means that a drug's effect weakens with repeated use. The dose never changes, so less pain relief on day 30 than on day 1 would show it.",
+    feedback: [
+      "New symptoms after the medicine stops would show withdrawal. They wouldn't show whether the dose had become less effective.",
+      "Working harder and harder for the drug would point toward craving, a sign of addiction, not toward a weaker effect.",
+      "This shows which medicine works better at first. Tolerance builds with repeated use, so she has to compare two points in time.",
+      "Correct: if the same dose relieves less pain on day 30 than on day 1, the rats have developed tolerance."
+    ]
+  },
+  {
+    id: "q-addiction-1",
+    status: "draft",
+    term: "addiction",
+    ced: ["1.3.C.3"], groups: ["drugs"],
+    difficulty: 3,
+    stem: "Which of the following best illustrates addiction, rather than tolerance or withdrawal?",
+    choices: [
+      "Fatima now needs two pain pills to get the same relief that one used to give her.",
+      "Dmitri keeps taking pain pills he no longer needs, even after they cost him his job.",
+      "Felix feels shaky and sweaty for two days after he stops taking his pain pills.",
+      "Giulia takes pain pills for a week after surgery, just as her doctor told her to."
+    ],
+    answer: 1,
+    choiceRefs: ["tolerance", "addiction", "withdrawal", null],
+    hint: "Work out what each person's situation shows: a change in the dose, trouble after stopping, or something else.",
+    explanation: "Dmitri doesn't need the pills and has lost his job because of them, yet he keeps taking them. Compulsive use despite harmful consequences sets addiction apart from tolerance and withdrawal.",
+    feedback: [
+      "Needing more of a drug for the same effect is tolerance. It can happen even when medicine is used as directed.",
+      "Correct: Dmitri has no medical need for the pills and keeps using them despite serious harm, which points to addiction.",
+      "Feeling sick after stopping a drug is withdrawal. Felix has stopped, and nothing suggests that he can't stay off the pills.",
+      "Taking medicine as directed for a real need isn't addiction. Giulia shows no craving, loss of control, or harm."
+    ]
+  },
+  {
+    id: "q-withdrawal-1",
+    status: "draft",
+    term: "withdrawal",
+    ced: ["1.3.C.3"], groups: ["drugs"],
+    difficulty: 3,
+    stem: "Dr. Kovacs had two groups of adults who smoked every day rate their irritability for two weeks. One group quit smoking after day 2, and the other kept smoking the same amount. Based on the graph, which concept best explains the difference between the groups on day 4?",
+    figure: {
+      type: "line",
+      title: "Average irritability over two weeks",
+      alt: "Line graph of irritability from day 0 to day 14. The group that kept smoking stays near 2. The group that quit after day 2 jumps from 2.0 to 6.4 on day 4, then falls slowly to 2.1 by day 14.",
+      x: { label: "Day", min: 0, max: 14, step: 2 },
+      y: { label: "Irritability (1 to 10)", min: 0, max: 10, step: 2 },
+      series: [
+        { name: "Quit after day 2", points: [[0, 2.1], [2, 2], [4, 6.4], [6, 5.9], [8, 4.6], [10, 3.3], [12, 2.5], [14, 2.1]] },
+        { name: "Kept smoking", points: [[0, 2], [2, 2.2], [4, 2.1], [6, 2], [8, 2.2], [10, 2.1], [12, 2], [14, 2.1]] }
+      ]
+    },
+    choices: ["Tolerance", "Addiction", "Withdrawal", "Placebo effect"],
+    answer: 2,
+    choiceRefs: ["tolerance", "addiction", "withdrawal", "placebo-effect"],
+    hint: "Ask what the first group had just done when its line jumped.",
+    explanation: "Both groups started near 2. Only the group that quit became much more irritable (6.4 on day 4), and the feeling faded by day 14. Unpleasant symptoms that follow stopping an addictive drug are withdrawal.",
+    feedback: [
+      "Tolerance means needing more of a drug for the same effect. One group quit, and the other's smoking never increased.",
+      "Both groups smoked every day, so addiction alone doesn't explain why only the group that quit jumped to 6.4.",
+      "Correct: irritability jumped from 2.0 to 6.4 only in the group that quit, then faded, the pattern expected after stopping an addictive drug.",
+      "The placebo effect comes from expecting a fake treatment to work, and neither group was given a treatment."
+    ]
+  },
+  // brain-structures
+  {
+    id: "q-brain-stem-1",
+    status: "draft",
+    term: "brain-stem",
+    ced: ["1.4.A.1"], groups: ["brain-structures"],
+    difficulty: 1,
+    stem: "After a bad fall, scans show a small area of bleeding in Andre's head. It is pressing on his brain stem and on no other part of his brain. Which problem is the bleeding most likely to cause?",
+    choices: ["Loss of sight", "Loss of childhood memories", "Slow, uneven breathing", "Trouble finding words"],
+    answer: 2,
+    choiceRefs: ["occipital-lobe", null, "brain-stem", "aphasia"],
+    hint: "This is the oldest part of the brain, so think about how basic its work is.",
+    explanation: "The brain stem controls basic life functions such as breathing and heart rate, so pressure on it can disrupt Andre's breathing. Sight, old memories, and language depend mainly on other parts of the brain.",
+    feedback: [
+      "Vision is processed mainly in the occipital lobes, at the back of the brain, not in the brain stem.",
+      "Memories of the past depend mostly on areas higher in the brain. The brain stem handles basic life functions.",
+      "Correct: the brain stem controls breathing and heart rate, so pressure on it can disrupt Andre's breathing.",
+      "Trouble finding words is a sign of aphasia, which comes from damage to language areas in the cortex, not the brain stem."
+    ]
+  },
+  {
+    id: "q-medulla-1",
+    status: "draft",
+    term: "medulla",
+    ced: ["1.4.A.1"], groups: ["brain-structures"],
+    difficulty: 2,
+    stem: "During a choir exercise, Akira holds his breath for as long as he can. After about a minute, he starts breathing again without deciding to. Which part of the brain most directly takes over his breathing at that point?",
+    choices: ["Medulla", "Motor cortex", "Cerebellum", "Hippocampus"],
+    answer: 0,
+    choiceRefs: ["medulla", "motor-cortex", "cerebellum", "hippocampus"],
+    hint: "Notice that Akira doesn't choose to start breathing again.",
+    explanation: "Akira holds his breath on purpose, but the breathing that follows is automatic. The medulla, at the base of the brain stem, controls automatic breathing and heartbeat.",
+    feedback: [
+      "Correct: the medulla controls breathing automatically, so it takes over even while Akira is trying to hold his breath.",
+      "The motor cortex helps Akira hold his breath on purpose. The breathing that starts again isn't his choice.",
+      "The cerebellum coordinates movement and balance. It doesn't set the automatic rhythm of breathing.",
+      "The hippocampus helps form new memories of facts and events. It doesn't control breathing."
+    ]
+  },
+  {
+    id: "q-reticular-activating-system-1",
+    status: "draft",
+    term: "reticular-activating-system",
+    ced: ["1.4.A.2"], groups: ["brain-structures"],
+    difficulty: 3,
+    stem: "After a car accident, tests show that Alejandra's heartbeat and breathing are normal and that her cerebral cortex is unharmed. Still, nothing wakes her: not loud voices, bright lights, or a pinch. Damage to which structure best explains her condition?",
+    choices: ["Medulla", "Cerebellum", "Hippocampus", "Reticular activating system"],
+    answer: 3,
+    choiceRefs: ["medulla", "cerebellum", "hippocampus", "reticular-activating-system"],
+    hint: "Separate the functions that still work from the one that has been lost.",
+    explanation: "Alejandra's basic life functions and cortex are fine, but she can't be woken. Arousal and alertness depend on the reticular activating system in the brain stem.",
+    feedback: [
+      "The medulla controls heartbeat and breathing, and both are normal in Alejandra.",
+      "Damage to the cerebellum would make Alejandra's movements clumsy and unsteady. It wouldn't usually keep her from waking.",
+      "Damage to the hippocampus would make it hard to form new memories, but Alejandra could still wake up.",
+      "Correct: this network keeps the brain awake and alert, so damage to it can leave a person impossible to wake."
+    ]
+  },
+  {
+    id: "q-reward-center-1",
+    status: "draft",
+    term: "reward-center",
+    ced: ["1.4.A.2", "0.3"], groups: ["brain-structures", "experimental-design"],
+    difficulty: 2,
+    stem: "Dr. Dlamini thinks that a small area of the rat brain is part of the reward center. For half of her rats, chosen at random, pressing a lever sends a mild electrical pulse to that area. For the rest, the lever does nothing. Which result would best support her idea?",
+    choices: [
+      "Rats with the working lever back away from it and freeze.",
+      "Rats with the working lever press it again and again.",
+      "Rats with the working lever stumble when they walk.",
+      "Rats with the working lever press it as often as the others."
+    ],
+    answer: 1,
+    choiceRefs: ["amygdala", "reward-center", "cerebellum", null],
+    hint: "Think about how an animal acts toward something that feels good.",
+    explanation: "The reward center produces pleasure and motivates animals to repeat what led to it. If the pulse reaches that system, rats whose lever works should press it far more than rats whose lever does nothing.",
+    feedback: [
+      "Backing away and freezing suggest fear, which is linked to the amygdala. A rewarding pulse should draw the rats back.",
+      "Correct: if pulses to the area feel rewarding, rats should keep repeating the action that produces them.",
+      "Stumbling would suggest that the pulse disrupts coordination, which depends on the cerebellum, not on reward.",
+      "Equal pressing would suggest that the pulse makes no difference, which would count against Dr. Dlamini's idea."
+    ]
+  },
+  {
+    id: "q-cerebellum-1",
+    status: "draft",
+    term: "cerebellum",
+    ced: ["1.4.A.3", "0.2"], groups: ["brain-structures", "research-methods"],
+    difficulty: 2,
+    stem: "Dr. Espinoza compares adults who have damage only to the cerebellum with healthy adults of the same age. On which of the following measures should she expect the largest difference between the groups?",
+    choices: [
+      "How many words they recall from a list an hour later",
+      "How well they can pick out very faint sounds",
+      "How steadily they walk heel to toe along a line",
+      "How many objects they can name from photographs"
+    ],
+    answer: 2,
+    choiceRefs: ["hippocampus", "temporal-lobe", "cerebellum", "cerebral-cortex"],
+    hint: "Picture what the \"little brain\" helps a person do every day.",
+    explanation: "The cerebellum coordinates movement and balance. A heel-to-toe walk depends on both, so it should separate the groups more than tests of memory, hearing, or naming.",
+    feedback: [
+      "Forming new memories of a word list depends mainly on the hippocampus, which isn't damaged in these adults.",
+      "Processing sound is mainly the work of the temporal lobes, which aren't damaged in these adults.",
+      "Correct: the cerebellum coordinates movement and balance, so damage to it should show most clearly in a careful walking test.",
+      "Recognizing and naming objects depends mainly on the cerebral cortex, not on the cerebellum."
+    ]
+  },
+  {
+    id: "q-cerebral-cortex-1",
+    status: "draft",
+    term: "cerebral-cortex",
+    ced: ["1.4.A.4"], groups: ["brain-structures"],
+    difficulty: 3,
+    stem: "Dalia is writing a thank-you letter by hand. Which of the following most accurately compares what her cerebral cortex and her cerebellum contribute?",
+    choices: [
+      "The cortex chooses her words, and the cerebellum helps keep her pen strokes smooth.",
+      "The cerebellum chooses her words, and the cortex helps keep her breathing steady.",
+      "The cortex helps keep her balanced in her chair, and the cerebellum recalls the gift.",
+      "The cerebellum makes sense of what she reads, and the cortex keeps her heart beating."
+    ],
+    answer: 0,
+    choiceRefs: ["cerebral-cortex", "medulla", "cerebellum", "brain-stem"],
+    hint: "Sort the task into the part that takes thought and the part that takes smooth movement.",
+    explanation: "Writing a letter takes language and planning, which the cerebral cortex handles, and well-timed hand movements, which the cerebellum helps coordinate.",
+    feedback: [
+      "Correct: choosing words takes thinking and language, handled by the cortex, while the cerebellum coordinates the fine movements of writing.",
+      "Both roles are wrong: language depends on the cortex, and steady breathing is controlled by the medulla.",
+      "Balance is the cerebellum's job. Recalling the gift depends on other areas, including the cortex and hippocampus.",
+      "Understanding written words depends on the cortex, and the brain stem keeps the heart beating."
+    ]
+  },
+  {
+    id: "q-limbic-system-1",
+    status: "draft",
+    term: "limbic-system",
+    ced: ["1.4.A.4"], groups: ["brain-structures"],
+    difficulty: 2,
+    stem: "An illness has inflamed several connected structures deep inside Gabriela's brain. She has sudden bursts of fear, has trouble forming new memories, and feels hungry all the time. The illness has most likely affected her",
+    choices: ["cerebellum", "limbic system", "corpus callosum", "medulla"],
+    answer: 1,
+    choiceRefs: ["cerebellum", "limbic-system", "corpus-callosum", "medulla"],
+    hint: "Look for one group of structures that could account for all three symptoms.",
+    explanation: "Fear is tied to the amygdala, new memories to the hippocampus, and hunger to the hypothalamus. All three structures belong to the limbic system.",
+    feedback: [
+      "Damage to the cerebellum would mainly cause clumsy movement and poor balance, which Gabriela doesn't have.",
+      "Correct: the limbic system includes structures tied to fear, new memories, and hunger, so it covers all three symptoms.",
+      "The corpus callosum carries messages between the hemispheres. Damage to it wouldn't explain fear, memory trouble, and hunger together.",
+      "The medulla controls heartbeat and breathing. Damage there would threaten Gabriela's life rather than change her emotions and hunger."
+    ]
+  },
+  {
+    id: "q-thalamus-1",
+    status: "draft",
+    term: "thalamus",
+    ced: ["1.4.A.4", "1.6.D.1"], groups: ["brain-structures", "other-senses"],
+    difficulty: 3,
+    stem: "Suppose an injury kept Hiro's thalamus from passing any messages on to his cortex. Which of the following would he most likely still be able to do normally?",
+    choices: [
+      "Hear a fire alarm in the hallway",
+      "See the flashing lights of a fire truck",
+      "Feel the heat of a fire on his skin",
+      "Smell smoke coming from the kitchen"
+    ],
+    answer: 3,
+    choiceRefs: [null, null, null, null],
+    hint: "One sense takes a different route to the cortex than all the others.",
+    explanation: "The thalamus relays messages from every sense except smell. If it stopped passing messages on, Hiro's hearing, sight, and touch would suffer, but smell could still reach the cortex.",
+    feedback: [
+      "Messages about sound pass through the thalamus on the way to the temporal lobes, so Hiro's hearing would be affected.",
+      "Messages from the eyes pass through the thalamus on the way to the occipital lobes, so Hiro's vision would be affected.",
+      "Messages about touch and temperature pass through the thalamus on the way to the parietal lobes, so this would be affected.",
+      "Correct: smell is the one sense that isn't processed first in the thalamus, so Hiro could still notice the smoke."
+    ]
+  },
+  {
+    id: "q-hypothalamus-1",
+    status: "draft",
+    term: "hypothalamus",
+    ced: ["1.4.A.4", "0.3"], groups: ["brain-structures", "motivation", "experimental-design"],
+    difficulty: 2,
+    stem: "Dr. Jensen randomly assigns rats to two groups. In one group, she uses a drug to switch off a small part of the hypothalamus for a day; the other group gets salt water instead. Which dependent variable is most likely to differ between the groups?",
+    choices: [
+      "How much the rats eat and drink",
+      "How well the rats recall a maze",
+      "How well the rats cross a narrow beam",
+      "How well the rats tell two tones apart"
+    ],
+    answer: 0,
+    choiceRefs: ["hypothalamus", "hippocampus", "cerebellum", "thalamus"],
+    hint: "Other brain structures have similar names, so make sure you have the right one in mind.",
+    explanation: "The hypothalamus regulates hunger, thirst, and body temperature. Switching off part of it should show up in how much the rats eat and drink, more than in memory, balance, or hearing.",
+    feedback: [
+      "Correct: the hypothalamus regulates hunger and thirst, so switching off part of it should change eating and drinking.",
+      "Remembering a maze depends mainly on the hippocampus, a different structure with a similar name.",
+      "Crossing a narrow beam takes balance and coordination, which depend mainly on the cerebellum.",
+      "Sound messages pass through the thalamus on the way to the cortex. The hypothalamus isn't a relay station for the senses."
+    ]
+  },
+  {
+    id: "q-pituitary-gland-1",
+    status: "draft",
+    term: "pituitary-gland",
+    ced: ["1.4.A.4"], groups: ["brain-structures"],
+    difficulty: 3,
+    stem: "Ivan, age 9, has barely grown in two years, and tests show that several of his glands are underactive. His hypothalamus is sending the right signals, and the underactive glands respond normally when doctors stimulate them directly. The problem is most likely in his",
+    choices: ["hypothalamus", "thalamus", "pituitary gland", "amygdala"],
+    answer: 2,
+    choiceRefs: ["hypothalamus", "thalamus", "pituitary-gland", "amygdala"],
+    hint: "Trace the chain of command, and find the link between the part that sends signals and the glands that respond.",
+    explanation: "The hypothalamus and the other glands both work, so the problem must lie between them. The pituitary gland is directed by the hypothalamus and regulates growth and other glands.",
+    feedback: [
+      "The hypothalamus controls the pituitary gland, so it could cause these problems, but tests show that its signals are normal.",
+      "The thalamus relays messages from the senses to the cortex. It doesn't regulate growth or other glands.",
+      "Correct: the pituitary gland takes orders from the hypothalamus and regulates growth and other glands, so it is the link that is failing.",
+      "The amygdala is involved in emotions such as fear. It doesn't regulate growth or direct other glands."
+    ]
+  },
+  {
+    id: "q-hippocampus-1",
+    status: "draft",
+    term: "hippocampus",
+    ced: ["1.4.A.4"], groups: ["brain-structures"],
+    difficulty: 4,
+    stem: "Dr. Gallagher tested healthy adults and patients who all had damage to the same brain structure. Everyone recalled a word list right away and again an hour later, and then answered questions about their childhoods. Based on the graph, which structure was most likely damaged in the patients?",
+    figure: {
+      type: "bar",
+      title: "Average percent correct on three memory tests",
+      alt: "Bar graph of percent correct. List right away: patients 86, healthy adults 90. List an hour later: patients 11, healthy adults 72. Childhood questions: patients 83, healthy adults 85.",
+      x: { label: "Memory test" },
+      y: { label: "Percent correct", min: 0, max: 100, step: 20 },
+      categories: ["Right away", "An hour later", "Childhood"],
+      series: [
+        { name: "Patients", values: [86, 11, 83] },
+        { name: "Healthy adults", values: [90, 72, 85] }
+      ],
+      showValues: true
+    },
+    choices: ["Hypothalamus", "Amygdala", "Cerebellum", "Hippocampus"],
+    answer: 3,
+    choiceRefs: ["hypothalamus", "amygdala", "cerebellum", "hippocampus"],
+    hint: "Find the one test on which the two groups differ, and ask what it requires.",
+    explanation: "Patients recalled the list right away and remembered childhood, so attention and old memories were fine. They recalled only 11% an hour later, compared with 72% for healthy adults. The hippocampus helps form new memories of facts and events.",
+    feedback: [
+      "The hypothalamus regulates hunger, thirst, and body temperature. Damage there wouldn't explain a drop to 11% after an hour.",
+      "The amygdala is mainly involved in emotion, especially fear. The graph shows a problem with keeping new facts.",
+      "The cerebellum helps with learning movements. Recalling a list of words is a different kind of memory.",
+      "Correct: the patients did well right away (86%) and on childhood questions (83%) but not an hour later (11%), so new memories weren't being kept."
+    ]
+  },
+  {
+    id: "q-amygdala-1",
+    status: "draft",
+    term: "amygdala",
+    ced: ["1.4.A.4"], groups: ["brain-structures"],
+    difficulty: 4,
+    stem: "The monkeys in Dr. Bautista's lab won't reach past a toy snake, even for a favorite treat. After she switches off one small brain structure for an hour, they reach right past it. They still see clearly, eat their usual amount, and can learn and remember a new hiding place for treats. Which structure did she most likely switch off?",
+    choices: ["Hypothalamus", "Amygdala", "Hippocampus", "Thalamus"],
+    answer: 1,
+    choiceRefs: ["hypothalamus", "amygdala", "hippocampus", "thalamus"],
+    hint: "Use the last details about the monkeys to rule out explanations one at a time.",
+    explanation: "The monkeys' vision, appetite, and memory are unchanged, so what has changed is their fear of the toy snake. Fear is closely tied to the amygdala.",
+    feedback: [
+      "The hypothalamus regulates hunger, so it could make treats more tempting. But the monkeys are eating their usual amount.",
+      "Correct: only the monkeys' fear of the toy snake is gone, and the amygdala plays a central role in fear.",
+      "Without the hippocampus, forming new memories would be hard, but the monkeys can still learn and remember a new hiding place.",
+      "The thalamus relays sights to the cortex. The monkeys still see clearly, so it seems to be working."
+    ]
+  },
+  {
+    id: "q-corpus-callosum-1",
+    status: "draft",
+    term: "corpus-callosum",
+    ced: ["1.4.A.4", "1.4.A.5"], groups: ["brain-structures", "brain-research"],
+    difficulty: 5,
+    stem: "When Dr. Desai taps a person's hand, the opposite side of the brain usually responds first, and the other side responds a few milliseconds later. When she taps either of Joaquin's hands, the opposite side responds normally, but the other side never does. Which structure is most likely missing or damaged in Joaquin's brain?",
+    choices: ["Somatosensory cortex", "Thalamus", "Medulla", "Corpus callosum"],
+    answer: 3,
+    choiceRefs: ["somatosensory-cortex", "thalamus", "medulla", "corpus-callosum"],
+    hint: "Trace the message from the hand, and find the step at which it stops.",
+    explanation: "A tap reaches the opposite hemisphere normally with either hand, so touch itself is fine. The missing step is the message from one hemisphere to the other, which normally crosses the corpus callosum.",
+    feedback: [
+      "Each side of Joaquin's brain responds normally to a tap on the opposite hand, so both somatosensory areas are working.",
+      "The thalamus relays touch messages up to the cortex. They arrive normally, since the opposite side always responds on time.",
+      "The medulla controls heartbeat and breathing. It isn't the main link between the two hemispheres.",
+      "Correct: each hemisphere gets its own message on time, but nothing passes across to the other, which is the corpus callosum's job."
+    ]
+  },
+  {
+    id: "q-occipital-lobe-1",
+    status: "draft",
+    term: "occipital-lobe",
+    ced: ["1.4.A.4.i"], groups: ["brain-structures"],
+    difficulty: 1,
+    stem: "After a stroke, Isabel can't see anything to the left of where she is looking, no matter which eye she uses. Tests show that both of her eyes are perfectly healthy. Which lobe did the stroke most likely damage?",
+    choices: ["Occipital", "Frontal", "Temporal", "Parietal"],
+    answer: 0,
+    choiceRefs: ["occipital-lobe", "frontal-lobe", "temporal-lobe", "parietal-lobe"],
+    hint: "Her eyes work, so think about where the brain handles what they send.",
+    explanation: "Isabel's eyes are healthy, so the problem is in how her brain processes what they send. The occipital lobes, at the back of the brain, process visual information.",
+    feedback: [
+      "Correct: the occipital lobes process visual information, so damage there can cause loss of sight even when the eyes are healthy.",
+      "The frontal lobes are involved in planning, judgment, speaking, and voluntary movement, not in the basic processing of sight.",
+      "The temporal lobes mainly process sound and help with language. Isabel's problem is with sight.",
+      "The parietal lobes mainly process touch and body position. Isabel's problem is with sight."
+    ]
+  },
+  {
+    id: "q-temporal-lobe-1",
+    status: "draft",
+    term: "temporal-lobe",
+    ced: ["1.4.A.4.ii"], groups: ["brain-structures"],
+    difficulty: 1,
+    stem: "Just before each of her seizures, Lucia hears a song that no one is playing. She doesn't see or feel anything unusual, and she can move normally. In which lobe do her seizures most likely begin?",
+    choices: ["Occipital", "Parietal", "Temporal", "Frontal"],
+    answer: 2,
+    choiceRefs: ["occipital-lobe", "parietal-lobe", "temporal-lobe", "frontal-lobe"],
+    hint: "Match the sense that is affected to the lobe that processes it.",
+    explanation: "Lucia's only symptom is a sound that isn't there. The temporal lobes process sound, so the unusual activity most likely starts in one of them.",
+    feedback: [
+      "Unusual activity in the occipital lobes would more likely make Lucia see flashes or shapes, not hear a song.",
+      "Unusual activity in the parietal lobes would more likely cause strange feelings on the skin, such as tingling.",
+      "Correct: the temporal lobes process sound, so unusual activity there can make a person hear something that isn't playing.",
+      "Unusual activity in the frontal lobes would more likely cause movements that Lucia didn't intend."
+    ]
+  },
+  {
+    id: "q-parietal-lobe-1",
+    status: "draft",
+    term: "parietal-lobe",
+    ced: ["1.4.A.4.iii"], groups: ["brain-structures"],
+    difficulty: 2,
+    stem: "Since a head injury, Khalid can move his right arm easily, but he can't tell whether it is bent or straight unless he looks at it. With his eyes closed, he also can't tell a coin from a button in his right hand. Which lobe was most likely damaged?",
+    choices: ["Frontal", "Parietal", "Occipital", "Temporal"],
+    answer: 1,
+    choiceRefs: ["frontal-lobe", "parietal-lobe", "occipital-lobe", "temporal-lobe"],
+    hint: "Notice what Khalid can no longer do once his eyes are closed.",
+    explanation: "Khalid has lost his sense of where his arm is and his ability to identify objects by touch. Both depend on the parietal lobes, near the top back of the brain.",
+    feedback: [
+      "The frontal lobes help control voluntary movement. Khalid can move his arm; he just can't sense where it is.",
+      "Correct: the parietal lobes process touch and body position, the two abilities Khalid has lost in his right arm and hand.",
+      "The occipital lobes process vision, and Khalid can tell where his arm is when he looks at it.",
+      "The temporal lobes mainly process sound and help with language, not touch or body position."
+    ]
+  },
+  {
+    id: "q-association-area-1",
+    status: "draft",
+    term: "association-area",
+    ced: ["1.4.A.4.iii"], groups: ["brain-structures"],
+    difficulty: 3,
+    stem: "Since a stroke, Jasmine can see a comb clearly enough to copy a drawing of it and to say that it is long and thin with many teeth. But she can't tell what it is by looking. When she runs a finger along the teeth, she knows at once. The stroke most likely damaged",
+    choices: ["an association area", "the somatosensory cortex", "the motor cortex", "the thalamus"],
+    answer: 0,
+    choiceRefs: ["association-area", "somatosensory-cortex", "motor-cortex", "thalamus"],
+    hint: "Compare taking in the details of an object with knowing what the object is.",
+    explanation: "Jasmine's basic vision, touch, and movement all work. What is missing is the step that puts the visual details together and gives them meaning, which is the work of association areas.",
+    feedback: [
+      "Correct: Jasmine takes in every detail but can't combine them into something meaningful, and association areas do that kind of processing.",
+      "The somatosensory cortex processes touch, and Jasmine recognizes the comb right away when she feels it.",
+      "The motor cortex controls voluntary movement, and Jasmine can still draw and move her finger normally.",
+      "The thalamus relays messages from the eyes to the cortex. Jasmine sees the comb clearly, so those messages are arriving."
+    ]
+  },
+  {
+    id: "q-somatosensory-cortex-1",
+    status: "draft",
+    term: "somatosensory-cortex",
+    ced: ["1.4.A.4.iii"], groups: ["brain-structures"],
+    difficulty: 4,
+    stem: "Liam is awake during brain surgery so that he can tell the surgeon what he notices. When she lightly stimulates one spot, he feels a tingle in his right hand, though nothing has touched it and it doesn't move. Which area did she most likely stimulate?",
+    choices: ["Left motor cortex", "Right motor cortex", "Left somatosensory cortex", "Right somatosensory cortex"],
+    answer: 2,
+    choiceRefs: ["motor-cortex", "motor-cortex", "somatosensory-cortex", "somatosensory-cortex"],
+    hint: "Decide first whether Liam felt or did something, and then which side of the brain serves that hand.",
+    explanation: "Liam feels something but doesn't move, which points to the somatosensory cortex rather than the motor cortex. Each side of the brain serves the opposite side of the body, so a tingle in the right hand comes from the left side.",
+    feedback: [
+      "The left side does serve the right hand, but stimulating the motor cortex would make the hand move, not tingle.",
+      "The motor cortex would produce movement instead of a feeling, and the right side of the brain controls the left hand.",
+      "Correct: a feeling without movement points to the somatosensory cortex, and the left side of the brain handles the right hand.",
+      "The somatosensory cortex fits a tingle, but its right side processes feelings from the left hand."
+    ]
+  },
+  {
+    id: "q-frontal-lobe-1",
+    status: "draft",
+    term: "frontal-lobe",
+    ced: ["1.4.A.4.iv"], groups: ["brain-structures"],
+    difficulty: 2,
+    stem: "A tumor is pressing on one of Laila's lobes. She can't plan her day the way she used to, makes careless choices with money, and has trouble moving her left hand. Her sight, hearing, and sense of touch are normal. Which lobe is the tumor most likely affecting?",
+    choices: ["Parietal", "Temporal", "Occipital", "Frontal"],
+    answer: 3,
+    choiceRefs: ["parietal-lobe", "temporal-lobe", "occipital-lobe", "frontal-lobe"],
+    hint: "Look for one lobe that handles both decisions and movement.",
+    explanation: "Laila has trouble with planning, judgment, and voluntary movement. All three depend on the frontal lobes, just behind the forehead, while the senses handled by the other lobes are normal.",
+    feedback: [
+      "The parietal lobes process touch and body position. Laila's sense of touch is normal; her trouble is with moving.",
+      "The temporal lobes process sound and help with language, and Laila's hearing is normal.",
+      "The occipital lobes process visual information, and Laila's sight is normal.",
+      "Correct: planning, judgment, and voluntary movement all depend on the frontal lobes, so one location explains all of Laila's symptoms."
+    ]
+  },
+  {
+    id: "q-linguistic-processing-1",
+    status: "draft",
+    term: "linguistic-processing",
+    ced: ["1.4.A.4.ii", "1.4.A.4.iv", "0.3"], groups: ["brain-structures", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Lim wants to find the brain areas used in linguistic processing. She scans volunteers while they listen to a story in a language they speak. She also scans them while the same person reads the story in a language they don't know. Which of the following best explains why she adds the second recording?",
+    choices: [
+      "To find the areas that respond in the same way to both recordings",
+      "To separate understanding language from just hearing a voice",
+      "To show that the temporal lobes are active only during speech",
+      "To keep the volunteers from knowing which language is being studied"
+    ],
+    answer: 1,
+    choiceRefs: [null, "linguistic-processing", null, "single-blind-study"],
+    hint: "List what the two recordings share, and then find the one thing that differs.",
+    explanation: "Both recordings have the same voice and story, so both involve hearing speech. Only the first can be understood. Comparing them lets Dr. Lim pick out activity tied to language itself, not just sound.",
+    feedback: [
+      "Areas that respond equally to both could simply be processing sound. The areas she wants should respond more to the familiar language.",
+      "Correct: both recordings are speech sounds, but only one can be understood, so extra activity during that one points to linguistic processing.",
+      "The temporal lobes process many kinds of sound, and two recordings of speech couldn't show how they respond to anything else.",
+      "Keeping volunteers unaware would make this a single-blind study, but they can easily tell which language they speak."
+    ]
+  },
+  {
+    id: "q-higher-order-thinking-1",
+    status: "draft",
+    term: "higher-order-thinking",
+    ced: ["1.4.A.4.iv", "0.2"], groups: ["brain-structures", "research-methods"],
+    difficulty: 2,
+    stem: "Dr. Lopez wants to see which brain areas are most active during higher-order thinking. Which task should she give her volunteers while they are in the brain scanner?",
+    choices: [
+      "Watch a checkerboard pattern flash on a screen",
+      "Tap one finger each time a tone plays",
+      "Listen to a list of common words",
+      "Decide which of two arguments is stronger"
+    ],
+    answer: 3,
+    choiceRefs: ["occipital-lobe", "motor-cortex", "linguistic-processing", "higher-order-thinking"],
+    hint: "Pick the task that a person couldn't do without weighing ideas.",
+    explanation: "Dr. Lopez needs a task that brings out the process she is studying. Deciding which argument is stronger takes reasoning, while the other tasks need only basic sensing, simple movement, or listening.",
+    feedback: [
+      "Watching a pattern mainly involves basic visual processing in the occipital lobes, with little reasoning.",
+      "Tapping to a tone takes hearing and a simple movement. It calls for little reasoning or problem solving.",
+      "Listening to words involves linguistic processing, but the volunteers don't have to reason about anything.",
+      "Correct: judging arguments takes reasoning and evaluation, so this task would call on higher-order thinking."
+    ]
+  },
+  {
+    id: "q-executive-functions-1",
+    status: "draft",
+    term: "executive-functions",
+    ced: ["1.4.A.4.iv", "2.2.A.7"], groups: ["brain-structures", "thinking"],
+    difficulty: 3,
+    stem: "Grace writes thoughtful essays, solves hard logic puzzles, and remembers what she reads. But she starts big projects the night before they are due, skips from step to step in no clear order, and interrupts people even when she is trying not to. Grace most likely has a weakness in",
+    choices: ["executive functions", "higher-order thinking", "linguistic processing", "explicit memory"],
+    answer: 0,
+    choiceRefs: ["executive-functions", "higher-order-thinking", "linguistic-processing", "explicit-memory"],
+    hint: "Set aside what Grace does well, and ask what her three problems have in common.",
+    explanation: "Grace reasons, writes, and remembers well. Her trouble is with planning ahead, organizing the steps of a project, and controlling impulses, which are all executive functions.",
+    feedback: [
+      "Correct: planning, organizing steps, and holding back impulses are executive functions, and these are what Grace struggles with.",
+      "Higher-order thinking includes reasoning and problem solving, and Grace's logic puzzles and essays show that hers is strong.",
+      "Linguistic processing is understanding and producing language, and Grace reads and writes well.",
+      "Explicit memory holds facts and events. Grace remembers what she reads, so memory isn't the problem."
+    ]
+  },
+  {
+    id: "q-prefrontal-cortex-1",
+    status: "draft",
+    term: "prefrontal-cortex",
+    ced: ["1.4.A.4.iv"], groups: ["brain-structures"],
+    difficulty: 3,
+    stem: "Dr. Cho scanned people ages 5 to 30 and estimated the average age at which three brain areas looked fully mature:\nArea X: age 9\nArea Y: age 14\nArea Z: age 25\nOne of these areas is the prefrontal cortex. Based on these results, which area is it most likely to be, and what should get easier as it matures?",
+    choices: [
+      "Area X, and resisting a tempting but risky choice",
+      "Area X, and keeping steady on a balance beam",
+      "Area Z, and resisting a tempting but risky choice",
+      "Area Z, and keeping steady on a balance beam"
+    ],
+    answer: 2,
+    choiceRefs: [null, "cerebellum", "prefrontal-cortex", "cerebellum"],
+    hint: "Settle two things: whether this area matures early or late, and what it helps a person do.",
+    explanation: "The prefrontal cortex is among the last brain areas to mature, so it is most likely Area Z (age 25). It is central to judgment and impulse control, so resisting a risky choice should get easier as it matures.",
+    feedback: [
+      "The ability fits, but Area X matures at age 9, the earliest of the three. The prefrontal cortex is among the last areas to mature.",
+      "Area X matures first, at age 9, while the prefrontal cortex matures late. Balance also depends mainly on the cerebellum.",
+      "Correct: the prefrontal cortex matures late, which fits Area Z (age 25), and it is central to judgment and self-control.",
+      "Area Z fits, since the prefrontal cortex matures late. But balance depends mainly on the cerebellum, not on the prefrontal cortex."
+    ]
+  },
+  {
+    id: "q-motor-cortex-1",
+    status: "draft",
+    term: "motor-cortex",
+    ced: ["1.4.A.4.iv"], groups: ["brain-structures"],
+    difficulty: 3,
+    stem: "A spinal cord injury has left Kiran unable to move his arms, but his brain is unharmed. Engineers are building a robotic arm that will move when Kiran tries to move his own arm. Signals from which brain area would be most useful for controlling the robotic arm?",
+    choices: ["Somatosensory cortex", "Motor cortex", "Cerebellum", "Hippocampus"],
+    answer: 1,
+    choiceRefs: ["somatosensory-cortex", "motor-cortex", "cerebellum", "hippocampus"],
+    hint: "Ask where the command to move an arm on purpose would come from.",
+    explanation: "The robotic arm has to follow Kiran's intended movements. The motor cortex, at the back of the frontal lobes, sends commands for voluntary movement, and it is unharmed.",
+    feedback: [
+      "The somatosensory cortex processes touch and body position coming in from the body. The robotic arm needs outgoing commands.",
+      "Correct: the motor cortex sends the commands for voluntary movements, so it is active when Kiran tries to move his arm.",
+      "The cerebellum helps make movements smooth and balanced, but the commands for a voluntary movement come mainly from another area.",
+      "The hippocampus helps form new memories of facts and events. It doesn't send commands to move."
+    ]
   }
 ];
