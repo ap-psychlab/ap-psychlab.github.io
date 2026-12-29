@@ -7932,5 +7932,1567 @@ window.APPSYCH_QUESTIONS = [
       "A personality inventory asks about a person's usual feelings and behavior. Jamal is solving problems, not describing himself.",
       "Correct: it measures broad mental abilities, such as reasoning and memory, and compares Jamal with others his age."
     ]
+  },
+
+  // memory
+  {
+    id: "q-encoding-1",
+    status: "draft",
+    term: "encoding",
+    ced: ["2.4.A.1", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Medina thinks that distraction harms memory mainly by disrupting encoding. Two groups, formed at random, will hear the same 20 words, wait an hour, and then write down all the words they can. One group will also press a button whenever a light flashes. When should the light flash to test her idea?",
+    choices: [
+      "Only while people write down the words",
+      "Only during the hour of waiting",
+      "Only while the words are being read aloud",
+      "During every part of the study"
+    ],
+    answer: 2,
+    choiceRefs: ["retrieval", "storage", "encoding", "confounding-variable"],
+    hint: "Match each part of the study to one of the three basic memory processes.",
+    explanation: "Encoding happens as the words are first heard. If the light flashes only then, any drop in memory can be traced to that step.",
+    feedback: [
+      "Writing down the words means bringing them out of memory. A distraction then would test retrieval, not encoding.",
+      "During the wait, the words are already in memory and are being held there. A distraction then would test storage, not encoding.",
+      "Correct: words get into memory as people listen to them, so a distraction at that point would disrupt encoding and nothing else.",
+      "If the light flashed the whole time, she couldn't tell whether it had harmed encoding, storage, or retrieval."
+    ]
+  },
+  {
+    id: "q-storage-1",
+    status: "draft",
+    term: "storage",
+    ced: ["2.3.A.4", "2.5.A.1"], groups: ["memory"],
+    difficulty: 1,
+    stem: "At age 6, Tobias learned his grandmother's phone number. He didn't use it or think about it again until he was 30, when he wrote it down correctly on the first try. Which memory process was at work during the 24 years in between?",
+    choices: ["Retrieval", "Encoding", "Automatic processing", "Storage"],
+    answer: 3,
+    choiceRefs: ["retrieval", "encoding", "automatic-processing", "storage"],
+    hint: "Decide which process goes with age 6, which goes with age 30, and which is left.",
+    explanation: "He took the number in at 6 and brought it back at 30. In between, his memory simply held it, which is storage.",
+    feedback: [
+      "Retrieval is bringing information back out of memory. That happened when he wrote the number down at age 30.",
+      "Encoding is getting information into memory. That happened when he learned the number at age 6.",
+      "Automatic processing is a way of taking in information without effort. Nothing new was being taken in during those years.",
+      "Correct: the number stayed in his memory all that time, even though he wasn't learning it or using it."
+    ]
+  },
+  {
+    id: "q-retrieval-1",
+    status: "draft",
+    term: "retrieval",
+    ced: ["2.3.A.4", "2.6.A.1"], groups: ["memory"],
+    difficulty: 2,
+    stem: "On a quiz show, Rosa is asked for the capital of Kenya, a fact she has known for years. Her mind goes blank, and her time runs out. On the drive home, the answer suddenly comes to her. Which memory process failed during the show?",
+    choices: ["Memory consolidation", "Encoding", "Retrieval", "Storage"],
+    answer: 2,
+    choiceRefs: ["memory-consolidation", "encoding", "retrieval", "storage"],
+    hint: "Think about what the drive home shows about where the answer was all along.",
+    explanation: "The answer came back later with no help, so it had been encoded and was still stored. What failed was getting it out at the right moment.",
+    feedback: [
+      "Consolidation makes new memories stable. She has known this fact for years, so it was already stable.",
+      "If she had never encoded the fact, it couldn't have come to her later without someone telling her.",
+      "Correct: the answer was in her memory, as the drive home shows, but she couldn't bring it to mind when she needed it.",
+      "If the fact had been lost from storage, it wouldn't have come back on the drive home."
+    ]
+  },
+  {
+    id: "q-explicit-memory-1",
+    status: "draft",
+    term: "explicit-memory",
+    ced: ["2.3.A.1.i"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Which of the following depends most on explicit memory?",
+    choices: [
+      "Typing a message without looking at the keys",
+      "Telling a visitor how the town got its name",
+      "Staying balanced on a moving surfboard",
+      "Flinching at a buzzer that once came with a shock"
+    ],
+    answer: 1,
+    choiceRefs: ["procedural-memory", "explicit-memory", "procedural-memory", "implicit-memory"],
+    hint: "For each choice, ask what the person is relying on.",
+    explanation: "The story of a town's name is knowledge that can be recalled on purpose and described. The others are skills or learned reactions that happen without conscious recall.",
+    feedback: [
+      "Typing is a practiced skill. The fingers find the keys without the person recalling where each one is.",
+      "Correct: the story is a fact that a person brings to mind on purpose and can put into words.",
+      "Balancing is a skill that people can do but have trouble describing, so it relies on implicit memory.",
+      "A learned reaction like this happens without trying to remember anything, so it shows implicit memory."
+    ]
+  },
+  {
+    id: "q-episodic-memory-1",
+    status: "draft",
+    term: "episodic-memory",
+    ced: ["2.3.A.1.i", "0.2"], groups: ["memory", "research-methods"],
+    difficulty: 2,
+    stem: "Dr. Murray is planning interviews with adults over 70. She wants to include one item that will be a good measure of episodic memory. Which of the following should she use?",
+    choices: [
+      "\"What is the difference between a lake and an ocean?\"",
+      "\"Please remind me to call the front desk at noon.\"",
+      "\"Please show me how you would tie a bow with this ribbon.\"",
+      "\"What happened on your first day at your first job?\""
+    ],
+    answer: 3,
+    choiceRefs: ["semantic-memory", "prospective-memory", "procedural-memory", "episodic-memory"],
+    hint: "Decide what kind of thing each item asks people to remember, such as a fact or a skill.",
+    explanation: "Episodic memory is for events that a person lived through. Only the question about the first day at a job calls for one of those.",
+    feedback: [
+      "This asks for general knowledge, which is semantic memory. No personal event has to be remembered.",
+      "This tests whether someone remembers to do something later, which is prospective memory.",
+      "Tying a bow is a skill, so this would measure procedural memory.",
+      "Correct: answering means going back to one event in the person's own past, at a certain time and place."
+    ]
+  },
+  {
+    id: "q-semantic-memory-1",
+    status: "draft",
+    term: "semantic-memory",
+    ced: ["2.3.A.1.i"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Since a brain illness, Sadie can still describe her trip to Egypt in detail, including who went with her and the day they got lost. But she can't say what a pyramid is or which continent Egypt is on, though she once knew both. Which type of memory has been harmed the most?",
+    choices: ["Procedural memory", "Episodic memory", "Prospective memory", "Semantic memory"],
+    answer: 3,
+    choiceRefs: ["procedural-memory", "episodic-memory", "prospective-memory", "semantic-memory"],
+    hint: "Compare the kind of thing she can still describe with the kind of thing she can't.",
+    explanation: "Sadie still remembers events from her trip but not general facts about the world. Facts like these belong to semantic memory.",
+    feedback: [
+      "Procedural memory is for skills, such as riding a bike. Nothing in the example is about a skill.",
+      "Episodic memory is for events in a person's own life. She still remembers the trip, so it is working.",
+      "Prospective memory is remembering to do something planned. She isn't forgetting any plans.",
+      "Correct: what a pyramid is and where Egypt is are general facts, and those are what she has lost."
+    ]
+  },
+  {
+    id: "q-implicit-memory-1",
+    status: "draft",
+    term: "implicit-memory",
+    ced: ["2.3.A.1.ii"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Whenever a certain cheerful ringtone plays, Pedro's shoulders tighten, and he has no idea why. His sister points out that his old boss used to call him about emergencies late at night, and the calls always came with that ringtone. Pedro's reaction to the ringtone is best explained by",
+    choices: ["implicit memory", "working memory", "explicit memory", "prospective memory"],
+    answer: 0,
+    choiceRefs: ["implicit-memory", "working-memory", "explicit-memory", "prospective-memory"],
+    hint: "Notice that his body seems to remember something that he himself can't explain.",
+    explanation: "The late-night calls left Pedro with a learned reaction that shows up without any conscious memory of them. That is implicit memory.",
+    feedback: [
+      "Correct: his body learned to react to the ringtone, and it still does, even though no memory of the calls comes to mind.",
+      "Working memory holds information for a short time while a person uses it. This reaction was learned long ago.",
+      "Explicit memory would mean thinking of the calls and being able to describe them. He didn't think of them until his sister did.",
+      "Prospective memory is remembering to do something in the future. The ringtone isn't reminding him of a plan."
+    ]
+  },
+  {
+    id: "q-procedural-memory-1",
+    status: "draft",
+    term: "procedural-memory",
+    ced: ["2.3.A.1.ii"], groups: ["memory"],
+    difficulty: 1,
+    stem: "Valeria, a barista, pours a perfect leaf design into the foam of every latte. When a trainee asks how she does it, she has to pour one slowly and watch her own hands before she can answer. Her ability to pour the design relies most on",
+    choices: ["iconic memory", "semantic memory", "procedural memory", "episodic memory"],
+    answer: 2,
+    choiceRefs: ["iconic-memory", "semantic-memory", "procedural-memory", "episodic-memory"],
+    hint: "Think about what her hands know that she can't easily explain.",
+    explanation: "Pouring the design is a practiced skill that she can do more easily than she can describe. Skills like this rely on procedural memory.",
+    feedback: [
+      "Iconic memory holds a sight for a fraction of a second. Her ability has lasted much longer than that.",
+      "Semantic memory holds facts, which are easy to put into words. She has trouble putting this into words.",
+      "Correct: her hands carry out a well-practiced skill that she finds hard to describe.",
+      "Episodic memory is for events, such as the first latte she ever sold. Pouring doesn't require thinking back to an event."
+    ]
+  },
+  {
+    id: "q-prospective-memory-1",
+    status: "draft",
+    term: "prospective-memory",
+    ced: ["2.3.A.1.iii"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Four people each had a memory problem that involved a pharmacy. Whose problem was a failure of prospective memory?",
+    choices: [
+      "Omar drove straight home, though he had meant to stop there.",
+      "Rhea couldn't recall how to open one of its safety caps.",
+      "Saeed couldn't say what he had bought there the week before.",
+      "Nell couldn't think of the word for a person who works there."
+    ],
+    answer: 0,
+    choiceRefs: ["prospective-memory", "procedural-memory", "episodic-memory", "semantic-memory"],
+    hint: "Decide what kind of thing each person forgot: a skill, an event, a word, or something else.",
+    explanation: "Omar's stop at the pharmacy was a plan for later that day. Remembering to carry out a plan takes prospective memory.",
+    feedback: [
+      "Correct: he had a plan to stop at the pharmacy, and he forgot to carry it out.",
+      "Opening a safety cap is a skill, so this is a problem with procedural memory.",
+      "A shopping trip last week is an event in his past, so this is a problem with episodic memory.",
+      "Knowing what something is called is general knowledge, so this is a problem with semantic memory."
+    ]
+  },
+  {
+    id: "q-long-term-potentiation-1",
+    status: "draft",
+    term: "long-term-potentiation",
+    ced: ["2.3.A.2", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Nkosi studies two matching pathways of neurons in a slice of a rat's brain. She activates Pathway 1 again and again for several hours and leaves Pathway 2 alone. Then she sends one small, equal pulse into each. Which result would show long-term potentiation?",
+    choices: [
+      "The receiving neurons respond more strongly in Pathway 2 than in Pathway 1.",
+      "The receiving neurons in Pathway 1 respond even before the pulse arrives.",
+      "The receiving neurons respond equally strongly in the two pathways.",
+      "The receiving neurons respond more strongly in Pathway 1 than in Pathway 2."
+    ],
+    answer: 3,
+    choiceRefs: [null, null, null, "long-term-potentiation"],
+    hint: "Think about what repeated use does to the connection between two neurons.",
+    explanation: "With frequent activation, the connections between neurons get stronger. The same pulse should therefore have a larger effect in the pathway that was used often.",
+    feedback: [
+      "This would mean that repeated use had weakened Pathway 1. Long-term potentiation is the opposite change.",
+      "Stronger connections change how much a neuron responds to a signal. They don't make it respond with no signal at all.",
+      "This would mean that repeated use had changed nothing. Long-term potentiation is a change that comes from use.",
+      "Correct: Pathway 1 was used often, so its connections became stronger, and the same small pulse now has a bigger effect there."
+    ]
+  },
+  {
+    id: "q-working-memory-model-1",
+    status: "draft",
+    term: "working-memory-model",
+    ced: ["2.3.A.3"], groups: ["memory"],
+    difficulty: 4,
+    stem: "Dr. Olsen's volunteers read a short list of numbers and kept it in mind for 15 seconds. During that time, they did nothing else, said \"the\" over and over, or traced a moving shape with a finger. Which idea does the graph best support?",
+    figure: {
+      type: "bar",
+      title: "Numbers recalled after 15 seconds",
+      alt: "Bar graph of the percentage of numbers recalled: 90% with no other task, 48% while saying \"the,\" and 86% while tracing a shape.",
+      x: { label: "What volunteers did while they waited" },
+      y: { label: "Numbers recalled (%)", min: 0, max: 100, step: 20 },
+      categories: ["Nothing else", "Said \"the\"", "Traced a shape"],
+      series: [
+        { name: "Numbers recalled", values: [90, 48, 86] }
+      ],
+      showValues: true
+    },
+    choices: [
+      "Information passes through sensory memory before it can be stored.",
+      "People remember information better when they think about its meaning.",
+      "Short-term memory has separate parts for sounds and for images.",
+      "Short-term memory is a single store that any second task fills up."
+    ],
+    answer: 2,
+    choiceRefs: ["multi-store-model", "levels-of-processing-model", "working-memory-model", "short-term-memory"],
+    hint: "Compare each of the two extra tasks with doing nothing else, and ask why only one made a big difference.",
+    explanation: "Saying a word cut recall from 90% to 48%, but tracing a shape left it at 86%. The working memory model explains this: sounds and words are kept in one part, and images and locations in another.",
+    feedback: [
+      "This is part of the multi-store model. The study compares tasks done after the numbers were read, not the sensory stage.",
+      "This is the main idea of the levels of processing model. No one in this study was asked to think about meaning.",
+      "Correct: talking got in the way of the numbers (48%), but tracing a shape hardly did (86%), so the two tasks seem to use different parts.",
+      "If this were true, both extra tasks would have hurt recall. Tracing a shape barely changed it (86%, compared with 90%)."
+    ]
+  },
+  {
+    id: "q-working-memory-1",
+    status: "draft",
+    term: "working-memory",
+    ced: ["2.3.A.3", "2.5.A.1"], groups: ["memory"],
+    difficulty: 2,
+    stem: "At a family dinner, Rohan translates for his cousin. He hears a whole sentence in Hindi, moves the verb to a new place in his head, and then says the sentence in English. Rearranging the sentence in his head depends most on",
+    choices: ["working memory", "echoic memory", "prospective memory", "iconic memory"],
+    answer: 0,
+    choiceRefs: ["working-memory", "echoic-memory", "prospective-memory", "iconic-memory"],
+    hint: "Ask whether he is only holding on to the sentence or doing something with it too.",
+    explanation: "Rohan isn't just holding the sentence; he is changing its order as he holds it. Using information while keeping it in mind is the job of working memory.",
+    feedback: [
+      "Correct: he has to keep the sentence in mind and change it at the same time.",
+      "Echoic memory holds the sound of what was just heard for a few seconds. It doesn't change or rearrange the words.",
+      "Prospective memory is remembering to do something planned for later. He is translating right now.",
+      "Iconic memory holds a sight for a fraction of a second. Rohan is listening to the sentence."
+    ]
+  },
+  {
+    id: "q-central-executive-1",
+    status: "draft",
+    term: "central-executive",
+    ced: ["2.3.A.3"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Xavier, an emergency dispatcher, keeps repeating a caller's address silently while he pictures the streets around it. As the caller talks, his focus goes from the map in his mind to her words and back again. What is most responsible for these changes in focus?",
+    choices: ["Iconic memory", "Phonological loop", "Visuospatial sketchpad", "Central executive"],
+    answer: 3,
+    choiceRefs: ["iconic-memory", "phonological-loop", "visuospatial-sketchpad", "central-executive"],
+    hint: "Two parts are holding the information here. Ask what is in charge of them.",
+    explanation: "One part of working memory keeps the address, and another keeps the map. The central executive coordinates the two by moving his attention between them.",
+    feedback: [
+      "Iconic memory holds something just seen for a fraction of a second. He is picturing the streets, not looking at them.",
+      "The phonological loop is what keeps the address going in his head. It works with sounds and doesn't manage his attention.",
+      "The visuospatial sketchpad is what holds his picture of the streets. It doesn't manage his attention.",
+      "Correct: it decides where attention goes, so it lets him switch between the words and the picture."
+    ]
+  },
+  {
+    id: "q-phonological-loop-1",
+    status: "draft",
+    term: "phonological-loop",
+    ced: ["2.3.A.3"], groups: ["memory"],
+    difficulty: 5,
+    stem: "In Dr. Pacheco's study, volunteers see six letters on a screen, keep them in mind for 15 seconds without speaking, and then write them down. These were some of their mistakes:\nWrote V in place of B: 41 times\nWrote S in place of F: 36 times\nWrote O in place of Q: 5 times\nWrote P in place of R: 4 times\nThe mistakes suggest that volunteers kept the letters in mind mainly by using",
+    choices: ["iconic memory", "the visuospatial sketchpad", "echoic memory", "the phonological loop"],
+    answer: 3,
+    choiceRefs: ["iconic-memory", "visuospatial-sketchpad", "echoic-memory", "phonological-loop"],
+    hint: "Decide what the letters in the two most common mistakes have in common.",
+    explanation: "The common mistakes swapped letters that sound alike, not ones that look alike. That fits silently rehearsing the letters as sounds, which is what the phonological loop does.",
+    feedback: [
+      "Iconic memory does start with sights, but it lasts only a fraction of a second. The volunteers waited 15 seconds.",
+      "If they had been picturing the letters, look-alikes such as O and Q should have been the common mistakes. Those were rare.",
+      "Echoic memory holds sounds that have just been heard, and only for a few seconds. These letters were seen, not heard.",
+      "Correct: they mixed up letters that sound alike, such as B and V, so they were probably repeating the letters silently."
+    ]
+  },
+  {
+    id: "q-visuospatial-sketchpad-1",
+    status: "draft",
+    term: "visuospatial-sketchpad",
+    ced: ["2.3.A.3"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Raquel stands beside her open car trunk with her eyes closed. In her mind, she turns each suitcase this way and that until she finds an arrangement that will fit. What is she mainly using to do this?",
+    choices: ["Phonological loop", "Procedural memory", "Visuospatial sketchpad", "Iconic memory"],
+    answer: 2,
+    choiceRefs: ["phonological-loop", "procedural-memory", "visuospatial-sketchpad", "iconic-memory"],
+    hint: "Notice what kind of information she is working with, and for how long.",
+    explanation: "Raquel is keeping images in mind and changing their positions as she plans. That is the work of the visuospatial sketchpad.",
+    feedback: [
+      "The phonological loop holds words and sounds. She is working with shapes and positions.",
+      "Procedural memory is for practiced skills. She is planning a new arrangement in her mind, not carrying out a skill.",
+      "Correct: she is holding images of the suitcases in mind and moving them around.",
+      "Iconic memory holds what was just seen, but it fades in a fraction of a second. She couldn't keep turning the suitcases with it."
+    ]
+  },
+  {
+    id: "q-multi-store-model-1",
+    status: "draft",
+    term: "multi-store-model",
+    ced: ["2.3.A.4", "2.3.A.5"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Which statement most accurately compares the multi-store model with the levels of processing model?",
+    choices: [
+      "Only the levels of processing model includes a small short-term store.",
+      "Only the multi-store model says that thinking about meaning helps memory.",
+      "Only the multi-store model describes memory as a series of stages.",
+      "Only the levels of processing model includes a brief sensory stage."
+    ],
+    answer: 2,
+    choiceRefs: ["short-term-memory", "levels-of-processing-model", "multi-store-model", "sensory-memory"],
+    hint: "One model is about where information goes, and the other is about how it is thought about.",
+    explanation: "The multi-store model follows information from one kind of memory to the next. The levels of processing model says that memory depends on how deeply something is processed.",
+    feedback: [
+      "This is backward. Short-term memory is the second stage of the multi-store model.",
+      "This is backward. The benefit of thinking about meaning is the main idea of the levels of processing model.",
+      "Correct: it says that information goes from sensory to short-term to long-term memory. The other model is about depth, not stages.",
+      "This is backward. Sensory memory is the first stage of the multi-store model."
+    ]
+  },
+  {
+    id: "q-sensory-memory-1",
+    status: "draft",
+    term: "sensory-memory",
+    ced: ["2.3.A.4", "2.5.A.1"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Owen's train speeds past a crowded platform. For an instant, he can still picture nearly everything he saw. A few seconds later, all he can describe is a man in a red hat who had caught his eye. Which of the following best explains what happened to the other details?",
+    choices: [
+      "They faded from sensory memory because he didn't pay attention to them.",
+      "They were stored in long-term memory, but he had no cue to find them.",
+      "They stayed in short-term memory until he stopped repeating them.",
+      "They were changed by information that he received after the train passed."
+    ],
+    answer: 0,
+    choiceRefs: ["sensory-memory", "long-term-memory", "short-term-memory", "misinformation-effect"],
+    hint: "Ask how far the details got, and why the hat got further.",
+    explanation: "For an instant, Owen had nearly the whole scene, which is typical of sensory memory. It fades almost at once, except for what a person pays attention to.",
+    feedback: [
+      "Correct: sensory memory takes in nearly everything but only for a moment. Only what he attended to, the red hat, went any further.",
+      "Details have to be attended to before they can be stored for long. These were gone within seconds.",
+      "He never repeated the details. Short-term memory also holds only about seven items, far fewer than a whole crowded platform.",
+      "This would be the misinformation effect. No one told him anything about the platform."
+    ]
+  },
+  {
+    id: "q-iconic-memory-1",
+    status: "draft",
+    term: "iconic-memory",
+    ced: ["2.3.A.4"], groups: ["memory"],
+    difficulty: 3,
+    stem: "On a night hike, lightning lights up the whole valley in front of Mina and is gone. For less than half a second, she can still \"see\" every tree and rock. The scene is gone before she can even begin to study it. The lingering scene was held in",
+    choices: ["episodic memory", "the visuospatial sketchpad", "echoic memory", "iconic memory"],
+    answer: 3,
+    choiceRefs: ["episodic-memory", "visuospatial-sketchpad", "echoic-memory", "iconic-memory"],
+    hint: "Use two clues: which sense was involved, and how long the scene lasted.",
+    explanation: "The scene came through her eyes, was nearly complete, and faded within a fraction of a second, before she did anything with it. That fits iconic memory.",
+    feedback: [
+      "Episodic memory might help her recall the hike years later. It isn't a scene that lingers for part of a second.",
+      "The visuospatial sketchpad would let her keep an image in mind and work with it. This scene vanished before she could.",
+      "Echoic memory is brief too, but it holds sounds, such as the thunder. It also lasts a few seconds.",
+      "Correct: a complete view that lingers without effort and fades in a fraction of a second is iconic memory."
+    ]
+  },
+  {
+    id: "q-echoic-memory-1",
+    status: "draft",
+    term: "echoic-memory",
+    ced: ["2.3.A.4"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Umar is absorbed in a crossword puzzle at the airport and isn't listening to the loudspeaker. A second after an announcement ends, he realizes that it was for his flight. To his surprise, he can still \"hear\" its last few words, including the gate number. What made this possible?",
+    choices: ["Echoic memory", "Phonological loop", "Iconic memory", "Prospective memory"],
+    answer: 0,
+    choiceRefs: ["echoic-memory", "phonological-loop", "iconic-memory", "prospective-memory"],
+    hint: "Think about what can hold on to something for a moment without any effort.",
+    explanation: "Umar made no effort to keep the words in mind, yet their sound was still there a second later. Echoic memory holds sounds for about three or four seconds.",
+    feedback: [
+      "Correct: the sound of the announcement lingered for a few seconds, even though he hadn't been listening.",
+      "The phonological loop would let him repeat the gate number on purpose. But he wasn't listening, so he hadn't been rehearsing anything.",
+      "Iconic memory holds sights, and only for a fraction of a second. He heard the announcement.",
+      "Prospective memory would help him remember to go to the gate later. It doesn't explain how he can still hear the words."
+    ]
+  },
+  {
+    id: "q-short-term-memory-1",
+    status: "draft",
+    term: "short-term-memory",
+    ced: ["2.3.A.4", "2.5.A.1"], groups: ["memory"],
+    difficulty: 4,
+    stem: "At a hardware store, Murat reads a seven-digit part number and says it to himself once. On the way to the counter, he runs into a friend, and they talk for two minutes. What will most likely happen when he reaches the counter?",
+    choices: [
+      "He won't know the number, because sights last only a fraction of a second.",
+      "He won't know the number, because he didn't keep repeating it.",
+      "He will know the number, because short-term memory can hold seven digits.",
+      "He will know the number, because saying it once put it in long-term memory."
+    ],
+    answer: 1,
+    choiceRefs: ["iconic-memory", "short-term-memory", "short-term-memory", "long-term-memory"],
+    hint: "Think about both how much he is trying to remember and how long he has to remember it.",
+    explanation: "Seven digits fit in short-term memory, but not for two minutes without rehearsal. Talking with his friend kept him from repeating the number.",
+    feedback: [
+      "That is true of iconic memory. But he read the number and said it to himself, so it had already moved past that stage.",
+      "Correct: without rehearsal, short-term memory lasts only about 20 to 30 seconds, and he talked for two minutes.",
+      "Seven digits do fit in short-term memory, but without rehearsal they last only about 20 to 30 seconds.",
+      "Saying a number once is rarely enough to store it for good. That usually takes much more rehearsal."
+    ]
+  },
+  {
+    id: "q-long-term-memory-1",
+    status: "draft",
+    term: "long-term-memory",
+    ced: ["2.3.A.4", "2.5.A.1"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Which statement most accurately compares short-term memory and long-term memory?",
+    choices: [
+      "Only short-term memory can hold words and numbers.",
+      "Only long-term memory can hold a nearly unlimited amount.",
+      "Only short-term memory can keep skills, such as how to swim.",
+      "Only long-term memory loses items within about 30 seconds."
+    ],
+    answer: 1,
+    choiceRefs: ["short-term-memory", "long-term-memory", "procedural-memory", "short-term-memory"],
+    hint: "Compare the two on how much they hold, how long they last, and what they contain.",
+    explanation: "Short-term memory holds only about seven items for less than a minute. Long-term memory can keep adding new information for a lifetime.",
+    feedback: [
+      "Both can. A phone number may be held for a few seconds, or it may be remembered for life.",
+      "Correct: long-term memory has no known limit, while short-term memory holds only about seven items.",
+      "Skills are kept in long-term memory, which is why people can still swim after years away from the water.",
+      "This is backward. Items that aren't rehearsed leave short-term memory in about 20 to 30 seconds."
+    ]
+  },
+  {
+    id: "q-automatic-processing-1",
+    status: "draft",
+    term: "automatic-processing",
+    ced: ["2.3.A.4"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Which of the following best illustrates automatic processing?",
+    choices: [
+      "Reading a recipe twice in order to cook without looking at it",
+      "Making up a rhyme to learn the names of three new coworkers",
+      "Realizing that the same bus has gone by three times that morning",
+      "Saying a locker combination over and over on the way to the gym"
+    ],
+    answer: 2,
+    choiceRefs: ["effortful-processing", "mnemonic-device", "automatic-processing", "maintenance-rehearsal"],
+    hint: "Compare how much work each person is putting into remembering.",
+    explanation: "How often things happen is the kind of information people take in without trying. In the other examples, someone is working to remember.",
+    feedback: [
+      "Reading something again in order to learn it takes attention and effort.",
+      "Making up a rhyme is a memory strategy that takes thought, so this is effortful processing.",
+      "Correct: people often keep track of how many times something happens without trying to.",
+      "Repeating something on purpose is rehearsal, which is a kind of effortful processing."
+    ]
+  },
+  {
+    id: "q-effortful-processing-1",
+    status: "draft",
+    term: "effortful-processing",
+    ced: ["2.3.A.4", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Qureshi showed 40 photos of strangers, one at a time, with their names. Each photo was in one of the screen's four corners. Half of the volunteers, chosen at random, were told to study the names; the rest were told only to watch. Everyone then took a test:\nNames recalled: 62% if told to study, 18% if not\nCorners recalled: 71% if told to study, 70% if not\nWhich conclusion is best supported?",
+    choices: [
+      "Learning the corners took effortful processing, but learning the names didn't.",
+      "Learning the names took effortful processing, but learning the corners didn't.",
+      "Learning the names and learning the corners both took effortful processing.",
+      "Neither learning the names nor learning the corners took effortful processing."
+    ],
+    answer: 1,
+    choiceRefs: ["automatic-processing", "effortful-processing", "effortful-processing", "automatic-processing"],
+    hint: "For each kind of information, ask whether trying to learn it made a difference.",
+    explanation: "Being told to study raised recall of names from 18% to 62%, so names took effort. Recall of corners was about the same either way, because people take in locations automatically.",
+    feedback: [
+      "This is backward. People who weren't trying did just as well on the corners, so those needed no special effort.",
+      "Correct: trying to learn made a big difference for names (62% and 18%) but almost none for corners (71% and 70%).",
+      "If corners took effort, people told only to watch would have done worse on them. The scores were 71% and 70%.",
+      "If names took no effort, both groups would have done about equally well on them. The scores were 62% and 18%."
+    ]
+  },
+  {
+    id: "q-levels-of-processing-model-1",
+    status: "draft",
+    term: "levels-of-processing-model",
+    ced: ["2.3.A.5", "0.2"], groups: ["memory", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Rao is studying how well people remember the names of 30 dishes from around the world. She wants to test the levels of processing model. Which of the following hypotheses should she test?",
+    choices: [
+      "People who imagine each dish's taste will recall more names than people who count the letters.",
+      "People who hear the names read aloud will recall more of the first and last ones than the middle ones.",
+      "People who say each name for ten seconds will recall more names than people who say it for two.",
+      "People who see each name for an instant will recall only the names they pay attention to."
+    ],
+    answer: 0,
+    choiceRefs: ["levels-of-processing-model", "serial-position-effect", "maintenance-rehearsal", "multi-store-model"],
+    hint: "Look for two groups that think about the same names in different ways.",
+    explanation: "The levels of processing model says that thinking about meaning leads to better memory than noticing surface features. Only one hypothesis compares those two ways of thinking.",
+    feedback: [
+      "Correct: imagining the taste is about what the name means, and counting letters is about how it looks. The model predicts that meaning wins.",
+      "This tests the serial position effect, which is about a name's place in the list.",
+      "This tests the amount of repetition. The levels of processing model is about the kind of thinking, not the time spent.",
+      "This fits the multi-store model, in which attention moves information from sensory memory to short-term memory."
+    ]
+  },
+  {
+    id: "q-shallow-processing-1",
+    status: "draft",
+    term: "shallow-processing",
+    ced: ["2.3.A.5"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Violet checks a 40-page contract for spelling mistakes and finds every one. An hour later, her manager asks what the contract says, and she can hardly remember anything about it. Which of the following best explains why she remembers so little?",
+    choices: ["Source amnesia", "Proactive interference", "Deep processing", "Shallow processing"],
+    answer: 3,
+    choiceRefs: ["source-amnesia", "proactive-interference", "deep-processing", "shallow-processing"],
+    hint: "She was paying attention, so ask what she was paying attention to.",
+    explanation: "Looking for spelling mistakes kept Violet focused on the letters, not the meaning. Processing only the surface of words leads to weak memory for what they say.",
+    feedback: [
+      "Source amnesia is remembering something but not where it came from. She doesn't remember the information itself.",
+      "This would mean that something she learned earlier was getting in the way. Nothing in the example suggests that.",
+      "Deep processing would mean thinking about what the contract says. That would have helped her remember it.",
+      "Correct: she paid close attention, but to how the words were spelled and not to what they meant."
+    ]
+  },
+  {
+    id: "q-deep-processing-1",
+    status: "draft",
+    term: "deep-processing",
+    ced: ["2.3.A.5"], groups: ["memory"],
+    difficulty: 1,
+    stem: "To get ready to lead museum tours, Sanjay thinks about what each painting says about the artist's life and how it is like paintings he already knows. A month later, he still remembers nearly all of them. His strong memory is best explained by",
+    choices: ["iconic memory", "automatic processing", "shallow processing", "deep processing"],
+    answer: 3,
+    choiceRefs: ["iconic-memory", "automatic-processing", "shallow-processing", "deep-processing"],
+    hint: "Ask what kind of thinking he did about each painting.",
+    explanation: "Sanjay connected each painting to its artist and to works he already knew. Thinking about meaning in this way leads to strong, lasting memory.",
+    feedback: [
+      "Iconic memory holds a sight for only a fraction of a second. He remembers the paintings a month later.",
+      "Automatic processing happens without trying. Sanjay worked at thinking about each painting.",
+      "Shallow processing would be noticing only the surface, such as the colors or the frames. It leads to weaker memory.",
+      "Correct: he thought about what the paintings meant and how they fit with what he knew, which makes memories last."
+    ]
+  },
+  {
+    id: "q-structural-encoding-1",
+    status: "draft",
+    term: "structural-encoding",
+    ced: ["2.3.A.5"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Volunteers will answer one question about the word \"candle.\" Which question would lead them to use structural encoding?",
+    choices: [
+      "Does it rhyme with \"handle\"?",
+      "Does it help when the lights go out?",
+      "Does it have two beats when spoken?",
+      "Does it have more than five letters?"
+    ],
+    answer: 3,
+    choiceRefs: ["phonemic-encoding", "semantic-encoding", "phonemic-encoding", "structural-encoding"],
+    hint: "Ask which question could be answered even by someone who doesn't know the language.",
+    explanation: "Structural encoding stops at a word's appearance. Only the question about the number of letters can be answered just by looking at the word.",
+    feedback: [
+      "Checking for a rhyme means thinking about how the word sounds, which is phonemic encoding.",
+      "Answering this means thinking about what a candle is and does, which is semantic encoding.",
+      "Counting beats means saying the word to oneself. That is about sound, so it is phonemic encoding.",
+      "Correct: counting letters means looking at how the word is written, without thinking about its sound or meaning."
+    ]
+  },
+  {
+    id: "q-phonemic-encoding-1",
+    status: "draft",
+    term: "phonemic-encoding",
+    ced: ["2.3.A.5"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Zeke, a songwriter, goes through a list of 50 words, looking for ones that rhyme with \"river\" or come close. He doesn't stop to think about anything else. Later, he can name some of the words but not many. He encoded the words mainly through",
+    choices: ["automatic processing", "phonemic encoding", "structural encoding", "semantic encoding"],
+    answer: 1,
+    choiceRefs: ["automatic-processing", "phonemic-encoding", "structural-encoding", "semantic-encoding"],
+    hint: "Ask which feature of a word matters when someone is looking for a rhyme.",
+    explanation: "Whether two words rhyme depends on how they sound. Encoding by sound is deeper than noticing how words look but not as deep as thinking about meaning, so he remembered only some.",
+    feedback: [
+      "Automatic processing takes no effort. He was checking each word on purpose.",
+      "Correct: looking for rhymes means thinking about how each word sounds.",
+      "Structural encoding would be noticing how the words look, such as whether they are in capital letters.",
+      "Semantic encoding would be thinking about what each word means. He was looking only for rhymes."
+    ]
+  },
+  {
+    id: "q-semantic-encoding-1",
+    status: "draft",
+    term: "semantic-encoding",
+    ced: ["2.3.A.5", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Saito shows two randomly formed groups the same 30 words. Group 1 decides whether each thing would fit in a shoebox, taking about eight seconds a word. Group 2 decides whether each word contains an \"e,\" taking about two seconds a word. Group 1 later recalls more words. What is the most serious problem with concluding that semantic encoding improved recall?",
+    choices: [
+      "Both groups were shown the same 30 words.",
+      "Group 2 was using semantic encoding too.",
+      "Group 1 wasn't using semantic encoding.",
+      "Group 1 also spent more time on each word."
+    ],
+    answer: 3,
+    choiceRefs: [null, "semantic-encoding", "structural-encoding", "confounding-variable"],
+    hint: "Check whether the kind of thinking is the only thing that differed between the groups.",
+    explanation: "Group 1 did use meaning, and Group 2 used letters. But Group 1 also spent four times as long on each word, so the study can't tell which of the two differences mattered.",
+    feedback: [
+      "This is a strength. If the words had been different, one list might simply have been easier to remember.",
+      "Looking for an \"e\" is structural encoding, because it is only about how the word is written.",
+      "It was. To judge whether a thing would fit in a shoebox, a person has to think about what the word means.",
+      "Correct: time is a confounding variable. The extra six seconds a word could explain the difference, whatever kind of encoding was used."
+    ]
+  },
+  {
+    id: "q-mnemonic-device-1",
+    status: "draft",
+    term: "mnemonic-device",
+    ced: ["2.4.A.2"], groups: ["memory"],
+    difficulty: 1,
+    stem: "Maribel, a zoo guide, used to mix up her camels. Then she noticed that a capital D on its side has one hump, like a dromedary, and a capital B on its side has two, like a Bactrian camel. Now she always gets them right. What did Maribel use?",
+    choices: ["Hierarchies", "Mnemonic device", "Distributed practice", "Maintenance rehearsal"],
+    answer: 1,
+    choiceRefs: ["hierarchies", "mnemonic-device", "distributed-practice", "maintenance-rehearsal"],
+    hint: "Think about what the shapes of the two letters do for her.",
+    explanation: "Turning the letters into pictures of camels gives Maribel an easy way to remember which name is which. Tricks like this are mnemonic devices.",
+    feedback: [
+      "Hierarchies arrange information in levels, from broad to specific. She linked two names to two pictures.",
+      "Correct: she made up a memory aid that links each camel's name to a picture that is easy to remember.",
+      "Distributed practice is spreading study over several sessions. The example says nothing about when she studied.",
+      "Maintenance rehearsal would be repeating the names over and over, without linking them to anything."
+    ]
+  },
+  {
+    id: "q-method-of-loci-1",
+    status: "draft",
+    term: "method-of-loci",
+    ced: ["2.4.A.2", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Serrano taught one group the method of loci, using each person's own walk to work, to learn 20 grocery items. They recalled more than a group that got no instructions. A critic says that forming mental images of any kind would have helped just as much. Which new group would best test the critic's claim?",
+    choices: [
+      "One that takes the walk to work before seeing the items",
+      "One that pictures each item by itself, with no location",
+      "One that says each item aloud over and over",
+      "One that pictures each item in a different room at home"
+    ],
+    answer: 1,
+    choiceRefs: [null, "mnemonic-device", "maintenance-rehearsal", "method-of-loci"],
+    hint: "The new group should have one part of the method but not the other.",
+    explanation: "The method of loci combines mental images with familiar places. To see whether images alone are enough, she needs a group that uses images without places.",
+    feedback: [
+      "This group wouldn't be forming images of the items, so it couldn't show whether images alone are enough.",
+      "Correct: this group also forms images, so if the first group still does better, the places along the route must matter.",
+      "This is maintenance rehearsal. With no images at all, this group couldn't show whether images alone are enough.",
+      "Rooms at home are familiar places too, so this is still the method of loci. It wouldn't separate images from places."
+    ]
+  },
+  {
+    id: "q-chunking-1",
+    status: "draft",
+    term: "chunking",
+    ced: ["2.4.A.3"], groups: ["memory"],
+    difficulty: 2,
+    stem: "The code for Marisol's new alarm is 177620011969. At first, she can't keep all twelve digits in mind. Then she notices three famous years, 1776, 2001, and 1969, and has no more trouble. Which strategy made the code easier to remember?",
+    choices: ["Chunking", "Categories", "Hierarchies", "Method of loci"],
+    answer: 0,
+    choiceRefs: ["chunking", "categories", "hierarchies", "method-of-loci"],
+    hint: "Count how many things she had to remember before and after she noticed the years.",
+    explanation: "Twelve single digits are more than short-term memory can easily hold. Seen as three familiar years, the same digits become only three things to remember.",
+    feedback: [
+      "Correct: she turned twelve separate digits into three meaningful units, which are much easier to hold in memory.",
+      "Categories sort items by a feature they share. She kept the digits in order and joined them into larger units.",
+      "Hierarchies have levels, from broad topics down to details. Her three years are all on one level.",
+      "The method of loci links items with places along a familiar route. She didn't picture any places."
+    ]
+  },
+  {
+    id: "q-categories-1",
+    status: "draft",
+    term: "categories",
+    ced: ["2.4.A.3"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Four people are organizing information to make it easier to remember. Which person is using categories?",
+    choices: [
+      "A cook reads the digits 2-1-2-3-2 as 212 and 32.",
+      "A mail carrier sorts 15 errands into calls, repairs, and shopping.",
+      "A guide outlines a talk with main points, subpoints, and details.",
+      "A dancer learns a long dance as five short routines."
+    ],
+    answer: 1,
+    choiceRefs: ["chunking", "categories", "hierarchies", "chunking"],
+    hint: "Two of these people join steps or digits into bigger units, so look closely at the other two.",
+    explanation: "Sorting by a shared feature is what makes a set of categories. The other plans join items into bigger units or arrange them in levels.",
+    feedback: [
+      "This is chunking. The digits are joined into two larger units, not sorted by something they have in common.",
+      "Correct: the errands in each group belong together because they are the same kind of task.",
+      "This is a hierarchy, because it has levels that go from broad to specific.",
+      "This is chunking. The steps are joined in order into larger units, not sorted by kind."
+    ]
+  },
+  {
+    id: "q-hierarchies-1",
+    status: "draft",
+    term: "hierarchies",
+    ced: ["2.4.A.3"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Salma works in a music store. To learn 30 instruments, she has sorted them into three lists: strings, brass, and percussion. Which change would turn her categories into a hierarchy?",
+    choices: [
+      "Putting the instruments in each list in alphabetical order",
+      "Picturing each list in a different room of her apartment",
+      "Dividing each list into smaller families of instruments",
+      "Making a silly word from the first letters in each list"
+    ],
+    answer: 2,
+    choiceRefs: [null, "method-of-loci", "hierarchies", "mnemonic-device"],
+    hint: "Think about what an outline has that three separate lists don't.",
+    explanation: "A hierarchy arranges information in levels, from broad to specific. Splitting the lists into smaller families gives her those levels.",
+    feedback: [
+      "This changes the order within each list but doesn't add any levels.",
+      "Linking information to familiar places is the method of loci. It doesn't add any levels.",
+      "Correct: this adds a level, so the information runs from broad groups to smaller families to single instruments.",
+      "A word made from first letters is an acronym, which is a mnemonic device. It doesn't add any levels."
+    ]
+  },
+  {
+    id: "q-spacing-effect-1",
+    status: "draft",
+    term: "spacing-effect",
+    ced: ["2.4.A.4"], groups: ["memory"],
+    difficulty: 4,
+    stem: "Dr. Tran assigned adults at random to one of two ways of learning 60 signs from American Sign Language. One group practiced for four hours in a single day. The other practiced for one hour a week for four weeks. Each group was tested right after its last practice and again a month later. Which conclusion does the graph best support?",
+    figure: {
+      type: "bar",
+      title: "Signs recalled on two tests",
+      alt: "Bar graph of the percentage of signs recalled. Right after the last practice: four hours in one day 86, one hour a week 83. A month later: four hours in one day 37, one hour a week 69.",
+      x: { label: "When the test was given" },
+      y: { label: "Signs recalled (%)", min: 0, max: 100, step: 20 },
+      categories: ["Right after", "A month later"],
+      series: [
+        { name: "Four hours in one day", values: [86, 37] },
+        { name: "One hour a week", values: [83, 69] }
+      ],
+      showValues: true
+    },
+    choices: [
+      "Practicing all in one day was better, since it led to the highest score.",
+      "The one-hour-a-week group did better later because it practiced for longer.",
+      "Spreading out practice made little difference at first but a big one later.",
+      "Spreading out practice helped by about the same amount on both tests."
+    ],
+    answer: 2,
+    choiceRefs: ["massed-practice", "distributed-practice", "spacing-effect", "spacing-effect"],
+    hint: "Look at the gap between the two groups on each test.",
+    explanation: "The two groups started out about even, but a month later the one-day group had dropped to 37% and the other group was still at 69%. The benefit of spacing shows up over the long term.",
+    feedback: [
+      "That group did have the top score (86%), but by only 3 points, and it fell to 37% a month later.",
+      "Both groups practiced for four hours in all. The difference was in how those hours were scheduled.",
+      "Correct: right after practice, the scores were close (86% and 83%). A month later, the group that spread it out was far ahead (69% to 37%).",
+      "Right after practice, spreading it out didn't help (83% and 86%). It helped only on the later test (69% and 37%)."
+    ]
+  },
+  {
+    id: "q-memory-consolidation-1",
+    status: "draft",
+    term: "memory-consolidation",
+    ced: ["2.4.A.4", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 5,
+    stem: "Dr. Suzuki has a drug that quiets much of a rat's brain for a few hours and then wears off. She trains rats to find a hidden exit. Group 1 gets the drug ten minutes after training, and Group 2 gets it two days after training. A week after training, only Group 1 has forgotten the exit. Which of the following best explains the difference?",
+    choices: [
+      "Group 1's rats could not retrieve the location because of the drug.",
+      "Group 1's memories had more time to fade before the test was given.",
+      "Group 1's memories had not yet been consolidated when the drug was given.",
+      "Group 1's rats could not encode the exit's location during training."
+    ],
+    answer: 2,
+    choiceRefs: ["retrieval", "forgetting-curve", "memory-consolidation", "encoding"],
+    hint: "Ask what was going on with each group's memories at the moment the drug was given.",
+    explanation: "The drug, the training, and the time of the test were the same; only the time of the drug differed. New memories take time to become stable, so a drug given minutes after training can disrupt them.",
+    feedback: [
+      "The drug wore off within hours, and the test came days later. It couldn't have blocked retrieval at that point.",
+      "Both groups were tested a week after training, so their memories had the same amount of time to fade.",
+      "Correct: ten minutes after training, the memories were still becoming stable. Two days later, Group 2's were stable enough to survive the drug.",
+      "The drug came ten minutes after training, so it couldn't have affected how the rats encoded the location."
+    ]
+  },
+  {
+    id: "q-massed-practice-1",
+    status: "draft",
+    term: "massed-practice",
+    ced: ["2.4.A.4"], groups: ["memory"],
+    difficulty: 1,
+    stem: "Wesley starts a job at a restaurant on Monday and has to know all 45 dishes on the menu. He puts it off until Sunday and then studies the menu for six hours straight. Wesley's approach is an example of",
+    choices: ["distributed practice", "massed practice", "automatic processing", "the method of loci"],
+    answer: 1,
+    choiceRefs: ["distributed-practice", "massed-practice", "automatic-processing", "method-of-loci"],
+    hint: "Look at how he arranged his study time.",
+    explanation: "Wesley put all six hours into one session. Cramming like this can work for the next day, but it leads to weaker memory in the long run.",
+    feedback: [
+      "Distributed practice would mean studying for a short time on each of several days.",
+      "Correct: he did all of his studying in one long session. He may do well on Monday, but he is likely to forget much of it later.",
+      "Automatic processing takes no effort. Six hours of studying takes a great deal.",
+      "The method of loci links each item with a place along a familiar route. Nothing suggests that he did this."
+    ]
+  },
+  {
+    id: "q-distributed-practice-1",
+    status: "draft",
+    term: "distributed-practice",
+    ced: ["2.4.A.4"], groups: ["memory"],
+    difficulty: 1,
+    stem: "Petra has four weeks to learn a card trick for her son's birthday party. She works on it for ten minutes every morning while her coffee brews. Her friend says that one long afternoon would be enough, but Petra keeps to her plan. Her plan makes use of",
+    choices: ["distributed practice", "maintenance rehearsal", "the method of loci", "massed practice"],
+    answer: 0,
+    choiceRefs: ["distributed-practice", "maintenance-rehearsal", "method-of-loci", "massed-practice"],
+    hint: "Compare her schedule with the one that her friend suggests.",
+    explanation: "Ten minutes a day for four weeks is practice spread over time. Her friend is suggesting the opposite, one long session.",
+    feedback: [
+      "Correct: she is splitting her practice into many short sessions over four weeks, which helps skills last.",
+      "Maintenance rehearsal is repeating information to hold on to it, such as a phone number. Her plan is about spacing out a skill's practice.",
+      "The method of loci links items to places along a familiar route. Her plan is about when she practices.",
+      "Massed practice is what her friend suggests: doing it all in one long afternoon."
+    ]
+  },
+  {
+    id: "q-serial-position-effect-1",
+    status: "draft",
+    term: "serial-position-effect",
+    ced: ["2.4.A.5"], groups: ["memory"],
+    difficulty: 4,
+    stem: "At a city pool, a lifeguard reads ten rules aloud to each new group of swimmers, who then list all the rules they remember. The graph shows the results. The pool can change the order of the rules but nothing else. Which change would most help the rules that swimmers forget most often?",
+    figure: {
+      type: "line",
+      title: "Pool rules recalled by swimmers",
+      alt: "Line graph of the percentage of swimmers who recalled each of ten rules, in the order they were read: 82, 70, 54, 38, 27, 25, 34, 50, 71, and 86.",
+      x: { label: "Rule number, in the order read", min: 1, max: 10, step: 1 },
+      y: { label: "Swimmers who recalled it (%)", min: 0, max: 100, step: 20 },
+      series: [
+        { name: "Swimmers", points: [[1, 82], [2, 70], [3, 54], [4, 38], [5, 27], [6, 25], [7, 34], [8, 50], [9, 71], [10, 86]] }
+      ]
+    },
+    choices: [
+      "Moving Rules 9 and 10 to the start of the list",
+      "Moving Rules 5 and 6 to the start or the end of the list",
+      "Moving Rules 1 and 10 toward the middle of the list",
+      "Moving Rules 5 and 6 apart but keeping them near the middle"
+    ],
+    answer: 1,
+    choiceRefs: [null, "serial-position-effect", "serial-position-effect", "serial-position-effect"],
+    hint: "Find the lowest points on the graph, and then find where on the list rules are remembered best.",
+    explanation: "Recall is high for the first and last rules and lowest for Rules 5 and 6. Placing those two at either end would give them the positions that people remember best.",
+    feedback: [
+      "Rules 9 and 10 are already recalled well (71% and 86%). Rules 5 and 6 would only move to the 7th and 8th spots, where recall is still low.",
+      "Correct: Rules 5 and 6 are recalled least (27% and 25%), and items at either end of a list are recalled best.",
+      "Rules 1 and 10 are already recalled best (82% and 86%). Moving them to the middle would make people forget them more.",
+      "These are the right rules to help, but items anywhere near the middle are recalled poorly. Rules 4 and 7 are below 40%."
+    ]
+  },
+  {
+    id: "q-primacy-effect-1",
+    status: "draft",
+    term: "primacy-effect",
+    ced: ["2.4.A.5"], groups: ["memory"],
+    difficulty: 1,
+    stem: "At an all-day conference, nine speakers each give a short talk. A week later, Sergei remembers the first two speakers well but little about any of the others, including the last one. Sergei's memory of the speakers best illustrates the",
+    choices: ["spacing effect", "recency effect", "primacy effect", "testing effect"],
+    answer: 2,
+    choiceRefs: ["spacing-effect", "recency-effect", "primacy-effect", "testing-effect"],
+    hint: "Notice which speakers he remembers and when in the day they spoke.",
+    explanation: "Sergei remembers the start of the series best, not the middle or the end. Better memory for the first items is the primacy effect.",
+    feedback: [
+      "The spacing effect is about spreading study over time. Sergei heard each speaker only once.",
+      "The recency effect would mean remembering the last few speakers best. He remembers little about the last one.",
+      "Correct: the speakers who came first are the ones he remembers best.",
+      "The testing effect is better memory from practicing retrieval. He hasn't been quizzing himself about the talks."
+    ]
+  },
+  {
+    id: "q-recency-effect-1",
+    status: "draft",
+    term: "recency-effect",
+    ced: ["2.4.A.5", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Traore plays the same 12 radio ads, in the same order, for 50 people. Right afterward, they name all the ads they can, and Dr. Traore reports a strong recency effect. A colleague points out that the last three ads are also the funniest. What should Dr. Traore do next?",
+    choices: [
+      "Play the ads in a different random order for each person.",
+      "Replace the last three ads with three even funnier ones.",
+      "Wait a full day before asking people to name the ads.",
+      "Play the ads in the same order for many more people."
+    ],
+    answer: 0,
+    choiceRefs: ["recency-effect", "confounding-variable", null, null],
+    hint: "Find a way to separate how funny an ad is from when it is heard.",
+    explanation: "In her study, the last ads and the funniest ads were the same three. Mixing up the order lets any ad come last, so she can see whether position alone makes a difference.",
+    feedback: [
+      "Correct: if the last ads are still named most often, whichever they are, then their position matters and not just their humor.",
+      "The last ads would still be the funniest, so humor would remain a confounding variable.",
+      "Waiting would probably weaken the recency effect, but it wouldn't show whether humor explains her first result.",
+      "With the same order, the funniest ads would still come last. More people wouldn't separate the two explanations."
+    ]
+  },
+  {
+    id: "q-maintenance-rehearsal-1",
+    status: "draft",
+    term: "maintenance-rehearsal",
+    ced: ["2.5.A.2"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Backstage at a theater, Yuki is told the new code for the costume closet. The closet is two floors up, so she mutters \"4-8-1-5\" under her breath all the way there. Ten minutes after she opens it, she has no idea what the code was. Which strategy did she use?",
+    choices: ["Elaborative rehearsal", "Chunking", "Maintenance rehearsal", "Method of loci"],
+    answer: 2,
+    choiceRefs: ["elaborative-rehearsal", "chunking", "maintenance-rehearsal", "method-of-loci"],
+    hint: "Ask whether she did anything to give the digits meaning.",
+    explanation: "Yuki said the digits over and over without connecting them to anything. That kept them in mind on the way upstairs but not for long afterward.",
+    feedback: [
+      "Elaborative rehearsal would mean linking the code to something meaningful, such as a birthday. That would have helped it last.",
+      "Chunking would mean joining the digits into larger units, such as 48 and 15. She said them one at a time.",
+      "Correct: she repeated the digits just to hold on to them, so they were gone soon after she stopped.",
+      "The method of loci would mean picturing each digit at a spot along a familiar route. She only repeated the digits."
+    ]
+  },
+  {
+    id: "q-elaborative-rehearsal-1",
+    status: "draft",
+    term: "elaborative-rehearsal",
+    ced: ["2.5.A.2", "0.5"], groups: ["memory", "statistics"],
+    difficulty: 4,
+    stem: "Dr. Navarro surveys 300 nursing students about how they study. Those who more often connect new facts to patients they have met tend to score higher on the final exam. Which conclusion is best supported?",
+    choices: [
+      "Maintenance rehearsal caused these students to earn higher scores.",
+      "Elaborative rehearsal caused these students to earn higher scores.",
+      "Maintenance rehearsal is linked with higher scores, but it may not cause them.",
+      "Elaborative rehearsal is linked with higher scores, but it may not cause them."
+    ],
+    answer: 3,
+    choiceRefs: ["maintenance-rehearsal", "elaborative-rehearsal", "maintenance-rehearsal", "elaborative-rehearsal"],
+    hint: "Decide which kind of rehearsal the students were using, and then what a survey can show.",
+    explanation: "Connecting facts to patients gives them meaning, which is elaborative rehearsal. Dr. Navarro only measured what students already did, so she can't conclude that it caused their scores.",
+    feedback: [
+      "Connecting facts to patients isn't plain repetition, and a survey can't show what caused the scores.",
+      "The strategy is named correctly, but a survey can't show cause. Students with more experience might do both things.",
+      "The caution about cause is right. But maintenance rehearsal is plain repetition, not connecting facts to patients.",
+      "Correct: linking facts to patients adds meaning. But this is a correlation, so something else, such as experience, could explain the scores."
+    ]
+  },
+  {
+    id: "q-memory-retention-1",
+    status: "draft",
+    term: "memory-retention",
+    ced: ["2.5.A.2", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Ulrich randomly assigns office workers to learn first aid from either a video or a live class. She wants to know which way of teaching leads to better memory retention. What should she measure?",
+    choices: [
+      "How quickly each group learns to do every step correctly",
+      "How many steps each group can recall three months after the training",
+      "How many steps each group can recall as soon as the training ends",
+      "How sure each group feels that it will remember the steps"
+    ],
+    answer: 1,
+    choiceRefs: [null, "memory-retention", "encoding", "metacognition"],
+    hint: "Think about what has to happen between the training and the test.",
+    explanation: "Retention is about what is left after time has passed. Only a delayed test can show which group kept more of what it learned.",
+    feedback: [
+      "This measures the speed of learning. People who learn quickly may still forget quickly.",
+      "Correct: retention is how much stays in memory as time passes, so she has to test the workers after a delay.",
+      "This shows how much the workers took in, not how much they keep. Much of it could be gone within weeks.",
+      "This measures people's judgments about their own memory, which can be wrong. It doesn't show what they remember."
+    ]
+  },
+  {
+    id: "q-autobiographical-memory-1",
+    status: "draft",
+    term: "autobiographical-memory",
+    ced: ["2.5.A.3", "0.2"], groups: ["memory", "research-methods"],
+    difficulty: 4,
+    stem: "Dr. Wexler spends two years testing and interviewing one woman, Ramona. Given almost any date since she was 12, Ramona can say where she was, what she did, and who was with her. She is only average at learning word lists and history facts. Which choice correctly names Dr. Wexler's method and the kind of memory in which Ramona stands out?",
+    choices: [
+      "Naturalistic observation; autobiographical memory",
+      "Naturalistic observation; semantic memory",
+      "Case study; semantic memory",
+      "Case study; autobiographical memory"
+    ],
+    answer: 3,
+    choiceRefs: ["naturalistic-observation", "semantic-memory", "semantic-memory", "autobiographical-memory"],
+    hint: "Compare what Ramona remembers unusually well with what she is only average at.",
+    explanation: "Studying one person closely for two years is a case study. What sets Ramona apart is her memory of her own days, not her memory for words or facts.",
+    feedback: [
+      "The kind of memory is right. But naturalistic observation is watching people without stepping in, and Dr. Wexler tests and interviews Ramona.",
+      "Dr. Wexler tests and interviews one person, which is a case study, and Ramona is only average at general facts.",
+      "The method is right, but semantic memory is for general facts. Ramona is only average at learning those.",
+      "Correct: Dr. Wexler studies one person in depth, and Ramona's gift is for remembering her own life."
+    ]
+  },
+  {
+    id: "q-retrograde-amnesia-1",
+    status: "draft",
+    term: "retrograde-amnesia",
+    ced: ["2.5.A.4"], groups: ["memory"],
+    difficulty: 2,
+    stem: "On May 3, Pablo hits his head in a fall from a horse. He remembers everything since he woke up in the hospital, including the name of each visitor. But he has no memory of April, when he moved to a new city and started a new job. What is Pablo most likely experiencing?",
+    choices: ["Infantile amnesia", "Source amnesia", "Retrograde amnesia", "Anterograde amnesia"],
+    answer: 2,
+    choiceRefs: ["infantile-amnesia", "source-amnesia", "retrograde-amnesia", "anterograde-amnesia"],
+    hint: "Put the fall on a timeline, and mark which side of it the missing memories are on.",
+    explanation: "April came before the May 3 fall, and that is the part Pablo has lost. His memory for everything since the fall is fine.",
+    feedback: [
+      "Infantile amnesia is the normal lack of memories from about the first three years of life. He lost memories from last month.",
+      "Source amnesia is remembering something but not where it came from. He has lost the memories themselves.",
+      "Correct: the memories he has lost were formed before the fall, and he can still form new ones.",
+      "Anterograde amnesia would keep him from forming new memories. He remembers every visitor since the fall."
+    ]
+  },
+  {
+    id: "q-anterograde-amnesia-1",
+    status: "draft",
+    term: "anterograde-amnesia",
+    ced: ["2.5.A.4"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Last spring, an illness damaged Vera's brain, and she has had severe anterograde amnesia ever since. Which of the following would she most likely find hardest today?",
+    choices: [
+      "Telling a nurse what she had for lunch two hours ago",
+      "Repeating a short sentence right after hearing it",
+      "Playing a piano piece that she learned as a teenager",
+      "Describing the house where she lived as a child"
+    ],
+    answer: 0,
+    choiceRefs: ["anterograde-amnesia", "short-term-memory", "procedural-memory", "retrograde-amnesia"],
+    hint: "Sort the tasks by when the information was learned and how long it has to be held.",
+    explanation: "Anterograde amnesia keeps people from forming new lasting memories. Today's lunch is the only item that would need one.",
+    feedback: [
+      "Correct: lunch happened after the illness, so she would have needed to form a new lasting memory of it.",
+      "This takes only short-term memory, which usually still works. The trouble is in making memories that last.",
+      "This is a skill she learned long before the illness, and old skills are usually kept.",
+      "She formed these memories long before the illness. Losing them would be retrograde amnesia."
+    ]
+  },
+  {
+    id: "q-alzheimers-disease-1",
+    status: "draft",
+    term: "alzheimers-disease",
+    ced: ["2.5.A.4"], groups: ["memory"],
+    difficulty: 3,
+    stem: "After a concussion, Manuel lost his memory of one week, and the gap never grew. When his grandfather is diagnosed with Alzheimer's disease, Manuel expects his grandfather's memory loss to be much the same. Which of the following best explains why it won't be?",
+    choices: [
+      "Alzheimer's disease affects only memories from before it began.",
+      "Alzheimer's disease gets worse over time and affects more than memory.",
+      "Alzheimer's disease is a normal part of aging, not an illness.",
+      "Alzheimer's disease blocks new memories, but it doesn't get worse."
+    ],
+    answer: 1,
+    choiceRefs: ["retrograde-amnesia", "alzheimers-disease", null, "anterograde-amnesia"],
+    hint: "Compare what happens to each person's memory as the years go by.",
+    explanation: "A concussion is a single injury, and Manuel's gap stayed the same. Alzheimer's disease gradually damages the brain, so the losses grow and spread to other abilities.",
+    feedback: [
+      "Losing only earlier memories would be retrograde amnesia. In Alzheimer's disease, recent events are often forgotten first.",
+      "Correct: Manuel's loss happened once and stopped. Alzheimer's disease is progressive, and it affects other mental abilities as well.",
+      "Alzheimer's disease is a brain disease. Most older adults never develop it.",
+      "Alzheimer's disease does make it hard to form new memories. But it is progressive, so it gets worse over the years."
+    ]
+  },
+  {
+    id: "q-infantile-amnesia-1",
+    status: "draft",
+    term: "infantile-amnesia",
+    ced: ["2.5.A.4"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Dr. Romano asks 200 healthy adults to describe their earliest memory. She checks family photos and records to see how old each person was at the time:\nBefore age 2: 2 adults\nAge 2: 13 adults\nAge 3: 72 adults\nAge 4: 68 adults\nAge 5 or older: 45 adults\nWhich conclusion do these results best support?",
+    choices: [
+      "Because of repression, adults rarely recall events from before age 3.",
+      "Because of infantile amnesia, adults rarely recall events from before age 3.",
+      "Because children under 3 can't learn, adults rarely recall events from before age 3.",
+      "Because of retrograde amnesia, adults rarely recall events from before age 3."
+    ],
+    answer: 1,
+    choiceRefs: ["repression", "infantile-amnesia", null, "retrograde-amnesia"],
+    hint: "Remember that everyone in the study is healthy, and ask what is normal for adults.",
+    explanation: "Only 15 of 200 healthy adults (2 + 13) reported a memory from before age 3. Having almost no memories from those years is normal and is known as infantile amnesia.",
+    feedback: [
+      "Repression is a proposed way of keeping upsetting memories out of awareness. This pattern covers early events in general, not only upsetting ones.",
+      "Correct: only 15 of the 200 adults had a memory from before age 3, which is normal for healthy adults.",
+      "Children under 3 learn a great deal, including how to walk and talk. What adults lack is memory of the events.",
+      "Retrograde amnesia comes from a brain injury or illness. These adults are healthy."
+    ]
+  },
+  {
+    id: "q-recall-1",
+    status: "draft",
+    term: "recall",
+    ced: ["2.6.A.1"], groups: ["memory"],
+    difficulty: 1,
+    stem: "Which of the following tasks depends on recall rather than recognition?",
+    choices: [
+      "Spotting an old neighbor in a photo of a large crowd",
+      "Choosing the correct spelling of a word from a list of four",
+      "Writing down the names of everyone who came to a party",
+      "Finding a lost umbrella in a box full of umbrellas"
+    ],
+    answer: 2,
+    choiceRefs: ["recognition", "recognition", "recall", "recognition"],
+    hint: "Think about which kind of test question each task is most like.",
+    explanation: "In three of the tasks, the answer is in front of the person and has to be picked out. Only the list of names has to be brought up from memory.",
+    feedback: [
+      "The neighbor's face is in the photo, so the person only has to know it when it appears.",
+      "The answer is on the list, so the person only has to pick it out.",
+      "Correct: the names have to come from memory, with nothing to choose from.",
+      "The umbrella is right there to be seen, so the person only has to know it when it turns up."
+    ]
+  },
+  {
+    id: "q-recognition-1",
+    status: "draft",
+    term: "recognition",
+    ced: ["2.6.A.1", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Vance teaches the meanings of 40 road signs to two groups, chosen at random. Group 1 uses an app and then picks each meaning from four choices. Group 2 uses a booklet and then writes each meaning on a blank line. Group 1 scores higher, so she concludes that the app teaches better. What is the main problem with her conclusion?",
+    choices: [
+      "Only Group 1's test relied on recognition, which offers more cues than recall does.",
+      "Both tests relied on recall, so they can't show what people would recognize.",
+      "Both tests relied on recognition, so they can't show what people could recall.",
+      "Only Group 2's test relied on recognition, which offers more cues than recall does."
+    ],
+    answer: 0,
+    choiceRefs: ["recognition", "recall", "recognition", "recall"],
+    hint: "Compare what each group had to do on its test, not just how it studied.",
+    explanation: "The two groups differed in how they learned and in how they were tested. Because picking from choices is usually easier than writing answers from memory, the tests alone could explain the scores.",
+    feedback: [
+      "Correct: Group 1 saw the right meaning among the choices. An easier test, not the app, could explain the higher scores.",
+      "Only Group 2 had to come up with answers. Group 1 picked from choices, which is recognition.",
+      "Only Group 1 had choices to pick from. Group 2 had to come up with each meaning, which is recall.",
+      "This is backward. Writing an answer on a blank line is recall. Picking from choices is recognition."
+    ]
+  },
+  {
+    id: "q-retrieval-cue-1",
+    status: "draft",
+    term: "retrieval-cue",
+    ced: ["2.6.A.1"], groups: ["memory"],
+    difficulty: 1,
+    stem: "Sven can't think of the name of a café he loved on a trip ten years ago. His wife says, \"It was the one with the parrot,\" and the name comes back to him at once. For Sven, the mention of the parrot served as",
+    choices: ["maintenance rehearsal", "a retrieval cue", "sensory memory", "proactive interference"],
+    answer: 1,
+    choiceRefs: ["maintenance-rehearsal", "retrieval-cue", "sensory-memory", "proactive-interference"],
+    hint: "Ask what the mention of the parrot did for a memory that he already had.",
+    explanation: "The name was stored in Sven's memory, but he couldn't reach it. A detail connected with the café was enough to bring it back.",
+    feedback: [
+      "Maintenance rehearsal is repeating something to hold on to it. He wasn't repeating the name.",
+      "Correct: the parrot was linked with the café in his memory, so hearing about it helped him reach the name.",
+      "Sensory memory holds sights and sounds for a moment. The name of the café had been in his memory for ten years.",
+      "Interference makes something harder to remember. The mention of the parrot made the name easier to remember."
+    ]
+  },
+  {
+    id: "q-context-dependent-memory-1",
+    status: "draft",
+    term: "context-dependent-memory",
+    ced: ["2.6.A.2"], groups: ["memory"],
+    difficulty: 5,
+    stem: "In Dr. Yilmaz's study, actors learned a speech either on a stage or in a small office. An hour later, they were tested either on the stage or in the office. Both the place of learning and the place of testing were chosen at random. Which conclusion does the graph best support?",
+    figure: {
+      type: "bar",
+      title: "Lines recalled an hour later",
+      alt: "Bar graph of the percentage of lines recalled. Learned on the stage: tested on the stage 82, tested in the office 61. Learned in the office: tested on the stage 59, tested in the office 80.",
+      x: { label: "Where actors learned the speech" },
+      y: { label: "Lines recalled (%)", min: 0, max: 100, step: 20 },
+      categories: ["Stage", "Office"],
+      series: [
+        { name: "Tested on the stage", values: [82, 59] },
+        { name: "Tested in the office", values: [61, 80] }
+      ],
+      showValues: true
+    },
+    choices: [
+      "The place of testing didn't matter, since the two places had similar averages.",
+      "Actors recalled more when they had learned the speech in the office than on the stage.",
+      "Actors recalled more when they were tested in the place where they had learned.",
+      "Actors recalled more when they were tested on the stage than in the office."
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "context-dependent-memory", null],
+    hint: "Compare the two tall bars with the two short ones, and ask what each pair has in common.",
+    explanation: "Neither place was better in general. Recall was highest when learning and testing happened in the same place, which is context-dependent memory.",
+    feedback: [
+      "The averages are similar (about 70%), but they hide a pattern: each place helped only the actors who had learned there.",
+      "Those who learned in the office averaged about 70%, and so did those who learned on the stage.",
+      "Correct: recall was about 80% when the places matched (82% and 80%) and about 60% when they didn't (61% and 59%).",
+      "This was true only for those who learned on the stage (82% and 61%). For those who learned in the office, it was the reverse."
+    ]
+  },
+  {
+    id: "q-mood-congruent-memory-1",
+    status: "draft",
+    term: "mood-congruent-memory",
+    ced: ["2.6.A.2", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Winslow randomly assigns adults to watch either a sad movie scene or a cheerful one. Then each person writes about three events from their school years. Which result would best show mood-congruent memory?",
+    choices: [
+      "Both groups write mostly about their last year of school.",
+      "Both groups write more if they sit in an old classroom.",
+      "Those who saw the sad scene write longer descriptions.",
+      "Those who saw the sad scene write about sadder events."
+    ],
+    answer: 3,
+    choiceRefs: [null, "context-dependent-memory", null, "mood-congruent-memory"],
+    hint: "Think about what the movie scenes change, and what that should do to the memories that come up.",
+    explanation: "The scenes differ in the mood they create. Mood-congruent memory predicts that people will more easily recall events that match how they feel.",
+    feedback: [
+      "This would be about when the events happened, not about how the person feels now.",
+      "Remembering more in a familiar place is context-dependent memory. It has to do with the setting, not mood.",
+      "The length of a description doesn't show whether the memory matches the person's mood.",
+      "Correct: the scene put them in a sad mood, and memories of sad times came to mind more easily."
+    ]
+  },
+  {
+    id: "q-state-dependent-memory-1",
+    status: "draft",
+    term: "state-dependent-memory",
+    ced: ["2.6.A.2"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Maya learns the names of 30 stars while pedaling hard on the exercise bike in her living room. That evening, she sits on the same bike in the same room. She recalls more of the names while pedaling hard than while resting. Which of the following best explains the difference?",
+    choices: ["State-dependent memory", "Procedural memory", "Context-dependent memory", "Mood-congruent memory"],
+    answer: 0,
+    choiceRefs: ["state-dependent-memory", "procedural-memory", "context-dependent-memory", "mood-congruent-memory"],
+    hint: "Find the one thing that changed between the time she recalled more and the time she recalled less.",
+    explanation: "The room and the bike stayed the same, and only the condition of her body changed. Recalling more in the same physical state as during learning is state-dependent memory.",
+    feedback: [
+      "Correct: her body was working hard when she learned the names, and being in that condition again helped her recall them.",
+      "Procedural memory is for skills, such as how to pedal. She is recalling the names of stars.",
+      "Context-dependent memory is about the place. She was on the same bike in the same room both times, so the place can't explain it.",
+      "Mood-congruent memory is about feelings, such as recalling sad events when sad. What changed here was how hard her body was working."
+    ]
+  },
+  {
+    id: "q-testing-effect-1",
+    status: "draft",
+    term: "testing-effect",
+    ced: ["2.6.A.3"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Before a bird-watching trip, Nora and a friend each spend one hour learning the same 25 bird calls. Her friend plays the recordings over and over. Nora plays them once and then keeps trying to name each call before checking the answer. On the trip a week later, Nora can name many more. Which of the following best explains her advantage?",
+    choices: ["Spacing effect", "Recency effect", "Automatic processing", "Testing effect"],
+    answer: 3,
+    choiceRefs: ["spacing-effect", "recency-effect", "automatic-processing", "testing-effect"],
+    hint: "They spent the same time on the same calls, so ask what Nora did that her friend didn't.",
+    explanation: "Each time Nora tried to name a call, she was practicing retrieval. Her friend only heard the recordings again.",
+    feedback: [
+      "The spacing effect comes from spreading study over time. Both of them studied for a single hour.",
+      "The recency effect is better memory for the last items in a list. It doesn't explain why one person did better on all the calls.",
+      "Automatic processing takes no effort. Nora was working hard to name each call.",
+      "Correct: Nora practiced pulling the names out of memory, which helps more in the long run than listening again."
+    ]
+  },
+  {
+    id: "q-metacognition-1",
+    status: "draft",
+    term: "metacognition",
+    ced: ["2.6.A.3", "0.5"], groups: ["memory", "statistics"],
+    difficulty: 5,
+    stem: "Dr. Shapiro had two groups of pilots study a new checklist, predict their own quiz scores, and then take the quiz:\nGroup 1: average score 88, correlation between predicted and actual scores +0.10\nGroup 2: average score 76, correlation between predicted and actual scores +0.80\nWhich group showed better metacognition, and why?",
+    choices: [
+      "Group 2, because pilots who expected higher scores tended to earn them",
+      "Group 1, because its correlation is closer to zero",
+      "Group 1, because its pilots remembered more of the checklist",
+      "Neither, because a correlation can't show what caused the scores"
+    ],
+    answer: 0,
+    choiceRefs: ["metacognition", "correlation-coefficient", "memory-retention", "correlation-does-not-equal-causation"],
+    hint: "Decide which of the two numbers is about knowing how well one has learned something.",
+    explanation: "Metacognition includes judging how well one knows something. In Group 2, predictions and scores rose together closely (+0.80), while in Group 1 they were almost unrelated (+0.10), even though its scores were higher.",
+    feedback: [
+      "Correct: a correlation of +0.80 is strong, so in Group 2, the pilots who knew the checklist better could usually tell that they did.",
+      "A correlation near zero means that the predictions say almost nothing about the scores. It doesn't mean that there were few mistakes.",
+      "Group 1 did learn more, but metacognition is about judging one's own learning. Its predictions had little to do with its scores (+0.10).",
+      "It's true that a correlation can't show cause. But the question is only whether predictions and scores went together."
+    ]
+  },
+  {
+    id: "q-forgetting-curve-1",
+    status: "draft",
+    term: "forgetting-curve",
+    ced: ["2.7.A.1"], groups: ["memory"],
+    difficulty: 4,
+    stem: "Dr. Zaman trained 300 new employees until each of them knew 50 product codes. She then tested a different group of them on each of the days shown on the graph. No one reviewed the codes after training. About what percentage of the codes would employees most likely recall on day 60?",
+    figure: {
+      type: "line",
+      title: "Product codes recalled after training",
+      alt: "Line graph of the percentage of codes recalled over 30 days. It drops from 100 on day 0 to 56 on day 1, 45 on day 2, and 34 on day 7. It then falls slowly to 29 on day 14 and 26 on day 30.",
+      x: { label: "Days since training", min: 0, max: 30, step: 5 },
+      y: { label: "Codes recalled (%)", min: 0, max: 100, step: 20 },
+      series: [
+        { name: "Employees", points: [[0, 100], [1, 56], [2, 45], [7, 34], [14, 29], [30, 26]] }
+      ]
+    },
+    choices: ["About 0%", "About 10%", "About 24%", "About 45%"],
+    answer: 2,
+    choiceRefs: [null, null, "forgetting-curve", null],
+    shuffle: false,
+    hint: "Compare how fast the line falls in the first few days with how fast it falls at the end.",
+    explanation: "Most of the forgetting happened in the first few days, and then the curve leveled off. From day 14 to day 30, it fell only from 29% to 26%, so little more should be lost by day 60.",
+    feedback: [
+      "This assumes that forgetting goes on until nothing is left. The curve has nearly leveled off, falling only 3 points from day 14 to day 30.",
+      "This would be a drop of about 16 points after day 30. By then, employees were losing only a few points over two weeks.",
+      "Correct: recall fell only 3 points from day 14 (29%) to day 30 (26%), so it should fall only slightly more by day 60.",
+      "Recall was already down to 26% on day 30. With no review or practice, it wouldn't climb back up."
+    ]
+  },
+  {
+    id: "q-encoding-failure-1",
+    status: "draft",
+    term: "encoding-failure",
+    ced: ["2.7.A.2"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Every day for a year, Naveen has walked past a large mural while texting. When a friend asks what the mural shows, he can't say. She shows him photos of four murals, including that one, and none of them looks familiar. His inability to remember the mural is best explained by",
+    choices: ["encoding failure", "the tip-of-the-tongue phenomenon", "source amnesia", "retroactive interference"],
+    answer: 0,
+    choiceRefs: ["encoding-failure", "tip-of-the-tongue-phenomenon", "source-amnesia", "retroactive-interference"],
+    hint: "Think about what he was doing each time he walked by, and what the photos show.",
+    explanation: "Naveen's attention was on his phone, so the mural was never encoded. If the memory were there but hard to reach, a photo of the mural should have looked familiar.",
+    feedback: [
+      "Correct: he never paid attention to the mural, so it never got into his long-term memory. Even seeing a photo of it doesn't help.",
+      "That would mean feeling sure that he knows it but being unable to say it for the moment. Nothing about the mural feels familiar.",
+      "Source amnesia is remembering something but not where it came from. He has no memory of the mural at all.",
+      "This would mean that he once knew the mural and that newer learning got in the way. He never learned it in the first place."
+    ]
+  },
+  {
+    id: "q-proactive-interference-1",
+    status: "draft",
+    term: "proactive-interference",
+    ced: ["2.7.A.2"], groups: ["memory"],
+    difficulty: 3,
+    stem: "For eight years, Zuri sang the same harmony part in her choir's holiday song. This fall, the director gave her a new part, and she learned it well. But at the concert, the old part keeps coming to mind, and she can't remember parts of the new one. Which of the following best explains her trouble?",
+    choices: ["Retroactive interference", "Proactive interference", "Encoding failure", "State-dependent memory"],
+    answer: 1,
+    choiceRefs: ["retroactive-interference", "proactive-interference", "encoding-failure", "state-dependent-memory"],
+    hint: "Decide which part she learned first and which one she is having trouble remembering.",
+    explanation: "The old part was learned years before the new one, and the new one is what she can't recall. When earlier learning disrupts later learning, it is proactive interference.",
+    feedback: [
+      "This would be the reverse: learning the new part would make her forget the old one. She remembers the old one easily.",
+      "Correct: what she learned first, the old part, is getting in the way of what she learned later.",
+      "Encoding failure would mean that the new part never got into memory. She had learned it well.",
+      "This is recalling more in the same physical state as during learning. Nothing suggests that her physical state had changed."
+    ]
+  },
+  {
+    id: "q-retroactive-interference-1",
+    status: "draft",
+    term: "retroactive-interference",
+    ced: ["2.7.A.2", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 5,
+    stem: "Dr. Ziegler is using two short dances, A and B, to study retroactive interference. Her first group learns dance A, then learns dance B, and is then tested. Which dance should be on the test, and what should a comparison group do?",
+    choices: [
+      "Test dance B; the comparison group learns A and then rests.",
+      "Test dance B; the comparison group rests and then learns B.",
+      "Test dance A; the comparison group learns A and then rests.",
+      "Test dance A; the comparison group learns B and then A."
+    ],
+    answer: 2,
+    choiceRefs: [null, "proactive-interference", "retroactive-interference", "proactive-interference"],
+    hint: "First decide which dance retroactive interference would harm, and then remove only the cause of the harm.",
+    explanation: "Retroactive interference means that newer learning (B) hurts memory for older learning (A). So she should test A and compare the first group with people who learned A but not B.",
+    feedback: [
+      "This comparison group would never have learned dance B, so testing them on it would show nothing about interference.",
+      "This would test proactive interference: whether learning A first makes it harder to remember B.",
+      "Correct: if the first group does worse on A, then learning B afterward must have interfered with it.",
+      "Dance A is the right one to test, but learning B first could also interfere. She needs a group with no other dance."
+    ]
+  },
+  {
+    id: "q-tip-of-the-tongue-phenomenon-1",
+    status: "draft",
+    term: "tip-of-the-tongue-phenomenon",
+    ced: ["2.7.A.2"], groups: ["memory"],
+    difficulty: 1,
+    stem: "At dinner, Priya tries to name the star of a movie she loves. She is sure that she knows it. She can even say that it is short and starts with K, but the name won't come. An hour later, she suddenly blurts it out. Priya's experience is best described as",
+    choices: ["the recency effect", "the tip-of-the-tongue phenomenon", "source amnesia", "encoding failure"],
+    answer: 1,
+    choiceRefs: ["recency-effect", "tip-of-the-tongue-phenomenon", "source-amnesia", "encoding-failure"],
+    hint: "Notice that she could say something about the name even before she remembered it.",
+    explanation: "Priya knew the first letter, and the name came to her later, so it was in memory all along. She just couldn't retrieve it at the moment she wanted it.",
+    feedback: [
+      "The recency effect is better memory for the last items in a list. She wasn't trying to remember a list.",
+      "Correct: she felt sure of the name and knew parts of it, but for a while she couldn't bring it to mind.",
+      "Source amnesia is forgetting where something was learned. Her trouble was with the name itself.",
+      "Encoding failure would mean that the name had never gotten into memory. She came up with it an hour later."
+    ]
+  },
+  {
+    id: "q-repression-1",
+    status: "draft",
+    term: "repression",
+    ced: ["2.7.A.3", "4.4.A.2"], groups: ["memory", "personality-psychodynamic"],
+    difficulty: 3,
+    stem: "At age 10, Preston forgot his lines in a school play, and the audience laughed. At 25, he has no memory of being in the play, though he remembers the rest of that year well. How would a psychodynamic theorist most likely explain this?",
+    choices: ["Repression", "Denial", "Retroactive interference", "Infantile amnesia"],
+    answer: 0,
+    choiceRefs: ["repression", "denial", "retroactive-interference", "infantile-amnesia"],
+    hint: "Ask what makes this event different from the rest of the year, and how this kind of theorist would see that.",
+    explanation: "The missing memory is an embarrassing one, and the rest of that year is clear. Psychodynamic theorists would say that he repressed it, although many researchers question the evidence for repression.",
+    feedback: [
+      "Correct: a psychodynamic theorist would say that his mind pushed the upsetting memory out of awareness to protect him from distress.",
+      "Denial is refusing to accept a painful reality, such as insisting that the play went well. He doesn't remember it at all.",
+      "This would mean that later learning got in the way. It isn't a psychodynamic idea, and it wouldn't explain why only this event is missing.",
+      "Infantile amnesia covers events from about the first three years of life. He was 10 at the time."
+    ]
+  },
+  {
+    id: "q-misinformation-effect-1",
+    status: "draft",
+    term: "misinformation-effect",
+    ced: ["2.7.A.4", "0.3"], groups: ["memory", "experimental-design"],
+    difficulty: 3,
+    stem: "Everyone in Dr. Montoya's study will watch the same video of a small kitchen fire and describe it a week later. To test the misinformation effect, what should half of the volunteers, chosen at random, also do?",
+    choices: [
+      "Read a report with only correct details after they watch the video",
+      "Picture a fire in their own kitchen several times during the week",
+      "Describe the video once right away and then again a week later",
+      "Read a report with a wrong detail after they watch the video"
+    ],
+    answer: 3,
+    choiceRefs: [null, "imagination-inflation", "testing-effect", "misinformation-effect"],
+    hint: "Think about what has to happen between seeing an event and describing it.",
+    explanation: "The misinformation effect happens when misleading information received after an event changes the memory of it. Only one plan gives volunteers something misleading after the video.",
+    feedback: [
+      "Correct details might improve memory, but they can't show the effect of misleading information.",
+      "This could test imagination inflation, which is growing surer that an event happened after imagining it.",
+      "This could test the testing effect, because recalling the video early is practice at retrieval.",
+      "Correct: if this group later describes the wrong detail, then misleading information changed how they remember the fire."
+    ]
+  },
+  {
+    id: "q-source-amnesia-1",
+    status: "draft",
+    term: "source-amnesia",
+    ced: ["2.7.A.4"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Ximena always adds coffee to her chocolate cake, and she tells everyone that her grandmother taught her to do it. But years ago, she wrote \"from a TV show\" next to that step in her own recipe book. Her grandmother never baked. Which of the following best explains her mistake?",
+    choices: ["Source amnesia", "Misinformation effect", "Imagination inflation", "Encoding failure"],
+    answer: 0,
+    choiceRefs: ["source-amnesia", "misinformation-effect", "imagination-inflation", "encoding-failure"],
+    hint: "Separate what she remembers correctly from what she has wrong.",
+    explanation: "The baking tip is right, but its origin is wrong: it came from a TV show, not her grandmother. Remembering information while mixing up where it came from is source amnesia.",
+    feedback: [
+      "Correct: she remembers the tip itself accurately, but she is wrong about where she learned it.",
+      "This would mean that misleading information had changed her memory. No one told her anything false about the cake.",
+      "Imagination inflation comes from picturing an event again and again. Nothing suggests that she had been picturing baking lessons.",
+      "Encoding failure would mean that the information never got into memory. She remembers the tip and even wrote down its origin."
+    ]
+  },
+  {
+    id: "q-constructive-memory-1",
+    status: "draft",
+    term: "constructive-memory",
+    ced: ["2.7.A.4"], groups: ["memory"],
+    difficulty: 3,
+    stem: "Pia says that her memory of her sister's wedding must be exact, because she has told the story many times and can still picture it clearly. Which response best fits the idea of constructive memory?",
+    choices: [
+      "A clear memory is exact unless someone has given her false information.",
+      "Details can change with each telling, so even a clear memory can be wrong.",
+      "Repeating a story only keeps it in short-term memory, so it soon fades.",
+      "Each telling plays back the same recording, so the story should be exact."
+    ],
+    answer: 1,
+    choiceRefs: ["misinformation-effect", "constructive-memory", "maintenance-rehearsal", null],
+    hint: "Think about whether remembering is more like replaying a video or retelling a story.",
+    explanation: "People rebuild a memory each time they recall it, filling gaps with what they expect. Pia's memory can feel clear and still include details that have changed.",
+    feedback: [
+      "Misleading information is one way a memory can change, but details can also shift without it, to fit what a person expects.",
+      "Correct: each time she recalls the wedding, she rebuilds it, and gaps may be filled in with things that seem to fit.",
+      "She still remembers the wedding, so it is in long-term memory. The question is whether the details are right.",
+      "Memory doesn't work like a recording. People rebuild a memory when they recall it, and details can change."
+    ]
+  },
+  {
+    id: "q-imagination-inflation-1",
+    status: "draft",
+    term: "imagination-inflation",
+    ced: ["2.7.A.4"], groups: ["memory"],
+    difficulty: 3,
+    stem: "For a book about his childhood, Reggie wonders whether he ever rode an elephant at the county fair. No one in his family says anything about it. Every night for a month, he pictures the ride in detail. By the end, he is certain that it happened, but the fair never had elephants. Which of the following best explains his certainty?",
+    choices: ["Imagination inflation", "Mood-congruent memory", "Misinformation effect", "Repression"],
+    answer: 0,
+    choiceRefs: ["imagination-inflation", "mood-congruent-memory", "misinformation-effect", "repression"],
+    hint: "Ask what he did for a month that could have changed how sure he felt.",
+    explanation: "Reggie began unsure, no one suggested an answer, and the ride never happened. The only thing that changed was how often he had pictured it.",
+    feedback: [
+      "Correct: picturing the ride night after night made it feel more and more like something that had really happened.",
+      "This is recalling experiences that match a current mood. The example says nothing about how he felt.",
+      "This would mean that misleading information had changed his memory of a real event. No one told him anything, and there was no ride.",
+      "Repression is a proposed way of keeping upsetting memories out of awareness. He gained a memory; he didn't lose one."
+    ]
+  },
+  {
+    id: "q-memory-1",
+    status: "draft",
+    term: "memory",
+    ced: ["2.3.A", "0.2"], groups: ["memory", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Norwood wants to know whether jumping spiders have memory. Which of these findings would be the best evidence that they do?",
+    choices: [
+      "Spiders turn toward a moving insect as soon as it comes into view.",
+      "Spiders move faster in a warm room than they do in a cool one.",
+      "Spiders that found food behind a blue door go to a blue door first the next day.",
+      "Spiders raised alone in a lab can leap onto prey on their very first try."
+    ],
+    answer: 2,
+    choiceRefs: ["perception", null, "memory", "nature"],
+    hint: "Ask which behavior depends on something that happened to the spider earlier.",
+    explanation: "Memory means taking in information, keeping it over time, and using it later. Only the spiders at the blue door are using something from the day before.",
+    feedback: [
+      "This shows that spiders can sense and react to what is happening now. They don't need anything from the past.",
+      "This is a reaction to the temperature right now. It doesn't show that they kept any information.",
+      "Correct: they took in information, kept it overnight, and used it the next day, which is what memory does.",
+      "A skill that works on the first try is probably inborn. It doesn't show that anything was learned and kept."
+    ]
+  },
+  {
+    id: "q-amnesia-1",
+    status: "draft",
+    term: "amnesia",
+    ced: ["2.5.A.4"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Which statement most accurately compares amnesia with ordinary forgetting?",
+    choices: [
+      "Only amnesia can make a person forget something from years ago.",
+      "Only ordinary forgetting can affect events from the past few days.",
+      "Only ordinary forgetting can affect events from before an injury.",
+      "Only amnesia usually results from a brain injury, an illness, or trauma."
+    ],
+    answer: 3,
+    choiceRefs: [null, "anterograde-amnesia", "retrograde-amnesia", "amnesia"],
+    hint: "Think about what usually has to happen before a doctor would say that a patient has amnesia.",
+    explanation: "Everyone forgets some old and some recent events. Amnesia is a larger loss of memories, or of the ability to form them, and it usually has a cause such as a head injury.",
+    feedback: [
+      "Both can. Most people forget many things from years ago without having amnesia.",
+      "Amnesia can affect them too. A person who can't form new memories will lose the past few days.",
+      "Amnesia can affect them too. Losing memories from before an injury is retrograde amnesia.",
+      "Correct: ordinary forgetting happens to everyone, for reasons such as interference or the passing of time."
+    ]
   }
 ];
