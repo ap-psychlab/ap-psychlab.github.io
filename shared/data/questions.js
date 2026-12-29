@@ -5798,5 +5798,906 @@ window.APPSYCH_QUESTIONS = [
       "The caution about cause is right, but conduction deafness involves the eardrum or middle-ear bones, which are healthy here.",
       "Conduction deafness involves the eardrum or middle-ear bones, which are healthy here, and a correlation can't show cause."
     ]
+  },
+
+  // other-senses
+  {
+    id: "q-olfactory-system-1",
+    status: "draft",
+    term: "olfactory-system",
+    ced: ["1.6.D.1"], groups: ["other-senses"],
+    difficulty: 3,
+    stem: "Which of the following statements most accurately compares smell with the other senses?",
+    choices: [
+      "Smell is the only sense that starts with chemicals instead of light, sound, or touch.",
+      "Smell signals can reach the cortex without going through the thalamus first.",
+      "Smell sends chemicals to the brain, while the other senses send neural signals.",
+      "Smell stays just as strong over time, while the other senses adapt."
+    ],
+    answer: 1,
+    choiceRefs: ["gustation", "olfactory-system", "transduction", "sensory-adaptation"],
+    hint: "Think about the route that messages take once they leave the sense organs.",
+    explanation: "Sight, hearing, touch, and taste signals all pass through the thalamus on the way to the cortex. Smell is the one exception.",
+    feedback: [
+      "Taste starts with chemicals too: it detects the ones in food and drink.",
+      "Correct: the thalamus relays the other senses' signals to the cortex, but smell doesn't have to pass through it first.",
+      "Receptors in the nose turn chemicals into neural signals, just as other receptors do with light or sound. That step is transduction.",
+      "Smell adapts as well. People soon stop noticing the scent of their own home."
+    ]
+  },
+  {
+    id: "q-pheromone-1",
+    status: "draft",
+    term: "pheromone",
+    ced: ["1.6.D.1"], groups: ["other-senses"],
+    difficulty: 2,
+    stem: "Dr. Nowak thinks that female moths of one species use a pheromone to attract males. Which of the following results would best support her idea?",
+    choices: [
+      "Males gather around a female in a sealed glass box, but not around an empty box.",
+      "Males gather on a pad that smells of flowers, but not on a clean pad.",
+      "Males gather near a recording of a female's wings, but not near a silent speaker.",
+      "Males gather on a pad where a female has rested, but not on a clean pad."
+    ],
+    answer: 3,
+    choiceRefs: [null, "olfactory-system", null, "pheromone"],
+    hint: "Look for the result that leaves only one kind of signal, coming from the right source.",
+    explanation: "A pheromone is a chemical that one animal releases and others of its species respond to. Males drawn to a pad that a female touched must be responding to something she left on it.",
+    feedback: [
+      "Sealed glass keeps any scent inside, so something other than a chemical signal must be drawing the males.",
+      "This shows that the males can smell, but the scent comes from a plant, not from another moth of their species.",
+      "This would show that males respond to a sound. A pheromone is a chemical signal.",
+      "Correct: the female is gone, so only a chemical she left behind could be drawing the males of her species."
+    ]
+  },
+  {
+    id: "q-gustation-1",
+    status: "draft",
+    term: "gustation",
+    ced: ["1.6.D.2"], groups: ["other-senses"],
+    difficulty: 1,
+    stem: "Phoebe was born without a sense of smell. With her eyes closed, she sips from two cups of water at the same temperature. One has sugar in it and the other has salt. She easily tells which is which. Which sense is she using to tell them apart?",
+    choices: ["Gustation", "Olfaction", "Kinesthesis", "The vestibular sense"],
+    answer: 0,
+    choiceRefs: ["gustation", "olfactory-system", "kinesthesis", "vestibular-sense"],
+    hint: "Rule out the senses that she can't be using here.",
+    explanation: "Sugar and salt dissolved in water are detected by receptors in the mouth. Phoebe can't smell the water, and her eyes are closed.",
+    feedback: [
+      "Correct: sweet and salty are tastes, and Phoebe tells them apart without using smell or sight.",
+      "Olfaction is the sense of smell, which Phoebe has never had.",
+      "Kinesthesis tells Phoebe where her hand and the cup are, not what is in the water.",
+      "The vestibular sense tracks balance and the head's movement, which have nothing to do with sugar or salt."
+    ]
+  },
+  {
+    id: "q-basic-tastes-1",
+    status: "draft",
+    term: "basic-tastes",
+    ced: ["1.6.D.2", "1.6.D.4"], groups: ["other-senses"],
+    difficulty: 3,
+    stem: "With his eyes covered and his nose plugged, Ravi will try four pairs of drinks that have the same color, thickness, and temperature. Which pair will be easiest for him to tell apart?",
+    choices: [
+      "Grape and cherry drinks that are equally sweet",
+      "Peach and mango drinks that are equally sweet",
+      "Two lemon drinks, one sweet and the other sour",
+      "Vanilla and almond drinks that are equally sweet"
+    ],
+    answer: 2,
+    choiceRefs: ["olfactory-system", "olfactory-system", "basic-tastes", "olfactory-system"],
+    hint: "Ask what the tongue can detect without the nose.",
+    explanation: "The tongue detects only a few basic tastes, such as sweet and sour. Flavors like grape or vanilla depend on smell, so drinks that are equally sweet are hard to tell apart with a plugged nose.",
+    feedback: [
+      "Grape and cherry differ mainly in smell. With his nose plugged, two equally sweet drinks would seem much the same.",
+      "The tongue doesn't detect \"peach\" or \"mango.\" Those flavors depend on smell, which Ravi can't use here.",
+      "Correct: sweet and sour are both basic tastes, so his tongue can tell these drinks apart without any help from smell.",
+      "Vanilla and almond are recognized mostly by smell. To the tongue alone, both of these drinks are simply sweet."
+    ]
+  },
+  {
+    id: "q-taste-receptor-1",
+    status: "draft",
+    term: "taste-receptor",
+    ced: ["1.6.D.3", "0.5"], groups: ["other-senses", "statistics"],
+    difficulty: 3,
+    stem: "Dr. Rasmussen counted the taste receptors in a small circle on each volunteer's tongue. The volunteers then rated how bitter the same drink tasted. Which conclusion is best supported by the graph?",
+    figure: {
+      type: "scatter",
+      title: "Taste receptors and bitterness ratings (28 volunteers)",
+      alt: "Scatterplot of 28 volunteers. The points rise from lower left to upper right in a fairly narrow band: ratings are about 1 to 4 near 10 receptors and about 7 to 10 near 50 receptors.",
+      x: { label: "Taste receptors in the circle", min: 0, max: 60, step: 10 },
+      y: { label: "Bitterness rating (0 to 10)", min: 0, max: 10, step: 2 },
+      points: [[8, 1.5], [10, 3], [11, 1], [13, 2.5], [15, 4], [16, 2], [18, 3.5], [20, 5], [21, 3], [22, 4.5], [24, 6], [25, 3.5], [26, 5], [28, 4], [29, 6.5], [31, 4.5], [32, 6], [34, 7.5], [35, 5], [37, 6.5], [39, 8], [41, 6], [43, 7.5], [45, 9], [47, 7], [50, 8.5], [53, 9.5], [56, 8.5]]
+    },
+    choices: [
+      "People with more taste receptors tended to find the drink less bitter.",
+      "People with more taste receptors tended to find the drink more bitter.",
+      "The number of taste receptors had little to do with how bitter the drink seemed.",
+      "Everyone with over 30 receptors gave a higher rating than everyone with fewer."
+    ],
+    answer: 1,
+    choiceRefs: [null, "taste-receptor", null, null],
+    hint: "Follow the points from left to right, and check whether any of them break the pattern.",
+    explanation: "The points rise from left to right with some scatter. This fits what is known about taste: the more receptors people have, the more sensitive they tend to be.",
+    feedback: [
+      "Then the points would fall from left to right. Here, they rise.",
+      "Correct: the points rise from about 1 to 4 near 10 receptors to about 7 to 10 near 50 receptors.",
+      "Then the points would form a shapeless cloud. Here, they form a fairly narrow, rising band.",
+      "This is the general trend, but there are exceptions: someone with 29 receptors gave a 6.5, and someone with 35 gave a 5."
+    ]
+  },
+  {
+    id: "q-supertaster-1",
+    status: "draft",
+    term: "supertaster",
+    ced: ["1.6.D.3"], groups: ["other-senses"],
+    difficulty: 2,
+    stem: "Which of the following people is most likely a supertaster?",
+    choices: [
+      "Omar, who adds extra salt and lemon because most meals seem plain to him",
+      "Tevita, who can name the spices in a soup by sniffing the steam",
+      "Nia, who finds grapefruit much too bitter and frosting much too sweet",
+      "Rosa, who notices a taste of mint whenever she hears a piano"
+    ],
+    answer: 2,
+    choiceRefs: ["nontaster", "olfactory-system", "supertaster", "synesthesia"],
+    hint: "Compare what each person's reaction says about how strongly they experience tastes.",
+    explanation: "Supertasters have many more taste receptors than most people, so ordinary bitter and sweet foods can seem far too strong, as they do to Nia.",
+    feedback: [
+      "Food that seems plain suggests weak taste sensations, which fits a nontaster.",
+      "Tevita has a sharp sense of smell. Supertasters stand out for how strongly they experience tastes.",
+      "Correct: tastes that most people enjoy are overpowering to Nia, which suggests that she has an unusually large number of taste receptors.",
+      "A sound that sets off a taste is synesthesia, in which one sense triggers another."
+    ]
+  },
+  {
+    id: "q-medium-taster-1",
+    status: "draft",
+    term: "medium-taster",
+    ced: ["1.6.D.3"], groups: ["other-senses"],
+    difficulty: 3,
+    stem: "Dr. Sandoval counted the taste receptors in a small circle on people's tongues and asked how many foods on a list they disliked. The averages were 25 receptors and 8 foods. Four of the people had these results:\nPerson P: 11 receptors, 8 foods\nPerson Q: 26 receptors, 13 foods\nPerson R: 43 receptors, 8 foods\nPerson S: 52 receptors, 14 foods\nWhich person is most likely a medium taster?",
+    choices: ["Person P", "Person Q", "Person R", "Person S"],
+    answer: 1,
+    choiceRefs: ["nontaster", "medium-taster", "supertaster", "supertaster"],
+    shuffle: false,
+    hint: "Decide which of the two numbers the taster groups are based on.",
+    explanation: "Taster groups are based on the number of taste receptors, not on how picky someone is. Only Person Q's count is close to the average.",
+    feedback: [
+      "P dislikes an average number of foods but has only 11 receptors, far below the average of 25. P is more likely a nontaster.",
+      "Correct: Q's 26 receptors are close to the average of 25, and the number of receptors is what sets the taster groups apart.",
+      "R dislikes an average number of foods, but 43 receptors is far above the average of 25. R is more likely a supertaster.",
+      "S has the most receptors of all, 52, about twice the average. That fits a supertaster."
+    ]
+  },
+  {
+    id: "q-nontaster-1",
+    status: "draft",
+    term: "nontaster",
+    ced: ["1.6.D.3", "0.3"], groups: ["other-senses", "experimental-design"],
+    difficulty: 5,
+    stem: "Dr. Pappas has a morning group rate how sweet a new lemonade is and an afternoon group rate the old recipe. The new one gets lower ratings, so she concludes that it is less sweet. She then learns that most of the morning group are nontasters and most of the afternoon group are medium tasters. Which of the following best evaluates her conclusion?",
+    choices: [
+      "It may be wrong, because the morning group senses sweetness more strongly.",
+      "It is sound, because nontasters differ from other people only with bitter foods.",
+      "It is sound, because each group rated only one of the two recipes.",
+      "It may be wrong, because the morning group senses sweetness less strongly."
+    ],
+    answer: 3,
+    choiceRefs: ["supertaster", null, null, "nontaster"],
+    hint: "Ask whether something besides the recipe could have lowered the morning group's ratings.",
+    explanation: "The groups differed in taste sensitivity as well as in the recipe they tried, so taster type is a confounding variable. Nontasters experience tastes less intensely, which could explain the lower ratings.",
+    feedback: [
+      "That would describe supertasters. A group that sensed sweetness more strongly would tend to give higher ratings, not lower ones.",
+      "Bitterness is often used to test for nontasters, but having fewer taste receptors makes other tastes weaker too.",
+      "Using separate groups is fine only if the groups are alike. These groups differ in how strongly they taste things.",
+      "Correct: nontasters have fewer taste receptors, so the new lemonade could get lower ratings even if it is just as sweet."
+    ]
+  },
+  {
+    id: "q-warm-and-cold-receptors-1",
+    status: "draft",
+    term: "warm-and-cold-receptors",
+    ced: ["1.6.E.1"], groups: ["other-senses"],
+    difficulty: 3,
+    stem: "Dr. Takahashi has a cream that shuts off the cold receptors in a patch of skin for an hour but leaves the warm receptors working. She touches a volunteer's treated patch with a plate that feels hot to normal skin. What will the volunteer most likely feel there?",
+    choices: ["Warm, but not hot", "Cool, but not cold", "Even hotter than on normal skin", "Just as hot as on normal skin"],
+    answer: 0,
+    choiceRefs: ["warm-and-cold-receptors", null, null, null],
+    hint: "Recall which receptors have to be active for something to feel hot.",
+    explanation: "The feeling of \"hot\" comes from warm and cold receptors being active at the same time, so without the cold receptors only warmth is left.",
+    feedback: [
+      "Correct: \"hot\" takes warm and cold receptors firing together. With only the warm ones working, the plate should feel warm.",
+      "The cold receptors are shut off, so they can't signal coolness. The warm receptors are the ones still working.",
+      "This assumes that cold receptors hold back the feeling of heat. In fact, their activity is part of what makes something feel hot.",
+      "This would be true if warm receptors alone produced the feeling of \"hot,\" but the cold receptors are needed as well."
+    ]
+  },
+  {
+    id: "q-gate-control-theory-1",
+    status: "draft",
+    term: "gate-control-theory",
+    ced: ["1.6.F.1"], groups: ["other-senses"],
+    difficulty: 3,
+    stem: "Before giving Samira a shot, a nurse holds a small buzzing pad against her arm, just above the spot. Samira says that it hurts much less than her last shot did. Which explanation of this difference fits gate control theory?",
+    choices: [
+      "The buzzing led her brain to release its own natural painkillers.",
+      "The receptors in her skin stopped responding to the needle over time.",
+      "Touch signals from the pad helped block pain signals in the spinal cord.",
+      "The needle added too small a change for her to notice next to the buzzing."
+    ],
+    answer: 2,
+    choiceRefs: ["endorphins", "sensory-adaptation", "gate-control-theory", "webers-law"],
+    hint: "Think about where, on the way to the brain, this theory says pain can be stopped.",
+    explanation: "Gate control theory says that the spinal cord can block pain signals or let them through. The buzzing pad sends touch signals that help close the gate.",
+    feedback: [
+      "Endorphins can reduce pain, but this theory is about signals being blocked in the spinal cord, not about natural painkillers.",
+      "Sensory adaptation takes a stimulus that goes on without changing, and a shot is over in seconds.",
+      "Correct: in this theory, other activity such as touch can close a \"gate\" in the spinal cord, so less pain reaches the brain.",
+      "This is the idea behind Weber's law. Gate control theory is about pain signals being stopped on the way to the brain."
+    ]
+  },
+  {
+    id: "q-phantom-limb-1",
+    status: "draft",
+    term: "phantom-limb",
+    ced: ["1.6.F.1"], groups: ["other-senses"],
+    difficulty: 3,
+    stem: "Santiago lost his right hand in an accident. A year later, he often feels its fingers clench so tightly that they hurt. A friend says that the pain can't be real, because there is no hand to hurt. Which of the following best corrects the friend?",
+    choices: [
+      "The hand's skin receptors keep sending pain signals for years after the hand is gone.",
+      "The brain helps create pain, so it can produce pain that is felt in a missing hand.",
+      "He is recalling pain from the accident, which feels like new pain when he thinks of it.",
+      "His left hand is overworked, and the brain mixes up signals from the two hands."
+    ],
+    answer: 1,
+    choiceRefs: [null, "phantom-limb", null, null],
+    hint: "Think about where in the nervous system the experience of pain takes shape.",
+    explanation: "Pain doesn't happen only in the injured body part; the brain processes it too. Activity in the brain can make a missing hand feel as if it is still there and hurting.",
+    feedback: [
+      "Those receptors were lost along with the hand, so they can't be sending the signals.",
+      "Correct: pain is processed in the brain as well as the body, so Santiago's pain is real even though the hand is gone.",
+      "Santiago isn't remembering an old pain. He feels his fingers clench now, a year after the accident.",
+      "Nothing suggests that his left hand hurts. Phantom sensations come from the brain's own activity for the missing limb."
+    ]
+  },
+  {
+    id: "q-vestibular-sense-1",
+    status: "draft",
+    term: "vestibular-sense",
+    ced: ["1.6.G.1"], groups: ["other-senses"],
+    difficulty: 2,
+    stem: "Wei, a pilot in training, sits blindfolded in a silent, padded chair with straps that keep his whole body still. When the chair begins to turn to the left, he says so right away. Which of the following best explains how he knows?",
+    choices: ["Kinesthesis", "Apparent movement", "Sound localization", "Vestibular sense"],
+    answer: 3,
+    choiceRefs: ["kinesthesis", "apparent-movement", "sound-localization", "vestibular-sense"],
+    hint: "His arms and legs stay put. Ask what is moving, and which sense keeps track of it.",
+    explanation: "The straps keep Wei's limbs from moving, but his head turns with the chair. The vestibular sense detects that movement.",
+    feedback: [
+      "Kinesthesis senses body parts moving in relation to each other, such as a bending arm. The straps keep Wei's body still.",
+      "Apparent movement is seeing motion where there is none. Wei can't see anything, and he really is moving.",
+      "Sound localization uses differences between the ears to place a sound, but this chair is silent.",
+      "Correct: his head is turning along with the chair, and the vestibular sense detects the head's movement even without sight or sound."
+    ]
+  },
+  {
+    id: "q-semicircular-canals-1",
+    status: "draft",
+    term: "semicircular-canals",
+    ced: ["1.6.G.1"], groups: ["other-senses"],
+    difficulty: 3,
+    stem: "Dr. Ocampo will record signals in the nerve that comes from a monkey's semicircular canals. Based on what these canals do, which hypothesis makes the most sense for her to test?",
+    choices: [
+      "The signals will increase most when the monkey's chair starts to spin.",
+      "The signals will increase most when a loud tone plays near the monkey.",
+      "The signals will increase most when the monkey lifts its arm to get a grape.",
+      "The signals will increase most when the walls spin around the still monkey."
+    ],
+    answer: 0,
+    choiceRefs: ["semicircular-canals", null, "kinesthesis", null],
+    hint: "The canals are filled with fluid. Think about what would set that fluid moving.",
+    explanation: "The semicircular canals detect movement of the head. Of the four situations, only a spinning chair moves the monkey's head.",
+    feedback: [
+      "Correct: when the chair spins, the monkey's head turns, and that makes the fluid in the canals move.",
+      "The cochlea, a different part of the inner ear, responds to sound.",
+      "Sensing an arm's movement is kinesthesis. The canals respond when the head moves.",
+      "The monkey would see motion, but its head isn't moving, so the fluid in the canals wouldn't be set in motion."
+    ]
+  },
+  {
+    id: "q-kinesthesis-1",
+    status: "draft",
+    term: "kinesthesis",
+    ced: ["1.6.G.2"], groups: ["other-senses"],
+    difficulty: 2,
+    stem: "Which of the following people is relying most on kinesthesis?",
+    choices: [
+      "Yuki, who lies still in her bunk and feels the boat tip to one side",
+      "Xavier, who watches the crowd while his feet hit every dance step",
+      "Petra, who sees that a ball is close enough for her to catch",
+      "Zara, who notices the tag in her shirt scratching her neck"
+    ],
+    answer: 1,
+    choiceRefs: ["vestibular-sense", "kinesthesis", "depth-perception", null],
+    hint: "For each person, name what is being sensed: something in the world, something touching the skin, or something about the body itself.",
+    explanation: "Kinesthesis is the sense of where the parts of the body are and how they're moving. It lets Xavier place his feet while he looks at the crowd.",
+    feedback: [
+      "Yuki's own body parts aren't moving. Her vestibular sense picks up the tilt of her head as the boat tips.",
+      "Correct: Xavier knows where his feet are and how they're moving without looking at them.",
+      "Petra is using vision to judge how far away the ball is, which is depth perception.",
+      "Zara is feeling something against her skin, which is touch."
+    ]
+  },
+  // perception
+  {
+    id: "q-perception-1",
+    status: "draft",
+    term: "perception",
+    ced: ["2.1.A.1"], groups: ["perception"],
+    difficulty: 2,
+    stem: "Nasir and Selma are hiking when both of them hear the same low rumble, equally loud. Nasir is sure that it's thunder, and Selma is sure that it's a truck. The two hikers differ in their",
+    choices: ["perception", "sensation", "absolute threshold", "transduction"],
+    answer: 0,
+    choiceRefs: ["perception", "sensation", "absolute-threshold", "transduction"],
+    hint: "Separate what reached their ears from what they made of it.",
+    explanation: "The rumble reaches both hikers equally, so they detect the same thing. They differ in how they interpret it, which is perception.",
+    feedback: [
+      "Correct: they pick up the same sound but give it different meanings, and giving meaning to sensory information is perception.",
+      "Sensation is detecting the sound in the first place. Both hikers hear the same rumble, equally loud.",
+      "The absolute threshold is the weakest sound a person can detect. Both hikers can hear this one easily.",
+      "Transduction turns sound waves into neural signals. It works the same way in both hikers' ears."
+    ]
+  },
+  {
+    id: "q-bottom-up-processing-1",
+    status: "draft",
+    term: "bottom-up-processing",
+    ced: ["2.1.A.1"], groups: ["perception"],
+    difficulty: 3,
+    stem: "Dr. Valdez will show volunteers blurry photos of objects that slowly become sharp, and record when they can name each object. She wants them to rely on bottom-up processing as much as possible. What should she do?",
+    choices: [
+      "Show objects from a kitchen, one right after another.",
+      "Tell volunteers what type of object is coming next.",
+      "Show unrelated objects in a random order and give no clues.",
+      "Let volunteers study sharp copies of the photos first."
+    ],
+    answer: 2,
+    choiceRefs: ["top-down-processing", "top-down-processing", "bottom-up-processing", "top-down-processing"],
+    hint: "Ask which plan gives the volunteers the least to go on besides the photos themselves.",
+    explanation: "Bottom-up processing builds from incoming details and doesn't lean on expectations. Unrelated objects in a random order, with no clues, give volunteers little to expect.",
+    feedback: [
+      "After a few kitchen objects, volunteers would expect more of them. Expectations are part of top-down processing.",
+      "Knowing the type of object sets up an expectation, so volunteers would use top-down processing.",
+      "Correct: with nothing to lead them to expect a certain object, volunteers have to build each one from the details they see.",
+      "Volunteers could then use their memory of the photos, and relying on past experience is top-down processing."
+    ]
+  },
+  {
+    id: "q-top-down-processing-1",
+    status: "draft",
+    term: "top-down-processing",
+    ced: ["2.1.A.1"], groups: ["perception"],
+    difficulty: 4,
+    stem: "Dr. Rinaldi showed volunteers a scene and then, for a split second, a blurry object. The scene either fit the object (a kitchen, then a toaster) or didn't (a beach, then a toaster). Other volunteers saw no scene. Which conclusion best fits all the results in the graph?",
+    figure: {
+      type: "bar",
+      title: "Objects named correctly after different scenes",
+      alt: "Bar graph of the percentage of objects named correctly: 84% after a scene that fit, 62% with no scene, and 41% after a scene that didn't fit.",
+      x: { label: "What volunteers saw first" },
+      y: { label: "Objects named correctly (%)", min: 0, max: 100, step: 20 },
+      categories: ["Scene that fit", "No scene", "Scene that didn't fit"],
+      series: [
+        { name: "Objects named correctly", values: [84, 62, 41] }
+      ],
+      showValues: true
+    },
+    choices: [
+      "People named the objects by using only the details in each blurry picture.",
+      "Looking at any scene first got people ready to name the objects correctly.",
+      "The scenes worked by making the blurry objects look sharper to the eye.",
+      "Expectations from the scenes changed what people saw, for better or worse."
+    ],
+    answer: 3,
+    choiceRefs: ["bottom-up-processing", null, "sensation", "top-down-processing"],
+    hint: "Compare each kind of scene with the group that saw no scene.",
+    explanation: "The blurry pictures gave everyone the same kind of detail, yet scores rose or fell with the scene. The volunteers were using what they expected to see, which is top-down processing.",
+    feedback: [
+      "That would be bottom-up processing. If it were the whole story, the scenes wouldn't matter, but scores ran from 41% to 84%.",
+      "Only a scene that fit helped. After one that didn't fit, volunteers did worse (41%) than with no scene at all (62%).",
+      "The scenes came before the objects and didn't change the pictures. This also can't explain why some scenes lowered scores.",
+      "Correct: compared with no scene (62%), a scene that fit helped (84%) and one that didn't fit hurt (41%)."
+    ]
+  },
+  {
+    id: "q-perceptual-set-1",
+    status: "draft",
+    term: "perceptual-set",
+    ced: ["2.1.A.2", "0.3"], groups: ["perception", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Weiss plays a recording of plain static to volunteers. Half of them, chosen at random, are first told that a faint voice in it says, \"Bring the red boat.\" In that group, 68% report hearing the words. In the other group, no one does. Which choice names both the independent variable and the concept that the results show?",
+    choices: [
+      "What volunteers reported hearing; perceptual set",
+      "What volunteers were told; perceptual set",
+      "What volunteers were told; mental set",
+      "What volunteers reported hearing; mental set"
+    ],
+    answer: 1,
+    choiceRefs: ["perceptual-set", "perceptual-set", "mental-set", "mental-set"],
+    hint: "First find what the researcher made different between the groups. Then ask whether they were solving a problem or perceiving something.",
+    explanation: "Dr. Weiss controlled what each group was told, so that is the independent variable. Being told to expect a voice made people ready to hear one, which is a perceptual set.",
+    feedback: [
+      "The concept is right, but what volunteers reported is the outcome she measured, the dependent variable.",
+      "Correct: Dr. Weiss changed what volunteers were told, and expecting a voice led many of them to hear one.",
+      "The variable is right, but a mental set is sticking with an old way of solving a problem, not hearing what is expected.",
+      "What they reported is the dependent variable, and a mental set is about solving problems, not about hearing."
+    ]
+  },
+  {
+    id: "q-gestalt-psychology-1",
+    status: "draft",
+    term: "gestalt-psychology",
+    ced: ["2.1.A.4"], groups: ["perception"],
+    difficulty: 2,
+    stem: "Ruth plays a song on the piano and then plays it again starting on a higher key, so that every note is different. Her listeners recognize the same tune at once. Which of the following best explains why the tune seems the same?",
+    choices: ["Place theory", "Volley theory", "Weber's law", "Gestalt psychology"],
+    answer: 3,
+    choiceRefs: ["place-theory", "volley-theory", "webers-law", "gestalt-psychology"],
+    hint: "Every part of the song changed. Think about what stayed the same.",
+    explanation: "Gestalt psychologists held that people perceive organized wholes. The tune lies in how the notes fit together, so it survives when each note changes.",
+    feedback: [
+      "Place theory explains how the ear signals the pitch of each note. The pitches all changed, so it can't explain why the tune didn't.",
+      "Volley theory explains how groups of neurons signal high pitches, not how separate notes come together as a tune.",
+      "Weber's law is about how big a change must be for people to notice it, not about hearing notes as one pattern.",
+      "Correct: the listeners hear the pattern as a whole, and it stays the same even though every note has changed."
+    ]
+  },
+  {
+    id: "q-closure-1",
+    status: "draft",
+    term: "closure",
+    ced: ["2.1.A.4"], groups: ["perception"],
+    difficulty: 1,
+    stem: "A bakery's logo is a line drawing of a cupcake with several pieces of its outline missing. Miriam has seen it for years and always sees a whole cupcake. She is surprised when a friend points out the missing pieces. Which Gestalt principle does this best illustrate?",
+    choices: ["Proximity", "Similarity", "Closure", "Figure and ground"],
+    answer: 2,
+    choiceRefs: ["proximity", "similarity", "closure", "figure-and-ground"],
+    hint: "Focus on what Miriam's mind does with the missing pieces.",
+    explanation: "The outline has gaps, but Miriam perceives a complete cupcake. Filling in gaps to see a whole object is closure.",
+    feedback: [
+      "Proximity is grouping things because they are close together. Here, the point is that parts are missing.",
+      "Similarity is grouping things that look alike, such as shapes of the same color. The logo is a single object.",
+      "Correct: Miriam fills in the missing pieces of the outline and sees a complete cupcake.",
+      "Figure and ground is telling an object from its background. It doesn't explain why the missing pieces went unnoticed."
+    ]
+  },
+  {
+    id: "q-figure-and-ground-1",
+    status: "draft",
+    term: "figure-and-ground",
+    ced: ["2.1.A.4"], groups: ["perception"],
+    difficulty: 1,
+    stem: "Pranav makes a poster with pale yellow words on a white background. From across the hall, no one can pick out the words. He changes only the background, to dark blue, and now the words seem to jump off the page. Which Gestalt principle did his change make use of?",
+    choices: ["Figure and ground", "Closure", "Proximity", "Similarity"],
+    answer: 0,
+    choiceRefs: ["figure-and-ground", "closure", "proximity", "similarity"],
+    hint: "Think about how the words relate to what is behind them.",
+    explanation: "The words didn't change; the area behind them did. With more contrast, people can separate the words (the figure) from the background (the ground).",
+    feedback: [
+      "Correct: the dark background makes it easy to see the words as an object that stands out from what is behind them.",
+      "Closure fills in the missing parts of a shape. Pranav's words were complete all along.",
+      "Proximity depends on how close together things are, and he didn't change the spacing of the words.",
+      "Similarity groups things that look alike. The words looked just as much like each other before the change."
+    ]
+  },
+  {
+    id: "q-proximity-1",
+    status: "draft",
+    term: "proximity",
+    ced: ["2.1.A.4", "0.3"], groups: ["perception", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Marchetti wants to test whether proximity by itself makes people see groups. Screen A shows a row of 12 identical gray dots, evenly spaced. How should Screen B differ from Screen A?",
+    choices: [
+      "The dots are moved into pairs, and each pair is a different color.",
+      "The dots are moved into pairs, and all of them stay gray.",
+      "The dots stay evenly spaced, but the color changes after every two dots.",
+      "The dots stay evenly spaced, and all of them are larger."
+    ],
+    answer: 1,
+    choiceRefs: [null, "proximity", "similarity", null],
+    hint: "A fair test changes only one thing. Decide which thing that should be.",
+    explanation: "Proximity is grouping by closeness. To test it alone, the spacing must change while the dots' color, shape, and size stay the same.",
+    feedback: [
+      "This changes spacing and color at once. If people saw pairs, she couldn't tell which one caused it.",
+      "Correct: only the spacing differs between the screens, so any groups people see on Screen B must come from closeness.",
+      "This tests similarity, grouping by a shared look. The distances between the dots don't change.",
+      "Larger dots that are all alike and evenly spaced give people no reason to see groups."
+    ]
+  },
+  {
+    id: "q-similarity-1",
+    status: "draft",
+    term: "similarity",
+    ced: ["2.1.A.4"], groups: ["perception"],
+    difficulty: 2,
+    stem: "Vikram is designing a screen of 12 app icons: some for games, some for school, and some for music. Which design uses similarity to show which icons belong together?",
+    choices: [
+      "The icons are all blue, and there are wide gaps between the types.",
+      "The icons are evenly spaced, and each outline has a small gap in it.",
+      "The icons are all white, and the background behind them is black.",
+      "The icons are evenly spaced, and each type has its own color."
+    ],
+    answer: 3,
+    choiceRefs: ["proximity", "closure", "figure-and-ground", "similarity"],
+    hint: "In each design, ask what would make some icons seem to belong together, and whether those groups match the three types.",
+    explanation: "Similarity is grouping things that look alike. When icons of one type share a color, people see them as a set even though the spacing is even.",
+    feedback: [
+      "The icons look alike, so the gaps create the groups. That is proximity.",
+      "People would fill in the small gaps and see whole icons. That is closure, and it doesn't separate the types.",
+      "The contrast makes every icon stand out from the background. That is figure and ground, and it doesn't separate the types.",
+      "Correct: the spacing gives no clue, so people group the icons that share a color."
+    ]
+  },
+  {
+    id: "q-selective-attention-1",
+    status: "draft",
+    term: "selective-attention",
+    ced: ["2.1.A.5.i"], groups: ["perception"],
+    difficulty: 3,
+    stem: "In Dr. Okoye's study, volunteers wear headphones that play one story in the left ear and a different story in the right ear. They are asked to repeat the left story aloud as they hear it. Which result would be the best evidence of selective attention?",
+    choices: [
+      "They repeat the left story well and can also retell the right one.",
+      "They repeat the left story well but can say little about the right one.",
+      "They stop noticing how tightly the headphones press on their ears.",
+      "They can tell which of the two stories is playing on which side."
+    ],
+    answer: 1,
+    choiceRefs: [null, "selective-attention", "sensory-adaptation", "sound-localization"],
+    hint: "Think about what should happen to the story they weren't asked to repeat.",
+    explanation: "Attention is limited, so focusing on one message leaves little for another. Knowing the left story but almost nothing of the right one shows that the right one was tuned out.",
+    feedback: [
+      "This would show attention spread over both stories. Selective attention means that one is tuned out.",
+      "Correct: they focus on one story and tune out the other, even though both reach their ears.",
+      "Becoming less aware of steady pressure is sensory adaptation, not a choice of one story over another.",
+      "Telling where a sound comes from is sound localization. It doesn't show that one story was tuned out."
+    ]
+  },
+  {
+    id: "q-cocktail-party-effect-1",
+    status: "draft",
+    term: "cocktail-party-effect",
+    ced: ["2.1.A.5.i"], groups: ["perception"],
+    difficulty: 1,
+    stem: "At a loud wedding reception, Simone is deep in conversation and couldn't say what anyone else is talking about. Then someone behind her mentions the tiny village where she grew up, and she turns around at once. Which of the following best explains why she noticed?",
+    choices: ["Sensory adaptation", "Change blindness", "Cocktail party effect", "Sound localization"],
+    answer: 2,
+    choiceRefs: ["sensory-adaptation", "change-blindness", "cocktail-party-effect", "sound-localization"],
+    hint: "Think about why this name stood out from everything else being said.",
+    explanation: "Simone was focused on one conversation, yet a name that matters to her caught her attention. People often notice personally meaningful words in voices they are tuning out.",
+    feedback: [
+      "Sensory adaptation would make her notice the steady noise less. It wouldn't make one word stand out.",
+      "Change blindness is failing to notice a change in what is seen. Simone did notice something, and she heard it.",
+      "Correct: Simone was tuning out the other voices, but one with special meaning to her still got through.",
+      "Sound localization told her which way to turn, but not why the village's name caught her attention."
+    ]
+  },
+  {
+    id: "q-inattentional-blindness-1",
+    status: "draft",
+    term: "inattentional-blindness",
+    ced: ["2.1.A.5.ii"], groups: ["perception"],
+    difficulty: 3,
+    stem: "At a street fair, Oscar searches the crowd for his daughter's red jacket. A video later shows him walking right past a juggler on stilts, who had been performing in that spot all afternoon. Oscar has no memory of a juggler. Which of the following best explains why he didn't see him?",
+    choices: ["Inattentional blindness", "Change blindness", "Sensory adaptation", "Blind spot"],
+    answer: 0,
+    choiceRefs: ["inattentional-blindness", "change-blindness", "sensory-adaptation", "blind-spot"],
+    hint: "Ask whether something in the scene became different or was there all along.",
+    explanation: "The juggler was easy to see and didn't suddenly appear. Oscar missed him because his attention was on something else.",
+    feedback: [
+      "Correct: the juggler was in plain view the whole time, but Oscar's attention was on finding a red jacket.",
+      "In change blindness, something becomes different and the change is missed. The juggler had been in the same spot all afternoon.",
+      "Sensory adaptation takes time with a stimulus that doesn't change. Oscar was only walking past.",
+      "The blind spot is a tiny gap in each eye's view. It couldn't hide a whole person as Oscar walked by."
+    ]
+  },
+  {
+    id: "q-change-blindness-1",
+    status: "draft",
+    term: "change-blindness",
+    ced: ["2.1.A.5.ii", "0.2"], groups: ["perception", "research-methods"],
+    difficulty: 4,
+    stem: "Dr. Tupou is planning a study of change blindness and needs an operational definition. Which of the following would be the best way to measure it?",
+    choices: [
+      "How many people miss a clown who stands in full view while they count passes in a ball game",
+      "How many minutes pass before people no longer notice the steady hum of a fan in the room",
+      "How long people take to spot what differs between two photos that alternate, with a blank between them",
+      "How dim a light can be before people in a dark room fail to see it half of the time"
+    ],
+    answer: 2,
+    choiceRefs: ["inattentional-blindness", "sensory-adaptation", "change-blindness", "absolute-threshold"],
+    hint: "Check each measure to see whether anything in the scene becomes different.",
+    explanation: "An operational definition says exactly how a concept will be measured. A measure of change blindness needs a visible change that people may fail to notice, such as a difference between two photos that take turns on a screen.",
+    feedback: [
+      "This measures inattentional blindness: the clown is there the whole time, and nothing changes.",
+      "This measures sensory adaptation, which happens when a stimulus stays the same.",
+      "Correct: the scene keeps changing in front of them, so the time they take shows how hard the change is to notice.",
+      "This measures the absolute threshold. People miss the light because it's too weak, not because they overlook a change."
+    ]
+  },
+  {
+    id: "q-schema-1",
+    status: "draft",
+    term: "schema",
+    ced: ["3.4.A.1", "2.2.A.2", "2.1.A.2"], groups: ["perception", "thinking", "cognitive-development"],
+    difficulty: 2,
+    stem: "Every party that 3-year-old Zoltan has been to was a birthday party, with cake, balloons, and presents. At his aunt's wedding, he sees a cake and balloons and asks, \"Whose birthday is it?\" Zoltan's question shows that he has formed",
+    choices: ["a mental set", "object permanence", "conservation", "a schema"],
+    answer: 3,
+    choiceRefs: ["mental-set", "object-permanence", "conservation", "schema"],
+    hint: "Think about what his past parties have given him to work with.",
+    explanation: "From birthday parties, Zoltan has built up an idea of what a party is. He uses that framework to interpret a new event.",
+    feedback: [
+      "A mental set is trying to solve a problem in a way that worked before. Zoltan is making sense of an event, not solving a problem.",
+      "Object permanence is knowing that things still exist when they are out of sight. Nothing is hidden here.",
+      "Conservation is knowing that an amount stays the same when its shape changes, such as water poured into a taller glass.",
+      "Correct: Zoltan has a mental framework for parties, built from birthdays, and he uses it to make sense of the wedding."
+    ]
+  },
+  // depth-perception
+  {
+    id: "q-binocular-depth-cues-1",
+    status: "draft",
+    term: "binocular-depth-cues",
+    ced: ["2.1.B.1"], groups: ["depth-perception"],
+    difficulty: 4,
+    stem: "Dr. Sorensen asked volunteers to judge how far away a ball was, sometimes with both eyes open and sometimes with one eye covered. Which conclusion about binocular depth cues is best supported by the graph?",
+    figure: {
+      type: "line",
+      title: "Mistakes in judging a ball's distance",
+      alt: "Line graph of average error at distances from 1 to 20 meters. With one eye, error stays between 21% and 24%. With both eyes, it is 4% at 1 meter, 9% at 5, 15% at 10, 19% at 15, and 21% at 20 meters.",
+      x: { label: "Distance of the ball (meters)", min: 0, max: 20, step: 5 },
+      y: { label: "Average error (%)", min: 0, max: 30, step: 10 },
+      series: [
+        { name: "One eye", points: [[1, 22], [5, 21], [10, 22], [15, 23], [20, 24]] },
+        { name: "Both eyes", points: [[1, 4], [5, 9], [10, 15], [15, 19], [20, 21]] }
+      ]
+    },
+    choices: [
+      "They helped the most when the ball was close.",
+      "They helped the most when the ball was far away.",
+      "They helped about equally at every distance.",
+      "Without them, volunteers could not judge distance at all."
+    ],
+    answer: 0,
+    choiceRefs: ["binocular-depth-cues", "binocular-depth-cues", "binocular-depth-cues", "monocular-depth-cues"],
+    hint: "At each distance, compare the two lines. The gap between them shows what the second eye adds.",
+    explanation: "Binocular cues are available only with both eyes, so the gap between the lines shows how much they help. The gap is widest at 1 meter and nearly gone at 20 meters.",
+    feedback: [
+      "Correct: at 1 meter, using both eyes cut the error from 22% to 4%. At 20 meters, it hardly helped (24% and 21%).",
+      "At 20 meters, the two lines nearly meet (24% and 21%), so using both eyes made little difference there.",
+      "Then the lines would stay the same distance apart. The gap shrinks from 18 points at 1 meter to 3 points at 20 meters.",
+      "With one eye, volunteers were off by only 21% to 24%, so other cues, which need just one eye, still helped them."
+    ]
+  },
+  {
+    id: "q-retinal-disparity-1",
+    status: "draft",
+    term: "retinal-disparity",
+    ced: ["2.1.B.1"], groups: ["depth-perception"],
+    difficulty: 2,
+    stem: "A 3D movie is filmed with two cameras side by side. Tamika's glasses send the left camera's picture to her left eye and the right camera's to her right eye, and a dragon seems to float in front of the screen. Then an error sends the left camera's picture to both eyes, and the dragon looks flat. Which depth cue was lost?",
+    choices: ["Linear perspective", "Interposition", "Retinal disparity", "Relative size"],
+    answer: 2,
+    choiceRefs: ["linear-perspective", "interposition", "retinal-disparity", "relative-size"],
+    hint: "Ask what two side-by-side cameras provide that one camera can't.",
+    explanation: "Two cameras side by side record slightly different views, as two eyes do. The brain uses that difference to see depth, and it disappears when both eyes get the same picture.",
+    feedback: [
+      "Lines that seem to meet in the distance, such as the edges of a road, are still in the left camera's picture, so this cue isn't lost.",
+      "If the dragon blocks part of a castle, it still does in the left camera's picture, so this cue isn't lost.",
+      "Correct: with the same picture in both eyes, there is no longer a difference between the two images for her brain to compare.",
+      "The sizes of things in the left camera's picture are the same as before, so this cue is still there."
+    ]
+  },
+  {
+    id: "q-convergence-1",
+    status: "draft",
+    term: "convergence",
+    ced: ["2.1.B.1"], groups: ["depth-perception"],
+    difficulty: 3,
+    stem: "Dr. Zhou builds a robot with two cameras for eyes. To judge how far away a box is, the robot aims both cameras at the box and measures how sharply they had to angle toward each other. It doesn't look for differences between the two pictures. Which human depth cue is the robot's method most like?",
+    choices: ["Retinal disparity", "Convergence", "Linear perspective", "Relative size"],
+    answer: 1,
+    choiceRefs: ["retinal-disparity", "convergence", "linear-perspective", "relative-size"],
+    hint: "Think about what a person's eyes do as they aim at something very close.",
+    explanation: "The robot uses the angle at which its two cameras meet at the box. People's eyes also turn toward each other to look at something close, and the brain uses this to judge distance.",
+    feedback: [
+      "Retinal disparity depends on differences between the two eyes' images, which this robot ignores.",
+      "Correct: as with a person's two eyes, the sharper the inward angle needed to aim at the box, the closer the box is.",
+      "Linear perspective uses parallel lines that seem to meet in the distance, and it works in a single picture.",
+      "Relative size compares the images of two objects. The robot measures the angle of its cameras, not the size of the box."
+    ]
+  },
+  {
+    id: "q-depth-perception-1",
+    status: "draft",
+    term: "depth-perception",
+    ced: ["3.2.B.3", "2.1.B.1"], groups: ["depth-perception", "physical-development"],
+    difficulty: 5,
+    stem: "Dr. Rahman lays 2-month-olds, who can't crawl yet, on a sheet of clear glass. On one side the floor is just under the glass, and on the other it is far below. On the deep side, the babies' heartbeats slow down, a sign of interest; fear would speed them up. Which conclusion about depth perception is best supported?",
+    choices: [
+      "They fear the deep side, but they are too young to crawl away from it.",
+      "They can't see depth yet, because the deep side doesn't scare them.",
+      "They learned to see depth by crawling and falling.",
+      "They notice the difference in depth, but it doesn't seem to scare them."
+    ],
+    answer: 3,
+    choiceRefs: [null, null, null, "depth-perception"],
+    hint: "Ask two questions: do the babies react to the deep side, and what kind of reaction is it?",
+    explanation: "A change in heartbeat on only the deep side shows that the babies can tell the two sides apart. Because the heartbeat slows, the reaction looks like interest and not fear.",
+    feedback: [
+      "Fear would speed up their heartbeats, and these slowed down.",
+      "Seeing depth and fearing it are separate. If they couldn't tell the sides apart, their heartbeats wouldn't change.",
+      "These babies can't crawl yet, so they must have gained this ability in some other way.",
+      "Correct: their hearts react differently to the deep side, so they can tell it apart, but a slower heartbeat isn't a sign of fear."
+    ]
+  },
+  {
+    id: "q-monocular-depth-cues-1",
+    status: "draft",
+    term: "monocular-depth-cues",
+    ced: ["2.1.B.2", "2.1.B.1"], groups: ["depth-perception"],
+    difficulty: 3,
+    stem: "Which of the following statements most accurately compares monocular and binocular depth cues?",
+    choices: [
+      "Only monocular cues can make an ordinary flat photo seem to have depth.",
+      "Only monocular cues stop working when a person covers one eye.",
+      "Only binocular cues can show which of two objects is farther away.",
+      "Only binocular cues are used when a person has both eyes open."
+    ],
+    answer: 0,
+    choiceRefs: ["monocular-depth-cues", "binocular-depth-cues", "binocular-depth-cues", "binocular-depth-cues"],
+    hint: "Test each statement by imagining a photo, or a view with one eye covered.",
+    explanation: "A photo is flat, so it can't give the two eyes the different views that real depth does. Any depth seen in it comes from monocular cues, which work on flat surfaces.",
+    feedback: [
+      "Correct: both eyes see the same flat surface, so depth in a photo has to come from cues such as interposition and linear perspective.",
+      "This is backward. Binocular cues need both eyes, while monocular cues still work with one eye covered.",
+      "Both kinds can. With one eye closed, a person can still see that a tree blocking part of a house is closer.",
+      "With both eyes open, people use both kinds of cues together. Monocular cues need only one eye, but they work with two."
+    ]
+  },
+  {
+    id: "q-relative-clarity-1",
+    status: "draft",
+    term: "relative-clarity",
+    ced: ["2.1.B.2"], groups: ["depth-perception"],
+    difficulty: 4,
+    stem: "Naomi grew up on a coast where the air is always misty. On a trip to the desert, where the air is very clear, she keeps setting out for hills that look like a short walk away but turn out to be miles off. The hills are about as tall as the ones at home. Which depth cue is most likely misleading her?",
+    choices: ["Texture gradient", "Relative size", "Linear perspective", "Relative clarity"],
+    answer: 3,
+    choiceRefs: ["texture-gradient", "relative-size", "linear-perspective", "relative-clarity"],
+    hint: "Work out what is different about the desert and how that changes the look of faraway things.",
+    explanation: "In misty air, faraway hills look hazy, so Naomi is used to sharp hills being close. In the desert, distant hills look sharp too, and she misjudges how far they are.",
+    feedback: [
+      "Texture gradient is about a surface's details getting finer with distance. What differs here is how clear the air is.",
+      "Hills as tall as the ones at home would look small from miles away, which should make them seem far, not near.",
+      "Linear perspective needs parallel lines, such as the edges of a road, and nothing like that is described here.",
+      "Correct: sharp, clear things usually seem closer. In clear desert air, even far hills look sharp, so she thinks they are near."
+    ]
+  },
+  {
+    id: "q-relative-size-1",
+    status: "draft",
+    term: "relative-size",
+    ced: ["2.1.B.2"], groups: ["depth-perception"],
+    difficulty: 4,
+    stem: "In a completely dark room, volunteers in Dr. Stein's study look with one eye at two glowing balls, side by side and equally bright. The balls are the same distance away, but one has been blown up larger. Volunteers, who aren't told this, say that the larger one is closer. Which depth cue are they most likely using?",
+    choices: ["Convergence", "Interposition", "Relative size", "Relative clarity"],
+    answer: 2,
+    choiceRefs: ["convergence", "interposition", "relative-size", "relative-clarity"],
+    hint: "Ask what is different between the two balls, and what the volunteers probably assume about them.",
+    explanation: "The only difference between the balls is the size of their images. People who assume that the balls match will take the larger image to mean a closer ball.",
+    feedback: [
+      "Convergence is a binocular cue, and these volunteers are using only one eye.",
+      "Interposition needs one object to block part of another, but these balls are side by side.",
+      "Correct: they assume that the balls are the same size, so the one with the larger image seems closer.",
+      "Relative clarity would need one ball to look hazier than the other. These are equally bright, and nothing blurs either one."
+    ]
+  },
+  {
+    id: "q-texture-gradient-1",
+    status: "draft",
+    term: "texture-gradient",
+    ced: ["2.1.B.2"], groups: ["depth-perception"],
+    difficulty: 3,
+    stem: "On a clear day, Wanda holds her camera low and photographs a wide, empty beach covered in flat gray pebbles. At the bottom of the photo, the spots and edges of each pebble show. Toward the top, the beach looks like one smooth gray sheet. Which depth cue makes the beach seem to stretch away?",
+    choices: ["Relative clarity", "Texture gradient", "Linear perspective", "Interposition"],
+    answer: 1,
+    choiceRefs: ["relative-clarity", "texture-gradient", "linear-perspective", "interposition"],
+    hint: "Follow how the look of the ground changes from the bottom of the photo to the top.",
+    explanation: "A surface's details look finer and closer together with distance until they blend. The pebbles do this from the bottom of the photo to the top.",
+    feedback: [
+      "Relative clarity comes from haze that makes faraway things look blurry. The day is clear, and it's the surface's detail that changes.",
+      "Correct: the surface goes from rough and detailed to fine and smooth, which makes the top of the photo seem farther away.",
+      "Linear perspective needs parallel lines that seem to meet, and an open beach of pebbles has none.",
+      "Interposition is one object blocking part of another. Here, the change in the surface from bottom to top is what shows distance."
+    ]
+  },
+  {
+    id: "q-linear-perspective-1",
+    status: "draft",
+    term: "linear-perspective",
+    ced: ["2.1.B.2"], groups: ["depth-perception"],
+    difficulty: 2,
+    stem: "On a blank sheet of paper, Paolo draws only two straight lines. They start far apart at the bottom of the page and almost touch near the top. His classmates say that it looks like a path stretching into the distance. Which depth cue does his drawing use?",
+    choices: ["Linear perspective", "Convergence", "Texture gradient", "Interposition"],
+    answer: 0,
+    choiceRefs: ["linear-perspective", "convergence", "texture-gradient", "interposition"],
+    hint: "The drawing has nothing in it but two lines, so the cue must come from how they are placed.",
+    explanation: "The edges of a real path are parallel but seem to meet far away. Two lines that nearly touch at the top of a page give the same impression of depth.",
+    feedback: [
+      "Correct: his classmates see the lines as the parallel edges of a path, which seem to come together with distance.",
+      "The lines do come together, but convergence is about a person's two eyes, not about lines on a page.",
+      "Texture gradient needs a surface whose details get finer with distance. The space between Paolo's lines is blank.",
+      "Interposition needs one object to cover part of another, and nothing overlaps in this drawing."
+    ]
+  },
+  {
+    id: "q-interposition-1",
+    status: "draft",
+    term: "interposition",
+    ced: ["2.1.B.2"], groups: ["depth-perception"],
+    difficulty: 1,
+    stem: "On her tablet, Odalys draws two identical sailboats side by side, and they look equally far away. Then she moves one so that its sail covers part of the other. Now the boat with the complete sail looks closer. Which depth cue did she add?",
+    choices: ["Relative size", "Relative clarity", "Linear perspective", "Interposition"],
+    answer: 3,
+    choiceRefs: ["relative-size", "relative-clarity", "linear-perspective", "interposition"],
+    hint: "Compare the two boats before and after she moved one.",
+    explanation: "The boats are the same size and equally sharp. The only thing that changed is that one now blocks part of the other.",
+    feedback: [
+      "Relative size needs one image to be smaller than the other, but the boats are identical.",
+      "Relative clarity needs one boat to look hazier than the other. She changed only where a boat is.",
+      "Linear perspective needs parallel lines that seem to meet in the distance, and she didn't add any.",
+      "Correct: when one object covers part of another, the one that is fully visible seems closer."
+    ]
+  },
+  {
+    id: "q-perceptual-constancy-1",
+    status: "draft",
+    term: "perceptual-constancy",
+    ced: ["2.1.B.3"], groups: ["depth-perception"],
+    difficulty: 4,
+    stem: "In Dr. Menon's lab, a chair rolls from 2 meters away to 8 meters away while volunteers sit still. At each distance, they estimate how tall the chair is, and Dr. Menon calculates the size of its image on their retinas. Which result would best show perceptual constancy?",
+    choices: [
+      "The image shrinks, and the height estimates shrink along with it.",
+      "The image shrinks, but the height estimates stay about the same.",
+      "The image stays the same size, but the height estimates shrink.",
+      "The image and the height estimates both stay about the same."
+    ],
+    answer: 1,
+    choiceRefs: [null, "perceptual-constancy", null, null],
+    hint: "Work out separately what should happen to the image and what should happen to the estimates.",
+    explanation: "As the chair moves away, its image on the retina shrinks. With perceptual constancy, people still see it as the same size, so their estimates hardly change.",
+    feedback: [
+      "This would show no constancy: volunteers would be going by the image alone and seeing a shrinking chair.",
+      "Correct: volunteers see a chair of the same size even though its image on their retinas gets smaller.",
+      "An image gets smaller as an object moves away, and constancy would keep the estimates steady. This has both backward.",
+      "The estimates fit, but the image of a chair four times as far away must be smaller. Constancy means seeing past that change."
+    ]
+  },
+  {
+    id: "q-apparent-movement-1",
+    status: "draft",
+    term: "apparent-movement",
+    ced: ["2.1.B.4"], groups: ["depth-perception"],
+    difficulty: 1,
+    stem: "Trevor's shop window has a row of ten bulbs that light up one at a time, very quickly, from left to right. People passing by see one light racing across the window. When he slows the bulbs down, they see ten bulbs taking turns. The racing light was an example of",
+    choices: ["perceptual constancy", "an afterimage", "apparent movement", "change blindness"],
+    answer: 2,
+    choiceRefs: ["perceptual-constancy", "afterimage", "apparent-movement", "change-blindness"],
+    hint: "Ask whether any of the bulbs ever left its place.",
+    explanation: "The bulbs stayed in place and only turned on and off. Flashing quickly one after another, they created an impression of motion.",
+    feedback: [
+      "Perceptual constancy keeps an object looking the same as its image changes. Here, people saw motion that wasn't there.",
+      "An afterimage lingers in one's vision after looking away from something. It doesn't travel along a row of bulbs.",
+      "Correct: no light ever moved. Still bulbs flashing in quick succession only looked like one moving light.",
+      "Change blindness is missing a change that happened. These people saw something that didn't happen."
+    ]
   }
 ];
