@@ -4837,5 +4837,966 @@ window.APPSYCH_QUESTIONS = [
       "People move while asleep in both cases, so this fits her brother's idea just as well.",
       "This shows that she could find her way, but it doesn't show which stage of sleep she was in."
     ]
+  },
+
+  // ===== Sensation & Perception =====
+  // sensation
+  {
+    id: "q-sensation-1",
+    status: "draft",
+    term: "sensation",
+    ced: ["1.6.A.1"], groups: ["sensation"],
+    difficulty: 2,
+    stem: "Which of the following best illustrates sensation, rather than perception?",
+    choices: [
+      "Bruno reads a smudged word by guessing from the rest of the sentence.",
+      "Cells in Abena's ears respond to a faint hum and signal her brain.",
+      "Carmen decides from a friend's tone of voice that he is joking.",
+      "Declan looks up at a cloud and sees the shape of a rabbit."
+    ],
+    answer: 1,
+    choiceRefs: ["top-down-processing", "sensation", "perception", "perception"],
+    hint: "Look for a step that happens before anyone works out what something means.",
+    explanation: "The cells in Abena's ears are only picking up a hum and passing it along. In the other examples, someone is already interpreting what was seen or heard.",
+    feedback: [
+      "Bruno uses what he knows about the sentence to work out the word. That is top-down processing, a kind of perception.",
+      "Correct: receptors pick up the hum and send the information on, before any meaning is attached to it.",
+      "Judging what a tone of voice means is interpretation, so this is perception. Sensation would be her ears picking up the sound.",
+      "Seeing a rabbit in a cloud means organizing shapes into something familiar, which is perception."
+    ]
+  },
+  {
+    id: "q-stimulus-1",
+    status: "draft",
+    term: "stimulus",
+    ced: ["1.6.A.1"], groups: ["sensation"],
+    difficulty: 1,
+    stem: "While Javier reads on the couch, a drop of cold water falls from the ceiling onto his neck. Receptors in his skin send signals to his brain, and he jumps up. What is the stimulus in this example?",
+    choices: ["The receptors in his skin", "The signals sent to his brain", "The drop of cold water", "The jump off the couch"],
+    answer: 2,
+    choiceRefs: [null, "transduction", "stimulus", null],
+    hint: "Put the events in order and ask what set off all the others.",
+    explanation: "The cold drop is what Javier's skin detects, and it starts the chain of events that ends with his jump.",
+    feedback: [
+      "Receptors do the detecting. The stimulus is the thing they detect.",
+      "The signals are the result of transduction, which happens after the skin has been touched.",
+      "Correct: the drop is what his senses detect, and it triggers everything that follows.",
+      "The jump is his response. The stimulus is what he is responding to."
+    ]
+  },
+  {
+    id: "q-transduction-1",
+    status: "draft",
+    term: "transduction",
+    ced: ["1.6.A.1"], groups: ["sensation"],
+    difficulty: 2,
+    stem: "Dr. Dubois studies mice with a rare gene change. Light enters their eyes and is focused sharply on the retina, and the vision areas of their brains are healthy. But when the light strikes their rods and cones, no neural signals are produced. Which process is the first to fail?",
+    choices: ["Transduction", "Accommodation", "Perception", "Sensory adaptation"],
+    answer: 0,
+    choiceRefs: ["transduction", "accommodation-vision", "perception", "sensory-adaptation"],
+    hint: "The light arrives where it should. Think about what the brain needs in place of light.",
+    explanation: "The brain can't use light itself. In these mice, light reaches the rods and cones but is never turned into neural signals, so transduction fails.",
+    feedback: [
+      "Correct: light reaches the rods and cones, but its energy is never converted into neural signals.",
+      "Accommodation is the lens focusing light on the retina. The stem says that the light is focused sharply.",
+      "Perception is the brain's interpretation of signals. It can't begin here, but only because an earlier step failed.",
+      "Sensory adaptation is a drop in sensitivity to something that doesn't change. These cells never respond, even at first."
+    ]
+  },
+  {
+    id: "q-absolute-threshold-1",
+    status: "draft",
+    term: "absolute-threshold",
+    ced: ["1.6.A.1"], groups: ["sensation"],
+    difficulty: 4,
+    stem: "Dr. Bergman played faint tones to Fatima many times at each volume, once on the day before a loud concert and again the morning after. Based on the graph, which of the following best describes the change in her hearing?",
+    figure: {
+      type: "line",
+      title: "Fatima's hearing tests",
+      alt: "Line graph of the percent of tones Fatima detected at volumes from 0 to 40 decibels. Before the concert, detection climbs from 5% at 0 decibels to 50% at 10 and 90% at 20. After the concert, it stays near 0 at first, then reaches 50% at 25 decibels and 90% at 35. Both lines reach 100% by 40.",
+      x: { label: "Volume of tone (decibels)", min: 0, max: 40, step: 5 },
+      y: { label: "Tones detected (%)", min: 0, max: 100, step: 10 },
+      series: [
+        { name: "Before concert", points: [[0, 5], [5, 20], [10, 50], [15, 75], [20, 90], [25, 100], [30, 100], [35, 100], [40, 100]] },
+        { name: "After concert", points: [[0, 0], [5, 0], [10, 5], [15, 15], [20, 30], [25, 50], [30, 75], [35, 90], [40, 100]] }
+      ]
+    },
+    choices: [
+      "Her absolute threshold fell from about 25 to about 10 decibels.",
+      "Her absolute threshold rose from about 20 to about 35 decibels.",
+      "Her absolute threshold stayed the same, at about 40 decibels.",
+      "Her absolute threshold rose from about 10 to about 25 decibels."
+    ],
+    answer: 3,
+    choiceRefs: ["absolute-threshold", "absolute-threshold", "absolute-threshold", "absolute-threshold"],
+    hint: "Decide which percent on the vertical axis matters, then read across to each line.",
+    explanation: "The absolute threshold is the level detected half the time. Fatima detected 50% of the tones at 10 decibels before the concert and at 25 decibels after it.",
+    feedback: [
+      "These are the right two volumes in the wrong order. She detected 50% at 10 decibels before the concert and at 25 after it.",
+      "At 20 and 35 decibels, she detected about 90% of the tones. The absolute threshold is read at 50%.",
+      "At 40 decibels, she detected every tone on both days, but the absolute threshold is the level detected half the time.",
+      "Correct: the lines cross 50% at 10 decibels before the concert and at 25 after it, so she needed louder tones."
+    ]
+  },
+  {
+    id: "q-just-noticeable-difference-1",
+    status: "draft",
+    term: "just-noticeable-difference",
+    ced: ["1.6.A.2", "0.2"], groups: ["sensation", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Calderon wants to measure volunteers' just-noticeable difference for brightness. Which of the following procedures should she use?",
+    choices: [
+      "Show two equally bright lamps and brighten one until volunteers can tell them apart half the time.",
+      "Show one lamp and dim it until volunteers can detect its light only half the time.",
+      "Show one lamp for ten minutes and have volunteers rate how bright it seems every minute.",
+      "Turn off the lights and time how long it takes volunteers to see a very faint lamp."
+    ],
+    answer: 0,
+    choiceRefs: ["just-noticeable-difference", "absolute-threshold", "sensory-adaptation", "light-and-dark-adaptation"],
+    hint: "Ask whether each procedure is about seeing a light at all or about comparing one light with another.",
+    explanation: "A just-noticeable difference is about detecting a change. Only the procedure with two lamps finds how much brighter one must be before volunteers notice.",
+    feedback: [
+      "Correct: this finds how large a change in brightness has to be before volunteers notice it half the time.",
+      "This finds the dimmest light that volunteers can detect at all, which is the absolute threshold.",
+      "This tracks how a steady light seems over time, which would test sensory adaptation. No change in the light is being detected.",
+      "This measures dark adaptation, the eyes slowly becoming more sensitive in the dark. It doesn't compare two levels of brightness."
+    ]
+  },
+  {
+    id: "q-sensory-adaptation-1",
+    status: "draft",
+    term: "sensory-adaptation",
+    ced: ["1.6.A.2"], groups: ["sensation"],
+    difficulty: 4,
+    stem: "Volunteers in Dr. Anand's lab wear a special contact lens that holds a tiny picture in front of one eye. The contact moves with the eye, so the picture always lands on exactly the same spot on the retina. After several seconds, what will volunteers most likely report?",
+    choices: [
+      "The picture gets sharper, because the eye has had more time to focus on it.",
+      "The picture switches to its opposite colors, because the eye is still looking at it.",
+      "The picture fades, because the same receptors are stimulated without a break.",
+      "The picture looks just as it did at first, because nothing about it has changed."
+    ],
+    answer: 2,
+    choiceRefs: ["accommodation-vision", "afterimage", "sensory-adaptation", null],
+    hint: "In normal vision, the eyes make tiny movements all the time. Consider what the eye misses when the picture moves along with it.",
+    explanation: "The picture never moves on the retina, so the same receptors get constant, unchanging stimulation and respond less and less. Normally, small eye movements prevent this.",
+    feedback: [
+      "The lens focuses a picture within about a second. More seconds of unchanging stimulation make receptors respond less, not more.",
+      "An afterimage in opposite colors shows up after a person looks away from something. This picture is still in view.",
+      "Correct: receptors that get constant, unchanging stimulation respond less over time, so the picture disappears from view.",
+      "An unchanging picture is the very thing that receptors stop responding to. The picture would last only if it kept moving to new receptors."
+    ]
+  },
+  {
+    id: "q-webers-law-1",
+    status: "draft",
+    term: "webers-law",
+    ced: ["1.6.A.2"], groups: ["sensation"],
+    difficulty: 5,
+    stem: "Elif holds objects with her eyes closed. When she holds a 100-gram weight, the smallest added weight she can notice is 2 grams. If Weber's law holds, which of the following changes is she most likely to notice?",
+    choices: [
+      "3 grams added to a 250-gram book",
+      "6 grams added to a 200-gram phone",
+      "10 grams added to an 800-gram purse",
+      "15 grams added to a 1,000-gram melon"
+    ],
+    answer: 1,
+    choiceRefs: [null, "webers-law", null, null],
+    hint: "Compare each added weight with the weight of the object, not with the other added weights.",
+    explanation: "Elif needs a change of about 2% (2 grams out of 100). Adding 6 grams to 200 is 3%, while the other changes are all 1.5% or less.",
+    feedback: [
+      "Three grams is more than the 2 she noticed before, but a 250-gram object needs a change of about 5 grams.",
+      "Correct: she needs about 2%, or 4 grams for a 200-gram object, and 6 grams is more than that.",
+      "Ten grams is only 1.25% of 800. She would need a change of about 16 grams.",
+      "This is the largest amount, but it is only 1.5% of 1,000. She would need a change of about 20 grams."
+    ]
+  },
+  {
+    id: "q-synesthesia-1",
+    status: "draft",
+    term: "synesthesia",
+    ced: ["1.6.A.3"], groups: ["sensation"],
+    difficulty: 3,
+    stem: "Greta says that hearing certain names makes her taste foods. Dr. Jafari asks for the taste of 50 names and, without warning, repeats the test six months later. Greta gives the same answer for 47 names. Volunteers who made up tastes and tried to remember them match on only 12. Which conclusion do the results best support?",
+    choices: [
+      "Greta shows sensory interaction, since her taste and smell work together.",
+      "Greta is a supertaster, since she notices tastes that other people miss.",
+      "Greta is making up the tastes, since some of her answers changed.",
+      "Greta has synesthesia, since a name keeps setting off the same taste."
+    ],
+    answer: 3,
+    choiceRefs: ["sensory-interaction", "supertaster", null, "synesthesia"],
+    hint: "Notice which sense is being stimulated and which sense the experience belongs to.",
+    explanation: "A sound sets off a taste even though Greta isn't eating anything. Her 47 matches, compared with 12 for people who made tastes up, suggest that the experience is real and lasting.",
+    feedback: [
+      "In sensory interaction, one sense changes how something sensed by another seems. Here, Greta tastes foods with nothing in her mouth.",
+      "Supertasters experience real foods more intensely because they have more taste receptors. Greta's tastes come from hearing names.",
+      "Only 3 of 50 answers changed. People who really did make up tastes matched on just 12.",
+      "Correct: hearing sets off an experience of taste, and 47 of 50 matches suggest that it's more than imagination or memory."
+    ]
+  },
+  {
+    id: "q-sensory-interaction-1",
+    status: "draft",
+    term: "sensory-interaction",
+    ced: ["1.6.A.3", "0.3"], groups: ["sensation", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Kapoor gives volunteers identical potato chips to eat while wearing headphones. Each volunteer is randomly assigned to hear the sound of the crunching made either louder or softer. Those who hear louder crunching rate the chips as crisper. Which of the following correctly names the independent variable and the concept that the results show?",
+    choices: [
+      "Volume of the crunching; sensory interaction",
+      "Volume of the crunching; synesthesia",
+      "Crispness ratings; sensory interaction",
+      "Crispness ratings; synesthesia"
+    ],
+    answer: 0,
+    choiceRefs: ["sensory-interaction", "synesthesia", "sensory-interaction", "synesthesia"],
+    hint: "First find what the researcher changed. Then decide whether sound altered a real feeling in the mouth or created one from nothing.",
+    explanation: "Dr. Kapoor changed the volume of the crunching, so that is the independent variable. What volunteers heard changed how the chips felt to them, which is sensory interaction.",
+    feedback: [
+      "Correct: she controlled the volume, and what volunteers heard changed how crisp the chips seemed.",
+      "The variable is right, but in synesthesia, one sense sets off a separate experience in another. These volunteers were judging real chips.",
+      "The concept is right, but the ratings are what she measured, so they are the dependent variable.",
+      "The ratings are the dependent variable, and synesthesia would mean that a sound alone set off a feeling, with no chips."
+    ]
+  },
+  // vision
+  {
+    id: "q-retina-1",
+    status: "draft",
+    term: "retina",
+    ced: ["1.6.B.1"], groups: ["vision"],
+    difficulty: 2,
+    stem: "Dr. Lozano is testing an implant for people who are blind because their rods and cones have died. A tiny chip picks up light that the eye has focused and passes electrical signals to nearby cells that connect to the brain. Which part of the eye is the chip taking over for?",
+    choices: ["Lens", "Visual nerve", "Blind spot", "Retina"],
+    answer: 3,
+    choiceRefs: ["lens", "visual-nerve", "blind-spot", "retina"],
+    hint: "Think about where the cells that have died are normally found.",
+    explanation: "Rods and cones are in the retina, where focused light lands and is turned into neural signals. The chip now does that job.",
+    feedback: [
+      "The lens focuses light. In these patients, light is already focused when it reaches the chip.",
+      "The visual nerve carries signals to the brain. The chip still depends on it to pass messages along.",
+      "The blind spot has no rods or cones and doesn't respond to light, so there is no job there to take over.",
+      "Correct: the lost rods and cones belong to the retina, and the chip does their work of turning light into signals."
+    ]
+  },
+  {
+    id: "q-blind-spot-1",
+    status: "draft",
+    term: "blind-spot",
+    ced: ["1.6.B.1"], groups: ["vision"],
+    difficulty: 3,
+    stem: "Callum learns that each of his eyes has a blind spot. He covers one eye and stares straight ahead at a patterned wall, but he sees no hole in the pattern. Which of the following best explains why?",
+    choices: [
+      "His rods take over in the area where there are no cones.",
+      "His brain fills in the missing area to match what is around it.",
+      "His receptors in that area have adapted to the pattern.",
+      "His visual cortex is healthy, so he has no blind spot."
+    ],
+    answer: 1,
+    choiceRefs: ["rods", "blind-spot", "sensory-adaptation", "blindsight"],
+    hint: "Ask which of these could be true of a spot that has no rods or cones at all.",
+    explanation: "No receptors pick up the part of the wall that falls on the blind spot. Callum's brain covers the gap with the surrounding pattern, so the wall looks complete.",
+    feedback: [
+      "The blind spot has no rods either, because it is where the visual nerve leaves the eye.",
+      "Correct: the eye sends no information from that spot, so the brain completes the pattern using the area around it.",
+      "Receptors can adapt to something that doesn't change, but the blind spot has no receptors at all.",
+      "Everyone has a blind spot in each eye. Damage to the visual cortex is linked to blindsight, which is something else."
+    ]
+  },
+  {
+    id: "q-visual-nerve-1",
+    status: "draft",
+    term: "visual-nerve",
+    ced: ["1.6.B.1"], groups: ["vision"],
+    difficulty: 2,
+    stem: "Multiple sclerosis has damaged the myelin in one part of Asher's visual system. Tests show that light is focused clearly on his retina and that his rods and cones respond right away. But messages leaving his eye take much longer than usual to arrive at his brain. Which structure is most likely damaged?",
+    choices: ["Lens", "Fovea", "Visual nerve", "Occipital lobe"],
+    answer: 2,
+    choiceRefs: ["lens", "fovea", "visual-nerve", "occipital-lobe"],
+    hint: "Follow the path from the eye to the brain and find where the delay occurs.",
+    explanation: "The eye responds on time, but its messages reach the brain late. The slowdown is in the axons that connect the two, which form the visual nerve.",
+    feedback: [
+      "The lens focuses light and has no axons or myelin. Asher's eye focuses light clearly.",
+      "The fovea is the part of the retina with the sharpest vision. Asher's rods and cones respond right away.",
+      "Correct: this bundle of axons links the eye to the brain, and axons that lose myelin carry messages more slowly.",
+      "The occipital lobe processes messages after they reach the brain. Asher's messages are late before they get there."
+    ]
+  },
+  {
+    id: "q-lens-1",
+    status: "draft",
+    term: "lens",
+    ced: ["1.6.B.2"], groups: ["vision"],
+    difficulty: 1,
+    stem: "One part of Esther's eye has turned cloudy. A surgeon takes it out and puts in a clear plastic one. The new part can't bend, so Esther now sees distant signs sharply but needs glasses to read. Which part of her eye was replaced?",
+    choices: ["Lens", "Retina", "Fovea", "Visual nerve"],
+    answer: 0,
+    choiceRefs: ["lens", "retina", "fovea", "visual-nerve"],
+    hint: "Compare what Esther sees well and what she sees poorly since the surgery.",
+    explanation: "A natural lens changes shape to focus on near and far objects. The plastic one can't, so Esther can focus at only one distance.",
+    feedback: [
+      "Correct: the lens focuses light by changing shape, which the plastic replacement can't do.",
+      "The retina detects light at the back of the eye. It doesn't bend to focus, and a piece of clear plastic couldn't do its job.",
+      "The fovea is a small area of the retina packed with cones. It gives sharp vision but doesn't focus light.",
+      "The visual nerve carries signals to the brain. It isn't clear, and it doesn't focus light."
+    ]
+  },
+  {
+    id: "q-accommodation-vision-1",
+    status: "draft",
+    term: "accommodation-vision",
+    ced: ["1.6.B.2", "0.3"], groups: ["vision", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Garza randomly assigns adults with normal vision to get salt-water eye drops or drops that, for one hour, hold the lens in the shape it takes for looking into the distance. The drops have no other effect. Which dependent variable is most likely to differ between the groups?",
+    choices: [
+      "How well they can tell red socks from green socks",
+      "How clearly they can read a label held close to the face",
+      "How quickly they notice something moving off to one side",
+      "How well they can see shapes in a dimly lit room"
+    ],
+    answer: 1,
+    choiceRefs: ["cones", "accommodation-vision", "rods", "rods"],
+    hint: "Decide which task would normally require the lens to take on a new shape.",
+    explanation: "To focus on something close, the lens has to thicken. The drops hold it in its shape for far objects, so a nearby label would look blurry.",
+    feedback: [
+      "Telling colors apart depends on the cones, which the drops don't affect.",
+      "Correct: near objects need a thicker lens, and the drops prevent that change, so close print would blur.",
+      "Rods away from the center of the retina detect movement to the side. That doesn't require refocusing the lens.",
+      "Seeing in dim light depends on the rods. The drops change only the lens."
+    ]
+  },
+  {
+    id: "q-nearsightedness-1",
+    status: "draft",
+    term: "nearsightedness",
+    ced: ["1.6.B.2"], groups: ["vision"],
+    difficulty: 3,
+    stem: "Kai, 12, reads text messages on his phone with no trouble but can't make out the score on the scoreboard across the gym. An eye doctor finds that his eyeballs are slightly longer than average. Which of the following best describes Kai's vision?",
+    choices: [
+      "He is nearsighted; distant objects are focused behind his retina.",
+      "He is farsighted; distant objects are focused in front of his retina.",
+      "He is farsighted; distant objects are focused behind his retina.",
+      "He is nearsighted; distant objects are focused in front of his retina."
+    ],
+    answer: 3,
+    choiceRefs: ["nearsightedness", "farsightedness", "farsightedness", "nearsightedness"],
+    hint: "In a longer eyeball, the retina is farther from the lens. Picture where the light comes together.",
+    explanation: "Kai sees near things well and far things poorly, so he is nearsighted. In his longer eyes, light from the scoreboard comes into focus before it reaches the retina.",
+    feedback: [
+      "The name is right, but a longer eye puts the retina farther back, so light comes into focus before it, not behind it.",
+      "The focus point is right, but farsighted people have trouble with near objects, and Kai reads his phone easily.",
+      "Farsighted people have trouble with near objects, and Kai reads his phone easily. A longer eye also moves the retina back, not forward.",
+      "Correct: his near vision is clear, and in a longer eye, light from far away comes into focus before reaching the retina."
+    ]
+  },
+  {
+    id: "q-farsightedness-1",
+    status: "draft",
+    term: "farsightedness",
+    ced: ["1.6.B.2"], groups: ["vision"],
+    difficulty: 1,
+    stem: "Clara, 20, can name birds on the far side of a lake without binoculars. But the photos in the bird guide in her hands look blurry unless she puts on her glasses. Colors look normal to her at any distance. Clara most likely has",
+    choices: ["nearsightedness", "dichromatism", "farsightedness", "blindsight"],
+    answer: 2,
+    choiceRefs: ["nearsightedness", "dichromatism", "farsightedness", "blindsight"],
+    hint: "Compare how well she sees the birds with how well she sees the book.",
+    explanation: "Clara sees faraway birds clearly, but the book in her hands is blurry, which fits farsightedness.",
+    feedback: [
+      "Nearsightedness is the reverse: the book would be clear and the distant birds would be blurry.",
+      "Dichromatism makes certain colors hard to tell apart. Clara sees colors normally.",
+      "Correct: distant birds are clear and the nearby book is blurry.",
+      "Blindsight is responding to things without consciously seeing them, after brain damage. Clara knows that she sees the birds."
+    ]
+  },
+  {
+    id: "q-photoreceptor-1",
+    status: "draft",
+    term: "photoreceptor",
+    ced: ["1.6.B.4.i"], groups: ["vision"],
+    difficulty: 3,
+    stem: "Dr. Chaudhry keeps a piece of retina alive in a dish and adds a chemical that stops its cells from passing messages to one another. When she shines a light on it, one group of cells still responds, while the rest no longer do. Which cells are most likely still responding?",
+    choices: ["Photoreceptors", "Ganglion cells", "Interneurons", "Glial cells"],
+    answer: 0,
+    choiceRefs: ["photoreceptor", "ganglion-cell", "interneuron", "glial-cell"],
+    hint: "Work out which cells don't need to hear from another cell first.",
+    explanation: "With messages between cells blocked, only cells that detect light themselves can respond. In the retina, almost all of those are rods and cones.",
+    feedback: [
+      "Correct: rods and cones respond to light directly, so they don't need a message from another cell.",
+      "Ganglion cells mostly wait for messages that began in the rods and cones, and the chemical blocks those messages.",
+      "Interneurons pass messages between other neurons. With those messages blocked, they have nothing to respond to.",
+      "Glial cells support and protect neurons. Detecting light isn't their job."
+    ]
+  },
+  {
+    id: "q-rods-1",
+    status: "draft",
+    term: "rods",
+    ced: ["1.6.B.3"], groups: ["vision"],
+    difficulty: 4,
+    stem: "On a dark night, Luz looks straight at a very faint star and can't see it. When she shifts her gaze slightly to one side, the star appears. Which of the following best explains why?",
+    choices: [
+      "The star's light now falls on her cones.",
+      "The star's light no longer falls on her blind spot.",
+      "The star's light now falls on her rods.",
+      "The star's light is now focused by her lens."
+    ],
+    answer: 2,
+    choiceRefs: ["cones", "blind-spot", "rods", "lens"],
+    hint: "Think about which part of the retina is used for looking straight at something, and what that part does poorly.",
+    explanation: "Looking straight at the star puts its light on the fovea, which is packed with cones that need brighter light. Looking to the side moves the light onto rods, which work well in the dark.",
+    feedback: [
+      "This is backward. Cones are packed in the fovea, which she uses to look straight at the star, and they work poorly in dim light.",
+      "The blind spot is off to one side of the retina. Light from something she looks straight at falls on the fovea instead.",
+      "Correct: rods lie outside the center of the retina and respond to light too dim for cones.",
+      "Her lens focuses light whether she looks straight at the star or beside it, so that can't explain the difference."
+    ]
+  },
+  {
+    id: "q-light-and-dark-adaptation-1",
+    status: "draft",
+    term: "light-and-dark-adaptation",
+    ced: ["1.6.B.3"], groups: ["vision"],
+    difficulty: 4,
+    stem: "One afternoon, Dmitri spent time on a sunny street and in a dark movie theater. He moved from one to the other at minute 10 and moved back at minute 50. The graph shows how sensitive his eyes were to light. Which conclusion is best supported?",
+    figure: {
+      type: "line",
+      title: "Dmitri's sensitivity to light",
+      alt: "Line graph of sensitivity to light over 70 minutes. It stays at 5% until minute 10, climbs gradually to 50% at minute 20 and 92% at minute 45, and holds until minute 50. It then drops to 12% by minute 54 and back to 5% by minute 56.",
+      x: { label: "Time (minutes)", min: 0, max: 70, step: 10 },
+      y: { label: "Sensitivity (% of highest)", min: 0, max: 100, step: 20 },
+      smooth: true,
+      dots: false,
+      series: [
+        { name: "Dmitri's eyes", points: [[0, 5], [10, 5], [15, 30], [20, 50], [25, 65], [30, 76], [35, 84], [40, 90], [45, 92], [50, 92], [52, 40], [54, 12], [56, 5], [70, 5]] }
+      ]
+    },
+    choices: [
+      "He entered the theater at minute 10, and his eyes adjusted to the dark more quickly than to the light.",
+      "He entered the theater at minute 10, and his eyes adjusted to the dark more slowly than to the light.",
+      "He left the theater at minute 10, and his eyes adjusted to the light more slowly than to the dark.",
+      "He left the theater at minute 10, and his eyes adjusted to the light more quickly than to the dark."
+    ],
+    answer: 1,
+    choiceRefs: ["light-and-dark-adaptation", "light-and-dark-adaptation", "light-and-dark-adaptation", "light-and-dark-adaptation"],
+    hint: "First decide whether eyes need high or low sensitivity in a dark place.",
+    explanation: "Eyes become more sensitive in the dark, so the rise that starts at minute 10 means that he entered the theater. That rise took about 35 minutes, but the drop after minute 50 took only about 6.",
+    feedback: [
+      "The first part is right, but sensitivity took about 35 minutes to peak in the dark and only about 6 to drop in the light.",
+      "Correct: sensitivity rose for about 35 minutes after minute 10, then fell back within about 6 minutes of returning to the sun.",
+      "Sensitivity rises after minute 10. Leaving a dark theater for sunlight would make it fall.",
+      "Eyes do adjust to light more quickly, but sensitivity rises after minute 10, so that is when he went into the dark."
+    ]
+  },
+  {
+    id: "q-fovea-1",
+    status: "draft",
+    term: "fovea",
+    ced: ["1.6.B.4.i"], groups: ["vision"],
+    difficulty: 2,
+    stem: "A disease has damaged one small area in each of Fiona's eyes. Whatever she looks straight at, such as a face or a word, is a blur, and glasses don't help. Things at the edges of her view look the same as ever, and she walks around at night easily. Which area was most likely damaged?",
+    choices: ["Lens", "Blind spot", "Visual nerve", "Fovea"],
+    answer: 3,
+    choiceRefs: ["lens", "blind-spot", "visual-nerve", "fovea"],
+    hint: "Use what she can still see, and where it is, to locate the damage.",
+    explanation: "Fiona has lost sharp vision only at the center of her view. The fovea handles that part, while the rest of the retina still works.",
+    feedback: [
+      "The lens focuses light for the whole view, and glasses often correct focusing problems. Only the center of Fiona's view is blurry.",
+      "The blind spot is off to one side and has no rods or cones, so it isn't what she uses to look straight at something.",
+      "The visual nerve carries signals from the whole retina, so damage would usually affect more than the center of her view.",
+      "Correct: light from whatever a person looks straight at lands on the fovea, the area with the sharpest vision."
+    ]
+  },
+  {
+    id: "q-cones-1",
+    status: "draft",
+    term: "cones",
+    ced: ["1.6.B.4.i", "1.6.B.3"], groups: ["vision"],
+    difficulty: 4,
+    stem: "Dr. Cohen counted two types of receptor cells, X and Y, in different parts of the human retina. Based on the graph, a person whose X cells stopped working would have the most trouble with which of the following tasks?",
+    figure: {
+      type: "line",
+      title: "Receptor cells across the retina",
+      alt: "Line graph of the number of cells by distance from the center of the fovea. Cell X is at 150 thousand per square millimeter at the center and falls to 10 thousand by 10 degrees. Cell Y is at 0 at the center, peaks at 155 thousand at 20 degrees, and falls to 75 thousand at 60 degrees.",
+      x: { label: "Distance from center of fovea (degrees)", min: 0, max: 60, step: 10 },
+      y: { label: "Cells (thousands per sq mm)", min: 0, max: 160, step: 20 },
+      series: [
+        { name: "Cell X", points: [[0, 150], [5, 20], [10, 10], [20, 5], [30, 5], [40, 4], [50, 4], [60, 4]] },
+        { name: "Cell Y", points: [[0, 0], [5, 70], [10, 110], [20, 155], [30, 135], [40, 110], [50, 90], [60, 75]] }
+      ]
+    },
+    choices: [
+      "Matching similar shades of thread in good light",
+      "Noticing a cat run across a dark yard",
+      "Finding an empty seat in a dim theater",
+      "Seeing the outline of a chair at night"
+    ],
+    answer: 0,
+    choiceRefs: ["cones", "rods", "rods", "rods"],
+    hint: "Use where each line peaks to work out what kind of cell it stands for.",
+    explanation: "Cell X is packed into the fovea and scarce elsewhere, so it is the cones. Cones handle color and fine detail in good light, which matching thread requires.",
+    feedback: [
+      "Correct: Cell X peaks at the fovea (150 thousand), so it is the cones, which detect color and fine detail.",
+      "Movement in the dark is detected by rods. They are Cell Y, which is missing from the fovea and peaks at 20 degrees.",
+      "Seeing in a dim theater depends on rods. They are Cell Y, which would still be working.",
+      "Rods detect shapes in dim light. They are Cell Y, not Cell X, because they are at 0 in the center of the fovea."
+    ]
+  },
+  {
+    id: "q-trichromatic-theory-1",
+    status: "draft",
+    term: "trichromatic-theory",
+    ced: ["1.6.B.4", "1.6.B.4.i"], groups: ["vision"],
+    difficulty: 2,
+    stem: "Dr. Bhatt shines light of different wavelengths on hundreds of color-detecting cells from human retinas. The cells fall into groups: some respond best to short wavelengths, some to medium, and some to long. No cell falls between the groups. Which theory do these results best support?",
+    choices: ["Opponent-process theory", "Trichromatic theory", "Place theory", "Volley theory"],
+    answer: 1,
+    choiceRefs: ["opponent-process-theory", "trichromatic-theory", "place-theory", "volley-theory"],
+    hint: "Count the kinds of cells that she found.",
+    explanation: "Dr. Bhatt found cells tuned to short, medium, and long wavelengths. Those are the blue, green, and red cones that trichromatic theory describes.",
+    feedback: [
+      "Opponent-process theory is about later cells that are turned on by one color and off by its opposite. These cells simply differ in their best wavelength.",
+      "Correct: the three groups match the blue, green, and red cones of trichromatic theory.",
+      "Place theory explains how pitch is signaled by location in the cochlea. It is about hearing, not color.",
+      "Volley theory explains how groups of auditory neurons signal pitch by taking turns firing. It isn't about vision."
+    ]
+  },
+  {
+    id: "q-opponent-process-theory-1",
+    status: "draft",
+    term: "opponent-process-theory",
+    ced: ["1.6.B.4", "1.6.B.4.ii"], groups: ["vision"],
+    difficulty: 3,
+    stem: "The trichromatic and opponent-process theories both help explain color vision. Which of the following observations is best explained by the opponent-process theory?",
+    choices: [
+      "Some cells in the retina respond best to long wavelengths of light.",
+      "People can match nearly any color by mixing three colored lights.",
+      "After staring at a yellow circle, people see a blue one on a white wall.",
+      "People see the shapes of objects, but not their colors, by starlight."
+    ],
+    answer: 2,
+    choiceRefs: ["cones", "trichromatic-theory", "opponent-process-theory", "rods"],
+    hint: "Recall what this theory says happens to color information after the cones have responded.",
+    explanation: "Blue and yellow are an opposing pair. After the yellow circle is gone, the balance swings toward blue, which the opponent-process theory explains.",
+    feedback: [
+      "This describes red cones. The idea of three types of cones, each with its own best wavelength, is trichromatic theory.",
+      "Three lights are enough because there are three types of cones, which is trichromatic theory.",
+      "Correct: yellow and blue are an opposing pair, so when yellow is taken away, blue is seen.",
+      "This happens because rods work in dim light but don't detect color. Neither color theory is needed."
+    ]
+  },
+  {
+    id: "q-afterimage-1",
+    status: "draft",
+    term: "afterimage",
+    ced: ["1.6.B.4.ii"], groups: ["vision"],
+    difficulty: 3,
+    stem: "Dr. Flores wants volunteers to look at a blank white screen and see an afterimage of a blue star on a red background. What should she have them stare at first?",
+    choices: [
+      "A blue star on a red background",
+      "A green star on a yellow background",
+      "A red star on a blue background",
+      "A yellow star on a green background"
+    ],
+    answer: 3,
+    choiceRefs: [null, null, null, "afterimage"],
+    hint: "Work backward: find the opposing partner of each color that she wants them to see.",
+    explanation: "Afterimages appear in opposing colors. Blue is paired with yellow and red with green, so staring at a yellow star on green leaves a blue star on red.",
+    feedback: [
+      "An afterimage usually shows opposite colors, not the same ones. This picture would leave a yellow star on green.",
+      "These are the right two colors in the wrong places. This picture would leave a red star on blue.",
+      "Red and blue aren't an opposing pair. This picture would leave a green star on yellow.",
+      "Correct: yellow leaves blue and green leaves red, so the star and the background both come out as planned."
+    ]
+  },
+  {
+    id: "q-ganglion-cell-1",
+    status: "draft",
+    term: "ganglion-cell",
+    ced: ["1.6.B.4.ii"], groups: ["vision"],
+    difficulty: 2,
+    stem: "Dr. Engel records from one cell in a monkey's retina. The cell gets messages from several cones. It fires rapidly when a blue light is on, stops when a yellow light is on, and has an axon that runs out of the eye. Which type of cell is it most likely to be?",
+    choices: ["Ganglion cell", "Cone", "Rod", "Glial cell"],
+    answer: 0,
+    choiceRefs: ["ganglion-cell", "cones", "rods", "glial-cell"],
+    hint: "Think about which cells come after the ones that detect light.",
+    explanation: "The cell collects messages from cones, responds in opposite ways to blue and yellow, and sends its axon out of the eye. Together, these point to a ganglion cell.",
+    feedback: [
+      "Correct: some ganglion cells respond in opposing color pairs, and their axons leave the eye as the visual nerve.",
+      "Cones detect light themselves. This cell gets its messages from cones, and its axon leaves the eye.",
+      "Rods detect dim light and don't signal color. This cell responds in opposite ways to blue and yellow.",
+      "Glial cells support neurons. They don't collect messages from cones or send an axon to the brain."
+    ]
+  },
+  {
+    id: "q-color-vision-deficiency-1",
+    status: "draft",
+    term: "color-vision-deficiency",
+    ced: ["1.6.B.4.iii", "0.3"], groups: ["vision", "experimental-design"],
+    difficulty: 3,
+    stem: "To test children for color vision deficiency, Dr. Goldberg asks each child to trace a red path through green dots of equal brightness. She also asks each child to trace a black path through white dots. Which of the following best explains why she adds the second task?",
+    choices: [
+      "To find out which type of cone is missing in a child who fails the first task",
+      "To give each child a placebo version of the first task",
+      "To make sure that a child who fails the first task can see and trace a path",
+      "To let each child's eyes adapt before the first task"
+    ],
+    answer: 2,
+    choiceRefs: [null, "placebo", "color-vision-deficiency", "light-and-dark-adaptation"],
+    hint: "List the different reasons that a young child might do badly on the first task.",
+    explanation: "A child could fail the red and green task because of blurry vision or trouble tracing. Doing well with black and white rules those out, which leaves trouble telling the colors apart.",
+    feedback: [
+      "Every type of cone responds to white light, so a black and white task can't show which type is missing.",
+      "A placebo is a fake treatment. Dr. Goldberg is testing the children's vision, not treating them.",
+      "Correct: if a child succeeds with black on white, trouble with red on green is probably about color, not eyesight or tracing.",
+      "Eyes adapt when the light around them changes. Nothing suggests that the lighting changes, or that this task comes first."
+    ]
+  },
+  {
+    id: "q-dichromatism-1",
+    status: "draft",
+    term: "dichromatism",
+    ced: ["1.6.B.4.iii"], groups: ["vision"],
+    difficulty: 3,
+    stem: "Most people need to mix three colored lights to match every color they are shown. Ewan can match every color, as he sees it, by mixing only two. He sees fine detail well, even at a distance. Which of the following best explains his results?",
+    choices: ["Monochromatism", "Dichromatism", "Synesthesia", "Nearsightedness"],
+    answer: 1,
+    choiceRefs: ["monochromatism", "dichromatism", "synesthesia", "nearsightedness"],
+    hint: "Connect the number of lights that most people need to something in the retina.",
+    explanation: "Most people need three lights because they have three types of working cones. Ewan needs only two, which suggests that only two of his types work.",
+    feedback: [
+      "A person with monochromatism sees only shades of gray, so just one light, made brighter or dimmer, could match anything.",
+      "Correct: two lights are enough because only two of his three types of cones are working.",
+      "In synesthesia, one sense sets off an experience in another. Ewan's results involve only vision.",
+      "Nearsightedness makes distant objects blurry. It doesn't change how many lights are needed to match a color."
+    ]
+  },
+  {
+    id: "q-monochromatism-1",
+    status: "draft",
+    term: "monochromatism",
+    ced: ["1.6.B.4.iii", "0.2"], groups: ["vision", "research-methods"],
+    difficulty: 3,
+    stem: "Astrid was born without any working cones. Over three years, Dr. Kruger interviews her many times, tests her vision, and talks with her family and teachers. Which of the following correctly names Dr. Kruger's method and something he is likely to find?",
+    choices: [
+      "Case study; Astrid mixes up only reds and greens.",
+      "Naturalistic observation; Astrid sees only shades of gray.",
+      "Naturalistic observation; Astrid mixes up only reds and greens.",
+      "Case study; Astrid sees only shades of gray."
+    ],
+    answer: 3,
+    choiceRefs: ["dichromatism", "monochromatism", "dichromatism", "monochromatism"],
+    hint: "Consider how many people are being studied, and what remains when one kind of receptor is gone.",
+    explanation: "Studying one person in depth is a case study. With no working cones, Astrid relies on her rods, which don't detect color, so she sees shades of gray.",
+    feedback: [
+      "The method is right, but mixing up only reds and greens fits dichromatism, in which two types of cones still work.",
+      "The finding is right, but naturalistic observation means watching people without stepping in. Dr. Kruger interviews and tests Astrid.",
+      "Interviews and tests aren't naturalistic observation, and mixing up only reds and greens fits dichromatism, with two types of working cones.",
+      "Correct: he studies one person in depth, and without cones she can't see any color."
+    ]
+  },
+  {
+    id: "q-prosopagnosia-1",
+    status: "draft",
+    term: "prosopagnosia",
+    ced: ["1.6.B.5"], groups: ["vision"],
+    difficulty: 1,
+    stem: "Since a stroke, Dara can't tell which person in her wedding photo is her husband. She can read the small print under the photo, name the flowers in it, and describe what happened that day. Dara most likely has",
+    choices: ["prosopagnosia", "blindsight", "monochromatism", "nearsightedness"],
+    answer: 0,
+    choiceRefs: ["prosopagnosia", "blindsight", "monochromatism", "nearsightedness"],
+    hint: "Decide what sets her husband apart from everything else in the photo that she can identify.",
+    explanation: "Dara's eyesight, memory, and ability to name objects are fine. What she has lost is the ability to recognize a familiar face.",
+    feedback: [
+      "Correct: she can see, remember, and name objects, but she can't recognize a familiar face.",
+      "People with blindsight say that they can't see something, yet respond to it. Dara sees the whole photo.",
+      "Monochromatism is seeing no color. It wouldn't stop her from recognizing her husband.",
+      "Nearsightedness makes distant objects blurry. Dara can read even the small print."
+    ]
+  },
+  {
+    id: "q-blindsight-1",
+    status: "draft",
+    term: "blindsight",
+    ced: ["1.6.B.5"], groups: ["vision"],
+    difficulty: 4,
+    stem: "A stroke in the visual cortex left Gareth unable to see anything to his left. To test him for blindsight, Dr. Arslan flashes lines there 100 times and has Gareth guess whether each one is vertical or horizontal. Which result would best support blindsight?",
+    choices: [
+      "Gareth guesses right 50 times and says that he saw nothing.",
+      "Gareth guesses right 85 times and says that he saw nothing.",
+      "Gareth guesses right 85 times and says that he saw the lines.",
+      "Gareth guesses right 50 times and says that he saw the lines."
+    ],
+    answer: 1,
+    choiceRefs: [null, "blindsight", null, null],
+    hint: "With two possible answers, work out how many a person would get right by pure luck.",
+    explanation: "Blindsight combines accurate responses with no awareness of seeing. Getting 85 of 100 right is far better than the 50 expected from luck, even though Gareth reports seeing nothing.",
+    feedback: [
+      "With two choices, 50 of 100 is what luck alone would give, so his brain doesn't seem to be using the lines.",
+      "Correct: 85 is far above the 50 expected by luck, yet he isn't aware of seeing anything.",
+      "This suggests ordinary, conscious sight. In blindsight, a person responds accurately without being aware of seeing.",
+      "This is the opposite pattern: he reports seeing the lines, but his guesses are no better than luck."
+    ]
+  },
+  // hearing
+  {
+    id: "q-wavelength-1",
+    status: "draft",
+    term: "wavelength",
+    ced: ["1.6.C.1"], groups: ["hearing"],
+    difficulty: 2,
+    stem: "Hugo blows a steady note on a slide whistle. As he pushes the slide in, the note rises from low to high but stays equally loud. Which statement about the sound waves is most accurate?",
+    choices: [
+      "Their wavelength gets longer, and their amplitude stays the same.",
+      "Their amplitude gets larger, and their wavelength stays the same.",
+      "Their wavelength gets shorter, and their amplitude stays the same.",
+      "Their amplitude gets smaller, and their wavelength stays the same."
+    ],
+    answer: 2,
+    choiceRefs: ["wavelength", "amplitude", "wavelength", "amplitude"],
+    hint: "Match what Hugo hears changing, and what he hears staying the same, to the parts of a wave.",
+    explanation: "The note gets higher, so the waves are closer together. It stays equally loud, so their height doesn't change.",
+    feedback: [
+      "Longer waves would make the note lower, but Hugo's note rises.",
+      "A larger amplitude would make the note louder, but its loudness stays the same.",
+      "Correct: a higher note comes from shorter waves, and steady loudness means steady amplitude.",
+      "A smaller amplitude would make the note softer. Hugo's note gets higher and stays equally loud."
+    ]
+  },
+  {
+    id: "q-pitch-1",
+    status: "draft",
+    term: "pitch",
+    ced: ["1.6.C.1"], groups: ["hearing"],
+    difficulty: 2,
+    stem: "Which of the following best illustrates a difference in pitch but not in loudness?",
+    choices: [
+      "One guitar string plucked gently and then plucked hard",
+      "The same song played at half volume and then at full volume",
+      "A parked car's horn heard up close and then from a block away",
+      "A mouse's squeak and a cow's moo that seem equally strong"
+    ],
+    answer: 3,
+    choiceRefs: ["loudness", "loudness", "loudness", "pitch"],
+    hint: "For each pair, decide what about the sound changes from the first one to the second.",
+    explanation: "A squeak is much higher than a moo, and the two seem equally strong. In the other pairs, the note stays the same and only its strength changes.",
+    feedback: [
+      "Plucking harder makes the string louder. It still plays the same note.",
+      "Turning up the volume makes the song louder. Its notes stay just as high or low.",
+      "The horn sounds softer from a block away, but because the car is parked, its note doesn't change.",
+      "Correct: the squeak is high and the moo is low, but neither seems louder."
+    ]
+  },
+  {
+    id: "q-amplitude-1",
+    status: "draft",
+    term: "amplitude",
+    ced: ["1.6.C.1"], groups: ["hearing"],
+    difficulty: 4,
+    stem: "The graph shows two sound waves that Dr. Diaz recorded. Compared with Sound X, how would Sound Y most likely seem to a listener, and why?",
+    figure: {
+      type: "line",
+      title: "Two recorded sounds",
+      alt: "Line graph of two sound waves over 80 centimeters. Sound X rises to 1 and falls to -1, and repeats every 20 centimeters. Sound Y rises to 3 and falls to -3, and repeats every 40 centimeters.",
+      x: { label: "Distance (centimeters)", min: 0, max: 80, step: 10 },
+      y: { label: "Change in air pressure (units)", min: -4, max: 4, step: 1 },
+      smooth: true,
+      dots: false,
+      series: [
+        { name: "Sound X", points: [[0, 0], [5, 1], [10, 0], [15, -1], [20, 0], [25, 1], [30, 0], [35, -1], [40, 0], [45, 1], [50, 0], [55, -1], [60, 0], [65, 1], [70, 0], [75, -1], [80, 0]] },
+        { name: "Sound Y", points: [[0, 0], [10, 3], [20, 0], [30, -3], [40, 0], [50, 3], [60, 0], [70, -3], [80, 0]] }
+      ]
+    },
+    choices: [
+      "Louder, because it has a greater amplitude",
+      "Louder, because it has a longer wavelength",
+      "Higher in pitch, because it has a greater amplitude",
+      "Higher in pitch, because it has a longer wavelength"
+    ],
+    answer: 0,
+    choiceRefs: ["amplitude", "wavelength", "amplitude", "wavelength"],
+    hint: "The waves differ in two ways. Decide what each difference does to the sound.",
+    explanation: "Sound Y reaches 3 units and Sound X only 1, so Sound Y has a greater amplitude and seems louder. Its longer waves (40 centimeters, not 20) make it lower in pitch.",
+    feedback: [
+      "Correct: Sound Y's waves reach 3 units, compared with 1 for Sound X, and taller waves seem louder.",
+      "Sound Y is louder, but wavelength isn't the reason. Its longer waves (40 centimeters, compared with 20) affect its pitch.",
+      "Sound Y does have a greater amplitude, but amplitude mainly affects loudness, not pitch.",
+      "Sound Y does have a longer wavelength, but longer waves are heard as a lower pitch, not a higher one."
+    ]
+  },
+  {
+    id: "q-loudness-1",
+    status: "draft",
+    term: "loudness",
+    ced: ["1.6.C.1", "0.3"], groups: ["hearing", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Jung wants to know whether the loudness of background music affects how long shoppers stay in a store. She will randomly assign days to one of two conditions. On half of the days, a certain song plays as it was recorded. What should play on the other days?",
+    choices: [
+      "The same song, with sound waves of shorter wavelength",
+      "The same song, with sound waves of greater amplitude",
+      "A different song, with sound waves of greater amplitude",
+      "A different song, with sound waves of shorter wavelength"
+    ],
+    answer: 1,
+    choiceRefs: ["pitch", "loudness", "loudness", "pitch"],
+    hint: "Only one thing about the music should differ between the two kinds of days.",
+    explanation: "Greater amplitude makes the music louder. Keeping the song the same means that a difference in shopping time can't be due to the song itself.",
+    feedback: [
+      "Using the same song is right, but shorter wavelengths would raise its pitch, not its loudness.",
+      "Correct: amplitude changes loudness, and keeping the same song avoids a confounding variable.",
+      "Greater amplitude does make music louder, but a different song would be a confounding variable.",
+      "This changes the song and its pitch, so it wouldn't show anything about loudness."
+    ]
+  },
+  {
+    id: "q-pitch-perception-1",
+    status: "draft",
+    term: "pitch-perception",
+    ced: ["1.6.C.2", "0.3"], groups: ["hearing", "experimental-design"],
+    difficulty: 2,
+    stem: "Dr. Gupta randomly assigns children to a year of violin lessons or a year of art lessons. She wants to know whether violin lessons improve pitch perception. Which dependent variable should she measure?",
+    choices: [
+      "How quiet a note can be before children stop hearing it",
+      "How often children can point to the speaker that played a note",
+      "How often children can tell which of two notes is higher",
+      "How often children can tell which of two notes is louder"
+    ],
+    answer: 2,
+    choiceRefs: ["absolute-threshold", "sound-localization", "pitch-perception", "loudness"],
+    hint: "Think about what a violinist listens for to tell whether a string is in tune.",
+    explanation: "Pitch perception is about how high or low a sound is, so the children should be asked to compare notes on that quality.",
+    feedback: [
+      "This measures the absolute threshold for sound, or how faint a note children can detect.",
+      "This measures sound localization, or how well children can tell where a sound comes from.",
+      "Correct: comparing how high two notes are depends directly on perceiving their pitch.",
+      "This measures how well children judge loudness, which depends mainly on amplitude."
+    ]
+  },
+  {
+    id: "q-place-theory-1",
+    status: "draft",
+    term: "place-theory",
+    ced: ["1.6.C.2"], groups: ["hearing"],
+    difficulty: 2,
+    stem: "An injury has destroyed the hair cells in one small section of a patient's cochlea. She can no longer hear tones near 4,000 hertz, but she hears lower and higher tones normally. Dr. Banerjee says that one theory predicts exactly this pattern. Which theory is it?",
+    choices: ["Frequency theory", "Volley theory", "Opponent-process theory", "Place theory"],
+    answer: 3,
+    choiceRefs: ["frequency-theory", "volley-theory", "opponent-process-theory", "place-theory"],
+    hint: "Relate the size of the damaged section to the range of tones that were lost.",
+    explanation: "Damage in one section took away one narrow range of pitches. That fits the idea that each pitch is detected at its own spot in the cochlea.",
+    feedback: [
+      "Frequency theory says that pitch depends on how fast neurons fire. It doesn't predict that damage in one spot removes one range.",
+      "Volley theory says that neurons take turns firing to signal pitch. It doesn't link each pitch to one section of the cochlea.",
+      "Opponent-process theory explains color vision, not hearing.",
+      "Correct: losing one spot in the cochlea removed one range of pitches, so pitch depends on location."
+    ]
+  },
+  {
+    id: "q-volley-theory-1",
+    status: "draft",
+    term: "volley-theory",
+    ced: ["1.6.C.2"], groups: ["hearing"],
+    difficulty: 3,
+    stem: "Dr. Hayashi records from four auditory neurons while a 2,400-hertz tone plays. Each neuron fires about 600 times per second, and each one fires at a slightly different moment from the others. Which theory of pitch perception do these results best support?",
+    choices: ["Volley theory", "Frequency theory", "Place theory", "Trichromatic theory"],
+    answer: 0,
+    choiceRefs: ["volley-theory", "frequency-theory", "place-theory", "trichromatic-theory"],
+    hint: "Compare what one neuron does with what all four do together.",
+    explanation: "No single neuron keeps up with the 2,400-hertz tone. But four neurons firing 600 times each, at different moments, add up to 2,400.",
+    feedback: [
+      "Correct: by firing at different moments, the four neurons together reach 2,400 times per second.",
+      "Frequency theory would have each neuron match the tone by firing 2,400 times per second. These fire only 600 times.",
+      "Place theory depends on where in the cochlea hair cells respond. These results are about the timing of neurons.",
+      "Trichromatic theory explains color vision with three types of cones. It isn't about pitch."
+    ]
+  },
+  {
+    id: "q-frequency-theory-1",
+    status: "draft",
+    term: "frequency-theory",
+    ced: ["1.6.C.2"], groups: ["hearing"],
+    difficulty: 5,
+    stem: "Dr. Liu records how often one auditory neuron fires during four equally loud tones:\n100-hertz tone: 100 times per second\n300-hertz tone: 300 times per second\n800-hertz tone: 800 times per second\n4,000-hertz tone: 900 times per second\nWhich conclusion is best supported?",
+    choices: [
+      "Frequency theory fits all four tones, since higher tones led to faster firing.",
+      "Frequency theory fits the three lowest tones but not the highest one.",
+      "Place theory fits all four tones, since each tone led to a different firing rate.",
+      "Volley theory fits the three lowest tones, since the neuron matched each tone."
+    ],
+    answer: 1,
+    choiceRefs: ["frequency-theory", "frequency-theory", "place-theory", "volley-theory"],
+    hint: "For each tone, compare the two numbers, and recall exactly what each theory says a neuron does.",
+    explanation: "Frequency theory says that neurons fire at the same rate as the sound wave. This neuron matches the tones at 100, 300, and 800 hertz but falls far short at 4,000.",
+    feedback: [
+      "Firing did speed up each time, but frequency theory predicts a match, and 900 is far below 4,000.",
+      "Correct: the firing rate equals the tone's frequency at 100, 300, and 800 hertz, but it is only 900 at 4,000 hertz.",
+      "Place theory is about which spot in the cochlea responds, not how fast a neuron fires. These data don't show location.",
+      "Volley theory is about groups of neurons taking turns. Here, a single neuron matched the three lowest tones by itself."
+    ]
+  },
+  {
+    id: "q-sound-localization-1",
+    status: "draft",
+    term: "sound-localization",
+    ced: ["1.6.C.3"], groups: ["hearing"],
+    difficulty: 1,
+    stem: "Which of the following best illustrates sound localization?",
+    choices: [
+      "Jamal notices that a cricket's chirp is higher than a frog's croak.",
+      "Keisha notices that the crickets outside have grown louder.",
+      "Lorenzo knows from the chirping that the insect he hears is a cricket.",
+      "Imani closes her eyes and points to the corner where a cricket is chirping."
+    ],
+    answer: 3,
+    choiceRefs: ["pitch-perception", "loudness", "top-down-processing", "sound-localization"],
+    hint: "Each person learns something different from a sound. Decide what each one learns.",
+    explanation: "Imani uses sound alone to work out where the cricket is. The others judge how high the sound is, how loud it is, or what is making it.",
+    feedback: [
+      "Jamal is judging how high each sound is, which is pitch perception.",
+      "Keisha is judging loudness, not where the crickets are.",
+      "Lorenzo uses what he already knows to identify the sound, not to find it.",
+      "Correct: she uses only her hearing to work out where the sound is coming from."
+    ]
+  },
+  {
+    id: "q-conduction-deafness-1",
+    status: "draft",
+    term: "conduction-deafness",
+    ced: ["1.6.C.4"], groups: ["hearing"],
+    difficulty: 3,
+    stem: "Amina hears sounds from headphones only faintly. But when her doctor uses a device that sends vibrations through her skull straight to her cochlea, she hears normally. Damage to which of the following would best explain her hearing loss?",
+    choices: ["The hair cells in her cochlea", "Her auditory nerve", "The bones in her middle ear", "Her temporal lobes"],
+    answer: 2,
+    choiceRefs: ["sensorineural-deafness", "sensorineural-deafness", "conduction-deafness", "temporal-lobe"],
+    hint: "Find the part of the path that headphones use but the device skips.",
+    explanation: "When vibrations go straight to her cochlea, Amina hears normally, so everything from the cochlea onward works. The problem is in the parts that carry sound to it.",
+    feedback: [
+      "Damaged hair cells cause sensorineural deafness. Then vibrations sent to the cochlea would sound faint too.",
+      "A damaged auditory nerve causes sensorineural deafness, and sounds from the device would also be faint.",
+      "Correct: the device skips the middle ear and she hears normally, so the problem is in getting sound to the cochlea.",
+      "The temporal lobes process sound after it leaves the ear. If they were damaged, the device wouldn't restore normal hearing."
+    ]
+  },
+  {
+    id: "q-sensorineural-deafness-1",
+    status: "draft",
+    term: "sensorineural-deafness",
+    ced: ["1.6.C.4", "0.5"], groups: ["hearing", "statistics"],
+    difficulty: 4,
+    stem: "Dr. Levy tests 300 factory workers once. Those who have worked around loud machines for more years tend to have more hearing loss and more damaged hair cells in the cochlea. Their eardrums and middle-ear bones are healthy. Based only on this study, which conclusion is most appropriate?",
+    choices: [
+      "Years near the machines are linked to sensorineural deafness, but may not be its cause.",
+      "Years near the machines are the cause of the workers' sensorineural deafness.",
+      "Years near the machines are linked to conduction deafness, but may not be its cause.",
+      "Years near the machines are the cause of the workers' conduction deafness."
+    ],
+    answer: 0,
+    choiceRefs: ["sensorineural-deafness", "sensorineural-deafness", "conduction-deafness", "conduction-deafness"],
+    hint: "Settle two things: which part of the ear is damaged, and whether anyone was assigned to a condition.",
+    explanation: "Damaged hair cells mean sensorineural deafness. Dr. Levy only measured the workers, so another variable, such as age, could explain the link.",
+    feedback: [
+      "Correct: hair cell damage is sensorineural, and a correlation can't rule out other causes, such as age.",
+      "The type is right, but no one was assigned to work near the machines. Workers with more years there are probably also older.",
+      "The caution about cause is right, but conduction deafness involves the eardrum or middle-ear bones, which are healthy here.",
+      "Conduction deafness involves the eardrum or middle-ear bones, which are healthy here, and a correlation can't show cause."
+    ]
   }
 ];
