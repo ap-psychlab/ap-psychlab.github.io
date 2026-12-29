@@ -10641,5 +10641,1379 @@ window.APPSYCH_QUESTIONS = [
       "This tests the memorized turns themselves. A carrier with no picture of the neighborhood's layout could still do it.",
       "This tests recognition of single houses. It doesn't show whether they know how the places are laid out."
     ]
+  },
+
+  // ===== Development =====
+  // development-themes
+  {
+    id: "q-developmental-psychology-1",
+    status: "draft",
+    term: "developmental-psychology",
+    ced: ["3.1.A.1"], groups: ["development-themes"],
+    difficulty: 1,
+    stem: "Four psychologists at one university all study friendship. Which of their projects is the clearest example of developmental psychology?",
+    choices: [
+      "Testing whether people like classmates more after seeing them often",
+      "Finding out whether therapy helps lonely adults make new friends",
+      "Comparing what people want from a friend at ages 6, 16, and 60",
+      "Scanning people's brains while they look at photos of close friends"
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "developmental-psychology", null],
+    hint: "Work out what question each project is trying to answer about friendship.",
+    explanation: "Developmental psychologists study how people change across the lifespan. Only this project follows friendship from childhood to older age.",
+    feedback: [
+      "This is social psychology: it asks how a situation affects liking, not how people change with age.",
+      "This is clinical psychology: it tests a treatment for a problem, not how friendship changes with age.",
+      "Correct: this project asks how friendship changes as people get older, which is the focus of developmental psychology.",
+      "This is biological psychology: it links friendship to brain activity, but it says nothing about change over the lifespan."
+    ]
+  },
+  {
+    id: "q-chronological-development-1",
+    status: "draft",
+    term: "chronological-development",
+    ced: ["3.1.A.1"], groups: ["development-themes"],
+    difficulty: 2,
+    stem: "A science museum is planning an exhibit about how people develop. The designers want to take a chronological approach rather than a thematic one. Which set of four rooms fits their plan?",
+    choices: [
+      "What Lasts, What Changes, Slow Growth, Sudden Leaps",
+      "First Words, Starting School, The Teen Years, Growing Older",
+      "Genes, Family, School, Culture",
+      "The Body, Thinking, Language, Friendships"
+    ],
+    answer: 1,
+    choiceRefs: ["stability-and-change", "chronological-development", "nature-and-nurture", null],
+    hint: "Think about how events are arranged when someone tells a story in chronological order.",
+    explanation: "A chronological approach follows people age by age. These rooms move from early childhood through school and the teen years to later life.",
+    feedback: [
+      "These rooms cover big questions, such as stability and change. That is a thematic approach.",
+      "Correct: visitors would walk through the lifespan in the order that people live it.",
+      "These rooms cover influences on development, which fits the theme of nature and nurture rather than an order of ages.",
+      "These rooms cover areas of development. Each would jump across all ages, which is a thematic approach."
+    ]
+  },
+  {
+    id: "q-stability-and-change-1",
+    status: "draft",
+    term: "stability-and-change",
+    ced: ["3.1.A.1", "0.5"], groups: ["development-themes", "statistics"],
+    difficulty: 4,
+    stem: "Dr. Herrera rated how cautious 240 children were at age 5 and rated the same people again at age 35. The correlation between the two sets of ratings was r = 0.60. Which conclusion is best supported?",
+    choices: [
+      "Each person was exactly as cautious at 35 as at age 5.",
+      "Cautiousness comes more from nature than from nurture.",
+      "Cautiousness develops continuously, through many small steps.",
+      "Cautiousness was fairly stable from childhood to adulthood."
+    ],
+    answer: 3,
+    choiceRefs: ["stability-and-change", "nature-and-nurture", "continuous-development", "stability-and-change"],
+    hint: "Ask what a moderate positive correlation says about where people stood at 5 and at 35.",
+    explanation: "The correlation of 0.60 shows that people who were more cautious at 5 tended to be more cautious at 35. The trait lasted to a fair degree, though not perfectly.",
+    feedback: [
+      "This claims perfect stability. At r = 0.60, many people's ratings shifted, even though the overall pattern lasted.",
+      "Nature and nurture is about where a trait comes from. A trait could last because of genes, a steady environment, or both.",
+      "Continuous development is about how change happens. Two ratings 30 years apart can't show whether change was gradual.",
+      "Correct: a moderate positive correlation means that the more cautious children tended to become the more cautious adults."
+    ]
+  },
+  {
+    id: "q-nature-and-nurture-1",
+    status: "draft",
+    term: "nature-and-nurture",
+    ced: ["3.1.A.1"], groups: ["development-themes"],
+    difficulty: 4,
+    stem: "Dr. Okada followed children who had one of two forms of a gene. At age 10, the average number of behavior problems was:\nForm 1, calm home: 4\nForm 1, harsh home: 5\nForm 2, calm home: 4\nForm 2, harsh home: 11\nWhich conclusion about nature and nurture do these results best support?",
+    choices: [
+      "Neither one mattered: children in calm homes had the same number of problems.",
+      "They worked together: Form 2 was linked to many more problems only in harsh homes.",
+      "Nurture was enough: harsh homes were linked to the same increase for both forms.",
+      "Nature was enough: Form 2 was linked to more problems in both kinds of homes."
+    ],
+    answer: 1,
+    choiceRefs: [null, "nature-and-nurture", "nurture", "nature"],
+    hint: "For each form of the gene, find how much the average rises from a calm home to a harsh one.",
+    explanation: "A harsh home went with 7 more problems for children with Form 2 but only 1 more for children with Form 1. The effect of the gene depended on the environment.",
+    feedback: [
+      "The calm homes were equal, but the harsh homes were not: 5 problems for Form 1 and 11 for Form 2.",
+      "Correct: Form 2 went with 11 problems in harsh homes but only 4 in calm ones, so gene and home mattered in combination.",
+      "The increase in harsh homes was 1 problem for Form 1 but 7 for Form 2, so the home didn't act the same way for everyone.",
+      "In calm homes, children with Form 1 and Form 2 both averaged 4 problems, so the gene alone made no difference there."
+    ]
+  },
+  {
+    id: "q-continuous-development-1",
+    status: "draft",
+    term: "continuous-development",
+    ced: ["3.1.A.1"], groups: ["development-themes"],
+    difficulty: 2,
+    stem: "Dr. Rivera films the same toddlers every week to see how they learn to share. A colleague asks at what age the \"sharing stage\" begins. She says that there isn't one: on each new tape, the toddlers share only slightly more than they did on the last. Her view best reflects",
+    choices: ["egocentrism", "a critical period", "discontinuous development", "continuous development"],
+    answer: 3,
+    choiceRefs: ["egocentrism", "critical-period", "discontinuous-development", "continuous-development"],
+    hint: "Picture her results as a line on a graph. Would it look like a ramp or a staircase?",
+    explanation: "Dr. Rivera describes small increases that add up week after week, with no jump to a new stage.",
+    feedback: [
+      "Egocentrism is trouble seeing another person's point of view. It might make sharing hard, but it isn't a view of how change happens.",
+      "A critical period is a window when an experience has to happen. She makes no claim about a deadline for learning to share.",
+      "Discontinuous development means change in distinct stages that differ in kind. Dr. Rivera says that there is no sharing stage.",
+      "Correct: she sees sharing as growing bit by bit, without separate stages."
+    ]
+  },
+  {
+    id: "q-discontinuous-development-1",
+    status: "draft",
+    term: "discontinuous-development",
+    ced: ["3.1.A.1"], groups: ["development-themes"],
+    difficulty: 3,
+    stem: "Dr. Sahin gave the same children tests of two skills every year. Based on the graph, which skill's scores best fit the idea of discontinuous development, and why?",
+    figure: {
+      type: "line",
+      title: "Average scores on two skills, ages 4 to 10",
+      alt: "Line graph from age 4 to age 10. Skill X rises steadily from 10 to 70, 10 points each year. Skill Y is 12, 13, and 14 at ages 4 to 6, 45 to 47 at ages 7 to 9, and 80 at age 10.",
+      x: { label: "Age (years)", min: 4, max: 10, step: 1 },
+      y: { label: "Average score", min: 0, max: 100, step: 20 },
+      series: [
+        { name: "Skill X", points: [[4, 10], [5, 20], [6, 30], [7, 40], [8, 50], [9, 60], [10, 70]] },
+        { name: "Skill Y", points: [[4, 12], [5, 13], [6, 14], [7, 45], [8, 46], [9, 47], [10, 80]] }
+      ]
+    },
+    choices: [
+      "Skill X, because scores were always changing",
+      "Skill Y, because it ended with higher scores than Skill X",
+      "Skill X, because scores rose by the same amount each year",
+      "Skill Y, because scores stayed level and then jumped"
+    ],
+    answer: 3,
+    choiceRefs: ["stability-and-change", "discontinuous-development", "continuous-development", "discontinuous-development"],
+    hint: "Look at the shape of each line, not at how high it ends.",
+    explanation: "Discontinuous development happens in distinct stages. Skill Y's scores hold level for years and then leap, while Skill X's climb steadily.",
+    feedback: [
+      "Both views of development expect change. What matters is the pattern, and Skill X's change is gradual.",
+      "Skill Y does end higher (80 and 70), but the final score doesn't show whether change came gradually or in stages.",
+      "Skill X gains 10 points every year. Steady, gradual growth like this fits continuous development.",
+      "Correct: Skill Y stays near 12 to 14, jumps to 45, stays level, and jumps to 80, like steps from stage to stage."
+    ]
+  },
+  {
+    id: "q-longitudinal-design-1",
+    status: "draft",
+    term: "longitudinal-design",
+    ced: ["3.1.B"], groups: ["development-themes"],
+    difficulty: 2,
+    stem: "Dr. Haugen wants to know whether the children who are the most talkative at age 3 are still the most talkative when they are 20. Which plan fits her question best?",
+    choices: [
+      "In one month, rate 200 people of each age: 3, 10, and 20.",
+      "Ask 200 people who are 20 how talkative they were at 3.",
+      "Rate one very talkative person at ages 3, 10, and 20.",
+      "Rate the same 200 people at ages 3, 10, and 20."
+    ],
+    answer: 3,
+    choiceRefs: ["cross-sectional-design", "survey", "case-study", "longitudinal-design"],
+    hint: "Her question is about what becomes of particular children, so think about whom she has to rate more than once.",
+    explanation: "Her question is about whether individual children keep their place over time. Only repeated ratings of the same large group can answer it.",
+    feedback: [
+      "This is a cross-sectional design. It compares age groups quickly, but the 20-year-olds aren't the children she rated at 3.",
+      "A survey about the past relies on memory, and few people can remember accurately how they acted at age 3.",
+      "This is a case study. It follows someone over time, but one person can't show whether talkative children in general stay that way.",
+      "Correct: a longitudinal design follows the same people, so she can see whether each talkative child becomes a talkative adult."
+    ]
+  },
+  {
+    id: "q-cross-sectional-design-1",
+    status: "draft",
+    term: "cross-sectional-design",
+    ced: ["3.1.B"], groups: ["development-themes"],
+    difficulty: 5,
+    stem: "Dr. Falk ran two studies of reasoning. Study 1 tested adults of five different ages, all in the same year. Study 2 tested one group of adults every ten years, from age 30 to age 70. Which of the following best explains why the lines on the graph differ?",
+    figure: {
+      type: "line",
+      title: "Average reasoning scores in two studies",
+      alt: "Line graph from age 30 to age 70. Study 1 falls from 60 to 32. Study 2 stays near 60 until age 50 and then falls to 51 at age 70.",
+      x: { label: "Age (years)", min: 30, max: 70, step: 10 },
+      y: { label: "Average reasoning score", min: 0, max: 80, step: 20 },
+      series: [
+        { name: "Study 1", points: [[30, 60], [40, 55], [50, 48], [60, 40], [70, 32]] },
+        { name: "Study 2", points: [[30, 60], [40, 60], [50, 59], [60, 56], [70, 51]] }
+      ]
+    },
+    choices: [
+      "Reasoning drops sharply with age, and only Study 1 could detect it.",
+      "The age groups in Study 2 were made up of different people.",
+      "The age groups in Study 1 also differed in when they grew up.",
+      "The people in Study 1 got tired of being tested so many times."
+    ],
+    answer: 2,
+    choiceRefs: ["cross-sectional-design", "longitudinal-design", "cross-sectional-design", "longitudinal-design"],
+    hint: "Work out how the 30-year-olds and the 70-year-olds in Study 1 differ, besides their ages.",
+    explanation: "Study 1 was cross-sectional, so its 70-year-olds were different people, born 40 years before its 30-year-olds. Differences between generations, such as years of schooling, can make the drop look steeper than what aging does to the same people.",
+    feedback: [
+      "Study 2 followed actual people as they aged, and they fell only from 60 to 51, so aging alone doesn't explain Study 1's steep drop.",
+      "This has the studies switched. Study 2 followed one group, while Study 1 compared different people at each age.",
+      "Correct: in Study 1, the 70-year-olds grew up decades before the 30-year-olds, so schooling and health may explain part of the gap.",
+      "Repeated testing is a feature of a longitudinal design, such as Study 2. Each person in Study 1 was tested only once."
+    ]
+  },
+  // physical-development
+  {
+    id: "q-prenatal-development-1",
+    status: "draft",
+    term: "prenatal-development",
+    ced: ["3.2.A.1"], groups: ["physical-development"],
+    difficulty: 1,
+    stem: "Four children each have some hearing loss. Whose hearing loss began during prenatal development?",
+    choices: [
+      "Talia's, after a serious ear infection when she was a month old",
+      "Marisol's, after she took a strong medicine when she was 2",
+      "Eero's, after his mother caught a virus while she was pregnant",
+      "Malik's, after a year of playing loud music through headphones"
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "prenatal-development", null],
+    hint: "Put each cause on a timeline that has the child's birth in the middle.",
+    explanation: "Prenatal development is the time before birth. Illness during pregnancy can affect how a baby's body and senses form.",
+    feedback: [
+      "Talia was already born. Early infancy is a time of fast growth, but prenatal development ends at birth.",
+      "Marisol's medicine affected her hearing in early childhood, not before birth.",
+      "Correct: the virus affected Eero before he was born, while his hearing was still forming.",
+      "Loud sound can damage hearing at any age, but this happened long after Malik was born."
+    ]
+  },
+  {
+    id: "q-teratogen-1",
+    status: "draft",
+    term: "teratogen",
+    ced: ["3.2.A.1", "0.7"], groups: ["physical-development", "ethics"],
+    difficulty: 4,
+    stem: "Dr. Obi suspects that a cleaning chemical used in some factories is a teratogen. Which study could ethically test her idea?",
+    choices: [
+      "Compare babies of workers who did or didn't handle the chemical while pregnant",
+      "Randomly assign pregnant volunteers to breathe either the chemical or clean air",
+      "Compare babies who did or didn't inherit a certain gene change from their parents",
+      "Compare one-year-olds whose homes are or aren't cleaned with the chemical now"
+    ],
+    answer: 0,
+    choiceRefs: ["teratogen", "protection-from-harm", "heredity", null],
+    hint: "The right study has to look at the right time in development, and it can't create the danger it is studying.",
+    explanation: "A teratogen harms development before birth, so the study must look at contact during pregnancy. Comparing workers whose jobs already differed does this without exposing anyone on purpose.",
+    feedback: [
+      "Correct: this looks at contact before birth that has already happened, so the study itself puts no one at risk.",
+      "This would test the idea well, but exposing pregnancies to a possible danger on purpose breaks the duty to protect people from harm.",
+      "This could show the effect of a genetic difference. A teratogen comes from outside the developing baby.",
+      "A teratogen acts before birth. This study looks at contact with the chemical a year after birth."
+    ]
+  },
+  {
+    id: "q-physical-development-1",
+    status: "draft",
+    term: "physical-development",
+    ced: ["3.2.B.1", "3.2.D.1"], groups: ["physical-development"],
+    difficulty: 2,
+    stem: "A family clinic keeps notes on how its patients change from year to year. Which note describes physical development?",
+    choices: [
+      "Tobias, 17, has begun to question what makes a law fair.",
+      "Josefina, 72, takes longer to hit the brakes than she did at 50.",
+      "Linh, 2, has started to put two words together, as in \"more milk.\"",
+      "Rahul, 9, now knows that a squashed ball of dough is no smaller."
+    ],
+    answer: 1,
+    choiceRefs: ["abstract-thinking", "physical-development", "telegraphic-speech", "conservation"],
+    hint: "Sort the notes by what changed: the body, thinking, or language. Age doesn't matter.",
+    explanation: "Physical development covers changes in the body, brain, and movement at every age, including the slower reactions of later adulthood.",
+    feedback: [
+      "Tobias is thinking about an abstract idea, which is a change in cognitive development.",
+      "Correct: slower reaction time is a change in the body and brain, and physical development continues through adulthood.",
+      "Linh's short phrases are telegraphic speech, a step in language development.",
+      "Rahul is showing conservation, a change in how he reasons. That is cognitive development."
+    ]
+  },
+  {
+    id: "q-fine-motor-coordination-1",
+    status: "draft",
+    term: "fine-motor-coordination",
+    ced: ["3.2.B.1"], groups: ["physical-development"],
+    difficulty: 1,
+    stem: "Thabo, 4, runs, climbs, and jumps as well as his classmates do. But he has trouble stringing beads, peeling stickers, and turning one page at a time. Which area of development should his therapist work on?",
+    choices: ["Object permanence", "Fine motor coordination", "Gross motor coordination", "Depth perception"],
+    answer: 1,
+    choiceRefs: ["object-permanence", "fine-motor-coordination", "gross-motor-coordination", "depth-perception"],
+    hint: "Compare the parts of the body used in the things he does well and the things he finds hard.",
+    explanation: "Thabo's large movements are fine. The tasks he finds hard all depend on control of his hands and fingers.",
+    feedback: [
+      "Object permanence is knowing that hidden things still exist. Nothing is hidden in these tasks.",
+      "Correct: beads, stickers, and pages all take small, careful movements of the hands and fingers.",
+      "Gross motor coordination uses large muscles, as in running, climbing, and jumping. Thabo already does these well.",
+      "Depth perception is judging how far away things are. Trouble with it would probably affect his climbing and jumping too."
+    ]
+  },
+  {
+    id: "q-gross-motor-coordination-1",
+    status: "draft",
+    term: "gross-motor-coordination",
+    ced: ["3.2.B.1", "0.3"], groups: ["physical-development", "experimental-design"],
+    difficulty: 2,
+    stem: "Dr. Amadi randomly assigns 4-year-olds to a daily playground program or to extra story time. She predicts that the playground program will improve gross motor coordination. Which dependent variable should she measure?",
+    choices: [
+      "How many hours each child spends on the playground",
+      "How often each child blinks at a puff of air",
+      "How quickly each child can button a shirt",
+      "How long each child can hop on one foot"
+    ],
+    answer: 3,
+    choiceRefs: ["independent-variable", "reflex", "fine-motor-coordination", "gross-motor-coordination"],
+    hint: "The measure should be a result of the program, and it should depend on the body's large muscles.",
+    explanation: "The dependent variable is the outcome she expects to change. Hopping on one foot is a direct measure of large-muscle control.",
+    feedback: [
+      "Playground time is part of the program that Dr. Amadi controls, not the result that she expects it to change.",
+      "Blinking at a puff of air is a reflex. It is automatic and wouldn't show better control of movement.",
+      "Buttoning takes small finger movements, so this would measure fine motor coordination.",
+      "Correct: hopping depends on control of the large muscles, which is what she expects the program to improve."
+    ]
+  },
+  {
+    id: "q-maturation-1",
+    status: "draft",
+    term: "maturation",
+    ced: ["3.2.B.1"], groups: ["physical-development"],
+    difficulty: 3,
+    stem: "Dr. Bello randomly assigned babies to begin daily stair-climbing practice at either 8 months or 12 months. The early group took ten weeks to learn. The later group took two weeks, and by 15 months both groups climbed equally well. Which conclusion is best supported?",
+    choices: [
+      "Maturation had made the older babies ready to learn quickly.",
+      "Climbing stairs is a reflex that appears at about 12 months.",
+      "Early practice gave babies a lasting advantage in climbing.",
+      "The early group had missed a critical period for climbing."
+    ],
+    answer: 0,
+    choiceRefs: ["maturation", "reflex", "gross-motor-coordination", "critical-period"],
+    hint: "Both groups got practice. Think about what else had happened in the bodies of the group that started later.",
+    explanation: "The later group learned five times as fast with the same practice. At 12 months, their muscles and nervous systems had grown enough to be ready for the skill.",
+    feedback: [
+      "Correct: four more months of biological growth prepared the later group, so they needed much less practice.",
+      "A reflex is automatic and unlearned. Even the later group needed two weeks of practice.",
+      "The early start helped only for a while. By 15 months, both groups climbed equally well.",
+      "A critical period is a window that closes. The early group started sooner, and they did learn to climb."
+    ]
+  },
+  {
+    id: "q-reflex-1",
+    status: "draft",
+    term: "reflex",
+    ced: ["3.2.B.2"], groups: ["physical-development"],
+    difficulty: 1,
+    stem: "When a doctor strokes the bottom of one-day-old Amir's foot, his toes spread apart. His father wonders how he learned to do that so quickly. The movement of Amir's toes is best described as",
+    choices: ["a reflex", "a mental symbol", "fine motor coordination", "imprinting"],
+    answer: 0,
+    choiceRefs: ["reflex", "mental-symbols", "fine-motor-coordination", "imprinting"],
+    hint: "Consider whether a one-day-old has had time to practice this or could be doing it on purpose.",
+    explanation: "Amir is one day old, so he hasn't learned the movement. It happens automatically when his foot is touched.",
+    feedback: [
+      "Correct: Amir was born with this automatic response, and seeing it in a newborn suggests that development is on track.",
+      "A mental symbol is something used to stand for something else. Amir's movement doesn't stand for anything.",
+      "Fine motor coordination is control over small movements and develops over months and years. A newborn's toes don't spread on purpose.",
+      "Imprinting is how some young animals become attached to the first moving thing they see. Amir is responding to a touch."
+    ]
+  },
+  {
+    id: "q-rooting-reflex-1",
+    status: "draft",
+    term: "rooting-reflex",
+    ced: ["3.2.B.2"], groups: ["physical-development"],
+    difficulty: 2,
+    stem: "Sabine's two-day-old son is awake and hungry, and she is holding a bottle to his right. Based on the rooting reflex, what should she do to get him to turn toward it?",
+    choices: [
+      "Gently brush his right cheek with her finger",
+      "Hold the bottle where he can see it clearly",
+      "Press her finger into the palm of his right hand",
+      "Whisper his name close to his right ear"
+    ],
+    answer: 0,
+    choiceRefs: ["rooting-reflex", null, "reflex", "sound-localization"],
+    hint: "Think about which kind of stimulus sets off this reflex, and where on the body it has to be.",
+    explanation: "In the rooting reflex, a newborn turns toward a touch on the cheek. Touching his right cheek should turn him toward the bottle.",
+    feedback: [
+      "Correct: a touch on the cheek sets off the rooting reflex, so he should turn to the right with his mouth open.",
+      "The rooting reflex is set off by touch, not sight. Seeing the bottle wouldn't set it off.",
+      "A touch on the palm sets off a different newborn reflex: he would grip her finger, not turn his head.",
+      "He might turn toward a sound, but that is sound localization. The rooting reflex responds to touch."
+    ]
+  },
+  {
+    id: "q-visual-cliff-1",
+    status: "draft",
+    term: "visual-cliff",
+    ced: ["3.2.B.3", "0.3"], groups: ["physical-development", "experimental-design"],
+    difficulty: 4,
+    stem: "Most crawling babies in Dr. Keita's study stop at the edge of the deep side of a visual cliff. She concludes that they see the drop. A colleague says that they may just dislike crawling on glass. Which finding would best answer the colleague?",
+    choices: [
+      "The same babies stayed off the deep side when a parent called.",
+      "The same babies crawled across the glass on the shallow side.",
+      "The same babies had been crawling for at least a month.",
+      "The same babies stopped at the deep side again a week later."
+    ],
+    answer: 1,
+    choiceRefs: ["visual-cliff", "visual-cliff", "gross-motor-coordination", "replication"],
+    hint: "Look for a finding that would be surprising if the colleague were right.",
+    explanation: "The two sides of a visual cliff have the same glass and differ only in how far down the floor appears to be. Babies who cross the shallow side don't mind the glass, so they must be reacting to depth.",
+    feedback: [
+      "This shows how strongly they avoided the deep side, but dislike of glass could explain it as well as seeing the drop.",
+      "Correct: both sides are covered with glass, so only the apparent drop can explain why they stopped at the deep side.",
+      "Crawling experience shows that they were able to cross. It doesn't show why they chose not to.",
+      "Repeating the result shows that it is consistent. It doesn't show whether the glass or the drop was the reason."
+    ]
+  },
+  {
+    id: "q-critical-period-1",
+    status: "draft",
+    term: "critical-period",
+    ced: ["3.2.B.4"], groups: ["physical-development"],
+    difficulty: 3,
+    stem: "Young birds of one species learn their song from adults. Dr. Vidal kept some of them from hearing any song for their first 60 days. After that, they heard adults sing every day for years, but they never learned the song. For this skill, the first 60 days are best described as",
+    choices: ["a period of imprinting", "a sensitive period", "a critical period", "a growth spurt"],
+    answer: 2,
+    choiceRefs: ["imprinting", "sensitive-period", "critical-period", "growth-spurt"],
+    hint: "Pay attention to what years of hearing the song did for these birds.",
+    explanation: "The birds had plenty of chances to learn after day 60, but it was too late. The experience had to come within the first 60 days.",
+    feedback: [
+      "Imprinting is forming an attachment to the first moving thing seen after birth. These birds missed out on learning a skill.",
+      "In a sensitive period, learning is easier but still possible later. These birds couldn't learn the song even with years of exposure.",
+      "Correct: without the experience in that window, the birds could never learn the song.",
+      "A growth spurt is a rapid gain in height and weight in early adolescence. The study is about learning, not body size."
+    ]
+  },
+  {
+    id: "q-sensitive-period-1",
+    status: "draft",
+    term: "sensitive-period",
+    ced: ["3.2.B.4"], groups: ["physical-development"],
+    difficulty: 4,
+    stem: "Which finding would best support calling childhood a sensitive period, rather than a critical period, for learning a second language?",
+    choices: [
+      "People who start as adults become fluent as easily as people who start as children.",
+      "People who start as children often become fluent and speak without an accent.",
+      "People who start as adults cannot become fluent, no matter how long they study.",
+      "People who start as adults can become fluent, but it usually takes more effort."
+    ],
+    answer: 3,
+    choiceRefs: [null, "sensitive-period", "critical-period", "sensitive-period"],
+    hint: "Both kinds of period predict that children learn well. Think about where the two predictions differ.",
+    explanation: "The two ideas disagree about what happens after the window. If adults can still become fluent, though with more effort, the window makes learning easier but isn't required.",
+    feedback: [
+      "If age made no difference, there would be no special period of either kind.",
+      "This is true, but both kinds of period predict it. It says nothing about whether learning is still possible later.",
+      "This would point to a critical period, a window that closes for good.",
+      "Correct: learning is easier in childhood but still possible later, which is what sets a sensitive period apart from a critical one."
+    ]
+  },
+  {
+    id: "q-imprinting-1",
+    status: "draft",
+    term: "imprinting",
+    ced: ["3.2.B.4"], groups: ["physical-development"],
+    difficulty: 2,
+    stem: "At a wildlife center, workers wear crane costumes whenever they are near newly hatched cranes, which will later be released to live with a wild flock. Which of the following best explains why the workers wear the costumes?",
+    choices: [
+      "They want the chicks to go through maturation faster.",
+      "They want the chicks to imprint on cranes and not on people.",
+      "They want the chicks to have a longer sensitive period.",
+      "They want the chicks to develop depth perception."
+    ],
+    answer: 1,
+    choiceRefs: ["maturation", "imprinting", "sensitive-period", "depth-perception"],
+    hint: "Think about how the chicks will behave toward the first thing they see moving around them.",
+    explanation: "Young cranes form a strong attachment to the first moving thing they see. If that were a person, they might follow people instead of joining a wild flock.",
+    feedback: [
+      "Maturation is biological growth that unfolds on its own schedule. What the workers wear won't speed it up.",
+      "Correct: the chicks will attach to and follow what they first see moving, so it should look like a crane.",
+      "A sensitive period is a time when learning comes easily. A costume can't make that time longer.",
+      "Depth perception is judging distance. The chicks don't need to see a crane shape to develop it."
+    ]
+  },
+  {
+    id: "q-growth-spurt-1",
+    status: "draft",
+    term: "growth-spurt",
+    ced: ["3.2.C.1"], groups: ["physical-development"],
+    difficulty: 4,
+    stem: "The graph shows how much height two friends gained each year from age 8 to age 16. Which conclusion is best supported?",
+    figure: {
+      type: "line",
+      title: "Height gained each year by two friends",
+      alt: "Line graph from age 8 to age 16. Person X's yearly gain rises from 5.5 cm to a peak of 9 cm at age 11 and falls to 0.5 cm by 16. Person Y's stays near 5 cm until 11, peaks at 10 cm at age 13, and falls to 2 cm by 16.",
+      x: { label: "Age (years)", min: 8, max: 16, step: 1 },
+      y: { label: "Height gained (cm per year)", min: 0, max: 12, step: 2 },
+      series: [
+        { name: "Person X", points: [[8, 5.5], [9, 6], [10, 7.5], [11, 9], [12, 6.5], [13, 4], [14, 2], [15, 1], [16, 0.5]] },
+        { name: "Person Y", points: [[8, 5.5], [9, 5], [10, 5], [11, 5.5], [12, 7], [13, 10], [14, 7.5], [15, 4.5], [16, 2]] }
+      ]
+    },
+    choices: [
+      "Person X got shorter after 11, once the growth spurt had peaked.",
+      "Person X was taller than Person Y at every age up to 11.",
+      "Person X's growth spurt peaked about two years before Person Y's.",
+      "Person X and Person Y stopped growing once their growth spurts peaked."
+    ],
+    answer: 2,
+    choiceRefs: ["growth-spurt", null, "growth-spurt", "growth-spurt"],
+    hint: "Check what the vertical axis measures before you compare the lines.",
+    explanation: "The lines show growth per year, so each peak marks the fastest growth. Person X's peak comes at 11 and Person Y's at 13, a normal difference in timing.",
+    feedback: [
+      "A falling line here means slower growth. Person X still gained 6.5 cm at age 12.",
+      "The graph shows height gained, not height. Person Y could have been taller all along while growing more slowly.",
+      "Correct: Person X's yearly gain is largest at 11 (9 cm), and Person Y's is largest at 13 (10 cm).",
+      "Both kept growing after their peaks. For example, Person Y gained 7.5 cm at 14, the year after the peak."
+    ]
+  },
+  {
+    id: "q-puberty-1",
+    status: "draft",
+    term: "puberty",
+    ced: ["3.2.C.1", "0.2"], groups: ["physical-development", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Kone wants to know whether puberty tends to come at a younger age now than it did in 1900. Which information, collected for both times, would be the best measure for her study?",
+    choices: [
+      "The ages at which girls had their first periods",
+      "The ages at which young people usually married",
+      "The ages at which children could run and jump",
+      "The ages at which teens could reason abstractly"
+    ],
+    answer: 0,
+    choiceRefs: ["puberty", "social-clock", "gross-motor-coordination", "abstract-thinking"],
+    hint: "Sort the choices by the kind of change: in the body, in thinking, or in customs. If more than one is about the body, think about when each happens.",
+    explanation: "Puberty is a biological change that makes reproduction possible. The age at first period is a direct, countable sign of when it happens.",
+    feedback: [
+      "Correct: a first period is a clear sign that the body is becoming able to reproduce, so its timing tracks the timing of puberty.",
+      "The usual age for marriage reflects a culture's social clock. It can shift without any change in the body.",
+      "Running and jumping are gross motor skills that develop in early childhood, long before puberty.",
+      "Abstract thinking often develops around the same years, but it is a cognitive change, not part of sexual maturation."
+    ]
+  },
+  {
+    id: "q-primary-sex-characteristics-1",
+    status: "draft",
+    term: "primary-sex-characteristics",
+    ced: ["3.2.C.1"], groups: ["physical-development"],
+    difficulty: 2,
+    stem: "In health class, Mr. Paredes lists four changes that can happen during puberty. Which one involves a primary sex characteristic?",
+    choices: [
+      "The breasts begin to develop.",
+      "Hair begins to grow under the arms.",
+      "The voice becomes noticeably deeper.",
+      "The ovaries begin to release eggs."
+    ],
+    answer: 3,
+    choiceRefs: ["secondary-sex-characteristics", "secondary-sex-characteristics", "secondary-sex-characteristics", "primary-sex-characteristics"],
+    hint: "Three of these changes are the same kind of characteristic. Think about what \"primary\" means here and which one is different.",
+    explanation: "Primary sex characteristics are the structures that make reproduction possible, such as the ovaries. The other changes are signs of puberty but aren't needed to reproduce.",
+    feedback: [
+      "Breasts are a secondary sex characteristic. They develop at puberty but aren't needed for reproduction itself.",
+      "Underarm hair appears at puberty, but it has no role in reproduction, so it isn't a primary characteristic.",
+      "A deeper voice is a secondary sex characteristic. It has no role in reproduction.",
+      "Correct: the ovaries are directly involved in reproduction, which makes them a primary sex characteristic."
+    ]
+  },
+  {
+    id: "q-secondary-sex-characteristics-1",
+    status: "draft",
+    term: "secondary-sex-characteristics",
+    ced: ["3.2.C.1"], groups: ["physical-development"],
+    difficulty: 3,
+    stem: "Kenneth's health textbook lists a beard as a secondary sex characteristic. He thinks that it should be primary, because hormones released during puberty play a part in both beard growth and the maturing of the testes. Which of the following best supports the textbook?",
+    choices: [
+      "A beard has no direct role in reproduction.",
+      "A beard appears after the testes have matured.",
+      "A beard is thicker in some people than in others.",
+      "A beard grows without any help from hormones."
+    ],
+    answer: 0,
+    choiceRefs: ["secondary-sex-characteristics", "secondary-sex-characteristics", null, "hormone"],
+    hint: "\"Primary\" and \"secondary\" aren't about timing or cause. Think about what each trait does.",
+    explanation: "Kenneth is right that hormones play a part in both, but that isn't how the traits are sorted. The testes are needed for reproduction, and a beard is not.",
+    feedback: [
+      "Correct: a trait is secondary when it develops at puberty but isn't needed for reproduction, whatever hormones cause it.",
+      "\"Secondary\" doesn't mean second in time. The two kinds of traits are sorted by their role in reproduction.",
+      "This is true, but primary characteristics vary from person to person too, so it doesn't separate the two kinds.",
+      "Kenneth has this part right: hormones do cause beard growth. They affect both kinds of characteristics."
+    ]
+  },
+  {
+    id: "q-menarche-1",
+    status: "draft",
+    term: "menarche",
+    ced: ["3.2.C.1", "0.5"], groups: ["physical-development", "statistics"],
+    difficulty: 3,
+    stem: "Dr. Popov found that the average age at menarche in one country was 14.6 in 1900 and 12.6 in 2000. Children's diets also improved over those years. Which conclusion is best supported?",
+    choices: [
+      "Girls in 2000 tended to have their first periods at a younger age.",
+      "Women in 2000 tended to stop having periods at a younger age.",
+      "Better diets were the reason that the average age went down.",
+      "By 2000, nearly every girl reached menarche before age 13."
+    ],
+    answer: 0,
+    choiceRefs: ["menarche", "menopause", "correlation-does-not-equal-causation", "menarche"],
+    hint: "Be sure which milestone was measured, and then claim only what the averages show.",
+    explanation: "Menarche is the first menstrual period. The averages show that it tended to come earlier in 2000, but they don't show why or describe every girl.",
+    feedback: [
+      "Correct: menarche is a girl's first period, and its average age fell by two years.",
+      "The end of menstruation is menopause, which usually comes around age 50, not in the early teens.",
+      "Diet may play a part, but other things also changed in those 100 years. Two changes happening together don't prove a cause.",
+      "An average of 12.6 means that many girls were younger and many were older. It doesn't set a limit."
+    ]
+  },
+  {
+    id: "q-spermarche-1",
+    status: "draft",
+    term: "spermarche",
+    ced: ["3.2.C.1"], groups: ["physical-development"],
+    difficulty: 3,
+    stem: "Which statement most accurately compares spermarche and menarche?",
+    choices: [
+      "Spermarche depends on hormones, and menarche does not.",
+      "Both are signs that the body is becoming able to reproduce.",
+      "Both happen at the same age in nearly all healthy teens.",
+      "Spermarche begins reproductive ability, and menarche ends it."
+    ],
+    answer: 1,
+    choiceRefs: ["hormone", "spermarche", "maturation", "menopause"],
+    hint: "Decide what stage of life each milestone belongs to and what it shows about the body.",
+    explanation: "Spermarche is a boy's first ejaculation, and menarche is a girl's first period. Each shows that puberty is bringing about reproductive ability.",
+    feedback: [
+      "Hormones released during puberty lead to both milestones.",
+      "Correct: a first ejaculation and a first period are both milestones of puberty, when reproductive ability develops.",
+      "Milestones tend to come in a similar order, but their timing varies a good deal from one healthy person to another.",
+      "Menopause is the end of menstruation and the ability to become pregnant. Menarche is the first period."
+    ]
+  },
+  {
+    id: "q-adulthood-1",
+    status: "draft",
+    term: "adulthood",
+    ced: ["3.2.D.1"], groups: ["physical-development"],
+    difficulty: 4,
+    stem: "Dr. Mbatha measured how quickly people pressed a button after a light came on. The graph shows the average for each age and the averages of the fastest and slowest quarters. Which conclusion about adulthood best fits the graph?",
+    figure: {
+      type: "line",
+      title: "Reaction time at different ages",
+      alt: "Line graph from age 20 to age 80. All three lines are nearly flat until age 40 and then rise. The fastest quarter goes from 240 to 300 milliseconds, the average from 270 to 395, and the slowest quarter from 300 to 510.",
+      x: { label: "Age (years)", min: 20, max: 80, step: 10 },
+      y: { label: "Reaction time (milliseconds)", min: 0, max: 600, step: 100 },
+      series: [
+        { name: "Slowest quarter", points: [[20, 300], [30, 300], [40, 310], [50, 335], [60, 380], [70, 440], [80, 510]] },
+        { name: "Average", points: [[20, 270], [30, 270], [40, 275], [50, 290], [60, 315], [70, 350], [80, 395]] },
+        { name: "Fastest quarter", points: [[20, 240], [30, 240], [40, 245], [50, 255], [60, 265], [70, 280], [80, 300]] }
+      ]
+    },
+    choices: [
+      "Reaction time slows by about the same amount in everyone, starting at age 20.",
+      "Reaction time holds fairly steady and then slows, more in some people than in others.",
+      "Reaction time gets faster throughout adulthood, most of all in the slowest quarter.",
+      "Reaction time starts to slow only after age 70, and only in the slowest quarter."
+    ],
+    answer: 1,
+    choiceRefs: ["adulthood", "adulthood", "adulthood", "adulthood"],
+    hint: "Remember that more milliseconds means a slower response. Then look at when the lines rise and how far apart they get.",
+    explanation: "All three lines are nearly flat in early adulthood and rise later. They also spread apart, which shows that the decline varies from person to person.",
+    feedback: [
+      "The lines are nearly flat until 40, and the changes differ: by 80, the slowest quarter gains 210 milliseconds and the fastest only 60.",
+      "Correct: the average barely changes from 20 to 40, then rises, and by 80 the slowest quarter (510) is far above the fastest (300).",
+      "This reads the graph upside down. More milliseconds means a slower response, so rising lines show slowing.",
+      "The average has already risen from 275 at age 40 to 315 at age 60, and even the fastest quarter slows somewhat."
+    ]
+  },
+  {
+    id: "q-menopause-1",
+    status: "draft",
+    term: "menopause",
+    ced: ["3.2.D.1"], groups: ["physical-development"],
+    difficulty: 2,
+    stem: "Harriet, 52, had her last period 14 months ago. Her doctor runs tests, finds no illness, and says that this is a normal change for her age. Which statement about Harriet is most accurate?",
+    choices: [
+      "She has reached menopause, so she can no longer become pregnant naturally.",
+      "She has reached menarche, so her reproductive ability has just begun.",
+      "She has reached menopause, so her memory and reasoning will soon fade.",
+      "She has reached menarche, so her periods will return in a year or two."
+    ],
+    answer: 0,
+    choiceRefs: ["menopause", "menarche", "dementia", "menarche"],
+    hint: "Think about which milestone comes at the end of the reproductive years, and exactly which ability it affects.",
+    explanation: "Harriet is in her early fifties, and her periods have stopped for more than a year without any illness. This is the normal end of reproductive ability.",
+    feedback: [
+      "Correct: when periods end for good, usually around age 50, the ability to become pregnant ends too.",
+      "Menarche marks the start of menstruation in adolescence. At 52, Harriet is at the other end of her reproductive years.",
+      "Menopause is a change in reproductive ability. It isn't a sign of dementia or of a sudden loss of thinking skills.",
+      "Menarche is a girl's first period, usually in the early teens. Harriet's periods have ended."
+    ]
+  },
+  // cognitive-development
+  {
+    id: "q-sensorimotor-stage-1",
+    status: "draft",
+    term: "sensorimotor-stage",
+    ced: ["3.4.A.1.i"], groups: ["cognitive-development"],
+    difficulty: 1,
+    stem: "Jia's baby brother picks up a wooden spoon, bangs it on his tray, chews the handle, and drops it over the side again and again, watching it fall each time. He doesn't use any words yet. Which of Piaget's stages is he most likely in?",
+    choices: ["Formal operational", "Preoperational", "Concrete operational", "Sensorimotor"],
+    answer: 3,
+    choiceRefs: ["formal-operational-stage", "preoperational-stage", "concrete-operational-stage", "sensorimotor-stage"],
+    hint: "Notice what he is using to learn about the spoon.",
+    explanation: "He has no words yet and is learning about the spoon entirely through his senses and movements.",
+    feedback: [
+      "In the formal operational stage, people think about abstract ideas and possibilities. He is exploring one real object.",
+      "In the preoperational stage, a child uses words and symbols, and might pretend that the spoon is a microphone. He isn't doing that yet.",
+      "In the concrete operational stage, children reason logically about real things, such as sorting spoons by size.",
+      "Correct: he is finding out what a spoon does by grabbing, chewing, dropping, and watching it."
+    ]
+  },
+  {
+    id: "q-object-permanence-1",
+    status: "draft",
+    term: "object-permanence",
+    ced: ["3.4.A.1.i"], groups: ["cognitive-development"],
+    difficulty: 5,
+    stem: "When Dr. Phiri covers a toy with a cloth, the 5-month-olds in her study don't try to get it. She concludes that they lack object permanence. Which finding would most weaken her conclusion?",
+    choices: [
+      "They pull off the cloth and grab the toy by the time they are 10 months old.",
+      "They stare in surprise when the cloth is lifted and the toy is gone.",
+      "They turn to other toys as soon as the cloth covers the first one.",
+      "They reach out and grab the toy quickly when it isn't covered."
+    ],
+    answer: 1,
+    choiceRefs: ["object-permanence", "object-permanence", "object-permanence", "fine-motor-coordination"],
+    hint: "Look for a sign that the babies still had the hidden toy in mind.",
+    explanation: "Dr. Phiri assumes that babies who don't search don't know that the toy exists. Surprise at its absence suggests that they do know, even though they didn't search for it.",
+    feedback: [
+      "This fits her view that object permanence develops over the first year. It doesn't show what they knew at 5 months.",
+      "Correct: surprise suggests that they expected the toy to be there. They may know that it exists but be unable to remove the cloth.",
+      "This supports her. It looks as if the toy is out of mind once it is out of sight.",
+      "This supports her. If they can reach and they want the toy, then hiding it seems to be what stops them."
+    ]
+  },
+  {
+    id: "q-preoperational-stage-1",
+    status: "draft",
+    term: "preoperational-stage",
+    ced: ["3.4.A.1.ii"], groups: ["cognitive-development"],
+    difficulty: 2,
+    stem: "Santino spreads his ten pennies into a long row and announces that now he has more money. Then he picks up a leaf, says that it is a ticket to the moon, and \"buys\" it from his sister with a penny. Which of Piaget's stages is he most likely in?",
+    choices: ["Sensorimotor", "Concrete operational", "Preoperational", "Formal operational"],
+    answer: 2,
+    choiceRefs: ["sensorimotor-stage", "concrete-operational-stage", "preoperational-stage", "formal-operational-stage"],
+    hint: "Consider both what he can do with the leaf and what he gets wrong about the pennies.",
+    explanation: "Santino pretends and uses symbols, but he doesn't yet reason logically about number. That mix of skills and mistakes points to one stage.",
+    feedback: [
+      "In the sensorimotor stage, babies learn through their senses and actions. Santino already talks and uses one thing to stand for another.",
+      "In the concrete operational stage, he would know that spreading the pennies out doesn't change how many there are.",
+      "Correct: he can let a leaf stand for a ticket, but he is fooled by how long the row of pennies looks.",
+      "In the formal operational stage, people reason about abstract ideas. Santino isn't yet logical about real pennies."
+    ]
+  },
+  {
+    id: "q-mental-symbols-1",
+    status: "draft",
+    term: "mental-symbols",
+    ced: ["3.4.A.1.ii"], groups: ["cognitive-development"],
+    difficulty: 2,
+    stem: "Rhea, 4, taped three paper circles to the refrigerator: a red one for herself, a blue one for her brother, and a green one for the dog. When the dog goes to the vet, she moves the green circle to the door. Her use of the circles best shows that she can use",
+    choices: ["mental symbols", "reversibility", "systematic thinking", "conservation"],
+    answer: 0,
+    choiceRefs: ["mental-symbols", "reversibility", "systematic-thinking", "conservation"],
+    hint: "Think about what the green circle means to her.",
+    explanation: "Rhea lets a green circle represent the dog and moves it to show where the dog has gone.",
+    feedback: [
+      "Correct: each circle stands for someone, even though a circle looks nothing like a dog.",
+      "Reversibility is mentally undoing an action. Rhea moves a circle, but nothing shows her thinking the move through backward.",
+      "Systematic thinking is testing possibilities one at a time. Rhea isn't trying to solve a problem.",
+      "Conservation is knowing that an amount stays the same when its shape or arrangement changes. Rhea isn't judging amounts."
+    ]
+  },
+  {
+    id: "q-pretend-play-1",
+    status: "draft",
+    term: "pretend-play",
+    ced: ["3.4.A.1.ii", "3.6.A.4.i"], groups: ["cognitive-development", "social-contexts"],
+    difficulty: 1,
+    stem: "At preschool, Zuri wraps a leaf around a doll's arm. \"The doctor says to rest,\" she tells the doll. Her friend Beckett holds a block to his ear and says that he is calling an ambulance. What are the children doing?",
+    choices: ["Overgeneralization", "Parallel play", "Pretend play", "Conservation"],
+    answer: 2,
+    choiceRefs: ["overgeneralization-of-language-rules", "parallel-play", "pretend-play", "conservation"],
+    hint: "Look at how they are using the leaf and the block.",
+    explanation: "The children take on roles in an imaginary emergency, and everyday objects stand for a bandage and a phone.",
+    feedback: [
+      "Overgeneralization is using a grammar rule on words that don't follow it. Their sentences have no mistakes like that.",
+      "In parallel play, children play side by side without playing together. Zuri and Beckett share one story.",
+      "Correct: they are acting out roles, with a leaf as a bandage and a block as a phone.",
+      "Conservation is knowing that an amount stays the same when its shape changes. The children aren't comparing amounts."
+    ]
+  },
+  {
+    id: "q-conservation-1",
+    status: "draft",
+    term: "conservation",
+    ced: ["3.4.A.1.ii"], groups: ["cognitive-development"],
+    difficulty: 3,
+    stem: "Esra and her brother have equal slabs of fudge. Their father cuts her brother's slab into six pieces and spreads them out until they cover his plate. \"We still have the same,\" says Esra, \"because you didn't give him any extra.\" Esra's comment best shows her understanding of",
+    choices: ["reversibility", "conservation", "egocentrism", "object permanence"],
+    answer: 1,
+    choiceRefs: ["reversibility", "conservation", "egocentrism", "object-permanence"],
+    hint: "Focus on the reason that she gives, not just on her answer.",
+    explanation: "Her brother's fudge looks like more once it covers the plate. Esra isn't fooled, because she knows that nothing was added.",
+    feedback: [
+      "Reversibility would mean undoing the change in her mind, such as \"You could push the pieces back together.\" Her reason is that nothing was added.",
+      "Correct: she knows that cutting and spreading out the fudge doesn't change how much there is.",
+      "Egocentrism is trouble taking someone else's point of view. Esra is judging an amount, not a viewpoint.",
+      "Object permanence is knowing that things exist when they are out of sight. All of the fudge is in plain view."
+    ]
+  },
+  {
+    id: "q-reversibility-1",
+    status: "draft",
+    term: "reversibility",
+    ced: ["3.4.A.1.ii"], groups: ["cognitive-development"],
+    difficulty: 3,
+    stem: "Enzo, 4, watches his aunt fold a sheet of paper into a boat, one step at a time. When she asks how they could get the flat sheet back, he says, \"We can't. We need new paper.\" Enzo is having trouble with",
+    choices: ["reversibility", "theory of mind", "conservation", "object permanence"],
+    answer: 0,
+    choiceRefs: ["reversibility", "theory-of-mind", "conservation", "object-permanence"],
+    hint: "Think about what he would have to imagine to answer his aunt correctly.",
+    explanation: "Enzo saw every fold, but he doesn't see that the same steps could be undone to return to the start.",
+    feedback: [
+      "Correct: he can't run the folding backward in his mind to get back to the flat sheet.",
+      "Theory of mind is understanding that others have their own beliefs. The question was about the paper, not about anyone's thoughts.",
+      "Conservation is knowing that an amount stays the same when its shape changes. His aunt asked about undoing the folds, not about how much paper there is.",
+      "Object permanence is knowing that things exist when they are out of sight. The boat is right in front of him."
+    ]
+  },
+  {
+    id: "q-animism-1",
+    status: "draft",
+    term: "animism",
+    ced: ["3.4.A.1.ii"], groups: ["cognitive-development"],
+    difficulty: 1,
+    stem: "Lucas, 4, won't let his mother throw away his old rain boots. \"They'll be lonely in the trash,\" he says, close to tears. Lucas's worry best illustrates",
+    choices: ["animism", "conservation", "separation anxiety", "object permanence"],
+    answer: 0,
+    choiceRefs: ["animism", "conservation", "separation-anxiety", "object-permanence"],
+    hint: "Ask what Lucas believes about the boots.",
+    explanation: "Boots can't be lonely. Lucas sincerely gives feelings to something that isn't alive, which is common in early childhood.",
+    feedback: [
+      "Correct: he believes that his boots, which aren't alive, can feel lonely.",
+      "Conservation is knowing that an amount stays the same when its shape changes. No amount is involved here.",
+      "Separation anxiety is a child's own distress at being apart from a caregiver. Lucas is worried for the boots.",
+      "Object permanence is knowing that things exist when they are out of sight. His worry is about the boots' feelings."
+    ]
+  },
+  {
+    id: "q-egocentrism-1",
+    status: "draft",
+    term: "egocentrism",
+    ced: ["3.4.A.1.ii"], groups: ["cognitive-development"],
+    difficulty: 3,
+    stem: "Felix, 3, sits across the table from his grandfather and holds up a picture book with the pictures facing himself. \"What animal is this?\" he asks, and he is puzzled when his grandfather can't say. Felix's behavior best illustrates",
+    choices: ["adolescent egocentrism", "egocentrism", "animism", "a lack of object permanence"],
+    answer: 1,
+    choiceRefs: ["adolescent-egocentrism", "egocentrism", "animism", "object-permanence"],
+    hint: "Imagine the scene from the grandfather's chair.",
+    explanation: "Felix can see the animal, so he expects his grandfather to see it too. He isn't yet able to consider what the book looks like from the other side.",
+    feedback: [
+      "Adolescent egocentrism is a teenager's heightened focus on being watched or being unique. Felix is 3 and can't yet picture another view.",
+      "Correct: he assumes that his grandfather sees what he sees, though his grandfather is looking at the cover.",
+      "Animism is believing that nonliving things have feelings or intentions. Felix doesn't say that about the book.",
+      "Object permanence is knowing that hidden things still exist. Felix knows that the picture is there. He misjudges who can see it."
+    ]
+  },
+  {
+    id: "q-theory-of-mind-1",
+    status: "draft",
+    term: "theory-of-mind",
+    ced: ["3.4.A.1.ii"], groups: ["cognitive-development"],
+    difficulty: 2,
+    stem: "Yosef, 5, hears on the radio that the library is closed today. Then he sees his sister leave with a bag of library books. \"She's going to walk all the way there,\" he tells his father. \"She thinks it's open!\" Yosef's comment best shows",
+    choices: ["animism", "theory of mind", "egocentrism", "object permanence"],
+    answer: 1,
+    choiceRefs: ["animism", "theory-of-mind", "egocentrism", "object-permanence"],
+    hint: "Compare what Yosef knows with what he says his sister thinks.",
+    explanation: "Yosef knows that the library is closed, yet he can predict what his sister will do from her mistaken belief.",
+    feedback: [
+      "Animism is giving thoughts or feelings to things that aren't alive. Yosef is describing the thoughts of a person.",
+      "Correct: he understands that his sister believes something different from what he knows to be true.",
+      "Egocentrism would lead him to assume that she knows what he knows. Yosef realizes that she doesn't.",
+      "Object permanence is knowing that things exist when they are out of sight. His comment is about her belief, not about whether the library exists."
+    ]
+  },
+  {
+    id: "q-concrete-operational-stage-1",
+    status: "draft",
+    term: "concrete-operational-stage",
+    ced: ["3.4.A.1.iii"], groups: ["cognitive-development"],
+    difficulty: 3,
+    stem: "Quinn sorts her rocks by size and then by color, and she knows that spreading them out doesn't change how many she has. Her uncle says, \"Suppose that rocks could float. How would we build things?\" Quinn frowns. \"But rocks sink,\" she says. Which of Piaget's stages is she most likely in?",
+    choices: ["Concrete operational", "Preoperational", "Sensorimotor", "Formal operational"],
+    answer: 0,
+    choiceRefs: ["concrete-operational-stage", "preoperational-stage", "sensorimotor-stage", "formal-operational-stage"],
+    hint: "Compare how she handles the real rocks with how she handles her uncle's question.",
+    explanation: "Quinn sorts and conserves number, so her thinking about real things is logical. She gets stuck when she is asked to reason from something that isn't true.",
+    feedback: [
+      "Correct: she is logical about real rocks, but she can't yet reason about a situation that isn't real.",
+      "In the preoperational stage, a child would likely think that spreading the rocks out makes more of them.",
+      "In the sensorimotor stage, babies learn through their senses and actions, before they can talk about or sort things this way.",
+      "In the formal operational stage, she could accept the made-up idea and reason about what would follow from it."
+    ]
+  },
+  {
+    id: "q-systematic-thinking-1",
+    status: "draft",
+    term: "systematic-thinking",
+    ced: ["3.4.A.1.iii", "3.4.A.1.iv", "0.3"], groups: ["cognitive-development", "experimental-design"],
+    difficulty: 3,
+    stem: "Jairo wants to know what makes a toy car roll farther: a steeper ramp, a heavier car, or bigger wheels. Which plan best shows systematic thinking?",
+    choices: [
+      "Imagine how far the car would roll if it had no weight at all",
+      "Pick the biggest wheels, because they worked well on another toy",
+      "Change all three at once, and then see whether the car goes farther",
+      "Change one of the three, keep the others the same, and repeat for each"
+    ],
+    answer: 3,
+    choiceRefs: ["hypothetical-thinking", "heuristics", "confounding-variable", "systematic-thinking"],
+    hint: "After each trial, would Jairo know exactly why the distance changed?",
+    explanation: "Systematic thinking works through every possibility in an orderly way. Changing only one thing at a time shows Jairo which of the three matters.",
+    feedback: [
+      "This is hypothetical thinking. It explores a \"what if\" but doesn't work through the real possibilities.",
+      "This is a quick shortcut based on past experience. He would never test the ramp or the weight.",
+      "If all three change together, he can't tell which one made the difference. They are confounded.",
+      "Correct: testing one possibility at a time lets him see what each change does."
+    ]
+  },
+  {
+    id: "q-formal-operational-stage-1",
+    status: "draft",
+    term: "formal-operational-stage",
+    ced: ["3.4.A.1.iv"], groups: ["cognitive-development"],
+    difficulty: 4,
+    stem: "Marta, 45, is an expert mechanic who reasons logically about any engine in front of her. She has little interest in \"what if\" questions and finds them hard to answer. Her son says, \"By Piaget's theory, every adult is in the formal operational stage, so you are too.\" Which of the following best evaluates his claim?",
+    choices: [
+      "He is right, because Piaget thought that everyone reaches that stage by age 12.",
+      "He is wrong, because Piaget thought that some people never reach that stage.",
+      "He is right, because logical thinking about real things begins in that stage.",
+      "He is wrong, because logical thinking begins only in the stage after that one."
+    ],
+    answer: 1,
+    choiceRefs: ["formal-operational-stage", "formal-operational-stage", "concrete-operational-stage", null],
+    hint: "Recall what Piaget said about how many people get to his last stage, and what new kind of thinking it brings.",
+    explanation: "The son assumes that all adults reach the final stage. Piaget didn't think so, and Marta's skill with real engines shows concrete logic, not hypothetical thinking.",
+    feedback: [
+      "Age 12 is about when the stage can begin. Piaget didn't claim that everyone reaches it.",
+      "Correct: Piaget proposed that not everyone achieves formal operational thinking, so age alone doesn't settle it.",
+      "Logical thinking about real things, such as engines, begins in the concrete operational stage.",
+      "There is no stage after formal operations in Piaget's theory, and logical thinking about real things begins before it."
+    ]
+  },
+  {
+    id: "q-abstract-thinking-1",
+    status: "draft",
+    term: "abstract-thinking",
+    ced: ["3.4.A.1.iv"], groups: ["cognitive-development"],
+    difficulty: 3,
+    stem: "Shreya and her friends spend lunch discussing what loyalty really is, how it differs from honesty, and which of the two matters more. A few years ago, they would have said only that loyalty means \"being nice to your friends.\" Their conversation best illustrates",
+    choices: ["hypothetical thinking", "systematic thinking", "abstract thinking", "egocentrism"],
+    answer: 2,
+    choiceRefs: ["hypothetical-thinking", "systematic-thinking", "abstract-thinking", "egocentrism"],
+    hint: "Think about what kind of thing loyalty and honesty are.",
+    explanation: "The friends are reasoning about loyalty and honesty themselves, not about objects or an imagined situation.",
+    feedback: [
+      "Hypothetical thinking starts from a \"what if\" that may not be real. The friends are discussing what ideas mean.",
+      "Systematic thinking is testing possibilities one at a time to solve a problem. The friends aren't running any tests.",
+      "Correct: loyalty and honesty are ideas that can't be seen or touched, and the friends can compare them as ideas.",
+      "Egocentrism is trouble seeing another person's point of view. Nothing here shows a friend failing to do that."
+    ]
+  },
+  {
+    id: "q-hypothetical-thinking-1",
+    status: "draft",
+    term: "hypothetical-thinking",
+    ced: ["3.4.A.1.iv"], groups: ["cognitive-development"],
+    difficulty: 3,
+    stem: "Dr. Leclerc is choosing one question for an interview that will measure teenagers' hypothetical thinking. Which question should she use?",
+    choices: [
+      "\"What is the difference between justice and revenge?\"",
+      "\"Which of these three switches turns on the light?\"",
+      "\"If 8 + 5 = 13, what does 13 - 5 equal?\"",
+      "\"If gravity were half as strong, how would basketball change?\""
+    ],
+    answer: 3,
+    choiceRefs: ["abstract-thinking", "systematic-thinking", "reversibility", "hypothetical-thinking"],
+    hint: "The word \"if\" isn't enough. Think about what a teenager would have to do mentally to answer each question.",
+    explanation: "Gravity isn't half as strong, so the question can be answered only by reasoning from an imagined possibility.",
+    feedback: [
+      "This would measure abstract thinking: it asks about the meaning of ideas, not about an imagined situation.",
+      "This would measure systematic thinking: the way to answer is to test the switches one at a time.",
+      "This has an \"if,\" but the fact is real. Undoing the addition takes reversibility, which younger children can manage.",
+      "Correct: to answer, a teenager has to accept a situation that isn't real and reason about what would follow."
+    ]
+  },
+  {
+    id: "q-scaffolding-1",
+    status: "draft",
+    term: "scaffolding",
+    ced: ["3.4.A.2"], groups: ["cognitive-development"],
+    difficulty: 3,
+    stem: "The first time they bake bread, Otis measures and kneads alongside his granddaughter. The next week, he only reminds her of each step. By the fourth week, he sits nearby and speaks up only when she is stuck. Otis's changing role best illustrates",
+    choices: ["the zone of proximal development", "maturation", "accommodation", "scaffolding"],
+    answer: 3,
+    choiceRefs: ["zone-of-proximal-development", "maturation", "accommodation-schema", "scaffolding"],
+    hint: "Follow what Otis does from week to week, rather than what his granddaughter can do.",
+    explanation: "Otis's help shrinks as his granddaughter's skill grows: first working beside her, then reminding, and finally just standing by.",
+    feedback: [
+      "The zone of proximal development is the range of tasks she can do with help but not alone. The question is about Otis's help.",
+      "Maturation is biological growth that unfolds largely regardless of experience. She improves here through practice with help.",
+      "Accommodation is changing a schema to fit new information. That would describe a change in her thinking, not in what Otis does.",
+      "Correct: he gives a lot of support at first and takes it away as she becomes able to bake on her own."
+    ]
+  },
+  {
+    id: "q-zone-of-proximal-development-1",
+    status: "draft",
+    term: "zone-of-proximal-development",
+    ced: ["3.4.A.2"], groups: ["cognitive-development"],
+    difficulty: 3,
+    stem: "Ms. Yeboah gave Remy ten puzzles at each of four levels to do alone, and later ten more at each level with hints. The number he solved:\nLevel 1: 10 alone, 10 with hints\nLevel 2: 9 alone, 10 with hints\nLevel 3: 2 alone, 9 with hints\nLevel 4: 0 alone, 1 with hints\nBased on Vygotsky's zone of proximal development, which level should she use to teach him?",
+    choices: ["Level 1", "Level 2", "Level 3", "Level 4"],
+    answer: 2,
+    choiceRefs: [null, null, "zone-of-proximal-development", null],
+    shuffle: false,
+    hint: "Look for the level where hints change the result the most.",
+    explanation: "The zone of proximal development covers what a learner can't yet do alone but can do with help. For Remy, that is Level 3: 2 solved alone and 9 with hints.",
+    feedback: [
+      "Remy solves all ten of these alone, so there is nothing for him to learn with help.",
+      "Remy already solves nine of these alone, so this level is almost entirely within what he can do by himself.",
+      "Correct: he solves only two alone but nine with hints, so this is where help makes the most difference.",
+      "Even with hints, Remy solves only one of these. They are still beyond his reach."
+    ]
+  },
+  {
+    id: "q-crystallized-intelligence-1",
+    status: "draft",
+    term: "crystallized-intelligence",
+    ced: ["3.4.A.3"], groups: ["cognitive-development"],
+    difficulty: 3,
+    stem: "Magnus, a healthy 75-year-old, will take four tests that he also took when he was 25. Based on what is known about crystallized and fluid intelligence, on which test is he most likely to match or beat his earlier score?",
+    choices: [
+      "Solving new kinds of logic puzzles in a short time",
+      "Pressing a button as soon as a light comes on",
+      "Explaining the meanings of uncommon words",
+      "Finding the rules behind unfamiliar patterns"
+    ],
+    answer: 2,
+    choiceRefs: ["fluid-intelligence", "adulthood", "crystallized-intelligence", "fluid-intelligence"],
+    hint: "Ask which test rewards what he has picked up over 50 years.",
+    explanation: "Fifty more years of reading and conversation have added to his store of knowledge. The other tests depend on quick responses or on reasoning about something new.",
+    feedback: [
+      "New puzzles with a time limit take quick reasoning, or fluid intelligence, which tends to decline with age.",
+      "This measures reaction time, which tends to slow in later adulthood.",
+      "Correct: word knowledge is part of crystallized intelligence, which tends to stay stable or grow through adulthood.",
+      "Finding rules in new material takes fluid intelligence, which tends to decline with age."
+    ]
+  },
+  {
+    id: "q-fluid-intelligence-1",
+    status: "draft",
+    term: "fluid-intelligence",
+    ced: ["3.4.A.3"], groups: ["cognitive-development"],
+    difficulty: 4,
+    stem: "Dr. Watanabe followed a group of adults for decades, giving them two tests every ten years. Based on the graph, which test most likely measured fluid intelligence, and what might it have asked people to do?",
+    figure: {
+      type: "line",
+      title: "Average scores on two tests, ages 30 to 80",
+      alt: "Line graph from age 30 to age 80. Test X rises slowly from 50 to 60 by age 60 and stays there. Test Y falls from 60 to 35.",
+      x: { label: "Age (years)", min: 30, max: 80, step: 10 },
+      y: { label: "Average score", min: 0, max: 80, step: 20 },
+      series: [
+        { name: "Test X", points: [[30, 50], [40, 54], [50, 58], [60, 60], [70, 60], [80, 60]] },
+        { name: "Test Y", points: [[30, 60], [40, 57], [50, 53], [60, 48], [70, 42], [80, 35]] }
+      ]
+    },
+    choices: [
+      "Test X, to work out the rule in a new pattern",
+      "Test Y, to work out the rule in a new pattern",
+      "Test Y, to explain what a list of words means",
+      "Test X, to explain what a list of words means"
+    ],
+    answer: 1,
+    choiceRefs: ["fluid-intelligence", "fluid-intelligence", "crystallized-intelligence", "crystallized-intelligence"],
+    hint: "Take it in two steps: first the line that fits, and then the task that fits.",
+    explanation: "Fluid intelligence tends to decline with age, as Test Y's scores do. It is used to solve unfamiliar problems, such as finding the rule in a new pattern.",
+    feedback: [
+      "The task fits fluid intelligence, but Test X's scores rise from 50 to 60. Fluid intelligence tends to decline.",
+      "Correct: Test Y falls from 60 to 35, and reasoning about new problems is the ability that tends to decline.",
+      "Test Y does show the decline expected of fluid intelligence, but explaining words draws on stored knowledge, which is crystallized.",
+      "Test X's slow rise and a word task both fit crystallized intelligence, not fluid intelligence."
+    ]
+  },
+  {
+    id: "q-dementia-1",
+    status: "draft",
+    term: "dementia",
+    ced: ["3.4.A.3"], groups: ["cognitive-development"],
+    difficulty: 3,
+    stem: "Over two years, Lionel, 79, has gone from forgetting a few names to losing track of conversations, paying the same bills twice, and forgetting how to use his stove. He has had no injury, and he now needs help with meals and money. Which of the following best explains these changes?",
+    choices: ["Normal aging", "Encoding failure", "Retrograde amnesia", "Dementia"],
+    answer: 3,
+    choiceRefs: ["adulthood", "encoding-failure", "retrograde-amnesia", "dementia"],
+    hint: "Consider how much the changes affect what he can do each day.",
+    explanation: "Lionel's trouble goes well beyond a few lost names. It involves several thinking abilities, keeps getting worse, and interferes with everyday tasks.",
+    feedback: [
+      "Normal aging can bring slower reactions and a few forgotten names. It doesn't take away the ability to handle meals and money.",
+      "Encoding failure means that something never got into memory in the first place. Lionel used his stove for years, so he had learned it.",
+      "Retrograde amnesia is loss of memories from before an event such as an injury. Lionel had no injury, and his problems keep growing.",
+      "Correct: his memory and thinking have declined so much that he can't manage daily life on his own."
+    ]
+  },
+  // language
+  {
+    id: "q-language-1",
+    status: "draft",
+    term: "language",
+    ced: ["3.5.A.1"], groups: ["language"],
+    difficulty: 5,
+    stem: "Dr. Ansah studies a group of meerkats that use one call to warn of hawks and another to warn of snakes. Which additional finding would be the best evidence that their calls form a language?",
+    choices: [
+      "They combine the calls in new ways to express new ideas.",
+      "They use calls that sound nothing like hawks or snakes.",
+      "They make the calls correctly without ever being taught.",
+      "They all respond to each call in the same way."
+    ],
+    answer: 0,
+    choiceRefs: ["language", null, "instinct", null],
+    hint: "Several of these are true of human language. Look for what a fixed set of signals could never do.",
+    explanation: "Shared, arbitrary signals are part of language, but many animals have those. What sets language apart is that its parts can be combined to express an unlimited number of ideas.",
+    feedback: [
+      "Correct: a language is generative. Its symbols can be combined by rules into messages that no one has produced before.",
+      "The symbols in a language are arbitrary, but simple signals can be arbitrary too. A set of fixed calls still can't express new ideas.",
+      "Unlearned calls would look more like an instinct. People have to learn the words and rules of their language.",
+      "A language does have shared meanings, but so do simple signals. Sharing two fixed warnings isn't enough."
+    ]
+  },
+  {
+    id: "q-phoneme-1",
+    status: "draft",
+    term: "phoneme",
+    ced: ["3.5.A.1"], groups: ["language"],
+    difficulty: 4,
+    stem: "Ms. Lindgren asks her first graders to clap once for each phoneme in a word that she says aloud. For which word should they clap three times?",
+    choices: ["banana", "box", "ship", "unhelpful"],
+    answer: 2,
+    choiceRefs: [null, null, "phoneme", "morpheme"],
+    hint: "Say each word slowly, and count what you hear rather than what you see.",
+    explanation: "Phonemes are units of sound, not letters, syllables, or parts with meaning. \"Ship\" is spelled with four letters but has only three sounds.",
+    feedback: [
+      "\"Banana\" has three syllables, but each syllable has two sounds, for a total of six.",
+      "\"Box\" has three letters but four sounds: \"b,\" \"o,\" \"k,\" and \"s.\" The letter \"x\" stands for two sounds.",
+      "Correct: \"ship\" has three sounds: \"sh,\" \"i,\" and \"p.\" The letters \"sh\" stand for a single sound.",
+      "\"Unhelpful\" has three morphemes (\"un-,\" \"help,\" and \"-ful\"), which are units of meaning. It has many more than three sounds."
+    ]
+  },
+  {
+    id: "q-morpheme-1",
+    status: "draft",
+    term: "morpheme",
+    ced: ["3.5.A.1"], groups: ["language"],
+    difficulty: 5,
+    stem: "Keiko writes the word \"pen.\" First, she adds a letter to make \"pens.\" Then she goes back to \"pen\" and changes a letter to make \"ten.\" Which statement about her two changes is most accurate?",
+    choices: [
+      "Only the second adds a morpheme, because \"ten\" is a new word.",
+      "Only the first adds a morpheme, because \"-s\" carries meaning.",
+      "Both add a morpheme, because both change the word's meaning.",
+      "Neither adds a morpheme, because each changes only one sound."
+    ],
+    answer: 1,
+    choiceRefs: ["phoneme", "morpheme", "phoneme", "phoneme"],
+    hint: "Count the parts of each new word that have a meaning of their own.",
+    explanation: "\"Pens\" has two meaningful parts, \"pen\" and \"-s.\" Changing \"p\" to \"t\" swaps one sound for another, and the result still has one meaningful part.",
+    feedback: [
+      "\"Ten\" is a new word, but it is still a single unit of meaning, like \"pen.\" She swapped one phoneme for another.",
+      "Correct: \"-s\" means more than one, so \"pens\" has two morphemes. \"Ten\" still has just one.",
+      "Both change the meaning, but \"ten\" doesn't have an added part. Swapping a phoneme can change meaning without adding a morpheme.",
+      "A morpheme can be as short as one sound. The \"-s\" in \"pens\" carries its own meaning: more than one."
+    ]
+  },
+  {
+    id: "q-semantics-1",
+    status: "draft",
+    term: "semantics",
+    ced: ["3.5.A.1"], groups: ["language"],
+    difficulty: 2,
+    stem: "Sana, who is learning English, gets a text from her roommate: \"I'm going to run a bath.\" Sana recognizes every word, and she can tell that the sentence is in the right order. But she wonders why anyone would jog through a bathtub. Which part of English is giving her trouble?",
+    choices: ["Phonemes", "Word endings", "Syntax", "Semantics"],
+    answer: 3,
+    choiceRefs: ["phoneme", "morpheme", "syntax", "semantics"],
+    hint: "Figure out what she misunderstood: the sounds, the order, or the meaning.",
+    explanation: "\"Run\" can mean to jog or to fill with water. Sana has the words and their order right but gets the wrong meaning in this sentence.",
+    feedback: [
+      "Phonemes are the sounds of a language. Sana is reading a text, and she has no trouble recognizing the words.",
+      "Endings such as \"-s\" and \"-ed\" are morphemes that add meaning. The word that confuses Sana, \"run,\" has no ending here.",
+      "Syntax is the rules for ordering words. Sana can tell that the words are in the right order.",
+      "Correct: she has chosen the wrong meaning of \"run\" for this sentence."
+    ]
+  },
+  {
+    id: "q-grammar-1",
+    status: "draft",
+    term: "grammar",
+    ced: ["3.5.A.1"], groups: ["language"],
+    difficulty: 4,
+    stem: "Valentin's talking robot knows thousands of English words, but its sentences have three kinds of mistakes: words in the wrong order (\"Ball the red\"), wrong verb endings (\"They runs\"), and meanings that don't fit (\"The soup is tall\"). Which of the following covers everything that the robot needs to learn?",
+    choices: ["Grammar", "Syntax", "Phonemes", "Semantics"],
+    answer: 0,
+    choiceRefs: ["grammar", "syntax", "phoneme", "semantics"],
+    hint: "Check each choice against all three kinds of mistakes, not just one.",
+    explanation: "The robot breaks rules of order, word form, and meaning. Only one choice is broad enough to include them all.",
+    feedback: [
+      "Correct: grammar is the whole system of rules, including the ones for word order, word forms, and meaning.",
+      "Syntax would fix \"Ball the red,\" since it covers how words are ordered. It wouldn't tell the robot that soup can't be tall.",
+      "Phonemes are a language's sounds. None of the mistakes is about how the robot pronounces its words.",
+      "Semantics would fix \"The soup is tall,\" since it covers meaning. It wouldn't put \"Ball the red\" in the right order."
+    ]
+  },
+  {
+    id: "q-syntax-1",
+    status: "draft",
+    term: "syntax",
+    ced: ["3.5.A.1", "0.3"], groups: ["language", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Karimi wants to know whether 2-year-olds can use syntax to understand a sentence. Each child will hear one of two sentences and point to the picture that matches it. Which pair of sentences would best test this?",
+    choices: [
+      "\"The duck pushes the hen\" and \"The hen pushes the duck\"",
+      "\"The duck pushes the hen\" and \"The duck pushes the pen\"",
+      "\"The duck pushes the hen\" and \"The duck pushes the hens\"",
+      "\"The duck pushes the hen\" and \"The duck washes the hen\""
+    ],
+    answer: 0,
+    choiceRefs: ["syntax", "phoneme", "morpheme", "semantics"],
+    hint: "In the best pair, a child who knew only the individual words would have to guess.",
+    explanation: "To test syntax, the sentences should differ in word order and nothing else. The first and second sentences use the same words but swap who is pushing whom.",
+    feedback: [
+      "Correct: both sentences have exactly the same words, so only word order can tell a child which picture is right.",
+      "These differ in one phoneme, so this would test whether a child can hear the difference between \"hen\" and \"pen.\"",
+      "These differ in one morpheme, so this would test whether a child knows that \"-s\" means more than one.",
+      "Here one word is replaced, so a child could choose the picture from the meaning of \"pushes\" or \"washes\" alone."
+    ]
+  },
+  {
+    id: "q-nonverbal-manual-gesture-1",
+    status: "draft",
+    term: "nonverbal-manual-gesture",
+    ced: ["3.5.B.1"], groups: ["language"],
+    difficulty: 1,
+    stem: "Teodor, 11 months, doesn't say any words yet. When he wants his cup, he looks at his father and opens and closes his hand toward it until his father passes it to him. Teodor is using",
+    choices: ["the one-word stage", "the rooting reflex", "babbling", "a nonverbal manual gesture"],
+    answer: 3,
+    choiceRefs: ["one-word-stage", "rooting-reflex", "babbling", "nonverbal-manual-gesture"],
+    hint: "Notice which part of his body is sending the message.",
+    explanation: "Teodor looks at his father and moves his hand to ask for the cup. Babies communicate this way before they can talk.",
+    feedback: [
+      "In the one-word stage, he would say something like \"Cup!\" Teodor doesn't have any words yet.",
+      "The rooting reflex is a newborn's automatic turn toward a touch on the cheek. Teodor is asking for something on purpose.",
+      "Babbling is making strings of sounds, such as \"ba-ba-ba.\" Teodor is using his hand, not his voice.",
+      "Correct: he gets his message across with a hand movement, before he has any words."
+    ]
+  },
+  {
+    id: "q-cooing-1",
+    status: "draft",
+    term: "cooing",
+    ced: ["3.5.B.1"], groups: ["language"],
+    difficulty: 1,
+    stem: "Cora, 3 months old, lies on a blanket and looks up at her father. \"Aaah,\" she says softly, and then \"ooooh.\" Her sounds have no consonants in them. Cora's sounds are an example of",
+    choices: ["overgeneralization of language rules", "telegraphic speech", "cooing", "babbling"],
+    answer: 2,
+    choiceRefs: ["overgeneralization-of-language-rules", "telegraphic-speech", "cooing", "babbling"],
+    hint: "The detail about consonants matters.",
+    explanation: "Cora is making only soft vowel sounds, the earliest of the speech-like sounds that babies make.",
+    feedback: [
+      "Overgeneralization is using a grammar rule on an exception, as in \"foots.\" Cora isn't using words or rules yet.",
+      "Telegraphic speech is short phrases such as \"want milk,\" which come at around age 2.",
+      "Correct: soft, drawn-out vowel sounds are typical of the first months, before babies add consonants.",
+      "Babbling joins consonants and vowels, as in \"ba-ba-ba.\" Cora is making only vowel sounds."
+    ]
+  },
+  {
+    id: "q-babbling-1",
+    status: "draft",
+    term: "babbling",
+    ced: ["3.5.B.1"], groups: ["language"],
+    difficulty: 3,
+    stem: "Eliana, 8 months, says \"ma-ma-ma\" to her mother, to the ceiling fan, to her spoon, and to an empty room. Her mother is thrilled and tells everyone that Eliana has said her first word. Eliana's sounds are better described as",
+    choices: ["cooing", "the one-word stage", "overgeneralization of language rules", "babbling"],
+    answer: 3,
+    choiceRefs: ["cooing", "one-word-stage", "overgeneralization-of-language-rules", "babbling"],
+    hint: "Consider whether the sound means anything to Eliana.",
+    explanation: "Eliana says \"ma-ma-ma\" to everything and to nothing at all. She is practicing the sounds of speech, not naming her mother.",
+    feedback: [
+      "Cooing is made up of soft vowel sounds, such as \"ooo.\" Eliana's sounds include the consonant \"m.\"",
+      "In the one-word stage, a word has a meaning. She would say \"mama\" for her mother and not to an empty room.",
+      "This is using a grammar rule on words that are exceptions, as in \"mouses.\" It isn't using one sound for many things.",
+      "Correct: she repeats a consonant-vowel sound no matter what is around her, so it doesn't yet mean anything."
+    ]
+  },
+  {
+    id: "q-one-word-stage-1",
+    status: "draft",
+    term: "one-word-stage",
+    ced: ["3.5.B.1"], groups: ["language"],
+    difficulty: 1,
+    stem: "Dr. Aydin's team wrote down what four young children said during a visit to the lab:\nChild A: \"Ga-ga-ga\" (to a blanket, a chair, and the wall)\nChild B: \"Ooooh\" and \"aaah\" (while looking at a light)\nChild C: \"Juice!\" (reaching for a cup) and \"Shoe!\" (holding up a bare foot)\nChild D: \"Doggie go out\" (watching a dog leave)\nWhich child is most likely in the one-word stage?",
+    choices: ["Child A", "Child B", "Child C", "Child D"],
+    answer: 2,
+    choiceRefs: ["babbling", "cooing", "one-word-stage", "telegraphic-speech"],
+    shuffle: false,
+    hint: "Rule out the children whose sounds don't mean anything, and then compare the two who are left.",
+    explanation: "Child C says one meaningful word at a time, and the situation shows that each one stands for a whole request.",
+    feedback: [
+      "Child A is babbling: repeating a consonant-vowel sound that doesn't stand for anything.",
+      "Child B is cooing: making soft vowel sounds, the earliest of these stages.",
+      "Correct: each single word does the work of a sentence, such as \"I want juice\" and \"Put on my shoe.\"",
+      "Child D is using telegraphic speech: a short phrase of key words, with the small words left out."
+    ]
+  },
+  {
+    id: "q-telegraphic-speech-1",
+    status: "draft",
+    term: "telegraphic-speech",
+    ced: ["3.5.B.1"], groups: ["language"],
+    difficulty: 2,
+    stem: "Dov, 2, has recently begun to use telegraphic speech. He wants his sister to roll a ball to him. What is he most likely to say?",
+    choices: ["\"Ball!\"", "\"Sissy, can you roll the ball to me?\"", "\"Sissy roll ball.\"", "\"Ba-ba-ba.\""],
+    answer: 2,
+    choiceRefs: ["one-word-stage", null, "telegraphic-speech", "babbling"],
+    hint: "Think of a message in which every extra word costs money.",
+    explanation: "In telegraphic speech, children put together the words that matter most. \"Sissy roll ball\" gives his meaning without any of the small words.",
+    feedback: [
+      "A single word that stands for a whole request belongs to the one-word stage, which comes just before this one.",
+      "This is a complete sentence with all of its small words, which usually comes later in childhood.",
+      "Correct: he uses the key noun and verb words and leaves out small ones such as \"the,\" \"to,\" and \"me.\"",
+      "This is babbling, a string of sounds without meaning, which begins in the first year."
+    ]
+  },
+  {
+    id: "q-overgeneralization-of-language-rules-1",
+    status: "draft",
+    term: "overgeneralization-of-language-rules",
+    ced: ["3.5.B.1"], groups: ["language"],
+    difficulty: 3,
+    stem: "When she was 2, Nia said \"mice\" and \"broke.\" Now she is 3, and she often says \"mouses\" and \"breaked\" instead. Which of the following best explains the change?",
+    choices: [
+      "She has gone back to telegraphic speech and is dropping the small words.",
+      "She has lost her understanding of what these two words mean.",
+      "She has learned some rules and is using them on words that are exceptions.",
+      "She has passed the critical period for learning the forms of these words."
+    ],
+    answer: 2,
+    choiceRefs: ["telegraphic-speech", "semantics", "overgeneralization-of-language-rules", "critical-period"],
+    hint: "Look at the endings she has added, and think about where she got them.",
+    explanation: "At 2, Nia repeated words as she heard them. Now she knows the patterns for plurals and the past tense, so she adds \"-s\" and \"-ed\" even to words that don't follow them.",
+    feedback: [
+      "Telegraphic speech leaves out small words, as in \"mouse run.\" Nia is adding endings, not leaving out words.",
+      "Her meaning is still clear: more than one mouse, and something that broke. Only the forms of the words are wrong.",
+      "Correct: she has picked up that \"-s\" makes plurals and \"-ed\" makes the past tense, and she applies both too widely.",
+      "Language learning continues well past age 3, and children normally go on to learn these forms."
+    ]
   }
 ];
