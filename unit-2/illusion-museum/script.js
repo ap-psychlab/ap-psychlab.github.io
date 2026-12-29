@@ -43,6 +43,8 @@
                            rotunda, the button's words, the moonlight on the Traveler's cape
      engine/save.js        progress saved on the device and brought back, links to an exhibit, starting over
      engine/sound.js       every sound (made with Web Audio), and what is heard where
+     engine/listen.js      the listening stand: a list of a room's sounds, opened from one spot, and going on
+                           from one to the next
      engine/bar.js         the buttons along the top (warp, night, fox, sound, full screen, menu) and the menu
      engine/sampler.js     the colour sampler: a loupe showing the real colour of the pixel under
                            the pointer, for exhibits that ask (ctx.sampler)
@@ -132,8 +134,8 @@
   $('reloadBtn').addEventListener('click', function () { location.reload(); });
 
   /* ---------- Can this device draw it? ---------- */
-  var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'puzzles', 'time', 'save', 'sound', 'bar', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
-  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.dial || !M.paths || !M.engine ||
+  var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'puzzles', 'time', 'save', 'sound', 'listen', 'bar', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
+  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.dial || !M.paths || !M.player || !M.engine ||
     PARTS.some(function (p) { return !M.engine.parts[p]; })) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
     return;
@@ -246,6 +248,7 @@
     E.showSkips(reduced);
     E.showRings();
     setPrompt(findTarget());
+    if (E.tell && !E.seq) { if (UI && UI.announce) UI.announce(E.tell + (E.promptKey ? ' Press E: ' + E.promptKey + '.' : '')); E.tell = ''; }   // where she has just arrived, and what E does there, for a screen reader
     E.stepBar();
     if (E.mode === 'walk' && E.clock - visitAt > 0.25) { visitAt = E.clock; var at = E.place.at(), vr = roomAt(at); if (vr) visited.add(vr.id); E.sunFor(vr); E.skyFor(vr || roomAt(at, true)); }
     // the lamps' fades and the sky light's easing take the time that has passed when the next frame is drawn (draw());
@@ -449,6 +452,7 @@
       holdBar: function (on) { if (E.open && E.open.def === job.def) E.holdBar(on); },
       cut: function (fn) { return E.cut(fn); },
       sfx: function (name, n) { E.sfx(name, n); },
+      listen: function () { return E.openStand(room.id); },
       announce: function (text) { if (UI && UI.announce) UI.announce(text); },
       sampler: E.sampler
     };

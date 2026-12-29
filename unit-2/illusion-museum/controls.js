@@ -5,6 +5,7 @@
    icon(name)              the icon's markup, 24 × 24 in the text's color; sized by .vi (style.css)
    iconFor(label)          the name of the icon a view or a button has, by its label, or null: a label that isn't in
                            LABELS shows as words
+   button(name, label, fn) a button that shows only the icon name, named label
    play(on, word, fn)      a button that shows Pause while on, or the icon for starting, named word ("Turn")
    playing(button, on)     changes it (the button may be missing)
    next(label, fn)         a button for one step by hand ("Next picture")
@@ -26,6 +27,8 @@
   if (!M) return;
 
   var ICONS = {
+    hear: '<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+    prev: '<path d="M19 5v14L9 12z" fill="currentColor"/><path d="M5 5v14"/>',
     see: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>',
     camera: '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M21.5 5 17.5 8l4 3z" fill="currentColor"/><path d="M6 19.5h12" stroke-width="1.75"/><path d="M1.5 19.5 7 16.25v6.5z" stroke="none" fill="currentColor"/><path d="M22.5 19.5 17 16.25v6.5z" stroke="none" fill="currentColor"/>',
     above: '<path d="M12 2.5 20 7v10l-8 4.5L4 17V7z"/><path d="M4 7l8 4.5L20 7"/><path d="M12 11.5v10"/><path d="M12 2.5 20 7l-8 4.5L4 7z" fill="currentColor"/>',
@@ -41,7 +44,7 @@
     goal: '<path d="M5 21.5V3.5"/><path d="M5 4h14l-3.5 4.5L19 13H5"/>'
   };
   var LABELS = {
-    'See it': 'see', 'Move the camera': 'camera', 'From above': 'above', 'From the side': 'side', 'Side by side': 'both', 'Eye level': 'level',
+    'See it': 'see', 'Hear it': 'hear', 'Move the camera': 'camera', 'From above': 'above', 'From the side': 'side', 'Side by side': 'both', 'Eye level': 'level',
     'Pause': 'pause', 'Next picture': 'next', 'Next step': 'next', 'Next lamp': 'next', 'Back': 'back'
   };
   var MARKED = new RegExp('\\b(' + Object.keys(LABELS).join('|') + ')\\b');
@@ -111,5 +114,5 @@
     return out;
   }
 
-  M.controls = { icon: icon, iconFor: iconFor, play: play, playing: playing, next: next, opens: opens, say: say, speed: speed, close: close, mark: mark };
+  M.controls = { button: button, icon: icon, iconFor: iconFor, play: play, playing: playing, next: next, opens: opens, say: say, speed: speed, close: close, mark: mark };
 })();

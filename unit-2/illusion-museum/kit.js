@@ -118,7 +118,7 @@
  *   (threshold: how deep a threshold to lay before its entry wall, as such a parent lays none;
  *   its portal then belongs at the threshold's near edge).
  *
- * THE ROUND ROOM — ctx.kit.round() builds a round, domed, lamp-lit room (Depth's annex) from its entry's
+ * THE ROUND ROOM — ctx.kit.round() builds a round, domed, lamp-lit room (Depth's annex, the auditory room) from its entry's
  *   round (registry.js, ROOM): a drum with round-topped openings cut in it, a slabbed floor, eight pilasters
  *   with sconces, a whole coffered dome with a rib from each pilaster, and a hanging ring of flames.
  *   Its openings, clockwise from straight ahead (0) as you walk in:
@@ -129,6 +129,8 @@
  *     round.nooks    [{ at, depth }]: a nook 4 m wide and 4.5 m high like a wing's, depth m deep (default 3,
  *            from the wall's face); kit.nookOf() places a pedestal in one of the usual depth
  *     round.blind    [{ at }]: a doorway closed by a slab, nothing behind it
+ *   round.piers: where the pilasters stand, in the same degrees (default: eight, halfway between the eighths);
+ *   round.lamp: { power, range, far }, the hanging lamp's light where the usual one doesn't suit.
  *   Everything that continues an opening starts at the opening's own flat outer face (out, from the middle).
  *   Sizes: ROUND. Lights: one real lamp, the hanging ring's; the sconces' flames are only drawn, and the room's
  *   sky light (ROOM sky) does the rest: four lights is all the engine has.
@@ -676,8 +678,8 @@
       var fg = new THREE.CircleGeometry(R + 0.02, 96); fg.rotateX(-Math.PI / 2); d.add(k.metreUVs(fg), mat.floor, UPRIGHT);
       d.box(0, -0.15, 0, 2 * R, 0.3, 2 * R, null);
 
-      // Pilasters halfway between the openings' edges, a sconce on each, a cornice where the dome springs
-      var piers = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5];
+      // Pilasters between the openings (piers), a sconce on each, a cornice where the dome springs
+      var piers = o.piers || [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5];
       piers.forEach(function (at) {
         var f = d.frame(at), y = 3.4;
         f.wbox(R - 0.18, R + 0.1, -0.45, 0.45, 0, H, mat.stone, { collide: false });
@@ -738,7 +740,8 @@
         var cup = new THREE.CylinderGeometry(0.12, 0.06, 0.1, 8); cup.translate(q3[0], LY + 0.1, q3[2]); d.add(cup, mat.stoneDark, NO);
         var fl2 = new THREE.SphereGeometry(0.07, 8, 6); fl2.scale(1, 1.9, 1); fl2.translate(q3[0], LY + 0.24, q3[2]); d.add(fl2, mat.flame);
       }
-      ctx.lamp({ at: d.toWorld(0, LY, 0).toArray(), power: ROUND.LAMP, range: 2.4 * R, far: 2.8 * R });
+      var lamp = o.lamp || {};
+      ctx.lamp({ at: d.toWorld(0, LY, 0).toArray(), power: lamp.power || ROUND.LAMP, range: lamp.range || 2.4 * R, far: lamp.far || 2.8 * R });
       return wingEnds(ctx.room);
     }
 

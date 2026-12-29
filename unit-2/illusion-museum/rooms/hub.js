@@ -85,7 +85,7 @@
     // shade: the stair casts no shadow (its file says why), so an unseen block behind these doors, the size of the
     // stair's neck ([half its width, its height, its depth]) and no taller than the drum, keeps the sun out of them
     45:  { kind: 'door', w: 2.4, spring: 1.4, to: 'spiral-stair', upper: { y: 6.4, to: 'balcony' }, shade: [1.9, 9.5, 1.8] },
-    135: { kind: 'door', w: 3, spring: 2.5, to: null },
+    135: { kind: 'door', w: 3, spring: 2.5, to: 'auditory' },
     225: { kind: 'door', w: 3, spring: 2.5, to: 'gestalt-garden' },
     315: { kind: 'door', w: 3, spring: 2.5, to: 'attention' }
   };

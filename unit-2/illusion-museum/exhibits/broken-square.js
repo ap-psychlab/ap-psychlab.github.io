@@ -12,7 +12,7 @@
    character stands on RING facing FACING with the camera's default pitch and zoom, so a player
    who never touches the camera can still find it by walking. The square is seen a little above
    the middle of the view (its centre 3° below level from the camera, the camera looking 16° down
-   at the head), so the character never covers it, and it frames the sealed south-east door. */
+   at the head), so the character never covers it, and it frames the auditory room's shut door. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;

@@ -39,7 +39,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   E.fades = fades; E.findTarget = findTarget; E.flat = flat; E.hooksOf = hooksOf;
   E.leaveExhibit = leaveExhibit; E.holdBar = holdBar; E.cut = cut; E.once = once; E.openPlacard = openPlacard; E.openView = openView;
   E.runSeq = runSeq; E.setHint = setHint; E.setPrompt = setPrompt; E.showFor = showFor;
-  E.stepSeq = stepSeq; E.stepView = stepView; E.viewOf = viewOf; E.walking = walking;
+  E.openFrom = openFrom; E.stepSeq = stepSeq; E.stepView = stepView; E.viewOf = viewOf; E.walking = walking;
 
   var RING = { r: 0.75, dy: 1.2 };   // in a ring: within r of its centre on the floor (and dy of its height)
   var LEVER = { r: 1.1 };            // at a lever: within r of its foot on the floor (and dy of its height), unless it gives its own
@@ -177,6 +177,25 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     runSeq(list);
     return true;
   }
+  /* Opening a pedestal from somewhere else than its ring (the listening stand: engine/listen.js), and the next one from
+     there: a short fade straight into its own space. She stays where she stands, so Back brings her there again */
+  function openFrom(s) {
+    if (!s || s.kind !== 'pedestal' || E.seq || (E.open ? !E.viewing : !walking())) return false;
+    closeBubble(false);
+    setPrompt(null);
+    if (E.open) { callHook(E.open, 'leave'); hideViewBar(); }
+    E.mode = 'view'; E.viewing = false;
+    runSeq([fades(TIME.cut, 0, 1), once(function () {
+      if (E.open) endView();
+      E.mode = 'view'; E.open = s; viewI = 0; E.glide = null;
+      seen.add(s.def.id);
+      E.link(s.def.id);
+      if (!buildSpace(s)) { endView(); return; }
+      E.inside = true;
+      beginView();
+    }), fades(TIME.cut, 1, 0)]);
+    return true;
+  }
   // the views take over: See it, the view bar, the exhibit's own controls
   function beginView() {
     E.viewing = true;
@@ -187,6 +206,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     var first = $('viewBtns').querySelector('button');
     if (E.piecesOf(E.open).length || E.open.def.views.length < 2) canvas.focus({ preventScroll: true });
     else if (first) first.focus({ preventScroll: true });
+    E.standFocus();
   }
   function openView(i, instant) {
     var vs = E.open.def.views;
@@ -243,6 +263,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     closeBubble(false);
     callHook(s, 'leave');
     hideViewBar();
+    E.standLeft();
     if (s.kind === 'pedestal' || red) {
       list.push(fades(red ? TIME.cut : TIME.fadeOut, 0, 1));
       list.push(once(function () { E.viewing = false; E.inside = false; endView(); }));
@@ -261,6 +282,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     if (E.pieceI >= 0) E.setPieceFocus(-1);
     E.pieceDrag = null;
     E.link(null); E.explained = null;
+    E.earsOff();
     E.mode = 'walk'; E.open = null; E.viewing = false; E.inside = false; E.glide = null; E.foxVis = 1;
     camera.clearViewOffset();
     if (camera.near !== PLANES[0] || camera.far !== PLANES[1]) { camera.near = PLANES[0]; camera.far = PLANES[1]; camera.updateProjectionMatrix(); }   // a view's deep (setCam())
@@ -278,7 +300,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       THREE: THREE, pal: pal, scene: sc, group: sc, dev: DEV, quality: E.quality, reduced: reducedMotion,
       rng: M.rng(SCENERY_SEED + 1000 + M.seedFor(s.def.id)), frame: M.frame(0), collide: function () {},
       solve: function () { E.solvePuzzle(s); }, isSolved: function () { return E.solved.has(s.def.id); },
-      sampler: E.sampler
+      sampler: E.sampler, sound: E.ear
     };
     sctx.kit = kit.builder(sctx);
     try {
@@ -325,6 +347,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     ctrl.textContent = '';
     callHook(s, 'controls', ctrl);
     ctrl.hidden = !ctrl.children.length;
+    E.standBar(s);
     $('viewBar').hidden = false;
     resetBar();
   }

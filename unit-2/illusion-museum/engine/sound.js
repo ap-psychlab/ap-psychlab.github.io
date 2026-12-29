@@ -11,6 +11,14 @@
    which other parts and exhibits (ctx.sfx) call: "fox" (it starts to speak), "ring" (a bell struck twice, off to one side; n, from −1, the left, to 1: the
    shell game), "shard" (one is taken, or a puzzle's token is found), "notch" (one lands in the
    moon circle, or a token is put in its place; n, how many are in).
+   FOR EXHIBITS (sctx.sound, E.ear): an exhibit's own sounds go straight out, past the museum's echo and its limiter, so what is
+   heard is what the exhibit made. They fade and stop with everything else. While an exhibit you listen to is open (EXHIBIT
+   listen) the hall is silent.
+     .on()        the site's setting          .live()     whether anything can be heard just now
+     .open()      a new way out, { ac, out } (its audio context, and a gain to connect to), or null while not live
+     .close(way)  fades it out and lets it go
+     .ask(fn)     fn() once the player has had the chance to turn sound on: at once if sound is on or they've chosen before
+     .turnOn()    turns the site's sound on    .onChange(fn)   fn(on) when it's turned on or off
    Footsteps, birds and bells also go through an echo (a long one indoors, hardly any outside).
    Day to night, the mix follows E.night, so the birds give way to the crickets as the light goes.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
@@ -37,6 +45,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
     K.out = ac.createGain(); K.out.gain.value = ALL;
     var limit = ac.createDynamicsCompressor(); limit.threshold.value = -12; limit.ratio.value = 6;
     K.out.connect(limit); limit.connect(ac.destination);
+    K.clean = ac.createGain(); K.clean.gain.value = 1; K.clean.connect(ac.destination);   // the exhibits' own (FOR EXHIBITS)
     function buffer(secs, ch, fill) { var b = ac.createBuffer(ch, Math.round(secs * rate), rate); for (var c = 0; c < ch; c++) fill(b.getChannelData(c), c); return b; }
     // noise that falls off toward the high notes, its end eased into its start so that it loops without a seam
     var noise = buffer(6, 1, function (d) {
@@ -138,7 +147,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
       if (!K) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; K = kit(new AC()); }
       clearTimeout(sleep);
       if (K.ac.state !== 'running') K.ac.resume();
-      K.level('out', ALL, 0.08);
+      K.level('out', ALL, 0.08); K.level('clean', 1, 0.03);
       live = true; told = '';
       return true;
     } catch (err) { S = null; return false; }   // no sound on this device
@@ -146,11 +155,38 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
   function rest() {   // fade, then stop the clock of the audio itself
     if (!live) return;
     live = false; foot = null;
-    K.level('out', 0, 0.04);
+    K.level('out', 0, 0.04); K.level('clean', 0, 0.04);
     sleep = setTimeout(function () { if (!live) K.ac.suspend(); }, 260);
   }
   if (S) S.onChange(function (on) { if (on && E.ready && may()) wake(); else if (!on) rest(); });
   if (UI && UI.pause) UI.pause.onChange(function (on) { if (on) rest(); });
+
+  /* ---------- An exhibit's own sounds (FOR EXHIBITS, above) ---------- */
+  var ways = [];
+  E.ear = {
+    on: function () { return !!S && S.on; },
+    live: function () { return live; },
+    open: function () {
+      if (!live) return null;
+      var g = K.ac.createGain(), way = { ac: K.ac, out: g };
+      g.connect(K.clean); ways.push(way);
+      return way;
+    },
+    close: function (way) {
+      var i = ways.indexOf(way);
+      if (i < 0) return;
+      ways.splice(i, 1);
+      way.out.gain.setTargetAtTime(0, way.ac.currentTime, 0.02);
+      setTimeout(function () { way.out.disconnect(); }, 300);
+    },
+    ask: function (fn) {
+      if (!S || !S.ask || S.on) { fn(); return; }
+      S.ask({ title: 'This one is for your ears', text: 'It works best with sound. You can turn sound on or off at any time with the Sound button at the top of the picture.', onAnswer: function (on) { if (on !== null) fn(); } });
+    },
+    turnOn: function () { if (S) S.set(true); },
+    onChange: function (fn) { if (S) S.onChange(fn); }
+  };
+  E.earsOff = function () { ways.slice().forEach(E.ear.close); };
 
   function sfx(name, n) { if (live) K.play[name](K.ac.currentTime + 0.01, n); }
 
@@ -168,10 +204,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
   function stepSound(dt) {
     if (!may()) { rest(); return; }
     if (!live && !wake()) return;
-    var t = K.ac.currentTime, p = place(), night = E.night, apart = E.inside ? 0 : E.mode === 'view' ? 0.6 : 1;
+    var ears = E.mode === 'view' && !!E.open && !!E.open.def.listen;
+    var t = K.ac.currentTime, p = place(), night = E.night, apart = E.inside || ears ? 0 : E.mode === 'view' ? 0.6 : 1;
     // the ones always there, told only when something has changed
     var lv = {
-      hush: MIX.hush * (1 - p.air) * (E.inside ? 0.6 : 1), wind: MIX.wind * p.air * (1 - (1 - NIGHT_WIND) * night) * apart,
+      hush: MIX.hush * (1 - p.air) * (ears ? 0 : E.inside ? 0.6 : 1), wind: MIX.wind * p.air * (1 - (1 - NIGHT_WIND) * night) * apart,
       crickets: MIX.crickets * p.wild * night * apart, grind: E.timeMoving && !E.reducedMotion() ? MIX.grind * near() : 0, echo: 0.5 - 0.42 * p.air
     };
     var key = Object.keys(lv).map(function (n) { return lv[n].toFixed(3); }).join();

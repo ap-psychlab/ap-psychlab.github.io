@@ -5,7 +5,7 @@
  * whatever is registered. A new one is a new file plus one <script> line in index.html, in this
  * order:
  *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, traveler.js, fox.js,
- *   moon.js, directory.js, dial.js, paths.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
+ *   moon.js, directory.js, dial.js, paths.js, player.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
  *   PARTS in script.js), script.js
  * (topics.js, terms.js, ui.js and term-help.js come first: the placards' term help.)
  * (Classic scripts, not ES modules, because pages must work from file://.)
@@ -61,7 +61,7 @@
  *             follows it. floors: true paves its side walls and ceiling like its floor and leaves the
  *             kit's lights out (the wall-walking room: kit.js, WING KIT); with it, gap: [a, b] leaves a
  *             stretch of the hall (metres from the inside of its entry wall) for the room to build itself
- *   round     annexes, instead of bays: { u, r, rise, nooks: [{ at, depth }, …], blind: [{ at }, …] }: a round,
+ *   round     instead of bays: { u, r, rise, nooks: [{ at, depth }, …], blind: [{ at }, …], piers, lamp }: a round,
  *             domed room (kit.js, THE ROUND ROOM): its middle's distance out, its radius, how far the dome
  *             rises above the wall, and what opens off it, each at so many degrees clockwise from straight
  *             ahead as you walk in (180 is the way in, 0 its own sealed doorway). Pedestal exhibits take a
@@ -116,7 +116,10 @@
  *             sight wherever that wall is, while from the garden the deck shows only through the
  *             gate and over the wall). shut: optional, a function saying whether the opening is closed
  *             just now by a door of this room's: while it is, nothing beyond it is drawn from in here (the
- *             painted hall; from the other side the room is still drawn, its door being part of it). A
+ *             painted hall; from the other side the room is still drawn, its door being part of it). closed: optional, the same for a
+ *             door that hides each room from the other (the auditory room's): the door is then a mesh of this room's marked
+ *             userData.between = the other room's id, drawn while either of the two is in sight and
+ *             it's in what shows of it. A
  *             piece of a room that shows only from inside it can say so (userData.inner = true on a mesh): it
  *             isn't drawn while only the room's outside is in sight. A room names only its own way in (the hub names none:
  *             portals: []); a room on its own, reached without an opening, gives []. Left out,
@@ -126,6 +129,9 @@
  *             ids in unseen: [roomId, …], the ones that can't be seen from anywhere in it. Two open
  *             rooms side by side (the garden and the observation deck) name each other there, and
  *             the outer one's portals cover the gate between them and the sky over the wall
+ *   outside   optional: function (eye) for a roofed room that shows over other rooms from only part of an open one: whether its
+ *             outside can be seen with the camera at eye (a THREE.Vector3: read it, don't keep it). While it says no, the room isn't
+ *             drawn for showing over an open room's walls. Runs every frame there: keep it cheap (the auditory room)
  *   inner     optional: names of the kit's materials (kit.js, TEXTURES AND MATERIALS) whose pieces in this room show only from inside it,
  *             beside the flames and glows, so they aren't drawn while only its outside is in sight: for a room whose foot
  *             stands where no open room can see it (the Attention gallery and its annex)
@@ -162,12 +168,12 @@
  *             times a frame.
  *   Room ids so far (the hub's arches and doors name them; a door stays sealed until its room is
  *   registered): hub, balcony, depth, expectations, light-and-color, motion, gestalt-garden,
- *   attention, observation-deck (through the garden's gate); the annexes depth-annex,
+ *   attention, auditory, observation-deck (through the garden's gate); the annexes depth-annex,
  *   expectations-annex, light-and-color-annex and attention-annex (an annex is <its parent's id>-annex and comes 2
  *   after its parent in the directory); passages twisting-hall and spiral-stair; the side room painted-hall.
  *   Directory order: hub 0, balcony 10, spiral-stair 15, depth 20, depth-annex 22, twisting-hall 25,
  *   expectations 30, painted-hall 31, expectations-annex 32, light-and-color 40, light-and-color-annex 42, motion 50,
- *   gestalt-garden 60, observation-deck 62, attention 70, attention-annex 72 (passages and side rooms aren't listed, but their up() and carry() are
+ *   gestalt-garden 60, observation-deck 62, attention 70, attention-annex 72, auditory 80 (passages and side rooms aren't listed, but their up() and carry() are
  *   asked in this order too: Expectations answers for its doorway before its annex does).
  *
  * EXHIBIT — APPSYCH_MUSEUM.exhibit({ … }). Every exhibit is seen the same way: step into its
@@ -221,8 +227,10 @@
  *   without   full size, optional: ids of exhibits in the same room that aren't drawn while it's open, because they'd
  *             stand in its views' way (the Ames window, when you sway far to one side of the hollow dragon). Give it
  *             only with away, so they go and come back in the dark; their shadows, if they cast any, stay
+ *   listen    exhibits you listen to, required for the listening stand to offer it (engine/listen.js): what to expect, in a sentence, never
+ *             how it works; and, if it can't be followed by ear alone, a plain word that says so
  *   views     required: [{ id, label, eye, look, fov, orbit, split }, …]. The first is See it
- *             (labelled "See it"); the others are Reveal it, as buttons in this order:
+ *             (labelled "See it", or "Hear it" where the illusion is a sound); the others are Reveal it, as buttons in this order:
  *               id, label  unique within the exhibit; the button's words ("From above"); a label in controls.js's LABELS
  *                          shows as its icon, with the words beside it while that view is open
  *               eye, look  [x, y, z]: the camera and the point it looks at. World coordinates for
@@ -392,6 +400,7 @@
  *   sctx.reduced() whether to keep still (reduced motion), asked each time
  *   sctx.solve(), sctx.isSolved()   puzzles: as in BUILD CONTEXT
  *   sctx.sampler   the colour sampler, as in BUILD CONTEXT
+ *   sctx.sound     what an exhibit plays its own sounds with (engine/sound.js, FOR EXHIBITS); player.js does the usual things with it
  *
  * BUILD CONTEXT — what build(ctx) gets:
  *   ctx.THREE   the Three.js namespace
@@ -489,6 +498,7 @@
  *   ctx.holdBar(on)  while the exhibit is open: the views' and the placard's buttons are off while on, for something it shows
  *               from beginning to end. Back still leaves
  *   ctx.cut(fn)      while the exhibit is open: a short fade to dark, fn(), and back, for a change of view under reduced motion
+ *   ctx.listen()     opens the listening stand's list of this room's sounds (engine/listen.js)
  *   ctx.sfx(name, n)   one of the museum's own sounds, if sound is on (engine/sound.js, sfx())
  *   ctx.announce(text)   says it to a screen reader
  *
@@ -604,6 +614,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (typeof r.build !== 'function') p('error', w, 'missing build()', r);
       if (r.up != null && typeof r.up !== 'function') p('error', w, 'up must be a function (p, out)', r);
       if (r.carry != null && typeof r.carry !== 'function') p('error', w, 'carry must be a function (prev, next, m)', r);
+      if (r.outside != null && typeof r.outside !== 'function') p('error', w, 'outside must be a function (eye)', r);
       if (r.lit != null && typeof r.lit !== 'function') p('error', w, 'lit must be a function (p, dir)', r);
       if (r.hidden != null && typeof r.hidden !== 'function') p('error', w, 'hidden must be a function', r);
       if (r.dial != null && (r.kind !== 'hub' || !isPoint(r.dial.at, 3) || !isPoint(r.dial.ring, 3) || typeof r.dial.facing !== 'number')) p('warn', w, 'dial should be { at: [x, y, z], facing, ring: [x, y, z] }, on the hub (the day and night dial)');
@@ -629,7 +640,7 @@ window.APPSYCH_MUSEUM = (function () {
         if (!Array.isArray(r.portals)) p('error', w, 'portals must be a list', r);
         else r.portals.forEach(function (po, pi) {
           var pw = w + ', portal ' + (pi + 1);
-          if (!po || !(po.w > 0) || !(po.h > 0) || typeof po.at !== 'number' || (po.y != null && typeof po.y !== 'number') || (po.v != null && typeof po.v !== 'number') || (po.out != null && typeof po.out !== 'boolean') || (po.shut != null && typeof po.shut !== 'function')) p('error', pw, 'a portal needs to, at, w and h (metres; y and v optional; out true or false; shut a function)', r);
+          if (!po || !(po.w > 0) || !(po.h > 0) || typeof po.at !== 'number' || (po.y != null && typeof po.y !== 'number') || (po.v != null && typeof po.v !== 'number') || (po.out != null && typeof po.out !== 'boolean') || ['shut', 'closed'].some(function (k) { return po[k] != null && typeof po[k] !== 'function'; })) p('error', pw, 'a portal needs to, at, w and h (metres; y and v optional; out true or false; shut and closed functions)', r);
           else if (!po.to || !getRoom(po.to) || po.to === r.id) p('error', pw, 'to must name another registered room', r);
         });
       } else if (r.id) p('warn', w, 'no portals: it is always drawn, and nothing is hidden while the camera is in it (engine/sight.js)');
@@ -734,6 +745,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (!Array.isArray(e.ced) || !e.ced.length) p('warn', w, 'missing ced codes');
       if (e.hint != null && (typeof e.hint !== 'object' || ['keys', 'touch'].some(function (k) { return e.hint[k] != null && typeof e.hint[k] !== 'string'; })))
         p('warn', w, 'hint must be { keys, touch } (plain text; ignored)');
+      if (e.listen != null && (typeof e.listen !== 'string' || !e.listen)) p('warn', w, 'listen must be text');
       if (e.keep != null && !(Array.isArray(e.keep) && e.keep.every(function (c) { return isPoint(c, 3); }))) p('warn', w, 'keep must be a list of [x, z, r] circles');
       if (e.bounds != null && !(e.kind === 'full' && (isSphere(e.bounds) || (Array.isArray(e.bounds) && e.bounds.length > 0 && e.bounds.every(isSphere))))) p('error', w, 'bounds must be [x, y, z, r], or a list of them (a full-size exhibit\'s)', e);
       if (e.drawnWith != null && !(e.kind === 'full' && getRoom(e.drawnWith))) p('error', w, 'drawnWith must name a registered room (a full-size exhibit\'s)', e);

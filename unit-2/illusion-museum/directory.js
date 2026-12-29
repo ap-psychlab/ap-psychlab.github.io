@@ -154,6 +154,7 @@
   }
 
   M.directory = {
+    check: check,   // the mark beside something seen, with its word for a screen reader (the listening stand's list too)
     render: function (mapEl, listEl, data) { renderMap(mapEl, data); renderList(listEl, data); }
   };
 })();

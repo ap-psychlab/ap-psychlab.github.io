@@ -27,7 +27,8 @@
      shows. A room seen only from outside is drawn with its full-size exhibits (one can stand
      outside its room's walls, as the Ames room does), each tested the same way, but without its
      pedestals' models, which never show, and (a roofed wing or gallery) without its lamps'
-     flames and glows (INNER, at setup()).
+     flames and glows (INNER, at setup()). A room whose outside shows from only part of the open rooms says from
+     where (ROOM outside).
    - Every exhibit has a place: a box round everything its build made, worked out at setup() with PAD to spare, or what
      it says itself (EXHIBIT bounds: a sphere round all of it, or a few spheres; an exhibit whose pieces travel beyond
      where they were built gives one). While its room shows only through openings, the exhibit is drawn only if its
@@ -48,6 +49,9 @@
      opening itself, from the museum's side: beyond a wall, nothing is drawn through it).
    - An opening can be shut by a door of the room that names it (a portal's shut): nothing is looked for through it from
      inside that room meanwhile. From the other side it still counts, since the door is that room's.
+   - Or by a door that stands between the two (a portal's closed): then neither room looks for the other through it. The
+     door itself is a mesh marked userData.between, drawn while either room is in sight and the door is in what the
+     openings show of it.
    - The exhibit that's open, and its room, are always drawn. So is any piece a room marks
      userData.always (the ground outside, rooms/hub.js: walls meet floors with hairline gaps
      here and there, and a pixel of sky through one shows where a pixel of ground doesn't;
@@ -90,7 +94,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
   E.sight = { on: true, places: places };
   E.sightDrawn = [];
 
-  var rooms = [], byId = {}, exhibits = [], links = [], loose = [], casters = [], ready = false;
+  var rooms = [], byId = {}, exhibits = [], links = [], between = [], loose = [], casters = [], ready = false;
   var _proj = new THREE.Matrix4(), _inv = new THREE.Matrix4(), _frustum = new THREE.Frustum(), _eye = new V3();
   var _a = new V3(), _b = new V3(), _c = new V3(), _at = new V3(), _box = new THREE.Box3();
   var overAll = false, overViews = [];   // this frame: what shows over the walls of the open rooms in sight (see())
@@ -110,7 +114,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
         if (!to) return;   // check() has said so
         var f = M.frame(n.def.bearing || 0), hw = p.w / 2 + MARGIN, y0 = (p.y || 0) - MARGIN, y1 = (p.y || 0) + p.h + MARGIN;
         var l = f.at(p.at, (p.v || 0) - hw), r = f.at(p.at, (p.v || 0) + hw);
-        var link = { a: n, b: to, out: p.out === true, shut: p.shut || null, quad: [new V3(l[0], y0, l[1]), new V3(r[0], y0, r[1]), new V3(r[0], y1, r[1]), new V3(l[0], y1, l[1])] };
+        var link = { a: n, b: to, out: p.out === true, shut: p.shut || null, closed: p.closed || null, quad: [new V3(l[0], y0, l[1]), new V3(r[0], y0, r[1]), new V3(r[0], y1, r[1]), new V3(l[0], y1, l[1])] };
         link.normal = new V3().crossVectors(_a.subVectors(link.quad[1], link.quad[0]), _b.subVectors(link.quad[3], link.quad[0])).normalize();
         links.push(link); n.links.push(link); if (!link.out) to.links.push(link);   // (out: looked through from the room that names it only)
       });
@@ -128,6 +132,14 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
     var always = [];
     rooms.forEach(function (n) { n.group.traverse(function (o) { if (o.userData.always) always.push(o); }); });
     always.forEach(function (o) { scene.attach(o); });
+    // and one marked userData.between (a door): it's drawn while its own room or the one its opening leads to is in sight
+    between = [];
+    rooms.forEach(function (n) { n.group.traverse(function (o) { if (o.userData.between && byId[o.userData.between]) between.push({ mesh: o, a: n, b: byId[o.userData.between] }); }); });
+    between.forEach(function (x) {   // (its box from the sphere the mesh gives, which holds it however it moves)
+      scene.attach(x.mesh); x.mesh.updateMatrixWorld(true);
+      if (!x.mesh.geometry.boundingSphere) x.mesh.geometry.computeBoundingSphere();
+      x.box = x.mesh.geometry.boundingSphere.clone().applyMatrix4(x.mesh.matrixWorld).getBoundingBox(new THREE.Box3());
+    });
     // where each exhibit is: the spheres it gives, or a box round all it built. Where each room reaches: a box round
     // what's left in its group and round its exhibits (one can stand outside its room's walls)
     rooms.forEach(function (n) { n.reach = boxOf(n.group); });
@@ -289,7 +301,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
   function look(n, planes, eye, near, from, depth, sky) {
     for (var i = 0; i < n.links.length; i++) {
       var link = n.links[i];
-      if (link === from || (link.shut && link.a === n && link.shut())) continue;
+      if (link === from || (link.shut && link.a === n && link.shut()) || (link.closed && link.closed())) continue;
       var other = link.a === n ? link.b : link.a;
       if (other.state === 2 && other.full) continue;   // already looked out of with the whole view
       var part = clip(link.quad, planes);
@@ -322,6 +334,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
     }
     return false;
   }
+  function betweenSeen(n, box) { return n.state === 2 && (n.full || !n.views.length || inViews(box, null, n.views)); }
   // an exhibit in a room that shows only through openings: whether its place (its bounds, or the box round it) is in
   // what any of them shows. In a room the camera is in, or one that shows some other way, it's drawn
   function placeSeen(x) {
@@ -365,7 +378,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
         for (i = 0; i < rooms.length; i++) if (holds(rooms[i], at)) { start.push(rooms[i]); if (rooms[i].open) { rooms[i].over = true; sky = true; } }
         // (beside an opening, the room on its other side counts too. If that one is open to the sky and the camera's own
         // isn't, other rooms show over its walls; if the camera's own is, its list already says what shows)
-        for (i = 0; i < links.length; i++) if (!links[i].out && !(links[i].shut && links[i].shut() && holds(links[i].a, at)) && distTo(links[i], at) < NEAR) { start.push(links[i].a, links[i].b); }
+        for (i = 0; i < links.length; i++) if (!links[i].out && !(links[i].closed && links[i].closed()) && !(links[i].shut && links[i].shut() && holds(links[i].a, at)) && distTo(links[i], at) < NEAR) { start.push(links[i].a, links[i].b); }
         // (out past the edge of an open room's floor, an open room next door shows wherever it is in the picture, not
         // only through the openings between the two: the garden's far wall from beside the observation deck)
         if (pass) for (i = start.length - 1; i >= 0; i--) if (start[i].open) for (var j = 0; j < start[i].links.length; j++) {
@@ -388,7 +401,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
           if (n.state !== 2 || !n.over) continue;
           var whole = n.full || !n.views.length;
           if (whole) overAll = true; else for (var w = 0; w < n.views.length; w++) overViews.push(n.views[w]);
-          for (var k = 0; k < rooms.length; k++) if (rooms[k].state === 0 && n.unseen.indexOf(rooms[k].id) < 0 && (whole || !rooms[k].reach || inViews(rooms[k].reach, null, n.views))) rooms[k].state = 1;
+          for (var k = 0; k < rooms.length; k++) if (rooms[k].state === 0 && n.unseen.indexOf(rooms[k].id) < 0 && (!rooms[k].def.outside || rooms[k].def.outside(_eye)) && (whole || !rooms[k].reach || inViews(rooms[k].reach, null, n.views))) rooms[k].state = 1;
         }
       }
       if (E.open && E.viewing && byId[E.open.def.room]) byId[E.open.def.room].state = 2;
@@ -399,6 +412,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
       n.group.visible = n.state > 0; if (n.state > 0) E.sightDrawn.push(n.id);
       for (var q = 0; q < n.inner.length; q++) n.inner[q].visible = n.state !== 1;
     }
+    for (i = 0; i < between.length; i++) between[i].mesh.visible = betweenSeen(between[i].a, between[i].box) || betweenSeen(between[i].b, between[i].box);
     // (the exhibit that has just closed may have left its pieces somewhere new)
     if (wasOpen && wasOpen !== E.open) for (i = 0; i < exhibits.length; i++) if (exhibits[i].show === wasOpen) grow(exhibits[i]);
     wasOpen = E.open;

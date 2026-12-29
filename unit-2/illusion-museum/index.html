@@ -28,6 +28,7 @@
 <script src="directory.js" defer></script>
 <script src="dial.js" defer></script>
 <script src="paths.js" defer></script>
+<script src="player.js" defer></script>
 <script src="rooms/hub.js" defer></script>
 <script src="rooms/depth.js" defer></script>
 <script src="rooms/depth-annex.js" defer></script>
@@ -43,6 +44,7 @@
 <script src="rooms/black-and-white-woods.js" defer></script>
 <script src="rooms/attention.js" defer></script>
 <script src="rooms/attention-annex.js" defer></script>
+<script src="rooms/auditory.js" defer></script>
 <script src="rooms/spiral-stair.js" defer></script>
 <script src="rooms/balcony.js" defer></script>
 <script src="exhibits/broken-square.js" defer></script>
@@ -76,6 +78,7 @@
 <script src="exhibits/garden-sorting.js" defer></script>
 <script src="exhibits/star-dial.js" defer></script>
 <script src="exhibits/light-and-dark.js" defer></script>
+<script src="exhibits/shepard-tone.js" defer></script>
 <script src="exhibits/test.js" defer></script>
 <script src="engine/scene.js" defer></script>
 <script src="engine/sight.js" defer></script>
@@ -87,6 +90,7 @@
 <script src="engine/time.js" defer></script>
 <script src="engine/save.js" defer></script>
 <script src="engine/sound.js" defer></script>
+<script src="engine/listen.js" defer></script>
 <script src="engine/bar.js" defer></script>
 <script src="engine/sampler.js" defer></script>
 <script src="engine/input.js" defer></script>
@@ -167,6 +171,7 @@
         <div class="segmented view-btns" role="group" aria-label="View" id="viewBtns"></div>
         <div class="view-controls" id="viewControls" hidden></div>
         <div class="view-acts" id="viewActs">
+          <span class="view-stand" id="viewStand" role="group" aria-label="More sounds" hidden></span>
           <button class="btn" type="button" id="explainBtn"></button>
           <button class="icon-btn" type="button" id="backBtn" aria-label="Back" title="Back (Esc)"></button>
         </div>
@@ -224,6 +229,17 @@
       <div class="dir-map" id="dirMap"></div>
       <div class="dir-rooms" id="dirList"></div>
     </div>
+  </div>
+</dialog>
+
+<dialog class="modal" id="listen" aria-labelledby="listenTitle">
+  <div class="modal-head">
+    <h2 id="listenTitle">Listening stand</h2>
+    <button class="icon-btn" type="button" data-ui="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <p class="hint dir-intro">Open any sound in this room from here, without walking to it.</p>
+    <ul class="dir-list" id="listenList"></ul>
   </div>
 </dialog>
 

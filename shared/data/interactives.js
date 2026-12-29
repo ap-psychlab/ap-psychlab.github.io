@@ -166,7 +166,7 @@ window.APPSYCH_INTERACTIVES = [
     description: "Explore a sunlit, half-ruined temple of visual illusions: see each one from the spot where it works, then find out what's really going on.",
     path: "unit-2/illusion-museum/",
     courses: ["ap", "dc-intro", "dc-life", "reg"],
-    ced: ["2.1.A.1", "2.1.A.2", "2.1.A.3", "2.1.A.4", "2.1.A.5.ii", "2.1.B.1", "2.1.B.2", "2.1.B.3", "2.1.B.4", "1.6.B.1", "1.6.B.4.ii"], groups: ["perception", "depth-perception", "vision", "dc-intro:thinking", "dc-life:life-infancy-physical"],
+    ced: ["2.1.A.1", "2.1.A.2", "2.1.A.3", "2.1.A.4", "2.1.A.5.ii", "2.1.B.1", "2.1.B.2", "2.1.B.3", "2.1.B.4", "1.6.B.1", "1.6.B.4.ii", "1.6.C.1", "1.6.C.2"], groups: ["perception", "depth-perception", "vision", "hearing", "dc-intro:thinking", "dc-life:life-infancy-physical"],
     review: false,
     template: "stage",
     type: "experiment",
@@ -177,6 +177,7 @@ window.APPSYCH_INTERACTIVES = [
       "Step into a glowing ring and press E (or tap the prompt) to see an illusion from the spot where it works, then Reveal it to see what's really going on.",
       "Use the buttons along the top: Warp (M) takes you to any room, Night (N) turns day to night and back, and the fox (F) points out something you haven't seen yet. The menu has the graphics quality, these notes and Start over.",
       "Some spots hide puzzles. Solve one to earn a moon shard, then place your shards in the moon circle in the middle of the rotunda.",
+      "One room is for your ears. Warp to the auditory room and press E at the listening stand to open its sounds from a list.",
       "Your place, your puzzles and your moon shards are saved on this device. To share one exhibit, open it and copy the address.",
       "Credit: the fox's body is adapted from a 3D model made with Meshy AI (meshy.ai), used under CC BY 4.0."
     ]

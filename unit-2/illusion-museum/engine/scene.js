@@ -98,7 +98,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     'night-sky-top', 'night-sky-horizon', 'night-sky-light', 'night-bounce', 'night-moon', 'night-haze', 'night-shaft',
     'night-disc', 'night-star', 'night-motif', 'dial-day', 'dial-night',
     'woods-white', 'woods-black', 'woods-day', 'woods-night', 'woods-day-ground', 'woods-day-wall', 'woods-night-ground', 'woods-night-wall', 'woods-moon', 'portrait-ground', 'portrait-line',
-    'spin-screen', 'spin-floor', 'spin-stone', 'spin-mark', 'spin-edge', 'stairs-top', 'stairs-side', 'stairs-shade', 'after-wall', 'after-dot', 'drift-wall', 'drift-box'];
+    'spin-screen', 'spin-floor', 'spin-stone', 'spin-mark', 'spin-edge', 'stairs-top', 'stairs-side', 'stairs-shade', 'after-wall', 'after-dot', 'drift-wall', 'drift-box',
+    'ear-glow', 'ear-horn', 'ear-step', 'ear-side', 'ear-ball', 'ear-bar', 'ear-one', 'ear-mark'];
   var pal = {};
   (function () {
     var cs = getComputedStyle(document.documentElement);

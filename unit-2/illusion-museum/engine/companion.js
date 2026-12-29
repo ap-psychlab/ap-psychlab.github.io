@@ -214,7 +214,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
     if (!w || E.seq || E.mode !== 'walk') return false;
     closeBubble(false);
     E.setPrompt(null);
-    E.runSeq([E.fades(E.TIME.fadeOut, 0, 1), E.once(function () { placeAt(new V3().fromArray(w.at), w.facing || 0); }), E.fades(E.TIME.fadeIn, 1, 0)]);
+    E.runSeq([E.fades(E.TIME.fadeOut, 0, 1), E.once(function () { placeAt(new V3().fromArray(w.at), w.facing || 0); }), E.fades(E.TIME.fadeIn, 1, 0), E.once(function () { E.tell = w.name + '.'; })]);
     canvas.focus({ preventScroll: true });
     return true;
   }
