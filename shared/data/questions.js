@@ -7071,6 +7071,27 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-prototype-2",
+    status: "draft",
+    term: "prototype",
+    ced: ["2.2.A.1"], groups: ["thinking"],
+    difficulty: 2,
+    stem: "Tessa, 3, lives in a city, where she sees small birds in the trees every day. Her father shows her the picture and asks which of the animals are birds. Given how prototypes work, which animal is she most likely to say isn't a bird?",
+    image: { src: "q-prototype-2.svg", alt: "Four lettered panels, each with one animal. Panel W has a small blue bird with an orange chest, perched on a branch. Panel X has a white duck standing on webbed feet. Panel Y has a crow perched on a branch. Panel Z has a penguin standing upright, with a flipper at each side." },
+    choices: ["Panel W", "Panel X", "Panel Y", "Panel Z"],
+    answer: 3,
+    choiceRefs: ["prototype", null, null, "prototype"],
+    shuffle: false,
+    hint: "Think about what comes to Tessa's mind when she hears the word \"bird.\"",
+    explanation: "Tessa's most typical example of a bird is probably a small one that perches in trees. People judge new items by how well they match an example like that, and the penguin, upright and with flippers, matches it least.",
+    feedback: [
+      "This is close to the small birds that she sees every day, so it is the easiest one for her to call a bird.",
+      "A duck isn't a perfect match, but its beak, wing, and feathered tail are much like those of the birds she knows.",
+      "The crow is bigger and darker than many city birds, but it has the same shape and perches in the same way.",
+      "Correct: it stands upright and has flippers, so it is the least like the small birds that probably form her prototype."
+    ]
+  },
+  {
     id: "q-assimilation-1",
     status: "draft",
     term: "assimilation",
@@ -7389,6 +7410,27 @@ window.APPSYCH_QUESTIONS = [
       "Correct: Jonah thinks of the dictionary only as a book to read, so he doesn't see that it could hold the window open.",
       "This heuristic is judging how likely something is by how well it matches a type. Jonah isn't judging how likely anything is.",
       "The sunk-cost fallacy is staying with something because of what was already spent on it. Jonah hasn't spent anything on this problem."
+    ]
+  },
+  {
+    id: "q-functional-fixedness-2",
+    status: "draft",
+    term: "functional-fixedness",
+    ced: ["2.2.A.8"], groups: ["thinking"],
+    difficulty: 2,
+    stem: "Anneke wants to draw a neat circle on a card. She looks over the four things on her desk, shown in the picture, and decides that she can't do it until she buys a compass. Because of functional fixedness, which object is she most likely overlooking?",
+    image: { src: "q-functional-fixedness-2.svg", alt: "Four lettered panels, each with one object. Panel W has a closed book. Panel X has a mug of coffee with a handle. Panel Y has a pocket calculator with rows of keys. Panel Z has a pencil with an eraser." },
+    choices: ["Panel W", "Panel X", "Panel Y", "Panel Z"],
+    answer: 1,
+    choiceRefs: [null, "functional-fixedness", null, null],
+    shuffle: false,
+    hint: "Look at the shape of each object, not only at what it is made for.",
+    explanation: "Tracing around the mug would give Anneke a neat circle. She sees it only as something to drink from, so a use that has nothing to do with drinking doesn't occur to her.",
+    feedback: [
+      "A book has straight edges and square corners, so it wouldn't help her draw a circle even if she thought of a new use for it.",
+      "Correct: the mug's round rim or base could be traced, but she thinks of a mug only as something to drink from.",
+      "A calculator has no round edge to trace, so she isn't missing a use for it that would solve her problem.",
+      "She does need the pencil, but drawing is its usual use. Functional fixedness keeps people from seeing unusual uses."
     ]
   },
   {
@@ -8617,6 +8659,26 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-method-of-loci-2",
+    status: "draft",
+    term: "method-of-loci",
+    ced: ["2.4.A.2"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Dimitri never writes down his shopping list. Before he leaves for the store, he pictures his own apartment as it looks in the drawing, and he comes home with everything he needs. Which strategy is he using?",
+    image: { src: "q-method-of-loci-2.svg", alt: "A floor plan of a four-room apartment, seen from above. A line with an arrow runs from the front door through all four rooms. A carton of milk is on the sofa, a slice of bread is on the stove, a carrot is in the bathtub, and three eggs are on the bed." },
+    choices: ["Method of loci", "Categories", "Hierarchies", "Chunking"],
+    answer: 0,
+    choiceRefs: ["method-of-loci", "categories", "hierarchies", "chunking"],
+    hint: "Notice where each food is, and what the line does.",
+    explanation: "Each food is in a different room of a home that Dimitri knows well, and the line passes them one after another. At the store, he can take the same walk in his mind and see each food along the way.",
+    feedback: [
+      "Correct: he has placed each item somewhere along a familiar path, so walking it in his mind brings back the list.",
+      "Categories would sort the foods by something they share. Here, each food is by itself, and nothing groups them by kind.",
+      "Hierarchies go from broad topics down to details. The four rooms are all on one level.",
+      "Chunking would join the items into fewer, larger units. Here, the four foods stay separate."
+    ]
+  },
+  {
     id: "q-chunking-1",
     status: "draft",
     term: "chunking",
@@ -8681,6 +8743,27 @@ window.APPSYCH_QUESTIONS = [
       "Linking information to familiar places is the method of loci. It doesn't add any levels.",
       "Correct: this adds a level, so the information runs from broad groups to smaller families to single instruments.",
       "A word made from first letters is an acronym, which is a mnemonic device. It doesn't add any levels."
+    ]
+  },
+  {
+    id: "q-hierarchies-2",
+    status: "draft",
+    term: "hierarchies",
+    ced: ["2.4.A.3"], groups: ["memory"],
+    difficulty: 2,
+    stem: "Four students studied the same four words: cat, cow, dog, and pig. The picture shows what each student wrote down. Which panel shows the work of a student who used a hierarchy?",
+    image: { src: "q-hierarchies-2.svg", alt: "Four lettered panels of words. Panel W has one column: cat, cow, dog, pig. Panel X has two boxes side by side, one with cat and dog and the other with cow and pig. Panel Y has \"animals\" at the top, joined by lines to \"pets\" and \"farm\"; pets is joined to cat and dog, and farm to cow and pig. Panel Z has four rows, each reading cow, pig, cat, dog." },
+    choices: ["Panel W", "Panel X", "Panel Y", "Panel Z"],
+    answer: 2,
+    choiceRefs: [null, "categories", "hierarchies", "maintenance-rehearsal"],
+    shuffle: false,
+    hint: "Compare what panels X and Y do with the same four words.",
+    explanation: "Panel Y has levels: animals at the top, two kinds of animals below, and single animals at the bottom. Panel X sorts the words the same way but shows only one level of groups.",
+    feedback: [
+      "This is a plain list in alphabetical order. It doesn't show how the words are related.",
+      "These are categories: the words are sorted into two groups, side by side. No broader group sits above them.",
+      "Correct: it goes from a broad idea (animals) to narrower ones (pets and farm) and then to single animals.",
+      "Writing the same words over and over is maintenance rehearsal. The words aren't organized in any way."
     ]
   },
   {
