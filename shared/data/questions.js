@@ -5103,6 +5103,31 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-blind-spot-2",
+    status: "draft",
+    term: "blind-spot",
+    ced: ["1.6.B.1"], groups: ["vision"],
+    difficulty: 3,
+    stem: "The diagram shows an eye cut in half, seen from the side. Dr. Zapata shines a tiny dot of light onto one spot at a time at the back of a volunteer's eye. The volunteer sees the dot at every spot but one. Which spot is it, and why?",
+    image: { src: "eye-lettered.svg", alt: "An eye cut in half and seen from the side, front to the left, with four lettered parts. W is a clear oval behind the opening at the front. X is a small dip in the inner lining, at the center of the back wall. Y is the place a little lower where a thick cord leaves the back of the eye. Z is on the same lining, up along the top of the eye." },
+    choices: [
+      "Spot X, because it has no rods or cones",
+      "Spot X, because its cells detect only color",
+      "Spot Y, because it has no rods or cones",
+      "Spot Z, because its cells can't detect color"
+    ],
+    answer: 2,
+    choiceRefs: ["fovea", "fovea", "blind-spot", "rods"],
+    hint: "Look at how the inner lining differs at the three spots.",
+    explanation: "The visual nerve leaves the eye at Y, so there is no room for rods and cones there. Light that lands on that spot isn't detected.",
+    feedback: [
+      "Having no rods or cones would explain it, but spot X is the fovea, which is packed with cones.",
+      "Spot X is the fovea, which gives the sharpest vision. Its cones detect detail as well as color, so the dot would be seen.",
+      "Correct: Y is where the visual nerve leaves the eye, so no cells there can detect the light.",
+      "Many cells at Z are rods, which don't detect color. They do detect light, so the dot would be seen."
+    ]
+  },
+  {
     id: "q-visual-nerve-1",
     status: "draft",
     term: "visual-nerve",
@@ -5162,6 +5187,31 @@ window.APPSYCH_QUESTIONS = [
       "Correct: near objects need a thicker lens, and the drops prevent that change, so close print would blur.",
       "Rods away from the center of the retina detect movement to the side. That doesn't require refocusing the lens.",
       "Seeing in dim light depends on the rods. The drops change only the lens."
+    ]
+  },
+  {
+    id: "q-accommodation-vision-2",
+    status: "draft",
+    term: "accommodation-vision",
+    ced: ["1.6.B.2"], groups: ["vision"],
+    difficulty: 3,
+    stem: "The diagram shows an eye cut in half, seen from the side. Thora looks up from a text message in her hand to a plane high overhead. Which lettered part changes shape to bring the plane into focus, and how?",
+    image: { src: "eye-lettered.svg", alt: "An eye cut in half and seen from the side, front to the left, with four lettered parts. W is a clear oval behind the opening at the front. X is a small dip in the inner lining, at the center of the back wall. Y is the place a little lower where a thick cord leaves the back of the eye. Z is on the same lining, up along the top of the eye." },
+    choices: [
+      "Part W becomes thinner.",
+      "Part W becomes thicker.",
+      "Part X becomes thinner.",
+      "Part X becomes thicker."
+    ],
+    answer: 0,
+    choiceRefs: ["accommodation-vision", "accommodation-vision", "fovea", "fovea"],
+    hint: "Find the part that focuses light, and then decide whether her focus is moving nearer or farther.",
+    explanation: "Part W is the lens. It thickens to focus on near things, such as a phone, and flattens to focus on far things, such as a plane.",
+    feedback: [
+      "Correct: part W is the lens, which flattens when a person shifts focus from something near to something far.",
+      "Part W is the lens, but it thickens for near objects. Thora is looking from near to far.",
+      "Focusing on something far does take a thinner lens, but the lens is part W. Part X is the fovea, which doesn't change shape.",
+      "Part X is the fovea, where vision is sharpest. It doesn't change shape; the lens (part W) does."
     ]
   },
   {
@@ -5251,6 +5301,27 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-rods-2",
+    status: "draft",
+    term: "rods",
+    ced: ["1.6.B.3"], groups: ["vision"],
+    difficulty: 3,
+    stem: "The diagram shows an eye cut in half, seen from the side. In a dark bedroom, Osvaldo is looking at the door when he notices his cat move at the edge of his view. Cells at which lettered part most likely picked up the movement?",
+    image: { src: "eye-lettered.svg", alt: "An eye cut in half and seen from the side, front to the left, with four lettered parts. W is a clear oval behind the opening at the front. X is a small dip in the inner lining, at the center of the back wall. Y is the place a little lower where a thick cord leaves the back of the eye. Z is on the same lining, up along the top of the eye." },
+    choices: ["Part W", "Part X", "Part Y", "Part Z"],
+    answer: 3,
+    choiceRefs: ["lens", "fovea", "blind-spot", "rods"],
+    shuffle: false,
+    hint: "Two clues matter: how much light there is, and whether he is looking straight at the cat.",
+    explanation: "Rods work in dim light and detect movement, and they lie away from the center of the retina. Of the lettered parts, only Z is on the outer part of the retina.",
+    feedback: [
+      "Part W is the lens, which focuses light. It has no cells that detect movement.",
+      "Part X is the fovea, which is packed with cones. Cones need brighter light, and the fovea handles what a person looks straight at.",
+      "Part Y is the blind spot, where the visual nerve leaves the eye. It has no cells that detect light.",
+      "Correct: rods lie away from the center of the retina, work in dim light, and detect movement."
+    ]
+  },
+  {
     id: "q-light-and-dark-adaptation-1",
     status: "draft",
     term: "light-and-dark-adaptation",
@@ -5303,6 +5374,27 @@ window.APPSYCH_QUESTIONS = [
       "The blind spot is off to one side and has no rods or cones, so it isn't what she uses to look straight at something.",
       "The visual nerve carries signals from the whole retina, so damage would usually affect more than the center of her view.",
       "Correct: light from whatever a person looks straight at lands on the fovea, the area with the sharpest vision."
+    ]
+  },
+  {
+    id: "q-fovea-2",
+    status: "draft",
+    term: "fovea",
+    ced: ["1.6.B.4.i"], groups: ["vision"],
+    difficulty: 2,
+    stem: "The diagram shows an eye cut in half, seen from the side. In bright light, Ngozi looks straight at the tiny hole in a needle as she threads it. On which lettered part does the light from the hole land?",
+    image: { src: "eye-lettered.svg", alt: "An eye cut in half and seen from the side, front to the left, with four lettered parts. W is a clear oval behind the opening at the front. X is a small dip in the inner lining, at the center of the back wall. Y is the place a little lower where a thick cord leaves the back of the eye. Z is on the same lining, up along the top of the eye." },
+    choices: ["Part W", "Part X", "Part Y", "Part Z"],
+    answer: 1,
+    choiceRefs: ["lens", "fovea", "blind-spot", "retina"],
+    shuffle: false,
+    hint: "Think about which area gives the sharpest vision, and where in the eye it sits.",
+    explanation: "Light from whatever a person looks straight at lands on the fovea, the small dip at the center of the retina. It is packed with cones, which see fine detail.",
+    feedback: [
+      "Part W is the lens. Light passes through it on the way to the back of the eye.",
+      "Correct: part X is the fovea, where vision is sharpest.",
+      "Part Y is the blind spot. If light from the hole landed there, she wouldn't see the hole at all.",
+      "Part Z is the outer part of the retina, which picks up what is off to the side. Vision is much less sharp there."
     ]
   },
   {
@@ -5776,6 +5868,31 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-conduction-deafness-2",
+    status: "draft",
+    term: "conduction-deafness",
+    ced: ["1.6.C.4"], groups: ["hearing"],
+    difficulty: 3,
+    stem: "The diagram shows the parts of an ear. After years of ear infections, part W in Rashid's ear is stiff and hardly moves. All the other parts are healthy. Which of the following best describes his condition?",
+    image: { src: "ear-lettered.svg", alt: "The parts of an ear, from the outer ear on the left to the inner ear on the right. A tube leads inward to a thin sheet. Behind it, W is a chain of three tiny bones. X is a set of three loops at the top of the inner ear. Y is a coiled, snail-shaped part below them. Z is a bundle of fibers leading away from Y." },
+    choices: [
+      "Conduction deafness, because less sound reaches part Y",
+      "Conduction deafness, because part Z has been damaged",
+      "Sensorineural deafness, because less sound reaches part Y",
+      "Sensorineural deafness, because hair cells have been lost"
+    ],
+    answer: 0,
+    choiceRefs: ["conduction-deafness", "conduction-deafness", "sensorineural-deafness", "sensorineural-deafness"],
+    hint: "Work out what part W normally does with sound, and then which type of hearing loss fits.",
+    explanation: "Part W is the middle-ear bones, which pass vibrations on to the cochlea (Y). When they can't move well, less sound gets through, and that is conduction deafness.",
+    feedback: [
+      "Correct: part W is the middle-ear bones, which carry sound waves to the cochlea.",
+      "The type is right, but part Z, the auditory nerve, is healthy. Damage there would cause sensorineural deafness.",
+      "The reason is right, but the type isn't. Sensorineural deafness comes from damage to hair cells or the auditory nerve.",
+      "Hair cells are in the cochlea (part Y), which is healthy. The stiff part is the middle-ear bones."
+    ]
+  },
+  {
     id: "q-sensorineural-deafness-1",
     status: "draft",
     term: "sensorineural-deafness",
@@ -5797,6 +5914,27 @@ window.APPSYCH_QUESTIONS = [
       "The type is right, but no one was assigned to work near the machines. Workers with more years there are probably also older.",
       "The caution about cause is right, but conduction deafness involves the eardrum or middle-ear bones, which are healthy here.",
       "Conduction deafness involves the eardrum or middle-ear bones, which are healthy here, and a correlation can't show cause."
+    ]
+  },
+  {
+    id: "q-sensorineural-deafness-2",
+    status: "draft",
+    term: "sensorineural-deafness",
+    ced: ["1.6.C.4"], groups: ["hearing"],
+    difficulty: 3,
+    stem: "The diagram shows the parts of an ear. Paulina has sensorineural deafness. Damage to which of the following could have caused it?",
+    image: { src: "ear-lettered.svg", alt: "The parts of an ear, from the outer ear on the left to the inner ear on the right. A tube leads inward to a thin sheet. Behind it, W is a chain of three tiny bones. X is a set of three loops at the top of the inner ear. Y is a coiled, snail-shaped part below them. Z is a bundle of fibers leading away from Y." },
+    choices: ["Part W or part X", "Part W or part Y", "Part X or part Z", "Part Y or part Z"],
+    answer: 3,
+    choiceRefs: [null, null, null, "sensorineural-deafness"],
+    shuffle: false,
+    hint: "Name the two places where this kind of hearing loss can begin, and then find them in the diagram.",
+    explanation: "Sensorineural deafness comes from damage to the cochlea's hair cells (Y) or to the auditory nerve (Z).",
+    feedback: [
+      "Part W is the middle-ear bones, which are linked to conduction deafness. Part X is the semicircular canals, which help with balance.",
+      "Damage to the cochlea (Y) could be the cause, but damage to the middle-ear bones (W) causes conduction deafness.",
+      "Damage to the auditory nerve (Z) could be the cause, but the semicircular canals (X) help with balance, not hearing.",
+      "Correct: part Y is the cochlea, which holds the hair cells, and part Z is the auditory nerve."
     ]
   },
 
@@ -6103,6 +6241,27 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-semicircular-canals-2",
+    status: "draft",
+    term: "semicircular-canals",
+    ced: ["1.6.G.1"], groups: ["other-senses"],
+    difficulty: 2,
+    stem: "The diagram shows the parts of an ear. A tiny loose particle is floating in the fluid inside one part of Quincy's ear. He hears as well as ever, but whenever he turns his head, the room seems to spin. In which lettered part is the particle most likely floating?",
+    image: { src: "ear-lettered.svg", alt: "The parts of an ear, from the outer ear on the left to the inner ear on the right. A tube leads inward to a thin sheet. Behind it, W is a chain of three tiny bones. X is a set of three loops at the top of the inner ear. Y is a coiled, snail-shaped part below them. Z is a bundle of fibers leading away from Y." },
+    choices: ["Part W", "Part X", "Part Y", "Part Z"],
+    answer: 1,
+    choiceRefs: [null, "semicircular-canals", null, null],
+    shuffle: false,
+    hint: "Decide which sense is giving him trouble. It isn't hearing.",
+    explanation: "The semicircular canals (X) detect movements of the head and help with balance. Trouble there can make the room seem to spin, while hearing stays normal.",
+    feedback: [
+      "Part W is the middle-ear bones, which pass sound along. Trouble there would make sounds fainter.",
+      "Correct: part X is the semicircular canals. A loose particle disturbs their fluid, so the canals can signal movement that isn't happening.",
+      "Part Y is the cochlea, where sound becomes neural signals. Trouble there would affect his hearing.",
+      "Part Z is the auditory nerve, which carries sound signals to the brain. It isn't filled with fluid."
+    ]
+  },
+  {
     id: "q-kinesthesis-1",
     status: "draft",
     term: "kinesthesis",
@@ -6269,6 +6428,27 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-closure-2",
+    status: "draft",
+    term: "closure",
+    ced: ["2.1.A.4"], groups: ["perception"],
+    difficulty: 3,
+    stem: "The picture shows four panels. Suppose that one person's mind never used closure. Which lettered panel would that person see most differently from everyone else?",
+    image: { src: "gestalt-panels.svg", alt: "Four lettered panels. Panel W has evenly spaced dots, with rows of dark dots and rows of white dots taking turns. Panel X has evenly spaced dots that are all dark. Panel Y has dark dots in columns, with the columns set two by two and wider spaces between the pairs. Panel Z has ten strokes, with gaps between them, placed where the edges of a star would be." },
+    choices: ["Panel W", "Panel X", "Panel Y", "Panel Z"],
+    answer: 3,
+    choiceRefs: ["similarity", null, "proximity", "closure"],
+    shuffle: false,
+    hint: "In each panel, name the principle that shapes what most people see.",
+    explanation: "Panel Z holds only ten separate strokes. Most people see a star because closure fills in the gaps, so without closure only the strokes would be left.",
+    feedback: [
+      "People see rows in panel W because the dots in a row share a color. That is similarity, which this person still uses.",
+      "Panel X is an even grid of matching dots. There are no gaps to fill in, so it would look the same.",
+      "People see pairs of columns in panel Y because of the spacing. That is proximity, which this person still uses.",
+      "Correct: most people fill in the gaps in panel Z and see a star. This person would see separate strokes."
+    ]
+  },
+  {
     id: "q-figure-and-ground-1",
     status: "draft",
     term: "figure-and-ground",
@@ -6312,6 +6492,27 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-proximity-2",
+    status: "draft",
+    term: "proximity",
+    ced: ["2.1.A.4"], groups: ["perception"],
+    difficulty: 2,
+    stem: "The picture shows four panels. In which panel does proximity lead people to see groups?",
+    image: { src: "gestalt-panels.svg", alt: "Four lettered panels. Panel W has evenly spaced dots, with rows of dark dots and rows of white dots taking turns. Panel X has evenly spaced dots that are all dark. Panel Y has dark dots in columns, with the columns set two by two and wider spaces between the pairs. Panel Z has ten strokes, with gaps between them, placed where the edges of a star would be." },
+    choices: ["Panel W", "Panel X", "Panel Y", "Panel Z"],
+    answer: 2,
+    choiceRefs: ["similarity", null, "proximity", "closure"],
+    shuffle: false,
+    hint: "In each panel, ask what makes some dots or lines seem to belong together.",
+    explanation: "In panel Y, every dot looks the same, but some columns are closer together than others. People see pairs of columns because of the spacing.",
+    feedback: [
+      "The dots in panel W are evenly spaced. People see rows because the dots in a row share a color, which is similarity.",
+      "The dots in panel X are evenly spaced and all alike, so nothing sorts them into groups.",
+      "Correct: the dots are all alike, so only the spacing makes people see pairs of columns.",
+      "In panel Z, people fill in the gaps between lines to see a whole star. That is closure."
+    ]
+  },
+  {
     id: "q-similarity-1",
     status: "draft",
     term: "similarity",
@@ -6333,6 +6534,31 @@ window.APPSYCH_QUESTIONS = [
       "People would fill in the small gaps and see whole icons. That is closure, and it doesn't separate the types.",
       "The contrast makes every icon stand out from the background. That is figure and ground, and it doesn't separate the types.",
       "Correct: the spacing gives no clue, so people group the icons that share a color."
+    ]
+  },
+  {
+    id: "q-similarity-2",
+    status: "draft",
+    term: "similarity",
+    ced: ["2.1.A.4"], groups: ["perception"],
+    difficulty: 3,
+    stem: "In panel W of the picture, most people see the dots as rows. Which change to panel W would most likely stop them from seeing rows?",
+    image: { src: "gestalt-panels.svg", alt: "Four lettered panels. Panel W has evenly spaced dots, with rows of dark dots and rows of white dots taking turns. Panel X has evenly spaced dots that are all dark. Panel Y has dark dots in columns, with the columns set two by two and wider spaces between the pairs. Panel Z has ten strokes, with gaps between them, placed where the edges of a star would be." },
+    choices: [
+      "Adding two more rows in the same pattern",
+      "Making the spaces between the dots equal",
+      "Making all of the dots the same color",
+      "Moving the rows farther apart"
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "similarity", "proximity"],
+    hint: "First work out what makes the rows stand out in panel W.",
+    explanation: "The dots in panel W are evenly spaced, so only color sorts them into rows. If they were all one color, the panel would look like panel X.",
+    feedback: [
+      "More rows in the same pattern would still take turns in color, so people would still see rows.",
+      "The spaces are already equal in panel W, so nothing would change. The rows must come from something else.",
+      "Correct: color is the only thing that sets the rows apart, so without it nothing groups the dots into rows.",
+      "This would make the rows stand out even more, because dots in the same row would be closest together (proximity)."
     ]
   },
   {
@@ -6582,6 +6808,27 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-relative-clarity-2",
+    status: "draft",
+    term: "relative-clarity",
+    ced: ["2.1.B.2"], groups: ["depth-perception"],
+    difficulty: 3,
+    stem: "The artist who drew this picture wants to use relative clarity to make one lettered part look closer. For which part would this make the biggest difference?",
+    image: { src: "depth-cues-lettered.svg", alt: "A drawing of a countryside scene with four lettered parts. W is a road, wide at the bottom, whose two edges meet at the horizon. X is a tree that covers part of a red barn. Y is a row of pale, faint mountains on the horizon. Z is a small hot-air balloon, drawn with the same colors and shape as a larger balloon to its left." },
+    choices: ["Part W", "Part X", "Part Y", "Part Z"],
+    answer: 2,
+    choiceRefs: ["linear-perspective", "interposition", "relative-clarity", "relative-size"],
+    shuffle: false,
+    hint: "Check how each part is drawn now.",
+    explanation: "Pale, hazy things seem farther away than sharp, clear ones. Only the mountains (Y) are drawn pale and faint, so they have the most to gain.",
+    feedback: [
+      "The road already has sharp outlines. It seems to stretch away because its edges come together, which is linear perspective.",
+      "The tree already has sharp outlines and strong colors. It looks closer than the barn because it covers part of it, which is interposition.",
+      "Correct: the mountains look far away because they are pale and faint. Making them sharp and clear would bring them closer.",
+      "The balloon is already as sharp and as strongly colored as the other one. It looks farther away because it is smaller, which is relative size."
+    ]
+  },
+  {
     id: "q-relative-size-1",
     status: "draft",
     term: "relative-size",
@@ -6598,6 +6845,31 @@ window.APPSYCH_QUESTIONS = [
       "Interposition needs one object to block part of another, but these balls are side by side.",
       "Correct: they assume that the balls are the same size, so the one with the larger image seems closer.",
       "Relative clarity would need one ball to look hazier than the other. These are equally bright, and nothing blurs either one."
+    ]
+  },
+  {
+    id: "q-relative-size-2",
+    status: "draft",
+    term: "relative-size",
+    ced: ["2.1.B.2"], groups: ["depth-perception"],
+    difficulty: 2,
+    stem: "In the picture, balloon Z looks farther away than the other balloon. Without moving balloon Z, what could the artist do to make it look just as close as the other one?",
+    image: { src: "depth-cues-lettered.svg", alt: "A drawing of a countryside scene with four lettered parts. W is a road, wide at the bottom, whose two edges meet at the horizon. X is a tree that covers part of a red barn. Y is a row of pale, faint mountains on the horizon. Z is a small hot-air balloon, drawn with the same colors and shape as a larger balloon to its left." },
+    choices: [
+      "Give it outlines as sharp as the other balloon's",
+      "Give it colors as strong as the other balloon's",
+      "Make it as large as the other balloon",
+      "Draw a cloud covering part of it"
+    ],
+    answer: 2,
+    choiceRefs: ["relative-clarity", "relative-clarity", "relative-size", "interposition"],
+    hint: "Compare the two balloons and find the one way in which they differ.",
+    explanation: "The balloons match in everything but size. People assume that they are really the same size, so the one with the smaller image seems farther away.",
+    feedback: [
+      "Sharper outlines can make things look closer (relative clarity), but the two balloons' outlines are already equally sharp.",
+      "Stronger colors can make things look closer (relative clarity), but the two balloons' colors already match.",
+      "Correct: size is the only way the balloons differ, so at the same size, neither would seem farther away.",
+      "By interposition, a cloud covering part of the balloon would seem closer than the balloon. It wouldn't bring the balloon nearer."
     ]
   },
   {
@@ -6639,6 +6911,27 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-linear-perspective-2",
+    status: "draft",
+    term: "linear-perspective",
+    ced: ["2.1.B.2"], groups: ["depth-perception"],
+    difficulty: 2,
+    stem: "Which lettered part of the picture best shows linear perspective?",
+    image: { src: "depth-cues-lettered.svg", alt: "A drawing of a countryside scene with four lettered parts. W is a road, wide at the bottom, whose two edges meet at the horizon. X is a tree that covers part of a red barn. Y is a row of pale, faint mountains on the horizon. Z is a small hot-air balloon, drawn with the same colors and shape as a larger balloon to its left." },
+    choices: ["Part W", "Part X", "Part Y", "Part Z"],
+    answer: 0,
+    choiceRefs: ["linear-perspective", "interposition", "relative-clarity", "relative-size"],
+    shuffle: false,
+    hint: "Look for lines, and ask what they would do in the real world.",
+    explanation: "The edges of a real road stay the same distance apart. In the picture they come together at the horizon, which makes the road seem to stretch far away.",
+    feedback: [
+      "Correct: the road's edges are parallel in real life but meet in the distance here.",
+      "The tree covers part of the barn, so it seems closer. That is interposition.",
+      "The mountains are pale and hazy, so they seem far away. That is relative clarity.",
+      "The balloons match except in size, so the smaller one seems farther away. That is relative size."
+    ]
+  },
+  {
     id: "q-interposition-1",
     status: "draft",
     term: "interposition",
@@ -6655,6 +6948,26 @@ window.APPSYCH_QUESTIONS = [
       "Relative clarity needs one boat to look hazier than the other. She changed only where a boat is.",
       "Linear perspective needs parallel lines that seem to meet in the distance, and she didn't add any.",
       "Correct: when one object covers part of another, the one that is fully visible seems closer."
+    ]
+  },
+  {
+    id: "q-interposition-2",
+    status: "draft",
+    term: "interposition",
+    ced: ["2.1.B.2"], groups: ["depth-perception"],
+    difficulty: 2,
+    stem: "The tree lettered X and the barn beside it are both shapes on a flat page, yet the tree looks closer. Which depth cue in the picture best explains why?",
+    image: { src: "depth-cues-lettered.svg", alt: "A drawing of a countryside scene with four lettered parts. W is a road, wide at the bottom, whose two edges meet at the horizon. X is a tree that covers part of a red barn. Y is a row of pale, faint mountains on the horizon. Z is a small hot-air balloon, drawn with the same colors and shape as a larger balloon to its left." },
+    choices: ["Relative size", "Linear perspective", "Relative clarity", "Interposition"],
+    answer: 3,
+    choiceRefs: ["relative-size", "linear-perspective", "relative-clarity", "interposition"],
+    hint: "Look at the place where the tree and the barn meet.",
+    explanation: "The tree covers part of the barn. When one object blocks part of another, the one that is whole seems closer.",
+    feedback: [
+      "Relative size compares things that are assumed to be the same size, such as the two balloons. A tree and a barn aren't.",
+      "Linear perspective comes from parallel lines that seem to meet, like the edges of the road.",
+      "Relative clarity needs one thing to look hazier than the other, like the mountains. The tree and barn are equally sharp.",
+      "Correct: the tree blocks part of the barn, so it seems to be in front."
     ]
   },
   {
