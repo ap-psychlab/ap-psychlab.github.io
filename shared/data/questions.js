@@ -164,7 +164,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 0,
     choiceRefs: ["sociocultural-perspective", "evolutionary-perspective", "biological-perspective", "behavioral-perspective"],
-    hint: "Look for the explanation that involves other people and culture.",
+    hint: "For each explanation, ask where the cause is: inside the teen's body, in the distant past, in what the teen has learned, or around the teen.",
     explanation: "The sociocultural perspective explains behavior through other people and culture. Friends' food choices and advertising aimed at teens are both social influences.",
     feedback: [
       "Correct: friends' choices and advertising aimed at teens are social and cultural influences, the focus of the sociocultural perspective.",
@@ -281,7 +281,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 2,
     choiceRefs: [null, null, "hypothesis", null],
-    hint: "A good hypothesis is a specific, testable prediction that matches the research question.",
+    hint: "For each statement, ask whether Dr. Brooks's study could show it to be right or wrong.",
     explanation: "A hypothesis is a testable prediction about how variables relate. This one names the variable being tested (gum chewing) and a measurable outcome (words recalled).",
     feedback: [
       "No result could contradict \"might or might not,\" so this can't be tested; a hypothesis makes a specific prediction.",
@@ -329,7 +329,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 3,
     choiceRefs: [null, null, null, "falsifiable"],
-    hint: "Ask which statement a study's results could actually contradict.",
+    hint: "Look closely at phrases such as \"no test can detect\" and \"may sometimes.\" What do they do to a claim?",
     explanation: "A falsifiable hypothesis could be shown wrong by evidence. The sleep hypothesis makes a specific prediction that quiz scores could contradict; the other statements fit any possible result.",
     feedback: [
       "Because this energy can't be detected by any test, no result could ever show the claim is wrong.",
@@ -353,7 +353,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 1,
     choiceRefs: [null, "operational-definition", null, null],
-    hint: "Which option tells another researcher exactly how to measure stress?",
+    hint: "Imagine trying to repeat the study with only that statement to go on.",
     explanation: "An operational definition states precisely how a variable is measured. A specific questionnaire score after a specific task lets other researchers replicate the study.",
     feedback: [
       "This describes stress in general terms but doesn't say how it will be measured, so another researcher couldn't replicate it exactly.",
@@ -391,7 +391,7 @@ window.APPSYCH_QUESTIONS = [
     status: "draft",
     term: "case-study",
     ced: ["0.2"], groups: ["research-methods"],
-    difficulty: 4,
+    difficulty: 3,
     stem: "Dr. Lindqvist wants to learn as much as possible about a 12-year-old girl with a rare condition that prevents her from feeling fear. Over two years, he interviews the girl, her family, and her teachers and gives her dozens of tests. Which of the following is the main limitation of this method?",
     choices: [
       "Findings about one person may not apply to other people.",
@@ -449,7 +449,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 2,
     choiceRefs: ["survey", "experiment", "naturalistic-observation", "case-study"],
-    hint: "Look for the plan in which the researcher watches without changing anything.",
+    hint: "Ask what each plan would do to the children's usual playtime.",
     explanation: "Naturalistic observation records behavior in its natural setting without interfering. Watching normal playtime from behind a one-way window does exactly that.",
     feedback: [
       "Teacher ratings are a survey-style measure, not direct observation of the children in their natural setting.",
@@ -482,12 +482,12 @@ window.APPSYCH_QUESTIONS = [
     status: "draft",
     term: "meta-analysis",
     ced: ["0.2", "5.5.A.1"], groups: ["research-methods", "therapies"],
-    difficulty: 3,
-    stem: "Dr. Russo gathers 85 published studies on whether psychotherapy reduces symptoms of depression. He statistically combines their results and reports one overall estimate of how effective therapy is. Which method did Dr. Russo use?",
+    difficulty: 2,
+    stem: "Dr. Russo wants to know how well psychotherapy reduces symptoms of depression. He recruits no participants of his own. Instead, he gathers 85 published studies and uses all of their results to calculate one overall effect size. Which method did Dr. Russo use?",
     choices: ["Meta-analysis", "Replication", "Correlational study", "Survey"],
     answer: 0,
     choiceRefs: ["meta-analysis", "replication", "correlation", "survey"],
-    hint: "Notice that Dr. Russo didn't collect any new data from participants.",
+    hint: "Think about where Dr. Russo's numbers came from.",
     explanation: "Dr. Russo combined the results of 85 existing studies to reach an overall conclusion, which is a meta-analysis.",
     feedback: [
       "Correct: statistically combining the results of many studies on the same question is a meta-analysis.",
@@ -510,7 +510,7 @@ window.APPSYCH_QUESTIONS = [
       "Watching teachers in their classrooms without speaking to them"
     ],
     answer: 2,
-    choiceRefs: [null, "likert-scale", "structured-interview", "naturalistic-observation"],
+    choiceRefs: [null, "quantitative-measure", "structured-interview", "naturalistic-observation"],
     hint: "One goal calls for qualitative answers; the other calls for consistency.",
     explanation: "In a structured interview, every participant gets the same questions in the same order, so answers can be compared. Open-ended questions still yield qualitative descriptions.",
     feedback: [
@@ -534,8 +534,8 @@ window.APPSYCH_QUESTIONS = [
       "Students' written descriptions of their first week at school"
     ],
     answer: 3,
-    choiceRefs: ["quantitative-measure", "likert-scale", "quantitative-measure", "qualitative-measure"],
-    hint: "Look for data that would be words rather than numbers.",
+    choiceRefs: ["quantitative-measure", "quantitative-measure", "quantitative-measure", "qualitative-measure"],
+    hint: "Picture what Dr. Ellis would have in her files after collecting each kind of data.",
     explanation: "Qualitative data are words, descriptions, or observations rather than numbers. Students' written descriptions of their first week fit; the other options are counts or ratings.",
     feedback: [
       "A count of friends is a number, which makes it quantitative data.",
@@ -559,7 +559,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 1,
     choiceRefs: ["qualitative-measure", "quantitative-measure", "qualitative-measure", "qualitative-measure"],
-    hint: "Which option would produce numbers instead of words?",
+    hint: "Think about what the colleague would need in order to compare the players on a graph.",
     explanation: "Quantitative measures produce numbers. Counting how often each player directs teammates turns leadership into data that can be analyzed statistically.",
     feedback: [
       "Longer descriptions are still words, so the data would remain qualitative.",
@@ -583,7 +583,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 0,
     choiceRefs: ["likert-scale", "quantitative-measure", "qualitative-measure", null],
-    hint: "Look for an item that asks how much the student agrees.",
+    hint: "Compare the kind of answer that each item asks for.",
     explanation: "A Likert scale asks people to rate how much they agree or disagree with a statement. Only the first item does this.",
     feedback: [
       "Correct: rating agreement with a statement on a numbered disagree-to-agree scale is a Likert scale.",
@@ -609,7 +609,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 2,
     choiceRefs: ["dependent-variable", null, "independent-variable", "sample"],
-    hint: "Which factor does Dr. Bell deliberately make different between the groups?",
+    hint: "Separate what was decided before the test from what happened during it.",
     explanation: "The independent variable is what the researcher manipulates. Dr. Bell varies whether the drink contains caffeine and then measures reaction time.",
     feedback: [
       "Reaction time is what Dr. Bell measures to see whether it changes, so it is the dependent variable.",
@@ -628,7 +628,7 @@ window.APPSYCH_QUESTIONS = [
     choices: ["Study method", "Length of the study session", "Random assignment to groups", "Quiz scores"],
     answer: 3,
     choiceRefs: ["independent-variable", null, "random-assignment", "dependent-variable"],
-    hint: "What does Dr. Soto measure at the end of the study?",
+    hint: "Ask which of these could turn out differently because of another.",
     explanation: "The dependent variable is the outcome that is measured. Dr. Soto records quiz scores to see whether they differ by study method.",
     feedback: [
       "Study method is what Dr. Soto manipulates, so it is the independent variable.",
@@ -671,7 +671,7 @@ window.APPSYCH_QUESTIONS = [
     choices: ["experimental group", "control group", "placebo group", "dependent variable"],
     answer: 0,
     choiceRefs: ["experimental-group", "control-group", "placebo", "dependent-variable"],
-    hint: "Which nurses received the treatment being tested?",
+    hint: "Work out how the two halves of the nurses were treated differently, and which half the question asks about.",
     explanation: "The experimental group receives the manipulation of the independent variable. Here, that is the nurses who used the meditation app.",
     feedback: [
       "Correct: the experimental group receives the treatment, which here is the meditation app.",
@@ -812,14 +812,14 @@ window.APPSYCH_QUESTIONS = [
     term: "placebo-effect",
     ced: ["0.3"], groups: ["experimental-design"],
     difficulty: 4,
-    stem: "Dr. Haruki randomly assigned volunteers to drink coffee with caffeine, decaf coffee they were told contained caffeine, or no drink. Then each person took a reaction-time test, where lower times are faster. Which conclusion is best supported by the graph?",
+    stem: "Dr. Haruki randomly assigned volunteers to three groups. Two groups were told that their coffee had caffeine, but only one of them really got it; the other drank decaf. The third group drank decaf and was told so. Then everyone took a reaction-time test, where lower times are faster. Which conclusion is best supported by the graph?",
     figure: {
       type: "bar",
       title: "Average reaction time by group",
-      alt: "Bar graph of average reaction time. Caffeine group 285 milliseconds, decaf (told caffeine) group 305, no-drink group 330.",
+      alt: "Bar graph of average reaction time. Caffeine group 285 milliseconds, secret decaf group (told that it had caffeine) 305, known decaf group (told that it was decaf) 330.",
       x: { label: "Group" },
       y: { label: "Reaction time (ms)", min: 0, max: 350, step: 50 },
-      categories: ["Caffeine", "Decaf (told caffeine)", "No drink"],
+      categories: ["Caffeine", "Secret decaf", "Known decaf"],
       series: [
         { "name": "Average reaction time", "values": [285, 305, 330] }
       ],
@@ -827,19 +827,19 @@ window.APPSYCH_QUESTIONS = [
     },
     choices: [
       "Expecting caffeine sped people up, and caffeine itself sped them up even more.",
-      "Caffeine had no real effect, because the decaf group also reacted faster than the no-drink group.",
-      "The decaf group reacted faster than the caffeine group, so expectations mattered more than caffeine.",
-      "Expectations had no effect, because the decaf group was slower than the caffeine group."
+      "Caffeine had no real effect, because people who only thought that they had it also reacted faster.",
+      "The people who were told that their decaf had caffeine reacted fastest, so expectations mattered more than caffeine.",
+      "Expectations had no effect, because people reacted fastest when they really had caffeine."
     ],
     answer: 0,
     choiceRefs: ["placebo-effect", "placebo-effect", null, "placebo-effect"],
-    hint: "Compare the decaf group with the no-drink group, then compare the caffeine group with the decaf group.",
-    explanation: "The decaf group (305 ms) was faster than the no-drink group (330 ms), so expecting caffeine helped: a placebo effect. The caffeine group (285 ms) was faster still, so caffeine added an effect beyond expectations.",
+    hint: "Compare the two decaf groups with each other first, and then compare the caffeine group with them.",
+    explanation: "Both decaf groups drank the same thing, but those told that it had caffeine were faster (305 ms) than those told that it was decaf (330 ms): a placebo effect. The caffeine group (285 ms) was faster still, so caffeine added an effect beyond expectations.",
     feedback: [
-      "Correct: decaf beat no drink, showing a placebo effect, and caffeine beat decaf, showing a real effect of caffeine.",
-      "The decaf group shows a placebo effect, but the caffeine group was faster still, so caffeine also had a real effect.",
-      "Lower times are faster: the caffeine group (285 ms) was faster than the decaf group (305 ms), not slower.",
-      "Being slower than caffeine doesn't rule out expectations; decaf was still faster than no drink, which shows a placebo effect."
+      "Correct: decaf worked better when people thought it had caffeine, which is a placebo effect, and real caffeine worked better still.",
+      "Expecting caffeine did help, but people who really had it were faster still, so caffeine also had a real effect.",
+      "Lower times are faster: the caffeine group (285 ms) was faster than the group told that their decaf had caffeine (305 ms).",
+      "Real caffeine helped most, but that doesn't rule out expectations: the two decaf groups differed only in what they were told, and one was faster."
     ]
   },
   {
@@ -847,12 +847,12 @@ window.APPSYCH_QUESTIONS = [
     status: "draft",
     term: "single-blind-study",
     ced: ["0.3"], groups: ["experimental-design"],
-    difficulty: 5,
+    difficulty: 4,
     stem: "In Dr. Walker's study of a new sleep aid, participants do not know whether they received the real pill or a placebo. Dr. Walker, who interviews participants and rates their sleep quality, knows which pill each person received. Which of the following best describes this study?",
     choices: [
       "Single-blind, with a risk of experimenter bias",
       "Double-blind, with a risk of experimenter bias",
-      "Single-blind, with no way to detect a placebo effect",
+      "Single-blind, with no remaining risk of bias",
       "Double-blind, with no remaining risk of bias"
     ],
     answer: 0,
@@ -862,7 +862,7 @@ window.APPSYCH_QUESTIONS = [
     feedback: [
       "Correct: only participants are unaware of their group, and Dr. Walker's knowledge could influence how she rates sleep quality.",
       "In a double-blind study, the person rating outcomes wouldn't know the groups, but Dr. Walker does know.",
-      "The study is single-blind, but its placebo group still lets Dr. Walker compare expectation effects with the real pill's effects.",
+      "The study is single-blind, but Dr. Walker rates sleep while knowing who got the real pill, so her expectations could still affect the ratings.",
       "Because Dr. Walker knows who got the real pill, the study isn't double-blind, and her expectations could bias her ratings."
     ]
   },
@@ -1026,7 +1026,7 @@ window.APPSYCH_QUESTIONS = [
     status: "draft",
     term: "self-report-bias",
     ced: ["0.4"], groups: ["research-bias"],
-    difficulty: 5,
+    difficulty: 3,
     stem: "Which of the following statements about self-report bias is most accurate?",
     choices: [
       "It occurs only when participants are trying to make themselves look good.",
@@ -1050,7 +1050,7 @@ window.APPSYCH_QUESTIONS = [
     status: "draft",
     term: "wording-effect",
     ced: ["0.4"], groups: ["research-bias"],
-    difficulty: 4,
+    difficulty: 2,
     stem: "A school randomly split its students into two halves for a survey. Half were asked, \"Should the school forbid phones during lunch?\" and 34% said yes. The other half were asked, \"Should the school not allow phones during lunch?\" and 57% said yes. Which of the following best explains the difference in results?",
     choices: ["Sampling bias", "Wording effect", "Confirmation bias", "Social desirability bias"],
     answer: 1,
@@ -1408,12 +1408,12 @@ window.APPSYCH_QUESTIONS = [
     term: "scatterplot",
     ced: ["0.5"], groups: ["statistics"],
     difficulty: 3,
-    stem: "Dr. Patel makes a scatterplot of students' weekly hours of phone use (horizontal axis) and their GPAs (vertical axis). The points form a wide, loose cloud that slopes downward from left to right. Which of the following best describes the relationship?",
+    stem: "Dr. Patel makes a scatterplot of adults' daily cups of coffee (horizontal axis) and their hours of sleep (vertical axis). The points form a wide, loose cloud that slopes downward from left to right. Which of the following best describes the relationship?",
     choices: ["A strong positive correlation", "A strong negative correlation", "A moderate negative correlation", "No correlation"],
     answer: 2,
     choiceRefs: ["positive-correlation", "negative-correlation", "negative-correlation", null],
     hint: "The slope shows the direction, and how tightly the points cluster shows the strength.",
-    explanation: "A downward slope means GPA tends to fall as phone use rises, which is a negative correlation. Because the points form a wide, loose cloud rather than a tight line, the relationship is only moderate.",
+    explanation: "A downward slope means hours of sleep tend to fall as coffee drinking rises, which is a negative correlation. Because the points form a wide, loose cloud rather than a tight line, the relationship is only moderate.",
     feedback: [
       "A positive correlation slopes upward from left to right; these points slope downward.",
       "The direction is right, but in a strong correlation the points cluster tightly around a line, not in a wide, loose cloud.",
@@ -1464,7 +1464,7 @@ window.APPSYCH_QUESTIONS = [
     answer: 0,
     choiceRefs: [null, null, null, null],
     shuffle: false,
-    hint: "The sign shows direction; strength depends on how far the number is from zero.",
+    hint: "Think about what the plus or minus sign tells you, and what it doesn't.",
     explanation: "Strength is shown by how close the coefficient is to -1 or +1, whatever its sign. At -0.82, this coefficient is farther from zero than any of the others.",
     feedback: [
       "Correct: -0.82 is farthest from zero, so it shows the strongest relationship; the minus sign only shows its direction.",
@@ -1488,7 +1488,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 3,
     choiceRefs: ["negative-correlation", "negative-correlation", null, "positive-correlation"],
-    hint: "In a positive correlation, the two variables move in the same direction, whether that direction is up or down.",
+    hint: "For each choice, work out what happens to each variable, one at a time.",
     explanation: "Less sleep goes with less memory, so the two variables move in the same direction. Variables that decrease together form a positive correlation, just as variables that increase together do.",
     feedback: [
       "More practice goes with fewer mistakes, so the variables move in opposite directions, a negative correlation.",
@@ -1642,7 +1642,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 2,
     choiceRefs: ["sample", null, "population", null],
-    hint: "Look at the group Dr. Owusu chose from, not just the nurses she chose.",
+    hint: "Ask which group the survey's results are meant to describe.",
     explanation: "Dr. Owusu drew her sample from the 4,000 nurses in the hospital system, so they are the population. Nurses outside that system had no chance of being selected.",
     feedback: [
       "The 200 surveyed nurses are the sample, the smaller group drawn from the population.",
@@ -1680,7 +1680,7 @@ window.APPSYCH_QUESTIONS = [
     status: "draft",
     term: "random-sampling",
     ced: ["0.6", "0.3"], groups: ["experimental-design", "sampling"],
-    difficulty: 4,
+    difficulty: 3,
     stem: "Which of the following best describes the difference between random sampling and random assignment?",
     choices: [
       "Random sampling reduces confounding variables, while random assignment helps results generalize.",
@@ -1820,7 +1820,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 3,
     choiceRefs: ["anonymity", "debriefing", "informed-consent", "protection-from-harm"],
-    hint: "Look for the researcher who is reducing physical or emotional risk while the study is happening.",
+    hint: "Name the ethical principle that each researcher's action shows.",
     explanation: "Ending a stressful task early and offering counseling directly reduce psychological risk to participants. The other choices show anonymity, debriefing, and informed consent.",
     feedback: [
       "Locking unnamed surveys protects anonymity and privacy, a different principle from limiting physical or emotional risk.",
@@ -1868,7 +1868,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 0,
     choiceRefs: ["anonymity", "confidentiality", "informed-consent", "debriefing"],
-    hint: "Ask whether anyone, including the counselor, could tell who filled out each survey.",
+    hint: "Suppose the counselor wanted to look up one student's answers. What would happen under each procedure?",
     explanation: "With no names or ID numbers collected, no one can link a survey to the student who completed it. That is anonymity, and it encourages honest answers about sensitive behavior.",
     feedback: [
       "Correct: without names or ID numbers, no one can link a response to a student, so the responses are anonymous.",
@@ -1882,7 +1882,7 @@ window.APPSYCH_QUESTIONS = [
     status: "draft",
     term: "deception",
     ced: ["0.7"], groups: ["ethics"],
-    difficulty: 5,
+    difficulty: 3,
     stem: "Dr. Sato tells participants they are in a study of visual perception, but the study actually tests whether people conform to a group's wrong answers. Her institutional review board approves the study. Which of the following best explains why this deception can be allowed?",
     choices: [
       "Deception is allowed in any study whose adult participants have signed consent forms.",
@@ -2475,7 +2475,7 @@ window.APPSYCH_QUESTIONS = [
     choices: ["resting potentials", "reuptake", "action potentials", "hormone release"],
     answer: 2,
     choiceRefs: ["resting-potential", "reuptake", "action-potential", "hormone"],
-    hint: "Identify what normally travels down an axon when charged particles rush in.",
+    hint: "Work out which step in a neuron's signaling the drug stops first.",
     explanation: "When positive particles rush into an axon, the neuron depolarizes and an action potential moves along it. With that blocked, pain messages never leave Femi's hand.",
     feedback: [
       "The neurons stay at rest while the drug is working; what they can't do is leave that state and fire.",
@@ -2532,7 +2532,7 @@ window.APPSYCH_QUESTIONS = [
     answer: 1,
     choiceRefs: ["resting-potential", "depolarization", "refractory-period", "refractory-period"],
     shuffle: false,
-    hint: "Follow the line and find where the inside of the neuron is becoming less negative.",
+    hint: "Describe what the charge is doing at each point before you choose.",
     explanation: "Depolarization is the shift of a neuron's inside charge from negative toward positive. On the graph, that is the steep climb through point B.",
     feedback: [
       "At A the charge holds steady near -70 millivolts. The neuron is at its resting potential.",
@@ -3025,7 +3025,7 @@ window.APPSYCH_QUESTIONS = [
     status: "draft",
     term: "melatonin",
     ced: ["1.3.B.3"], groups: ["neurotransmitters"],
-    difficulty: 2,
+    difficulty: 3,
     stem: "Dr. Lindgren thinks that bright screens at night make it harder to fall asleep by affecting melatonin. In a dim room, she randomly assigns adults to read from a bright tablet or a printed book, then checks their melatonin every half hour until midnight. Which result would best support her idea?",
     choices: [
       "Melatonin rises earlier in the tablet group than in the book group.",
