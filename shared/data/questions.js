@@ -3754,6 +3754,27 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-occipital-lobe-2",
+    status: "draft",
+    term: "occipital-lobe",
+    ced: ["1.4.A.4.i"], groups: ["brain-structures"],
+    difficulty: 2,
+    stem: "The diagram shows the left side of a brain, with each lobe lettered. Mirza lies still in a brain scanner and watches a silent video of colors swirling on a screen. In which lobe is activity most likely to rise the most?",
+    image: { src: "brain-lobes-lettered.webp", alt: "The left side of a brain, front to the left, divided into four lettered lobes. W is the large lobe at the front. X is behind it, at the top and toward the back. Y is the lobe at the very back. Z is the lobe along the side, below W and X." },
+    choices: ["Lobe W", "Lobe X", "Lobe Y", "Lobe Z"],
+    answer: 2,
+    choiceRefs: ["frontal-lobe", "parietal-lobe", "occipital-lobe", "temporal-lobe"],
+    shuffle: false,
+    hint: "Decide which sense the video uses, and then where in the brain that sense is processed.",
+    explanation: "The video is silent, and Mirza isn't moving or making decisions, so the main task is seeing. Visual information is processed in the occipital lobe, at the back of the brain (lobe Y).",
+    feedback: [
+      "Lobe W is the frontal lobe, used mainly for planning, judgment, and movement. Mirza is only watching.",
+      "Lobe X is the parietal lobe, which processes touch and body position. The video mainly uses vision.",
+      "Correct: lobe Y is the occipital lobe, which processes visual information such as moving colors.",
+      "Lobe Z is the temporal lobe, which processes sound. The video is silent."
+    ]
+  },
+  {
     id: "q-temporal-lobe-1",
     status: "draft",
     term: "temporal-lobe",
@@ -3792,6 +3813,31 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-parietal-lobe-2",
+    status: "draft",
+    term: "parietal-lobe",
+    ced: ["1.4.A.4.iii"], groups: ["brain-structures"],
+    difficulty: 3,
+    stem: "The diagram shows the left side of a brain, with each lobe lettered. A small stroke damages lobe X in Nadia's brain. Which of the following is she most likely to notice?",
+    image: { src: "brain-lobes-lettered.webp", alt: "The left side of a brain, front to the left, divided into four lettered lobes. W is the large lobe at the front. X is behind it, at the top and toward the back. Y is the lobe at the very back. Z is the lobe along the side, below W and X." },
+    choices: [
+      "Voices are harder for her to make out.",
+      "Her right hand can't feel how hot the water is.",
+      "Part of what she looks at is missing.",
+      "Her plans for the day are harder to organize."
+    ],
+    answer: 1,
+    choiceRefs: ["temporal-lobe", "parietal-lobe", "occipital-lobe", "frontal-lobe"],
+    hint: "Work out which lobe is lettered X, and then recall which sense it handles.",
+    explanation: "Lobe X, near the top back of the brain, is the parietal lobe. It processes touch, including temperature, and the left side of the brain handles the right side of the body.",
+    feedback: [
+      "Sound is processed mainly in the temporal lobes. That is lobe Z, along the side of the brain.",
+      "Correct: lobe X is the parietal lobe, which processes touch, and the left one handles the right side of the body.",
+      "Vision is processed in the occipital lobes, and damage to one can erase part of the view. That is lobe Y.",
+      "Planning and organizing depend mainly on the frontal lobes. That is lobe W."
+    ]
+  },
+  {
     id: "q-association-area-1",
     status: "draft",
     term: "association-area",
@@ -3827,6 +3873,31 @@ window.APPSYCH_QUESTIONS = [
       "The motor cortex would produce movement instead of a feeling, and the right side of the brain controls the left hand.",
       "Correct: a feeling without movement points to the somatosensory cortex, and the left side of the brain handles the right hand.",
       "The somatosensory cortex fits a tingle, but its right side processes feelings from the left hand."
+    ]
+  },
+  {
+    id: "q-somatosensory-cortex-2",
+    status: "draft",
+    term: "somatosensory-cortex",
+    ced: ["1.4.A.4.iii"], groups: ["brain-structures"],
+    difficulty: 4,
+    stem: "The diagram shows the left side of a brain. During a scan, strip X in Bashir's brain becomes much more active, while strip W changes very little. What was Bashir most likely doing?",
+    image: { src: "brain-strips-lettered.webp", alt: "The left side of a brain, front to the left. Two lettered strips run side by side from the top of the brain down its side, with a deep groove between them. Strip W is just in front of the groove, and strip X is just behind it." },
+    choices: [
+      "Tapping the fingers of his right hand",
+      "Watching a soft brush move across a screen",
+      "Feeling a soft brush on his right palm",
+      "Feeling a soft brush on his left palm"
+    ],
+    answer: 2,
+    choiceRefs: ["motor-cortex", "occipital-lobe", "somatosensory-cortex", "somatosensory-cortex"],
+    hint: "Compare the jobs of the two strips, and then think about which side of the body this side of the brain serves.",
+    explanation: "Strip X, at the front of the parietal lobe, is the somatosensory cortex, which processes touch. The left side of the brain handles the right side of the body, so it responds most to a touch on the right palm.",
+    feedback: [
+      "Tapping would make strip W, the motor cortex, much more active, but strip W changed very little.",
+      "Watching mainly uses the occipital lobes, at the back of the brain, not strip X.",
+      "Correct: strip X is the somatosensory cortex, and the left side of the brain processes touch from the right side of the body.",
+      "Strip X does process touch, but a touch on the left palm mainly activates the right side of the brain."
     ]
   },
   {
@@ -3958,6 +4029,26 @@ window.APPSYCH_QUESTIONS = [
       "The hippocampus helps form new memories of facts and events. It doesn't send commands to move."
     ]
   },
+  {
+    id: "q-motor-cortex-2",
+    status: "draft",
+    term: "motor-cortex",
+    ced: ["1.4.A.4.iv"], groups: ["brain-structures"],
+    difficulty: 4,
+    stem: "The diagram shows the left side of a brain. A tiny stroke damages part of strip W in Solveig's brain and nothing else. Which of the following is the most likely result?",
+    image: { src: "brain-strips-lettered.webp", alt: "The left side of a brain, front to the left. Two lettered strips run side by side from the top of the brain down its side, with a deep groove between them. Strip W is just in front of the groove, and strip X is just behind it." },
+    choices: ["Weakness in her right hand", "Weakness in her left hand", "Numbness in her right hand", "Numbness in her left hand"],
+    answer: 0,
+    choiceRefs: ["motor-cortex", "motor-cortex", "somatosensory-cortex", "somatosensory-cortex"],
+    hint: "Settle two things: what the strip in front of the groove does, and which side of the body it serves.",
+    explanation: "Strip W, at the back of the frontal lobe, is the motor cortex, which controls voluntary movement. Each side of the brain controls the opposite side of the body, so damage on the left can weaken the right hand.",
+    feedback: [
+      "Correct: strip W is the motor cortex, and the left side of the brain controls movement on the right side of the body.",
+      "Strip W does control movement, but the diagram shows the left side of the brain, which controls the right hand.",
+      "Numbness fits damage to the somatosensory cortex, which is strip X, just behind the groove.",
+      "Numbness fits strip X, the somatosensory cortex, and the left hand is served by the right side of the brain."
+    ]
+  },
 
   // brain-research
   {
@@ -4028,6 +4119,31 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-brocas-area-2",
+    status: "draft",
+    term: "brocas-area",
+    ced: ["1.4.A.5.i"], groups: ["brain-research"],
+    difficulty: 3,
+    stem: "The diagram shows the left side of a brain. After a stroke damages area W, Leilani is asked to describe a photo of a boy throwing a ball to his dog. Which of the following is she most likely to do?",
+    image: { src: "brain-areas-lettered.webp", alt: "The left side of a brain, front to the left, with four small lettered areas. W is low in the frontal lobe. X is toward the back of the upper temporal lobe. Y is near the top, at the back edge of the frontal lobe. Z is at the very back of the brain." },
+    choices: [
+      "Say smoothly, \"The ball is talking up the green of it.\"",
+      "Speak clearly, but say that part of the photo is missing",
+      "Speak clearly, but forget the photo a few minutes later",
+      "Say slowly, \"Boy... ball... throw... dog.\""
+    ],
+    answer: 3,
+    choiceRefs: ["wernickes-area", "occipital-lobe", "hippocampus", "brocas-area"],
+    hint: "Work out which language area sits low in the frontal lobe, and then what a person needs it for.",
+    explanation: "Area W, low in the left frontal lobe, is Broca's area, which controls speech production. Leilani would understand the photo and know what to say, but getting the words out would be slow and hard.",
+    feedback: [
+      "Smooth speech that makes little sense fits damage to Wernicke's area, which is area X.",
+      "Losing sight of part of a photo fits damage to the occipital lobe, where area Z is. Her speech would stay clear.",
+      "Forgetting new information within minutes fits damage to the hippocampus, which is deep inside the brain.",
+      "Correct: area W is Broca's area, so her speech is slow and broken even though she knows what she wants to say."
+    ]
+  },
+  {
     id: "q-wernickes-area-1",
     status: "draft",
     term: "wernickes-area",
@@ -4049,6 +4165,27 @@ window.APPSYCH_QUESTIONS = [
       "Rukmini understands but can't easily produce speech, which fits damage to Broca's area.",
       "Percy's language is fine. Trouble forming new memories points to the hippocampus.",
       "Sunniva's language is fine. Weak muscles for speaking point to areas that control movement, such as the motor cortex."
+    ]
+  },
+  {
+    id: "q-wernickes-area-2",
+    status: "draft",
+    term: "wernickes-area",
+    ced: ["1.4.A.5.i"], groups: ["brain-research"],
+    difficulty: 3,
+    stem: "The diagram shows the left side of a brain, with four areas lettered. Since a stroke, Domingo can hear a doorbell and tell voices apart, and he talks easily. But he mixes up simple spoken requests, and his own sentences make little sense. Which area was most likely damaged?",
+    image: { src: "brain-areas-lettered.webp", alt: "The left side of a brain, front to the left, with four small lettered areas. W is low in the frontal lobe. X is toward the back of the upper temporal lobe. Y is near the top, at the back edge of the frontal lobe. Z is at the very back of the brain." },
+    choices: ["Area W", "Area X", "Area Y", "Area Z"],
+    answer: 1,
+    choiceRefs: ["brocas-area", "wernickes-area", "motor-cortex", "occipital-lobe"],
+    shuffle: false,
+    hint: "His hearing and his speech muscles work, so ask what is going wrong with the words themselves.",
+    explanation: "Domingo can hear and speak, but he has trouble understanding language. That points to Wernicke's area, toward the back of the left temporal lobe (area X).",
+    feedback: [
+      "Area W is Broca's area. Damage there would make his speech slow and halting, but Domingo talks easily.",
+      "Correct: area X is Wernicke's area, which is involved in understanding language.",
+      "Area Y is in the motor cortex. Damage there would weaken movements, not his understanding of words.",
+      "Area Z is in the occipital lobe, which processes vision. Domingo's trouble is with spoken language."
     ]
   },
   {
@@ -4377,6 +4514,31 @@ window.APPSYCH_QUESTIONS = [
     ]
   },
   {
+    id: "q-nrem-stage-2-2",
+    status: "draft",
+    term: "nrem-stage-2",
+    ced: ["1.5.A.3", "1.5.A.3.i"], groups: ["sleep"],
+    difficulty: 3,
+    stem: "The picture shows EEG recordings from four moments in Kenta's night, each in a different stage of sleep. A bracket marks a short burst in recording X. What does the burst suggest about Kenta at that moment?",
+    image: { src: "sleep-eeg-lettered.svg", alt: "Four EEG recordings, each about four seconds long. W: small, fast, uneven waves. X: medium, fairly slow waves with a one-second burst of faster waves, marked by a bracket. Y: very large, slow waves, about one per second. Z: small, even waves, slower than those in W." },
+    choices: [
+      "He is just drifting off and would wake very easily.",
+      "He is in the deepest sleep and would be hard to wake.",
+      "He is having a vivid dream while his muscles are relaxed.",
+      "He is in light sleep, past the first drift into it."
+    ],
+    answer: 3,
+    choiceRefs: ["nrem-stage-1", "nrem-stage-3", "rem-sleep", "nrem-stage-2"],
+    hint: "A short burst of fast waves on a slower background is the mark of one stage. Recall where that stage falls.",
+    explanation: "The burst is a sleep spindle, which marks NREM Stage 2. That stage comes after the brief drift of Stage 1 and before the deep sleep of Stage 3.",
+    feedback: [
+      "Drifting off is NREM Stage 1, when the waves are small and fairly even, without bursts like this one, as in recording Z.",
+      "The deepest sleep, NREM Stage 3, has large, slow delta waves, as in recording Y.",
+      "Vivid dreams are typical of REM sleep, when small, fast waves continue throughout, as in recording W.",
+      "Correct: the burst is a sleep spindle, the mark of NREM Stage 2, which falls between Stage 1 and Stage 3."
+    ]
+  },
+  {
     id: "q-nrem-stage-3-1",
     status: "draft",
     term: "nrem-stage-3",
@@ -4433,6 +4595,27 @@ window.APPSYCH_QUESTIONS = [
       "Tense muscles and shifting around would support the assistant's view that she had woken up.",
       "Delta waves mark NREM Stage 3, so this would show deep sleep, not that she had been in REM.",
       "Sleep spindles mark NREM Stage 2. They wouldn't show that the awake-like waves came from REM."
+    ]
+  },
+  {
+    id: "q-rem-sleep-2",
+    status: "draft",
+    term: "rem-sleep",
+    ced: ["1.5.A.3", "1.5.A.3.ii"], groups: ["sleep"],
+    difficulty: 4,
+    stem: "The picture shows EEG recordings from four moments in one night, each in a different stage of sleep. Dr. Novak wakes the sleeper at one of these moments, and she describes a long, vivid dream. Which recording was most likely made just before she woke?",
+    image: { src: "sleep-eeg-lettered.svg", alt: "Four EEG recordings, each about four seconds long. W: small, fast, uneven waves. X: medium, fairly slow waves with a one-second burst of faster waves, marked by a bracket. Y: very large, slow waves, about one per second. Z: small, even waves, slower than those in W." },
+    choices: ["Recording W", "Recording X", "Recording Y", "Recording Z"],
+    answer: 0,
+    choiceRefs: ["rem-sleep", "nrem-stage-2", "nrem-stage-3", "nrem-stage-1"],
+    shuffle: false,
+    hint: "Vivid dreams usually come when the sleeping brain is nearly as active as it is when awake.",
+    explanation: "Vivid dreams usually come in REM sleep, when the brain is nearly as active as when awake. Recording W has the small, fast waves that fit an active brain.",
+    feedback: [
+      "Correct: the small, fast waves look much like those of someone awake, which fits REM sleep, when vivid dreams usually come.",
+      "The bracketed burst of fast waves is a sleep spindle, the mark of NREM Stage 2, when vivid dreams are less common.",
+      "Large, slow delta waves mark NREM Stage 3, the deepest sleep, when vivid dreams are less common.",
+      "Slower, even waves without spindles fit NREM Stage 1. A sleeper may have brief dreamlike sensations then, but rarely a long dream."
     ]
   },
   {
