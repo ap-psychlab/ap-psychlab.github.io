@@ -3,8 +3,9 @@
    a short straight passage with a door. Places in the room are the kit's: degrees clockwise from straight ahead as you walk in,
    metres from its middle, which is 31 m from the rotunda's:
    - 180 the way in, 0 its own sealed doorway (the 24 m beyond it are kept clear);
-   - eight nooks, 36° apart. Clockwise from the way in: 216, 252 and 288 (Shepard tone: exhibits/shepard-tone.js) on your left,
-     324 and 36 either side of the sealed doorway, 72, 108 and 144 on your right. The others are empty.
+   - eight nooks, 36° apart. Clockwise from the way in: on your left 216 (tritone-paradox.js in exhibits/), 252
+     (missing-fundamental.js) and 288 (shepard-tone.js); 324 and 36 either side of the sealed doorway; on your right 72
+     (one-melody-or-two.js), 108 and 144. The others are empty.
    In the floor round the middle, twelve inlaid notes. Beside the warp point, the listening stand (STAND): E there opens the list of
    the room's sounds (engine/listen.js).
    It stands clear of Motion (2.7 m), the rotunda's niches (3.3 m) and the twisting hall (6.2 m), walls included.

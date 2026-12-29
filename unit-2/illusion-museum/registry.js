@@ -522,6 +522,7 @@
  *   (dial.js, the day and night dial) and .paths (paths.js, the forced-perspective paths); each documents itself at its top.
  *   APPSYCH_MUSEUM.pictures: pictures kept as data in files of their own, by id, each { size, src }: size its width and
  *   height in pixels, src a data: address (painted-hall-picture.js, added to the page when it's needed)
+ *   APPSYCH_MUSEUM.instruments: recorded notes kept the same way (instrument-notes.js)
  *   APPSYCH_MUSEUM.engine: the engine's parts (engine/<part>.js call .part(name, fn)) and the
  *   state they share; script.js's header says which part does what.
  */

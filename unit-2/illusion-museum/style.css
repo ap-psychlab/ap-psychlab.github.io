@@ -76,10 +76,12 @@
      the dot to look at; the flag's own colours are in its file */
   --art-after-wall: #E2E2E2; --art-after-dot: #1E1B19;
   /* The auditory room (rooms/auditory.js): the glow of the arcs on its door and the listening stand's horn; and what its exhibits
-     draw their sounds with (exhibits/shepard-tone.js): a step's top and side, the ball, a layer of the sound, the one layer
-     that's playing alone, and the marks where the layers began */
+     draw their sounds with: a step's top and side, the ball, a layer of the sound, the one that stands out (the layer
+     that's playing alone, the lowest tone, the second instrument), and marks and lines */
   --art-ear-glow: #FFD890; --art-ear-horn: #C9A24B;
   --art-ear-step: #A9BDD6; --art-ear-side: #55698A; --art-ear-ball: #F2C46A; --art-ear-bar: #F2C46A; --art-ear-one: #FF9C6B; --art-ear-mark: #A9BDD6;
+  /* ...and what you heard two notes do (exhibits/tritone-paradox.js): go up, or go down */
+  --art-ear-up: #86DDBB; --art-ear-down: #D3A8F5;
   /* Drifting shapes (exhibits/drifting-shapes.js): the still wall round the card and the still box's line; the card's,
      the strip's and the shape's grays are worked out in its file */
   --art-drift-wall: #6E6E6E; --art-drift-box: #1E1B19;
@@ -533,6 +535,7 @@ main > .hint { margin-bottom: 0; }
 .view-range input { width: 120px; height: 40px; accent-color: var(--btn); }
 .view-range .segmented, .view-pop .segmented, .view-controls > .segmented { margin-bottom: 0; }
 .view-controls > .segmented button { flex: 0 0 auto; padding: 0 12px; white-space: nowrap; }
+.view-controls > .segmented button:disabled { opacity: .5; cursor: default; }
 .view-range .segmented button { flex: 1 0 auto; min-width: 40px; }   /* as wide as its word, and never less than a finger (the impossible track's levels) */
 /* What a button in the bar opens over the picture (controls.js, opens()): a slider, or a row of choices */
 .view-opens { display: inline-flex; }
@@ -568,7 +571,8 @@ main > .hint { margin-bottom: 0; }
 .view-off[hidden] { display: none; }
 .view-stand { display: inline-flex; gap: 8px; }   /* Previous sound and Next sound (engine/listen.js) */
 .view-stand[hidden] { display: none; }
-.stack .view-stand { order: 3; }
+.stack .view-stand { order: 1; }   /* in the title's row, beside Back */
+.stack:has(.view-stand:not([hidden])) .view-head { flex: 1 1 calc(100% - 144px); }
 .view-note { margin: 8px 0 0; color: var(--heading); font-weight: 700; }
 /* A button's name in running text, with its icon (controls.js, mark()) */
 .named { white-space: nowrap; }
