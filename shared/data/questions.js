@@ -3957,5 +3957,702 @@ window.APPSYCH_QUESTIONS = [
       "The cerebellum helps make movements smooth and balanced, but the commands for a voluntary movement come mainly from another area.",
       "The hippocampus helps form new memories of facts and events. It doesn't send commands to move."
     ]
+  },
+
+  // brain-research
+  {
+    id: "q-split-brain-research-1",
+    status: "draft",
+    term: "split-brain-research",
+    ced: ["1.4.A.5", "1.4.A.5.ii"], groups: ["brain-research"],
+    difficulty: 4,
+    stem: "To treat severe epilepsy, surgeons cut Renata's corpus callosum. Later, while she stares at a dot, Dr. Vukovic briefly flashes two pictures at once: a spoon to the left of the dot and a comb to the right. He asks her to say what she saw, then to feel behind a screen with her left hand and pick it out. What will Renata most likely do?",
+    choices: [
+      "Say \"spoon\" and pick out the comb",
+      "Say \"spoon\" and pick out the spoon",
+      "Say \"comb\" and pick out the spoon",
+      "Say \"comb\" and pick out the comb"
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "split-brain-research", null],
+    hint: "Work out which side of the brain received each picture, then which side does the talking and which side guides that hand.",
+    explanation: "The comb, on the right, went to Renata's left hemisphere, which usually controls speech. The spoon, on the left, went to her right hemisphere, which guides her left hand. With the corpus callosum cut, neither side could share what it saw.",
+    feedback: [
+      "This reverses the two sides. The speaking left hemisphere saw the comb, and the right hemisphere, which guides the left hand, saw the spoon.",
+      "Her left hand would find the spoon, but the right hemisphere that saw it usually can't put it into words.",
+      "Correct: her left hemisphere saw the comb and can name it, while her right hemisphere saw the spoon and guides her left hand.",
+      "She would say \"comb,\" but her left hand is guided by the right hemisphere, which saw only the spoon."
+    ]
+  },
+  {
+    id: "q-hemispheric-specialization-1",
+    status: "draft",
+    term: "hemispheric-specialization",
+    ced: ["1.4.A.5"], groups: ["brain-research"],
+    difficulty: 4,
+    stem: "Dr. Salazar tested people who had each had a stroke on one side of the brain.\nTrouble speaking: 36% after left-side strokes, 4% after right-side strokes\nTrouble recognizing faces: 6% after left-side strokes, 29% after right-side strokes\nWhich conclusion do these results best support?",
+    choices: [
+      "Each side of the brain controls the opposite side of the body.",
+      "The two sides of the brain contribute differently to speech and face recognition.",
+      "Only the left side of the brain plays any part in speech.",
+      "After a stroke, the healthy side of the brain takes over the lost abilities."
+    ],
+    answer: 1,
+    choiceRefs: ["contralateral-hemispheric-organization", "hemispheric-specialization", "hemispheric-specialization", "plasticity"],
+    hint: "Compare the two percentages within each row, and don't go further than the numbers do.",
+    explanation: "Speech problems were far more common after left-side strokes, and face problems after right-side strokes. That pattern fits hemispheric specialization: each side tends to be better at certain tasks.",
+    feedback: [
+      "This is true of the brain, but the study tested speech and face recognition, not movement or feeling on either side of the body.",
+      "Correct: speech suffered more after left-side strokes (36% to 4%) and face recognition after right-side strokes (29% to 6%).",
+      "\"Only\" goes too far: 4% of people with right-side strokes had trouble speaking too.",
+      "That would be plasticity, but these numbers show which abilities were lost, not whether anyone got them back."
+    ]
+  },
+  {
+    id: "q-brocas-area-1",
+    status: "draft",
+    term: "brocas-area",
+    ced: ["1.4.A.5.i"], groups: ["brain-research"],
+    difficulty: 2,
+    stem: "Since her stroke, Oksana still follows recipes read aloud and laughs at jokes on the radio. But when she asks for tea, all she can get out, slowly, is \"Want... tea... cup.\" She chews, smiles, and whistles normally. Which part of her brain was most likely damaged?",
+    choices: ["Motor cortex", "Wernicke's area", "Hippocampus", "Broca's area"],
+    answer: 3,
+    choiceRefs: ["motor-cortex", "wernickes-area", "hippocampus", "brocas-area"],
+    hint: "Sort out what she can still do with language from what she can't.",
+    explanation: "Oksana understands what she hears and knows what she wants, but her speech is slow and broken. That pattern points to Broca's area, which controls speech production.",
+    feedback: [
+      "Damage here could weaken the mouth muscles, but Oksana chews, smiles, and whistles normally.",
+      "Damage to Wernicke's area makes language hard to understand, but Oksana follows recipes and gets jokes.",
+      "The hippocampus helps form new memories. Oksana's trouble is getting words out, not remembering.",
+      "Correct: she understands language but struggles to produce it, which fits damage to Broca's area."
+    ]
+  },
+  {
+    id: "q-wernickes-area-1",
+    status: "draft",
+    term: "wernickes-area",
+    ced: ["1.4.A.5.i"], groups: ["brain-research"],
+    difficulty: 3,
+    stem: "Four patients in a hospital are recovering from strokes. Which patient's symptoms best fit damage to Wernicke's area?",
+    choices: [
+      "Ulises talks in long, easy sentences that make little sense, and simple requests confuse him.",
+      "Rukmini does what the nurse asks but struggles to push out even two or three words.",
+      "Percy talks and listens well, but he forgets each conversation within a few minutes.",
+      "Sunniva chooses her words well, but weak lips and a weak tongue make her speech slurred."
+    ],
+    answer: 0,
+    choiceRefs: ["wernickes-area", "brocas-area", "hippocampus", "motor-cortex"],
+    hint: "Speaking easily and understanding language are separate abilities. Decide which one this area supports.",
+    explanation: "Wernicke's area is involved in understanding language. Ulises can produce speech without effort, but his words don't make sense and he can't follow requests.",
+    feedback: [
+      "Correct: smooth speech that makes little sense, along with trouble understanding, fits damage to Wernicke's area.",
+      "Rukmini understands but can't easily produce speech, which fits damage to Broca's area.",
+      "Percy's language is fine. Trouble forming new memories points to the hippocampus.",
+      "Sunniva's language is fine. Weak muscles for speaking point to areas that control movement, such as the motor cortex."
+    ]
+  },
+  {
+    id: "q-aphasia-1",
+    status: "draft",
+    term: "aphasia",
+    ced: ["1.4.A.5.i"], groups: ["brain-research"],
+    difficulty: 3,
+    stem: "Quentin and Thelma each had a stroke in the left hemisphere. Quentin follows conversations but gets out only a few halting words. Thelma speaks quickly and smoothly, but her sentences make little sense, and she can't follow what others say. Which statement about them is most accurate?",
+    choices: [
+      "Only Quentin has aphasia, because Thelma can still speak smoothly.",
+      "Only Thelma has aphasia, because Quentin still understands others.",
+      "Both have aphasia, but different language areas were likely damaged.",
+      "Both have aphasia, and the same language area was likely damaged."
+    ],
+    answer: 2,
+    choiceRefs: ["aphasia", "aphasia", "aphasia", "aphasia"],
+    hint: "Ask whether each person has lost some ability to use language, then whether they lost the same one.",
+    explanation: "Aphasia covers trouble producing language or trouble understanding it. Quentin's halting speech suggests damage to Broca's area, and Thelma's smooth but confusing speech suggests damage to Wernicke's area.",
+    feedback: [
+      "Smooth speech doesn't rule out aphasia. Thelma's sentences make little sense, and she can't follow others.",
+      "Understanding others doesn't rule out aphasia. Quentin has lost much of his ability to put thoughts into words.",
+      "Correct: both lost language abilities to brain damage, Quentin's likely in Broca's area and Thelma's in Wernicke's area.",
+      "Both do have aphasia, but their problems are nearly opposite, which points to two different areas."
+    ]
+  },
+  {
+    id: "q-contralateral-hemispheric-organization-1",
+    status: "draft",
+    term: "contralateral-hemispheric-organization",
+    ced: ["1.4.A.5.ii"], groups: ["brain-research"],
+    difficulty: 3,
+    stem: "Dr. Rossi used fMRI to record activity in the motor cortex on each side of the brain. Volunteers tapped the fingers of the left hand, the right hand, both hands, or neither. Based on the graph, during which task did they most likely tap with the left hand only?",
+    figure: {
+      type: "bar",
+      title: "Motor cortex activity during four tasks",
+      alt: "Bar graph of the rise in activity in the left and right motor cortex. Task A: left 1.6, right 0.2. Task B: left 0.3, right 1.5. Task C: left 1.5, right 1.6. Task D: left 0.1, right 0.1.",
+      x: { label: "Task" },
+      y: { label: "Rise in activity (%)", min: 0, max: 2, step: 0.5, decimals: 1 },
+      categories: ["Task A", "Task B", "Task C", "Task D"],
+      series: [
+        { name: "Left motor cortex", values: [1.6, 0.3, 1.5, 0.1] },
+        { name: "Right motor cortex", values: [0.2, 1.5, 1.6, 0.1] }
+      ]
+    },
+    choices: ["Task A", "Task B", "Task C", "Task D"],
+    answer: 1,
+    choiceRefs: [null, "contralateral-hemispheric-organization", null, null],
+    shuffle: false,
+    hint: "First decide which side of the brain sends movement signals to the left hand.",
+    explanation: "Each side of the brain controls the opposite side of the body, so moving the left hand should mainly activate the right motor cortex. In Task B the right side rose 1.5% and the left only 0.3%.",
+    feedback: [
+      "In Task A the left motor cortex was the busy side (1.6% to 0.2%), which fits tapping with the right hand.",
+      "Correct: the right motor cortex was far more active (1.5% to 0.3%), and it controls the left side of the body.",
+      "Both sides were very active in Task C (1.5% and 1.6%), which fits tapping with both hands.",
+      "Neither side rose much in Task D (0.1% each), which fits not tapping at all."
+    ]
+  },
+  {
+    id: "q-plasticity-1",
+    status: "draft",
+    term: "plasticity",
+    ced: ["1.4.A.6"], groups: ["brain-research"],
+    difficulty: 3,
+    stem: "When Saoirse was 5, surgeons stopped her dangerous seizures by removing the main language areas in her left hemisphere. At first she could barely talk. By age 12 she spoke well, and scans showed activity in her right hemisphere as she talked. Which of the following best explains her recovery?",
+    choices: [
+      "Her right hemisphere gradually took on work the left had done.",
+      "New neurons grew and rebuilt the areas that had been removed.",
+      "Her right hemisphere had been in charge of her speech all along.",
+      "Speech relies equally on all brain areas, so losing a few hardly matters."
+    ],
+    answer: 0,
+    choiceRefs: ["plasticity", null, "hemispheric-specialization", null],
+    hint: "Compare where the scans showed activity with where the surgery took place.",
+    explanation: "Saoirse lost her speech when the left-side areas were removed, then regained it as other areas became active for talking. The brain reorganized, which is plasticity.",
+    feedback: [
+      "Correct: her brain reorganized so that undamaged areas could handle speech, which is an example of plasticity.",
+      "Removed brain areas don't grow back. The scans showed activity in the other hemisphere, not in rebuilt tissue.",
+      "If the right side had always controlled her speech, removing areas on the left wouldn't have left her barely able to talk.",
+      "Losing those areas mattered a great deal at first, so speech did depend on particular parts of her brain."
+    ]
+  },
+  {
+    id: "q-eeg-1",
+    status: "draft",
+    term: "eeg",
+    ced: ["1.4.A.7"], groups: ["brain-research"],
+    difficulty: 2,
+    stem: "Dr. Obregon plays short melodies that sometimes contain a wrong note. She wants to know how many thousandths of a second pass before a listener's brain reacts to the mistake. She doesn't need to know exactly where in the brain the reaction happens. Which method fits her question best?",
+    choices: ["fMRI", "Lesioning", "Case study", "EEG"],
+    answer: 3,
+    choiceRefs: ["fmri", "lesioning", "case-study", "eeg"],
+    hint: "Her question is about when, not where.",
+    explanation: "An EEG records the brain's electrical activity as it happens, so it can track a reaction within thousandths of a second. It is less exact about location, but Dr. Obregon doesn't need that.",
+    feedback: [
+      "fMRI is good at showing where activity happens, but it tracks blood flow, which changes too slowly for this question.",
+      "Lesioning destroys brain tissue to see what changes. It wouldn't time a reaction, and it would harm her listeners.",
+      "A case study looks at one person or a small group in depth. It doesn't time the brain's reactions by itself.",
+      "Correct: an EEG picks up electrical activity from moment to moment, so it can time a very fast reaction."
+    ]
+  },
+  {
+    id: "q-fmri-1",
+    status: "draft",
+    term: "fmri",
+    ced: ["1.4.A.7"], groups: ["brain-research"],
+    difficulty: 3,
+    stem: "Dr. Whitfield uses fMRI to scan volunteers while they look at photos of desserts and photos of buildings. One small brain area is more active during the dessert photos. Which conclusion do the scans best support?",
+    choices: [
+      "The area makes people crave desserts when they see them.",
+      "The volunteers were imagining how the desserts would taste.",
+      "The area received more blood during the dessert photos.",
+      "The area reacted to each dessert within a few thousandths of a second."
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "fmri", "eeg"],
+    hint: "Think about what this kind of scanner actually measures.",
+    explanation: "fMRI tracks changes in blood flow, which rises in busy areas. The scans show that this area was more active during the dessert photos, but not what caused a craving or what anyone was thinking.",
+    feedback: [
+      "The scans show that the area was active along with the photos. They can't show that it causes cravings.",
+      "fMRI shows which areas are active, not what a person is thinking or imagining.",
+      "Correct: fMRI measures activity through blood flow, so \"more active\" means that more blood went to that area.",
+      "Blood flow changes over seconds, so fMRI can't time a reaction that precisely. An EEG would be better for that."
+    ]
+  },
+  {
+    id: "q-lesioning-1",
+    status: "draft",
+    term: "lesioning",
+    ced: ["1.4.A.7"], groups: ["brain-research"],
+    difficulty: 5,
+    stem: "Earlier scans showed that a small brain area becomes active when rats smell a cat. Dr. Quispe lesions that area in half of her rats, chosen at random. The other rats go through the same surgery without the lesion. Afterward, the lesioned rats freeze much less often when they smell a cat. What does her study add to the scans?",
+    choices: [
+      "It shows that the area is active when rats smell a cat.",
+      "It shows that the area helps produce the freezing.",
+      "It shows that the area controls freezing without help from other areas.",
+      "It shows that people with damage to this area would feel no fear."
+    ],
+    answer: 1,
+    choiceRefs: ["fmri", "lesioning", "lesioning", null],
+    hint: "A scan watches the brain at work. Think about what a researcher can learn by changing it.",
+    explanation: "The scans showed only that the area was active along with the smell. Because destroying it reduced freezing, compared with rats that had the same surgery, the area must play some part in producing that response.",
+    feedback: [
+      "The scans had already shown this. The new study tells us what happens when the area is gone.",
+      "Correct: the groups differed only in the lesion, so the drop in freezing shows that the area plays a part in it.",
+      "This goes too far. The lesioned rats still froze sometimes, and other areas may be needed too.",
+      "This goes too far. The study tested freezing in rats, not feelings of fear in people."
+    ]
+  },
+  // sleep
+  {
+    id: "q-sleep-1",
+    status: "draft",
+    term: "sleep",
+    ced: ["1.5.A.1"], groups: ["sleep"],
+    difficulty: 3,
+    stem: "On a long bus ride, Paloma falls asleep. She doesn't react to the passengers chatting around her, but she wakes when the driver announces her street. Her friend Theo says that sleep simply switches the mind off. Which of the following best evaluates his claim?",
+    choices: [
+      "He is right, because sleepers take in no sounds until they wake up.",
+      "He is right about NREM sleep, because the mind is active only in REM sleep.",
+      "He is wrong, because awareness is as high during sleep as when awake.",
+      "He is wrong, because awareness is lower during sleep but not gone."
+    ],
+    answer: 3,
+    choiceRefs: [null, "rem-sleep", "consciousness", "sleep"],
+    hint: "Any good answer has to explain both the chatting and the announcement.",
+    explanation: "Paloma didn't react to the chatting, so her awareness of her surroundings had dropped. But she woke at the name of her street and not at other talk, so she must still have been taking in some of what she heard.",
+    feedback: [
+      "If sleepers took in no sounds, the announcement couldn't have woken Paloma.",
+      "Vivid dreams are typical of REM, but the mind doesn't switch off in NREM sleep. Sleepers can wake to meaningful sounds in either.",
+      "If her awareness had been that high, Paloma would have noticed the chatting around her too.",
+      "Correct: she missed the chatting but still caught her street's name, so sleep had lowered her awareness without ending it."
+    ]
+  },
+  {
+    id: "q-consciousness-1",
+    status: "draft",
+    term: "consciousness",
+    ced: ["1.5.A.1"], groups: ["sleep"],
+    difficulty: 1,
+    stem: "Which of the following best illustrates a change in a person's level of consciousness?",
+    choices: [
+      "While washing dishes, Rohan gets so lost in thought that he stops noticing the radio.",
+      "Vera's pupils widen as she walks into a dark theater, though she can't tell.",
+      "A few minutes after a race, Stellan's heart slows to its usual rate.",
+      "After a month of practice, Winona plays a guitar song with fewer mistakes."
+    ],
+    answer: 0,
+    choiceRefs: ["consciousness", "autonomic-nervous-system", "parasympathetic-nervous-system", "plasticity"],
+    hint: "Imagine asking each person, before and after, what was on their mind.",
+    explanation: "Consciousness is awareness of yourself and your surroundings, and it has different levels. Rohan went from noticing the radio to being absorbed in his own thoughts.",
+    feedback: [
+      "Correct: Rohan's awareness shifted away from his surroundings and into his own thoughts, a change in level of consciousness.",
+      "Pupils widen automatically through the autonomic nervous system. The change is in Vera's eyes, not in how aware she is overall.",
+      "A slowing heart is the parasympathetic nervous system calming the body, not a change in awareness.",
+      "Practice improved Winona's skill, which involves changes in the brain's connections, not in how aware she is."
+    ]
+  },
+  {
+    id: "q-circadian-rhythm-1",
+    status: "draft",
+    term: "circadian-rhythm",
+    ced: ["1.5.A.2"], groups: ["sleep"],
+    difficulty: 3,
+    stem: "For two weeks, volunteers in Dr. Zamora's study will live in rooms with no windows, clocks, or phones, and the light will stay equally dim at all hours. They may sleep whenever they like. What will most likely happen to their sleep?",
+    choices: [
+      "They will get sleepy at no regular time, since nothing marks day and night.",
+      "They will feel sleepy all day long, since the light never gets brighter.",
+      "They will still get sleepy about once every 24 hours.",
+      "They will get sleepy only after doing something tiring."
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "circadian-rhythm", "restoration-theory-of-sleep"],
+    hint: "Ask whether the body needs a clock or a sunset to know when to sleep.",
+    explanation: "The circadian rhythm comes from inside the body and runs on a cycle of about 24 hours. Without daylight or clocks, the volunteers' bedtimes may drift, but they should still get sleepy about once a day.",
+    feedback: [
+      "Light helps set the body clock, but the clock itself is inside the body and keeps running without signs of day and night.",
+      "Dim light can affect sleepiness, but alertness still rises and falls each day with the body clock.",
+      "Correct: the circadian rhythm keeps a cycle of about 24 hours even when nothing outside shows the time.",
+      "Being active can add to the need for sleep, as the restoration theory suggests, but the body clock brings on sleepiness on quiet days too."
+    ]
+  },
+  {
+    id: "q-jet-lag-1",
+    status: "draft",
+    term: "jet-lag",
+    ced: ["1.5.A.2"], groups: ["sleep"],
+    difficulty: 2,
+    stem: "Four people are traveling this week. Which of them is most likely to have trouble sleeping at night and staying alert during the day for several days after arriving?",
+    choices: [
+      "Pilar, who takes a 10-hour flight to a city in her own time zone",
+      "Umberto, who takes a 7-hour flight to a city six time zones away",
+      "Nell, who rides a train for 20 hours and crosses one time zone",
+      "Tobias, who stays up late packing and then drives two hours to a nearby town"
+    ],
+    answer: 1,
+    choiceRefs: [null, "jet-lag", null, null],
+    hint: "A tiring trip and a body clock that's out of step aren't the same thing.",
+    explanation: "Umberto's body clock will still be set to home, six hours off from local time. That mismatch is jet lag, and it can take several days for the circadian rhythm to adjust.",
+    feedback: [
+      "A long flight is tiring, but with no time change Pilar's body clock still matches the local time.",
+      "Correct: his circadian rhythm will be about six hours out of step with local time, which causes jet lag.",
+      "Nell's trip is the longest, but her body clock will be only an hour off, which is easy to adjust to.",
+      "Tobias may be tired after one short night, but his body clock still matches the local time."
+    ]
+  },
+  {
+    id: "q-shift-work-1",
+    status: "draft",
+    term: "shift-work",
+    ced: ["1.5.A.2"], groups: ["sleep"],
+    difficulty: 3,
+    stem: "Tariq's warehouse moves him to a new shift every week: days, then evenings, then overnights. He spends eight hours a day in bed in a dark, quiet room, yet he sleeps badly and feels groggy at work. Which change would most likely help him?",
+    choices: [
+      "Sleeping as late as he can on his days off",
+      "Sleeping in a bright room after his overnight shifts",
+      "Drinking coffee near the end of his overnight shifts",
+      "Staying on the same shift for months at a time"
+    ],
+    answer: 3,
+    choiceRefs: [null, "circadian-rhythm", "caffeine", "shift-work"],
+    hint: "Think about what his body clock needs in order to catch up with his job.",
+    explanation: "Shift work can disrupt the circadian rhythm. Tariq's hours change every week, so his body clock never has time to adjust, and a steady schedule would give it that chance.",
+    feedback: [
+      "Extra sleep might help for a day, but it moves his sleep hours around even more, so his body clock still can't settle.",
+      "Light signals daytime to the body clock, so a bright room would make it harder to sleep after work.",
+      "Coffee might perk him up for a while, but caffeine just before bedtime would make it harder to sleep.",
+      "Correct: regular hours give his circadian rhythm time to adjust, which constantly changing shifts never allow."
+    ]
+  },
+  {
+    id: "q-nrem-stage-1-1",
+    status: "draft",
+    term: "nrem-stage-1",
+    ced: ["1.5.A.3", "1.5.A.3.i"], groups: ["sleep"],
+    difficulty: 2,
+    stem: "Nikhil wears an EEG cap while he rests in a sleep lab. After a few minutes his eyes close and his brain waves begin to slow, but there are no sleep spindles or delta waves yet. When a researcher whispers his name, he opens his eyes and says, \"I wasn't asleep!\" Which stage of sleep was he most likely in?",
+    choices: ["NREM Stage 1", "NREM Stage 2", "NREM Stage 3", "REM sleep"],
+    answer: 0,
+    choiceRefs: ["nrem-stage-1", "nrem-stage-2", "nrem-stage-3", "rem-sleep"],
+    hint: "Consider how long he had been resting and how little it took to wake him.",
+    explanation: "Nikhil had just drifted off, his brain waves were only starting to slow, and a whisper woke him. That fits NREM Stage 1, a sleep so light that people may not realize they were asleep.",
+    feedback: [
+      "Correct: he had just drifted off and woke so easily that he didn't think he had slept, which fits the lightest stage.",
+      "Stage 2 is marked by sleep spindles, and his EEG hadn't shown any yet.",
+      "Stage 3 is the deepest sleep, with delta waves. A whisper probably wouldn't wake someone from it.",
+      "REM sleep usually comes much later, after the other stages, and its brain waves look nearly awake."
+    ]
+  },
+  {
+    id: "q-hypnagogic-sensations-1",
+    status: "draft",
+    term: "hypnagogic-sensations",
+    ced: ["1.5.A.3.i"], groups: ["sleep"],
+    difficulty: 1,
+    stem: "Wendell has been in bed for only five minutes and is just drifting off when his mattress seems to tilt and he hears someone say his name. He sits up, but the room is empty and nothing has moved. He sleeps well the rest of the night. What did he most likely experience?",
+    choices: ["REM rebound", "REM sleep behavior disorder", "Hypnagogic sensations", "Narcolepsy"],
+    answer: 2,
+    choiceRefs: ["rem-rebound", "rem-sleep-behavior-disorder", "hypnagogic-sensations", "narcolepsy"],
+    hint: "Pay attention to when in the night this happened.",
+    explanation: "Hypnagogic sensations are dreamlike experiences that can happen as a person drifts into Stage 1 sleep. Wendell felt and heard things that weren't there just as he was falling asleep.",
+    feedback: [
+      "REM rebound is extra REM sleep after losing some. Wendell had barely fallen asleep, and nothing suggests he had missed any.",
+      "In this disorder, people act out their dreams during REM sleep, which comes well after the first five minutes.",
+      "Correct: brief, dreamlike sensations while drifting off are common and don't mean that anything is wrong.",
+      "Narcolepsy involves sudden attacks of sleep during the day. Wendell was falling asleep in bed at night."
+    ]
+  },
+  {
+    id: "q-nrem-stage-2-1",
+    status: "draft",
+    term: "nrem-stage-2",
+    ced: ["1.5.A.3", "1.5.A.3.i"], groups: ["sleep"],
+    difficulty: 2,
+    stem: "Uma has been asleep in a sleep lab for about 15 minutes. Her EEG shows fairly slow waves, but every so often there is a quick flurry of much faster ones. Her eyes are still, and no large delta waves have appeared. Which stage of sleep is Uma most likely in?",
+    choices: ["NREM Stage 1", "NREM Stage 2", "NREM Stage 3", "REM sleep"],
+    answer: 1,
+    choiceRefs: ["nrem-stage-1", "nrem-stage-2", "nrem-stage-3", "rem-sleep"],
+    hint: "She is past the first moments of sleep, so think about what each later stage looks like on an EEG.",
+    explanation: "The quick flurries of faster waves are sleep spindles, which mark NREM Stage 2. Large, slow delta waves would mean that Uma had reached Stage 3.",
+    feedback: [
+      "Stage 1 is the brief drift into sleep. Its brain waves slow down, but it doesn't have these flurries of fast waves.",
+      "Correct: the flurries of fast waves are sleep spindles, the mark of Stage 2.",
+      "Stage 3 is marked by large, slow delta waves, and none have appeared yet.",
+      "In REM sleep the eyes dart around and the brain waves look nearly awake throughout, not just in short flurries."
+    ]
+  },
+  {
+    id: "q-nrem-stage-3-1",
+    status: "draft",
+    term: "nrem-stage-3",
+    ced: ["1.5.A.3", "1.5.A.3.i"], groups: ["sleep"],
+    difficulty: 4,
+    stem: "Researchers recorded Pavel's sleep for one night. The graph shows how long he spent in NREM Stage 3 and in REM sleep during each sleep cycle, but the two stages are labeled only X and Y. Compared with waking Pavel from Stage Y, waking him from Stage X would most likely be",
+    figure: {
+      type: "line",
+      title: "Two stages of Pavel's sleep",
+      alt: "Line graph of minutes spent in two stages over five sleep cycles. Stage X falls from 42 minutes in cycle 1 to 0 in cycle 5. Stage Y rises from 6 minutes in cycle 1 to 38 in cycle 5.",
+      x: { label: "Sleep cycle (1 is the first of the night)", min: 1, max: 5, step: 1 },
+      y: { label: "Time in stage (minutes)", min: 0, max: 50, step: 10 },
+      series: [
+        { name: "Stage X", points: [[1, 42], [2, 28], [3, 12], [4, 3], [5, 0]] },
+        { name: "Stage Y", points: [[1, 6], [2, 14], [3, 22], [4, 30], [5, 38]] }
+      ]
+    },
+    choices: [
+      "easier, and he would be more likely to describe a vivid dream",
+      "easier, and he would be less likely to describe a vivid dream",
+      "harder, and he would be more likely to describe a vivid dream",
+      "harder, and he would be less likely to describe a vivid dream"
+    ],
+    answer: 3,
+    choiceRefs: ["rem-sleep", null, null, "nrem-stage-3"],
+    hint: "First use the change across the night to work out which stage is X.",
+    explanation: "Stage 3 gets shorter as the night goes on and REM gets longer, so X, which falls from 42 minutes to 0, is Stage 3. It is the deepest sleep, and vivid dreams usually come in REM.",
+    feedback: [
+      "This describes REM sleep, but REM gets longer through the night. That is Stage Y, which rises from 6 to 38 minutes.",
+      "Vivid dreams are less likely in Stage X, but X is Stage 3, the deepest sleep, so waking him would be harder.",
+      "Waking him would be harder, but vivid dreams usually come in REM sleep, which is Stage Y here.",
+      "Correct: X shrinks from 42 minutes to 0, so it is Stage 3, the deepest sleep, while vivid dreams are typical of REM."
+    ]
+  },
+  {
+    id: "q-rem-sleep-1",
+    status: "draft",
+    term: "rem-sleep",
+    ced: ["1.5.A.3", "1.5.A.3.ii"], groups: ["sleep"],
+    difficulty: 3,
+    stem: "At 4 a.m. in a sleep lab, a volunteer's EEG shows fast brain waves much like those of someone awake. An assistant decides that the volunteer has woken up, but Dr. Yamada thinks she is in REM sleep. Which other finding would best support Dr. Yamada?",
+    choices: [
+      "Her muscles are limp, and her eyes dart under closed lids.",
+      "Her muscles are tense, and she shifts to get comfortable.",
+      "Her brain waves soon change to large, slow delta waves.",
+      "Her brain waves show a few short sleep spindles."
+    ],
+    answer: 0,
+    choiceRefs: ["rem-sleep", null, "nrem-stage-3", "nrem-stage-2"],
+    hint: "In this stage, the brain and the body seem to tell two different stories.",
+    explanation: "In REM sleep, the brain is nearly as active as when awake, but the muscles are relaxed. Limp muscles with darting eyes would show that she is asleep, despite her awake-like brain waves.",
+    feedback: [
+      "Correct: an active brain in a relaxed body, along with rapid eye movements, is the pattern of REM sleep.",
+      "Tense muscles and shifting around would support the assistant's view that she had woken up.",
+      "Delta waves mark NREM Stage 3, so this would show deep sleep, not that she had been in REM.",
+      "Sleep spindles mark NREM Stage 2. They wouldn't show that the awake-like waves came from REM."
+    ]
+  },
+  {
+    id: "q-rem-rebound-1",
+    status: "draft",
+    term: "rem-rebound",
+    ced: ["1.5.A.3.ii"], groups: ["sleep"],
+    difficulty: 4,
+    stem: "For four nights, Dr. Tanaka wakes Group 1 whenever they enter REM sleep. She wakes Group 2 just as often, but only from NREM sleep, so they still get their usual amount of REM. On the fifth night, everyone sleeps without being woken. What should she expect on the fifth night?",
+    choices: [
+      "Both groups will spend more time than usual in REM sleep.",
+      "Neither group will spend more time than usual in REM sleep.",
+      "Only Group 1 will spend more time than usual in REM sleep.",
+      "Only Group 2 will spend more time than usual in REM sleep."
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "rem-rebound", null],
+    hint: "Both groups had broken sleep, so look for what only one of them lost.",
+    explanation: "After people are deprived of REM sleep, they tend to have more of it when they can. Group 1 lost REM sleep for four nights, but Group 2 got its usual amount.",
+    feedback: [
+      "Both groups had broken sleep, but Group 2 still got its usual REM, so it has no lost REM to make up.",
+      "Group 1 went four nights with very little REM sleep, and the body tends to make up for that.",
+      "Correct: only Group 1 was deprived of REM sleep, so only that group should show REM rebound.",
+      "This is backward. Group 2 lost some NREM sleep, while Group 1 lost REM."
+    ]
+  },
+  {
+    id: "q-activation-synthesis-theory-1",
+    status: "draft",
+    term: "activation-synthesis-theory",
+    ced: ["1.5.A.4"], groups: ["sleep"],
+    difficulty: 4,
+    stem: "Two researchers disagree about dreams. Dr. Nilsson favors the activation-synthesis theory, while Dr. Ortega favors the consolidation theory of dreams. Which finding would best support Dr. Nilsson's side?",
+    choices: [
+      "Volunteers who dream about a new maze get through it faster the next day.",
+      "After volunteers sit still all day, the brain's movement areas fire in REM, and dreams of running follow.",
+      "Volunteers kept from REM sleep for several nights spend more time in it afterward.",
+      "Students who sleep after studying recall more, whether or not they remember a dream."
+    ],
+    answer: 1,
+    choiceRefs: ["consolidation-theory-of-dreams", "activation-synthesis-theory", "rem-rebound", "memory-consolidation-theory-of-sleep"],
+    hint: "Ask what each researcher would say a dream is made from.",
+    explanation: "The activation-synthesis theory says that dreams are the brain's attempt to make sense of random neural activity. These dreams match what the movement areas were doing, not anything the volunteers did that day.",
+    feedback: [
+      "This supports Dr. Ortega: dreaming about the maze seems to help store what was learned.",
+      "Correct: the dreams match the brain's own activity, not the day's events, as if the brain made a story to fit it.",
+      "This is REM rebound. It shows that the body makes up for lost REM, not where dreams come from.",
+      "This supports the memory consolidation theory of sleep. It is about why people sleep, not why they dream."
+    ]
+  },
+  {
+    id: "q-consolidation-theory-of-dreams-1",
+    status: "draft",
+    term: "consolidation-theory-of-dreams",
+    ced: ["1.5.A.4"], groups: ["sleep"],
+    difficulty: 3,
+    stem: "On the night after her first day of lifeguard training, Thandiwe dreams about pulling swimmers from a pool. Which comment would a supporter of the consolidation theory of dreams most likely make?",
+    choices: [
+      "\"Her brain got random signals and built a story around them.\"",
+      "\"The dream shows that her tired body was repairing itself.\"",
+      "\"Sleep would help her remember the training just as much without the dream.\"",
+      "\"Dreaming about the rescues is helping her hold on to what she practiced.\""
+    ],
+    answer: 3,
+    choiceRefs: ["activation-synthesis-theory", "restoration-theory-of-sleep", "memory-consolidation-theory-of-sleep", "consolidation-theory-of-dreams"],
+    hint: "This theory gives the dream itself a job to do.",
+    explanation: "The consolidation theory of dreams says that dreaming helps process the day's experiences and store them in memory. Thandiwe's dream goes back over what she learned that day.",
+    feedback: [
+      "This is the activation-synthesis theory, which says dreams come from random neural activity.",
+      "This is closer to the restoration theory of sleep, which is about repairing the body, not about dreams.",
+      "This gives the credit to sleep and none to the dream, which fits the memory consolidation theory of sleep instead.",
+      "Correct: this theory says that the dream helps process the day's training and store it in memory."
+    ]
+  },
+  {
+    id: "q-memory-consolidation-theory-of-sleep-1",
+    status: "draft",
+    term: "memory-consolidation-theory-of-sleep",
+    ced: ["1.5.A.5"], groups: ["sleep"],
+    difficulty: 5,
+    stem: "At noon, volunteers in Dr. Pham's study learn 40 word pairs. Half, chosen at random, then nap for 90 minutes while the others sit quietly awake. That evening, everyone rates how rested they feel and takes memory tests. Which result would best support the memory consolidation theory of sleep over the restoration theory?",
+    choices: [
+      "The nap group recalls more of the pairs, but both groups feel equally rested.",
+      "The nap group feels more rested, but both groups recall equally many pairs.",
+      "The nap group recalls more of the pairs and also feels more rested.",
+      "The nap group learns a new list faster, but both groups recall equally many of the first pairs."
+    ],
+    answer: 0,
+    choiceRefs: ["memory-consolidation-theory-of-sleep", "restoration-theory-of-sleep", null, "restoration-theory-of-sleep"],
+    hint: "Look for a result that one theory predicts and the other can't easily explain.",
+    explanation: "The memory consolidation theory says that sleep strengthens memories already formed, such as the pairs learned at noon. If the nap group recalls more of them without feeling any more rested, restoration can't easily explain the difference.",
+    feedback: [
+      "Correct: the nap strengthened memories formed before it, and equal ratings make it unlikely that feeling rested explains the difference.",
+      "This favors restoration: the nap refreshed people but did nothing for the memories formed before it.",
+      "This fits both theories. Better recall might come from stronger memories or from being more rested.",
+      "Learning new things faster suggests a refreshed brain, which favors restoration. The memories formed before the nap were no stronger."
+    ]
+  },
+  {
+    id: "q-restoration-theory-of-sleep-1",
+    status: "draft",
+    term: "restoration-theory-of-sleep",
+    ced: ["1.5.A.5"], groups: ["sleep"],
+    difficulty: 2,
+    stem: "At a two-week swim camp, Zadie trains six hours a day using strokes she has known for years. She has always slept well at home, but at camp she starts sleeping ten hours a night instead of eight. Which of the following best explains the change?",
+    choices: ["Memory consolidation theory of sleep", "REM rebound", "Restoration theory of sleep", "Activation-synthesis theory"],
+    answer: 2,
+    choiceRefs: ["memory-consolidation-theory-of-sleep", "rem-rebound", "restoration-theory-of-sleep", "activation-synthesis-theory"],
+    hint: "Compare what is new about her days at camp with what isn't.",
+    explanation: "Zadie's days are much harder on her body, but she isn't learning new strokes. The restoration theory says that sleep repairs the body and refills its resources, so harder days should bring a need for more sleep.",
+    feedback: [
+      "This theory says sleep strengthens new memories, but Zadie is using strokes she already knows well.",
+      "REM rebound follows a loss of REM sleep. Zadie had been sleeping well, and her total sleep went up.",
+      "Correct: hard training uses up more of the body's resources, so she needs more sleep to repair and refill them.",
+      "This theory explains where dreams come from, not how much sleep a person needs."
+    ]
+  },
+  {
+    id: "q-insomnia-1",
+    status: "draft",
+    term: "insomnia",
+    ced: ["1.5.A.6"], groups: ["sleep"],
+    difficulty: 1,
+    stem: "For eight months, Yesenia has lain awake until 2 or 3 a.m. most nights, even though she goes to bed at 10 in a dark, quiet room. She works regular daytime hours and hasn't traveled. Her husband says that she breathes normally once she is asleep. Which of the following best fits her experience?",
+    choices: ["Sleep apnea", "Insomnia", "Jet lag", "Narcolepsy"],
+    answer: 1,
+    choiceRefs: ["sleep-apnea", "insomnia", "jet-lag", "narcolepsy"],
+    hint: "Pin down which part of sleeping is hard for her, and for how long it has been a problem.",
+    explanation: "Yesenia has had trouble falling asleep most nights for eight months, and travel, work hours, and breathing problems are ruled out. That pattern fits insomnia.",
+    feedback: [
+      "Sleep apnea means that breathing stops again and again during sleep, but Yesenia breathes normally.",
+      "Correct: she has had trouble falling asleep for months, with no travel or odd work hours to explain it.",
+      "Jet lag comes from crossing time zones and passes within days. Yesenia hasn't traveled.",
+      "Narcolepsy brings sudden attacks of sleep. Yesenia's problem is that sleep won't come."
+    ]
+  },
+  {
+    id: "q-narcolepsy-1",
+    status: "draft",
+    term: "narcolepsy",
+    ced: ["1.5.A.6"], groups: ["sleep"],
+    difficulty: 1,
+    stem: "Rafael gets a full night's sleep, and tests show that he breathes normally all night. Even so, he fell asleep twice this week without warning, once in the middle of a sentence and once while paying for groceries. Which of the following best explains these episodes?",
+    choices: ["Insomnia", "Sleep apnea", "REM rebound", "Narcolepsy"],
+    answer: 3,
+    choiceRefs: ["insomnia", "sleep-apnea", "rem-rebound", "narcolepsy"],
+    hint: "His nights are fine, so focus on how sleep comes during the day.",
+    explanation: "Rafael falls asleep suddenly in the middle of everyday activities, even after a full night's sleep with normal breathing. Such attacks of sleep are the main sign of narcolepsy.",
+    feedback: [
+      "People with insomnia have trouble falling or staying asleep at night, but Rafael sleeps through the night.",
+      "Sleep apnea can make people very sleepy by day, but tests show that Rafael's breathing doesn't stop at night.",
+      "REM rebound is extra REM sleep after losing some. Rafael gets a full night's sleep, so he hasn't been deprived.",
+      "Correct: sudden, uncontrollable attacks of sleep during ordinary activities point to narcolepsy."
+    ]
+  },
+  {
+    id: "q-rem-sleep-behavior-disorder-1",
+    status: "draft",
+    term: "rem-sleep-behavior-disorder",
+    ced: ["1.5.A.6"], groups: ["sleep"],
+    difficulty: 3,
+    stem: "Several times this month, Suresh has kicked and swung his fists in bed at around 5 a.m. Each time his wife woke him, he knew at once where he was and described a dream that matched his movements, such as fighting off a dog. Which of the following best fits these episodes?",
+    choices: ["REM sleep behavior disorder", "Somnambulism", "Hypnagogic sensations", "Narcolepsy"],
+    answer: 0,
+    choiceRefs: ["rem-sleep-behavior-disorder", "somnambulism", "hypnagogic-sensations", "narcolepsy"],
+    hint: "Use the time of night and what he remembers to work out which stage of sleep he was in.",
+    explanation: "Suresh's movements matched dreams he could describe, and they came near morning, when REM sleep is longest. In REM sleep behavior disorder, the muscles don't relax during REM, so people act out their dreams.",
+    feedback: [
+      "Correct: moving in ways that match a remembered dream, late in the night, means his muscles aren't relaxing during REM sleep.",
+      "Sleepwalking usually happens in NREM Stage 3, early in the night, and people rarely remember a dream that goes with it.",
+      "These happen while drifting off to sleep, not at 5 a.m. after a night of sleep.",
+      "Narcolepsy involves sudden attacks of sleep during the day, not kicking and punching at night."
+    ]
+  },
+  {
+    id: "q-sleep-apnea-1",
+    status: "draft",
+    term: "sleep-apnea",
+    ced: ["1.5.A.6"], groups: ["sleep"],
+    difficulty: 2,
+    stem: "Xiomara falls asleep within minutes, keeps the same bedtime all week, and believes she sleeps nine hours straight. Still, she is exhausted every day. Her roommate says that Xiomara snores loudly, goes silent for 15 seconds, and then gasps, over and over all night. Which of the following best explains why she is so tired?",
+    choices: [
+      "She enters REM sleep suddenly during the day.",
+      "She lies awake for a long time at night.",
+      "She wakes briefly many times without remembering it.",
+      "Her body clock doesn't match her daily schedule."
+    ],
+    answer: 2,
+    choiceRefs: ["narcolepsy", "insomnia", "sleep-apnea", "circadian-rhythm"],
+    hint: "Think about what the silence and gasping would do to a night's sleep.",
+    explanation: "The silences followed by gasps suggest that Xiomara's breathing keeps stopping, as in sleep apnea. Each pause wakes her for a moment, so her nine hours are broken up even though she doesn't know it.",
+    feedback: [
+      "That can happen in narcolepsy, but her roommate describes a breathing problem at night, not sudden sleep in the daytime.",
+      "That would be insomnia, but Xiomara falls asleep within minutes.",
+      "Correct: in sleep apnea, each pause in breathing causes a short awakening, so sleep is broken even if it seems solid.",
+      "A mismatched body clock can cause tiredness, but her bedtime is steady, and it wouldn't explain the silences and gasps."
+    ]
+  },
+  {
+    id: "q-somnambulism-1",
+    status: "draft",
+    term: "somnambulism",
+    ced: ["1.5.A.6"], groups: ["sleep"],
+    difficulty: 4,
+    stem: "Orla, 8, goes to bed at 9. At 10, still asleep, she walks downstairs, puts her shoes in the refrigerator, and goes back to bed. It is the third such night this month. In the morning she is surprised to hear about it. Her brother says that she was acting out a dream during REM sleep. Which evidence best suggests that he is wrong?",
+    choices: [
+      "It was the third time this month.",
+      "It happened early in the night, and she recalled nothing.",
+      "She moved around while she was still asleep.",
+      "She went back to bed without anyone's help."
+    ],
+    answer: 1,
+    choiceRefs: [null, "somnambulism", null, null],
+    hint: "Ask which detail would be unusual for someone who had been acting out a dream.",
+    explanation: "Sleepwalking usually happens in NREM Stage 3, which is longest early in the night, and people rarely remember it. REM periods are longer toward morning, and people who act out dreams can often describe them.",
+    feedback: [
+      "Both sleepwalking and acting out dreams can happen many times, so this doesn't separate the two explanations.",
+      "Correct: an episode early in the night with no memory of it fits sleepwalking in NREM Stage 3, not a dream acted out in REM.",
+      "People move while asleep in both cases, so this fits her brother's idea just as well.",
+      "This shows that she could find her way, but it doesn't show which stage of sleep she was in."
+    ]
   }
 ];
