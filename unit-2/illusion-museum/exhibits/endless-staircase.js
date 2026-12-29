@@ -34,7 +34,7 @@
    - The hall's small model is the same staircase as one lit mesh, a corner toward the ring and
      tipped up on a prop, so the ring sees it much as See it does.
    The views' fields of view are worked out from the staircase's own corners (viewFrom()), so a change
-   to FLIGHTS still fits. Colours: --art-stairs-* (style.css), and the impossible track's ball.
+   to FLIGHTS still fits. Colours: --art-stairs-* (style.css).
    Where to change what: the flights, FLIGHTS (they must differ by the same number each way: Q);
    the lens, M, FAR and DEEP; sizes, W, THICK, BALL; the ball's pace, HOP and REST. */
 (function () {
@@ -190,7 +190,7 @@
       // only the ball is lit
       var key = new THREE.DirectionalLight(0xffffff, 2.2);
       key.position.set(-0.2, 1, 0.45);
-      var ball = new THREE.Mesh(new THREE.SphereGeometry(BALL, 28, 18), new THREE.MeshLambertMaterial({ color: pal.trackBall }));
+      var ball = new THREE.Mesh(new THREE.SphereGeometry(BALL, 28, 18), new THREE.MeshLambertMaterial({ color: pal.stairsBall }));
       ball.name = 'endless-staircase-ball';
       sc.add(lower, upper, ball, new THREE.HemisphereLight(0xffffff, pal.gallery, 1.5), key);
 

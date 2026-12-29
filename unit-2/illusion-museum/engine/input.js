@@ -137,6 +137,14 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
     if (E.mode !== 'walk') return;
     cam.yaw -= ddx * s; cam.pitch = Math.max(-0.35, Math.min(1.2, cam.pitch + ddy * s)); cam.lastManual = E.clock;
   });
+  // what a mouse is over in an exhibit that asks (its hover hook); a finger is never over anything
+  function hoverPoint(e) {
+    if (e.pointerType === 'touch' || E.mode !== 'view' || !E.open || !E.viewing || E.seq || E.pieceDrag || looks.size || !E.hooksOf(E.open).hover) return;
+    var on = e.type === 'pointerleave' ? null : pickPiece(e);
+    callHook(E.open, 'hover', on ? on.piece : null, e.type === 'pointerleave' ? null : pointerNdc(e).clone());
+  }
+  canvas.addEventListener('pointermove', hoverPoint);
+  canvas.addEventListener('pointerleave', hoverPoint);
   function endPointer(e) {
     if (E.pieceDrag && e.pointerId === E.pieceDrag.id) {
       var pd = E.pieceDrag;
@@ -148,7 +156,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
     if (e.pointerId === joy.id) { joy.id = null; joy.active = false; joy.x = joy.y = 0; $('joy').hidden = true; }
     var was = looks.delete(e.pointerId);
     if (!looks.size) canvas.classList.remove('dragging');
-    if (was && E.mode === 'view' && E.open && E.viewing && !curView().orbit) callHook(E.open, 'released', curView().id);
+    if (was && E.mode === 'view' && E.open && E.viewing && !curView().orbit) callHook(E.open, 'released', curView().id, e.type === 'pointerup' ? pointerNdc(e).clone() : null);
   }
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);

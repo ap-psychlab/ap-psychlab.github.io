@@ -303,8 +303,11 @@
  *                        a THREE.Ray from the camera through the pointer, in the scene's
  *                        coordinates, for sliding a piece along a rail), or elsewhere in a view
  *                        that doesn't orbit (piece and ray null)
- *     released(view)     the pointer lifted after a press on the stage that wasn't on a piece, in a view that doesn't
- *                        orbit (the impossible track settles on its nearest corner)
+ *     released(view, ray)   the pointer lifted after a press on the stage that wasn't on a piece, in a view that doesn't
+ *                        orbit (the impossible track settles on its nearest corner, or turns if it was only a click). ray:
+ *                        as drag's, through where it was lifted; null if the press was cut short
+ *     hover(piece, ray)  a mouse moved over the stage with no button down: the piece under it or null, and a ray as
+ *                        drag's (both null as it leaves the stage). Never comes from a finger
  *     key(code, view, piece)   a key pressed in the exhibit (e.code), with the piece that has the
  *                        keyboard (or null); return true if it was used. With a piece, the arrow
  *                        keys come here even in an orbit view

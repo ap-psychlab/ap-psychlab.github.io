@@ -49,9 +49,16 @@
   --art-ames-tile-a: #EFE5D0; --art-ames-tile-b: #6F4034; --art-ames-window: #A7C6DE; --art-ames-statue: #D8CDB9;
   /* The painted rings (exhibits/anamorphic-painting.js): one flat paint, drawn unlit, the same on every face */
   --art-paint: #C4472F;
-  /* The impossible track (exhibits/impossible-track.js): the slab its posts stand on, the pieces that turn (their tops
-     and their channels) and the ball; its fixed tiles, posts and marks are the hall's stone, the dial's gold and the moon's */
-  --art-track-floor: #94836A; --art-track-turn: #9CC3DD; --art-track-turn-groove: #4F7FA6; --art-track-ball: #C8443A;
+  /* The impossible track (exhibits/impossible-track.js): its sandstone, the blue towers, the gold arrows, the ghost, and its lantern (cold until
+     the ghost is home) */
+  --art-track-stone: #EBD8B2; --art-track-stone-dark: #A98555; --art-track-stone-light: #FFF4DA; --art-track-groove: #B7966A; --art-track-side: #94754C; --art-track-cut: #7D6140;
+  --art-track-post: #DBC094; --art-track-post-line: #A5855A; --art-track-floor: #A58A64; --art-track-floor-line: #6F5637;
+  --art-track-blue: #8FBAD6; --art-track-blue-dark: #4C7C9E; --art-track-blue-light: #D3EBF7; --art-track-blue-groove: #4B7CA3; --art-track-blue-side: #416C8E;
+  --art-track-blue-post: #79A6C4; --art-track-blue-post-line: #4C7896;
+  --art-track-sign: #E9B44C; --art-track-sign-lit: #FFF1C4;
+  --art-ghost: #F4F8FF; --art-ghost-low: #B4C5E4; --art-ghost-fold: #93A8CF; --art-ghost-line: #3A486B; --art-ghost-eye: #222C46; --art-ghost-blush: #EBA9A4; --art-ghost-feet: #5A6C98;
+  --art-lantern: #D9A441; --art-lantern-dark: #8A6326; --art-lantern-cold: #A98A55; --art-lantern-dark-cold: #5E4B33;
+  --art-lantern-inside: #4A5470; --art-lantern-inside-lit: #F7C463; --art-lantern-glass: #A9C4E8; --art-lantern-warm: #FFD98A;
   /* The forced-perspective paths (paths.js): a cool pale stone, its kerbs and the edges of its steps (flat tones), the line laid in it
      before and after it lights up, and the faces where a piece is cut */
   --art-path-stone: #B9BFCB; --art-path-kerb: #A3ABBB; --art-path-edge: #7E879A; --art-path-line: #A8894F; --art-path-lit: #FFE9B0; --art-path-cut: #D8D3C8;
@@ -61,9 +68,9 @@
   /* The Ponzo painting (exhibits/ponzo-corridor.js): the bare canvas behind it; its hall and travelers are painted in the
      hall's stone and the Traveler's own greens, its frame is the Ames room's wood */
   --art-ponzo-canvas: #DCCFB2;
-  /* The endless staircase (exhibits/endless-staircase.js): its treads, and its sides by the way they face (flat tones;
-     the ball is the impossible track's) */
-  --art-stairs-top: #F1E6CF; --art-stairs-side: #BFA378; --art-stairs-shade: #86694A;
+  /* The endless staircase (exhibits/endless-staircase.js): its treads, its sides by the way they face (flat
+     tones), and its ball */
+  --art-stairs-top: #F1E6CF; --art-stairs-side: #BFA378; --art-stairs-shade: #86694A; --art-stairs-ball: #C8443A;
   /* The spinning silhouette (exhibits/spinning-silhouette.js): the screen behind the figure and the floor (unlit), the
      figure's stone once the light is on, the mark on her plinth, and the lines of the edges */
   --art-spin-screen: #F0E8D6; --art-spin-floor: #A8977B; --art-spin-stone: #9DB5A8; --art-spin-mark: #C8553A; --art-spin-edge: #FFF6E0;
