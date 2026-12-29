@@ -76,7 +76,7 @@
     indoors: true,
     ring: { at: P(0, -0.75), facing: 225 },
     shard: { at: P(1.0, -1.9), from: P(0, TABLE.d, TABLE.y + 0.15) },   // out in the hall, behind See it's camera
-    terms: ['selective-attention', 'attention'],
+    terms: ['selective-attention'],
     ced: ['2.1.A.5.ii'],
     hint: { keys: 'Cups: Space shuffles. Click a cup, or press 1, 2 or 3, to pick it.', touch: 'Cups: tap one to pick it.', pieces: false },
     placard: {
