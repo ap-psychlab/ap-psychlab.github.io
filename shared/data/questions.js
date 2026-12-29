@@ -27,7 +27,7 @@ window.APPSYCH_QUESTIONS = [
   // perspectives
   {
     id: "q-psychology-1",
-    status: "draft",
+    status: "active",
     term: "psychology",
     ced: ["0.1"], groups: ["perspectives"],
     difficulty: 3,
@@ -175,7 +175,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-evolutionary-perspective-1",
-    status: "draft",
+    status: "active",
     term: "evolutionary-perspective",
     ced: ["0.1", "1.1.A.2"], groups: ["perspectives", "heredity"],
     difficulty: 1,
@@ -225,7 +225,7 @@ window.APPSYCH_QUESTIONS = [
   // research-methods
   {
     id: "q-research-design-1",
-    status: "draft",
+    status: "active",
     term: "research-design",
     ced: ["0.2"], groups: ["research-methods"],
     difficulty: 1,
@@ -1954,7 +1954,7 @@ window.APPSYCH_QUESTIONS = [
   // heredity
   {
     id: "q-heredity-1",
-    status: "draft",
+    status: "active",
     term: "heredity",
     ced: ["1.1.A.1.i"], groups: ["heredity"],
     difficulty: 1,
@@ -1978,7 +1978,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-nature-1",
-    status: "draft",
+    status: "active",
     term: "nature",
     ced: ["1.1.A.1.i"], groups: ["heredity"],
     difficulty: 2,
@@ -2002,7 +2002,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-nurture-1",
-    status: "draft",
+    status: "active",
     term: "nurture",
     ced: ["1.1.A.1.ii"], groups: ["heredity"],
     difficulty: 2,
@@ -2021,7 +2021,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-genetic-predisposition-1",
-    status: "draft",
+    status: "active",
     term: "genetic-predisposition",
     ced: ["1.1.A.1.i"], groups: ["heredity"],
     difficulty: 3,
@@ -2045,7 +2045,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-natural-selection-1",
-    status: "draft",
+    status: "active",
     term: "natural-selection",
     ced: ["1.1.A.2"], groups: ["heredity"],
     difficulty: 3,
@@ -2069,7 +2069,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-eugenics-1",
-    status: "draft",
+    status: "active",
     term: "eugenics",
     ced: ["1.1.A.2"], groups: ["heredity"],
     difficulty: 3,
@@ -2093,7 +2093,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-twin-studies-1",
-    status: "draft",
+    status: "active",
     term: "twin-studies",
     ced: ["1.1.A.3"], groups: ["heredity"],
     difficulty: 5,
@@ -2130,7 +2130,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-family-studies-1",
-    status: "draft",
+    status: "active",
     term: "family-studies",
     ced: ["1.1.A.3"], groups: ["heredity"],
     difficulty: 4,
@@ -2154,7 +2154,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-adoption-studies-1",
-    status: "draft",
+    status: "active",
     term: "adoption-studies",
     ced: ["1.1.A.3"], groups: ["heredity"],
     difficulty: 2,
@@ -2179,7 +2179,7 @@ window.APPSYCH_QUESTIONS = [
   // neurons
   {
     id: "q-central-nervous-system-1",
-    status: "draft",
+    status: "active",
     term: "central-nervous-system",
     ced: ["1.2.A.1"], groups: ["neurons"],
     difficulty: 1,
@@ -2203,7 +2203,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-peripheral-nervous-system-1",
-    status: "draft",
+    status: "active",
     term: "peripheral-nervous-system",
     ced: ["1.2.A.2"], groups: ["neurons"],
     difficulty: 2,
@@ -2222,7 +2222,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-autonomic-nervous-system-1",
-    status: "draft",
+    status: "active",
     term: "autonomic-nervous-system",
     ced: ["1.2.A.2.i"], groups: ["neurons"],
     difficulty: 4,
@@ -2246,7 +2246,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-sympathetic-nervous-system-1",
-    status: "draft",
+    status: "active",
     term: "sympathetic-nervous-system",
     ced: ["1.2.A.2.i"], groups: ["neurons"],
     difficulty: 1,
@@ -2265,7 +2265,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-parasympathetic-nervous-system-1",
-    status: "draft",
+    status: "active",
     term: "parasympathetic-nervous-system",
     ced: ["1.2.A.2.i"], groups: ["neurons"],
     difficulty: 3,
@@ -2295,7 +2295,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-somatic-nervous-system-1",
-    status: "draft",
+    status: "active",
     term: "somatic-nervous-system",
     ced: ["1.2.A.2.ii"], groups: ["neurons"],
     difficulty: 3,
@@ -2319,7 +2319,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-neuron-1",
-    status: "draft",
+    status: "active",
     term: "neuron",
     ced: ["1.3.A.1"], groups: ["neurons"],
     difficulty: 2,
@@ -2343,7 +2343,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-glial-cell-1",
-    status: "draft",
+    status: "active",
     term: "glial-cell",
     ced: ["1.3.A.1"], groups: ["neurons"],
     difficulty: 3,
@@ -2367,7 +2367,7 @@ window.APPSYCH_QUESTIONS = [
   },
   {
     id: "q-reflex-arc-1",
-    status: "draft",
+    status: "active",
     term: "reflex-arc",
     ced: ["1.3.A.2"], groups: ["neurons"],
     difficulty: 4,
