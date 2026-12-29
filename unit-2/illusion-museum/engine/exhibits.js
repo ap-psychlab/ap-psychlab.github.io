@@ -115,7 +115,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       out.eye.add(out.look);
     } else out.eye.fromArray(v.eye);
     out.fov = v.fov || 50;
-    out.deep = v.deep || 0;
+    out.deep = v.deep || 0; out.aspect = camera.aspect; out.share = $('viewBar').hidden ? 1 : 1 - $('viewBar').offsetHeight / Math.max(1, E.canvas.clientHeight);
     if (!v.orbit) callHook(E.open, 'camera', v.id, out);   // an exhibit that moves its own view's camera
     // a view's own "up" (a room whose walls are floors), then an inverted room's, then the place's
     if (E.open && E.open.kind === 'full') { if (v.up) out.up.fromArray(v.up).normalize(); else if (E.open.roomUp) out.up.copy(E.open.roomUp); else upAt(out.eye, out.up); }
@@ -299,7 +299,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     var sctx = {
       THREE: THREE, pal: pal, scene: sc, group: sc, dev: DEV, quality: E.quality, reduced: reducedMotion,
       rng: M.rng(SCENERY_SEED + 1000 + M.seedFor(s.def.id)), frame: M.frame(0), collide: function () {},
-      solve: function () { E.solvePuzzle(s); }, isSolved: function () { return E.solved.has(s.def.id); },
+      solve: function (goal) { E.solvePuzzle(s, goal); }, isSolved: function (goal) { return E.solved.has(goal || s.def.id); },
+      kept: function () { return E.kept[s.def.id] || null; }, keep: function (v) { E.kept[s.def.id] = v; },
       sampler: E.sampler, sound: E.ear
     };
     sctx.kit = kit.builder(sctx);
@@ -431,7 +432,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     art.hidden = !ga; art.innerHTML = ga ? ga.svg : '';
     if (ga) art.setAttribute('aria-label', ga.alt); else art.removeAttribute('aria-label');
     $('placardMain').hidden = lock;
-    paras($('placardSaw'), pl.saw); paras($('placardWhy'), pl.why);
+    paras($('placardSaw'), pl.saw); paras($('placardWhy'), typeof pl.why === 'function' ? pl.why() : pl.why);
     $('placardTryWrap').hidden = !pl.tryThis;
     paras($('placardTry'), pl.tryThis, true);
     var th = $('placardTerms'), T = window.APPSYCH_TOPICS, TH = window.APPSYCH_TERM_HELP;

@@ -51,14 +51,30 @@
   --art-paint: #C4472F;
   /* The impossible track (exhibits/impossible-track.js): its sandstone, the blue towers, the gold arrows, the ghost, and its lantern (cold until
      the ghost is home) */
-  --art-track-stone: #EBD8B2; --art-track-stone-dark: #A98555; --art-track-stone-light: #FFF4DA; --art-track-groove: #B7966A; --art-track-side: #94754C; --art-track-cut: #7D6140;
-  --art-track-post: #DBC094; --art-track-post-line: #A5855A; --art-track-floor: #A58A64; --art-track-floor-line: #6F5637;
+  --art-track-stone: #EBD8B2; --art-track-stone-dark: #A98555; --art-track-stone-light: #FFF4DA; --art-track-stone-groove: #B7966A; --art-track-stone-side: #94754C; --art-track-stone-cut: #7D6140;
+  --art-track-stone-post: #DBC094; --art-track-stone-post-line: #A5855A; --art-track-floor: #A58A64; --art-track-floor-line: #6F5637;
   --art-track-blue: #8FBAD6; --art-track-blue-dark: #4C7C9E; --art-track-blue-light: #D3EBF7; --art-track-blue-groove: #4B7CA3; --art-track-blue-side: #416C8E;
   --art-track-blue-post: #79A6C4; --art-track-blue-post-line: #4C7896;
   --art-track-sign: #E9B44C; --art-track-sign-lit: #FFF1C4;
   --art-ghost: #F4F8FF; --art-ghost-low: #B4C5E4; --art-ghost-fold: #93A8CF; --art-ghost-line: #3A486B; --art-ghost-eye: #222C46; --art-ghost-blush: #EBA9A4; --art-ghost-feet: #5A6C98;
   --art-lantern: #D9A441; --art-lantern-dark: #8A6326; --art-lantern-cold: #A98A55; --art-lantern-dark-cold: #5E4B33;
   --art-lantern-inside: #4A5470; --art-lantern-inside-lit: #F7C463; --art-lantern-glass: #A9C4E8; --art-lantern-warm: #FFD98A;
+  /* The impossible track: what the levers move, red and jade */
+  --art-track-red: #DD8E76; --art-track-red-dark: #8E3F30; --art-track-red-light: #F8D2C4; --art-track-red-groove: #A34C3A; --art-track-red-side: #8F4636; --art-track-red-post: #CB7A65; --art-track-red-post-line: #94493A;
+  --art-track-jade: #A5DDC2; --art-track-jade-dark: #4B9477; --art-track-jade-light: #E6FAF0; --art-track-jade-groove: #4F9A7C; --art-track-jade-side: #3F7F66; --art-track-jade-post: #8CCBB0; --art-track-jade-post-line: #4B8F74;
+  --art-track-knob-red: #C8503C; --art-track-knob-red-lit: #FF8A6B; --art-track-knob-glint: #F3B9A8; --art-track-knob-jade: #6FC4A0; --art-track-knob-jade-lit: #C2FFE4; --art-track-sign-edge: #6A341C;
+  /* The impossible track: its ruins: gray stone, moss, turf and earth */
+  --art-track-ruin: #C6C4B4; --art-track-ruin-dark: #77756A; --art-track-ruin-light: #EDECE0; --art-track-ruin-groove: #8A8472; --art-track-ruin-side: #74725F; --art-track-ruin-cut: #5C5848; --art-track-ruin-post: #B1AE9D;
+  --art-track-ruin-post-line: #7B7868; --art-track-moss-a: #5F7F3E; --art-track-moss-b: #76964A; --art-track-moss-c: #8DAA58; --art-track-moss-d: #4E6B36; --art-track-turf: #67803F; --art-track-turf-dark: #48602E;
+  --art-track-turf-light: #93AC5A; --art-track-rock: #A3A192; --art-track-rock-line: #59643C; --art-track-earth: #8D7452; --art-track-earth-dark: #5E4A31; --art-track-earth-light: #C4B08C;
+  /* The impossible track: its marble, by color: white (the fixed tiles), blue, red and jade; and the slab */
+  --art-track-marble: #F4F1EA; --art-track-marble-vein: #8E929A; --art-track-marble-rim: #CDB06A; --art-track-marble-groove: #A8ABA9; --art-track-marble-groove-vein: #70757A; --art-track-marble-groove-light: #D3D6D4; --art-track-marble-side: #8F9190;
+  --art-track-marble-cut: #777B7C; --art-track-marble-post: #E9E5DC; --art-track-marble-flute: #8C8A86; --art-track-marble-blue: #4C7FC4; --art-track-marble-blue-vein: #22437F; --art-track-marble-blue-light: #83B0E4; --art-track-marble-blue-rim: #E0C479;
+  --art-track-marble-blue-groove: #254C8C; --art-track-marble-blue-groove-vein: #142F60; --art-track-marble-blue-groove-light: #4472B4; --art-track-marble-blue-side: #234580; --art-track-marble-blue-post: #4A7ABD; --art-track-marble-blue-flute: #1E3E78; --art-track-marble-red: #C4604F;
+  --art-track-marble-red-vein: #7A2A22; --art-track-marble-red-light: #E39A88; --art-track-marble-red-rim: #E7C98A; --art-track-marble-red-groove: #8E3A2F; --art-track-marble-red-groove-vein: #5E1F19; --art-track-marble-red-groove-light: #B45F50; --art-track-marble-red-side: #7E352B;
+  --art-track-marble-red-post: #BE5F4F; --art-track-marble-red-flute: #6E2A22; --art-track-marble-jade: #A5DDC2; --art-track-marble-jade-vein: #5FA88B; --art-track-marble-jade-light: #E6FAF0; --art-track-marble-jade-rim: #D9B25C; --art-track-marble-jade-groove: #4F9A7C;
+  --art-track-marble-jade-groove-vein: #2F6E55; --art-track-marble-jade-groove-light: #7FC2A5; --art-track-marble-jade-side: #3F7F66; --art-track-marble-jade-post: #9AD4B9; --art-track-marble-jade-flute: #3F7F66; --art-track-marble-floor: #2F5A4C; --art-track-marble-floor-vein: #8FB9A4;
+  --art-track-marble-floor-light: #3F705F;
   /* The forced-perspective paths (paths.js): a cool pale stone, its kerbs and the edges of its steps (flat tones), the line laid in it
      before and after it lights up, and the faces where a piece is cut */
   --art-path-stone: #B9BFCB; --art-path-kerb: #A3ABBB; --art-path-edge: #7E879A; --art-path-line: #A8894F; --art-path-lit: #FFE9B0; --art-path-cut: #D8D3C8;
@@ -567,6 +583,7 @@ main > .hint { margin-bottom: 0; }
 .view-pop input { width: 168px; }
 .view-pop.segmented { flex-wrap: wrap; padding: 8px; gap: 8px; border-color: var(--border); overflow: visible; }
 .view-pop.segmented button { flex: 1 0 auto; min-width: 44px; padding: 0 12px; border: 1px solid var(--btn); border-radius: var(--radius-btn); }
+.view-pop.segmented button:disabled { opacity: .4; border-style: dashed; cursor: default; }   /* a choice that isn't open yet */
 .view-key { font-size: .85rem; color: var(--text); }   /* a legend among an exhibit's controls (the blind spot's rays) */
 .view-read { font-size: .9rem; font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; }   /* an exhibit's own readout among its controls */
 .attn-num { min-width: 1.8em; text-align: center; font-size: 1.1rem; }   /* Count the doves: the number between its − and + */
@@ -670,6 +687,7 @@ main > .hint { margin-bottom: 0; }
 @media (max-width: 759px) {
   .stage { min-height: 280px; }
   .view-controls .when-wide { display: none; }
+  .view-controls > .view-read.steady { flex: 1 0 100%; min-height: 1.3em; margin-right: 0; }   /* a line that comes and goes keeps its row, so that the picture above doesn't move */
   .view-controls .when-narrow { display: inline-flex; align-items: center; justify-content: center; }
 }
 @media (max-width: 599px) {

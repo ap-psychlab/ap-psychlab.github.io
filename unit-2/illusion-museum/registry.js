@@ -5,7 +5,7 @@
  * whatever is registered. A new one is a new file plus one <script> line in index.html, in this
  * order:
  *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, traveler.js, fox.js,
- *   moon.js, directory.js, dial.js, paths.js, player.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
+ *   moon.js, directory.js, dial.js, paths.js, player.js, track-stone.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
  *   PARTS in script.js), script.js
  * (topics.js, terms.js, ui.js and term-help.js come first: the placards' term help.)
  * (Classic scripts, not ES modules, because pages must work from file://.)
@@ -270,7 +270,8 @@
  *             whose solving is the discovery); goalArt: { svg, alt }, a picture of the goal shown
  *             under it (Line them up's): svg is the exhibit's own inline <svg> markup, written in its file
  *             (never text from outside), coloured with theme.css's tokens so it follows light and dark, with
- *             a viewBox and a width and height; alt says what it shows
+ *             a viewBox and a width and height; alt says what it shows. why can be a function that returns it, for one that
+ *             has more to say later (the impossible track's)
  *   terms     term ids from terms.js (the placard's terms); ced: CED codes
  *   fox       what the fox says to point it out to someone in its room who hasn't seen it: a sentence or two that say
  *             what to look for, never what it shows or how it's solved. Without one the fox never mentions it
@@ -282,7 +283,9 @@
  *   keep      full size, optional: [[x, z, r], …]: circles on the floor (world coordinates) that
  *             its room's scenery leaves clear (the Gestalt Garden's grass and wild flowers stay
  *             off its exhibits' terraces and beds: rooms/gestalt-garden.js reads them)
- *   puzzle, spot, reach, shard   puzzles only (PUZZLES, below)
+ *   keeps     optional: the exhibit has something of its own saved between visits (sctx.keep()): what Start over says will be lost ("how
+ *             far you’ve got in …")
+ *   puzzle, spot, reach, shard, more   puzzles only (PUZZLES, below)
  *   HOOKS     the object build (full size) or space (pedestal) returns; every field optional:
  *     update(dt, view)   each frame while the exhibit is open (view: the current view's id).
  *                        Under reduced motion nothing moves unless the player asks
@@ -290,7 +293,9 @@
  *     camera(id, out)    each frame, for a view that moves by itself (not an orbit view; in a split, asked for
  *                        each half): out.eye and out.look (THREE.Vector3s) hold the view's own eye and
  *                        look; change them to move its camera (the hollow dragon's See it sways from side
- *                        to side). Glides to the view follow it
+ *                        to side). Glides to the view follow it. out.fov is its field of view, and out.aspect how many times as wide
+ *                        as it's tall the stage is and out.share how much of its height is above the view bar, for one that fits its
+ *                        picture to them (the impossible track)
  *     traveler(out)      full size, each frame: the exhibit has the Traveler in its picture, somewhere else than on its ring (the
  *                        broken bridge). Set out.pos (a THREE.Vector3, her feet), out.yaw (radians, as ctl.heading: 0 faces
  *                        north), out.scale (1 is her own size) and out.speed (m/s, for her stride) and return true; false
@@ -298,7 +303,7 @@
  *     controls(el)       on opening: add the exhibit's own controls to el (an empty row in the view bar;
  *                        theme classes, short sentence-case labels; Pause, a step by hand, Speed and
  *                        a button that opens its choices are controls.js's); el is shown if filled. A
- *                        line of words has class view-read
+ *                        line of words has class view-read (and steady: one that comes and goes keeps its row on a phone)
  *     drag(dx, dy, view, piece, ray)   a drag on the stage in pixels: on a piece (below; ray is
  *                        a THREE.Ray from the camera through the pointer, in the scene's
  *                        coordinates, for sliding a piece along a rail), or elsewhere in a view
@@ -322,7 +327,7 @@
  *     drop(piece)        the drag on a piece ended (snap it into place here)
  *     focus(piece)       the keyboard moved to a piece (null: to none). Show which one has it
  *                        (a visible highlight): the engine draws nothing for it
- *     solved()           the puzzle was just solved (by ctx.solve() or, for a spot or a reach, by
+ *     solved(goal)       the puzzle was just solved, or one of its other goals was (PUZZLES more; goal: its id) (by ctx.solve() or, for a spot or a reach, by
  *                        the engine); not called again on later visits
  *     reached(i, n)      a reach puzzle with several places: place i was just reached, the n-th of
  *                        them (the last one solves the puzzle, and solved() follows)
@@ -345,6 +350,9 @@
  *             any order (the wall-walking room's three moon plates); the hook reached(i, n) says
  *             which, and reaching the last one solves it. Its ring shows from the start, and E there
  *             opens its views as any exhibit's
+ *   more      optional: other goals, a list of ids: each solves the puzzle once more and gives a moon shard of its own, in the same place
+ *             (a pedestal's; the later waits there until the first is taken). The exhibit says when (sctx.solve(id)). The puzzle itself counts as
+ *             solved from its first goal, its own id
  *   shard     full size: { at: [x, y, z], from: [x, y, z] }: the floor point the shard hovers
  *             over (1.25 m up, along "up" there) and where it rises from (default: at, just above
  *             the floor). A reach puzzle with several places may leave it out: the shard then rises
@@ -401,7 +409,8 @@
  *                  materials and boxes (no collision: the player doesn't walk here)
  *   sctx.quality   "high" or "low" when built; tag pieces with userData.quality, as in rooms
  *   sctx.reduced() whether to keep still (reduced motion), asked each time
- *   sctx.solve(), sctx.isSolved()   puzzles: as in BUILD CONTEXT
+ *   sctx.solve(goal), sctx.isSolved(goal)   puzzles: as in BUILD CONTEXT; goal: one of its other goals' id (PUZZLES more)
+ *   sctx.kept(), sctx.keep(value)   with keeps: what it saved on an earlier visit, or null; and save value (a plain object) in its place
  *   sctx.sampler   the colour sampler, as in BUILD CONTEXT
  *   sctx.sound     what an exhibit plays its own sounds with (engine/sound.js, FOR EXHIBITS); player.js does the usual things with it
  *
@@ -743,7 +752,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (e.without != null && !(Array.isArray(e.without) && e.away && e.kind === 'full' && e.without.every(function (id) { return id !== e.id && getExhibit(id); })))
         p('warn', w, 'without must list other exhibits\' ids, on a full-size exhibit with away');
       var pl = e.placard || {};
-      if (typeof pl.saw !== 'string' || typeof pl.why !== 'string') p('warn', w, 'placard needs saw and why (text)');
+      if (typeof pl.saw !== 'string' || (typeof pl.why !== 'string' && typeof pl.why !== 'function')) p('warn', w, 'placard needs saw and why (text)');
       if (!Array.isArray(e.terms)) p('warn', w, 'missing terms');
       else if (T) e.terms.forEach(function (t) { if (!T.getTerm(t)) p('warn', w, 'unknown term ' + t); });
       if (!Array.isArray(e.ced) || !e.ced.length) p('warn', w, 'missing ced codes');
@@ -756,6 +765,8 @@ window.APPSYCH_MUSEUM = (function () {
       if (e.company != null && !(e.kind === 'full' && isPoint(e.company, 3))) p('error', w, 'company must be [x, y, z] (a full-size exhibit\'s)', e);
       if (e.on != null && !(e.kind === 'full' && typeof e.on === 'function')) p('error', w, 'on must be a function (a full-size exhibit\'s)', e);
       if (e.puzzle != null && e.puzzle !== true) p('error', w, 'puzzle must be true or left out', e);
+      if (e.keeps != null && (typeof e.keeps !== 'string' || !e.keeps || e.kind !== 'pedestal')) p('error', w, 'keeps must be text (a pedestal\'s)', e);
+      if (e.more != null && !(e.puzzle && e.kind === 'pedestal' && Array.isArray(e.more) && e.more.every(function (g) { return ID.test(g) && !getExhibit(g); }))) p('error', w, 'more must list ids of its own, no exhibit\'s (a pedestal puzzle\'s)', e);
       if (e.puzzle) {
         if (typeof pl.goal !== 'string' || !pl.goal) {
           if (pl.goalOnly) p('error', w, 'goalOnly needs placard.goal', e);

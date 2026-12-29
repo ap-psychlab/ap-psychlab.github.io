@@ -1,6 +1,7 @@
 /* Hall of Illusions — engine part "puzzles": puzzles and moon shards. Pieces (piecesOf(),
    picked by pointer: pickPiece(), pointerNdc(); by Tab: tabPiece(), setPieceFocus()), solving
-   (solvePuzzle(): the ring shows, a shard spawns, the view bar says so), find-the-spot and
+   (solvePuzzle(): the ring shows, a shard spawns, the view bar says so; a puzzle with more goals than one is solved once for each,
+   by the goal's own id: goalShow() finds whose it is), find-the-spot and
    reach-the-place (checkSpots(): the walking camera near a spot's eye, looking at it; the
    character within reach of a place, or of each of several in any order: a show's reach holds
    its places and the ones reached so far, got), and moon shards (spawnShard(),
@@ -39,7 +40,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   E.pickPiece = pickPiece; E.piecesOf = piecesOf; E.placeShards = placeShards;
   E.pointerNdc = pointerNdc; E.returnShard = returnShard; E.setPieceFocus = setPieceFocus; E.solvePuzzle = solvePuzzle;
   E.stepShards = stepShards; E.tabPiece = tabPiece; E.takeShard = takeShard; E.giveShard = giveShard;
-  E.updateCounter = updateCounter; E.note = note; E.tokenAt = tokenAt; E.takeToken = takeToken; E.placeToken = placeToken;
+  E.goalShow = goalShow; E.updateCounter = updateCounter; E.note = note; E.tokenAt = tokenAt; E.takeToken = takeToken; E.placeToken = placeToken;
 
   // moon shards: hover this high (m), taken within take m on the floor (E within prompt m); rise and fly-to-you seconds
   var SHARD = { hover: 1.25, pedestalHover: 1.4, take: 0.55, prompt: 1.5, rise: 2.4, fly: 0.35 };
@@ -95,14 +96,16 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     return null;
   }
   function byId(id) { return shows.filter(function (x) { return x.def.id === id; })[0] || null; }
-  function solvePuzzle(s) {
-    if (!s || !s.def.puzzle || solved.has(s.def.id)) return false;
-    solved.add(s.def.id);
+  // whose goal an id is: a puzzle's own, or one of its others (registry.js, PUZZLES more)
+  function goalShow(id) { return shows.filter(function (x) { return x.def.puzzle && (x.def.id === id || (x.def.more || []).indexOf(id) >= 0); })[0] || null; }
+  function solvePuzzle(s, goal) {   // goal: one of its others, by its id
+    if (!s || !s.def.puzzle || (goal && (s.def.more || []).indexOf(goal) < 0) || solved.has(goal || s.def.id)) return false;
+    solved.add(goal || s.def.id);
     if (s.ringMesh) s.ringMesh.visible = true;
-    spawnShard(s);
-    callHook(s, 'solved');
+    spawnShard(s, goal);
+    callHook(s, 'solved', goal);
     if (E.open === s) {
-      $('viewNote').textContent = s.def.shard && s.def.shard.given ? 'Solved!' : s.kind === 'pedestal' ? 'Solved! A moon shard is waiting for you by the pedestal.' : 'Solved! A moon shard is waiting for you.';
+      $('viewNote').textContent = s.def.shard && s.def.shard.given ? 'Solved!' : s.kind === 'pedestal' ? 'Solved! ' + (goal ? 'Another' : 'A') + ' moon shard is waiting for you by the pedestal.' : 'Solved! A moon shard is waiting for you.';
       $('viewNote').hidden = false;
       explainLabel();
     }
@@ -184,11 +187,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
 
   /* ---------- Moon shards and the moon circle (moon.js) ---------- */
   var moon = M.moon.create(THREE, pal, kit.tex.glow);
-  var shardList = [];         // { id, model, from, at, up, pos, t, state: wait | rise | hover | take }
+  var shardList = [];         // { id (the goal's), show, model, from, at, up, pos, t, state: wait | rise | hover | take }
   E.shardsFound = 0, E.shardsCarried = 0, E.shardsPlaced = 0;
   E.moonCircle = null;      // { root, fill, at (V3) }
   E.filling = null;         // { left, t }: placing shards, one notch every FILL_GAP s
-  function spawnShard(s) {
+  function spawnShard(s, goal) {
     var from = new V3(), at = new V3(), up = new V3();
     if (s.kind === 'pedestal') {
       // out of the model, then hovering in the nook a little in front of the pedestal
@@ -206,21 +209,24 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     }
     var model = moon.shard();
     scene.add(model.root);
-    var sh = { id: s.def.id, model: model, from: from, at: at, up: up, pos: from.clone(), t: 0, state: 'wait', given: !!(s.def.shard && s.def.shard.given) };
+    var sh = { id: goal || s.def.id, show: s, model: model, from: from, at: at, up: up, pos: from.clone(), t: 0, state: 'wait', given: !!(s.def.shard && s.def.shard.given) };
     model.alpha(0);
     shardList.push(sh);
     startShard(sh);
     return sh;
   }
   // a shard that had risen on an earlier visit and wasn't taken: it hovers there (engine/save.js), or is hers if its exhibit gives it
-  function returnShard(s) {
+  function returnShard(s, goal) {
     if (s.def.shard && s.def.shard.given) { E.shardsFound++; E.shardsCarried++; updateCounter(); return; }
-    var sh = spawnShard(s);
+    var sh = spawnShard(s, goal);
+    if (waits(sh)) return;
     sh.state = 'hover'; sh.t = 0; sh.pos.copy(sh.at); sh.model.alpha(1);
   }
+  // two shards of one puzzle have one place: the later waits until the first is taken
+  function waits(sh) { return shardList.some(function (x, i) { return x.show === sh.show && i < shardList.indexOf(sh); }); }
   // a pedestal's shard waits until the player is back in the hall; under reduced motion it's simply there
   function startShard(sh) {
-    if (E.inside && E.open && E.open.def.id === sh.id) return;
+    if ((E.inside && E.open === sh.show) || waits(sh)) return;
     sh.t = 0;
     if (reducedMotion()) { sh.state = 'hover'; sh.pos.copy(sh.at); sh.model.alpha(1); }
     else sh.state = 'rise';
