@@ -7018,5 +7018,919 @@ window.APPSYCH_QUESTIONS = [
       "Correct: no light ever moved. Still bulbs flashing in quick succession only looked like one moving light.",
       "Change blindness is missing a change that happened. These people saw something that didn't happen."
     ]
+  },
+
+  // ===== Cognition =====
+  // thinking
+  {
+    id: "q-concept-1",
+    status: "draft",
+    term: "concept",
+    ced: ["2.2.A.1"], groups: ["thinking"],
+    difficulty: 2,
+    stem: "Ines, 4, already knows that an apple is a good example of a fruit. Her teacher wants evidence that Ines has also formed a broader concept of fruit. Which of the following would best show this?",
+    choices: [
+      "She pictures a shiny red apple whenever someone says \"fruit.\"",
+      "She puts a banana, a grape, and a melon in the same group.",
+      "She repeats the word \"fruit\" clearly after her teacher says it.",
+      "She points to a round red ball and calls it an apple."
+    ],
+    answer: 1,
+    choiceRefs: ["prototype", "concept", null, "assimilation"],
+    hint: "Look for a sign that she knows what else belongs, not just which example is typical.",
+    explanation: "A concept is a category that holds many different members. Ines already has a typical example, the apple; treating a banana, a grape, and a melon as the same kind of thing shows that she has the category too.",
+    feedback: [
+      "This shows her prototype, the most typical example. One example doesn't show that she knows what else belongs in the category.",
+      "Correct: grouping foods that look different but are all fruits shows a mental category, not just one good example.",
+      "Saying a word shows that she can hear and pronounce it, not that she knows which things belong together under it.",
+      "This is assimilation: she fits a new object into an idea she already has. It doesn't show that she groups different fruits together."
+    ]
+  },
+  {
+    id: "q-prototype-1",
+    status: "draft",
+    term: "prototype",
+    ced: ["2.2.A.1"], groups: ["thinking"],
+    difficulty: 3,
+    stem: "Dr. Barros showed volunteers one picture at a time and timed how quickly they could say whether it was a piece of furniture. All the items are equally common in homes. Average times:\nChair: 0.5 seconds\nBookcase: 0.7 seconds\nLamp: 1.1 seconds\nWhich of the following best explains the pattern?",
+    choices: [
+      "The volunteers thought of a chair only as something to sit on.",
+      "A chair is closest to most people's prototype of furniture.",
+      "The volunteers changed their schema for furniture after each picture.",
+      "A method that worked for the lamp slowed the answers to the chair."
+    ],
+    answer: 1,
+    choiceRefs: ["functional-fixedness", "prototype", "accommodation-schema", "mental-set"],
+    hint: "Ask why some members of a category are easier to recognize as members than others.",
+    explanation: "People judge whether something belongs to a category by comparing it with their most typical example. The chair was placed fastest (0.5 seconds) and the lamp slowest (1.1 seconds), which suggests that a chair is far more typical of furniture.",
+    feedback: [
+      "Functional fixedness is seeing an object only in terms of its usual use. No one had to find a new use for anything here.",
+      "Correct: the closer an item is to the typical example of a category, the faster people place it there, and the chair was fastest at 0.5 seconds.",
+      "Accommodation would mean that their idea of furniture changed. Nothing here shows a change, and it wouldn't explain why chairs were fastest.",
+      "A mental set is sticking with a method that worked before. The answers to the chair were also the fastest, not slowed down."
+    ]
+  },
+  {
+    id: "q-assimilation-1",
+    status: "draft",
+    term: "assimilation",
+    ced: ["2.2.A.2", "3.4.A.1"], groups: ["thinking", "cognitive-development"],
+    difficulty: 2,
+    stem: "At the beach, Bianca, 3, sees a crab for the first time. She has seen spiders in her yard, and she shouts, \"Big spider!\" No one corrects her. The next day she sees another crab and calls it a spider again. Bianca's response to the crabs best illustrates",
+    choices: ["assimilation", "accommodation", "functional fixedness", "convergent thinking"],
+    answer: 0,
+    choiceRefs: ["assimilation", "accommodation-schema", "functional-fixedness", "convergent-thinking"],
+    hint: "Ask whether her idea of a spider is any different on the second day.",
+    explanation: "Bianca understands something new, a crab, by using her schema for spiders. Because she calls the next crab a spider too, the schema itself hasn't changed.",
+    feedback: [
+      "Correct: she fits the crabs into the idea of a spider that she already has, and that idea stays the same the next day.",
+      "Accommodation would mean changing her idea of spiders or forming a new one for crabs. She still calls the second crab a spider.",
+      "Functional fixedness is thinking of an object only in terms of its usual use. Bianca is naming animals, not using objects.",
+      "Convergent thinking narrows down several possibilities to one best answer. Bianca uses the idea she already has without weighing others."
+    ]
+  },
+  {
+    id: "q-accommodation-schema-1",
+    status: "draft",
+    term: "accommodation-schema",
+    ced: ["2.2.A.2", "3.4.A.1"], groups: ["thinking", "cognitive-development"],
+    difficulty: 3,
+    stem: "Four children are learning about the world. Which of the following best illustrates accommodation of a schema?",
+    choices: [
+      "Enzo sees a swan for the first time and correctly calls it a bird.",
+      "Hana calls the moon a ball, as she does with everything round.",
+      "When someone says \"dog,\" Felix always pictures his family's beagle.",
+      "After learning that whales breathe air, Idris stops calling them fish."
+    ],
+    answer: 3,
+    choiceRefs: ["assimilation", "assimilation", "prototype", "accommodation-schema"],
+    hint: "Look for a child whose way of sorting things is different afterward.",
+    explanation: "In accommodation, the schema itself changes to fit new information. Idris once counted whales as fish, and now he doesn't; the other children keep the ideas they already had.",
+    feedback: [
+      "The swan fits the idea of a bird that Enzo already has, so nothing has to change. That is assimilation, even though he is right.",
+      "Hana fits the moon into the idea of a ball that she already has. Her idea doesn't change, so this is assimilation.",
+      "The beagle is Felix's prototype, his most typical example of a dog. His idea of dogs isn't changing.",
+      "Correct: Idris changes his idea of what counts as a fish so that it fits what he has learned about whales."
+    ]
+  },
+  {
+    id: "q-algorithm-1",
+    status: "draft",
+    term: "algorithm",
+    ced: ["2.2.A.3"], groups: ["thinking"],
+    difficulty: 3,
+    stem: "Hector and Layla are each trying to unscramble the letters N, E, P, R, and U to find a word. Hector writes out every possible order of the letters. Layla tries only orders that end in \"er,\" because many words do. Which statement about their methods is most accurate?",
+    choices: [
+      "Hector's heuristic may take longer, but it is sure to find the word.",
+      "Layla's algorithm is likely to be faster, but it could miss the word.",
+      "Hector's algorithm may take longer, but it is sure to find the word.",
+      "Layla's heuristic is likely to be faster, and it is sure to find the word."
+    ],
+    answer: 2,
+    choiceRefs: ["heuristics", "algorithm", "algorithm", "heuristics"],
+    hint: "Decide which person is taking a shortcut, and then ask what a shortcut gives up.",
+    explanation: "Hector checks all the possible orders step by step, which is an algorithm: slow, but certain to reach the word. Layla's rule about \"er\" is a heuristic, which is quick but can fail.",
+    feedback: [
+      "The description fits, but the name doesn't. A heuristic is a shortcut, and Hector takes none: he goes through every order.",
+      "Her method could miss the word, but that is why it isn't an algorithm. Trying only likely orders is a heuristic.",
+      "Correct: going through every order is an algorithm, so the word has to turn up, even if a shortcut might get there sooner.",
+      "Her method is a heuristic, but a shortcut comes with no guarantee. These letters spell PRUNE, which she would never find."
+    ]
+  },
+  {
+    id: "q-heuristics-1",
+    status: "draft",
+    term: "heuristics",
+    ced: ["2.2.A.4"], groups: ["thinking"],
+    difficulty: 1,
+    stem: "Farah needs a phone charger, and the store sells 40 kinds. Rather than compare them all, she grabs one made by a famous company, figuring that a famous company must make good chargers. Farah made her choice by using",
+    choices: ["a heuristic", "an algorithm", "divergent thinking", "accommodation"],
+    answer: 0,
+    choiceRefs: ["heuristics", "algorithm", "divergent-thinking", "accommodation-schema"],
+    hint: "Notice how much of the available information she skips.",
+    explanation: "Farah uses a simple rule, that famous companies make good products, to decide quickly without checking all 40 chargers. Shortcuts like this are fast and often work, but they can lead to mistakes.",
+    feedback: [
+      "Correct: \"famous means good\" is a mental shortcut. It saves her from comparing 40 chargers, but it could be wrong.",
+      "An algorithm would be a complete, step-by-step method, such as comparing all 40 chargers. Farah skips that work.",
+      "Divergent thinking means coming up with many different ideas. Farah quickly settles on one charger.",
+      "Accommodation is changing a schema to fit new information. Farah relies on an idea that she already had."
+    ]
+  },
+  {
+    id: "q-representativeness-heuristic-1",
+    status: "draft",
+    term: "representativeness-heuristic",
+    ced: ["2.2.A.4"], groups: ["thinking"],
+    difficulty: 3,
+    stem: "Julio knows that business majors outnumber Latin majors 100 to 1 at his university. He then hears about a student, picked at random, who reads old poetry, writes with a fountain pen, and loves museums. He says that the student is almost certainly a Latin major. Julio's judgment best illustrates",
+    choices: ["the availability heuristic", "framing", "a mental set", "the representativeness heuristic"],
+    answer: 3,
+    choiceRefs: ["availability-heuristic", "framing", "mental-set", "representativeness-heuristic"],
+    hint: "Ask what he is comparing the student with, and which fact he leaves out.",
+    explanation: "The description fits Julio's picture of a typical Latin major, so he ignores the 100-to-1 numbers. With so many more business majors, a randomly picked student with these interests could easily be one of them.",
+    feedback: [
+      "The availability heuristic relies on how easily examples come to mind. Julio isn't recalling Latin majors; he is matching a description to a type.",
+      "Framing is how the wording of a choice affects a decision. Nothing here depends on the same facts being worded another way.",
+      "A mental set is using an approach because it worked before. Nothing says that Julio has solved problems like this one in the past.",
+      "Correct: he goes by how well the student matches his idea of a Latin major and ignores how rare Latin majors are."
+    ]
+  },
+  {
+    id: "q-availability-heuristic-1",
+    status: "draft",
+    term: "availability-heuristic",
+    ced: ["2.2.A.4"], groups: ["thinking"],
+    difficulty: 5,
+    stem: "Dr. Fonseca randomly assigns volunteers to list either 3 or 12 times when they were careful with money. Listing 3 takes little effort, but most people struggle to reach 12. Everyone then rates how careful with money they are in general. If people rely on the availability heuristic, which result is most likely?",
+    choices: [
+      "The 12-example group will rate itself higher, because it came up with more evidence.",
+      "The groups will rate themselves the same, because they were assigned at random.",
+      "The 3-example group will rate itself higher, because its examples came to mind easily.",
+      "The groups will rate themselves the same, because both will picture a typical careful person."
+    ],
+    answer: 2,
+    choiceRefs: [null, "random-assignment", "availability-heuristic", "representativeness-heuristic"],
+    hint: "This shortcut doesn't depend on how many examples a person has.",
+    explanation: "With the availability heuristic, people judge by how easily examples come to mind, not by how many they have. Struggling to reach 12 can make people feel that they must not be very careful, even though they listed more examples.",
+    feedback: [
+      "This would make sense if people counted their examples. The availability heuristic goes by ease, and reaching 12 felt hard.",
+      "Random assignment makes the groups similar at the start. It doesn't stop the listing task from changing their ratings.",
+      "Correct: the availability heuristic goes by how easily examples come to mind, and that was easier for the people who needed only 3.",
+      "Comparing yourself with a typical careful person is closer to the representativeness heuristic, which isn't the one being tested."
+    ]
+  },
+  {
+    id: "q-mental-set-1",
+    status: "draft",
+    term: "mental-set",
+    ced: ["2.2.A.5"], groups: ["thinking"],
+    difficulty: 2,
+    stem: "Whenever Kaito's laptop has frozen, restarting it has fixed the problem. Today it freezes again, and a message says that the storage is full and some files must be deleted. Kaito reads the message, but he restarts the laptop five times anyway. Which of the following best explains his behavior?",
+    choices: ["A mental set", "Functional fixedness", "A perceptual set", "The gambler's fallacy"],
+    answer: 0,
+    choiceRefs: ["mental-set", "functional-fixedness", "perceptual-set", "gamblers-fallacy"],
+    hint: "Think about why restarting is the first thing he tries.",
+    explanation: "Restarting has always fixed Kaito's laptop, so he sticks with that approach. This time the message calls for something else, deleting files, and his past success keeps him from switching.",
+    feedback: [
+      "Correct: restarting worked every time before, so Kaito keeps doing it, even though this problem needs a different solution.",
+      "Functional fixedness is about seeing only an object's usual use. Kaito doesn't need a new use for anything; he needs a new method.",
+      "A perceptual set affects what people see or hear because of what they expect. Kaito reads the message correctly.",
+      "The gambler's fallacy is expecting a random event to be affected by earlier ones. A full laptop isn't a matter of chance."
+    ]
+  },
+  {
+    id: "q-priming-1",
+    status: "draft",
+    term: "priming",
+    ced: ["2.2.A.5"], groups: ["thinking"],
+    difficulty: 2,
+    stem: "Adaeze spends the morning sorting photos of farm animals, while her cousin Edwin builds bookcases. At lunch, they each fill in the blanks in the same puzzle: S H E _ _. Adaeze writes SHEEP right away, and Edwin writes SHELF. Which of the following best explains their different answers?",
+    choices: ["Framing", "Priming", "Convergent thinking", "Functional fixedness"],
+    answer: 1,
+    choiceRefs: ["framing", "priming", "convergent-thinking", "functional-fixedness"],
+    hint: "The puzzle is the same for both of them, so look at what came before it.",
+    explanation: "Farm photos and bookcases each brought related ideas to mind, and those ideas shaped which word the cousins saw in the same blanks. An earlier experience can affect later thoughts this way without a person noticing.",
+    feedback: [
+      "Framing is a difference in how a choice is worded or presented. Both cousins got exactly the same puzzle.",
+      "Correct: what each cousin saw that morning activated related words, so SHEEP came first to one and SHELF to the other.",
+      "Convergent thinking narrows down to a single best answer. This puzzle has several good answers, and narrowing down wouldn't explain why the cousins differ.",
+      "Functional fixedness is seeing only an object's usual use. The cousins are completing a word, not finding a use for an object."
+    ]
+  },
+  {
+    id: "q-framing-1",
+    status: "draft",
+    term: "framing",
+    ced: ["2.2.A.5", "0.3"], groups: ["thinking", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Hoang wants to test whether framing affects how many commuters choose a new bus line. She will randomly assign each commuter to see one of two ads and then ask whether they would ride the bus. Which two ads should she use?",
+    choices: [
+      "One says \"On time 9 days in 10,\" and the other says \"On time 6 days in 10.\"",
+      "Both say \"On time 9 days in 10,\" but only one lists the stops and prices.",
+      "Both say \"Late 1 day in 10,\" but one is shown after photos of traffic jams.",
+      "One says \"On time 9 days in 10,\" and the other says \"Late 1 day in 10.\""
+    ],
+    answer: 3,
+    choiceRefs: [null, null, "priming", "framing"],
+    hint: "Decide what has to be the same in both ads, and what has to differ.",
+    explanation: "To test framing, the facts must stay the same while the way they are presented changes. A bus that is on time 9 days in 10 is late 1 day in 10, so only the presentation differs.",
+    feedback: [
+      "These ads give different facts. More people should choose the bus that is on time more often, so this doesn't test framing.",
+      "One ad gives extra information, so a difference could come from the stops or prices rather than from how the same fact is presented.",
+      "The photos come before the choice and could bring certain ideas to mind. That tests priming; the ad itself is presented the same way.",
+      "Correct: both ads give the same fact, so a clear difference in choices would point to how it is presented."
+    ]
+  },
+  {
+    id: "q-gamblers-fallacy-1",
+    status: "draft",
+    term: "gamblers-fallacy",
+    ced: ["2.2.A.6"], groups: ["thinking"],
+    difficulty: 4,
+    stem: "Each morning, a computer picks one of four lunch tables at random to go first, and every table has the same chance every day. Anton's table hasn't been picked in ten days. \"We're due,\" he says, \"so tomorrow is almost sure to be our day.\" Which of the following best evaluates his reasoning?",
+    choices: [
+      "It shows the gambler's fallacy; his table's chance is still 1 in 4.",
+      "It shows the gambler's fallacy; his table's chance is now less than 1 in 4.",
+      "It shows the sunk-cost fallacy; his table's chance is still 1 in 4.",
+      "It is sound; ten misses in a row raise his table's chance above 1 in 4."
+    ],
+    answer: 0,
+    choiceRefs: ["gamblers-fallacy", "gamblers-fallacy", "sunk-cost-fallacy", null],
+    hint: "Ask whether the computer's pick tomorrow depends on its earlier picks.",
+    explanation: "Anton believes that past picks affect a random event, which is the gambler's fallacy. Every table has the same chance every day, so his table's chance tomorrow is 1 in 4, as it was on each of the last ten days.",
+    feedback: [
+      "Correct: each morning's pick is independent, so ten misses don't change tomorrow's 1 in 4 chance.",
+      "The fallacy is right, but the chance isn't. Expecting the misses to continue is the same mistake in the other direction.",
+      "The chance is right, but the sunk-cost fallacy is about sticking with something because of what was already spent. Anton hasn't invested anything.",
+      "The computer picks at random every day and doesn't keep track of past picks, so a run of misses can't raise the chance."
+    ]
+  },
+  {
+    id: "q-sunk-cost-fallacy-1",
+    status: "draft",
+    term: "sunk-cost-fallacy",
+    ced: ["2.2.A.6"], groups: ["thinking"],
+    difficulty: 3,
+    stem: "Which of the following people best illustrates the sunk-cost fallacy?",
+    choices: [
+      "Damian finishes a hard course that he paid for because he needs the skills for his job.",
+      "Deepa buys a tenth raffle ticket because her first nine lost and she feels due for a win.",
+      "Daphne turns down a cheaper, better car because of all she has spent on repairs to hers.",
+      "Eduardo takes his usual route, though a new road is faster, because it has always worked."
+    ],
+    answer: 2,
+    choiceRefs: [null, "gamblers-fallacy", "sunk-cost-fallacy", "mental-set"],
+    hint: "Look for a person whose reason is about the past and not about what works best now.",
+    explanation: "Daphne can't get her repair money back whichever car she drives, so it shouldn't affect her choice. Letting it outweigh a cheaper, better car is the sunk-cost fallacy.",
+    feedback: [
+      "Damian has a good reason to go on: the course will still help him. Sticking with something useful isn't a fallacy.",
+      "Deepa thinks that past losses make a win more likely, which is the gambler's fallacy. She isn't trying to justify what she spent.",
+      "Correct: the repair money is gone either way, but Daphne lets it keep her from taking the better option.",
+      "Eduardo sticks with a method because it worked before, which is a mental set. Nothing he has spent is keeping him on that route."
+    ]
+  },
+  {
+    id: "q-creativity-1",
+    status: "draft",
+    term: "creativity",
+    ced: ["2.2.A.8"], groups: ["thinking"],
+    difficulty: 3,
+    stem: "Dr. Idowu asked engineers to rate four students' lunch box designs from 1 to 10.\nDesign A: newness 10, usefulness 2\nDesign B: newness 7, usefulness 7\nDesign C: newness 3, usefulness 10\nDesign D: newness 4, usefulness 5\nBased on how psychologists describe creativity, which design is the most creative?",
+    choices: ["Design A", "Design B", "Design C", "Design D"],
+    answer: 1,
+    choiceRefs: [null, "creativity", null, null],
+    shuffle: false,
+    hint: "One high rating isn't enough; think about what a creative idea needs.",
+    explanation: "Psychologists describe creative ideas as both new and valuable. Design A is new but not useful, and Design C is useful but not new; only Design B is strong on both.",
+    feedback: [
+      "Design A is the newest (10), but it is barely useful (2). An unusual idea that doesn't work well isn't enough for creativity.",
+      "Correct: creativity takes ideas that are both new and valuable, and Design B is the only one rated high on both (7 and 7).",
+      "Design C is the most useful (10), but it isn't very new (3). A practical copy of something familiar isn't highly creative.",
+      "Design D is rated lower than Design B on both newness (4) and usefulness (5)."
+    ]
+  },
+  {
+    id: "q-divergent-thinking-1",
+    status: "draft",
+    term: "divergent-thinking",
+    ced: ["2.2.A.8"], groups: ["thinking"],
+    difficulty: 2,
+    stem: "Ms. Jimenez's class is designing a parade float. On Monday, students call out every idea they can think of, and none is turned down. On Wednesday, they check the 40 ideas against the budget and the rules until only the best one is left. Which type of thinking did they mainly use each day?",
+    choices: [
+      "Convergent on Monday, divergent on Wednesday",
+      "Divergent on both days",
+      "Divergent on Monday, convergent on Wednesday",
+      "Convergent on both days"
+    ],
+    answer: 2,
+    choiceRefs: ["convergent-thinking", "divergent-thinking", "divergent-thinking", "convergent-thinking"],
+    hint: "Ask whether the number of ideas was growing or shrinking each day.",
+    explanation: "On Monday the students came up with as many ideas as they could, which is divergent thinking. On Wednesday they used the budget and the rules to get from 40 ideas to one, which is convergent thinking.",
+    feedback: [
+      "This is backward. Convergent thinking narrows down to one answer, which happened on Wednesday, not Monday.",
+      "This fits Monday, when the class came up with many ideas. On Wednesday they weren't adding ideas; they were ruling them out.",
+      "Correct: Monday's thinking spread out to 40 ideas, and Wednesday's narrowed them down to one.",
+      "This fits Wednesday, when the class settled on one idea. On Monday they weren't choosing; they were collecting as many ideas as they could."
+    ]
+  },
+  {
+    id: "q-convergent-thinking-1",
+    status: "draft",
+    term: "convergent-thinking",
+    ced: ["2.2.A.8"], groups: ["thinking"],
+    difficulty: 1,
+    stem: "In a mystery game, Brigid reads each clue and crosses off the suspects who don't fit it. After the last clue, only one suspect is left, and she names that person as the thief. Brigid's approach best illustrates",
+    choices: ["divergent thinking", "priming", "functional fixedness", "convergent thinking"],
+    answer: 3,
+    choiceRefs: ["divergent-thinking", "priming", "functional-fixedness", "convergent-thinking"],
+    hint: "Watch what happens to the number of possible answers as she goes.",
+    explanation: "Brigid starts with several suspects and rules them out until one is left. Narrowing down the possibilities to a single best answer is convergent thinking.",
+    feedback: [
+      "Divergent thinking goes the other way, from one starting point to many possible answers. Brigid's list gets shorter with each clue.",
+      "Priming is when an earlier stimulus affects later thoughts, often without awareness. Brigid is reasoning on purpose from the clues.",
+      "Functional fixedness is seeing an object only in terms of its usual use. Brigid isn't trying to use an object.",
+      "Correct: she uses the clues to narrow down many suspects to the one right answer."
+    ]
+  },
+  {
+    id: "q-functional-fixedness-1",
+    status: "draft",
+    term: "functional-fixedness",
+    ced: ["2.2.A.8"], groups: ["thinking"],
+    difficulty: 2,
+    stem: "On his first night in a new apartment, Jonah wants to prop open a heavy window, something he has never had to do before. Holding a thick dictionary, he looks around the room and says, \"There's nothing here that I could use.\" Jonah's problem best illustrates",
+    choices: ["a mental set", "functional fixedness", "the representativeness heuristic", "the sunk-cost fallacy"],
+    answer: 1,
+    choiceRefs: ["mental-set", "functional-fixedness", "representativeness-heuristic", "sunk-cost-fallacy"],
+    hint: "Think about what is in his hands and how he sees it.",
+    explanation: "A thick dictionary could easily hold a window open, but Jonah sees it only as something to read. Because he can't look past its usual use, he misses the solution in his hands.",
+    feedback: [
+      "A mental set is sticking with a method that worked before. Jonah has never propped open a window, so he has no old method to repeat.",
+      "Correct: Jonah thinks of the dictionary only as a book to read, so he doesn't see that it could hold the window open.",
+      "This heuristic is judging how likely something is by how well it matches a type. Jonah isn't judging how likely anything is.",
+      "The sunk-cost fallacy is staying with something because of what was already spent on it. Jonah hasn't spent anything on this problem."
+    ]
+  },
+  {
+    id: "q-cognition-1",
+    status: "draft",
+    term: "cognition",
+    ced: ["2.2.A"], groups: ["thinking"],
+    difficulty: 1,
+    stem: "Dr. Khoury randomly assigns office workers to spend an hour in either a cool room or a very hot one. Which of the following measurements would best show whether heat affects cognition?",
+    choices: [
+      "How many logic puzzles they solve",
+      "How much they sweat in the hour",
+      "How fast their hearts are beating",
+      "How often they get a drink of water"
+    ],
+    answer: 0,
+    choiceRefs: ["cognition", null, null, null],
+    hint: "Pick the measurement that depends on what the mind is doing.",
+    explanation: "Cognition covers mental activities such as reasoning, remembering, and deciding. Of the four measurements, only the number of puzzles solved depends mainly on how well the workers think.",
+    feedback: [
+      "Correct: solving puzzles takes reasoning, so a difference between the rooms would show an effect on thinking.",
+      "Sweating is the body's way of cooling itself. It would show a physical effect of heat, not an effect on thinking.",
+      "Heart rate is a physical response. It could change in a hot room even if the workers' thinking stayed the same.",
+      "Getting a drink is a behavior driven mostly by thirst. It says little about how well the workers are thinking."
+    ]
+  },
+  // intelligence
+  {
+    id: "q-intelligence-1",
+    status: "draft",
+    term: "intelligence",
+    ced: ["2.8.A.1"], groups: ["intelligence"],
+    difficulty: 3,
+    stem: "In a farming town, adults describe an intelligent child as one who solves everyday problems and knows how to help the family. In a nearby city, adults describe one who answers quickly and knows many words. What do these descriptions suggest about measuring intelligence?",
+    choices: [
+      "Intelligence can't be studied at all, because people describe it differently.",
+      "City children are more intelligent, because word knowledge is the best measure.",
+      "A test that fits one community's idea of intelligence may not fit another's.",
+      "One general ability must be behind everything that both communities value."
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "intelligence", "g-factor"],
+    hint: "Think about who decides which abilities count.",
+    explanation: "The town values practical problem solving, and the city values speed and vocabulary. Since people don't agree on what intelligence is, a test based on one community's view can be unfair to people from another.",
+    feedback: [
+      "Disagreement makes intelligence harder to measure, not impossible. Researchers can still study it if they are clear about what they are measuring.",
+      "This treats one community's view as the correct one. Knowing words is only one of the abilities that people count as intelligence.",
+      "Correct: the two communities value different abilities, so a test built around one set could miss the other.",
+      "This is the idea of g. These are adults' opinions, not test scores, so they can't show whether one ability is behind everything."
+    ]
+  },
+  {
+    id: "q-g-factor-1",
+    status: "draft",
+    term: "g-factor",
+    ced: ["2.8.A.1"], groups: ["intelligence"],
+    difficulty: 3,
+    stem: "Dr. Kimura gave 900 adults a vocabulary test, a number-pattern test, and a picture-puzzle test, all on the same day. Every pair of tests had a moderate positive correlation, with r close to 0.5. These results best fit which of the following ideas?",
+    choices: [
+      "Each kind of task depends on its own separate intelligence.",
+      "Practicing one kind of task improves performance on the others.",
+      "People would get similar scores if they took the tests again.",
+      "A general mental ability plays a part in all three kinds of tasks."
+    ],
+    answer: 3,
+    choiceRefs: ["multiple-intelligences", "correlation-does-not-equal-causation", "test-retest-reliability", "g-factor"],
+    hint: "Ask what it would mean if people who do well on one test tend to do well on all of them.",
+    explanation: "People who scored high on one test tended to score high on the other two, even though the tasks are very different. Researchers who believe in g see this pattern as a sign of one ability that contributes to them all.",
+    feedback: [
+      "If the abilities were fully separate, a high score on one test would say little about the others, and the correlations would be near 0.",
+      "No one practiced anything in this study, and a correlation doesn't show that one skill improves another.",
+      "This is test-retest reliability. Everyone took each test once, on one day, so the results can't show it.",
+      "Correct: if one general ability helps with every task, people who do well on one test should tend to do well on the others, as they did here."
+    ]
+  },
+  {
+    id: "q-multiple-intelligences-1",
+    status: "draft",
+    term: "multiple-intelligences",
+    ced: ["2.8.A.1"], groups: ["intelligence"],
+    difficulty: 3,
+    stem: "Dr. Laurent favors the idea of multiple intelligences. Dr. Gebre thinks that one general ability (g) underlies all mental tasks. Which of the following findings would best support Dr. Laurent's side?",
+    choices: [
+      "People who do well on a vocabulary test tend to do well on most other mental tests.",
+      "After brain injuries, some people lose spatial skills but keep their musical and social skills.",
+      "People who take the same intelligence test twice tend to get similar scores both times.",
+      "Average scores on intelligence tests rose from one generation to the next."
+    ],
+    answer: 1,
+    choiceRefs: ["g-factor", "multiple-intelligences", "test-retest-reliability", "flynn-effect"],
+    hint: "Look for a sign that one ability can change while others stay the same.",
+    explanation: "The idea of multiple intelligences says that abilities such as spatial, musical, and social skills are separate. Losing one while keeping the others is easier to explain that way than with a single ability behind them all.",
+    feedback: [
+      "This supports Dr. Gebre. Doing well across different tests is what one general ability would produce.",
+      "Correct: if one ability can be lost while others stay strong, they seem to be separate, as Dr. Laurent believes.",
+      "This shows test-retest reliability. A test could be consistent whether it measures one ability or several.",
+      "This is the Flynn effect. It is about how averages change over time, not about whether one ability or several make up intelligence."
+    ]
+  },
+  {
+    id: "q-intelligence-quotient-1",
+    status: "draft",
+    term: "intelligence-quotient",
+    ced: ["2.8.B.1"], groups: ["intelligence"],
+    difficulty: 4,
+    stem: "Dr. Chung gave four children an early intelligence test. Their actual ages and mental ages:\nChild A: age 5, mental age 7\nChild B: age 8, mental age 10\nChild C: age 10, mental age 13\nChild D: age 14, mental age 16\nBy the original formula, which child has the highest intelligence quotient (IQ)?",
+    choices: ["Child A", "Child B", "Child C", "Child D"],
+    answer: 0,
+    choiceRefs: ["intelligence-quotient", null, null, "mental-age"],
+    shuffle: false,
+    hint: "The original formula compares the two ages by dividing one by the other.",
+    explanation: "The original formula is mental age divided by actual age, times 100. That gives 140 for Child A, 125 for Child B, 130 for Child C, and about 114 for Child D.",
+    feedback: [
+      "Correct: 7 divided by 5, times 100, is 140, the highest of the four.",
+      "Child B is also 2 years ahead, but 10 divided by 8, times 100, is 125. The same gap counts for less at an older age.",
+      "Child C has the biggest gap in years (3), but the formula divides instead of subtracting: 13 divided by 10, times 100, is 130.",
+      "Child D has the highest mental age, but IQ also depends on actual age: 16 divided by 14, times 100, is about 114."
+    ]
+  },
+  {
+    id: "q-mental-age-1",
+    status: "draft",
+    term: "mental-age",
+    ced: ["2.8.B.1"], groups: ["intelligence"],
+    difficulty: 3,
+    stem: "Gita, 9, takes an early intelligence test that is scored by the original formula. Her IQ is exactly 100. Which of the following does this score tell us about her performance?",
+    choices: [
+      "She did as well as a typical 10-year-old.",
+      "She answered all of the questions correctly.",
+      "She did better than any other 9-year-old.",
+      "She did as well as a typical 9-year-old."
+    ],
+    answer: 3,
+    choiceRefs: ["mental-age", null, null, "mental-age"],
+    hint: "Work out which two numbers, one divided by the other, would give exactly 1.",
+    explanation: "By the original formula, IQ is mental age divided by actual age, times 100. The result is 100 only when the two ages match, so Gita's mental age is 9.",
+    feedback: [
+      "A mental age of 10 would give her an IQ of about 111 (10 divided by 9, times 100), not 100.",
+      "An IQ of 100 isn't a percentage. It compares her performance with what is typical at each age.",
+      "The highest-scoring 9-year-old would have a mental age well above 9, and so an IQ well above 100.",
+      "Correct: an IQ of 100 means that her mental age equals her actual age, so she performed like a typical 9-year-old."
+    ]
+  },
+  {
+    id: "q-chronological-age-1",
+    status: "draft",
+    term: "chronological-age",
+    ced: ["2.8.B.1"], groups: ["intelligence"],
+    difficulty: 2,
+    stem: "The first time Henrik took an early intelligence test, he had a mental age of 10, and the original formula gave him an IQ of 125. Two years later, his mental age was still 10, but his IQ was 100. Which of the following explains the drop?",
+    choices: [
+      "His mental age fell.",
+      "The test's reliability fell.",
+      "His chronological age rose.",
+      "The country's average rose."
+    ],
+    answer: 2,
+    choiceRefs: ["mental-age", "reliability", "chronological-age", "flynn-effect"],
+    hint: "The formula uses two numbers, and the question says that one of them stayed the same.",
+    explanation: "The original formula divides mental age by actual age. Henrik's mental age stayed at 10 while he went from 8 to 10 years old, so his IQ went from 125 (10 divided by 8) to 100 (10 divided by 10).",
+    feedback: [
+      "A lower mental age would lower his IQ, but his mental age was 10 both times.",
+      "Reliability is how consistent a test's scores are. The same mental age came up both times, so nothing suggests that the test changed.",
+      "Correct: he went from 8 to 10 years old. Dividing the same mental age by a larger number gives a lower IQ.",
+      "Average scores can rise over generations (the Flynn effect), but the original formula uses only a person's own two ages."
+    ]
+  },
+  {
+    id: "q-psychometric-principles-1",
+    status: "draft",
+    term: "psychometric-principles",
+    ced: ["2.8.B.2"], groups: ["intelligence"],
+    difficulty: 2,
+    stem: "Mr. Acosta, a principal, may use an online quiz to measure students' reasoning skills. Which of the following would best show that the quiz meets psychometric principles?",
+    choices: [
+      "It has already been taken by more than two million people.",
+      "Students say that their results sound exactly like them.",
+      "Its scores are consistent and really do reflect reasoning.",
+      "It was written by a team of well-known professors."
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "psychometric-principles", null],
+    hint: "Look for evidence about how well the quiz works, not about who likes it or wrote it.",
+    explanation: "Psychometric principles are standards for judging a test by evidence of how it works. Consistent scores that reflect reasoning meet those standards; popularity, students' opinions, and famous authors don't.",
+    feedback: [
+      "Popularity shows that many people like or have heard of a quiz. A quiz can be popular and still measure nothing well.",
+      "People often accept results that sound true. Their opinions don't show that the scores are consistent or accurate.",
+      "Correct: psychometric principles ask for evidence about the test itself, such as consistent scores that reflect what it claims to measure.",
+      "Experts can write a poor test. Psychometric principles call for evidence about how the test works, not about who wrote it."
+    ]
+  },
+  {
+    id: "q-standardization-1",
+    status: "draft",
+    term: "standardization",
+    ced: ["2.8.B.2.i"], groups: ["intelligence"],
+    difficulty: 2,
+    stem: "Two schools gave the same reasoning test. At one, students had 30 minutes in a quiet room. At the other, they had 45 minutes, and teachers explained the hard questions. Dr. Das wants to be able to compare the schools fairly next year. Which change would help most?",
+    choices: [
+      "Compare scores on the odd- and even-numbered questions.",
+      "Give the same students the test again a month later.",
+      "See whether the scores forecast students' later grades.",
+      "Use the same directions and time limit at both schools."
+    ],
+    answer: 3,
+    choiceRefs: ["split-half-reliability", "test-retest-reliability", "predictive-validity", "standardization"],
+    hint: "Find what made this year's comparison unfair.",
+    explanation: "Students at one school had 15 more minutes and help from teachers, so the scores can't be compared fairly. Standardization fixes this by giving the test in the same way everywhere.",
+    feedback: [
+      "This checks split-half reliability, whether the parts of a test agree. The schools would still be testing under different conditions.",
+      "This checks test-retest reliability, whether scores hold steady over time. It wouldn't remove the extra time and help at one school.",
+      "This checks predictive validity. It wouldn't make the conditions at the two schools any more alike.",
+      "Correct: this standardizes the test. With the same conditions everywhere, a difference in scores can't come from extra time or help."
+    ]
+  },
+  {
+    id: "q-validity-1",
+    status: "draft",
+    term: "validity",
+    ced: ["2.8.B.2.ii"], groups: ["intelligence"],
+    difficulty: 2,
+    stem: "Dr. Faulkner writes a quiz to measure honesty. People who take it twice, a month apart, get almost the same score both times. But people with high scores lie and cheat just as often as people with low scores. How should the quiz be described?",
+    choices: ["Reliable but not valid", "Valid but not reliable", "Both reliable and valid", "Neither reliable nor valid"],
+    answer: 0,
+    choiceRefs: ["validity", "reliability", null, null],
+    hint: "Ask two questions: are the scores consistent, and do they reflect honesty?",
+    explanation: "Getting almost the same score a month later shows reliability. But a valid honesty quiz would separate people who lie and cheat often from people who don't, and this one can't.",
+    feedback: [
+      "Correct: the scores are steady from month to month, but they don't reflect how honest people are.",
+      "This is backward. The scores are steady, so the quiz is reliable; what it doesn't do is measure honesty.",
+      "The steady scores do make it reliable. To be valid, it would also have to measure honesty, and high scorers cheat as often as low scorers.",
+      "It isn't valid, since the scores don't match honest behavior. But almost the same score a month later means that it is reliable."
+    ]
+  },
+  {
+    id: "q-construct-validity-1",
+    status: "draft",
+    term: "construct-validity",
+    ced: ["2.8.B.2.ii"], groups: ["intelligence"],
+    difficulty: 3,
+    stem: "Dr. Becker's tablet puzzles are meant to measure spatial ability. Scores barely change when people take the test again. But people who are skilled with maps and rarely use tablets score low, and people who play many tablet games score high, even if maps confuse them. The test's clearest weakness is its",
+    choices: ["predictive validity", "construct validity", "test-retest reliability", "split-half reliability"],
+    answer: 1,
+    choiceRefs: ["predictive-validity", "construct-validity", "test-retest-reliability", "split-half-reliability"],
+    hint: "Ask what a high score on this test really shows about a person.",
+    explanation: "The puzzles should give high scores to people with strong spatial skills. Instead, they reward practice with tablets, so the test isn't measuring the ability it was designed for.",
+    feedback: [
+      "Predictive validity is about forecasting later performance. The test isn't being used to forecast anything here.",
+      "Correct: the scores seem to reflect practice with tablets rather than spatial ability, the trait the test is meant to measure.",
+      "Test-retest reliability is a strength here, because scores barely change when people take the test again.",
+      "Split-half reliability compares two halves of a test. Nothing in the description says that the halves disagree."
+    ]
+  },
+  {
+    id: "q-predictive-validity-1",
+    status: "draft",
+    term: "predictive-validity",
+    ced: ["2.8.B.2.ii", "0.5"], groups: ["intelligence", "statistics"],
+    difficulty: 4,
+    stem: "A delivery company gives all new drivers a test that is meant to show how well they will do the job. A year later, supervisors rate each driver's work without knowing the test scores. What does the graph show about the test?",
+    figure: {
+      type: "scatter",
+      title: "Test scores and job ratings (24 drivers)",
+      alt: "Scatterplot of 24 drivers. The points are spread over the whole graph, from low to high ratings at every level of test score, with almost no slope.",
+      x: { label: "Test score when hired", min: 40, max: 100, step: 10 },
+      y: { label: "Job rating a year later", min: 0, max: 10, step: 2 },
+      points: [[44, 5.5], [46, 8.2], [48, 3.1], [51, 6.8], [53, 4.4], [55, 8.9], [57, 2.3], [59, 6.1], [61, 7.6], [63, 3.8], [65, 5.2], [67, 9], [69, 2.6], [71, 6.5], [73, 4.1], [75, 8.1], [78, 5.7], [80, 3], [82, 7.4], [84, 6], [87, 8.6], [90, 3.9], [93, 7], [96, 5.4]]
+    },
+    choices: [
+      "It has strong predictive validity.",
+      "It has weak predictive validity.",
+      "It has weak split-half reliability.",
+      "It has strong test-retest reliability."
+    ],
+    answer: 1,
+    choiceRefs: ["predictive-validity", "predictive-validity", "split-half-reliability", "test-retest-reliability"],
+    hint: "Ask whether knowing a driver's test score would help you guess that driver's rating.",
+    explanation: "The test was meant to forecast job performance, so scores and later ratings should rise together. The points show almost no pattern: some low scorers were rated above 8, and some high scorers were rated below 4.",
+    feedback: [
+      "In that case, the points would climb from lower left to upper right. Here, drivers who scored about 90 were rated anywhere from about 4 to 9.",
+      "Correct: high and low scorers got about the same mix of ratings, so the test did little to forecast how well drivers would do.",
+      "Split-half reliability compares two halves of one test. The graph compares whole test scores with job ratings.",
+      "Test-retest reliability needs the same people's scores from two sittings. Each driver took this test only once."
+    ]
+  },
+  {
+    id: "q-reliability-1",
+    status: "draft",
+    term: "reliability",
+    ced: ["2.8.B.2.iii"], groups: ["intelligence"],
+    difficulty: 4,
+    stem: "Dr. Akintola's new reasoning test gives the same adults very different scores from one week to the next, although their reasoning ability hasn't changed. \"That's fine,\" says a colleague. \"The test can still be a valid measure of reasoning.\" Which of the following best evaluates the colleague's claim?",
+    choices: [
+      "It is wrong, because a test has to be valid before it can be reliable.",
+      "It is right, because a test's validity has nothing to do with its reliability.",
+      "It is wrong, because scores this inconsistent can't be measuring reasoning well.",
+      "It is right, because changing scores show only that a test isn't standardized."
+    ],
+    answer: 2,
+    choiceRefs: ["validity", "validity", "reliability", "standardization"],
+    hint: "If the ability stays the same, think about what a good measure of it should do.",
+    explanation: "The adults' reasoning didn't change, but their scores did, so the test isn't reliable. A test can be reliable without being valid, but it can't be very valid if its scores are this inconsistent.",
+    feedback: [
+      "The claim is wrong, but this has the rule backward. A test can be reliable without being valid.",
+      "The two are different, but they are connected: a test with very inconsistent scores can't measure anything accurately.",
+      "Correct: if ability stays the same while scores jump around, the scores can't be a good measure of it. A valid test has to be reasonably reliable.",
+      "Standardization means giving a test the same way to everyone. Nothing says that conditions differed, and changing scores are a serious problem."
+    ]
+  },
+  {
+    id: "q-test-retest-reliability-1",
+    status: "draft",
+    term: "test-retest-reliability",
+    ced: ["2.8.B.2.iii"], groups: ["intelligence"],
+    difficulty: 5,
+    stem: "Four people took the same intelligence test twice, four weeks apart. Nothing happened in between that would change their abilities. The average score was 100 both times. Based on the graph, which of the following should Dr. Hidalgo conclude about the test?",
+    figure: {
+      type: "line",
+      title: "Four people's scores on the same test",
+      alt: "Line graph of four people's scores on a first and a second test. Person A rises from 85 to 108, and Person B from 95 to 118. Person C falls from 105 to 82, and Person D from 115 to 92.",
+      x: { label: "When the test was taken", min: 0, max: 4, step: 4, names: { "0": "First test", "4": "Second test" } },
+      y: { label: "Intelligence test score", min: 60, max: 140, step: 20 },
+      series: [
+        { name: "Person A", points: [[0, 85], [4, 108]] },
+        { name: "Person B", points: [[0, 95], [4, 118]] },
+        { name: "Person C", points: [[0, 105], [4, 82]] },
+        { name: "Person D", points: [[0, 115], [4, 92]] }
+      ]
+    },
+    choices: [
+      "Its test-retest reliability looks weak, because each person's score changed a lot.",
+      "Its test-retest reliability looks strong, because the average score stayed the same.",
+      "Its split-half reliability looks weak, because the first and second scores don't match.",
+      "Its split-half reliability looks strong, because the first and second averages match."
+    ],
+    answer: 0,
+    choiceRefs: ["test-retest-reliability", "test-retest-reliability", "split-half-reliability", "split-half-reliability"],
+    hint: "Follow one person's line at a time instead of thinking about the group as a whole.",
+    explanation: "The same people were tested at two times, so this is a check of test-retest reliability. Person A went from 85 to 108 and Person D from 115 to 92, and changes this large mean inconsistent scores, even though the ups and downs cancel out in the average.",
+    feedback: [
+      "Correct: everyone's score moved by 23 points in four weeks, so the test didn't give the same people consistent results.",
+      "The average hides the changes: two people rose 23 points, and two fell 23. Test-retest reliability is about each person's scores, not the average.",
+      "Split-half reliability compares two halves of one sitting. These are two complete tests taken four weeks apart.",
+      "Split-half reliability compares two halves of one sitting, not two sittings, and matching averages wouldn't show that people's scores agree."
+    ]
+  },
+  {
+    id: "q-split-half-reliability-1",
+    status: "draft",
+    term: "split-half-reliability",
+    ced: ["2.8.B.2.iii"], groups: ["intelligence"],
+    difficulty: 3,
+    stem: "Dr. Dominguez can give her new 60-question reasoning test to a group of volunteers only once. She won't have any other information about them, now or later. Which of the following can she check with the scores from this one session?",
+    choices: ["Test-retest reliability", "Predictive validity", "Construct validity", "Split-half reliability"],
+    answer: 3,
+    choiceRefs: ["test-retest-reliability", "predictive-validity", "construct-validity", "split-half-reliability"],
+    hint: "Ask what each kind of check needs besides one set of answers.",
+    explanation: "One session gives Dr. Dominguez only the volunteers' answers to 60 questions. She can divide the questions into two sets and see whether people score about the same on both; the other checks need a second session or outside information.",
+    feedback: [
+      "For this, the same people would have to take the test at two different times, and she can test them only once.",
+      "For this, she would have to compare the scores with how the volunteers do later, and she won't have that information.",
+      "For this, she would need some other sign of the volunteers' reasoning ability to compare the scores with, and she has none.",
+      "Correct: she can compare each person's score on one set of 30 questions with their score on the other 30, all from one session."
+    ]
+  },
+  {
+    id: "q-stereotype-threat-1",
+    status: "draft",
+    term: "stereotype-threat",
+    ced: ["2.8.B.3"], groups: ["intelligence"],
+    difficulty: 3,
+    stem: "Dr. Adler thinks that stereotype threat can lower older adults' memory scores. She recruits adults in their 70s who did equally well on an earlier memory test. Half, chosen at random, hear that a new word test compares older and younger people's memories. The rest hear that it is a word game. Which result would best support her idea?",
+    choices: [
+      "The memory-comparison group recalls fewer words than the word-game group.",
+      "The memory-comparison group recalls more words than the word-game group.",
+      "Both groups recall fewer words than they did on the earlier memory test.",
+      "Both groups recall the same number of words, but only one feels nervous."
+    ],
+    answer: 0,
+    choiceRefs: ["stereotype-threat", null, null, null],
+    hint: "Decide which group is more likely to have a negative belief about aging on its mind.",
+    explanation: "Hearing about a comparison with younger people can remind older adults of the stereotype that they have poor memories. Since the groups were equally skilled and randomly assigned, a lower score in that group would support Dr. Adler's idea.",
+    feedback: [
+      "Correct: the groups had equal ability, so a lower score in the group reminded of the stereotype is what stereotype threat would produce.",
+      "This is the opposite of what she expects. It would suggest that hearing about the comparison helped people.",
+      "A drop in both groups could mean that the new test is harder. It wouldn't show an effect of what one group was told.",
+      "Nervousness may be part of stereotype threat, but her idea is that it lowers scores. Equal scores wouldn't support that."
+    ]
+  },
+  {
+    id: "q-stereotype-lift-1",
+    status: "draft",
+    term: "stereotype-lift",
+    ced: ["2.8.B.3"], groups: ["intelligence"],
+    difficulty: 4,
+    stem: "Groups X and Y did equally well on earlier spatial puzzles. Before giving everyone a new set, Dr. Grant reminded half of each group, chosen at random, of a stereotype that Group X does poorly on such puzzles. Based on the graph, which concept best explains how the reminder affected Group Y?",
+    figure: {
+      type: "bar",
+      title: "Average scores on the new puzzles",
+      alt: "Bar graph of average scores. With no reminder, Group X scored 70 and Group Y scored 70. With the reminder, Group X scored 62 and Group Y scored 76.",
+      x: { label: "What people heard before the puzzles" },
+      y: { label: "Average score (percent)", min: 0, max: 100, step: 20 },
+      categories: ["No reminder", "Reminder"],
+      series: [
+        { name: "Group X", values: [70, 62] },
+        { name: "Group Y", values: [70, 76] }
+      ]
+    },
+    choices: ["Stereotype threat", "The Flynn effect", "A growth mindset", "Stereotype lift"],
+    answer: 3,
+    choiceRefs: ["stereotype-threat", "flynn-effect", "growth-mindset", "stereotype-lift"],
+    hint: "Compare Group Y's two bars, and remember which group the stereotype is about.",
+    explanation: "With no reminder, both groups averaged 70. The half of Group Y that heard the reminder averaged 76, a boost from knowing that a different group, Group X, is negatively stereotyped.",
+    feedback: [
+      "This fits Group X, the target of the stereotype: 62 with the reminder and 70 without it. Group Y did better with the reminder.",
+      "The Flynn effect is a rise in average scores across generations. These scores were all collected in one study, at one time.",
+      "A growth mindset is the belief that ability can be developed. The reminder was about another group, not about improving with practice.",
+      "Correct: the stereotype was about Group X, and the half of Group Y that was reminded of it did better (76) than the half that wasn't (70)."
+    ]
+  },
+  {
+    id: "q-flynn-effect-1",
+    status: "draft",
+    term: "flynn-effect",
+    ced: ["2.8.C.1"], groups: ["intelligence"],
+    difficulty: 3,
+    stem: "Dr. Eklund gives 500 randomly chosen adults two intelligence tests, each set so that 100 is the average for the people it is scored against. On a test scored against adults from 1955, the group averages 115. On a test scored against adults today, it averages 100. Which of the following best explains the difference?",
+    choices: ["Regression toward the mean", "The Flynn effect", "Low test-retest reliability", "Stereotype lift"],
+    answer: 1,
+    choiceRefs: ["regression-toward-the-mean", "flynn-effect", "test-retest-reliability", "stereotype-lift"],
+    hint: "The adults are the same for both tests, so look at whom they are being compared with.",
+    explanation: "The same adults look above average next to people from 1955 but average next to people today. That is the pattern to expect if average scores have risen since 1955, a change linked to better nutrition, health care, and living conditions.",
+    feedback: [
+      "Regression toward the mean happens when people picked for extreme scores are tested again. These adults were chosen at random.",
+      "Correct: average performance rose between generations, so today's typical adults score well above average when compared with adults from 1955.",
+      "Test-retest reliability compares scores from the same test given twice. These are two tests with different comparison groups.",
+      "Stereotype lift is a boost from knowing that another group is negatively stereotyped. No stereotype comes up here."
+    ]
+  },
+  {
+    id: "q-achievement-test-1",
+    status: "draft",
+    term: "achievement-test",
+    ced: ["2.8.D.1"], groups: ["intelligence"],
+    difficulty: 1,
+    stem: "On the last day of a first-aid course, Ebony takes a test on treating burns, wrapping sprains, and doing CPR, the three topics the class covered. Her teacher wants to see which topics she has mastered. Which type of test is Ebony taking?",
+    choices: ["An achievement test", "An aptitude test", "An intelligence test", "A projective test"],
+    answer: 0,
+    choiceRefs: ["achievement-test", "aptitude-test", "intelligence-test", "projective-test"],
+    hint: "Ask whether the teacher is looking back at the course or ahead to something new.",
+    explanation: "The questions come straight from the course, and the teacher wants to know what Ebony has mastered. A test of what a person has already learned is an achievement test.",
+    feedback: [
+      "Correct: the test covers what the course taught, and its purpose is to show how much of it Ebony has learned.",
+      "An aptitude test is meant to predict future performance. Her teacher wants to know what she has learned so far.",
+      "An intelligence test measures broad abilities, such as reasoning and problem solving. This test covers three topics from one course.",
+      "A projective test is a way to study personality by having people respond to unclear pictures. This one is about first aid."
+    ]
+  },
+  {
+    id: "q-aptitude-test-1",
+    status: "draft",
+    term: "aptitude-test",
+    ced: ["2.8.D.1"], groups: ["intelligence"],
+    difficulty: 4,
+    stem: "Dr. Blackwood has written an aptitude test for people who want to join a coding program but have never written any code. Which of the following findings would best show that the test does the job it was designed for?",
+    choices: [
+      "People who finish the program score higher than they did before they joined.",
+      "People who take the test twice before the program get similar scores both times.",
+      "People who score high before the program learn to code faster once they join.",
+      "People who score high before the program already know many coding terms."
+    ],
+    answer: 2,
+    choiceRefs: ["achievement-test", "test-retest-reliability", "aptitude-test", "achievement-test"],
+    hint: "First decide what this type of test is for; then find the evidence that matches.",
+    explanation: "An aptitude test is meant to predict how well people will learn or perform later. The best evidence is that people who score high before the program really do learn faster in it.",
+    feedback: [
+      "This shows that the test picks up what people learned in the program, which is the job of an achievement test.",
+      "This shows test-retest reliability. Consistent scores are helpful, but they don't show that the test predicts how people will do.",
+      "Correct: an aptitude test is supposed to predict future learning, and these scores did.",
+      "This suggests that the test measures what people already know, as an achievement test does. It says nothing about how they will do."
+    ]
+  },
+  {
+    id: "q-fixed-mindset-1",
+    status: "draft",
+    term: "fixed-mindset",
+    ced: ["2.8.D.2"], groups: ["intelligence"],
+    difficulty: 1,
+    stem: "Lars does poorly on his first coding assignment and decides to drop the class. \"Some people are born with a brain for this,\" he tells a friend, \"and I'm not one of them.\" Lars's comment best reflects",
+    choices: ["a growth mindset", "a fixed mindset", "stereotype threat", "the sunk-cost fallacy"],
+    answer: 1,
+    choiceRefs: ["growth-mindset", "fixed-mindset", "stereotype-threat", "sunk-cost-fallacy"],
+    hint: "Focus on where he thinks coding ability comes from.",
+    explanation: "Lars believes that people are born with or without a brain for coding, so he sees no way to improve. The belief that ability is set from birth is a fixed mindset.",
+    feedback: [
+      "With a growth mindset, Lars would see coding as a skill he could develop, and the low grade as a reason to try another approach.",
+      "Correct: Lars sees coding ability as something people either have from birth or don't, so one low grade seems final to him.",
+      "Stereotype threat is worry about confirming a negative stereotype about one's group. Lars is talking about himself, not a group.",
+      "The sunk-cost fallacy would keep Lars in the class because of the time he has already spent on it. He is quitting."
+    ]
+  },
+  {
+    id: "q-growth-mindset-1",
+    status: "draft",
+    term: "growth-mindset",
+    ced: ["2.8.D.2"], groups: ["intelligence"],
+    difficulty: 3,
+    stem: "Four students get low grades on the same drawing project. Which student's comment best reflects a growth mindset?",
+    choices: [
+      "\"I'll do better next time, because I'm usually a lucky person.\"",
+      "\"I worked as hard as I could, but I wasn't born an artist.\"",
+      "\"I'll draw better once I learn some other ways to practice.\"",
+      "\"I've always been a natural, so the next one will be easy.\""
+    ],
+    answer: 2,
+    choiceRefs: [null, "fixed-mindset", "growth-mindset", "fixed-mindset"],
+    hint: "Hope and hard work aren't enough; look at what each student believes about ability.",
+    explanation: "A growth mindset is the belief that ability can be developed. Only the student who plans to improve by learning new ways to practice says that; the others credit luck or inborn talent.",
+    feedback: [
+      "This student is hopeful, but the hope rests on luck. A growth mindset is a belief that ability itself can be developed.",
+      "This student put in effort but still thinks that artists are born, not made. That belief is a fixed mindset.",
+      "Correct: this student believes that drawing ability can be built with practice and better strategies.",
+      "This student is confident but treats talent as something people simply have. That is a fixed mindset, even though it sounds positive."
+    ]
+  },
+  {
+    id: "q-intelligence-test-1",
+    status: "draft",
+    term: "intelligence-test",
+    ced: ["2.8.B.1", "2.8.B.2"], groups: ["intelligence"],
+    difficulty: 2,
+    stem: "Jamal, 10, spends an hour with a psychologist solving puzzles, finding number patterns, and repeating lists backward. None of it comes from his classes. His score will show how he compares with other 10-year-olds right now. Which type of test is Jamal most likely taking?",
+    choices: ["An achievement test", "An aptitude test", "A personality inventory", "An intelligence test"],
+    answer: 3,
+    choiceRefs: ["achievement-test", "aptitude-test", "personality-inventory", "intelligence-test"],
+    hint: "Notice what kinds of abilities the tasks use and whom he is compared with.",
+    explanation: "The tasks call on general mental abilities rather than schoolwork, and the score compares Jamal with other 10-year-olds. That combination points to an intelligence test.",
+    feedback: [
+      "An achievement test measures what a person has learned, such as the material in a class. None of these tasks comes from Jamal's classes.",
+      "An aptitude test is used to predict how well someone will do in the future. This score describes how Jamal compares with others now.",
+      "A personality inventory asks about a person's usual feelings and behavior. Jamal is solving problems, not describing himself.",
+      "Correct: it measures broad mental abilities, such as reasoning and memory, and compares Jamal with others his age."
+    ]
   }
 ];
