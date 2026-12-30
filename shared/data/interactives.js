@@ -221,7 +221,7 @@ window.APPSYCH_INTERACTIVES = [
   {
     id: "term-browser",
     title: "Term Browser",
-    description: "Browse every course term by unit and topic, with definitions and CED codes.",
+    description: "Browse every course term by unit and topic, with definitions.",
     path: "review/term-browser/",
     courses: ["ap", "dc-intro", "dc-life", "reg"],
     ced: [], groups: [],
@@ -233,7 +233,8 @@ window.APPSYCH_INTERACTIVES = [
     howTo: [
       "Pick a unit, then a topic, to list its terms.",
       "Or search: the search covers the chosen topic, else the chosen unit, else every term.",
-      "In AP, you can also browse by the CED's units and show each term's CED codes."
+      "Turn on Units to see which unit each term is in.",
+      "In AP, you can also browse by the CED's units."
     ]
   },
   {

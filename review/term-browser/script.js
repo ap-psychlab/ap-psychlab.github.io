@@ -6,11 +6,12 @@
  *
  * Courses: terms come from APPSYCH_TOPICS.terms(course), units from unitsFor(course), and the
  * page re-renders on APPSYCH_UI.course.onChange. Class units is the default view (a topic lists
- * the terms whose groups for the course name it); the CED units view (terms by ced) and the
- * Codes toggle (each term's CED and skill chips) are AP only (hidden in the other courses). "Study Terms
- * Only" (off by default) and the Study Term badge show only when the course has Study Terms
- * marked; a group-limited entry counts in its own topic (or a unit holding it), and anywhere when
- * no class topic or unit is chosen (CED view, search across all units).
+ * the terms whose groups for the course name it); the CED units view (terms by ced) is AP only
+ * (hidden in the other courses). The Units toggle (off by default) shows the unit or units each
+ * term is in, from the view chosen (class units or CED units). "Study Terms Only" (off by default)
+ * and the Study Term badge show only when the course has Study Terms marked; a group-limited entry
+ * counts in its own topic (or a unit holding it), and anywhere when no class topic or unit is
+ * chosen (CED view, search across all units).
  * Title bar and ⓘ come from ../../shared/ui.js. No test options (?dev only affects the site bar's
  * course menu).
  */
@@ -22,20 +23,18 @@
 
   var course = UI ? UI.course.get() : "ap";
   var TERMS = [], examAvailable = false;
-  var state = { view: "mine", unit: null, topic: null, defs: true, codes: false, q: "", qDefs: false, exam: false };
+  var state = { view: "mine", unit: null, topic: null, defs: true, units: false, q: "", qDefs: false, exam: false };
 
   function isAP() { return TOPICS.course(course).id === "ap"; }
   function examOn() { return state.exam && examAvailable; }
   function loadCourse() {
     TERMS = TOPICS.terms(course);
     examAvailable = TERMS.some(function (t) { return TOPICS.isUnitTestTerm(t, course); });
-    if (!isAP()) { state.view = "mine"; state.codes = false; }
+    if (!isAP()) state.view = "mine";
     $("viewSwitch").hidden = !isAP();
-    $("codeBtn").hidden = !isAP();
     $("examOpt").hidden = !examAvailable;
     $("viewMine").setAttribute("aria-pressed", state.view === "mine" ? "true" : "false");
     $("viewCed").setAttribute("aria-pressed", state.view === "ced" ? "true" : "false");
-    setToggle($("codeBtn"), state.codes, "Codes");
   }
 
   function matches(t, q) { return SEARCH.inName(t, q) || (state.qDefs && !!SEARCH.find(SEARCH.norm(t.definition), q)); }
@@ -79,12 +78,16 @@
 
   function isExam(t, groupIds) { return TOPICS.isUnitTestTerm(t, course, groupIds || null); }
 
+  // True if a term is in these groups (class units) or CED codes (CED units), or both are null.
+  function inScope(t, codes, groupIds) {
+    return groupIds ? TOPICS.inGroups(t, groupIds, course) : !codes || TOPICS.matchesCodes(t, codes);
+  }
+
   // The course's terms in these groups (class units) or CED codes (CED units); all of them when
   // both are null. Only Study Terms when that box is ticked.
   function termsFor(codes, groupIds) {
     return TERMS.filter(function (t) {
-      var inScope = groupIds ? TOPICS.inGroups(t, groupIds, course) : !codes || TOPICS.matchesCodes(t, codes);
-      return inScope && (!examOn() || isExam(t, groupIds));
+      return inScope(t, codes, groupIds) && (!examOn() || isExam(t, groupIds));
     });
   }
 
@@ -151,7 +154,6 @@
   function renderTopics(unit) {
     var list = $("topicList");
     list.innerHTML = "";
-    list.classList.toggle("no-codes", !state.codes);
     $("topicEmpty").hidden = !!unit;
     $("topicH").textContent = unit ? "Topic: " + unit.title : "Topic";
     if (!unit) return;
@@ -196,7 +198,6 @@
     list.innerHTML = "";
     info.innerHTML = "";
     list.classList.toggle("no-defs", !state.defs);
-    list.classList.toggle("no-codes", !state.codes);
     var shown = shownTerms(unit, topic);
     $("termEmpty").hidden = !!shown;
     document.querySelector(".browser").classList.toggle("searching", !!(shown && shown.q));
@@ -224,6 +225,7 @@
       }
     }
     var frag = document.createDocumentFragment();
+    var allUnits = state.units ? units() : [];
     items.forEach(function (t) {
       var hq = shown.hits ? shown.hits[t.id] : shown.q || "";
       var li = el("li", "term");
@@ -237,10 +239,12 @@
       li.appendChild(name);
       li.appendChild(highlight(el("p", "def"), t.definition, state.qDefs ? hq : ""));
       if (t.aliases && t.aliases.length) li.appendChild(highlight(el("p", "aka"), "Also: " + t.aliases.join(", "), hq));
-      var codes = el("div", "codes");
-      (t.ced || []).forEach(function (c) { codes.appendChild(el("span", "chip", "CED " + c)); });
-      (t.skills || []).forEach(function (s) { codes.appendChild(el("span", "chip skill", "Skill " + s)); });
-      if (codes.firstChild) li.appendChild(codes);
+      var inUnits = allUnits.filter(function (u) { return inScope(t, u.codes, u.groupIds); });
+      if (inUnits.length) {
+        var tags = el("div", "term-units");
+        inUnits.forEach(function (u) { tags.appendChild(el("span", "chip", u.title + ": " + u.sub)); });
+        li.appendChild(tags);
+      }
       frag.appendChild(li);
     });
     list.appendChild(frag);
@@ -293,8 +297,8 @@
   $("defBtn").addEventListener("click", function () {
     state.defs = !state.defs; setToggle(this, state.defs, "Definitions"); render();
   });
-  $("codeBtn").addEventListener("click", function () {
-    state.codes = !state.codes; setToggle(this, state.codes, "Codes"); render();
+  $("unitBtn").addEventListener("click", function () {
+    state.units = !state.units; setToggle(this, state.units, "Units"); render();
   });
 
   // Search: filter as the player types; announce the count after a short pause.

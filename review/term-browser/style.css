@@ -125,7 +125,8 @@ mark { background: var(--honey); color: var(--on-accent); border-radius: 2px; pa
 .term-name { font-weight: 700; color: var(--heading); }
 .term .def { margin: 4px 0 0; }
 .term .aka { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
-.codes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+/* The units a term is in (Units on) */
+.term-units { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .chip {
   border-radius: 999px;
   padding: 0 8px;
@@ -136,12 +137,10 @@ mark { background: var(--honey); color: var(--on-accent); border-radius: 2px; pa
   background: var(--bg-alt);
   border: 1px solid var(--border);
 }
-.chip.skill { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
 
 /* Toggles hide content with a class on the list */
 .terms.no-defs .def, .terms.no-defs .aka { display: none; }
 .terms.no-defs .def-hit .def { display: block; }
-.terms.no-codes .codes, .pick.no-codes .sub { display: none; }
 
 /* Phones: while searching, show the results above the unit and topic lists */
 @media (max-width: 759px) {

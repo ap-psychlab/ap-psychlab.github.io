@@ -9,8 +9,8 @@
  *                 term (Word Search's word list). Required on every term in an offered course; "" only on
  *                 a term whose course isn't offered yet.
  *   ced           CED essential knowledge or learning objective codes; 0.1-0.7 are our Science Practices codes.
- *                 The CED reference (CED view, ?ced= links, Term Browser's codes); required on AP terms,
- *                 and it needn't agree with groups.
+ *                 The CED reference (CED view, ?ced= links); required on AP terms, and it
+ *                 needn't agree with groups.
  *   groups        the topic groups the term is in (group ids from topics.js), on the line right after ced.
  *                 This places the term (topic picker, Term Browser's class units, Study Terms). An
  *                 entry written "course:group" applies only in that course and replaces the plain entries
