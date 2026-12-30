@@ -220,14 +220,14 @@ window.APPSYCH_TERM_PICKER = (function () {
     }
 
     /* ---------- The list ---------- */
+    // For the search: lowercase, no periods ("vs" and "vs." match) and straight apostrophes (Broca’s, broca's)
+    function plain(s) { return s.toLowerCase().replace(/\./g, "").replace(/[\u2018\u2019]/g, "'"); }
     function matches(t, q) {
-      if (!q) return true;
-      if (t.term.toLowerCase().indexOf(q) >= 0) return true;
-      return (t.aliases || []).some(function (a) { return a.toLowerCase().indexOf(q) >= 0; });
+      return !q || [t.term].concat(t.aliases || []).some(function (name) { return plain(name).indexOf(q) >= 0; });
     }
     // What the list shows: { items, why } (why: the empty message when items is empty)
     function view() {
-      var q = search.value.trim().toLowerCase();
+      var q = plain(search.value).trim();
       if (state.show === "chosen") {
         var ch = state.items.filter(function (t) { return state.chosen.has(t.id); });
         var hit = ch.filter(function (t) { return matches(t, q); });
