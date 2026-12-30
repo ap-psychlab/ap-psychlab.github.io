@@ -3,8 +3,8 @@
  * resize(), setLook(id), redraw() }; script.js hands the first three to the player
  * (shared/lesson-player.js, whose header says what a lesson supplies).
  *
- * Its words: pitch goes with wavelength ("frequency" is never used); "color" and "brightness"; molecules "bunch up" and
- * "spread out". Nothing is said about how fast light or sound travels.
+ * Its words: pitch goes with wavelength; "frequency" is named once, in 3-3; "color" and "brightness"; molecules "bunch up"
+ * and "spread out". Nothing is said about how fast light or sound travels.
  *
  * How the lesson goes:
  * - 2-2 asks for a prediction before the wavelength changes (the color, the brightness or
@@ -36,7 +36,7 @@
  * Under reduced motion every wave stands still (and still reshapes when a slider moves), and every
  * fade and scripted sweep is set at its end (tw() jumps; a step's cues still come one at a time).
  * Key moments (the only livelier motion): the light first reaching the eye (2-1: a ring at the
- * eye), and each match in 2-5 and 3-6 (two rings meeting at a check that draws in).
+ * eye), and each match in 2-5 (two rings meeting at a check that draws in) and 3-6 (a check with a ring).
  *
  * The stage keeps one height on every slide, so the controls under it don't move.
  */
@@ -58,7 +58,7 @@
       { t: 'The wave’s wavelength', ok: true, fb: 'Correct. The distance from one peak to the next is the wavelength.' },
       { t: 'The wave’s pitch', fb: 'Pitch is how high or low a sound is. The bracket measures a distance on the wave.' },
       { t: 'The wave’s brightness', fb: 'Brightness is something you see. The bracket measures a distance on the wave.' }] },
-    { q: 'These are two light waves, and wave B has the shorter wavelength. How will the two lights look different?', pic: 'lights', review: '2-2', choices: [
+    { q: 'These are two light waves, and wave B has the shorter wavelength. How will the two lights compare?', pic: 'lights', review: '2-2', choices: [
       { t: 'Light B will be brighter', fb: SAME_HEIGHT },
       { t: 'Light B will be dimmer', fb: SAME_HEIGHT },
       { t: 'They will be different colors', ok: true, fb: 'Correct. The wavelength of a light wave sets its color, so the two lights are different colors.' },
@@ -93,7 +93,7 @@
   // dim red", "You predicted …", the score) stays in the scene, unspoken.
   // Pauses: a line's pause gives what its cue put on the stage a moment alone before the next line.
   const SLIDES = [
-    { id: '1-1', chapter: 1, title: 'Two senses, one kind of signal', scene: 'intro', lead: 600, lines: [
+    { id: '1-1', chapter: 1, title: 'Light and sound are waves', scene: 'intro', lead: 600, lines: [
       { t: 'Light travels to your eyes as a wave.', wait: true, pause: 300 },          // the light wave slides out to the eye
       { t: 'Sound travels to your ears as a wave, too.', wait: true, pause: 300 },     // the sound spreads to the ear
       'Every wave has two properties that shape what you see and hear.'] },
@@ -146,8 +146,9 @@
       { t: 'The wave is stopped here, so it can be measured.', wait: true, pause: 300 },
       { t: 'Its wavelength is the distance from one bunch to the next.', pause: 400 },
       'The wavelength of a sound wave sets its pitch, which is how high or low the sound is.',
-      { t: 'A short wavelength makes a high sound. A long wavelength makes a low sound.', wait: true }],
-      note: '<b>Pitch:</b> how high or low a sound is. Short wavelengths sound high, and long wavelengths sound low.' },
+      { t: 'A short wavelength makes a high sound. A long wavelength makes a low sound.', wait: true, pause: 300 },
+      'When the wavelength is shorter, the bunches also reach your ear more often. How often they arrive is called the wave’s frequency, so a high sound has a high frequency.'],
+      note: '<b>Pitch:</b> how high or low a sound is. Short wavelengths (high frequencies) sound high, and long wavelengths (low frequencies) sound low.' },
     { id: '3-4', chapter: 3, title: 'Which sound is higher?', scene: 'pair', lines: [
       'Here are two sound waves.'],
       turn: { prompt: 'Which wave is the higher sound?', custom: true, options: [
@@ -160,7 +161,7 @@
       'The amplitude of a sound wave sets its loudness.'],
       note: '<b>Loudness:</b> how loud or soft a sound is. A higher amplitude makes a louder sound.' },
     { id: '3-6', chapter: 3, title: 'Make the sound', scene: 'make', lines: [
-      'Now make some sounds of your own.'],
+      'This time, you control the sound.'],
       turn: { prompt: 'Change the wave to make a low, loud sound.', more: ['Now make a high, soft sound.'], custom: true,
         fb: { a: 'A long wavelength makes the sound low, and a high amplitude makes it loud.' },
         done: 'A short wavelength makes the sound high, and a low amplitude makes it soft.' } },
@@ -354,7 +355,12 @@
     const lightRate = nm => 180 / W.lerp(70, 215, (nm - 400) / 300), soundRate = wl => 170 / W.lerp(90, 260, wl);
     function travel(key, rate, dt) { if (instant() || !rate) return; pic[key] = (pic[key] || 0) + dt / 1000 * rate; touch(); }
     const flowLight = function (dt) { travel('ph', lightRate(v.nm), dt); return false; };
-    const flowSound = function (dt) { travel('ph', soundRate(v.wl) * (v.flow == null ? 1 : v.flow), dt); return false; };
+    const flowSound = function (dt) {
+      if (pic.n != null && pic.wl !== v.wl) pic.ph = W.holdBunch(pic.ph || 0, pic.n, pic.wl, v.wl);      // the marked bunch stays put
+      pic.wl = v.wl;
+      travel('ph', soundRate(v.wl) * (v.flow == null ? 1 : v.flow), dt);
+      return false;
+    };
 
     const partsBase = o => Object.assign({ wl: .48, amp: .65 }, o || {});
     const lightBase = o => Object.assign({ nm: 640, amp: .85, front: 1, lit: 1, read: 1, spec: 0, cones: 0, flash: 0 }, o || {});
@@ -362,7 +368,7 @@
     const introBase = o => Object.assign({ nm: 600, lamp: .8, lf: 1, lit: 1, wl: .5, samp: .75, reach: 1 }, o || {});
     const drawParts = (c, K) => W.drawParts(c, K, { wl: v.wl, amp: v.amp, dots: v.dots || 0, brk: v.brk || 0, lWl: v.lWl || 0, arr: v.arr || 0, lAmp: v.lAmp || 0, ask: !!pic.ask });
     const drawLight = (c, K) => W.drawLight(c, K, { nm: v.nm, amp: v.amp, ph: pic.ph || 0, front: v.front, lit: v.lit, read: v.read, spec: v.spec || 0, cones: v.cones || 0, flash: v.flash || 0 });
-    const drawSound = (c, K) => W.drawSound(c, K, { wl: v.wl, amp: v.amp, ph: pic.ph || 0, reach: v.reach, graph: v.graph || 0, meas: v.meas || 0, guides: v.guides, brk: v.brk || 0, lWl: v.lWl || 0,
+    const drawSound = (c, K) => W.drawSound(c, K, { wl: v.wl, amp: v.amp, ph: pic.ph || 0, n: pic.n, reach: v.reach, graph: v.graph || 0, meas: v.meas || 0, guides: v.guides, brk: v.brk || 0, lWl: v.lWl || 0,
       arr: v.arr || 0, lAmp: v.lAmp || 0, readP: v.readP || 0, readL: v.readL || 0, m: v.m || 0 });
     const drawIntro = (c, K) => W.drawIntro(c, K, { nm: v.nm, lamp: v.lamp, lph: pic.lph || 0, lf: v.lf, lit: v.lit, wl: v.wl, samp: v.samp, sph: pic.sph || 0, reach: v.reach });
     const flowIntro = function (dt) { travel('lph', v.lf > 0 ? lightRate(v.nm) : 0, dt); travel('sph', v.reach > 0 ? soundRate(v.wl) : 0, dt); return false; };
@@ -459,31 +465,30 @@
         enter: function (carry, old) { Object.assign(v, lightBase({ nm: 445, spec: 1 })); carryIn(carry, old, ['nm', 'spec'], 900); },
         cue: function (i) {
           if (i === 0) tw('cones', 1, 600);
-          if (i === 1) { after(lag(4900), function () { tw('nm', 535, 1100); }); after(lag(7000), function () { tw('nm', 620, 1100); }); }      // as each kind is named
+          if (i === 1) { after(lag(4900), function () { tw('nm', 535, 1100); }); after(lag(7000), function () { tw('nm', 640, 1100); }); }      // as each kind is named
         }
       },
       // 2-4: the amplitude falls and rises; the iris dims and brightens
       bright: {
         keeps: ['cones'], legend: [], draw: drawLight, tick: flowLight,
-        enter: function (carry, old) { Object.assign(v, lightBase({ nm: carry ? old.nm : 620, spec: 1 })); },
+        enter: function (carry, old) { Object.assign(v, lightBase({ nm: carry ? old.nm : 640, spec: 1 })); },
         cue: function (i) {
-          if (i === 0) tw('amp', .2, 2200);
+          if (i === 0) tw('amp', .3, 2200);
           if (i === 1) after(lag(1900), function () { tw('amp', .95, 2200); });
         }
       },
       // 2-5: three lights to match (each match is a key moment)
       match: {
         legend: [], draw: function (c, K) { W.drawMatch(c, K, { goal: LIGHTS[pic.goal || 0], nm: v.nm, amp: v.amp, ph: pic.ph || 0, m: v.m || 0 }); },
-        enter: function () { Object.assign(v, { nm: 560, amp: .7, m: 0 }); pic.goal = 0; },
+        enter: function () { Object.assign(v, { nm: 580, amp: .7, m: 0 }); pic.goal = 0; },
         cue: function () {},
         turn: function (body, api, t) {
           let on = true, hold = 0;
-          const sW = slider(body, 'Wavelength', 'Short', 'Long', { min: 400, max: 700, step: 5, value: 560 }, function (x) { v.nm = x; tell(); });
+          const sW = slider(body, 'Wavelength', 'Short', 'Long', { min: 400, max: 700, step: 5, value: 580 }, function (x) { v.nm = x; tell(); });
           const sA = slider(body, 'Amplitude', 'Low', 'High', { min: 12, max: 100, step: 2, value: 70 }, function (x) { v.amp = x / 100; tell(); });
           const status = para(body, 'wv-status');
           status.setAttribute('role', 'status');
-          const name = (nm, amp) => W.bright(amp) + ' ' + W.hue(nm);
-          const tell = function () { const g = LIGHTS[pic.goal]; status.textContent = 'Your light: ' + name(v.nm, v.amp) + '. Light to match: ' + name(g.nm, g.amp) + '.'; };
+          const tell = function () { const g = LIGHTS[pic.goal]; status.textContent = 'Your light: ' + W.lightName(v.nm, v.amp) + '. Light to match: ' + W.lightName(g.nm, g.amp) + '.'; };
           tell();
           this.judge = function (dt) {
             if (v.m > 0) { v.m += dt / 1000; if (v.m < 1.2) touch(); }       // the key moment's clock
@@ -518,15 +523,16 @@
         cue: function (i) { if (i === 0) tw('graph', 1, 1800); }
       },
       // 3-3: the wave stops; guide lines and a bracket from one bunch to the next; then the
-      // wavelength gets shorter and longer
+      // wavelength gets shorter and longer; then the marks go and a short wave runs
       pitch: {
         keeps: ['graph'], legend: ['wl', 'air', 'mid'], draw: drawSound, tick: flowSound,
         enter: function (carry, old) { Object.assign(v, soundBase()); carryIn(carry, old, ['reach', 'graph'], 900); },
         cue: function (i) {
-          if (i === 0) { tw('flow', 0, 600); tw('meas', 1, 700); }
+          if (i === 0) { pic.n = W.pickBunch(v.wl, pic.ph || 0, lag(300) / 1000 * soundRate(v.wl)); tw('flow', 0, 600); tw('meas', 1, 700); }      // it covers 0.3 s of its way as it slows
           if (i === 1) { tw('brk', 1, 800); after(lag(800), function () { tw('lWl', 1, 400); }); }
           if (i === 2) tw('readP', 1, 500);
           if (i === 3) { tw('readP', 1, 300); tw('wl', .12, 1300); after(lag(2500), function () { tw('wl', .92, 1500); }); }      // short as the voice says it, then long
+          if (i === 4) { tw('meas', 0, 400); tw('flow', 1, 700); tw('wl', .12, 1300); legend(['air', 'mid']); }
         }
       },
       // 3-4: two waves; which is the higher sound? After the answer each plays as a tone
@@ -559,18 +565,18 @@
         tick: function (dt) { travel('pa', soundRate(PAIR[0].wl), dt); travel('pb', soundRate(PAIR[1].wl), dt); if (this.wait) this.wait(dt); return false; },
         leave: function () { this.wait = null; W.tone.stop(); }
       },
-      // 3-5: the arrow on the stopped graph; the amplitude rises and falls; then the wave runs again
+      // 3-5: the arrow on the stopped graph; the amplitude rises, falls and comes back to the middle
       loud: {
         legend: ['amp', 'air', 'mid'], draw: drawSound, tick: flowSound, back: { meas: 0 },
-        enter: function () { Object.assign(v, soundBase({ flow: 0, meas: 1, guides: 0, readP: 1 })); },
+        enter: function () { Object.assign(v, soundBase({ amp: .6, flow: 0, meas: 1, guides: 0, readP: 1 })); },
         cue: function (i) {
           if (i === 0) { tw('arr', 1, 700); after(lag(700), function () { tw('lAmp', 1, 400); }); }
           if (i === 1) { tw('readL', 1, 400); tw('amp', 1, 1500); }
-          if (i === 2) tw('amp', .25, 1700);
-          if (i === 3) { tw('meas', 0, 400); tw('amp', .75, 900); tw('flow', 1, 900); }
+          if (i === 2) tw('amp', .4, 1700);
+          if (i === 3) tw('amp', .6, 900);
         }
       },
-      // 3-6: two sounds to make, by their description (each match is a key moment)
+      // 3-6: the wave runs again; two sounds to make, by their description (each match is a key moment)
       make: {
         keeps: ['loud'], legend: ['air', 'mid'], draw: drawSound,
         enter: function (carry, old) {
@@ -607,7 +613,7 @@
 
       // 4-1: two properties by two senses; each cell lights as it is named
       table: {
-        legend: ['wl', 'amp'], draw: function (c, K) { W.drawTable(c, K, { frame: 1, cells: [v.c0 || 0, v.c1 || 0, v.c2 || 0, v.c3 || 0] }); },
+        legend: [], draw: function (c, K) { W.drawTable(c, K, { frame: 1, cells: [v.c0 || 0, v.c1 || 0, v.c2 || 0, v.c3 || 0] }); },
         enter: function () { Object.assign(v, { c0: 0, c1: 0, c2: 0, c3: 0 }); },
         cue: function (i) {
           if (i === 1) { after(lag(400), function () { tw('c0', 1, 500); }); after(lag(2000), function () { tw('c2', 1, 500); }); }
@@ -624,7 +630,7 @@
           if (Q.pic === 'lights') pic.rows = [{ wl: .82, amp: .7 }, { wl: .28, amp: .7 }];
           if (Q.pic === 'sounds') pic.rows = [{ wl: .5, amp: .4 }, { wl: .5, amp: .95 }];
           if (Q.pic === 'sound') Object.assign(v, soundBase());
-          if (Q.pic === 'light') Object.assign(v, lightBase({ nm: 590, spec: 0 }));
+          if (Q.pic === 'light') Object.assign(v, lightBase({ spec: 0 }));
           legend({ ask: ['mid'], lights: ['mid'], sounds: ['mid'], sound: ['air', 'mid'], light: [] }[Q.pic]);
         },
         draw: function (c, K) {
@@ -638,7 +644,7 @@
           const me = this;
           return questions(body, api, t.questions, { count: 'Question', set: Q => me.set(Q), review: true,
             // After the right answer the picture shows it: the note slides up, the light dims
-            right: function (Q, then) { if (Q.pic === 'sound') tw('wl', .14, 1300); if (Q.pic === 'light') tw('amp', .22, 1300); then(); },
+            right: function (Q, then) { if (Q.pic === 'sound') tw('wl', .14, 1300); if (Q.pic === 'light') tw('amp', .3, 1300); then(); },
             total: (n, of) => 'You answered ' + n + ' of ' + of + ' correctly on the first try.' });
         }
       },

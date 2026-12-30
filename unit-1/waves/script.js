@@ -66,7 +66,7 @@
   // Its own stage, drawn with the lesson's pictures (pictures.js), on its own clock. Each kind of
   // wave keeps its own slider settings (0 to 100).
   const ES = W.createStage({ canvas: $('eStage'), wrap: $('eWrap'), layouts: W.LAYOUTS, narrowBelow: 560, maxHeight: maxHeight });
-  const ex = { kind: 'light', set: { light: [80, 80], sound: [50, 70] }, ph: { light: 0, sound: 0 }, paused: false, flow: 1, meas: 0, dirty: true };
+  const ex = { kind: 'light', set: { light: [80, 80], sound: [50, 70] }, ph: { light: 0, sound: 0 }, paused: false, flow: 1, meas: 0, n: null, dirty: true };      // n: the bunch the measuring marks stand on
   ES.setLook(look);
   const lerp = W.lerp;
   // What the sliders mean: a light's wavelength in nanometers, a sound's from 0 (short) to 1 (long)
@@ -78,7 +78,7 @@
     const x = val();
     ES.draw(function (c, K) {
       if (ex.kind === 'light') W.drawLight(c, K, { nm: x.nm, amp: x.amp, ph: ex.ph.light, front: 1, lit: 1, read: 1, spec: 1, cones: 1 });
-      else W.drawSound(c, K, { wl: x.wl, amp: x.amp, ph: ex.ph.sound, reach: 1, graph: 1, meas: ex.meas, brk: 1, lWl: 1, arr: 1, lAmp: 1, readP: 1, readL: 1 });
+      else W.drawSound(c, K, { wl: x.wl, amp: x.amp, ph: ex.ph.sound, n: ex.n, reach: 1, graph: 1, meas: ex.meas, brk: 1, lWl: 1, arr: 1, lAmp: 1, readP: 1, readL: 1 });
     });
     ex.dirty = false;
   }
@@ -96,7 +96,7 @@
       // The wave slows to a stop when paused and the measuring marks fade in (at once under reduced motion)
       const to = ex.paused ? 0 : 1, k = still ? 1 : Math.min(1, dt / 1000 * 5);
       if (Math.abs(ex.flow - to) > .002 || Math.abs(ex.meas - (1 - to)) > .002) { ex.flow += (to - ex.flow) * k; ex.meas += (1 - to - ex.meas) * k; moving = true; }
-      else { ex.flow = to; ex.meas = 1 - to; }
+      else { ex.flow = to; ex.meas = 1 - to; if (to) ex.n = null; }
       if (!still && ex.flow > 0) { ex.ph.sound += dt / 1000 * 170 / lerp(90, 260, x.wl) * ex.flow; moving = true; }
     }
     if (moving || ex.dirty) drawEx();
@@ -133,10 +133,15 @@
     each('[data-kind]', x => x.setAttribute('aria-pressed', String(x === b)));
   });
   [['eWl', 0], ['eAmp', 1]].forEach(function (p) {
-    $(p[0]).addEventListener('input', function () { ex.set[ex.kind][p[1]] = +$(p[0]).value; readUI(); ex.dirty = true; if (mode === 'explore' && !raf) drawEx(); kick(); });
+    $(p[0]).addEventListener('input', function () {
+      const was = val().wl;
+      ex.set[ex.kind][p[1]] = +$(p[0]).value;
+      if (ex.kind === 'sound' && ex.n != null) ex.ph.sound = W.holdBunch(ex.ph.sound, ex.n, was, val().wl);      // the marked bunch stays put
+      readUI(); ex.dirty = true; if (mode === 'explore' && !raf) drawEx(); kick(); });
   });
   $('ePause').addEventListener('click', function () {
     ex.paused = !ex.paused;
+    if (ex.paused && ex.n == null) { const wl = val().wl; ex.n = W.pickBunch(wl, ex.ph.sound, reduced() ? 0 : .2 * 170 / lerp(90, 260, wl)); }      // it covers 0.2 s of its way as it slows
     $('ePause').textContent = ex.paused ? 'Play wave' : 'Pause wave';
     note(ex.paused ? 'The wave is paused. The bracket marks one wavelength, and the arrow marks the amplitude.' : '');
     kick();

@@ -19,10 +19,10 @@ window.APPSYCH_WAVES.narration = {
     "2-5": [1481],
     "3-1": [3151, 6340, 2436],
     "3-2": [3341, 4260, 3273],
-    "3-3": [2494, 3279, 5102, 4592],
+    "3-3": [2494, 3279, 5102, 4592, 10495],
     "3-4": [1490],
     "3-5": [3326, 5050, 2775, 2948],
-    "3-6": [1601],
+    "3-6": [1978],
     "4-1": [5328, 3269, 3766],
     "4-2": [2069],
     "4-3": [2202, 6884, 5584]
@@ -51,7 +51,7 @@ window.APPSYCH_WAVES.narration = {
   },
   "questions": {
     "4-2": [[ "What does the bracket on this wave measure?", 2122],
-      ["These are two light waves, and wave B has the shorter wavelength. How will the two lights look different?", 6155],
+      ["These are two light waves, and wave B has the shorter wavelength. How will the two lights compare?", 5780],
       ["These are two sound waves with the same wavelength. How does sound B compare with sound A?", 5182],
       ["A singer holds a note, then slides up to a higher note at the same loudness. What changed about the sound wave?", 6840],
       ["You turn down a dimmer switch. The lamp\u2019s light gets less bright, but its color stays the same. What changed about the light waves?", 7927]

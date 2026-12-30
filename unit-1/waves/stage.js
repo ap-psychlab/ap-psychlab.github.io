@@ -56,7 +56,7 @@
   }
   // y = ym − A cos(2π((x − x0)/lam − ph)): ph in cycles, counted at the source x0. A new wavelength
   // or amplitude changes the whole wave at once
-  function wave(x0, x1, ym, A, lam, ph) { const pts = []; for (let x = x0; x <= x1; x += 3) pts.push([x, ym - A * Math.cos(TAU * ((x - x0) / lam - ph))]); return pts; }
+  function wave(x0, x1, ym, A, lam, ph) { const pts = []; for (let x = x0; x <= x1; x += 1.5) pts.push([x, ym - A * Math.cos(TAU * ((x - x0) / lam - ph))]); return pts; }
 
   /* ---------- The looks ---------- */
   const COLORS = ['paper', 'line', 'wash', 'spot', 'sun', 'dark', 'text', 'muted', 'halo', 'white'];
@@ -161,21 +161,32 @@
         c.drawImage(tmp, 0, 0, pw, ph, ox, oy, pw, ph); c.restore();
       },
       dot: function (c, x, y, r, col, a) { if (r <= 0) return; c.save(); c.globalAlpha *= a == null ? 1 : a; c.fillStyle = css(col); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.restore(); },
+      // A measuring mark made of several lines, [{ pts, a }]: the halos of all of them, then the lines, so no
+      // line's halo cuts into another. Lines equally opaque are one stroke: an ink would darken where two meet
+      mark: function (c, parts, w, col, halo) {
+        parts = parts.filter(p => p.a > 0);
+        [halo == null ? 7 : halo, 0].forEach(function (wide) {
+          const done = [];
+          parts.forEach(function (p) {
+            if (done.indexOf(p.a) >= 0) return;
+            done.push(p.a);
+            c.save(); c.globalAlpha *= p.a; c.lineCap = c.lineJoin = 'round'; c.beginPath();
+            parts.forEach(function (q) { if (q.a === p.a) q.pts.forEach(function (pt, i) { c[i ? 'lineTo' : 'moveTo'](pt[0], pt[1]); }); });
+            if (!wide && L.mode === 'multiply') c.globalCompositeOperation = 'multiply';
+            c.strokeStyle = css(wide ? L.halo : col); c.lineWidth = w + wide; c.stroke(); c.restore();
+          });
+        });
+      },
       // A bracket over a stretch, drawn from one end to the other
       bracket: function (c, xa, xb, y, p, col) {
         if (p <= 0) return;
-        K.line(c, [[xa, y - 10], [xa, y + 10]], { w: 4, color: col, a: clamp(p * 6), halo: 1 });
-        K.line(c, [[xa, y], [lerp(xa, xb, p), y]], { w: 4, color: col, halo: 1 });
-        K.line(c, [[xb, y - 10], [xb, y + 10]], { w: 4, color: col, a: clamp((p - .85) * 7), halo: 1 });
+        K.mark(c, [{ pts: [[xa, y - 10], [xa, y + 10]], a: clamp(p * 6) }, { pts: [[xa, y], [lerp(xa, xb, p), y]], a: 1 }, { pts: [[xb, y - 10], [xb, y + 10]], a: clamp((p - .85) * 7) }], 4, col);
       },
       // An arrow from the midline out to a peak
       varrow: function (c, x, y0, y1, p, col) {
         if (p <= 0 || Math.abs(y1 - y0) < 4) return;
-        const y = lerp(y0, y1, p), d = y1 < y0 ? 1 : -1, h = Math.min(10, Math.abs(y1 - y0) * .45);
-        K.line(c, [[x, y0], [x, y]], { w: 4.5, color: col, halo: 1 });
-        const a = clamp((p - .8) * 5);
-        K.line(c, [[x - 8, y + h * d], [x, y], [x + 8, y + h * d]], { w: 4.5, color: col, a: a, halo: 1 });
-        K.line(c, [[x - 8, y0 - h * d], [x, y0], [x + 8, y0 - h * d]], { w: 4.5, color: col, a: a, halo: 1 });
+        const y = lerp(y0, y1, p), d = y1 < y0 ? 1 : -1, len = Math.abs(y1 - y0), h = Math.min(10, len * .3), w = h * .8, a = clamp((p - .8) * 6);     // a short arrow is finer
+        K.mark(c, [{ pts: [[x, y0], [x, y]], a: 1 }, { pts: [[x - w, y + h * d], [x, y], [x + w, y + h * d]], a: a }, { pts: [[x - w, y0 - h * d], [x, y0], [x + w, y0 - h * d]], a: a }], Math.min(4.5, len * .14), col, 4);
       },
       // A key moment's ring, spreading from (x, y): k runs 0 to 1
       ring: function (c, x, y, r0, r1, k, col) {
