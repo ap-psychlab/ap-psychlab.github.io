@@ -954,7 +954,7 @@ window.APPSYCH_UI = (function () {
   function infoHtml(item) {
     var html = '<p>' + esc(item.description) + '</p>';
     if (item.howTo && item.howTo.length) {
-      html += '<h3>How to play</h3><ul>' + item.howTo.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
+      html += '<h3>Instructions</h3><ul>' + item.howTo.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
     }
     return html + topicLines(item).map(function (l) { return '<p class="info-topic">' + esc(l) + '</p>'; }).join('');
   }
