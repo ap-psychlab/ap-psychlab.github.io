@@ -1,7 +1,8 @@
 /* Term Browser — pick a unit, then a topic, to list its terms, or search them.
  *
  * Search scope: the chosen topic, else the chosen unit, else every term.
- * Unticked "Include definitions" matches term names and aliases only. Periods are ignored.
+ * Unticked "Include definitions" matches term names and aliases only. What a search ignores, and the
+ * close spellings it shows when nothing in the course matches: ../../shared/term-search.js.
  *
  * Courses: terms come from APPSYCH_TOPICS.terms(course), units from unitsFor(course), and the
  * page re-renders on APPSYCH_UI.course.onChange. Class units is the default view (a topic lists
@@ -16,6 +17,7 @@
 (function () {
   var TOPICS = window.APPSYCH_TOPICS;
   var UI = window.APPSYCH_UI;
+  var SEARCH = window.APPSYCH_TERM_SEARCH;
   var $ = function (id) { return document.getElementById(id); };
 
   var course = UI ? UI.course.get() : "ap";
@@ -36,33 +38,13 @@
     setToggle($("codeBtn"), state.codes, "Codes");
   }
 
-  // Lowercase and straighten curly quotes (Broca’s → broca's). Keeps string length,
-  // so match positions line up with the original text for highlighting.
-  function norm(s) { return String(s).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"'); }
-
-  // The first match of q in norm()ed text from a position on, as { at, end }, or null. q has no periods;
-  // the text's are skipped, so "vs" finds "vs." and the match still covers the original text.
-  function find(low, q, from) {
-    for (var at = low.indexOf(q.charAt(0), from); at !== -1; at = low.indexOf(q.charAt(0), at + 1)) {
-      for (var i = at, n = 0; i < low.length && n < q.length; i++) {
-        if (low.charAt(i) === q.charAt(n)) n++;
-        else if (low.charAt(i) !== ".") break;
-      }
-      if (n === q.length) return { at: at, end: i };
-    }
-    return null;
-  }
-
-  function nameMatches(t, q) {
-    return [t.term].concat(t.aliases || []).some(function (name) { return !!find(norm(name), q, 0); });
-  }
-  function matches(t, q) { return nameMatches(t, q) || (state.qDefs && !!find(norm(t.definition), q, 0)); }
+  function matches(t, q) { return SEARCH.inName(t, q) || (state.qDefs && !!SEARCH.find(SEARCH.norm(t.definition), q)); }
 
   // Text with every match of q wrapped in <mark>.
   function highlight(parent, text, q) {
     if (!q) { parent.appendChild(document.createTextNode(text)); return parent; }
-    var low = norm(text), from = 0, hit;
-    while ((hit = find(low, q, from))) {
+    var low = SEARCH.norm(text), from = 0, hit;
+    while ((hit = SEARCH.find(low, q, from))) {
       if (hit.at > from) parent.appendChild(document.createTextNode(text.slice(from, hit.at)));
       parent.appendChild(el("mark", null, text.slice(hit.at, hit.end)));
       from = hit.end;
@@ -188,18 +170,24 @@
     if (topic) { var n = termsFor(topic.codes, topic.groupIds).length; say(topic.title + ": " + n + (n === 1 ? " term" : " terms")); }
   }
 
-  // What the term list shows: { items, scope } or null when nothing is chosen or typed.
+  // What the term list shows, or null when nothing is chosen or typed: { items, scope, groupIds } and, for a
+  // search, q, close (true when items are close spellings) and hits (id -> its spelling, in place of q).
   function shownTerms(unit, topic) {
-    // Periods don't count, so "vs" and "vs." find the same terms (find() skips the text's).
-    var q = norm(state.q).replace(/\./g, "").trim();
-    // Term names are singular ("Neuron"), so a plural search ("neurons") matches on its stem.
-    var stem = q.replace(/(es|s)$/, "");
-    if (stem.length >= 3) q = stem;
+    var q = SEARCH.query(state.q);
     if (!q) return topic ? { items: termsFor(topic.codes, topic.groupIds), scope: null, groupIds: topic.groupIds } : null;
     var scope = topic && topic.key !== "all" ? topic : unit ? { title: unit.title + " (" + unit.sub + ")", codes: unit.codes, groupIds: unit.groupIds } : null;
     var pool = scope ? termsFor(scope.codes, scope.groupIds) : termsFor(null, null);
-    return { items: pool.filter(function (t) { return matches(t, q); }), scope: scope, q: q,
-             groupIds: scope ? scope.groupIds : null };
+    var out = { items: pool.filter(function (t) { return matches(t, q); }), scope: scope, q: q,
+                groupIds: scope ? scope.groupIds : null };
+    if (!out.items.length && !TERMS.some(function (t) { return matches(t, q); })) {
+      var near = SEARCH.close(TERMS, state.q);
+      if (near) {
+        out.hits = near.hits;
+        out.items = pool.filter(function (t) { return t.id in near.hits; });
+        out.close = !near.spelled && out.items.length > 0;
+      }
+    }
+    return out;
   }
 
   function renderTerms(unit, topic) {
@@ -219,8 +207,11 @@
     if (shown.q) {
       var where = shown.scope ? " in " + shown.scope.title : " in all units";
       info.appendChild(document.createTextNode(
-        (items.length ? items.length + (items.length === 1 ? " match" : " matches") : "No matches") +
-        " for \u201C" + state.q.trim() + "\u201D" + where + (state.qDefs ? " (names and definitions" : " (names only") +
+        (shown.close ? "No exact matches for \u201C" + state.q.trim() + "\u201D. " + items.length +
+            (items.length === 1 ? " close spelling" : " close spellings")
+          : (items.length ? items.length + (items.length === 1 ? " match" : " matches") : "No matches") +
+            " for \u201C" + state.q.trim() + "\u201D") +
+        where + (state.qDefs && !shown.hits ? " (names and definitions" : " (names only") +
         (examOn() ? ", Study Terms)." : ").")));
       if (shown.scope) {
         info.appendChild(document.createTextNode(" "));
@@ -232,12 +223,12 @@
         info.appendChild(all);
       }
     }
-    var hq = shown.q || "";
     var frag = document.createDocumentFragment();
     items.forEach(function (t) {
+      var hq = shown.hits ? shown.hits[t.id] : shown.q || "";
       var li = el("li", "term");
       // Matched only in its definition: keep that definition visible even with Definitions off.
-      if (hq && state.qDefs && !nameMatches(t, hq)) li.classList.add("def-hit");
+      if (hq && state.qDefs && !SEARCH.inName(t, hq)) li.classList.add("def-hit");
       var name = highlight(el("div", "term-name"), t.term, hq);
       if (examAvailable && isExam(t, shown.groupIds)) {
         name.appendChild(document.createTextNode(" "));

@@ -9,10 +9,12 @@
  * term in the course, plus any already chosen) and what the list does; the picker only returns
  * the chosen ids.
  *
- * Load after shared/data/topics.js, shared/ui.js and topic-picker.css (it reuses that dialog's
- * frame and rows: .tp-dialog, .tp-head, .tp-foot, .tp-check, .tp-label, .tp-num, .tp-count):
+ * Load after shared/data/topics.js, shared/ui.js, shared/term-search.js and topic-picker.css (it
+ * reuses that dialog's frame and rows: .tp-dialog, .tp-head, .tp-foot, .tp-check, .tp-label,
+ * .tp-num, .tp-count):
  *   <link rel="stylesheet" href="../../shared/topic-picker.css">
  *   <link rel="stylesheet" href="../../shared/term-picker.css">
+ *   <script src="../../shared/term-search.js" defer></script>
  *   <script src="../../shared/term-picker.js" defer></script>
  *
  * Usage:
@@ -25,7 +27,8 @@
  *   });
  *   termPicker.open({
  *     items: [{ id, term, aliases }],      // the terms to list (any order; shown by name); ids are
- *                                          // terms.js ids, whose groups and ced place them
+ *                                          // terms.js ids, whose groups and ced place them. With a
+ *                                          // definition too, its words aren't taken for misspellings
  *     chosen: ["id", …],                   // checked when it opens (ids not in items are ignored)
  *     start: { view: "groups", ids: [group ids] },  // optional: the topics to check at first
  *                                          // ({ view: "ced", ids: [CED codes] } in AP); with none,
@@ -50,6 +53,7 @@
  *   not Chosen.
  * Search: every listed term, whatever the sidebar says; "Search shown only" (off) limits it to the
  *   checked topics. Each view (class or CED units) keeps its own checks while the dialog is open.
+ *   When no listed term matches, it shows the closest spellings and says so (term-search.js).
  * Narrow screens (below 700px): the sidebar folds into a "Units" button above the search box,
  *   open at first when nothing is checked.
  * Done closes the dialog and then calls onDone, once focus is back on what opened it, so an
@@ -80,6 +84,7 @@ window.APPSYCH_TERM_PICKER = (function () {
     opts = opts || {};
     var UI = window.APPSYCH_UI;
     var TOPICS = window.APPSYCH_TOPICS || null;
+    var SEARCH = window.APPSYCH_TERM_SEARCH;
     var n = ++uid;
     var min = opts.min || 1;
 
@@ -220,32 +225,31 @@ window.APPSYCH_TERM_PICKER = (function () {
     }
 
     /* ---------- The list ---------- */
-    // For the search: lowercase, no periods ("vs" and "vs." match) and straight apostrophes (Broca’s, broca's)
-    function plain(s) { return s.toLowerCase().replace(/\./g, "").replace(/[\u2018\u2019]/g, "'"); }
-    function matches(t, q) {
-      return !q || [t.term].concat(t.aliases || []).some(function (name) { return plain(name).indexOf(q) >= 0; });
-    }
-    // What the list shows: { items, why } (why: the empty message when items is empty)
+    // What the list shows: { items, why, close } (why: the empty message when items is empty;
+    // close: items are close spellings of the search, which matches no listed term)
     function view() {
-      var q = plain(search.value).trim();
+      var q = SEARCH.query(search.value);
+      var near = q && !state.items.some(function (t) { return SEARCH.inName(t, q); }) ? SEARCH.close(state.items, search.value) : null;
+      var isClose = !!near && !near.spelled;
+      var matches = function (t) { return !q || (near ? t.id in near.hits : SEARCH.inName(t, q)); };
       if (state.show === "chosen") {
         var ch = state.items.filter(function (t) { return state.chosen.has(t.id); });
-        var hit = ch.filter(function (t) { return matches(t, q); });
-        return { items: hit, why: ch.length ? "No chosen terms match." : "No terms chosen yet." };
+        var hit = ch.filter(matches);
+        return { items: hit, close: isClose, why: ch.length ? "No chosen terms match." : "No terms chosen yet." };
       }
       if (!TOPICS) {
-        return { items: state.items.filter(function (t) { return matches(t, q); }), why: "No terms match." };
+        return { items: state.items.filter(matches), close: isClose, why: "No terms match." };
       }
       var everywhere = !!q && !scopeBox.checked;
       var where = inChecked();
       var base = everywhere ? state.items : state.items.filter(function (t) { return where[t.id]; });
       if (!everywhere && !base.length) return { items: [], why: "Pick a unit or topic to list its terms." };
-      var hits = base.filter(function (t) { return matches(t, q); });
+      var hits = base.filter(matches);
       if (!hits.length) return { items: [], why: "No terms match." };
       var groups = function (id) { return everywhere || state.mode === "ced" ? null : where[id]; };
       var out = hits.filter(function (t) { return examOk(t.id, groups(t.id)); });
       if (!out.length) return { items: [], why: "None of these terms are marked as Study Terms yet." };
-      return { items: out, why: "" };
+      return { items: out, close: isClose, why: "" };
     }
     var lastShown = [];
     function renderCount() {
@@ -281,7 +285,9 @@ window.APPSYCH_TERM_PICKER = (function () {
       listEl.appendChild(frag);
       emptyEl.textContent = v.why;
       emptyEl.hidden = v.items.length > 0;
-      summaryEl.textContent = v.items.length ? plural(v.items.length, "term", "terms") + " shown" : "";
+      summaryEl.textContent = !v.items.length ? "" : v.close
+        ? "No exact matches. " + plural(v.items.length, "close spelling", "close spellings") + " shown"
+        : plural(v.items.length, "term", "terms") + " shown";
       dialog.querySelectorAll("[data-show]").forEach(function (b) {
         b.setAttribute("aria-pressed", String(b.getAttribute("data-show") === state.show));
       });
