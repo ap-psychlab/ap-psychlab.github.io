@@ -3144,7 +3144,7 @@ window.APPSYCH_QUESTIONS = [
       title: "Serotonin in the synapse after release",
       alt: "Line graph over 40 milliseconds. With no drug, serotonin falls from 100 units to 10. With Drug A, it falls slowly from 100 to 63. With Drug B, it starts at 50 and falls to 5.",
       x: { label: "Time after release (milliseconds)", min: 0, max: 40, step: 10 },
-      y: { label: "Serotonin in the synapse (units)", min: 0, max: 100, step: 20 },
+      y: { label: "Serotonin in synapse (units)", min: 0, max: 100, step: 20 },
       series: [
         { name: "No drug", points: [[0, 100], [10, 60], [20, 35], [30, 20], [40, 10]] },
         { name: "Drug A", points: [[0, 100], [10, 90], [20, 80], [30, 71], [40, 63]] },
@@ -3569,7 +3569,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 0,
     choiceRefs: ["cerebral-cortex", "medulla", "cerebellum", "brain-stem"],
-    hint: "Sort the task into the part that takes thought and the part that takes smooth movement.",
+    hint: "Sort the task into the part that takes thought and the part that takes coordination.",
     explanation: "Writing a letter takes language and planning, which the cerebral cortex handles, and well-timed hand movements, which the cerebellum helps coordinate.",
     feedback: [
       "Correct: choosing words takes thinking and language, handled by the cortex, while the cerebellum coordinates the fine movements of writing.",
@@ -3627,7 +3627,7 @@ window.APPSYCH_QUESTIONS = [
     term: "hypothalamus",
     ced: ["1.4.A.4", "0.3"], groups: ["brain-structures", "motivation", "experimental-design"],
     difficulty: 2,
-    stem: "Dr. Jensen randomly assigns rats to two groups. In one group, she uses a drug to switch off a small part of the hypothalamus for a day; the other group gets salt water instead. Which dependent variable is most likely to differ between the groups?",
+    stem: "Dr. Jensen randomly assigns rats to two groups. In one group, she uses a drug to switch off a small part of the hypothalamus for a day; the other group gets an injection with no drug in it. Which dependent variable is most likely to differ between the groups?",
     choices: [
       "How much the rats eat and drink",
       "How well the rats recall a maze",
@@ -3720,7 +3720,7 @@ window.APPSYCH_QUESTIONS = [
     status: "draft",
     term: "corpus-callosum",
     ced: ["1.4.A.4", "1.4.A.5"], groups: ["brain-structures", "brain-research"],
-    difficulty: 5,
+    difficulty: 4,
     stem: "When Dr. Desai taps a person's hand, the opposite side of the brain usually responds first, and the other side responds a few milliseconds later. When she taps either of Joaquin's hands, the opposite side responds normally, but the other side never does. Which structure is most likely missing or damaged in Joaquin's brain?",
     choices: ["Somatosensory cortex", "Thalamus", "Medulla", "Corpus callosum"],
     answer: 3,
@@ -3943,7 +3943,7 @@ window.APPSYCH_QUESTIONS = [
       "Areas that respond equally to both could simply be processing sound. The areas she wants should respond more to the familiar language.",
       "Correct: both recordings are speech sounds, but only one can be understood, so extra activity during that one points to linguistic processing.",
       "The temporal lobes process many kinds of sound, and two recordings of speech couldn't show how they respond to anything else.",
-      "Keeping volunteers unaware would make this a single-blind study, but they can easily tell which language they speak."
+      "Keeping volunteers unaware of their condition is the idea behind a single-blind study, but these volunteers can easily tell which language they know."
     ]
   },
   {
@@ -4061,7 +4061,7 @@ window.APPSYCH_QUESTIONS = [
     term: "split-brain-research",
     ced: ["1.4.A.5", "1.4.A.5.ii"], groups: ["brain-research"],
     difficulty: 4,
-    stem: "To treat severe epilepsy, surgeons cut Renata's corpus callosum. Later, while she stares at a dot, Dr. Vukovic briefly flashes two pictures at once: a spoon to the left of the dot and a comb to the right. He asks her to say what she saw, then to feel behind a screen with her left hand and pick it out. What will Renata most likely do?",
+    stem: "To treat severe epilepsy, surgeons cut Renata's corpus callosum. Later, while she stares at a dot, Dr. Vukovic briefly flashes two pictures at once: a spoon to the left of the dot and a comb to the right. He asks her to say what she saw, then to reach behind a screen with her left hand and pick out by touch what she saw. What will Renata most likely do?",
     choices: [
       "Say \"spoon\" and pick out the comb",
       "Say \"spoon\" and pick out the spoon",
@@ -4309,7 +4309,7 @@ window.APPSYCH_QUESTIONS = [
     answer: 2,
     choiceRefs: [null, null, "fmri", "eeg"],
     hint: "Think about what this kind of scanner actually measures.",
-    explanation: "fMRI tracks changes in blood flow, which rises in busy areas. The scans show that this area was more active during the dessert photos, but not what caused a craving or what anyone was thinking.",
+    explanation: "fMRI tracks changes in blood flow, which rises in busy areas. The scans show that this area was more active during the dessert photos, but not that it causes cravings or what anyone was thinking.",
     feedback: [
       "The scans show that the area was active along with the photos. They can't show that it causes cravings.",
       "fMRI shows which areas are active, not what a person is thinking or imagining.",
@@ -4555,7 +4555,7 @@ window.APPSYCH_QUESTIONS = [
       type: "line",
       title: "Two stages of Pavel's sleep",
       alt: "Line graph of minutes spent in two stages over five sleep cycles. Stage X falls from 42 minutes in cycle 1 to 0 in cycle 5. Stage Y rises from 6 minutes in cycle 1 to 38 in cycle 5.",
-      x: { label: "Sleep cycle (1 is the first of the night)", min: 1, max: 5, step: 1 },
+      x: { label: "Sleep cycle (1 is first of the night)", min: 1, max: 5, step: 1 },
       y: { label: "Time in stage (minutes)", min: 0, max: 50, step: 10 },
       series: [
         { name: "Stage X", points: [[1, 42], [2, 28], [3, 12], [4, 3], [5, 0]] },
@@ -4830,7 +4830,7 @@ window.APPSYCH_QUESTIONS = [
     choices: [
       "It was the third time this month.",
       "It happened early in the night, and she recalled nothing.",
-      "She moved around while she was still asleep.",
+      "She stayed asleep the whole time.",
       "She went back to bed without anyone's help."
     ],
     answer: 1,
@@ -4840,7 +4840,7 @@ window.APPSYCH_QUESTIONS = [
     feedback: [
       "Both sleepwalking and acting out dreams can happen many times, so this doesn't separate the two explanations.",
       "Correct: an episode early in the night with no memory of it fits sleepwalking in NREM Stage 3, not a dream acted out in REM.",
-      "People move while asleep in both cases, so this fits her brother's idea just as well.",
+      "People stay asleep in both cases, whether they are sleepwalking or acting out a dream, so this fits her brother's idea just as well.",
       "This shows that she could find her way, but it doesn't show which stage of sleep she was in."
     ]
   },
