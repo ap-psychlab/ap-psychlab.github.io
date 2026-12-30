@@ -826,7 +826,7 @@ window.APPSYCH_QUESTIONS = [
       showValues: true
     },
     choices: [
-      "Expecting caffeine sped people up, and caffeine itself sped them up even more.",
+      "Expecting caffeine sped people up, and real caffeine sped them up further.",
       "Caffeine had no real effect, because people who only thought that they had it also reacted faster.",
       "The people who were told that their decaf had caffeine reacted fastest, so expectations mattered more than caffeine.",
       "Expectations had no effect, because people reacted fastest when they really had caffeine."
@@ -1434,7 +1434,7 @@ window.APPSYCH_QUESTIONS = [
       alt: "Scatterplot of 32 students. The points drift downward from upper left to lower right but are widely scattered around that trend.",
       x: { label: "Phone use (hours per week)", min: 0, max: 40, step: 10 },
       y: { label: "GPA", min: 1, max: 4, step: 0.5, decimals: 1 },
-      points: [[4, 3.49], [31, 3.08], [17, 3.41], [33, 2.89], [37, 2.45], [15, 3.65], [6, 3.34], [6, 3.41], [19, 2.76], [12, 3.85], [22, 3.28], [17, 3.28], [7, 3.08], [9, 3.86], [36, 2.09], [4, 3.48], [36, 1.99], [37, 2.87], [24, 2.28], [32, 2.63], [9, 4], [38, 2.72], [12, 3.58], [16, 3.5], [27, 2.95], [24, 2.88], [28, 3.04], [5, 3.03], [28, 3.32], [29, 3.31], [5, 2.26], [38, 1.8]]
+      points: [[4, 3.49], [31, 3.08], [17, 3.41], [33, 2.89], [37, 2.45], [15, 3.65], [6, 3.34], [6, 3.41], [19, 2.76], [13, 3.05], [22, 3.28], [17, 3.28], [7, 3.08], [9, 3.86], [36, 2.09], [4, 2.7], [34, 2.95], [37, 2.87], [24, 2.28], [32, 2.63], [10, 3.9], [38, 2.72], [12, 3.58], [16, 3.5], [27, 2.95], [24, 2.88], [28, 3.04], [5, 3.03], [28, 3.32], [29, 3.31], [5, 2.26], [38, 2.2]]
     },
     choices: [
       "A strong positive correlation",
@@ -4235,7 +4235,8 @@ window.APPSYCH_QUESTIONS = [
       series: [
         { name: "Left motor cortex", values: [1.6, 0.3, 1.5, 0.1] },
         { name: "Right motor cortex", values: [0.2, 1.5, 1.6, 0.1] }
-      ]
+      ],
+      showValues: true
     },
     choices: ["Task A", "Task B", "Task C", "Task D"],
     answer: 1,
@@ -4609,7 +4610,7 @@ window.APPSYCH_QUESTIONS = [
     term: "rem-sleep",
     ced: ["1.5.A.3", "1.5.A.3.ii"], groups: ["sleep"],
     difficulty: 4,
-    stem: "The picture shows EEG recordings from four moments in one night, each in a different stage of sleep. Dr. Novak wakes the sleeper at one of these moments, and she describes a long, vivid dream. Which recording was most likely made just before she woke?",
+    stem: "The picture shows EEG recordings from four moments in one night, each in a different stage of sleep. (The bracket in recording X marks a short burst of fast waves.) Dr. Novak wakes the sleeper at one of these moments, and she describes a long, vivid dream. Which recording was most likely made just before she woke?",
     image: { src: "sleep-eeg-lettered.svg", alt: "Four EEG recordings, each about four seconds long. W: small, fast, uneven waves. X: medium, fairly slow waves with a one-second burst of faster waves, marked by a bracket. Y: very large, slow waves, about one per second. Z: small, even waves, slower than those in W." },
     choices: ["Recording W", "Recording X", "Recording Y", "Recording Z"],
     answer: 0,
@@ -6042,7 +6043,7 @@ window.APPSYCH_QUESTIONS = [
     term: "taste-receptor",
     ced: ["1.6.D.3", "0.5"], groups: ["other-senses", "statistics"],
     difficulty: 3,
-    stem: "Dr. Rasmussen counted the taste receptors in a small circle on each volunteer's tongue. The volunteers then rated how bitter the same drink tasted. Which conclusion is best supported by the graph?",
+    stem: "Dr. Rasmussen counted the taste receptors in a small circle on each volunteer's tongue. The volunteers then rated how bitter the same drink tasted. If she tests a nontaster in the same way, where on the graph would that person's point most likely fall?",
     figure: {
       type: "scatter",
       title: "Taste receptors and bitterness ratings (28 volunteers)",
@@ -6051,21 +6052,16 @@ window.APPSYCH_QUESTIONS = [
       y: { label: "Bitterness rating (0 to 10)", min: 0, max: 10, step: 2 },
       points: [[8, 1.5], [10, 3], [11, 1], [13, 2.5], [15, 4], [16, 2], [18, 3.5], [20, 5], [21, 3], [22, 4.5], [24, 6], [25, 3.5], [26, 5], [28, 4], [29, 6.5], [31, 4.5], [32, 6], [34, 7.5], [35, 5], [37, 6.5], [39, 8], [41, 6], [43, 7.5], [45, 9], [47, 7], [50, 8.5], [53, 9.5], [56, 8.5]]
     },
-    choices: [
-      "People with more taste receptors tended to find the drink less bitter.",
-      "People with more taste receptors tended to find the drink more bitter.",
-      "The number of taste receptors had little to do with how bitter the drink seemed.",
-      "Everyone with over 30 receptors gave a higher rating than everyone with fewer."
-    ],
+    choices: ["Near the upper left", "Near the lower left", "Near the upper right", "Near the lower right"],
     answer: 1,
-    choiceRefs: [null, "taste-receptor", null, null],
-    hint: "Follow the points from left to right, and check whether any of them break the pattern.",
-    explanation: "The points rise from left to right with some scatter. This fits what is known about taste: the more receptors people have, the more sensitive they tend to be.",
+    choiceRefs: [null, "nontaster", "supertaster", null],
+    hint: "Decide two things about nontasters: how many taste receptors they have, and how strong tastes seem to them.",
+    explanation: "The points rise from left to right: the more taste receptors people had, the more bitter the drink tended to seem. A nontaster has relatively few receptors and senses tastes weakly, so the point would be at the low end of both axes.",
     feedback: [
-      "Then the points would fall from left to right. Here, they rise.",
-      "Correct: the points rise from about 1 to 4 near 10 receptors to about 7 to 10 near 50 receptors.",
-      "Then the points would form a shapeless cloud. Here, they form a fairly narrow, rising band.",
-      "This is the general trend, but there are exceptions: someone with 29 receptors gave a 6.5, and someone with 35 gave a 5."
+      "A point there means few taste receptors but a very bitter taste. A nontaster has few receptors, but tastes seem weaker to them, not stronger.",
+      "Correct: a nontaster has relatively few taste receptors, and tastes seem weak to them, so both numbers would be low.",
+      "A point there means many taste receptors and a very bitter taste. That describes a supertaster.",
+      "A point there means many taste receptors but a weak taste. A nontaster has few receptors."
     ]
   },
   {
@@ -7746,7 +7742,7 @@ window.APPSYCH_QUESTIONS = [
     term: "test-retest-reliability",
     ced: ["2.8.B.2.iii"], groups: ["intelligence"],
     difficulty: 5,
-    stem: "Four people took the same intelligence test twice, four weeks apart. Nothing happened in between that would change their abilities. The average score was 100 both times. Based on the graph, which of the following should Dr. Hidalgo conclude about the test?",
+    stem: "Dr. Hidalgo gave four people the same intelligence test twice, four weeks apart. Nothing happened in between that would change their abilities. The average score was 100 both times. Based on the graph, which of the following should she conclude about the test?",
     figure: {
       type: "line",
       title: "Four people's scores on the same test",
@@ -7837,7 +7833,8 @@ window.APPSYCH_QUESTIONS = [
       series: [
         { name: "Group X", values: [70, 62] },
         { name: "Group Y", values: [70, 76] }
-      ]
+      ],
+      showValues: true
     },
     choices: ["Stereotype threat", "The Flynn effect", "A growth mindset", "Stereotype lift"],
     answer: 3,
@@ -8787,20 +8784,20 @@ window.APPSYCH_QUESTIONS = [
       showValues: true
     },
     choices: [
-      "Practicing all in one day was better, since it led to the highest score.",
-      "The one-hour-a-week group did better later because it practiced for longer.",
-      "Spreading out practice made little difference at first but a big one later.",
-      "Spreading out practice helped by about the same amount on both tests."
+      "Massed practice led to better recall a month later than distributed practice did.",
+      "Massed practice and distributed practice led to about the same recall a month later.",
+      "Distributed practice made little difference at first but a big one later.",
+      "Distributed practice helped by about the same amount on both tests."
     ],
     answer: 2,
-    choiceRefs: ["massed-practice", "distributed-practice", "spacing-effect", "spacing-effect"],
-    hint: "Look at the gap between the two groups on each test.",
-    explanation: "The two groups started out about even, but a month later the one-day group had dropped to 37% and the other group was still at 69%. The benefit of spacing shows up over the long term.",
+    choiceRefs: ["massed-practice", "massed-practice", "spacing-effect", "distributed-practice"],
+    hint: "First decide which group's schedule was massed and which was distributed.",
+    explanation: "Practicing for one hour a week is distributed practice, and practicing for four hours in one day is massed practice. The groups started out about even, but a month later the massed group had dropped to 37% and the distributed group was still at 69%. The benefit of spacing shows up over the long term.",
     feedback: [
-      "That group did have the top score (86%), but by only 3 points, and it fell to 37% a month later.",
-      "Both groups practiced for four hours in all. The difference was in how those hours were scheduled.",
-      "Correct: right after practice, the scores were close (86% and 83%). A month later, the group that spread it out was far ahead (69% to 37%).",
-      "Right after practice, spreading it out didn't help (83% and 86%). It helped only on the later test (69% and 37%)."
+      "Practicing for four hours in one day is massed practice. That group recalled more right away (86%), but only 37% a month later, compared with 69%.",
+      "Recall was about the same right after practice (86% and 83%), not a month later (37% and 69%).",
+      "Correct: one hour a week is distributed practice. Its group was about even at first (83% and 86%) but far ahead a month later (69% and 37%).",
+      "Right after practice, distributed practice didn't help (83% and 86%). It helped only on the later test (69% and 37%)."
     ]
   },
   {
@@ -9196,8 +9193,8 @@ window.APPSYCH_QUESTIONS = [
     status: "draft",
     term: "context-dependent-memory",
     ced: ["2.6.A.2"], groups: ["memory"],
-    difficulty: 5,
-    stem: "In Dr. Yilmaz's study, actors learned a speech either on a stage or in a small office. An hour later, they were tested either on the stage or in the office. Both the place of learning and the place of testing were chosen at random. Which conclusion does the graph best support?",
+    difficulty: 4,
+    stem: "In Dr. Yilmaz's study, actors learned a speech either on a stage or in a small office. An hour later, they were tested either on the stage or in the office. Both the place of learning and the place of testing were chosen at random. Which of the following best explains the pattern in the graph?",
     figure: {
       type: "bar",
       title: "Lines recalled an hour later",
@@ -9211,21 +9208,16 @@ window.APPSYCH_QUESTIONS = [
       ],
       showValues: true
     },
-    choices: [
-      "The place of testing didn't matter, since the two places had similar averages.",
-      "Actors recalled more when they had learned the speech in the office than on the stage.",
-      "Actors recalled more when they were tested in the place where they had learned.",
-      "Actors recalled more when they were tested on the stage than in the office."
-    ],
+    choices: ["State-dependent memory", "Mood-congruent memory", "Context-dependent memory", "The testing effect"],
     answer: 2,
-    choiceRefs: [null, null, "context-dependent-memory", null],
+    choiceRefs: ["state-dependent-memory", "mood-congruent-memory", "context-dependent-memory", "testing-effect"],
     hint: "Compare the two tall bars with the two short ones, and ask what each pair has in common.",
-    explanation: "Neither place was better in general. Recall was highest when learning and testing happened in the same place, which is context-dependent memory.",
+    explanation: "Neither place was better in general. Actors recalled about 80% of their lines when they were tested where they had learned them and only about 60% in the other place. Better recall in the place of learning is context-dependent memory.",
     feedback: [
-      "The averages are similar (about 70%), but they hide a pattern: each place helped only the actors who had learned there.",
-      "Those who learned in the office averaged about 70%, and so did those who learned on the stage.",
+      "State-dependent memory is about being in the same physical or mental state, such as sleepy or alert. Here, only the places were changed.",
+      "Mood-congruent memory is recalling experiences that match your current mood. Nothing here shows that the actors' moods differed.",
       "Correct: recall was about 80% when the places matched (82% and 80%) and about 60% when they didn't (61% and 59%).",
-      "This was true only for those who learned on the stage (82% and 61%). For those who learned in the office, it was the reverse."
+      "The testing effect is better memory after practicing retrieval. Every actor was tested once, so it can't explain the differences between groups."
     ]
   },
   {
@@ -11150,17 +11142,17 @@ window.APPSYCH_QUESTIONS = [
       "Person X got shorter after 11, once the growth spurt had peaked.",
       "Person X was taller than Person Y at every age up to 11.",
       "Person X's growth spurt peaked about two years before Person Y's.",
-      "Person X and Person Y stopped growing once their growth spurts peaked."
+      "Person X most likely reached puberty later than Person Y."
     ],
     answer: 2,
-    choiceRefs: ["growth-spurt", null, "growth-spurt", "growth-spurt"],
+    choiceRefs: ["growth-spurt", null, "growth-spurt", "puberty"],
     hint: "Check what the vertical axis measures before you compare the lines.",
     explanation: "The lines show growth per year, so each peak marks the fastest growth. Person X's peak comes at 11 and Person Y's at 13, a normal difference in timing.",
     feedback: [
       "A falling line here means slower growth. Person X still gained 6.5 cm at age 12.",
       "The graph shows height gained, not height. Person Y could have been taller all along while growing more slowly.",
       "Correct: Person X's yearly gain is largest at 11 (9 cm), and Person Y's is largest at 13 (10 cm).",
-      "Both kept growing after their peaks. For example, Person Y gained 7.5 cm at 14, the year after the peak."
+      "The growth spurt comes with puberty. Person X's peak came about two years earlier, so Person X most likely reached puberty first."
     ]
   },
   {
@@ -11305,17 +11297,17 @@ window.APPSYCH_QUESTIONS = [
     choices: [
       "Reaction time slows by about the same amount in everyone, starting at age 20.",
       "Reaction time holds fairly steady and then slows, more in some people than in others.",
-      "Reaction time gets faster throughout adulthood, most of all in the slowest quarter.",
+      "Reaction time slows mainly because crystallized intelligence declines with age.",
       "Reaction time starts to slow only after age 70, and only in the slowest quarter."
     ],
     answer: 1,
-    choiceRefs: ["adulthood", "adulthood", "adulthood", "adulthood"],
+    choiceRefs: ["adulthood", "adulthood", "crystallized-intelligence", "adulthood"],
     hint: "Remember that more milliseconds means a slower response. Then look at when the lines rise and how far apart they get.",
     explanation: "All three lines are nearly flat in early adulthood and rise later. They also spread apart, which shows that the decline varies from person to person.",
     feedback: [
       "The lines are nearly flat until 40, and the changes differ: by 80, the slowest quarter gains 210 milliseconds and the fastest only 60.",
       "Correct: the average barely changes from 20 to 40, then rises, and by 80 the slowest quarter (510) is far above the fastest (300).",
-      "This reads the graph upside down. More milliseconds means a slower response, so rising lines show slowing.",
+      "Crystallized intelligence, or stored knowledge, tends to stay stable or grow with age. The graph doesn't show what causes the slowing, either.",
       "The average has already risen from 275 at age 40 to 315 at age 60, and even the fastest quarter slows somewhat."
     ]
   },
