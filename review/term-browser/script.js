@@ -1,7 +1,7 @@
 /* Term Browser — pick a unit, then a topic, to list its terms, or search them.
  *
  * Search scope: the chosen topic, else the chosen unit, else every term.
- * Unticked "Include definitions" matches term names and aliases only.
+ * Unticked "Include definitions" matches term names and aliases only. Periods are ignored.
  *
  * Courses: terms come from APPSYCH_TOPICS.terms(course), units from unitsFor(course), and the
  * page re-renders on APPSYCH_UI.course.onChange. Class units is the default view (a topic lists
@@ -40,20 +40,32 @@
   // so match positions line up with the original text for highlighting.
   function norm(s) { return String(s).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"'); }
 
-  function matches(t, q) {
-    if (norm(t.term).indexOf(q) !== -1) return true;
-    for (var i = 0; i < (t.aliases || []).length; i++) if (norm(t.aliases[i]).indexOf(q) !== -1) return true;
-    return state.qDefs && norm(t.definition).indexOf(q) !== -1;
+  // The first match of q in norm()ed text from a position on, as { at, end }, or null. q has no periods;
+  // the text's are skipped, so "vs" finds "vs." and the match still covers the original text.
+  function find(low, q, from) {
+    for (var at = low.indexOf(q.charAt(0), from); at !== -1; at = low.indexOf(q.charAt(0), at + 1)) {
+      for (var i = at, n = 0; i < low.length && n < q.length; i++) {
+        if (low.charAt(i) === q.charAt(n)) n++;
+        else if (low.charAt(i) !== ".") break;
+      }
+      if (n === q.length) return { at: at, end: i };
+    }
+    return null;
   }
+
+  function nameMatches(t, q) {
+    return [t.term].concat(t.aliases || []).some(function (name) { return !!find(norm(name), q, 0); });
+  }
+  function matches(t, q) { return nameMatches(t, q) || (state.qDefs && !!find(norm(t.definition), q, 0)); }
 
   // Text with every match of q wrapped in <mark>.
   function highlight(parent, text, q) {
     if (!q) { parent.appendChild(document.createTextNode(text)); return parent; }
-    var low = norm(text), from = 0, at;
-    while ((at = low.indexOf(q, from)) !== -1) {
-      if (at > from) parent.appendChild(document.createTextNode(text.slice(from, at)));
-      parent.appendChild(el("mark", null, text.slice(at, at + q.length)));
-      from = at + q.length;
+    var low = norm(text), from = 0, hit;
+    while ((hit = find(low, q, from))) {
+      if (hit.at > from) parent.appendChild(document.createTextNode(text.slice(from, hit.at)));
+      parent.appendChild(el("mark", null, text.slice(hit.at, hit.end)));
+      from = hit.end;
     }
     if (from < text.length) parent.appendChild(document.createTextNode(text.slice(from)));
     return parent;
@@ -178,7 +190,8 @@
 
   // What the term list shows: { items, scope } or null when nothing is chosen or typed.
   function shownTerms(unit, topic) {
-    var q = norm(state.q.trim());
+    // Periods don't count, so "vs" and "vs." find the same terms (find() skips the text's).
+    var q = norm(state.q).replace(/\./g, "").trim();
     // Term names are singular ("Neuron"), so a plural search ("neurons") matches on its stem.
     var stem = q.replace(/(es|s)$/, "");
     if (stem.length >= 3) q = stem;
@@ -224,8 +237,7 @@
     items.forEach(function (t) {
       var li = el("li", "term");
       // Matched only in its definition: keep that definition visible even with Definitions off.
-      if (hq && state.qDefs && norm(t.term).indexOf(hq) === -1 &&
-          !(t.aliases || []).some(function (a) { return norm(a).indexOf(hq) !== -1; })) li.classList.add("def-hit");
+      if (hq && state.qDefs && !nameMatches(t, hq)) li.classList.add("def-hit");
       var name = highlight(el("div", "term-name"), t.term, hq);
       if (examAvailable && isExam(t, shown.groupIds)) {
         name.appendChild(document.createTextNode(" "));
