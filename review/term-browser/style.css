@@ -43,7 +43,7 @@
 }
 mark { background: var(--honey); color: var(--on-accent); border-radius: 2px; padding: 0 1px; }
 
-/* Unit Exam badge next to a term's name (only when the course has Unit Exam Terms) */
+/* Study Term badge next to a term's name (only when the course has Study Terms) */
 .exam-badge {
   display: inline-block;
   vertical-align: 2px;

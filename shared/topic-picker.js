@@ -23,13 +23,13 @@
  *     confirmChange: function (proceed, preview) {},  // optional: ask before new topics clear progress
  *     useSaved: true                 // optional: false reads topics from the address only (below)
  *   });
- *   picker.pool()      // items in the selected topics (and the course; Unit Exam Terms if chosen)
+ *   picker.pool()      // items in the selected topics (and the course; Study Terms if chosen)
  *   picker.label()     // "All topics", "Memory, Thinking", or "5 topics"
  *   picker.topics()    // the checked topics: { view: "groups", ids: [group ids] } or, in the
  *                      // CED view, { view: "ced", ids: [CED topic codes] }; every enabled one
  *                      // for All topics
- *   picker.unitExam()  // true when the pool is limited to Unit Exam Terms
- *   picker.exam()      // the Unit Exam Terms Only setting, for a page with a checkbox of its own:
+ *   picker.unitExam()  // true when the pool is limited to Study Terms
+ *   picker.exam()      // the Study Terms Only setting, for a page with a checkbox of its own:
  *                      // { on: the setting, available: the course has some marked, used: unitExam() }
  *   picker.setExam(on) // what that checkbox does: changes the setting at once, as Done would (saved,
  *                      // written to the address, onChange), without asking confirmChange
@@ -41,12 +41,12 @@
  *   changes, the selection keeps the topics the new course has and onChange runs.
  * Placement: a class-unit topic holds the items whose groups for the course name it
  *   (APPSYCH_TOPICS.groupsOf); a CED topic holds the items whose ced codes fall under it.
- * Unit Exam Terms Only: a checkbox, on by default, shown when the course has Unit Exam Terms
- *   marked, with ui.js's question mark beside it (what Unit Exam Terms are). If the chosen
+ * Study Terms Only: a checkbox, on by default, shown when the course has Study Terms
+ *   marked, with ui.js's question mark beside it (what Study Terms are). If the chosen
  *   topics have none, the pool uses every item and the dialog says so.
  *   A group-limited entry ("ap:group-id") counts when that group is checked; in the CED view,
  *   which has no groups, it counts wherever the term is chosen.
- * Address: reads ?groups=<group ids> or ?ced=<CED topic codes> (AP only) and ?all (Unit Exam
+ * Address: reads ?groups=<group ids> or ?ced=<CED topic codes> (AP only) and ?all (Study
  *   Terms Only unchecked), and writes them back on Done so a teacher can copy a link.
  * Saving (pages with ui.js): Done saves the selection as "topics" (APPSYCH_UI.store); with no
  *   ?groups=, ?ced= or ?all in the address, the saved one is restored (topics the course or
@@ -168,7 +168,7 @@ window.APPSYCH_TOPIC_PICKER = (function () {
       });
       return out;
     }
-    // The group ids a selection covers (for group-limited Unit Exam Terms); null in the CED view,
+    // The group ids a selection covers (for group-limited Study Terms); null in the CED view,
     // which has no groups, so a group-limited entry counts wherever its term is chosen
     function groupIdsFor(sel) {
       return sel.mode === "mine" ? Array.from(sel.ids) : null;
@@ -261,7 +261,7 @@ window.APPSYCH_TOPIC_PICKER = (function () {
       result = resolve(selection);
       if (opts.summary) {
         opts.summary.textContent = label() + " · " + countText(result.pool.length) +
-          (result.examUsed ? " (Unit Exam Terms)" : "");
+          (result.examUsed ? " (Study Terms)" : "");
       }
     }
 
@@ -284,7 +284,7 @@ window.APPSYCH_TOPIC_PICKER = (function () {
           '<button class="btn ghost" type="button" data-act="none">Clear all</button>' +
         '</div>' +
         '<span class="tp-exam" hidden><label class="tp-check"><input type="checkbox" data-act="exam">' +
-          '<span class="tp-label">Unit Exam Terms Only</span></label><span data-ui="exam-help"></span></span>' +
+          '<span class="tp-label">Study Terms Only</span></label><span data-ui="exam-help"></span></span>' +
       '</div>' +
       '<div class="tp-body"></div>' +
       '<div class="tp-foot">' +
@@ -374,8 +374,8 @@ window.APPSYCH_TOPIC_PICKER = (function () {
       });
       var r = resolve(draft);
       if (draft.ids.size === 0) countEl.textContent = "Pick at least one topic.";
-      else if (r.examUsed) countEl.textContent = r.pool.length + " of " + countText(r.base.length) + " selected (Unit Exam Terms)";
-      else if (r.examEmpty) countEl.textContent = countText(r.base.length) + " selected. These topics have no Unit Exam Terms marked, so all of them are used.";
+      else if (r.examUsed) countEl.textContent = r.pool.length + " of " + countText(r.base.length) + " selected (Study Terms)";
+      else if (r.examEmpty) countEl.textContent = countText(r.base.length) + " selected. These topics have no Study Terms marked, so all of them are used.";
       else countEl.textContent = countText(r.base.length) + " selected";
       doneBtn.disabled = r.base.length === 0;
     }

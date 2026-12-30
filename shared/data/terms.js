@@ -12,7 +12,7 @@
  *                 The CED reference (CED view, ?ced= links, Term Browser's codes); required on AP terms,
  *                 and it needn't agree with groups.
  *   groups        the topic groups the term is in (group ids from topics.js), on the line right after ced.
- *                 This places the term (topic picker, Term Browser's class units, Unit Exam Terms). An
+ *                 This places the term (topic picker, Term Browser's class units, Study Terms). An
  *                 entry written "course:group" applies only in that course and replaces the plain entries
  *                 there (e.g. ["memory", "dc-intro:learning-skills"]); the rule is in topics.js's header.
  *   courses       required: the courses that teach the term, from "ap", "dc-intro", "dc-life", "reg" (e.g. ["ap", "reg"])

@@ -4,8 +4,8 @@
  * units (and, in AP only, a switch to the CED's units), each a collapsible row with a checkbox and
  * its topics beneath, with how many listed terms each holds. On the right, the terms in the checked
  * topics as two columns of checkboxes, with a search box (term names and aliases), a Shown /
- * Chosen switch, "Select shown" and "Clear shown". The head shows the course and a "Show Unit
- * Exam Terms only" checkbox. The activity decides which terms are listed (usually every usable
+ * Chosen switch, "Select shown" and "Clear shown". The head shows the course and a "Show Study
+ * Terms only" checkbox. The activity decides which terms are listed (usually every usable
  * term in the course, plus any already chosen) and what the list does; the picker only returns
  * the chosen ids.
  *
@@ -43,8 +43,8 @@
  *   name it (APPSYCH_TOPICS.groupsOf); a CED topic, those whose ced codes fall under it
  *   (matchesCodes). A listed term that isn't in the course (from a link) is in no topic: it shows
  *   only in Chosen and in search. A term in two checked topics shows once.
- * Unit Exam Terms: the checkbox, with ui.js's question mark beside it (what they are), is always
- *   offered, even before any term has unitTest (then it empties the list, which says why). A term passes if it's a Unit Exam Term in a checked group
+ * Study Terms: the checkbox, with ui.js's question mark beside it (what they are), is always
+ *   offered, even before any term has unitTest (then it empties the list, which says why). A term passes if it's a Study Term in a checked group
  *   it's in (a "course:group" entry makes it one in that group only); in the CED view, and in a
  *   search of every term, in any of its groups. It narrows the sidebar's counts and the Shown view,
  *   not Chosen.
@@ -94,7 +94,7 @@ window.APPSYCH_TERM_PICKER = (function () {
         '<div class="tk-head-row">' +
           '<p class="tk-course">Course: <strong class="tk-course-name"></strong></p>' +
           '<div class="tk-exam"><label class="tp-check"><input type="checkbox" data-act="exam">' +
-            '<span class="tp-label">Show Unit Exam Terms only</span></label><span data-ui="exam-help"></span></div>' +
+            '<span class="tp-label">Show Study Terms only</span></label><span data-ui="exam-help"></span></div>' +
         '</div>' +
       '</div>' +
       '<div class="tk-body">' +
@@ -188,7 +188,7 @@ window.APPSYCH_TERM_PICKER = (function () {
     }
     function units() { return state.units[state.mode]; }
     function checked() { return state.checks[state.mode]; }
-    // Unit Exam Terms: groupIds are the checked groups the term is shown under (null: any group)
+    // Study Terms: groupIds are the checked groups the term is shown under (null: any group)
     function examOk(id, groupIds) {
       if (!state.exam) return true;
       var t = TOPICS && TOPICS.getTerm(id);
@@ -244,7 +244,7 @@ window.APPSYCH_TERM_PICKER = (function () {
       if (!hits.length) return { items: [], why: "No terms match." };
       var groups = function (id) { return everywhere || state.mode === "ced" ? null : where[id]; };
       var out = hits.filter(function (t) { return examOk(t.id, groups(t.id)); });
-      if (!out.length) return { items: [], why: "None of these terms are marked as Unit Exam Terms yet." };
+      if (!out.length) return { items: [], why: "None of these terms are marked as Study Terms yet." };
       return { items: out, why: "" };
     }
     var lastShown = [];

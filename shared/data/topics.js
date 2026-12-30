@@ -34,9 +34,9 @@
  *   interactive  its courses list (required; review activities list every course). Its groups
  *                only choose the unit cards (unitsOf): one in a course but in none of its units
  *                gets no card there.
- *   Unit Exam Terms: a term's unitTest lists "ap" (every group the term is in) or "ap:group-id"
- *   (only where it falls in that group). A question is a unit exam question if its term and its
- *   answer's term are both Unit Exam Terms for the course (for group-limited entries, the
+ *   Study Terms: a term's unitTest lists "ap" (every group the term is in) or "ap:group-id"
+ *   (only where it falls in that group). A question is a Study Terms question if its term and its
+ *   answer's term are both Study Terms for the course (for group-limited entries, the
  *   question's own groups for the course must include that group, and it must be one of the
  *   chosen topics when topics are chosen).
  * Term and question lookups go through terms() / questions() / getTerm(), which skip retired
@@ -428,7 +428,7 @@ window.APPSYCH_TOPICS = (function () {
     });
   }
 
-  // Where a term is a Unit Exam Term in a course: null (not one), "all" (every group it is in),
+  // Where a term is a Study Term in a course: null (not one), "all" (every group it is in),
   // or a list of group ids (from "course:group" entries).
   function unitTestGroups(term, courseId) {
     if (!termInCourse(term, courseId)) return null;

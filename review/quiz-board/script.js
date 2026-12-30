@@ -6,7 +6,7 @@
 // ../../shared/ui.js. The question view is this page's own <dialog>.
 // URL options: ?tiles=terms or ?tiles=questions (what's on the board; without it, both), and the topic
 // picker's ?groups=research-methods,ethics (class topic groups), ?ced=2.3,2.4 (CED topics, AP only)
-// and ?all (Unit Exam Terms Only unchecked). ?dev only affects the site bar's course menu.
+// and ?all (Study Terms Only unchecked). ?dev only affects the site bar's course menu.
 // Test option: ?seed=<number> deals the same boards every time (never written to the address).
 //
 // Board rules: columns are topic groups with at least MIN_ITEMS terms or questions (up to MAX_COLS,
@@ -397,8 +397,8 @@
     const exam = picker.exam();
     $("examBox").checked = exam.on && exam.available;
     $("examBox").disabled = !exam.available;
-    const why = !exam.available ? "No Unit Exam Terms are marked for " + name + " yet, so everything in the chosen topics is used."
-      : exam.on && !exam.used ? "The chosen topics have no Unit Exam Terms, so everything in them is used." : "";
+    const why = !exam.available ? "No Study Terms are marked for " + name + " yet, so everything in the chosen topics is used."
+      : exam.on && !exam.used ? "The chosen topics have no Study Terms, so everything in them is used." : "";
     $("examNote").textContent = why;
     $("examNote").hidden = !why;
   }
@@ -466,7 +466,7 @@
     const board = G.board;
     show("game");
     $("gameCourse").textContent = courseName(board.course);
-    $("gameExam").textContent = board.exam ? " · Unit Exam Terms Only" : "";
+    $("gameExam").textContent = board.exam ? " · Study Terms Only" : "";
     renderKeys();
     renderBoard();
     renderScores();

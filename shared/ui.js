@@ -128,9 +128,9 @@
  *   closes with the dialog.
  *   APPSYCH_UI.openPopover(id), APPSYCH_UI.closePopovers()
  *
- * UNIT EXAM TERMS HELP — <span data-ui="exam-help"></span> right after a Unit Exam Terms checkbox's
+ * STUDY TERMS HELP — <span data-ui="exam-help"></span> right after a Study Terms checkbox's
  *   <label> (outside it, so a click never changes the box). ui.js fills it with a question mark
- *   button and a popover saying what Unit Exam Terms are. For one added later, call refresh().
+ *   button and a popover saying what Study Terms are. For one added later, call refresh().
  *
  * MODALS — native <dialog class="modal"> (markup in theme.css). Focus stays inside and Escape
  *   closes it (both built into <dialog>); focus returns to whatever opened it. Its motion
@@ -218,7 +218,7 @@
  *                                       beside a word ("Correct"), since the fonts have no symbols.
  *                                       A mark with no word beside it needs a label of its own.
  *   APPSYCH_UI.refresh()                wire popover buttons, results/sound/settings/print icons,
- *                                       Unit Exam Terms help and mode switches added later
+ *                                       Study Terms help and mode switches added later
  *
  * SHARING A LINK — an interactive keeps its shareable choices in the address (e.g. ?mode= when a mode is chosen, ?groups=
  * when topics are chosen), so teachers copy the address bar.
@@ -974,17 +974,17 @@ window.APPSYCH_UI = (function () {
     wirePopoverButton(btn);
   }
 
-  /* ---------- Unit Exam Terms help ---------- */
+  /* ---------- Study Terms help ---------- */
   var examHelps = 0;
   function buildExamHelp(span) {
     var id = 'appsych-exam-help-' + (++examHelps);
     span.classList.add('help');
     span.appendChild(el('button', {
       'class': 'icon-btn', type: 'button', 'aria-controls': id,
-      'aria-label': 'What are Unit Exam Terms?', title: 'What are Unit Exam Terms?'
+      'aria-label': 'What are Study Terms?', title: 'What are Study Terms?'
     }, ICONS.help));
-    span.appendChild(el('div', { 'class': 'popover', id: id, role: 'dialog', 'aria-label': 'Unit Exam Terms', hidden: '' },
-      '<p><strong>Unit Exam Terms</strong> are the key terms to know for the unit exam. Any of them could be on it, but not all of them will be.</p>'));
+    span.appendChild(el('div', { 'class': 'popover', id: id, role: 'dialog', 'aria-label': 'Study Terms', hidden: '' },
+      '<p><strong>Study Terms</strong> are the key terms to know for the unit exam. Any of them could be on it, but not all of them will be. Research methods are fair game on any unit exam, so keep reviewing them too.</p>'));
   }
 
   function wireAll() {

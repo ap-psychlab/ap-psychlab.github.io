@@ -6,8 +6,8 @@
  * Courses: terms come from APPSYCH_TOPICS.terms(course), units from unitsFor(course), and the
  * page re-renders on APPSYCH_UI.course.onChange. Class units is the default view (a topic lists
  * the terms whose groups for the course name it); the CED units view (terms by ced) and the
- * Codes toggle (each term's CED and skill chips) are AP only (hidden in the other courses). "Unit Exam Terms
- * Only" (off by default) and the Unit Exam badge show only when the course has Unit Exam Terms
+ * Codes toggle (each term's CED and skill chips) are AP only (hidden in the other courses). "Study Terms
+ * Only" (off by default) and the Study Term badge show only when the course has Study Terms
  * marked; a group-limited entry counts in its own topic (or a unit holding it), and anywhere when
  * no class topic or unit is chosen (CED view, search across all units).
  * Title bar and ⓘ come from ../../shared/ui.js. No test options (?dev only affects the site bar's
@@ -62,7 +62,7 @@
   // Build a common shape for both unit systems:
   // { key, title, sub, codes, groupIds, topics: [{ key, title, sub, codes, groupIds }] }
   // Class units list groupIds (terms are placed by their groups for the course, and the ids
-  // decide group-limited Unit Exam Terms); CED units list codes (terms by their ced) and
+  // decide group-limited Study Terms); CED units list codes (terms by their ced) and
   // groupIds null (group-limited entries count anywhere).
   function units() {
     if (state.view === "ced") {
@@ -86,7 +86,7 @@
   function isExam(t, groupIds) { return TOPICS.isUnitTestTerm(t, course, groupIds || null); }
 
   // The course's terms in these groups (class units) or CED codes (CED units); all of them when
-  // both are null. Only Unit Exam Terms when that box is ticked.
+  // both are null. Only Study Terms when that box is ticked.
   function termsFor(codes, groupIds) {
     return TERMS.filter(function (t) {
       var inScope = groupIds ? TOPICS.inGroups(t, groupIds, course) : !codes || TOPICS.matchesCodes(t, codes);
@@ -208,7 +208,7 @@
       info.appendChild(document.createTextNode(
         (items.length ? items.length + (items.length === 1 ? " match" : " matches") : "No matches") +
         " for \u201C" + state.q.trim() + "\u201D" + where + (state.qDefs ? " (names and definitions" : " (names only") +
-        (examOn() ? ", Unit Exam Terms)." : ").")));
+        (examOn() ? ", Study Terms)." : ").")));
       if (shown.scope) {
         info.appendChild(document.createTextNode(" "));
         var all = el("button", "linkish", "Search all units");
@@ -229,7 +229,7 @@
       var name = highlight(el("div", "term-name"), t.term, hq);
       if (examAvailable && isExam(t, shown.groupIds)) {
         name.appendChild(document.createTextNode(" "));
-        name.appendChild(el("span", "exam-badge", "Unit Exam"));
+        name.appendChild(el("span", "exam-badge", "Study Term"));
       }
       li.appendChild(name);
       li.appendChild(highlight(el("p", "def"), t.definition, state.qDefs ? hq : ""));
@@ -244,7 +244,7 @@
   }
 
   function renderStats(unit, topic) {
-    $("totalL").textContent = examOn() ? "Unit Exam Terms" : "All terms";
+    $("totalL").textContent = examOn() ? "Study Terms" : "All terms";
     $("totalV").textContent = termsFor(null, null).length;
     $("unitV").textContent = unit ? termsFor(unit.codes, unit.groupIds).length : "–";
     $("topicV").textContent = topic ? termsFor(topic.codes, topic.groupIds).length : "–";
@@ -310,7 +310,7 @@
   $("qDefs").addEventListener("change", function () { state.qDefs = this.checked; render(); announce(); });
   $("examOnly").addEventListener("change", function () {
     state.exam = this.checked; render();
-    say(state.exam ? "Showing Unit Exam Terms only" : "Showing all terms");
+    say(state.exam ? "Showing Study Terms only" : "Showing all terms");
   });
 
   if (UI) UI.course.onChange(function (id) {

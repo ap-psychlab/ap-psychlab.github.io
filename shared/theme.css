@@ -508,7 +508,7 @@ main:focus { outline: none; }  /* the skip link's target (tabindex="-1") */
 .icon-btn.info { width: 36px; height: 36px; border-radius: 50%; border-color: var(--border); }
 .icon-btn.info svg { width: 20px; height: 20px; }
 /* A borderless question mark after a label: <span class="help"> holds the button and its popover
-   (ui.js, Unit Exam Terms help) */
+   (ui.js, Study Terms help) */
 .help { position: relative; display: inline-flex; flex: none; font-size: 1rem; font-weight: 400; }
 .help .icon-btn { border-color: transparent; border-radius: 50%; }
 .help .popover { width: 320px; max-width: calc(100vw - 56px); text-wrap: pretty; }  /* fits inside a phone-width dialog */

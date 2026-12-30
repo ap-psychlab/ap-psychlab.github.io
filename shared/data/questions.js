@@ -9,7 +9,7 @@
  *   these under "Terms used in this question" after the answer is shown (shared/term-help.js).
  * ced: CED codes (the CED view and ?ced= links); required on AP questions; needn't agree with groups.
  * groups: the topic groups the question is in (group ids from topics.js), right after ced; this places it
- *   (topic picker, Quiz Board's columns, unit exam questions). May be fewer than its term's groups. A
+ *   (topic picker, Quiz Board's columns, Study Terms). May be fewer than its term's groups. A
  *   "course:group" entry applies only in that course; a question with none for a course follows its
  *   term's "course:group" entries there, so most questions need none (rule: topics.js's header).
  * figure (optional): data for a graph drawn by shared/figures.js; the format is described at the top of that
@@ -19,7 +19,7 @@
  * courses (optional): the course ids ("ap", "dc-intro", "dc-life", "reg") the question is in, for exceptions only.
  *   Without it, a question is in a course when its term and its correct answer's term
  *   (choiceRefs[answer], when not null) are both in that course (APPSYCH_TOPICS.questionInCourse).
- *   It is a unit exam question when both of those terms are Unit Exam Terms there (isUnitTestQuestion).
+ *   It is a Study Terms question when both of those terms are Study Terms there (isUnitTestQuestion).
  * Games read questions through APPSYCH_TOPICS.questions(course).
  */
 window.APPSYCH_QUESTIONS = [

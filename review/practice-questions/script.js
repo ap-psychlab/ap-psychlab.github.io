@@ -309,7 +309,7 @@
   let S = null;
   const SESS = { quiz: null, endless: null };
   function setS(v) { S = v; SESS[mode] = v; save(); }
-  // What a session was drawn from: the picker's topics (view, ids sorted) and Unit Exam Terms
+  // What a session was drawn from: the picker's topics (view, ids sorted) and Study Terms
   function topicsSig() {
     const t = picker.topics();
     return JSON.stringify([t.view, t.ids.slice().sort(), !!picker.unitExam()]);
