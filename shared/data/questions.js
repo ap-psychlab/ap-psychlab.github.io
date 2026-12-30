@@ -2053,7 +2053,7 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 2,
     choiceRefs: ["nurture", "natural-selection", "natural-selection", "eugenics"],
-    hint: "Natural selection needs an inherited difference and an effect on survival or reproduction.",
+    hint: "For each statement, ask how the trait would get from one generation to the next.",
     explanation: "In natural selection, people already differ in an inherited trait. Those whose version helps them survive and reproduce leave more children, so over generations the trait becomes more common.",
     feedback: [
       "Teaching passes on knowledge through the environment. Natural selection works on traits that are inherited.",
@@ -2068,7 +2068,7 @@ window.APPSYCH_QUESTIONS = [
     term: "eugenics",
     ced: ["1.1.A.2"], groups: ["heredity"],
     difficulty: 3,
-    stem: "In a history class, Beatriz reads a 1920s pamphlet promoting eugenics. It says that poverty and low test scores are inherited, so poor families should be kept from having children. Which of the following best explains why psychologists today reject the pamphlet's claims?",
+    stem: "In a history class, Beatriz reads a 1920s pamphlet that supports eugenics. Which of the following best explains why psychologists today reject the pamphlet's ideas?",
     choices: [
       "They misuse ideas about heredity to justify discrimination and ignore environment.",
       "They depend on natural selection, which researchers have since shown to be false.",
@@ -2077,13 +2077,13 @@ window.APPSYCH_QUESTIONS = [
     ],
     answer: 0,
     choiceRefs: ["eugenics", "natural-selection", "twin-studies", "nurture"],
-    hint: "Think about what else could explain poverty and low test scores, and about who was harmed.",
+    hint: "Think about what eugenics said caused people's problems, and what that left out.",
     explanation: "Eugenics claimed to improve the population by controlling who could have children. It blamed genes for problems shaped by environment and was used to discriminate against poor people, people with disabilities, and minority groups.",
     feedback: [
       "Correct: eugenics treated the effects of poverty and unequal schooling as genetic, then used that claim to take away people's rights.",
       "Natural selection is well supported; the problem is that eugenics misused such ideas to control and harm people.",
       "Twin studies suggest that genes do influence many traits; the error was treating social conditions as purely genetic.",
-      "This is backward: the pamphlet credits genes for everything and leaves out upbringing, schooling, and opportunity."
+      "This is backward: eugenics credits genes for nearly everything and leaves out upbringing, schooling, and opportunity."
     ]
   },
   {
@@ -2221,7 +2221,7 @@ window.APPSYCH_QUESTIONS = [
     term: "autonomic-nervous-system",
     ced: ["1.2.A.2.i"], groups: ["neurons"],
     difficulty: 4,
-    stem: "Zainab has a rare condition. Her heart doesn't speed up when she is frightened, and it doesn't slow back down normally when she rests. She has no trouble walking, writing, or feeling objects. Which part of the nervous system best accounts for all of her symptoms?",
+    stem: "Zainab has a rare condition. Her heart doesn't speed up when she is frightened, and it doesn't slow down when she rests. She has no trouble walking, writing, or feeling objects. Which part of the nervous system best accounts for all of her symptoms?",
     choices: [
       "The sympathetic nervous system",
       "The parasympathetic nervous system",
@@ -2294,7 +2294,7 @@ window.APPSYCH_QUESTIONS = [
     term: "somatic-nervous-system",
     ced: ["1.2.A.2.ii"], groups: ["neurons"],
     difficulty: 3,
-    stem: "Suppose a safe, temporary drug could block only the somatic nervous system's signals to the muscles of the right arm. While the drug is working, a volunteer would most likely be unable to",
+    stem: "Suppose a safe, temporary drug could block only the somatic nervous system in the right arm. While the drug is working, a volunteer would most likely be unable to",
     choices: [
       "get sweaty on the right palm when nervous",
       "get goosebumps on the right arm when cold",
