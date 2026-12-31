@@ -15267,5 +15267,1375 @@ window.APPSYCH_QUESTIONS = [
       "Correct: answers to each pair rise and fall together, and the two pairs are almost unrelated, so there are two clusters.",
       "Factor analysis finds items that go together. A correlation, even a strong one, doesn't show that one answer causes another."
     ]
+  },
+
+  // ===== Positive Psychology (MES) =====
+  // motivation
+  {
+    id: "q-motivation-1",
+    status: "draft",
+    term: "motivation",
+    ced: ["4.6.A", "0.2"], groups: ["motivation", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Nygaard is testing whether students are more motivated when they choose their own topics for a science project. Which operational definition should she use for motivation?",
+    choices: [
+      "How much a student truly cares about doing the project well",
+      "Whether a student chose the project topic or was assigned one",
+      "The score a student earned on a science test before the project",
+      "The number of extra minutes a student chooses to work on the project"
+    ],
+    answer: 3,
+    choiceRefs: ["motivation", "independent-variable", null, "motivation"],
+    hint: "Look for something that could be counted and that shows a student's energy being directed at the work.",
+    explanation: "Motivation energizes and directs behavior, so a good measure captures effort aimed at the project. Minutes of extra work that a student chooses to do are both observable and a sign of that effort.",
+    feedback: [
+      "Caring is part of motivation, but this doesn't say how to observe or count it, so it isn't an operational definition.",
+      "This is the independent variable, the thing Dr. Nygaard changes. Motivation is the outcome she needs to measure.",
+      "An earlier test score shows what a student already knew, not how much energy the student puts into this project.",
+      "Correct: time a student chooses to put in can be counted, and it shows how strongly the student is driven toward the goal."
+    ]
+  },
+  {
+    id: "q-drive-reduction-theory-1",
+    status: "draft",
+    term: "drive-reduction-theory",
+    ced: ["4.6.A.1"], groups: ["motivation"],
+    difficulty: 2,
+    stem: "Ruben skipped lunch, and by 3:00 his stomach is growling and he can think of nothing but food. He eats a sandwich, feels fine, and goes back to work. When a coworker offers him free cookies, he isn't interested. Which theory best explains why Ruben ate the sandwich but not the cookies?",
+    choices: ["Drive-reduction theory", "Incentive theory", "Arousal theory", "Sensation-seeking theory"],
+    answer: 0,
+    choiceRefs: ["drive-reduction-theory", "incentive-theory", "arousal-theory", "sensation-seeking-theory"],
+    hint: "Compare how his body felt before the sandwich with how it felt after.",
+    explanation: "Ruben's empty stomach created tension that pushed him to eat. The sandwich met the physical need, so the push was gone by the time the cookies appeared.",
+    feedback: [
+      "Correct: his need for food created tension, and once the sandwich met the need, nothing pushed him to keep eating.",
+      "Incentive theory explains behavior by the pull of outside rewards. The free cookies were just such a reward, and they didn't tempt him.",
+      "Arousal theory is about seeking more or less stimulation. Ruben was hungry, not bored or overwhelmed.",
+      "This theory is about a need for new and varied experiences. Ruben wanted to stop being hungry, not to try something new."
+    ]
+  },
+  {
+    id: "q-homeostasis-1",
+    status: "draft",
+    term: "homeostasis",
+    ced: ["4.6.A.1"], groups: ["motivation"],
+    difficulty: 4,
+    stem: "Dr. Novotny measured blood sugar in two groups of adults for three hours after they drank a glass of juice. In which group does the graph show homeostasis working well, and what is the evidence?",
+    figure: {
+      type: "line",
+      title: "Blood sugar after a glass of juice",
+      alt: "Line graph of blood sugar over 180 minutes. Group X starts at 85, rises to 130 at 30 minutes, and is back to 85 by 180 minutes. Group Y starts at 140, rises to 240 at 90 minutes, and stays near 235.",
+      x: { label: "Minutes after the drink", min: 0, max: 180, step: 30 },
+      y: { label: "Blood sugar (mg/dL)", min: 0, max: 250, step: 50 },
+      series: [
+        { name: "Group X", points: [[0, 85], [30, 130], [60, 115], [90, 99], [120, 90], [150, 86], [180, 85]] },
+        { name: "Group Y", points: [[0, 140], [30, 190], [60, 228], [90, 240], [120, 238], [150, 236], [180, 235]] }
+      ]
+    },
+    choices: [
+      "Group X, because its level went up soon after the drink",
+      "Group Y, because its level held steady in the last hour",
+      "Group Y, because its level changed the most over time",
+      "Group X, because its level came back to where it started"
+    ],
+    answer: 3,
+    choiceRefs: ["homeostasis", null, null, "homeostasis"],
+    hint: "Think about what the body should do after something pushes it off balance.",
+    explanation: "Homeostasis is the body's tendency to return to a steady internal state. Group X's blood sugar rose and then went back to its starting level of 85, while Group Y's stayed about 95 points above its starting level.",
+    feedback: [
+      "The rise to 130 is the disturbance. Homeostasis shows in what the body did next, and both groups' levels rose at first.",
+      "Group Y's level is steady near 235, but it started at 140. A body in balance would have brought it back down.",
+      "Homeostasis limits change. Group Y's climb from 140 to 240 with no return shows the balance was not restored.",
+      "Correct: the juice pushed Group X from 85 to 130, and the body brought the level back to 85."
+    ]
+  },
+  {
+    id: "q-arousal-theory-1",
+    status: "draft",
+    term: "arousal-theory",
+    ced: ["4.6.A.1"], groups: ["motivation"],
+    difficulty: 2,
+    stem: "Which of the following situations is best explained by arousal theory?",
+    choices: [
+      "Tala leaves her silent house for a noisy arcade, and then goes to a quiet park when the arcade gets too loud.",
+      "Soren's mouth is dry after he mows the lawn, so he drinks water until he no longer feels thirsty.",
+      "Uzma usually turns down weekend shifts, but she signs up for one when her manager offers a bonus.",
+      "Vihaan must pick between two summer trips he would love, and he goes back and forth for days."
+    ],
+    answer: 0,
+    choiceRefs: ["arousal-theory", "drive-reduction-theory", "incentive-theory", "approach-approach-conflict"],
+    hint: "Look for someone who acts like a thermostat for excitement.",
+    explanation: "Arousal theory says people try to stay at a comfortable level of stimulation. Tala raises hers when home is too quiet and lowers it when the arcade is too much.",
+    feedback: [
+      "Correct: she looks for stimulation when there is too little and for calm when there is too much.",
+      "Acting to satisfy a physical need, such as thirst, fits drive-reduction theory. Soren isn't adjusting how stimulated he is.",
+      "An outside reward pulls Uzma toward the shift, which fits incentive theory. Her level of stimulation isn't the issue.",
+      "Being torn between two appealing choices is an approach-approach conflict. Vihaan isn't bored or overwhelmed."
+    ]
+  },
+  {
+    id: "q-optimal-level-of-arousal-1",
+    status: "draft",
+    term: "optimal-level-of-arousal",
+    ced: ["4.6.A.1"], groups: ["motivation"],
+    difficulty: 2,
+    stem: "Rosario does her best homework in a busy café with music playing. Her friend Wes finds the café overwhelming and does his best work alone in a quiet library. Which of the following best explains the difference?",
+    choices: [
+      "Rosario is out of homeostasis, and Wes is not.",
+      "Their optimal levels of arousal are different.",
+      "Rosario's motivation is extrinsic, and Wes's is intrinsic.",
+      "They are in different phases of the general adaptation syndrome."
+    ],
+    answer: 1,
+    choiceRefs: ["homeostasis", "optimal-level-of-arousal", "extrinsic-motivation", "general-adaptation-syndrome"],
+    hint: "Consider how much is going on around each friend when things go well.",
+    explanation: "Both friends have a level of stimulation at which they perform best. Rosario's is high enough to need music and a crowd, while Wes reaches his in silence.",
+    feedback: [
+      "Homeostasis is a steady internal state, such as a stable body temperature. Nothing here shows a problem with Rosario's body.",
+      "Correct: Rosario works best with a lot of stimulation, and Wes works best with little.",
+      "This contrast is about working for rewards or for enjoyment. The friends differ in where they work well, not why they work.",
+      "These phases describe the body's response to ongoing stress. The friends are just choosing places to study."
+    ]
+  },
+  {
+    id: "q-yerkes-dodson-law-1",
+    status: "draft",
+    term: "yerkes-dodson-law",
+    ced: ["4.6.A.1"], groups: ["motivation"],
+    difficulty: 5,
+    stem: "Dr. Obando had people do two tasks at different levels of arousal. The graph shows their average scores. According to the Yerkes-Dodson law, which task was harder?",
+    figure: {
+      type: "line",
+      title: "Arousal and scores on two tasks",
+      smooth: true,
+      alt: "Line graph of scores at arousal levels 1 to 9. Both lines rise and then fall. Task A peaks at 90 at an arousal level of 3. Task B peaks at 90 at an arousal level of 7.",
+      x: { label: "Level of arousal", min: 0, max: 10, step: 1 },
+      y: { label: "Average score", min: 0, max: 100, step: 20 },
+      series: [
+        { name: "Task A", points: [[1, 60], [2, 78], [3, 90], [4, 84], [5, 72], [6, 60], [7, 48], [8, 38], [9, 30]] },
+        { name: "Task B", points: [[1, 30], [2, 40], [3, 52], [4, 64], [5, 76], [6, 85], [7, 90], [8, 82], [9, 70]] }
+      ]
+    },
+    choices: [
+      "Task A, because its highest score was below Task B's highest score",
+      "Task B, because its scores peaked at a higher level of arousal",
+      "Task A, because its scores peaked at a lower level of arousal",
+      "Task B, because its scores were lower when arousal was low"
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "yerkes-dodson-law", null],
+    hint: "Imagine threading a needle and then sweeping a floor while your heart is pounding.",
+    explanation: "The Yerkes-Dodson law says performance peaks at a lower level of arousal for hard tasks than for easy ones. Task A peaked at 3 and Task B at 7, so Task A was the harder one.",
+    feedback: [
+      "Task A is the right task, but both tasks have the same highest score, 90. The clue is where each peak falls.",
+      "Task B did peak later, at 7, but that is the pattern for an easy task. Hard tasks go best with less arousal.",
+      "Correct: Task A went best at an arousal level of 3 and Task B at 7, and hard tasks call for less arousal.",
+      "Task B's low scores at levels 1 to 3 show that it needed more arousal, which fits an easy or dull task, not a hard one."
+    ]
+  },
+  {
+    id: "q-self-determination-theory-1",
+    status: "draft",
+    term: "self-determination-theory",
+    ced: ["4.6.A.2"], groups: ["motivation"],
+    difficulty: 3,
+    stem: "Ms. Paszek runs a community garden and wants her teen volunteers to work there because they enjoy it. Based on self-determination theory, which change is most likely to help?",
+    choices: [
+      "Letting them choose their own plots and pointing out the skills they have gained",
+      "Giving a gift card each month to the volunteer who works the most hours",
+      "Calling the parents of any volunteer who misses more than one day",
+      "Playing loud, fast music so that everyone stays alert through the shift"
+    ],
+    answer: 0,
+    choiceRefs: ["self-determination-theory", "incentive-theory", "extrinsic-motivation", "arousal-theory"],
+    hint: "The theory names conditions that make people want to do something for its own sake.",
+    explanation: "Self-determination theory says motivation is most likely to come from within when people feel in control of their choices, competent, and connected. Picking plots gives the teens control, and hearing about their skills helps them feel competent.",
+    feedback: [
+      "Correct: having choices and feeling capable are two of the conditions that help motivation come from within.",
+      "A gift card is an outside reward, so it would add extrinsic motivation. Ms. Paszek wants the teens to work because they enjoy it.",
+      "Working to avoid a call home is extrinsic motivation. It doesn't give the teens choice, skill, or connection.",
+      "Raising alertness fits arousal theory. It doesn't address what the theory says makes motivation come from within."
+    ]
+  },
+  {
+    id: "q-intrinsic-motivation-1",
+    status: "draft",
+    term: "intrinsic-motivation",
+    ced: ["4.6.A.2"], groups: ["motivation"],
+    difficulty: 1,
+    stem: "Thiago spends his free evenings folding paper into tiny animals. He doesn't sell them, show them to anyone, or get credit for them at school. He says folding is the best part of his day. Thiago's behavior is best explained by",
+    choices: ["extrinsic motivation", "intrinsic motivation", "belongingness", "an instinct"],
+    answer: 1,
+    choiceRefs: ["extrinsic-motivation", "intrinsic-motivation", "belongingness", "instinct"],
+    hint: "Ask what Thiago would lose if he stopped.",
+    explanation: "Thiago gets nothing from anyone else for his paper animals. He keeps folding because the activity itself is enjoyable.",
+    feedback: [
+      "Extrinsic motivation is working for a reward or to avoid a punishment. Thiago gets no money, credit, or praise.",
+      "Correct: he folds because he enjoys it, with no outside reward involved.",
+      "Belongingness is the need for close relationships. Thiago folds alone and shows the animals to no one.",
+      "An instinct is an unlearned pattern shared by a whole species. Paper folding is a hobby that Thiago learned."
+    ]
+  },
+  {
+    id: "q-incentive-theory-1",
+    status: "draft",
+    term: "incentive-theory",
+    ced: ["4.6.A.2", "0.2"], groups: ["motivation", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Quarles wants to test a prediction of incentive theory. Which of the following studies would do this best?",
+    choices: [
+      "Comparing how much water people drink after salty snacks and after plain ones",
+      "Comparing test scores of students who are drowsy, alert, or extremely tense",
+      "Comparing how often high and low scorers on a thrill-seeking survey go rock climbing",
+      "Comparing the sales of clerks who are offered a bonus with those of clerks who are not"
+    ],
+    answer: 3,
+    choiceRefs: ["drive-reduction-theory", "yerkes-dodson-law", "sensation-seeking-theory", "incentive-theory"],
+    hint: "Look at how the groups being compared differ in each study.",
+    explanation: "Incentive theory says that outside rewards draw people toward a behavior. Only the bonus study compares people who are offered a reward with people who aren't.",
+    feedback: [
+      "Thirst is a physical need that pushes people to drink, so this would test drive-reduction theory.",
+      "This would test how arousal affects performance, as described by the Yerkes-Dodson law. No reward is involved.",
+      "This looks at differences in people's need for exciting experiences, which is the idea behind sensation-seeking theory.",
+      "Correct: a bonus is an outside reward, and the theory predicts that it will pull clerks to sell more."
+    ]
+  },
+  {
+    id: "q-extrinsic-motivation-1",
+    status: "draft",
+    term: "extrinsic-motivation",
+    ced: ["4.6.A.2"], groups: ["motivation"],
+    difficulty: 1,
+    stem: "Parisa finds chemistry dull, but she studies it for an hour every night. Her parents have said that she will lose the use of the car if her grade drops below a B. Parisa's studying is best explained by",
+    choices: ["extrinsic motivation", "intrinsic motivation", "boredom susceptibility", "an approach-approach conflict"],
+    answer: 0,
+    choiceRefs: ["extrinsic-motivation", "intrinsic-motivation", "boredom-susceptibility", "approach-approach-conflict"],
+    hint: "Think about what would happen if Parisa's parents dropped their rule.",
+    explanation: "Parisa doesn't enjoy the work. She does it because of a consequence her parents control, so her motivation comes from outside.",
+    feedback: [
+      "Correct: she studies to avoid a punishment that comes from outside her, losing the car.",
+      "Intrinsic motivation is doing something because it is enjoyable or satisfying. Parisa finds chemistry dull.",
+      "Boredom susceptibility is growing restless with routine. It would make Parisa less likely to do the same dull task every night.",
+      "This is having to choose between two options you want. Parisa isn't choosing between two appealing things."
+    ]
+  },
+  {
+    id: "q-instinct-1",
+    status: "draft",
+    term: "instinct",
+    ced: ["4.6.A.3", "0.3"], groups: ["motivation", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Rezaei hatched garden spiders and raised each one alone in its own box. When grown, every spider spun the same complex spiral web that wild garden spiders spin. Why was raising the spiders alone important for concluding that web spinning is an instinct?",
+    choices: [
+      "It ruled out hunger as a reason to spin.",
+      "It showed that web spinning is a reflex.",
+      "It ruled out learning from other spiders.",
+      "It made the spiders a representative sample."
+    ],
+    answer: 2,
+    choiceRefs: ["drive-reduction-theory", "reflex", "instinct", "representative-sample"],
+    hint: "Consider what else could explain why all the webs matched.",
+    explanation: "An instinct is a complex pattern that is not learned. If the spiders had lived together, they might have copied one another, so raising them alone removed that explanation.",
+    feedback: [
+      "Being alone doesn't change whether a spider is hungry. The question is whether the pattern had to be learned.",
+      "A reflex is a simple automatic response, such as a blink. Spinning a spiral web is a long, complex pattern of behavior.",
+      "Correct: an instinct is unlearned, and these spiders never had another spider to copy.",
+      "A representative sample depends on how participants are chosen, not on whether they live alone."
+    ]
+  },
+  {
+    id: "q-lewins-motivational-conflicts-theory-1",
+    status: "draft",
+    term: "lewins-motivational-conflicts-theory",
+    ced: ["4.6.A.4"], groups: ["motivation"],
+    difficulty: 4,
+    stem: "Dr. Oyelaran asked four students to rate their job offers from -5 (very unappealing) to +5 (very appealing):\nStudent W: Job 1 is +4; Job 2 is +4\nStudent X: Job 1 is -4; Job 2 is -4\nStudent Y: one job, with pay rated +4 and hours rated -4\nStudent Z: Job 1 is +4; Job 2 is -4\nAll four must decide today. According to Lewin's motivational conflicts theory, who should feel the least conflict?",
+    choices: ["Student W", "Student X", "Student Y", "Student Z"],
+    answer: 3,
+    choiceRefs: ["approach-approach-conflict", "avoidance-avoidance-conflict", "approach-avoidance-conflict", "lewins-motivational-conflicts-theory"],
+    shuffle: false,
+    hint: "For each student, ask whether there is an easy way out.",
+    explanation: "Lewin described conflicts between two wanted options, between two unwanted options, and between the good and bad sides of one option. Student Z can simply take the +4 job and skip the -4 job, so none of these conflicts applies.",
+    feedback: [
+      "Student W is torn between two equally appealing jobs, an approach-approach conflict. Taking one means giving up the other.",
+      "Student X must pick between two equally unappealing jobs, an avoidance-avoidance conflict.",
+      "Student Y is drawn to the pay and put off by the hours of the same job, an approach-avoidance conflict.",
+      "Correct: one job is appealing and the other is not, so nothing pulls Student Z in two directions."
+    ]
+  },
+  {
+    id: "q-approach-approach-conflict-1",
+    status: "draft",
+    term: "approach-approach-conflict",
+    ced: ["4.6.A.4"], groups: ["motivation"],
+    difficulty: 1,
+    stem: "Zaid has room for one elective next year. He has wanted to take both filmmaking and ceramics since middle school, and he has gone back and forth all week. Zaid is experiencing an",
+    choices: ["approach-approach conflict", "avoidance-avoidance conflict", "approach-avoidance conflict", "exhaustion phase"],
+    answer: 0,
+    choiceRefs: ["approach-approach-conflict", "avoidance-avoidance-conflict", "approach-avoidance-conflict", "exhaustion-phase"],
+    hint: "Ask how Zaid feels about each of the two classes.",
+    explanation: "Zaid is drawn to filmmaking and to ceramics. His difficulty comes from having to give up one thing he wants to get another.",
+    feedback: [
+      "Correct: both electives appeal to him, and he can have only one.",
+      "This would fit if Zaid disliked both electives and still had to take one.",
+      "This would fit if one elective had a side he wanted and a side he dreaded. Nothing puts him off either class.",
+      "The exhaustion phase is the last part of the body's response to long-term stress. A week of deciding on a class doesn't fit."
+    ]
+  },
+  {
+    id: "q-approach-avoidance-conflict-1",
+    status: "draft",
+    term: "approach-avoidance-conflict",
+    ced: ["4.6.A.4"], groups: ["motivation"],
+    difficulty: 3,
+    stem: "Which of the following is the best example of an approach-avoidance conflict?",
+    choices: [
+      "Reina can go to only one of two concerts that she has looked forward to for months.",
+      "Tuan has to either clean the garage or weed the yard, and he can't stand either job.",
+      "Suki wants to go to the beach on Saturday, but her brother would rather see a movie.",
+      "Nico longs for a puppy but dreads having to walk it before dawn every day."
+    ],
+    answer: 3,
+    choiceRefs: ["approach-approach-conflict", "avoidance-avoidance-conflict", null, "approach-avoidance-conflict"],
+    hint: "Count the options in each situation, and then count the feelings about each one.",
+    explanation: "In an approach-avoidance conflict, a person is drawn to and pushed away from a single option. Nico wants the puppy's company and dreads the early walks that come with it.",
+    feedback: [
+      "Reina wants both options, so this is an approach-approach conflict. Neither concert has a side that she dreads.",
+      "Tuan wants neither option, so this is an avoidance-avoidance conflict. Nothing about the chores attracts him.",
+      "This is a disagreement between two people. In an approach-avoidance conflict, one person has mixed feelings about one option.",
+      "Correct: the same choice, getting a puppy, both attracts Nico and puts him off."
+    ]
+  },
+  {
+    id: "q-avoidance-avoidance-conflict-1",
+    status: "draft",
+    term: "avoidance-avoidance-conflict",
+    ced: ["4.6.A.4"], groups: ["motivation"],
+    difficulty: 3,
+    stem: "Winona was accepted to two summer camps. She is thrilled about both, but she can go to only one. Which change would turn her conflict into an avoidance-avoidance conflict?",
+    choices: [
+      "A third camp that she is just as thrilled about offers her a place, too.",
+      "One camp fills up, and the other turns out to have a swim test that she dreads.",
+      "She is told to choose between two other camps, both of which she dislikes.",
+      "One of the camps closes, so she can only go to the other one."
+    ],
+    answer: 2,
+    choiceRefs: ["approach-approach-conflict", "approach-avoidance-conflict", "avoidance-avoidance-conflict", null],
+    hint: "Work out what type of conflict she has now, and then what would have to be different about her options.",
+    explanation: "Winona starts with two options she wants. For an avoidance-avoidance conflict, both of her options have to be ones she would rather avoid.",
+    feedback: [
+      "She would still be choosing among options she wants, so it would remain an approach-approach conflict.",
+      "One option with a good side and a bad side makes an approach-avoidance conflict, not an avoidance-avoidance conflict.",
+      "Correct: now she must choose between two options that she doesn't want.",
+      "This would end the conflict. She would be left with one option, and she is thrilled about it."
+    ]
+  },
+  {
+    id: "q-sensation-seeking-theory-1",
+    status: "draft",
+    term: "sensation-seeking-theory",
+    ced: ["4.6.A.5", "0.2"], groups: ["motivation", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Sethi gives 300 adults a sensation-seeking survey. Then she asks about their behavior over the past five years. Which finding would best support sensation-seeking theory?",
+    choices: [
+      "High scorers had changed hobbies and traveled to new places more often than low scorers.",
+      "High and low scorers alike had worked more hours when they were offered extra pay.",
+      "High and low scorers alike had done their best work when they were moderately alert.",
+      "High scorers had eaten and slept on a more regular schedule than low scorers."
+    ],
+    answer: 0,
+    choiceRefs: ["sensation-seeking-theory", "incentive-theory", "yerkes-dodson-law", null],
+    hint: "The theory is about how people differ, so the survey score should go along with a certain kind of behavior.",
+    explanation: "Sensation-seeking theory says that people's level of need for varied and novel experiences motivates their behavior. If so, high scorers should have sought out more new things, such as hobbies and places.",
+    feedback: [
+      "Correct: the theory says people differ in their need for novelty and that this need drives what they do.",
+      "Working more for extra pay supports incentive theory. It also shows no difference tied to the need for new experiences.",
+      "This fits the Yerkes-Dodson law, which links performance to a moderate level of arousal, not to a need for novelty.",
+      "Sensation-seeking theory would not predict this. People with a strong need for variety would be less drawn to a fixed schedule."
+    ]
+  },
+  {
+    id: "q-experience-seeking-1",
+    status: "draft",
+    term: "experience-seeking",
+    ced: ["4.6.A.5"], groups: ["motivation"],
+    difficulty: 2,
+    stem: "Yara fills her calendar with things she has never tried: a throat-singing workshop, an exhibit of art made from sound, a dinner of dishes she can't name. She has no interest in danger or wild parties, and she loves the calm routine of her job. Yara's behavior best illustrates",
+    choices: ["thrill or adventure seeking", "experience seeking", "disinhibition", "boredom susceptibility"],
+    answer: 1,
+    choiceRefs: ["thrill-or-adventure-seeking", "experience-seeking", "disinhibition", "boredom-susceptibility"],
+    hint: "Look at what the workshop, the exhibit, and the dinner have in common.",
+    explanation: "Everything on Yara's calendar offers new sensations and ideas through music, art, and food. None of it involves physical risk or letting go of self-control.",
+    feedback: [
+      "This is wanting risky, exciting physical activities. Yara has no interest in danger.",
+      "Correct: she looks for unfamiliar sights, sounds, tastes, and ideas.",
+      "Disinhibition is wanting to let go of restraint in wild social settings. Yara doesn't care for wild parties.",
+      "This is growing restless when things stay the same. Yara loves the routine of her job."
+    ]
+  },
+  {
+    id: "q-thrill-or-adventure-seeking-1",
+    status: "draft",
+    term: "thrill-or-adventure-seeking",
+    ced: ["4.6.A.5"], groups: ["motivation"],
+    difficulty: 2,
+    stem: "Roya took a survey that measures four types of sensation seeking. Her scores, out of 10, were:\nThrill or adventure seeking: 9\nExperience seeking: 3\nDisinhibition: 2\nBoredom susceptibility: 2\nWhich activity is Roya most likely to choose?",
+    choices: [
+      "Visiting a gallery of experimental art",
+      "Dancing on tables at a rowdy costume party",
+      "Racing down a steep mountain bike trail",
+      "Dropping a class because every day is the same"
+    ],
+    answer: 2,
+    choiceRefs: ["experience-seeking", "disinhibition", "thrill-or-adventure-seeking", "boredom-susceptibility"],
+    hint: "Match her highest score to the activity it describes.",
+    explanation: "Roya's only high score is for thrill or adventure seeking, the desire for risky, exciting physical activities. Speeding down a steep trail fits it best.",
+    feedback: [
+      "New art and ideas appeal to people high in experience seeking, and Roya scored only 3.",
+      "Letting go of restraint at a wild party fits disinhibition, and Roya scored only 2.",
+      "Correct: her one high score is for wanting exciting physical activities that carry some risk.",
+      "Quitting because of routine fits boredom susceptibility, and Roya scored only 2."
+    ]
+  },
+  {
+    id: "q-disinhibition-1",
+    status: "draft",
+    term: "disinhibition",
+    ced: ["4.6.A.5"], groups: ["motivation"],
+    difficulty: 2,
+    stem: "At school, Rocco is quiet and follows every rule. What he looks forward to all year is his town's carnival night, when he can wear a mask, shout, throw confetti at strangers, and be as silly as he likes in the crowd. Which type of sensation seeking does Rocco's love of carnival night best illustrate?",
+    choices: ["Experience seeking", "Disinhibition", "Thrill or adventure seeking", "Boredom susceptibility"],
+    answer: 1,
+    choiceRefs: ["experience-seeking", "disinhibition", "thrill-or-adventure-seeking", "boredom-susceptibility"],
+    hint: "Compare how Rocco acts at school with how he acts in the crowd.",
+    explanation: "Rocco enjoys the carnival because he can let go of the restraint he shows at school. Seeking stimulation by letting go in a lively social setting is this type of sensation seeking.",
+    feedback: [
+      "Experience seeking is wanting new sensations and ideas, as in art or travel. Rocco goes to the same event each year to let loose.",
+      "Correct: the appeal is dropping his usual self-control in a wild social setting.",
+      "This is wanting risky physical activities, such as skydiving. Shouting and throwing confetti aren't physically dangerous.",
+      "This is growing restless with sameness. Nothing suggests that Rocco minds his routine at school."
+    ]
+  },
+  {
+    id: "q-boredom-susceptibility-1",
+    status: "draft",
+    term: "boredom-susceptibility",
+    ced: ["4.6.A.5", "0.2"], groups: ["motivation", "research-methods"],
+    difficulty: 2,
+    stem: "Dr. Toledo is writing a survey with separate items for each type of sensation seeking. Which item would best measure boredom susceptibility?",
+    choices: [
+      "\"I get restless when my days all go the same way.\"",
+      "\"I would like to try jumping out of a plane.\"",
+      "\"I like parties where people let loose.\"",
+      "\"I enjoy music that sounds strange to most people.\""
+    ],
+    answer: 0,
+    choiceRefs: ["boredom-susceptibility", "thrill-or-adventure-seeking", "disinhibition", "experience-seeking"],
+    hint: "Picture what a person with a high score would find hard to put up with.",
+    explanation: "People high in boredom susceptibility dislike repetition. An item about how a person reacts to days that never change gets at this directly.",
+    feedback: [
+      "Correct: this item is about disliking routine and repetition.",
+      "This item measures thrill or adventure seeking, the desire for risky physical activities.",
+      "This item measures disinhibition, the desire to let go of restraint in social settings.",
+      "This item measures experience seeking, the desire for new sensations and ideas."
+    ]
+  },
+  {
+    id: "q-belongingness-1",
+    status: "draft",
+    term: "belongingness",
+    ced: ["4.6.B"], groups: ["motivation"],
+    difficulty: 2,
+    stem: "Selam just moved to a new town. She finds chess dull, but she joins the chess club, stays late to talk with the other members, and is delighted when they start saving her a seat at lunch. What most likely motivated Selam to join?",
+    choices: ["Intrinsic motivation to play chess", "Experience seeking", "Belongingness", "An approach-avoidance conflict"],
+    answer: 2,
+    choiceRefs: ["intrinsic-motivation", "experience-seeking", "belongingness", "approach-avoidance-conflict"],
+    hint: "Notice which part of the club makes her happy.",
+    explanation: "Selam doesn't care for chess itself. Staying to talk and having a seat saved for her show that she was looking for close relationships.",
+    feedback: [
+      "Intrinsic motivation would mean that she plays because she enjoys chess, but she finds it dull.",
+      "Experience seeking is wanting new sensations and ideas. Selam values the company, not the newness of the game.",
+      "Correct: she wants friends, and the club is a way to form lasting ties with people in her new town.",
+      "This is having mixed feelings about one option. Selam isn't torn; she joins and is glad she did."
+    ]
+  },
+  // emotion
+  {
+    id: "q-emotion-1",
+    status: "draft",
+    term: "emotion",
+    ced: ["4.7.A.1"], groups: ["emotion"],
+    difficulty: 3,
+    stem: "While volunteers watch a film, Dr. Tesfaye records their heart rates and videotapes their faces. A colleague says that she is missing one part of emotion. Which addition would fill the gap?",
+    choices: [
+      "Measuring how much their palms sweat",
+      "Asking what they were feeling and why",
+      "Counting how often they smile or frown",
+      "Testing how much of the plot they recall"
+    ],
+    answer: 1,
+    choiceRefs: [null, "emotion", null, null],
+    hint: "Sort her two measures into the parts of emotion they cover, and see what is left.",
+    explanation: "Emotion involves changes in the body, expressive behavior, and a cognitive experience. Heart rate covers the first and the videos cover the second, so she still needs to learn how people interpreted their feelings.",
+    feedback: [
+      "Sweating is a change in the body. Her heart rate records already cover the physiological part.",
+      "Correct: how people interpret what they feel is the cognitive part of emotion, which neither of her measures captures.",
+      "Smiles and frowns are expressive behavior, which her videos of their faces already capture.",
+      "Remembering a plot is a matter of memory, not a part of emotion."
+    ]
+  },
+  {
+    id: "q-affect-1",
+    status: "draft",
+    term: "affect",
+    ced: ["4.7.A.1"], groups: ["emotion"],
+    difficulty: 1,
+    stem: "After meeting with Oren, a counselor writes in her notes, \"Affect: sad.\" Which of the following is she most likely describing?",
+    choices: [
+      "Oren could not recall what he did last weekend.",
+      "Oren carefully compared two plans for the summer.",
+      "Oren spoke softly and teared up several times.",
+      "Oren said that he goes to bed at the same time each night."
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "affect", null],
+    hint: "Recall the everyday word that psychologists often use in place of \"affect.\"",
+    explanation: "Affect is the experience or outward expression of feelings. Oren's tears and soft voice are what would lead the counselor to describe his affect as sad.",
+    feedback: [
+      "This is about Oren's memory. It says nothing about his feelings.",
+      "This is reasoning, which psychologists distinguish from affect.",
+      "Correct: tears and a soft voice are outward signs of what Oren was feeling.",
+      "This is a fact about Oren's habits, not a sign of what he was feeling."
+    ]
+  },
+  {
+    id: "q-cognitive-label-1",
+    status: "draft",
+    term: "cognitive-label",
+    ced: ["4.7.A.1"], groups: ["emotion"],
+    difficulty: 3,
+    stem: "Without knowing it, Samir and Vanya both drink very strong coffee, and soon their hearts are pounding. Samir, who is joking with friends, decides that he must be happy. Vanya, who is waiting for a grade, decides that she must be worried. Which of the following best explains why they feel different emotions?",
+    choices: [
+      "They come from cultures with different display rules.",
+      "They gave the same arousal different cognitive labels.",
+      "They got different feedback from their facial expressions.",
+      "They are in different phases of the general adaptation syndrome."
+    ],
+    answer: 1,
+    choiceRefs: ["display-rules", "cognitive-label", "facial-feedback-hypothesis", "general-adaptation-syndrome"],
+    hint: "Their bodies are reacting the same way, so look for what differs.",
+    explanation: "The coffee caused the same pounding heart in both of them. Samir explained his as happiness and Vanya explained hers as worry, and those explanations shaped the emotions.",
+    feedback: [
+      "Display rules are norms for showing emotion. Samir and Vanya differ in what they feel, not in what they may show.",
+      "Correct: each used the situation to explain a pounding heart, and the explanations led to different emotions.",
+      "The facial-feedback hypothesis says expressions can influence feelings. The story mentions their thoughts, not their faces.",
+      "These phases describe how the body responds to ongoing stress. Here, coffee set off the same reaction in both bodies."
+    ]
+  },
+  {
+    id: "q-facial-feedback-hypothesis-1",
+    status: "draft",
+    term: "facial-feedback-hypothesis",
+    ced: ["4.7.A.1", "0.2"], groups: ["emotion", "research-methods"],
+    difficulty: 5,
+    stem: "Dr. Udall randomly assigned 300 people to copy one of three facial expressions while they watched the same cartoon. Then they rated how amused they felt, from 0 to 10. The average ratings were:\nSmile: 6.1\nNeutral face: 6.0\nFrown: 6.1\nWhat do these results mean for the facial-feedback hypothesis?",
+    choices: [
+      "They fail to support it, because the people were told which expression to make.",
+      "They support it, because the people who smiled were more amused than those with a neutral face.",
+      "They support it, because people in all three groups were amused while they moved their faces.",
+      "They fail to support it, because people's expressions made almost no difference to how they felt."
+    ],
+    answer: 3,
+    choiceRefs: [null, null, null, "facial-feedback-hypothesis"],
+    hint: "First decide what the ratings should look like if the hypothesis is right.",
+    explanation: "If expressions influence emotion, smiling should have led to more amusement than frowning. The averages were almost the same, so this study doesn't support the hypothesis. Other studies have had different results, and the evidence is mixed.",
+    feedback: [
+      "Posed expressions are a fair test. The hypothesis says that making an expression can influence feelings, whatever the reason for making it.",
+      "The difference is only 0.1 on a 10-point scale, and people who frowned were just as amused as those who smiled.",
+      "The cartoon can explain why everyone was amused. The hypothesis needs feelings to differ from one expression to another.",
+      "Correct: the hypothesis predicts more amusement with a smile than with a frown, but both averaged 6.1."
+    ]
+  },
+  {
+    id: "q-cognitive-appraisal-1",
+    status: "draft",
+    term: "cognitive-appraisal",
+    ced: ["4.7.A.1"], groups: ["emotion"],
+    difficulty: 3,
+    stem: "Perla and her brother learn that their school is closing and they will transfer in the fall. Perla sees it as a chance to start fresh and feels hopeful. Her brother sees it as losing everything he has worked for and feels miserable. Their different emotions are best explained by differences in",
+    choices: ["display rules", "facial feedback", "cognitive appraisal", "the elicitor"],
+    answer: 2,
+    choiceRefs: ["display-rules", "facial-feedback-hypothesis", "cognitive-appraisal", "elicitor"],
+    hint: "The news was the same for both of them, so ask what each one made of it.",
+    explanation: "The same news reached both of them. Perla judged it as an opportunity and her brother judged it as a loss, and those judgments shaped how each one felt.",
+    feedback: [
+      "Display rules are norms for how to show emotion. Perla and her brother differ in what they feel.",
+      "Facial feedback is the idea that expressions can influence feelings. Nothing is said about their expressions.",
+      "Correct: each judged what the closing meant for them, and the judgments led to different feelings.",
+      "An elicitor is the event that sets off an emotion. The event was the same for both of them, the school's closing."
+    ]
+  },
+  {
+    id: "q-broaden-and-build-theory-1",
+    status: "draft",
+    term: "broaden-and-build-theory",
+    ced: ["4.7.A.2"], groups: ["emotion"],
+    difficulty: 4,
+    stem: "Dr. Villanueva showed each of three groups a different film clip: a joyful one, a frightening one, or a neutral one. Then everyone listed all the things they felt like doing right then. Based on the graph and the broaden-and-build theory, which clip did each group most likely see?",
+    figure: {
+      type: "bar",
+      title: "Things people felt like doing",
+      alt: "Bar graph of the average number of things listed. Group 1 listed 9, Group 2 listed 14, and Group 3 listed 5.",
+      x: { label: "Group" },
+      y: { label: "Average number listed", min: 0, max: 16, step: 4 },
+      categories: ["Group 1", "Group 2", "Group 3"],
+      series: [
+        { name: "Things listed", values: [9, 14, 5] }
+      ],
+      showValues: true
+    },
+    choices: [
+      "Group 1: neutral; Group 2: joyful; Group 3: frightening",
+      "Group 1: joyful; Group 2: neutral; Group 3: frightening",
+      "Group 1: neutral; Group 2: frightening; Group 3: joyful",
+      "Group 1: frightening; Group 2: joyful; Group 3: neutral"
+    ],
+    answer: 0,
+    choiceRefs: ["broaden-and-build-theory", null, null, null],
+    hint: "Decide what the theory says joy and fear each do to the range of ideas people have.",
+    explanation: "The theory says that positive emotions widen awareness and encourage new actions, while negative emotions narrow them. The longest list (14) fits joy, the shortest (5) fits fear, and the one in the middle (9) fits the neutral clip.",
+    feedback: [
+      "Correct: joy should open up the most ideas (14) and fear the fewest (5), with the neutral clip in between (9).",
+      "Fear does fit the shortest list, but joy should give more ideas than a neutral clip. Group 1 listed 9 and Group 2 listed 14.",
+      "This is backward. Fear tends to narrow thinking, so it wouldn't lead to the longest list, 14.",
+      "Joy does fit the longest list, but fear should give fewer ideas than a neutral clip. Group 1 listed 9 and Group 3 listed 5."
+    ]
+  },
+  {
+    id: "q-universal-emotions-1",
+    status: "draft",
+    term: "universal-emotions",
+    ced: ["4.7.B.1", "0.2"], groups: ["emotion", "research-methods"],
+    difficulty: 5,
+    stem: "Dr. Waweru wants to know whether the facial expression of fear is universal. Which of the following findings would be the strongest evidence that it is?",
+    choices: [
+      "People in the capital cities of 20 countries recognize fear in photos of famous film actors.",
+      "People in 20 countries say that they have felt fear at some point in the past year.",
+      "People in one isolated community all recognize fear in photos of their own neighbors' faces.",
+      "People in isolated communities on three continents recognize fear in photos of people from the other two."
+    ],
+    answer: 3,
+    choiceRefs: [null, null, null, "universal-emotions"],
+    hint: "For each finding, look for another way that people could have come to agree.",
+    explanation: "To suggest that an expression is universal, people from different cultures must recognize it without having learned it from one another. Isolated communities on different continents meet both conditions. Actual research on this question has had mixed results.",
+    feedback: [
+      "Twenty countries is a wide range, but city residents may all have learned these expressions from the same films.",
+      "This suggests that feeling fear is common everywhere. It doesn't show that people express it with the same face.",
+      "Isolation helps, but one community agreeing about its own members shows only that they share an expression within that culture.",
+      "Correct: groups with little contact are unlikely to have learned the expression from one another, so agreement points to something shared."
+    ]
+  },
+  {
+    id: "q-display-rules-1",
+    status: "draft",
+    term: "display-rules",
+    ced: ["4.7.B.2"], groups: ["emotion"],
+    difficulty: 3,
+    stem: "When her team wins the finals, Nayeli is as thrilled as her teammates, who are jumping and screaming. In her family, though, people believe that celebrating in front of the losing side is disrespectful, so she keeps a calm face until she gets home. Nayeli's calm face is best explained by",
+    choices: ["a different elicitor", "her cognitive appraisal of the win", "display rules", "the facial-feedback hypothesis"],
+    answer: 2,
+    choiceRefs: ["elicitor", "cognitive-appraisal", "display-rules", "facial-feedback-hypothesis"],
+    hint: "Separate what she feels from what she lets others see.",
+    explanation: "Nayeli feels the same joy as her teammates, but her family has taught her not to show it in front of the other team. She waits until a time and place where showing it is acceptable.",
+    feedback: [
+      "An elicitor is what sets off an emotion. The win thrilled Nayeli just as it thrilled her teammates.",
+      "Appraisal is judging what an event means, which shapes what a person feels. Nayeli feels the same thrill as her teammates.",
+      "Correct: she follows a norm she learned about when and where it is acceptable to show joy.",
+      "This is the idea that expressions can influence feelings. Nayeli's face stays calm, but she still feels thrilled."
+    ]
+  },
+  {
+    id: "q-elicitor-1",
+    status: "draft",
+    term: "elicitor",
+    ced: ["4.7.B.2"], groups: ["emotion"],
+    difficulty: 4,
+    stem: "Dr. Yazzie compares emotions in two cultures. Which of the following findings shows a difference in elicitors rather than in display rules?",
+    choices: [
+      "Winning a prize makes people proud in both cultures, but only people in Culture 1 let it show.",
+      "Adults in Culture 1 are expected to hide their anger at work, but adults in Culture 2 are not.",
+      "Crying at a funeral is thought proper for everyone in Culture 1 but only for children in Culture 2.",
+      "Being praised in front of others makes people proud in Culture 1 and embarrassed in Culture 2."
+    ],
+    answer: 3,
+    choiceRefs: ["display-rules", "display-rules", "display-rules", "elicitor"],
+    hint: "Look for the finding in which people feel different things, not just show different things.",
+    explanation: "An elicitor is what triggers an emotion. Public praise triggers pride in one culture and embarrassment in the other, while the other findings are about what people are allowed to show.",
+    feedback: [
+      "The event sets off the same emotion in both places. What differs is whether people may show it, which is a display rule.",
+      "An expectation about hiding an emotion is a display rule. The finding doesn't say what makes people angry.",
+      "A norm about who may show sadness is a display rule. Funerals may bring on the same sadness in both cultures.",
+      "Correct: the same event sets off a different emotion in each culture."
+    ]
+  },
+  // stress
+  {
+    id: "q-health-psychology-1",
+    status: "draft",
+    term: "health-psychology",
+    ced: ["5.1.A"], groups: ["stress"],
+    difficulty: 1,
+    stem: "Which of the following questions would a researcher in health psychology be most likely to study?",
+    choices: [
+      "Do toddlers learn nouns before they learn verbs?",
+      "Do people with close friends recover faster from surgery?",
+      "Do people recall more from the start of a list than from the middle?",
+      "Do people change their answers to match those of a group?"
+    ],
+    answer: 1,
+    choiceRefs: [null, "health-psychology", null, null],
+    hint: "Compare what each researcher would be measuring.",
+    explanation: "Health psychology studies how psychological, behavioral, and social factors affect the body's health. Only the question about surgery links a social factor to a physical outcome.",
+    feedback: [
+      "How children pick up language is a question for developmental psychology. It isn't about physical health.",
+      "Correct: this asks how a social factor, friendship, affects physical recovery.",
+      "This is a question about memory, which cognitive psychologists study. It isn't about illness or wellness.",
+      "This is a question about conformity, which social psychologists study. It has no link to physical health."
+    ]
+  },
+  {
+    id: "q-stress-1",
+    status: "draft",
+    term: "stress",
+    ced: ["5.1.B.1"], groups: ["stress"],
+    difficulty: 2,
+    stem: "Zora gets a letter saying that her rent will go up by $200 a month. She works out that her paycheck won't cover it, and for days her jaw is tight and she can't concentrate. Which part of this situation is Zora's stress, rather than the stressor?",
+    choices: ["Her worry and her tight jaw", "The $200 rent increase", "The letter from the landlord", "The size of her paycheck"],
+    answer: 0,
+    choiceRefs: ["stress", "stressor", "stressor", null],
+    hint: "Separate what happened to Zora from how she reacted.",
+    explanation: "Stress is the process of judging and responding to a threatening event. Zora sees that she can't afford the new rent, and she responds with worry and tense muscles.",
+    feedback: [
+      "Correct: stress is her response, both in her mind and in her body, to the rent increase.",
+      "The increase is the event that Zora is responding to, which makes it the stressor.",
+      "The letter brings the bad news from outside. It is part of the stressor, not part of her response.",
+      "Her paycheck is one reason the increase is a problem, but it isn't her response to it."
+    ]
+  },
+  {
+    id: "q-hypertension-1",
+    status: "draft",
+    term: "hypertension",
+    ced: ["5.1.B.1", "0.5"], groups: ["stress", "statistics"],
+    difficulty: 5,
+    stem: "Dr. Zhao followed 2,000 bus drivers for 10 years. At the start, all of them had normal blood pressure, and each one rated how stressful the job was. By the end, drivers who had reported more job stress were more likely to have hypertension. They were also more likely to smoke. Which conclusion is best supported?",
+    choices: [
+      "Stress caused the hypertension, since the drivers' blood pressure was normal at first.",
+      "Stress has no part in hypertension, since the drivers with more stress also smoked more.",
+      "Hypertension probably caused the stress, since the two were found in the same drivers.",
+      "Stress may contribute to hypertension, but smoking could explain part of the link."
+    ],
+    answer: 3,
+    choiceRefs: ["hypertension", "hypertension", "hypertension", "hypertension"],
+    hint: "Ask what the normal readings at the start rule out, and what the smoking leaves open.",
+    explanation: "The drivers with more job stress had more high blood pressure later, which fits the idea that stress is a factor. Because they also smoked more, the study can't show how much of the difference is due to stress.",
+    feedback: [
+      "Normal readings at the start show that the stress wasn't a result of hypertension. They don't rule out smoking as a cause.",
+      "Smoking may account for some of the link, but nothing here shows that it accounts for all of it.",
+      "All of the drivers had normal blood pressure at the start, so hypertension came later and can't explain the stress.",
+      "Correct: long-term stress is one factor linked to high blood pressure, and smoking is a third variable here."
+    ]
+  },
+  {
+    id: "q-immune-suppression-1",
+    status: "draft",
+    term: "immune-suppression",
+    ced: ["5.1.B.1"], groups: ["stress"],
+    difficulty: 2,
+    stem: "Dr. Nazari gave a flu shot to two groups of healthy adults. One group had spent the past year under heavy stress, caring for a sick relative. A month later, that group's bodies had made far fewer of the cells and proteins that fight the flu than the other group's had. This finding best illustrates",
+    choices: ["immune suppression", "hypertension", "the alarm reaction phase", "eustress"],
+    answer: 0,
+    choiceRefs: ["immune-suppression", "hypertension", "alarm-reaction-phase", "eustress"],
+    hint: "Think about the job of the cells and proteins that Dr. Nazari measured.",
+    explanation: "The cells and proteins that fight the flu are part of the body's defenses against disease. Making fewer of them after a year of stress shows that those defenses were weakened.",
+    feedback: [
+      "Correct: after long-term stress, the caregivers' bodies mounted a weaker defense against the virus.",
+      "Hypertension is high blood pressure. Stress can contribute to it, but Dr. Nazari measured the body's defenses against the flu.",
+      "The alarm reaction is the first burst of arousal when a stressor appears. The caregivers had been under stress for a year.",
+      "Eustress is stress that feels motivating. The finding is about how long-term strain affected the body's defenses."
+    ]
+  },
+  {
+    id: "q-stressor-1",
+    status: "draft",
+    term: "stressor",
+    ced: ["5.1.B.2"], groups: ["stress"],
+    difficulty: 3,
+    stem: "Rafi has been tense and tired for months. When his doctor asks about stressors, Rafi says, \"I don't have any. Nothing terrible has happened. It's just the late bus, my noisy neighbors, and my locker that never opens.\" What is wrong with Rafi's reasoning?",
+    choices: [
+      "His tension and tiredness are the stressors, not the events.",
+      "An event is a stressor only if it motivates a person to act.",
+      "Small daily hassles are stressors, too, and they can add up.",
+      "Traumatic events are not stressors, because they cause a disorder."
+    ],
+    answer: 2,
+    choiceRefs: ["stress", "eustress", "stressor", null],
+    hint: "Reread the list that Rafi calls \"just.\"",
+    explanation: "Rafi assumes that only a terrible event counts. Stressors range from traumatic events to everyday annoyances, and months of late buses and noise can leave a person tense and tired.",
+    feedback: [
+      "This reverses the two. Tension and tiredness are his stress response, and the stressors are the events that bring it on.",
+      "Stress that motivates is eustress. Stressors can also wear people down, as these seem to have done.",
+      "Correct: the bus, the neighbors, and the locker are minor events that can build up to cause stress.",
+      "Traumatic events are stressors, though most people who go through one don't develop a disorder. Rafi also hasn't described a trauma."
+    ]
+  },
+  {
+    id: "q-eustress-1",
+    status: "draft",
+    term: "eustress",
+    ced: ["5.1.B.2"], groups: ["stress"],
+    difficulty: 1,
+    stem: "Paz opens his own food truck in two weeks. His stomach flutters whenever he thinks about it, but he wakes up eager, tests new recipes every day, and feels ready to take it on. Paz is experiencing",
+    choices: ["eustress", "distress", "the exhaustion phase", "immune suppression"],
+    answer: 0,
+    choiceRefs: ["eustress", "distress-stress", "exhaustion-phase", "immune-suppression"],
+    hint: "Look at what the pressure is doing to his energy.",
+    explanation: "Opening a business is a challenge, and Paz's fluttering stomach shows that he feels it. The feeling motivates him, which is what makes it the positive kind of stress.",
+    feedback: [
+      "Correct: the pressure feels positive and pushes him to prepare.",
+      "Distress is stress that feels negative and wears a person down. Paz feels eager and energized.",
+      "The exhaustion phase comes when the body's resources are spent. Paz is full of energy.",
+      "Immune suppression is a weakening of the body's defenses against disease. Nothing suggests that Paz is getting sick."
+    ]
+  },
+  {
+    id: "q-distress-stress-1",
+    status: "draft",
+    term: "distress-stress",
+    ced: ["5.1.B.2"], groups: ["stress"],
+    difficulty: 3,
+    stem: "Dr. Pereira asked four interns to rate the same big project from 0 to 10:\nIntern A: stressful 8, motivating 9, draining 2\nIntern B: stressful 8, motivating 1, draining 9\nIntern C: stressful 1, motivating 8, draining 1\nIntern D: stressful 1, motivating 2, draining 8\nWhich intern's ratings best show distress?",
+    choices: ["Intern A", "Intern B", "Intern C", "Intern D"],
+    answer: 1,
+    choiceRefs: ["eustress", "distress-stress", null, null],
+    shuffle: false,
+    hint: "Two conditions have to be met, so check more than one rating for each intern.",
+    explanation: "Distress is stress that wears a person down instead of motivating. Only Intern B rates the project as very stressful, very draining, and hardly motivating.",
+    feedback: [
+      "Intern A finds the project just as stressful as Intern B does, but motivating (9). That is eustress.",
+      "Correct: Intern B is under a lot of stress (8), and it is draining (9) rather than motivating (1).",
+      "Intern C is motivated (8) but feels almost no stress (1), so this is neither distress nor eustress.",
+      "Intern D feels drained (8), but not from stress, which is rated only 1. The project may just be dull or tiring."
+    ]
+  },
+  {
+    id: "q-general-adaptation-syndrome-1",
+    status: "draft",
+    term: "general-adaptation-syndrome",
+    ced: ["5.1.C.1", "0.2"], groups: ["stress", "research-methods"],
+    difficulty: 4,
+    stem: "Dr. Quiroga is tracking illness in accountants, who work long hours under pressure during a three-month tax season. In past years, they kept up their pace until the last day and then felt drained. Based on the general adaptation syndrome, when should she expect them to get sick most often?",
+    choices: [
+      "In the month before the season starts",
+      "In the first few days of the season",
+      "In the middle weeks of the season",
+      "In the two weeks after the season ends"
+    ],
+    answer: 3,
+    choiceRefs: [null, "alarm-reaction-phase", "resistance-phase", "general-adaptation-syndrome"],
+    shuffle: false,
+    hint: "Match each time period to a phase, and then recall which phase carries the most risk.",
+    explanation: "The syndrome moves from alarm to resistance to exhaustion. Exhaustion comes when the stress lets up or the body's resources are spent, and it is when people are most open to illness, so she should look just after the season.",
+    feedback: [
+      "The syndrome describes the body's response to a stressor. Before the season, the accountants haven't met it yet.",
+      "The first days bring the alarm reaction, when the body gears up to respond. The risk of illness is greatest later.",
+      "In the middle weeks, the body is in resistance, using its resources to keep going. The greatest risk comes once those are spent.",
+      "Correct: once the stressor ends, the body enters exhaustion, when people are most likely to get sick."
+    ]
+  },
+  {
+    id: "q-alarm-reaction-phase-1",
+    status: "draft",
+    term: "alarm-reaction-phase",
+    ced: ["5.1.C.1"], groups: ["stress"],
+    difficulty: 2,
+    stem: "Zanele opens an email and learns that her company will close in three months. Her heart jumps, her hands go cold, and for a few minutes she can hardly speak. Which of the following best describes what Zanele is going through?",
+    choices: ["Alarm reaction phase", "Resistance phase", "Exhaustion phase", "Emotion-focused coping"],
+    answer: 0,
+    choiceRefs: ["alarm-reaction-phase", "resistance-phase", "exhaustion-phase", "emotion-focused-coping"],
+    hint: "Pay attention to how long ago she got the news.",
+    explanation: "A pounding heart and cold hands within minutes of bad news are the body's first emergency response. That response marks the start of the general adaptation syndrome.",
+    feedback: [
+      "Correct: she has just met the stressor, and her body is reacting with a sudden burst of arousal.",
+      "In the resistance phase, the body keeps working to cope with a stressor that goes on. Zanele heard the news only minutes ago.",
+      "The exhaustion phase comes last, when the stressor ends or the body's resources are spent. Zanele's stress has just begun.",
+      "Emotion-focused coping is managing feelings about a stressor, as by taking a walk to calm down. Zanele hasn't started to cope yet."
+    ]
+  },
+  {
+    id: "q-resistance-phase-1",
+    status: "draft",
+    term: "resistance-phase",
+    ced: ["5.1.C.1"], groups: ["stress"],
+    difficulty: 3,
+    stem: "Safiya's mother has been in the hospital for six weeks. Safiya is still keyed up and sleeps lightly, but she is keeping up with school, making dinner for her brothers, and visiting every evening. She hasn't been sick. Which of the following best describes Safiya right now?",
+    choices: ["Exhaustion phase", "Alarm reaction phase", "Immune suppression", "Resistance phase"],
+    answer: 3,
+    choiceRefs: ["exhaustion-phase", "alarm-reaction-phase", "immune-suppression", "resistance-phase"],
+    hint: "Think about how long the stress has lasted and how well she is holding up.",
+    explanation: "The stressor is still there, and Safiya is still keyed up, but she is managing. Coping with a continuing stressor while the body stays aroused is the middle of the general adaptation syndrome.",
+    feedback: [
+      "In exhaustion, resources are spent and illness is most likely. Safiya is still keeping up with everything and is healthy.",
+      "The alarm reaction is the first jolt when a stressor appears. Safiya has been dealing with this one for six weeks.",
+      "This is a weakening of the body's defenses against disease. Safiya hasn't been sick.",
+      "Correct: weeks into the stress, her body is still aroused and is using its resources to keep going."
+    ]
+  },
+  {
+    id: "q-fight-flight-freeze-response-1",
+    status: "draft",
+    term: "fight-flight-freeze-response",
+    ced: ["5.1.C.1"], groups: ["stress"],
+    difficulty: 1,
+    stem: "Ugo is alone in a stockroom when a shelf crashes down behind him. Before he has time to think, his heart is racing, his muscles are tense, and he is standing completely still. Ugo's reaction is best described as",
+    choices: ["a tend-and-befriend response", "a fight-flight-freeze response", "problem-focused coping", "the exhaustion phase"],
+    answer: 1,
+    choiceRefs: ["tend-and-befriend-theory", "fight-flight-freeze-response", "problem-focused-coping", "exhaustion-phase"],
+    hint: "His body acted before his mind did.",
+    explanation: "A sudden threat set off a racing heart and tense muscles without any thought. This automatic emergency response can lead a person to confront the threat, run from it, or go still, as Ugo did.",
+    feedback: [
+      "Tending and befriending means caring for people and seeking connection under stress. Ugo is alone and standing still.",
+      "Correct: his body reacted automatically to a sudden threat, and he froze.",
+      "Problem-focused coping is working on solutions to the cause of stress. Ugo reacted before he could think.",
+      "The exhaustion phase comes after long stress, when resources are spent. This danger has only just appeared."
+    ]
+  },
+  {
+    id: "q-exhaustion-phase-1",
+    status: "draft",
+    term: "exhaustion-phase",
+    ced: ["5.1.C.1"], groups: ["stress"],
+    difficulty: 3,
+    stem: "Sunniva has worked double shifts for four months to pay a debt. Which of the following would best show that she has moved from the resistance phase to the exhaustion phase?",
+    choices: [
+      "She is tense all day but still gets everything done and feels healthy.",
+      "Her heart starts to pound when her boss first tells her about the shifts.",
+      "She can barely get through a shift and catches one cold after another.",
+      "She asks the lender for smaller payments so that she can work less."
+    ],
+    answer: 2,
+    choiceRefs: ["resistance-phase", "alarm-reaction-phase", "exhaustion-phase", "problem-focused-coping"],
+    hint: "Ask what happens when a body has been using its resources for too long.",
+    explanation: "In the resistance phase, the body uses its resources to keep coping. When those run out, a person is worn down and most likely to get sick, as Sunniva would be with cold after cold.",
+    feedback: [
+      "Staying aroused while still coping is what happens in the resistance phase, so this would show no change.",
+      "A pounding heart at the first news of a stressor is the alarm reaction, which comes before resistance.",
+      "Correct: her resources are spent and she keeps getting sick, two signs of the last phase.",
+      "Changing the cause of the stress is problem-focused coping. It is a strategy, not a sign of which phase her body is in."
+    ]
+  },
+  {
+    id: "q-tend-and-befriend-theory-1",
+    status: "draft",
+    term: "tend-and-befriend-theory",
+    ced: ["5.1.C.2", "0.2"], groups: ["stress", "research-methods"],
+    difficulty: 4,
+    stem: "Dr. Stavros asked 400 adults what they did in the hours after a strong earthquake. Which of the following results would best fit the tend-and-befriend theory?",
+    choices: [
+      "Every woman gathered with relatives, and none of the men contacted anyone.",
+      "Many people, more of them women than men, checked on neighbors and gathered with relatives.",
+      "Most women and men stood still or ran outside while their hearts pounded.",
+      "Many people, more of them men than women, went right to work repairing the damage."
+    ],
+    answer: 1,
+    choiceRefs: [null, "tend-and-befriend-theory", "fight-flight-freeze-response", "problem-focused-coping"],
+    hint: "The result has to fit both what the theory says people do and what it says about who does it.",
+    explanation: "The theory proposes that some people, mostly women, respond to stress by caring for others and seeking connection. Checking on neighbors and gathering with relatives fit, and \"more of them women\" matches the pattern without being all or nothing.",
+    feedback: [
+      "The theory says that this response occurs mostly in women. It doesn't say that all women or no men respond this way.",
+      "Correct: caring for others and seeking connection fit the theory, and so does the pattern of mostly women.",
+      "Going still or running from danger with a pounding heart is the fight-flight-freeze response.",
+      "Working on the damage is problem-focused coping. It doesn't involve caring for others or seeking connection."
+    ]
+  },
+  {
+    id: "q-problem-focused-coping-1",
+    status: "draft",
+    term: "problem-focused-coping",
+    ced: ["5.1.D.1"], groups: ["stress"],
+    difficulty: 2,
+    stem: "Omari's brother talks on the phone in their shared bedroom late every night, and Omari is stressed and short on sleep. Which of the following is the best example of problem-focused coping?",
+    choices: [
+      "Omari does slow breathing exercises whenever a phone call starts.",
+      "Omari reminds himself that the noise isn't worth getting angry about.",
+      "Omari talks with his brother until they agree on quiet hours.",
+      "Omari vents about the noise in a journal before he goes to bed."
+    ],
+    answer: 2,
+    choiceRefs: ["deep-breathing", "emotion-focused-coping", "problem-focused-coping", "emotion-focused-coping"],
+    hint: "Ask which action could change what happens in the bedroom at night.",
+    explanation: "Problem-focused coping treats stress as a problem to be solved. Agreeing on quiet hours changes the source of the stress, while the other actions change only how Omari feels.",
+    feedback: [
+      "Slow breathing calms Omari's reaction, but the calls go on. That is emotion-focused coping.",
+      "Changing how he feels about the noise is emotion-focused coping. The noise itself doesn't change.",
+      "Correct: he goes after the cause of his stress, the late calls, and works out a solution.",
+      "Writing out his feelings may bring relief, but it manages his emotions and leaves the cause in place."
+    ]
+  },
+  {
+    id: "q-emotion-focused-coping-1",
+    status: "draft",
+    term: "emotion-focused-coping",
+    ced: ["5.1.D.2"], groups: ["stress"],
+    difficulty: 3,
+    stem: "Warsame tried out for a play and won't hear the results for a week. He knows that nothing he does now can affect the decision. To settle his nerves, he shoots baskets, listens to calm music, and writes about how he feels. Warsame's strategies are examples of",
+    choices: ["problem-focused coping", "tend-and-befriend responses", "facial feedback", "emotion-focused coping"],
+    answer: 3,
+    choiceRefs: ["problem-focused-coping", "tend-and-befriend-theory", "facial-feedback-hypothesis", "emotion-focused-coping"],
+    hint: "Ask what each of his activities is meant to change.",
+    explanation: "The wait is out of Warsame's control. Basketball, music, and writing leave the situation as it is and help him manage his nerves.",
+    feedback: [
+      "Problem-focused coping would change the cause of his stress. Warsame can't affect the decision, and he isn't trying to.",
+      "Tending and befriending involves caring for people and seeking connection. Warsame does these things on his own to calm himself.",
+      "Facial feedback is the idea that expressions can influence feelings. Nothing Warsame does involves his facial expressions.",
+      "Correct: he can't change the situation, so he works on his feelings about it."
+    ]
+  },
+  {
+    id: "q-meditation-1",
+    status: "draft",
+    term: "meditation",
+    ced: ["5.1.D.2", "0.3"], groups: ["stress", "experimental-design"],
+    difficulty: 2,
+    stem: "Dr. Wozniak is testing whether meditation reduces stress in new teachers. What should the teachers in the experimental group do for 10 minutes a day?",
+    choices: [
+      "Watch a screen that shows their heart rate and try to lower it",
+      "Sit quietly and notice their thoughts without judging them",
+      "List the causes of their stress and a solution for each",
+      "Go on with their usual routine and add nothing new"
+    ],
+    answer: 1,
+    choiceRefs: ["biofeedback", "meditation", "problem-focused-coping", "control-group"],
+    hint: "The experimental group gets the treatment, so picture what the treatment looks like.",
+    explanation: "In an experiment, the experimental group receives the treatment, which here is meditation. Sitting and calmly observing one's thoughts is a form of it.",
+    feedback: [
+      "Using live information about the body to learn to control it is biofeedback, a different technique.",
+      "Correct: calmly observing one's own thoughts is a common form of meditation, the treatment being tested.",
+      "Working out solutions is problem-focused coping. It aims to change the stressors, not to calm the mind.",
+      "This describes a control group. The experimental group has to receive the treatment."
+    ]
+  },
+  {
+    id: "q-deep-breathing-1",
+    status: "draft",
+    term: "deep-breathing",
+    ced: ["5.1.D.2"], groups: ["stress"],
+    difficulty: 2,
+    stem: "Xiu's heart is racing before her driving test, so she spends two minutes on deep breathing. The test is just as hard as before, but she feels less stressed. Which of the following best explains why deep breathing helped?",
+    choices: [
+      "It removed the stressor that was causing her stress.",
+      "It raised her arousal to the level that hard tasks need.",
+      "It set off her fight-flight-freeze response.",
+      "It calmed her body's reaction to the stressor."
+    ],
+    answer: 3,
+    choiceRefs: ["problem-focused-coping", "yerkes-dodson-law", "fight-flight-freeze-response", "deep-breathing"],
+    hint: "The test didn't change, so think about what did.",
+    explanation: "Xiu's racing heart was part of her stress response. Slow, full breaths quiet that response, which is why she felt better although the test was no easier.",
+    feedback: [
+      "The stressor is the test, and she still has to take it. Changing the cause would be problem-focused coping.",
+      "Deep breathing lowers arousal rather than raising it. Her heart was already racing.",
+      "That response speeds up the heart in an emergency. Deep breathing works against it.",
+      "Correct: slow, full breaths settle the body, even though the test itself stays the same."
+    ]
+  },
+  // positive-psychology
+  {
+    id: "q-positive-psychology-1",
+    status: "draft",
+    term: "positive-psychology",
+    ced: ["5.2.A.1"], groups: ["positive-psychology"],
+    difficulty: 2,
+    stem: "After a factory closes, one researcher studies why some workers became depressed. Dr. Zeller studies a different question: what helped other workers stay hopeful, support one another, and find meaning in new jobs. Dr. Zeller's question is most typical of which area of psychology?",
+    choices: ["Positive psychology", "Health psychology", "The psychodynamic perspective", "The biological perspective"],
+    answer: 0,
+    choiceRefs: ["positive-psychology", "health-psychology", "psychodynamic-perspective", "biological-perspective"],
+    hint: "One researcher asks what went wrong. Think about what the other asks.",
+    explanation: "Dr. Zeller wants to know what helped people do well in a hard time, not what made them ill. Finding the factors behind hope, resilience, and well-being is the aim of positive psychology.",
+    feedback: [
+      "Correct: Dr. Zeller looks for the strengths and conditions that help people do well.",
+      "Health psychology studies how psychological and social factors affect physical health. Dr. Zeller isn't studying illness or the body.",
+      "This perspective explains behavior through unconscious conflicts, often from childhood. Dr. Zeller asks about hope, support, and meaning.",
+      "This perspective explains behavior through the brain, genes, and hormones, none of which is part of Dr. Zeller's question."
+    ]
+  },
+  {
+    id: "q-well-being-1",
+    status: "draft",
+    term: "well-being",
+    ced: ["5.2.A.1", "0.2"], groups: ["positive-psychology", "research-methods"],
+    difficulty: 3,
+    stem: "To study well-being, Dr. Saldana asked 500 adults one question: \"How satisfied are you with your life?\" A reviewer says that this covers only part of well-being. Which addition would best fix the problem?",
+    choices: [
+      "Asking them the same question again a month later",
+      "Checking their physical and mental health",
+      "Asking how many stressful events they had this year",
+      "Testing what they know about healthy habits"
+    ],
+    answer: 1,
+    choiceRefs: ["test-retest-reliability", "well-being", "stressor", null],
+    hint: "Think about what a satisfied person could still be lacking.",
+    explanation: "Well-being is a broad state that includes physical and mental health along with happiness and satisfaction. Dr. Saldana measured satisfaction alone, so she most needs a measure of health.",
+    feedback: [
+      "Asking again would check whether the answers are consistent (test-retest reliability). It would still measure only satisfaction.",
+      "Correct: well-being includes good health as well as satisfaction, and her question covers only satisfaction.",
+      "This counts stressors. Two people with the same number of them can differ widely in well-being.",
+      "Knowing about healthy habits isn't the same as being well. This measures knowledge, not health or satisfaction."
+    ]
+  },
+  {
+    id: "q-resilience-1",
+    status: "draft",
+    term: "resilience",
+    ced: ["5.2.A.1"], groups: ["positive-psychology"],
+    difficulty: 3,
+    stem: "A fire destroyed the shop that Tomás's family had run for years. He was sad and distracted for several weeks. Then he returned to band practice, caught up on his schoolwork, and was soon doing as well as he had before the fire. He says he is \"the same old Tomás.\" Tomás best illustrates",
+    choices: ["posttraumatic growth", "eustress", "resilience", "learned helplessness"],
+    answer: 2,
+    choiceRefs: ["posttraumatic-growth", "eustress", "resilience", "learned-helplessness"],
+    hint: "Compare how he was doing before the fire with how he is doing now.",
+    explanation: "Tomás struggled at first and then recovered. Returning to his usual level after a hardship, with no sign of having changed because of it, is resilience.",
+    feedback: [
+      "Posttraumatic growth is a positive change that comes from the struggle, such as a new outlook. Tomás says he is the same as before.",
+      "Eustress is stress that feels positive and motivating. The fire left Tomás sad and distracted.",
+      "Correct: he went through a hardship, coped with it, and got back to how he was doing before.",
+      "Learned helplessness is giving up because nothing seems to help. Tomás went back to band and caught up on his work."
+    ]
+  },
+  {
+    id: "q-positive-emotions-1",
+    status: "draft",
+    term: "positive-emotions",
+    ced: ["5.2.A.1"], groups: ["positive-psychology"],
+    difficulty: 1,
+    stem: "Dr. Odom sends hotel workers a text message several times a day and asks them to reply with one word for how they are right then. Which pair of replies should Dr. Odom count as positive emotions?",
+    choices: ["\"Focused\" and \"busy\"", "\"Hopeful\" and \"content\"", "\"Fair\" and \"wise\"", "\"Nervous\" and \"annoyed\""],
+    answer: 1,
+    choiceRefs: [null, "positive-emotions", "virtue", null],
+    hint: "Check whether both words in a pair belong on a list with \"joyful.\"",
+    explanation: "Positive emotions are pleasant feelings. Hope and contentment fit, while the other pairs name unpleasant feelings or things that aren't feelings at all.",
+    feedback: [
+      "These words describe attention and activity. A person can be focused and busy without any pleasant feeling.",
+      "Correct: hope and contentment are both pleasant feelings.",
+      "Fairness and wisdom are qualities of character, or virtues, not feelings that come and go during a day.",
+      "These are emotions, but they are unpleasant ones."
+    ]
+  },
+  {
+    id: "q-gratitude-1",
+    status: "draft",
+    term: "gratitude",
+    ced: ["5.2.B.1"], groups: ["positive-psychology"],
+    difficulty: 4,
+    stem: "Dr. Sundaram randomly assigned adults to one of two writing tasks. Each week, one group wrote thank-you notes to people in their lives, and the other wrote about the weather. Based on the graph, which group most likely wrote the thank-you notes, and why?",
+    figure: {
+      type: "line",
+      title: "Subjective well-being over 8 weeks",
+      alt: "Line graph over 8 weeks. Both groups start at 5.8. Group X climbs to 7.3. Group Y stays between 5.7 and 5.9.",
+      x: { label: "Week", min: 0, max: 8, step: 2 },
+      y: { label: "Average rating (0 to 10)", min: 0, max: 10, step: 2 },
+      series: [
+        { name: "Group X", points: [[0, 5.8], [2, 6.3], [4, 6.9], [6, 7.2], [8, 7.3]] },
+        { name: "Group Y", points: [[0, 5.8], [2, 5.9], [4, 5.7], [6, 5.9], [8, 5.8]] }
+      ]
+    },
+    choices: [
+      "Group X, because expressing gratitude tends to raise subjective well-being",
+      "Group X, because meeting a weekly goal tends to raise subjective well-being",
+      "Group Y, because expressing gratitude tends to keep subjective well-being steady",
+      "Group Y, because focusing on others tends to take attention from one's own well-being"
+    ],
+    answer: 0,
+    choiceRefs: ["gratitude", null, null, null],
+    hint: "Think about what usually happens when people express thanks, and then find it on the graph.",
+    explanation: "Expressing gratitude tends to increase subjective well-being. Both groups started at 5.8 and had a weekly writing task, but only Group X climbed, to 7.3.",
+    feedback: [
+      "Correct: Group X rose from 5.8 to 7.3, the change that expressing gratitude tends to bring.",
+      "Group X did rise, but both groups had a weekly writing goal, and Group Y stayed at about 5.8.",
+      "Group Y did stay steady, at about 5.8, but expressing gratitude tends to raise subjective well-being.",
+      "Being thankful to others tends to make people feel better about their own lives, so it fits the line that rises."
+    ]
+  },
+  {
+    id: "q-positive-subjective-experiences-1",
+    status: "draft",
+    term: "positive-subjective-experiences",
+    ced: ["5.2.B.1", "5.2.B.3"], groups: ["positive-psychology"],
+    difficulty: 3,
+    stem: "After a long illness, Zofia feels deeply grateful to the nurses who cared for her. She has also come to value her friendships more than she ever did before. In positive psychology, her gratitude and her posttraumatic growth are both examples of",
+    choices: ["signature strengths", "positive objective experiences", "categories of virtues", "positive subjective experiences"],
+    answer: 3,
+    choiceRefs: ["signature-strengths", "positive-objective-experiences", "categories-of-virtues", "positive-subjective-experiences"],
+    hint: "Think about where both of these changes take place.",
+    explanation: "Zofia's thankfulness and her new view of her friendships are good inner experiences. Gratitude and posttraumatic growth are the main examples of positive subjective experiences.",
+    feedback: [
+      "Signature strengths are a person's most characteristic positive traits. Posttraumatic growth is a change that follows a struggle, not a trait.",
+      "This label is used for the happiness and subjective well-being that people report when they use their strengths or virtues.",
+      "The categories of virtues are six groups of character strengths, such as courage and justice. Posttraumatic growth isn't a character strength.",
+      "Correct: both are good feelings or inner changes that Zofia experiences for herself."
+    ]
+  },
+  {
+    id: "q-subjective-well-being-1",
+    status: "draft",
+    term: "subjective-well-being",
+    ced: ["5.2.B.2"], groups: ["positive-psychology"],
+    difficulty: 2,
+    stem: "Orion is healthy, has a well-paid job, and is admired by his friends, who all say that he has a great life. On a survey, though, Orion rates his satisfaction with his life as 3 out of 10 and says that he is rarely happy. Orion's answers show that he is low in",
+    choices: ["resilience", "subjective well-being", "extrinsic motivation", "signature strengths"],
+    answer: 1,
+    choiceRefs: ["resilience", "subjective-well-being", "extrinsic-motivation", "signature-strengths"],
+    hint: "Notice whose opinion of Orion's life the survey measures.",
+    explanation: "By outside measures, Orion's life looks good. His own ratings of his happiness and satisfaction are low, and those ratings are what matter here.",
+    feedback: [
+      "Resilience is coping with and recovering from hardship. The survey asks about satisfaction, and no hardship is described.",
+      "Correct: it depends on how Orion himself sees his life, not on how it looks to his friends.",
+      "Extrinsic motivation is acting for rewards or to avoid punishment. Orion's answers aren't about why he works.",
+      "Signature strengths are a person's most characteristic positive traits. Orion rated his life, not his traits."
+    ]
+  },
+  {
+    id: "q-signature-strengths-1",
+    status: "draft",
+    term: "signature-strengths",
+    ced: ["5.2.B.2"], groups: ["positive-psychology"],
+    difficulty: 3,
+    stem: "A survey shows that Xochitl's signature strengths are curiosity and kindness and that her lowest score is for self-control. She wants to be happier. Based on research on signature strengths, what should she try?",
+    choices: [
+      "Working mostly on her self-control until it catches up",
+      "Copying the strengths of the happiest person she knows",
+      "Paying herself a small reward for each strength she improves",
+      "Finding new ways to use her curiosity and kindness each day"
+    ],
+    answer: 3,
+    choiceRefs: [null, null, "incentive-theory", "signature-strengths"],
+    hint: "The word \"signature\" is a clue about which of her scores matter most.",
+    explanation: "Curiosity and kindness are the traits most typical of Xochitl. People who put their signature strengths to use report higher levels of happiness and subjective well-being.",
+    feedback: [
+      "This may be a useful goal, but the research is about using the strengths that are most typical of a person.",
+      "Signature strengths are a person's own most characteristic traits. Someone else's may not fit Xochitl.",
+      "Rewards are the focus of incentive theory. The research links happiness to using strengths, not to being paid for them.",
+      "Correct: people who use their most characteristic strengths tend to report more happiness."
+    ]
+  },
+  {
+    id: "q-virtue-1",
+    status: "draft",
+    term: "virtue",
+    ced: ["5.2.B.2"], groups: ["positive-psychology"],
+    difficulty: 2,
+    stem: "Valentina asks four relatives what they admire about her grandmother. Which answer describes a virtue?",
+    choices: [
+      "\"She can play any song on the piano after hearing it only once.\"",
+      "\"She is in a cheerful mood almost every time we visit her.\"",
+      "\"She is fair to everyone, even to people who have been rude to her.\"",
+      "\"She has more close friends than anyone else in the family.\""
+    ],
+    answer: 2,
+    choiceRefs: [null, "happiness", "virtue", null],
+    hint: "Ask which answer would fit on a list with courage and wisdom.",
+    explanation: "A virtue is a broad positive quality of character. Treating people fairly, even when it is hard, shows such a quality, while the other answers describe a talent, a mood, and a social life.",
+    feedback: [
+      "This is a talent. A virtue is a moral quality, such as courage or fairness.",
+      "A cheerful mood is a positive emotional state, or happiness. A virtue is a quality of character.",
+      "Correct: fairness is a positive quality of character that is valued across cultures and history.",
+      "Friendships can add to well-being, but having many friends isn't itself a quality of character."
+    ]
+  },
+  {
+    id: "q-positive-objective-experiences-1",
+    status: "draft",
+    term: "positive-objective-experiences",
+    ced: ["5.2.B.2", "0.3"], groups: ["positive-psychology", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Rourke randomly assigned office workers either to use one of their signature strengths in a new way each day or to keep a list of their daily tasks. Which measure should serve as the dependent variable if Dr. Rourke wants to know whether using strengths increases positive objective experiences?",
+    choices: [
+      "Workers' ratings of their happiness and subjective well-being",
+      "Workers' ratings of how grateful they feel to their coworkers",
+      "Whether workers used a strength or kept a list each day",
+      "The number of signature strengths that each worker has"
+    ],
+    answer: 0,
+    choiceRefs: ["positive-objective-experiences", "gratitude", "independent-variable", "signature-strengths"],
+    hint: "The answer must be an outcome, and it must belong to the right category of experiences.",
+    explanation: "The dependent variable is the outcome being measured. Happiness and subjective well-being are the positive objective experiences that people report more of when they use their signature strengths.",
+    feedback: [
+      "Correct: these are the main examples of positive objective experiences, and they are outcomes she can compare between groups.",
+      "This could be a dependent variable, but gratitude is a positive subjective experience, not an objective one.",
+      "This is the independent variable, what Dr. Rourke changes. The dependent variable is the outcome.",
+      "This describes the workers' traits. It isn't an experience that using a strength would be expected to increase."
+    ]
+  },
+  {
+    id: "q-happiness-1",
+    status: "draft",
+    term: "happiness",
+    ced: ["5.2.B.2"], groups: ["positive-psychology"],
+    difficulty: 1,
+    stem: "Nessa spends a slow Saturday gardening with her grandfather. When a friend calls and asks how she is, she says, \"Cheerful, and really content with my life these days.\" Nessa's answer best illustrates",
+    choices: ["resilience", "happiness", "eustress", "temperance"],
+    answer: 1,
+    choiceRefs: ["resilience", "happiness", "eustress", "categories-of-virtues"],
+    hint: "Focus on the two feelings she names.",
+    explanation: "Nessa says that she is cheerful and content with her life. She is describing a positive emotional state, not a strength or a response to stress.",
+    feedback: [
+      "Resilience is coping with and recovering from hardship. Nessa doesn't mention any difficulty.",
+      "Correct: she describes a positive state of joy and contentment.",
+      "Eustress is stress that feels motivating. Nessa's Saturday is relaxed, with no challenge to rise to.",
+      "Temperance is a category of virtues that is about self-restraint. Nessa is describing how she feels, not her character."
+    ]
+  },
+  {
+    id: "q-categories-of-virtues-1",
+    status: "draft",
+    term: "categories-of-virtues",
+    ced: ["5.2.B.2"], groups: ["positive-psychology"],
+    difficulty: 2,
+    stem: "As captain, Yael gives every player equal time in practice games. When two teammates argue, she hears both sides and applies the same rules to each of them. In the classification of character strengths, Yael's behavior best fits which category of virtues?",
+    choices: ["Temperance", "Transcendence", "Justice", "Courage"],
+    answer: 2,
+    choiceRefs: ["categories-of-virtues", "categories-of-virtues", "categories-of-virtues", "categories-of-virtues"],
+    hint: "Think of one word for giving everyone the same treatment.",
+    explanation: "Yael shares playing time equally and holds both teammates to the same rules. Fairness of this kind is at the heart of justice, one of the six categories of virtues.",
+    feedback: [
+      "Temperance is about self-restraint, such as controlling one's own impulses. Yael's actions are about treating others equally.",
+      "Transcendence is about connecting to something larger than oneself, as in awe or hope. Yael is dealing with everyday team matters.",
+      "Correct: equal time and the same rules for everyone show fairness, which belongs with justice.",
+      "Courage is about facing fear or opposition. Nothing suggests that Yael is afraid or that her actions are risky."
+    ]
+  },
+  {
+    id: "q-posttraumatic-growth-1",
+    status: "draft",
+    term: "posttraumatic-growth",
+    ced: ["5.2.B.3"], groups: ["positive-psychology", "dissociative-trauma-eating"],
+    difficulty: 3,
+    stem: "Two years after a flood, Dr. Usman interviewed people whose homes were damaged. Which person's comment best illustrates posttraumatic growth?",
+    choices: [
+      "\"It was awful for a few months, but we fixed the house, and I'm back to my old self now.\"",
+      "\"It was awful, and even now I feel my heart pound whenever I hear heavy rain at night.\"",
+      "\"It was awful, but getting through it taught me what matters, and I'm closer to my family now.\"",
+      "\"It was awful for the neighbors, but we lost very little, and life went on much as before.\""
+    ],
+    answer: 2,
+    choiceRefs: ["resilience", null, "posttraumatic-growth", null],
+    hint: "Compare each person's life before the flood with life now.",
+    explanation: "Posttraumatic growth is a positive psychological change that comes out of a struggle with trauma. Only this person has a new sense of what matters and closer family ties because of what happened.",
+    feedback: [
+      "Recovering and getting back to normal is resilience. This person doesn't describe any change for the better.",
+      "This is a lasting stress reaction. The comment doesn't mention any positive change.",
+      "Correct: the struggle led to a positive change, a clearer sense of what matters and closer relationships.",
+      "Posttraumatic growth follows a real struggle. This person describes little struggle and no change."
+    ]
   }
 ];
