@@ -3,12 +3,12 @@
    when you stop, staying put while you're near a seated fox; while an exhibit that has it for company is open, EXHIBIT
    company, it sits there), its speech bubble (openBubble(), closeBubble(), placeBubble(): over its head, kept inside the
    stage; say(): what an exhibit has said in the same bubble, one line after another, by the fox or by something else:
-   ctx.say), what it says (says(): a line about the room
+   ctx.say), what it says (gateLine(): at night, what opens a gate that is shut here; says(): a line about the room
    she's in, then something there she hasn't seen, or else the nearest puzzle she hasn't solved, or else a room with
    something left to see; the words are the rooms' and the exhibits' own, their fox fields: registry.js; it never says
    how a puzzle is solved, and never speaks of a room that's still hidden) and the directory hand-off
    (openDirectory(): directory.js draws it; a room that says it's hidden, ROOM hidden, is left out of it)
-   and warping (warpTo(), a fade). FOX holds the distances. While the Traveler is in the second place (engine/place.js)
+   and warping (warpTo(), a fade). setTails(n) draws the fox with another number of tails (?dev). FOX holds the distances. While the Traveler is in the second place (engine/place.js)
    the fox waits by the opening she went through (post()); its bubble then opens in the middle of the picture.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine).
@@ -25,14 +25,20 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
     scene = E.scene, stage = E.stage, trail = E.trail, upAt = E.upAt, world = E.world;
   var _down = new V3(), _fwd = new V3(), _o = new V3(), _right = new V3(), _t = new V3();   // scratch
   E.closeBubble = closeBubble; E.openBubble = openBubble; E.openDirectory = openDirectory;
-  E.nextLine = nextLine; E.placeBubble = placeBubble; E.say = say; E.stepFox = stepFox; E.warpTo = warpTo;
+  E.nextLine = nextLine; E.placeBubble = placeBubble; E.say = say; E.stepFox = stepFox; E.warpTo = warpTo; E.setTails = setTails;
 
   var FOX = { gap: 1.8, side: 0.75, blinkAfter: 9, talk: 1.4, faceCos: 0.34, stay: 2.6 };   // talk: within 1.4 m and facing it (within 70°); a seated fox stays while you're within stay m
 
   /* ---------- The fox (fox.js): follows your footsteps, to one side when there's room ---------- */
-  var foxModel = M.fox.create(THREE, pal, { glowTex: kit.tex.glow, tails: TAILS });
-  scene.add(foxModel.root);
-  foxModel.extras.forEach(function (o) { scene.add(o); });
+  var foxModel = {}, foxes = {};   // the one that is drawn; each made once, by its number of tails
+  setTails(TAILS || M.fox.TAILS);
+  function setTails(n) {
+    var old = foxModel.root, m = foxes[n] = foxes[n] || M.fox.create(THREE, pal, { glowTex: kit.tex.glow, tails: n });
+    if (old) { scene.remove(old); foxModel.extras.forEach(function (o) { scene.remove(o); }); m.root.position.copy(old.position); m.root.quaternion.copy(old.quaternion); }
+    Object.assign(foxModel, m);
+    scene.add(m.root); m.extras.forEach(function (o) { scene.add(o); });
+    m.night(E.night);
+  }
   E.timeHooks.push(function (k) { foxModel.night(k); });   // its eyes and markings follow day and night
   var fox = { pos: new V3(), vel: new V3(), up: new V3(0, 1, 0), heading: 0, idle: 0, blink: 0, blinkA: 1, blinkTo: null, sit: 0, speed: 0 };
   var _ft = new V3(), _fd = new V3(), _fq = new Q(), _fu = new V3(), _fr = new V3(), _fi = new Q(), _fl = new V3();
@@ -96,7 +102,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
       frameAxes(ctl.heading, _fwd, _right);
       fox.blink = 0.5; fox.blinkTo = ctl.pos.clone().addScaledVector(_fwd, -1.5).addScaledVector(_right, -0.6);
     }
-    return say([{ fox: true, text: says() }]);
+    return say(gateLine().concat([{ fox: true, text: says() }]));
   }
   // list: [{ text, fox, who, at }, …] (registry.js, BUILD CONTEXT ctx.say); its button leads on to the next, and from the last closes it
   function say(list) {
@@ -149,6 +155,12 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
   }
   $('bubbleClose').addEventListener('click', function () { if (lineI && performance.now() - shownAt < 300) return; nextLine(true); });   // (a double click doesn't skip a line)
 
+  // first, at night in a room whose way on is a gate still shut: what opens it (ROOM gate, says)
+  function gateLine() {
+    if (E.place.here != null || E.night < 0.5) return [];
+    var here = roomAt(E.place.at(), true), r = here && M.rooms().filter(function (x) { return !x._bad && x.gate && x.gate.says && !x.gate.isOpen() && (x.portals || []).some(function (p) { return p.to === here.id; }); })[0];
+    return r ? [{ fox: true, text: r.gate.says(E.shardsFound) }] : [];
+  }
   /* What the fox says. An exhibit with no fox line of its own (?dev's test ones) is never mentioned */
   function says() {
     var place = E.place.here != null && M.places()[0];

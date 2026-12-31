@@ -21,7 +21,7 @@
  * --art-night-fox-* (pal.nightFoxMark, nightFoxCore, nightFoxDim).
  *
  * The white fox. Its body is a sculpted model: fox-body.js's triangles (load that file first; its header says where the
- * model is from and its licence). Its tails are made here, so each can sway: a tube round a long curve for each
+ * model is from and its licence). Its tails are made here, so each can sway: a tube round a long curve for each, fuller when there is only one
  * (tailLayout() says where each runs, tailTubes() makes the tubes: TAIL_PTS, TUBE). Each tail has its own slow S, every
  * other one sweeps further back and lower, and soft ridges of fur wind round them. They grow from one point inside the rump,
  * open at the root, where the body hides them. Body and tails are one mesh, skinned to a small skeleton (pelvis, chest,
@@ -54,7 +54,7 @@
   var M = window.APPSYCH_MUSEUM;
   if (!M) return;
 
-  var TAILS = 9;          // the default
+  var TAILS = 1;          // the default
   var MAX_TAILS = 9;
   var STRIDE = 0.75;      // metres a full trot cycle
   // sitting (solved so the rump and all four paws reach the floor and the front legs stay upright):
@@ -126,15 +126,16 @@
   // fullest (a little slimmer with more tails), slim at the root, fullest past the middle, drawn out
   // to a point; LOBES soft ridges of fur wind round it TWIST times, RIDGE deep
   var TUBE = { rings: 40, around: 14, half: 0.056, root: 0.38, lobes: 4, ridge: 0.14, twist: 1.25 };
+  var LONE = { full: 1.75, long: 1.15 };   // a tail by itself: this much fuller and longer than one of a fan
   function tailLayout(n) {
     var spread = n > 1 ? Math.min(125, 34 * (n - 1)) * Math.PI / 180 : 0;   // degrees across the fan
-    var slim = 1 - 0.25 * Math.max(0, Math.min(1, (n - 3) / 6));
+    var alone = n === 1, slim = alone ? LONE.full : 1 - 0.25 * Math.max(0, Math.min(1, (n - 3) / 6));
     var out = [], last = TAIL_PTS.length - 1;
     for (var i = 0; i < n; i++) {
       var u = n > 1 ? i / (n - 1) * 2 - 1 : 0;          // −1 to 1 across the fan
       var phi = spread * u / 2;
       var alt = n > 4 ? (i % 2 ? 1 : -1) : 0;            // every other tail sweeps further back and lower, so they layer
-      var len = (1 - 0.13 * Math.abs(u)) * (1 + 0.08 * alt);   // the outer tails a little shorter
+      var len = (1 - 0.13 * Math.abs(u)) * (1 + 0.08 * alt) * (alone ? LONE.long : 1);   // the outer tails a little shorter
       var back = 1 + 0.3 * alt, up = 1 - 0.3 * alt;
       var sx = Math.sin(phi), cy = Math.cos(phi);
       out.push({ phi: phi, slim: slim, pts: TAIL_PTS.map(function (q, j) {

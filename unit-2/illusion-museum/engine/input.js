@@ -31,6 +31,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
   function onButton(e) { return (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && e.target.closest && e.target.closest('button, a, summary, [role="button"]'); }
   window.addEventListener('keydown', function (e) {
     if (!E.ready || E.paused() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Escape' && e.defaultPrevented) return;   // it has just closed a popover of the page's (ui.js, which hears it first)
     if (typing(e.target) && !(e.code === 'Escape' && e.target.type === 'range')) return;   // Esc still leaves from a slider
     if (e.code === 'Escape') {   // closes what's open in the view bar or the bubble, or leaves an exhibit
       if (M.controls.close(true)) e.preventDefault();   // the slider or the choices a button in the view bar opened
@@ -53,7 +54,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
     // the buttons along the top (engine/bar.js): with the fox's bubble open too, which they close
     if (!E.free && !e.repeat) {
       if (e.code === 'KeyF') { E.talk(); e.preventDefault(); return; }
-      if (e.code === 'KeyM') { E.warpKey(); e.preventDefault(); return; }
+      if (e.code === 'KeyT') { E.warpKey(); e.preventDefault(); return; }
       if (e.code === 'KeyN') { E.nightKey(); e.preventDefault(); return; }
     }
     if (E.bubbleOpen) return;
@@ -61,7 +62,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
       if (e.code === 'KeyC') { E.showShapes(!E.shapesShown); e.preventDefault(); return; }
       if (e.code === 'KeyV') { E.setFree(!E.free); e.preventDefault(); return; }
       if (e.code === 'Home') { E.setFree(false); goToStart(); e.preventDefault(); return; }
-      if (e.code === 'KeyT') { E.cycleSlow(); e.preventDefault(); return; }   // slow motion
+      if (e.code === 'KeyM') { E.cycleSlow(); e.preventDefault(); return; }   // slow motion
+      if (e.code === 'KeyB') { E.setTails(E.foxModel.root.userData.fox.tails === 1 ? 9 : 1); e.preventDefault(); return; }   // the fox's tails
       if (e.code === 'KeyR') { E.showReadout(!E.readoutOn); e.preventDefault(); return; }
       if (!E.free && E.tuneKey(e.code, e.shiftKey)) { e.preventDefault(); return; }   // her speed and the camera
       if (e.code === 'Minus' || e.code === 'NumpadSubtract') { E.setShards(E.shardsFound - 1); e.preventDefault(); return; }

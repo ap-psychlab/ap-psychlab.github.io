@@ -1,6 +1,6 @@
 /* Hall of Illusions — engine part "bar": the game's buttons along the top of the stage and the menu.
-   The buttons (index.html, .stage-top): Warp (openDirectory()), Night or Day (its words and icon are
-   engine/time.js's), Fox (talk(): opens the fox's bubble, or closes it), Sound (the site's own setting: ui.js
+   The buttons (index.html, .stage-top): Warp (openDirectory()), Night or Day (its words and icon, and the
+   lock it has until night is unlocked, are engine/time.js's), Fox (talk(): opens the fox's bubble, or closes it), Sound (the site's own setting: ui.js
    works any button marked data-ui="sound"; what is heard is engine/sound.js's), Full screen and Menu.
    stepBar() runs each frame: the ones marked data-walk show only while she walks about the museum, so in
    an exhibit only the shard counter, Sound, Full screen and Menu stay. The row is hidden until the museum is built.
@@ -11,7 +11,7 @@
    engine/scene.js's) and How to play, the same list as the title bar's ⓘ (interactives.js, howTo), which
    can't be reached in full screen, and Start over (engine/save.js, startOver()), which asks first if there's
    anything to lose.
-   Keys: warp(), night() and talk() are also M, N and F (engine/input.js).
+   Keys: warp(), night() and talk() are also T, N and F (engine/input.js).
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine).
    Focus: after a click or a tap the keyboard goes back to the 3D view, or Space and Enter would press the
@@ -35,6 +35,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('bar', function (E) {
   function night() {
     if (!free()) return false;
     E.closeBubble(false);
+    if (E.time === 'day' && !E.nightUnlocked()) { E.lockNote(); return false; }
     E.setTime(E.time === 'night' ? 'day' : 'night');
     return true;
   }

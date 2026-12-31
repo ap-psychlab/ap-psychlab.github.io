@@ -1,32 +1,40 @@
 /* Exhibit: Shell game (selective attention; a puzzle), full size, in the nook of the Attention gallery's annex.
    Registers with APPSYCH_MUSEUM (format: registry.js, EXHIBIT and PUZZLES).
-   A moon shard under one of three cups on a table. Shuffle, and the cups trade places two at a time; then you pick
-   one (a click or a tap; by keyboard 1, 2 or 3, or Tab to a cup and Enter). Three rounds (ROUNDS), each with more trades
-   and faster ones; a wrong pick starts its own round again with a new shuffle. The third right pick solves it.
+   A moon shard under one of the cups on a table. Shuffle, and the cups trade places; then you pick one (a click or a tap;
+   by keyboard its number, counted from the front left, or Tab to it and Enter). Five rounds (ROUNDS), with one, two and
+   then three rows of cups, one trade at a time and then two or three at once. A wrong pick starts its own round again
+   with a new shuffle. The fifth right pick solves it.
    While the cups move, things happen round them (SHOW): a bird lands on a perch and flies off, the lantern swings, a bell
-   rings off to one side (with sound on), and a fourth cup slides in from the end of the table and back.
+   rings off to one side (with sound on), and in round 1 an extra cup slides in from the end of the table and back.
    What makes it fair:
-   - The cup is raised over the shard until you press Shuffle, and only trades of two cups at a time move it (path()):
-     each pair goes round its own middle, one in front and one behind, and no cup passes through another.
-   - Nothing that happens covers a cup on screen, from either view: the bird and the lantern stay behind the table and
-     above the cups, and the fourth cup stops clear of the third place. See it looks down at 33°, so that a cup passing
-     in front of another hides less than half of it.
+   - The cup is raised over the shard until you press Shuffle, and only trades move it (path()): each pair goes round its own
+     middle, one in front and one behind. Neighbours trade, along a row or slantwise between two (and in round 1 the two
+     end cups, round the middle one), so no cup passes through another.
+   - Trades at once share no cup, and deal() takes only those that stay CLEAR of one another all the way (meets()).
+   - Nothing that happens covers a cup on screen, from either view: the bird and the lantern stay behind the cups and
+     above them, and the extra cup stops clear of the end of the row. See it looks down at 37°, so that cups passing
+     in front of another hide less than half of it.
    - Nothing flashes: the lantern's glow keeps its strength as it swings.
+   What makes it hard: the shard's cup is in at least two thirds of a round's moves and never rests for two in a row (deal()).
    How it behaves:
    - The shuffles come from ctx.rng, a fresh one each time: a round played again is another shuffle, while a visit's first
-     is always the same. deal() leaves no trade straight back and gives the shard's cup at least half the trades.
-   - Reduced motion: the trades are slower (SLOW), a cup is up or down at once, the bird only fades in and out on its perch, and the
-     lantern and the fourth cup stay still.
+     is always the same.
+   - Every cup is always there: a row that isn't in play yet waits on the table behind the curtain (WAIT). Between rounds the
+     curtain lifts and the next row slides out, all cups down, before the shard's cup is raised (phase "set", CHANGE);
+     playing again sends them back the same way.
+   - Reduced motion: the trades are slower (SLOW), a cup is up or down at once, a new row is there at once, the bird only
+     fades in and out on its perch, and the lantern and the extra cup stay still.
    - Leaving, or shuffling again, puts everything back; the round is kept.
    - Once it's solved the shard is yours, and a stone crescent takes its place for playing again.
    - You can't walk round the table: an unseen block fills the nook behind its front edge.
-   How it's drawn: the table, its cloth, the curtain, the frame and the perch are one mesh coloured by vertex; the four cups one
-   instanced mesh; the lantern hangs from the frame's beam as a mesh of its own with a glow; the bird (a body and two wings)
-   is there only while it visits. It has no real light of its own. indoors: nothing of it shows from outside.
+   How it's drawn: the table, its cloth, the frame, the perch and the curtain's two ends are one mesh coloured by vertex, the
+   part of the curtain that lifts another; the nine cups one instanced mesh; the lantern hangs from the frame's beam as a
+   mesh of its own with a glow; the bird (a body and two wings) is there only while it visits. It has no real light of its
+   own. indoors: nothing of it shows from outside.
    Places: r to your right as you face the table, d in from the nave's wall, y up (P()); the pieces hang on one group in
    those terms (x = r, z = −d).
-   Where to change what: the rounds, ROUNDS; what happens and when, SHOW; where things stand, SLOT, TABLE, EDGE, PERCH, LAMP;
-   how a trade goes, path(); how long a cup takes to rise, LIFT. */
+   Where to change what: the rounds, ROUNDS; what happens and when, SHOW; where things stand, SLOT, WAIT, TABLE, EDGE, PERCH,
+   LAMP, CURTAIN; how a trade goes, path(); how long a cup takes to rise, LIFT; how a new row comes in, CHANGE. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -34,61 +42,99 @@
   var ROOM = M.getRoom('attention-annex'), F = M.frame(315), UC = ROOM.bays[0].u + 3, NAVE = M.kit.WING.NAVE;
   function P(r, d, y) { var a = F.at(UC + r, -(NAVE + d)); return [a[0], y || 0, a[1]]; }
 
-  var TABLE = { d: 1.3, w: 1.55, deep: 0.72, y: 0.92 };      // its middle, half its width and depth, and its top
-  var SLOT = [-0.58, 0, 0.58], CUP = { r: 0.17, top: 0.115, h: 0.29 };   // the three places (r), and a cup's sizes
-  var EDGE = { rest: 1.36, near: 1.0 };                       // the fourth cup: where it stands, and how near it slides
-  var PERCH = { r: -1.0, d: 2.25, y: 1.34 }, AWAY = { r: -1.7, d: 2.55, y: 2.9 };   // the bird's perch, and where it comes from
-  var LAMP = { r: 1.0, d: 2.25, y: 2.5, drop: 1.0 };         // the lantern: where it hangs from, and how far down its middle is
-  var LIFT = { up: 0.36, t: 0.3, hold: 0.45 };                // a raised cup (m), how long it takes, and how long an empty one stays up (s)
-  var ROUNDS = [{ n: 5, t: 0.72 }, { n: 7, t: 0.56 }, { n: 9, t: 0.45 }], GAP = 0.07;   // trades, and seconds each; between two
-  var SLOW = 1.7;
-  // what happens in each round: [which trade it starts with, what]
-  var SHOW = [[[1, 'bird']], [[1, 'lamp'], [4, 'bell']], [[1, 'edge'], [3, 'bird'], [5, 'bell'], [6, 'lamp']]];
+  var TABLE = { front: 0.58, back: 2.92, w: 1.32, y: 0.92 };   // its front and back edges, half its width, and its top
+  var CUP = { r: 0.135, top: 0.092, h: 0.23 };                // a cup's sizes
+  // the places, from the front left: three rows, each half a place along from the one in front, every neighbour PITCH away
+  var PITCH = 0.52, ROW = PITCH * Math.sqrt(3) / 2, FRONT = 1.05;
+  var SLOT = [[-1, 0], [0, 0], [1, 0], [-0.5, 1], [0.5, 1], [-1, 2], [0, 2], [1, 2]].map(function (p) { return { r: p[0] * PITCH, d: FRONT + p[1] * ROW, row: p[1] }; });
+  var WAIT = [0, 2.65, 2.75];                                 // how far in each row waits, behind the curtain
+  var EDGE = { rest: 1.12, near: 0.84 };                      // the extra cup: where it stands, and how near it slides
+  var LAMP = { r: 0.82, d: 2.25, y: 2.5, drop: 1.0 };         // the lantern: where it hangs from, and how far down its middle is
+  var PERCH = { r: -0.82, d: LAMP.d, y: 1.45 }, AWAY = { r: -1.7, d: 1.95, y: 2.9 };   // the bird's perch, hung from the beam, and where it comes from
+  var CURTAIN = { d: 2.45, w: 3.5, top: 2.54, lift: 0.31 };   // lift: how far its middle rises to let a row through
+  var LIFT = { up: 0.3, t: 0.3, hold: 0.45 };                 // a raised cup (m), how long it takes, and how long an empty one stays up (s)
+  // a round: its cups, its moves, how many of them are two trades at once and three, seconds a move, and what it's like
+  var ROUNDS = [{ cups: 3, n: 7, two: 0, three: 0, t: 0.5 }, { cups: 5, n: 8, two: 0, three: 0, t: 0.5, says: 'more cups' }, { cups: 5, n: 10, two: 5, three: 0, t: 0.45, says: 'two at once' },
+    { cups: 8, n: 10, two: 8, three: 0, t: 0.45, says: 'more cups' }, { cups: 8, n: 12, two: 8, three: 4, t: 0.4, says: 'the fastest' }];
+  var GAP = 0.035, SLOW = 1.7;                                // seconds between two moves; how many times as long a trade is under reduced motion
+  // a new row (s): how long the shard's cup stays up first, the curtain's lift, a row's slide, when a slide starts after the curtain, and how much later the row in front leaves
+  var CHANGE = { hold: 0.5, curtain: 0.35, slide: 0.8, after: 0.25, later: 0.25 };
+  // what happens in each round: [which move it starts with, what]
+  var SHOW = [[[1, 'bird'], [2, 'edge']], [[1, 'lamp'], [5, 'bell']], [[2, 'bird'], [6, 'bell']], [[1, 'lamp'], [4, 'bell'], [5, 'bird']], [[1, 'bird'], [3, 'bell'], [5, 'lamp'], [9, 'bell']]];
 
   /* A trade between places a and b (a < b), k from 0 to 1: where the cup that starts at a is (sign 1) and the one that
      starts at b (sign −1), as [r, d]. They go half way round the middle between them; front: which passes nearer you */
+  var WIDE = { near: 0.15, far: 0.31 };   // how far to the side each goes: two neighbours, and two with a cup between them
   function path(a, b, k, sign, front) {
-    var mid = (SLOT[a] + SLOT[b]) / 2, half = (SLOT[b] - SLOT[a]) / 2, t = k * Math.PI;
-    return [mid - sign * half * Math.cos(t), TABLE.d - sign * front * (b - a > 1 ? 0.43 : 0.28) * Math.sin(t)];
+    var A = SLOT[a], B = SLOT[b], hr = (B.r - A.r) / 2, hd = (B.d - A.d) / 2, half = Math.hypot(hr, hd), t = k * Math.PI;
+    var c = sign * Math.cos(t), s = sign * front * (half > PITCH * 0.6 ? WIDE.far : WIDE.near) * Math.sin(t) / half, turn = hr < 0 ? -1 : 1;
+    return [A.r + hr - hr * c + turn * hd * s, A.d + hd - hd * c - turn * hr * s];
   }
-  /* A round's trades: [a, b, front] each. from: the shard's place before them. No trade undoes the one before; the shard's
-     cup is in at least half of them */
-  function deal(n, from, rng) {
+  // every pair that can trade, by how many cups there are, each as two trades (either cup in front): [a, b, front]
+  var CLEAR = 0.015, TRADES = {};
+  ROUNDS.forEach(function (R) {
+    if (TRADES[R.cups]) return;
+    var list = TRADES[R.cups] = [];
+    for (var a = 0; a < R.cups; a++) for (var b = a + 1; b < R.cups; b++) {
+      if (Math.hypot(SLOT[a].r - SLOT[b].r, SLOT[a].d - SLOT[b].d) < PITCH * 1.01 || R.cups === 3) list.push([a, b, 1], [a, b, -1]);
+    }
+  });
+  /* Do two trades at once get nearer than CLEAR, or share a cup? */
+  var met = {};
+  function meets(p, q) {
+    var id = p.join() + ' ' + q.join();
+    if (id in met) return met[id];
+    var near = p[0] === q[0] || p[0] === q[1] || p[1] === q[0] || p[1] === q[1] ? 0 : 9;
+    for (var i = 0; i <= 24 && near; i++) [1, -1].forEach(function (s) { [1, -1].forEach(function (t) {
+      var x = path(p[0], p[1], i / 24, s, p[2]), y = path(q[0], q[1], i / 24, t, q[2]); near = Math.min(near, Math.hypot(x[0] - y[0], x[1] - y[1]));
+    }); });
+    return (met[id] = near < 2 * CUP.r + CLEAR);
+  }
+  function mixed(list, rng) { for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), x = list[i]; list[i] = list[j]; list[j] = x; } return list; }
+  /* A round's moves, each a list of trades made at once ([a, b, front]). from: the shard's place before them. No pair trades
+     in two moves running; the shard's cup is in at least two thirds of the moves and never rests for two in a row */
+  function deal(R, from, rng) {
     for (;;) {
-      var list = [], at = from, own = 0, last = '';
-      while (list.length < n) {
-        var p = [[0, 1], [1, 2], [0, 2]][Math.floor(rng() * 3)];
-        if (p.join() === last) continue;
-        last = p.join(); list.push([p[0], p[1], rng() < 0.5 ? 1 : -1]);
-        if (p.indexOf(at) >= 0) { own++; at = p[0] === at ? p[1] : p[0]; }
+      var sizes = [], list = [], at = from, own = 0, rested = false, last = [];
+      for (var i = 0; i < R.n; i++) sizes.push(i < R.three ? 3 : i < R.three + R.two ? 2 : 1);
+      mixed(sizes, rng);
+      for (i = 0; i < R.n; i++) {
+        var mine = rested || rng() < 0.8, move = [], all = mixed(TRADES[R.cups].slice(), rng);
+        var has = function (p) { return p[0] === at || p[1] === at; };
+        var fits = function (p) { return move.length < sizes[i] && last.indexOf(p[0] + ' ' + p[1]) < 0 && !move.some(function (q) { return meets(p, q); }); };
+        if (mine) move = all.filter(function (p) { return has(p) && fits(p); }).slice(0, 1);
+        all.forEach(function (p) { if (!has(p) && fits(p)) move.push(p); });
+        if (move.length < sizes[i] || mine && !has(move[0])) break;
+        list.push(move); last = move.map(function (p) { return p[0] + ' ' + p[1]; }); rested = !mine;
+        if (mine) { own++; at = move[0][0] === at ? move[0][1] : move[0][0]; }
       }
-      if (own * 2 >= n) return list;
+      if (list.length === R.n && own * 3 >= R.n * 2) return list;
     }
   }
 
   M.exhibit({
     id: 'shell-game',
     title: 'Shell game',
-    fox: 'Three cups and one moon shard. I’d watch closely, if I were you.',
+    fox: 'A few cups and one moon shard. I’d watch closely, if I were you.',
     room: 'attention-annex',
     kind: 'full',
     puzzle: true,
     indoors: true,
     ring: { at: P(0, -0.75), facing: 225 },
-    shard: { at: P(1.0, -1.9), from: P(0, TABLE.d, TABLE.y + 0.15) },   // out in the hall, behind See it's camera
+    shard: { at: P(1.0, -1.9), from: P(0, FRONT, TABLE.y + 0.15) },   // out in the hall, behind See it's camera
     terms: ['selective-attention'],
     ced: ['2.1.A.5.ii'],
-    hint: { keys: 'Cups: Space shuffles. Click a cup, or press 1, 2 or 3, to pick it.', touch: 'Cups: tap one to pick it.', pieces: false },
+    hint: { keys: 'Cups: Space shuffles. Click a cup, or press its number, to pick it (1 is at the front left).', touch: 'Cups: tap one to pick it.', pieces: false },
     placard: {
-      goal: 'There’s a moon shard under one of the three cups. Press Shuffle, follow its cup as the cups change places, then pick the cup you think it’s under.\n\nFind it in three rounds, each faster than the last. A wrong pick only starts that round again.',
+      goal: 'There’s a moon shard under one of the cups. Press Shuffle, follow its cup as the cups change places, then pick the cup you think it’s under.\n\nFind it in five rounds. More cups come in along the way, and more of them move at once. A wrong pick only starts that round again.',
       goalOnly: true,
-      saw: 'Three cups changing places. While you followed one of them, a bird landed and flew off, a lantern swung, a fourth cup slid along the table and, if your sound was on, a bell rang off to one side. None of it ever touched or hid the three cups. How much of it did you notice?',
-      why: 'Following one cup takes selective attention: focusing on one thing and tuning out the rest. Attention is limited, so what goes to the cup can’t also go to the bird. As long as yours stays on the right cup, nothing that happens around it can beat you.\n\nBut new and sudden things pull at attention, whether you want them to or not. If yours leaves for a moment, the cups go on without it. Three cups that look the same give you no way to find your place again.\n\nMagicians count on this. They call it misdirection: a joke, a glance or a wave of one hand draws your attention there, while the other hand does the trick. Often nothing is hidden at all. You miss it because your attention is somewhere else.',
-      tryThis: 'Press Play again and this time watch the bird, the lantern and the fourth cup. Can you say everything they did and still find the cup?'
+      saw: 'Cups changing places, one pair at a time and then two or three pairs at once. While you followed one of them, a bird landed and flew off, a lantern swung, an extra cup slid along the table and, if your sound was on, a bell rang off to one side. None of it ever touched or hid the cups you were choosing from. How much of it did you notice?',
+      why: 'Following one cup takes selective attention: focusing on one thing and tuning out the rest. Attention is limited, so what goes to the cup can’t also go to the bird. As long as yours stays on the right cup, nothing that happens around it can beat you.\n\nBut new and sudden things pull at attention, whether you want them to or not. If yours leaves for a moment, the cups go on without it. Cups that all look the same give you no way to find your place again.\n\nMagicians count on this. They call it misdirection: a joke, a glance or a wave of one hand draws your attention there, while the other hand does the trick. Often nothing is hidden at all. You miss it because your attention is somewhere else.',
+      tryThis: 'Press Play again and this time watch the bird, the lantern and the extra cup at the end of the table. Can you say everything they did and still find the cup?'
     },
     views: [
-      { id: 'see', label: 'See it', eye: P(0, -0.9, 2.45), look: P(0, 1.3, 1.0), fov: 49, hfov: 50 },
-      { id: 'above', label: 'From above', eye: P(0, 1.0, 3.85), look: P(0, 1.3, 0.92), fov: 44, hfov: 46 }
+      { id: 'see', label: 'See it', eye: P(0, -0.9, 2.9), look: P(0, 1.5, 1.1), fov: 41, hfov: 39 },
+      { id: 'above', label: 'From above', eye: P(0, 1.2, 3.85), look: P(0, 1.5, 0.92), fov: 44, hfov: 40 }
     ],
 
     build: function (ctx) {
@@ -110,47 +156,54 @@
 
       /* ---------- What stands still ---------- */
       var wood = pal.changeWood, dark = pal.changeWoodDark, T = TABLE, set = [];
-      set.push(box(0, T.d, T.y - 0.04, 2 * T.w, 2 * T.deep, 0.08, pal.shellCloth), box(0, T.d, T.y - 0.1, 2 * T.w + 0.04, 2 * T.deep + 0.04, 0.04, pal.shellTrim));   // the top, and a gold edge under it
-      set.push(box(0, T.d, (T.y - 0.12) / 2, 2 * T.w - 0.06, 2 * T.deep - 0.06, T.y - 0.12, pal.shellCloth));   // the cloth, to the floor
-      SLOT.forEach(function (r) { var g = new THREE.RingGeometry(CUP.r + 0.03, CUP.r + 0.045, 36); g.rotateX(-Math.PI / 2); g.translate(r, T.y + 0.002, -T.d); set.push(paint(g, pal.shellTrim)); });   // the three places
+      var mid = (T.front + T.back) / 2, long = T.back - T.front;
+      set.push(box(0, mid, T.y - 0.04, 2 * T.w, long, 0.08, pal.shellCloth), box(0, mid, T.y - 0.1, 2 * T.w + 0.04, long + 0.04, 0.04, pal.shellTrim));   // the top, and a gold edge under it
+      set.push(box(0, mid, (T.y - 0.12) / 2, 2 * T.w - 0.06, long - 0.06, T.y - 0.12, pal.shellCloth));   // the cloth, to the floor
+      SLOT.forEach(function (p) { var g = new THREE.RingGeometry(CUP.r + 0.024, CUP.r + 0.036, 36); g.rotateX(-Math.PI / 2); g.translate(p.r, T.y + 0.002, -p.d); set.push(paint(g, pal.shellTrim)); });   // the places
       [-1.78, 1.78].forEach(function (r) { set.push(box(r, LAMP.d, 1.35, 0.12, 0.12, 2.7, wood), box(r, LAMP.d, 0.05, 0.26, 0.26, 0.1, dark)); });   // the frame: two posts and a beam
       set.push(box(0, LAMP.d, 2.62, 3.76, 0.14, 0.16, wood));
-      (function () {   // the curtain behind, in folds
-        var n = 96, w = 3.5, g = new THREE.PlaneGeometry(w, 2.52, n, 1), p = g.attributes.position;
-        for (var i = 0; i < p.count; i++) p.setZ(i, 0.05 * Math.cos(p.getX(i) / w * 2 * Math.PI * 16));
-        g.computeVertexNormals(); g.translate(0, 1.28, -(LAMP.d + 0.25)); set.push(paint(g, pal.shellCurtain));
-      })();
-      var pole = new THREE.CylinderGeometry(0.022, 0.03, PERCH.y - 0.02, 10); pole.translate(PERCH.r, (PERCH.y - 0.02) / 2, -PERCH.d); set.push(paint(pole, dark));
-      var bar = new THREE.CylinderGeometry(0.022, 0.022, 0.42, 10); bar.rotateZ(Math.PI / 2); bar.translate(PERCH.r, PERCH.y - 0.02, -PERCH.d); set.push(paint(bar, dark));
+      function curtain(r0, r1, foot) {   // from r0 to r1, in folds, hung from y = 0 at the frame's beam
+        var h = CURTAIN.top - foot, n = Math.round((r1 - r0) * 28), g = new THREE.PlaneGeometry(r1 - r0, h, n, 1), p = g.attributes.position;
+        g.translate((r0 + r1) / 2, -h / 2, 0);
+        for (var i = 0; i < p.count; i++) p.setZ(i, 0.05 * Math.cos(p.getX(i) / CURTAIN.w * 2 * Math.PI * 16));
+        g.computeVertexNormals(); return paint(g, pal.shellCurtain);
+      }
+      var side = T.w - 0.005;
+      [[-CURTAIN.w / 2, -side], [side, CURTAIN.w / 2]].forEach(function (e) { var g = curtain(e[0], e[1], 0.02); g.translate(0, CURTAIN.top, -CURTAIN.d); set.push(g); });
+      var bar = new THREE.CylinderGeometry(0.02, 0.02, 0.42, 10); bar.rotateZ(Math.PI / 2); bar.translate(PERCH.r, PERCH.y - 0.018, -PERCH.d); set.push(paint(bar, dark));   // the perch, on two cords
+      [-0.19, 0.19].forEach(function (x) { var h = CURTAIN.top - PERCH.y + 0.02, g = new THREE.CylinderGeometry(0.007, 0.007, h, 6); g.translate(PERCH.r + x, PERCH.y - 0.02 + h / 2, -PERCH.d); set.push(paint(g, dark)); });
+      set.push(box(0, 2.97, 0.8, 3.7, 0.04, 1.6, dark));   // dark behind the curtain, for when it lifts
       add(join(set), lit('shell-game-set'), 'shell-game-set');
-      k.wbox(UC - 2, UC + 2, -(NAVE + 3), -(NAVE + T.d - T.deep - 0.1), 0, 4, null);   // no walking round the table
+      var drape = add(curtain(-side, side, T.y + 0.005), lit('shell-game-curtain'), 'shell-game-curtain');   // the part over the table, which lifts
+      drape.position.set(0, CURTAIN.top, -CURTAIN.d);
+      k.wbox(UC - 2, UC + 2, -(NAVE + 3), -(NAVE + T.front - 0.1), 0, 4, null);   // no walking round the table
 
-      /* ---------- The cups: 0 to 2 the three that trade places, 3 the one at the end of the table ---------- */
+      /* ---------- The cups: 0 to 7 the ones that trade places, 8 the one at the end of the table ---------- */
       var cupGeo = (function () {
         var R = CUP.r, t = CUP.top, h = CUP.h;
         function turned(pts, c) { return paint(new THREE.LatheGeometry(pts.map(function (p) { return new THREE.Vector2(p[0], p[1]); }), 36), c); }
-        var g = join([turned([[R - 0.02, 0], [R, 0], [R, 0.035]], pal.shellBand),   // a dark band round the rim
-          turned([[R, 0.035], [R - 0.012, 0.045], [t + 0.012, h - 0.05], [t, h - 0.02], [t - 0.03, h], [0.04, h + 0.004], [0.03, h + 0.03], [0, h + 0.035]], pal.shellCup)]);
+        var g = join([turned([[R - 0.016, 0], [R, 0], [R, 0.028]], pal.shellBand),   // a dark band round the rim
+          turned([[R, 0.028], [R - 0.01, 0.036], [t + 0.01, h - 0.04], [t, h - 0.016], [t - 0.024, h], [0.032, h + 0.003], [0.024, h + 0.024], [0, h + 0.028]], pal.shellCup)]);
         return g;
       })();
-      var cups = new THREE.InstancedMesh(cupGeo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 4);
+      var cups = new THREE.InstancedMesh(cupGeo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), SLOT.length + 1);
       cups.name = 'shell-game-cups'; cups.frustumCulled = false; cups.receiveShadow = true;
       stage.add(cups);
       var hitMat = new THREE.MeshBasicMaterial({ visible: false });
-      var list = [0, 1, 2].map(function (i) {   // by place: a cup's id never matters to the player, so a trade ends by renaming them
-        var hit = new THREE.Mesh(new THREE.BoxGeometry(2 * CUP.r + 0.1, CUP.h + 0.14, 2 * CUP.r + 0.1), hitMat);
+      var list = SLOT.map(function (p, i) {   // by place: a cup's id never matters to the player, so a trade ends by renaming them
+        var hit = new THREE.Mesh(new THREE.CylinderGeometry(CUP.top + 0.02, CUP.r + 0.03, CUP.h + 0.05, 16), hitMat);
         stage.add(hit);
-        return { i: i, r: SLOT[i], d: T.d, up: 0, to: 0, hit: hit };
+        return { i: i, r: p.r, d: p.d, up: 0, to: 0, out: p.row ? 0 : 1, hit: hit };   // out: 1 in its place, 0 behind the curtain
       });
-      var edge = { i: 3, r: EDGE.rest, d: T.d, up: 0 };
+      var edge = { i: SLOT.length, r: EDGE.rest, d: FRONT, up: 0, out: 1 };
       // which cup has the keyboard: a bright ring on the table round it
-      var ringGeo = new THREE.RingGeometry(CUP.r + 0.02, CUP.r + 0.055, 40); ringGeo.rotateX(-Math.PI / 2);
+      var ringGeo = new THREE.RingGeometry(CUP.r + 0.016, CUP.r + 0.05, 40); ringGeo.rotateX(-Math.PI / 2);
       var ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: pal.ring, toneMapped: false }));
-      ring.position.set(0, T.y + 0.006, -T.d); ring.visible = false; stage.add(ring);
+      ring.position.y = T.y + 0.006; ring.visible = false; stage.add(ring);
 
-      // the shard (moon.js), half its size, standing on the table; a stone one once it's solved
+      // the shard (moon.js), about half its size, standing on the table; a stone one once it's solved
       var prize = M.moon.create(THREE, pal, k.tex.glow).shard().root;
-      prize.name = 'shell-game-shard'; prize.children[1].visible = false; prize.scale.setScalar(0.6);
+      prize.name = 'shell-game-shard'; prize.children[1].visible = false; prize.scale.setScalar(0.48);
       stage.add(prize);
       function stone() { prize.children[0].material.color.copy(pal.stoneDark); }
 
@@ -188,11 +241,12 @@
       bird.visible = false; bird.position.set(PERCH.r, PERCH.y, -PERCH.d); stage.add(bird);
 
       /* ---------- State ---------- */
-      var st = { phase: 'idle', round: 0, at: 1 };   // phase: idle (the shard's cup is up), down (it's lowered), shuffle, pick, look (an empty cup is up); at: the shard's place
+      var st = { phase: 'idle', round: 0, at: 1 };   // phase: idle (the shard's cup is up), down (it's lowered), shuffle, pick, look (an empty cup is up), set (rows come in or go); at: the shard's place
       var plan = null;        // the shuffle: { list, i, t, dur }
+      var change = null;      // the table being set for a round: { t (0 as the last cup is down), at (the shard's place from then on), line, was (each cup's out before) }
       var look = null;        // a wrong pick: { cup, t }
       var acts = [];          // what's happening round the table: { kind, t }
-      var msg = '', ui = {}, focused = null, over = false;   // over: three rounds done, for the line and the button
+      var msg = '', ui = {}, focused = null, over = false;   // over: every round done, for the line and the button
       function red() { return ctx.reduced(); }
       function smooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
       var _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new V3(1, 1, 1), _v = new V3(), _tip = new V3(1, 0, 0);
@@ -204,8 +258,14 @@
       function placeAll() {
         list.forEach(place); place(edge);
         var c = list[st.at];
-        prize.visible = c.up > 0.001; prize.position.set(c.r, T.y + 0.112, -c.d);
+        prize.visible = c.up > 0.001; prize.position.set(c.r, T.y + 0.09, -c.d);
       }
+      function count() { return ROUNDS[st.round].cups; }
+      // the row a cup stands in, and whether it's in play this round (the extra cup only in the round it slides in)
+      function rowOf(c) { return c === edge ? 1 : SLOT[c.i].row; }
+      function wanted(c) { return c === edge ? (SHOW[st.round].some(function (s) { return s[1] === 'edge'; }) ? 1 : 0) : c.i < count() ? 1 : 0; }
+      function stand(c, out) { var home = c === edge ? FRONT : SLOT[c.i].d; c.out = out; c.d = home + (WAIT[rowOf(c)] - home) * (1 - out); }
+      function part(k) { drape.scale.y = 1 - k * CURTAIN.lift / (CURTAIN.top - T.y); }   // the curtain, 0 down to 1 lifted
       function raise(i, on) { list[i].to = on ? 1 : 0; if (red()) list[i].up = list[i].to; }
 
       function read() {
@@ -215,44 +275,76 @@
       }
       function say(t) { msg = t; read(); }
       function nth() { return 'Round ' + (st.round + 1) + ' / ' + ROUNDS.length; }
-      function rest(line) {   // ready for a shuffle: the shard's cup is up
-        st.phase = 'idle'; plan = look = null;
-        list.forEach(function (c, i) { c.r = SLOT[i]; c.d = T.d; raise(i, i === st.at); });
+      function rest(line) {   // ready for a shuffle: every cup in its place, and the shard's up
+        st.phase = 'idle'; plan = look = change = null; part(0); edge.r = EDGE.rest; stand(edge, wanted(edge));
+        list.forEach(function (c, i) { c.r = SLOT[i].r; stand(c, wanted(c)); raise(i, i === st.at); });
         say(line);
+      }
+      /* Setting the table for the round now in st: the cups that join or leave go under the curtain with every cup down, and
+         then the shard's is raised. at: the shard's place from then on */
+      function lay(line, at, hold) {
+        if (red()) { st.at = at; rest(line); return; }
+        st.phase = 'set'; change = { t: -LIFT.t - hold, at: at, line: line, was: list.concat(edge).map(function (c) { return c.out; }) };
+        say(line);
+      }
+      function setting(dt) {
+        var C = change, C0 = CHANGE; C.t += dt;
+        if (C.t < -LIFT.t) return;
+        if (list[st.at].to) raise(st.at, false);
+        if (C.t < 0 || list[st.at].up) return;
+        st.at = C.at;
+        var last = 0;
+        list.concat(edge).forEach(function (c, i) {
+          var was = C.was[i], to = wanted(c); if (was === to) return;
+          var t0 = C0.after + (!to && c !== edge && rowOf(c) === 1 ? C0.later : 0);   // going back, the row behind is out of the way first
+          last = Math.max(last, t0 + C0.slide); stand(c, was + (to - was) * smooth((C.t - t0) / C0.slide));
+        });
+        part(smooth(C.t / C0.curtain) - smooth((C.t - last) / C0.curtain));
+        if (C.t >= last + C0.curtain) rest(C.line);
       }
       function shuffle() {
         if (st.phase !== 'idle') return;
-        if (over) { over = false; st.round = 0; }
         if (ui.btn && document.activeElement === ui.btn) document.getElementById('view').focus({ preventScroll: true });   // the button is off meanwhile, and the cups are on the 3D view
+        if (over) {
+          over = false;
+          if (st.round) { st.round = 0; lay(nth() + ' · It’s under the raised cup.', 1, 0); say(nth()); return; }
+        }
         st.phase = 'down'; raise(st.at, false);
         say(nth() + ' · Follow the cup.');
       }
       function begin() {
         var R = ROUNDS[st.round];
-        st.phase = 'shuffle'; plan = { list: deal(R.n, st.at, ctx.rng), i: 0, t: 0, dur: R.t * (red() ? SLOW : 1) };
+        st.phase = 'shuffle'; plan = { list: deal(R, st.at, ctx.rng), i: 0, t: 0, dur: R.t * (red() ? SLOW : 1) };
         happen(0);
       }
       function happen(i) { SHOW[st.round].forEach(function (s) { if (s[0] === i) start(s[1]); }); }
       function trade(dt) {
         plan.t += dt;
         while (plan && plan.t >= plan.dur + GAP) {
-          var s = plan.list[plan.i], a = list[s[0]], b = list[s[1]];
-          // the two have changed places: the places keep their numbers, and the shard goes with its cup
-          if (st.at === s[0]) st.at = s[1]; else if (st.at === s[1]) st.at = s[0];
-          a.r = SLOT[s[0]]; b.r = SLOT[s[1]]; a.d = b.d = T.d;
+          // the cups have changed places: the places keep their numbers, and the shard goes with its cup
+          var was = st.at;
+          plan.list[plan.i].forEach(function (s) {
+            if (was === s[0]) st.at = s[1]; else if (was === s[1]) st.at = s[0];
+            [s[0], s[1]].forEach(function (i) { list[i].r = SLOT[i].r; list[i].d = SLOT[i].d; });
+          });
           plan.t -= plan.dur + GAP; plan.i++;
           if (plan.i >= plan.list.length) { plan = null; st.phase = 'pick'; say('Which cup is it under?'); return; }
           happen(plan.i);
         }
-        var q = plan.list[plan.i], f = smooth(plan.t / plan.dur), pa = path(q[0], q[1], f, 1, q[2]), pb = path(q[0], q[1], f, -1, q[2]);
-        list[q[0]].r = pa[0]; list[q[0]].d = pa[1]; list[q[1]].r = pb[0]; list[q[1]].d = pb[1];
+        var f = smooth(plan.t / plan.dur);
+        plan.list[plan.i].forEach(function (q) { [1, -1].forEach(function (s, i) { var p = path(q[0], q[1], f, s, q[2]), c = list[q[i]]; c.r = p[0]; c.d = p[1]; }); });
       }
       function pick(i) {
-        if (st.phase !== 'pick' || !list[i]) return false;
-        raise(i, true);
+        if (st.phase !== 'pick' || !(i >= 0 && i < count())) return false;
+        focused = null; ring.visible = false; raise(i, true);
         if (i !== st.at) { st.phase = 'look'; look = { cup: i, t: 0 }; say('Not that one.'); return true; }
-        if (st.round + 1 < ROUNDS.length) { st.round++; rest('That’s it! ' + nth() + ' is faster.'); return true; }
-        over = true; rest('That’s it! All three rounds.');
+        if (st.round + 1 < ROUNDS.length) {
+          var before = count(); st.round++;
+          var line = 'That’s it! ' + nth() + ': ' + ROUNDS[st.round].says + '.';
+          if (count() === before) rest(line); else lay(line, st.at, LIFT.t + CHANGE.hold);
+          return true;
+        }
+        over = true; rest('That’s it! All five rounds.');
         ctx.solve();
         return true;
       }
@@ -260,7 +352,7 @@
       /* ---------- What happens round the table ---------- */
       var FLY = 1.0, STAY = 2.6, OFF = 0.8;             // the bird: in, on its perch, out (s)
       var SWING = { t: 5.2, a: 0.5, w: 2 * Math.PI / 1.5 };   // the lantern: how long, how far (radians), how fast
-      var SLIDE = [0.6, 1.1, 0.7];                        // the fourth cup: in, there, back (s)
+      var SLIDE = [0.6, 1.1, 0.7];                        // the extra cup: in, there, back (s)
       function start(kind) {
         if (kind === 'bell') { ctx.sfx('ring', st.round % 2 ? 0.9 : -0.9); return; }
         if (red() && kind !== 'bird') return;
@@ -294,7 +386,7 @@
           return t < SLIDE[0] + SLIDE[1] + SLIDE[2];
         }
       };
-      function quiet() { acts = []; bird.visible = false; swing.rotation.z = 0; edge.r = EDGE.rest; }
+      function quiet() { acts = []; bird.visible = false; swing.rotation.z = 0; edge.r = EDGE.rest; part(0); }
 
       if (ctx.isSolved()) { stone(); over = true; }
       list[st.at].up = 1;
@@ -302,20 +394,20 @@
       placeAll();
 
       return {
-        pieces: function () { return st.phase === 'pick' ? list.map(function (c) { return c.hit; }) : []; },
+        pieces: function () { return st.phase === 'pick' ? list.slice(0, count()).map(function (c) { return c.hit; }) : []; },
         grab: function (piece) {
           var i = list.map(function (c) { return c.hit; }).indexOf(piece);
           return i >= 0 && pick(i);
         },
         focus: function (piece) {
           focused = list.filter(function (c) { return c.hit === piece; })[0] || null;
-          ring.visible = !!focused; if (focused) ring.position.x = focused.r;
+          ring.visible = !!focused; if (focused) { ring.position.x = focused.r; ring.position.z = -focused.d; }
         },
         key: function (code, view, piece) {
-          var n = /^(?:Digit|Numpad)([1-3])$/.exec(code);
+          var n = /^(?:Digit|Numpad)([1-8])$/.exec(code);
           if (n) return pick(+n[1] - 1);
           if (code !== 'Space' && code !== 'Enter') return false;
-          if (st.phase === 'pick') { if (focused) { var i = list.indexOf(focused); focused = null; ring.visible = false; pick(i); } }
+          if (st.phase === 'pick') { if (focused) { pick(list.indexOf(focused)); } }
           else shuffle();
           return true;
         },
@@ -323,6 +415,7 @@
           list.forEach(function (c) { if (c.up !== c.to) c.up = c.to > c.up ? Math.min(c.to, c.up + dt / LIFT.t) : Math.max(c.to, c.up - dt / LIFT.t); });
           if (st.phase === 'down' && !list[st.at].up) begin();
           else if (st.phase === 'shuffle') trade(dt);
+          else if (st.phase === 'set') setting(dt);
           else if (st.phase === 'look') { look.t += dt; if (look.t > LIFT.t + LIFT.hold) rest('It was this one. ' + nth() + ' again.'); }
           acts = acts.filter(function (a) { a.t += dt; return DO[a.kind](a.t); });
           placeAll();
@@ -342,18 +435,21 @@
           list.forEach(function (c) { c.up = c.to; });
           placeAll(); ui = {};
         },
-        // for scripted checks: the state, and where things are in the hall
+        // for scripted checks: a round's shuffle from a place with random numbers of the check's own, and where a trade's cup is
+        shuffles: function (round, from, rng) { return deal(ROUNDS[round], from, rng); }, path: path,
+        // the state, and where things are in the hall
         debug: function () {
           stage.updateWorldMatrix(true, true);
           function out(x, y, z, o) { return (o || stage).localToWorld(new V3(x, y, z)).toArray(); }
           function corners(o) { var b = new THREE.Box3().setFromObject(o, true), c = []; [b.min.x, b.max.x].forEach(function (x) { [b.min.y, b.max.y].forEach(function (y) { [b.min.z, b.max.z].forEach(function (z) { c.push([x, y, z]); }); }); }); return c; }
           function shape(c) {   // points round a cup's rim and its top
             var p = []; for (var a = 0; a < 12; a++) { var x = Math.cos(a * Math.PI / 6), z = Math.sin(a * Math.PI / 6); p.push(out(c.r + x * CUP.r, T.y + c.up * LIFT.up, -c.d + z * CUP.r), out(c.r + x * CUP.top, T.y + CUP.h + c.up * LIFT.up, -c.d + z * CUP.top)); }
+            p.push(out(c.r, T.y + CUP.h + 0.028 + c.up * LIFT.up, -c.d));
             return p;
           }
           return {
-            phase: st.phase, round: st.round, rounds: ROUNDS, at: st.at, over: over, msg: msg, trade: plan ? plan.i : -1, trades: plan ? plan.list : null, show: SHOW, r: CUP.r,
-            cups: list.map(function (c) { return { r: c.r, d: c.d, up: c.up, mid: out(c.r, T.y + CUP.h / 2 + c.up * LIFT.up, -c.d), shape: shape(c) }; }), edge: { r: edge.r, shape: shape(edge) },
+            phase: st.phase, round: st.round, rounds: ROUNDS, at: st.at, places: SLOT, curtain: { d: CURTAIN.d, up: (1 - drape.scale.y) * (CURTAIN.top - T.y) }, over: over, msg: msg, trade: plan ? plan.i : -1, trades: plan ? plan.list : null, show: SHOW, r: CUP.r,
+            cups: list.map(function (c) { return { r: c.r, d: c.d, up: c.up, on: c.i < count(), mid: out(c.r, T.y + CUP.h / 2 + c.up * LIFT.up, -c.d), shape: shape(c) }; }), edge: { r: edge.r, d: edge.d, up: edge.up, shape: shape(edge) },
             shard: prize.visible, acts: acts.map(function (a) { return a.kind; }), bird: bird.visible ? { at: bird.position.toArray(), corners: corners(bird), alpha: birdMat.opacity } : null,
             lantern: { a: swing.rotation.z, corners: corners(swing.children[0]) }, focus: focused ? list.indexOf(focused) : -1
           };

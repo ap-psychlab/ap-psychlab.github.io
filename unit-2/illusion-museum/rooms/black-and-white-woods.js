@@ -2,6 +2,7 @@
    APPSYCH_MUSEUM (format: registry.js, PLACE; engine/place.js takes the Traveler and the camera there and back).
    Two woods, one through each face of the arch: from the court's side (the sun on its keystone) day, side 0, where the sky, the
    ground and the Traveler are white and the trees black; from the other (the crescent) night, side 1, the reverse.
+   White and black are pure, or a softer pair if the player chose it in the menu (ctx.soft()).
    Everything in them is one flat color, with no light, shadow or outline, so equal colors are equal pixels: she shows only
    where a tree, a rock or the grass is behind her. The museum's day and night change nothing here.
    Coordinates in this file: metres from the arch's middle, x along the arch, z out of the woods (the trees lie at −z), y up.
@@ -360,10 +361,11 @@
         }
         all.forEach(function (m) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; });
       }
-      var facing = 0;   // the side the two colors are set for
+      var painted = 0;   // the side the two colors are set for, and 2 more if they're the softer pair
       function paint(k) {
-        if (k === facing) return; facing = k;
-        var a = k ? pal.woodsBlack : pal.woodsWhite, b = k ? pal.woodsWhite : pal.woodsBlack;
+        var soft = ctx.soft(), as = k + (soft ? 2 : 0), white = soft ? pal.woodsSoftWhite : pal.woodsWhite, black = soft ? pal.woodsSoftBlack : pal.woodsBlack;
+        if (as === painted) return; painted = as;
+        var a = k ? black : white, b = k ? white : black;
         scene.background.copy(a); paper.color.copy(a); backdrop.material.color.copy(a); ink.color.copy(b); bark.color.copy(b); skin.color.copy(b); tint.color.copy(k ? pal.woodsNight : pal.woodsDay); standFor(k);
       }
       function ready(k, view, poly, her, fade) {

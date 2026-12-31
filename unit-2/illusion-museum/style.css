@@ -26,6 +26,10 @@
   --art-night-disc: #F4F7FF; --art-night-star: #E6EEFF; --art-night-motif: #C2D9FF;
   /* The day and night dial in the rotunda (dial.js): its two fields; its sun, moon and rim are the twisting hall's */
   --art-dial-day: #A9CBE8; --art-dial-night: #27375F;
+  /* The rotunda's signs (rooms/hub.js): the panes of the fan of colored glass in the west arch, left to right, its middle and
+     the small panes between their heads; the flowers on the garden door's vines are the garden's own */
+  --art-glass-1: #D8433A; --art-glass-2: #EE8A2E; --art-glass-3: #F4C93C; --art-glass-4: #5FAE57; --art-glass-5: #35A3B5; --art-glass-6: #3F68C4;
+  --art-glass-7: #8A52B8; --art-glass-sun: #FFD978; --art-glass-pale: #FFF0CF;
   --art-beam: #9A5B3E;   /* the broken square's beams: painted, plainly made by hand */
   /* The hollow mask (exhibits/hollow-mask.js): matte plaster on a dark rod, and its gallery's lights */
   --art-plaster: #EDE6DA; --art-mask-stand: #2E2925;
@@ -98,10 +102,10 @@
   /* The afterimage (exhibits/afterimage.js): the bare wall (a neutral gray, so it doesn't tint what you see on it) and
      the dot to look at; the flag's own colours are in its file */
   --art-after-wall: #E2E2E2; --art-after-dot: #1E1B19;
-  /* The auditory room (rooms/auditory.js): the glow of the arcs on its door and the listening stand's horn; and what its exhibits
-     draw their sounds with: a step's top and side, the ball, a layer of the sound, the one that stands out (the layer
+  /* The auditory room (rooms/auditory.js): the gold notes on its door and the light that runs across them, the listening
+     stand's horn; and what its exhibits draw their sounds with: a step's top and side, the ball, a layer of the sound, the one that stands out (the layer
      that's playing alone, the lowest tone, the second instrument), and marks and lines */
-  --art-ear-glow: #FFD890; --art-ear-horn: #C9A24B;
+  --art-ear-note: #E3AC3A; --art-ear-note-lit: #FFA21E; --art-ear-horn: #C9A24B;
   --art-ear-step: #A9BDD6; --art-ear-side: #55698A; --art-ear-ball: #F2C46A; --art-ear-bar: #F2C46A; --art-ear-one: #FF9C6B; --art-ear-mark: #A9BDD6;
   /* ...and what you heard two notes do (exhibits/tritone-paradox.js): go up, or go down */
   --art-ear-up: #86DDBB; --art-ear-down: #D3A8F5;
@@ -148,9 +152,10 @@
   /* the outer garden: the arch's pale stone, the bridge's lacquer and deck, clipped pine, maple, bamboo, raked gravel */
   --art-garden-arch: #F8F3E8; --art-garden-lacquer: #B4472F; --art-garden-wood: #6F4A34;
   --art-garden-pine: #3E5E3B; --art-garden-maple: #B93F2C; --art-garden-bamboo: #93A85C; --art-garden-gravel: #DDD6C6;
-  /* The black and white woods (rooms/black-and-white-woods.js): the two flat colors, and the arch's color by day (on
+  /* The black and white woods (rooms/black-and-white-woods.js): the two flat colors, the softer pair a player
+     can choose in the menu, and the arch's color by day (on
      white) and at night (on black) */
-  --art-woods-white: #FFFFFF; --art-woods-black: #000000; --art-woods-day: #D29A1C; --art-woods-night: #2F8FEA;
+  --art-woods-white: #FFFFFF; --art-woods-black: #000000; --art-woods-soft-white: #F3EEE4; --art-woods-soft-black: #1B1A1E; --art-woods-day: #D29A1C; --art-woods-night: #2F8FEA;
   /* the garden as it looks through that arch from far off (by day): its ground and what stands behind, from the day woods
      (the court's wall) and from the night woods (bamboo) */
   --art-woods-day-ground: #B9B484; --art-woods-day-wall: #887151; --art-woods-night-ground: #8C8E55; --art-woods-night-wall: #6A5F38;
@@ -396,10 +401,21 @@ main > .hint { margin-bottom: 0; }
 .bar-btn .when-night, .bar-btn .when-in,
 .bar-btn[data-is="night"] .when-day, .bar-btn[data-is="in"] .when-out { display: none; }
 .bar-btn[data-is="night"] .when-night, .bar-btn[data-is="in"] .when-in { display: block; }
+/* night while it is locked: a padlock, and a crescent for each shard it takes, filled as they are placed */
+.bar-btn .when-locked, .bar-btn .locks, .bar-btn[data-is="locked"] .when-day { display: none; }
+.bar-btn[data-is="locked"] { flex-direction: column; gap: 2px; background-color: var(--bg-alt); color: var(--muted); }
+.bar-btn[data-is="locked"] .when-locked { display: block; width: 18px; height: 18px; }
+.bar-btn[data-is="locked"] .locks { display: inline-flex; }
+.bar-btn .locks svg { width: 12px; height: 12px; stroke-width: 1.5; }
+.bar-btn .locks svg.on { fill: var(--accent); stroke: var(--heading); }
 @container (min-width: 920px) {
   .bar-btns { gap: 8px; }
   .bar-btn { padding: 0 12px; }
   .bar-btn .word { display: inline; }
+  .bar-btn[data-is="locked"] { flex-direction: row; gap: 8px; }
+  .bar-btn[data-is="locked"] .when-locked { width: 20px; height: 20px; }
+  .bar-btn .locks { gap: 1px; }
+  .bar-btn .locks svg { width: 16px; height: 16px; }
 }
 @media not ((hover: none) and (pointer: coarse)) {   /* keys, where there are any */
   @container (min-width: 920px) { .bar-btn .key-chip { display: inline-block; } }

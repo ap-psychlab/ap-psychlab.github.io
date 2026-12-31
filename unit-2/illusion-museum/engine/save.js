@@ -16,7 +16,7 @@
    stays unsolved and gives no shard; it can be read until the exhibit is closed. A link opens nothing that is shut:
    where a find-the-spot puzzle isn't solved, or the exhibit's ring isn't there now, it only takes you to the room,
    for a side room with no warp point to its parent, and for a room still hidden (ROOM hidden) to the one it opens from.
-   startOver() clears the save and the time of day and loads the page afresh, so every room and puzzle is as new.
+   Whether night is unlocked follows from the shards placed (engine/time.js). startOver() clears the save and the time of day and loads the page afresh, so every room and puzzle is as new.
    ?dev neither loads nor saves progress, unless &save is there too.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine).
@@ -83,6 +83,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('save', function (E, 
     E.shardsPlaced = Math.min(count(d.placed), E.shardsFound, E.SHARDS_NEEDED);
     E.shardsCarried = E.shardsFound - E.shardsPlaced;
   })();
+
+  E.checkTime();   // a saved night waits for the shards that unlock it (engine/time.js)
 
   /* ---------- Arriving: once everything is built ---------- */
   function arrive() {

@@ -12,8 +12,8 @@
        (ARCH: a ring of stone on two piers, a sun on one face of its keystone and a crescent on the other; the way
        into the black and white woods: rooms/black-and-white-woods.js, which takes its stone from archStone())
        with a stone fox on a plinth before each pier, a bed of raked gravel with three standing stones
-       (GRAVEL), a clipped pine and bamboo; on the long wall, at a path's end, the portrait
-       (exhibits/light-and-dark.js, which takes the place from PORTRAIT);
+       (GRAVEL), a clipped pine and bamboo; beside the arch and in line with it a standing stone (PORTRAIT) with
+       the portrait on both its faces (exhibits/light-and-dark.js, which takes the place from there);
      the far garden between them (u 35 to 43), through the gap in the court's far wall (GAP): the path on to
        the gate, a path across from one side garden to the other, lanterns by the gate.
    The side gardens' long walls run beside the wings next door, keeping u − |v| at SIDE.lim, then straight out.
@@ -95,10 +95,9 @@
     { hw: 0.45, pts: [[34.5, -14], [36.6, -13.6], [38.9, -13]] },                                                                         // and on to the far garden
     { hw: 0.75, pts: [[33.3, 7], [33.3, 8], [31.6, 10.8]] },                                                                              // from the court's opening to the arch
     { hw: 0.6, pts: [[31.6, 10.8], [31.6, 14.6]] },                                                                                       // through it
-    { hw: 0.45, pts: [[31.6, 10.8], [29.1, 10.8], [28.9, 13.9], [31.6, 14.6], [34.2, 13.9], [34.2, 10.8], [31.6, 10.8]] },                // round it
-    { hw: 0.45, pts: [[28.9, 13.9], [28.2, 14.25]] },                                                                                     // to the long wall
+    { hw: 0.45, pts: [[31.6, 10.8], [29.1, 10.8], [28.9, 13.9], [31.6, 14.6], [35.2, 15.6], [37.1, 14.4], [37.1, 11.4], [35.2, 10.3], [31.6, 10.8]] },   // round it and the portrait's stone
     { hw: 0.5, pts: [[28.9, 8.1], [28.9, 12.2]] },                                                                                        // along the gravel bed
-    { hw: 0.45, pts: [[34.2, 13.2], [36.4, 13.3], [38.9, 13]] },                                                                          // and on to the far garden
+    { hw: 0.45, pts: [[37.1, 13.0], [38.9, 13]] },                                                                          // and on to the far garden
     { hw: 0.6, pts: [[39.6, -19.2], [38.9, -13], [39.5, -6], [39.4, 0], [39.5, 6], [38.9, 13], [39.6, 19.2]] }                            // across the far garden
   ];
   var PAD = { r: 0.4, step: 0.8, lines: [[[28.75, -4.55], [29.5, -6.72]], [[33.3, 1.7], [33.3, 6.6]]] };   // flagstones across the court's lawn to each opening: from, to
@@ -120,7 +119,7 @@
   var ROCKS = [[37.3, -4.7, 0.5, 0.7], [37.9, -5.5, 0.3, 0.3], [37.2, 4.9, 0.42, 0.5]];       // [u, v, radius, height]
   var GRAVEL = { bed: [25.6, 28.3, 8.3, 12.0], stones: [[26.35, 9.4, 0.36, 0.85], [27.3, 10.9, 0.32, 0.45], [26.7, 11.35, 0.22, 0.24]] };
   var ARCH = { u: 31.6, v: 13, open: 2.2, spring: 2.3, ring: 0.46, depth: 0.5 };            // its middle; the opening; where the round top springs; the ring's and piers' width
-  var PORTRAIT = { u: 27.225, v: 15.225, facing: 0 };                                         // where the portrait hangs on the north-west long wall (at the wall's face); the bearing you face to look at it
+  var PORTRAIT = { u: 35.2, v: 13, facing: 315, w: 1.8, thick: 0.34, h: 2.72, rise: 0.3 };    // the portrait's stone: its middle; the bearing you face to look at it from the court's side; its width, thickness, height at the sides and how much more in the middle
   var GONE = { bushes: [[34.0, 5.9], [33.4, 6.3], [28.9, -6.2]], blocks: [[29.6, -6.4]] };   // the court's pieces that would stand in the way to an opening
 
   function rect(u0, u1, v0, v1) { return [F.at(u0, v0), F.at(u1, v0), F.at(u1, v1), F.at(u0, v1)]; }
@@ -683,12 +682,22 @@
         put(prism(mo, 0.03, v1 + 0.06), CARVE);
       })();
 
+      /* ---------- The portrait's stone, of the arch's: a slab with a curved top on a plinth ---------- */
+      (function () {
+        var Q = PORTRAIT, PALE = pal.gardenArch, hw = Q.w / 2, v0 = Q.v - Q.thick / 2, R = (hw * hw + Q.rise * Q.rise) / (2 * Q.rise), a = Math.asin(hw / R), s = new THREE.Shape();
+        s.moveTo(Q.u - hw, 0); s.lineTo(Q.u + hw, 0); s.lineTo(Q.u + hw, Q.h); s.absarc(Q.u, Q.h + Q.rise - R, R, Math.PI / 2 - a, Math.PI / 2 + a, false); s.closePath();
+        put(prism(s, Q.thick, v0), PALE);
+        put(at(new THREE.BoxGeometry(Q.thick + 0.16, 0.24, Q.w + 0.16), Q.u, Q.v, 0.12), PALE.clone().lerp(pal.stoneDark, 0.3));
+        k.wbox(Q.u - hw - 0.04, Q.u + hw + 0.04, v0 - 0.04, v0 + Q.thick + 0.04, 0, Q.h + Q.rise * 0.7, null);
+      })();
+
       /* ---------- The outer garden's grass and flowers ---------- */
       var outerKeep = keep.filter(function (c) { return inOuter(c[0] * F.x(1, 0) + c[1] * F.z(1, 0), c[0] * F.x(0, 1) + c[1] * F.z(0, 1), 0); });   // the exhibits out here
       function free(u, v, m) {
         if (!inOuter(u, v, 0.15) || onPath(u, v, m) || (Math.abs(v) < PATH_HW + m && u > C_END) || inPond(u, v)) return false;
         if (u > gb[0] - 0.2 && u < gb[1] + 0.2 && v > gb[2] - 0.2 && v < gb[3] + 0.2) return false;
         if (Math.abs(u - ARCH.u) < ARCH.open / 2 + ARCH.ring + 0.1 && Math.abs(v - ARCH.v) < 0.5) return false;
+        if (Math.abs(u - PORTRAIT.u) < PORTRAIT.w / 2 + 0.15 && Math.abs(v - PORTRAIT.v) < PORTRAIT.thick / 2 + 0.15) return false;
         var w = F.at(u, v);
         if (outerKeep.some(function (c) { return Math.hypot(w[0] - c[0], w[1] - c[1]) < c[2] + m; })) return false;
         return !FOXES.some(function (f) { return Math.abs(u - f[0]) < 0.6 && Math.abs(v - f[1]) < 0.8; });

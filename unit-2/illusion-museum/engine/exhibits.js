@@ -472,6 +472,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     }
     for (var i = 0; i < shows.length; i++) {
       var s = shows[i];
+      if (s.mid) toHerSide(s);
       if (s.ringHidden && !E.solved.has(s.def.id)) continue;   // a find-the-spot puzzle's ring: only once found
       if (s.on && !ringOn(s)) continue;                        // a ring that is there only some of the time (EXHIBIT on)
       _rd.subVectors(ctl.pos, s.ring);
@@ -479,7 +480,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       _rd.addScaledVector(ctl.up, -dy);
       if (_rd.lengthSq() < RING.r * RING.r && Math.abs(dy) < RING.dy) return { kind: 'exhibit', show: s };
     }
-    if (E.dial) {   // the day and night dial's ring (engine/time.js)
+    if (E.dial && E.dial.ready) {   // the day and night dial's ring (engine/time.js)
       var ty = flat(E.dial.ring, _rd);
       if (_rd.lengthSq() < RING.r * RING.r && Math.abs(ty) < RING.dy) return { kind: 'dial' };
     }
@@ -504,6 +505,17 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       }
     }
     return null;
+  }
+  // an exhibit that is the same from behind (EXHIBIT twoSided): everything about it that has a place is on the side she's on
+  function toHerSide(s) {
+    var back = (ctl.pos.x - s.mid.x) * s.out.x + (ctl.pos.z - s.mid.z) * s.out.z < 0, d = s.def, x = 2 * s.mid.x, z = 2 * s.mid.z;
+    if (back === s.back) return;
+    s.back = back;
+    function over(p) { if (Array.isArray(p)) { p[0] = x - p[0]; p[2] = z - p[2]; } }
+    s.ring.set(x - s.ring.x, s.ring.y, z - s.ring.z); s.facing = (s.facing + 180) % 360;
+    over(d.company); if (d.shard) { over(d.shard.at); over(d.shard.from); }
+    d.views.forEach(function (v) { over(v.eye); over(v.look); });
+    if (s.hooks && s.hooks.side) callHook(s, 'side', back);
   }
   function setPrompt(t) {
     target = t;
@@ -588,6 +600,16 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   var ringsOwn = [];
   function ringOn(s) { try { return !!s.on(); } catch (err) { return false; } }
   function showRings() { for (var i = 0; i < ringsOwn.length; i++) ringsOwn[i].ringMesh.visible = ringOn(ringsOwn[i]); }
+  // the dial's ring is part of the one mesh, so it comes and goes by its vertices: under the floor until the dial is up
+  function dialRing(group) {
+    var D = E.dial, at = [];
+    group.traverse(function (o) {
+      var p = o.isMesh && o.geometry.attributes.position; if (!p) return;
+      for (var i = 0; i < p.count; i++) if (Math.hypot(p.getX(i) - D.ring.x, p.getZ(i) - D.ring.z) < RING.r * 2.6 && Math.abs(p.getY(i) - D.ring.y) < 0.2) at.push([p, i, p.getY(i)]);
+    });
+    D.showRing = function (on) { at.forEach(function (a) { a[0].setY(a[1], on ? a[2] : a[2] - 5); a[0].needsUpdate = true; }); };
+    D.showRing(D.ready);
+  }
   function buildRings() {
     if (!shows.length && !E.dial) return;
     var group = new THREE.Group();
@@ -605,10 +627,14 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
         s.ringMesh = new THREE.Mesh(ringGeo(s), kit.mat.ring);
         s.ringMesh.name = 'ring-at-times'; s.ringMesh.renderOrder = 2; s.ringMesh.userData.notAlone = true;
         (s.group || group).add(s.ringMesh); ringsOwn.push(s);
-      } else b.addWorld(ringGeo(s), kit.mat.ring);
+      } else {
+        b.addWorld(ringGeo(s), kit.mat.ring);
+        if (s.mid) b.addWorld(floorDisc(new V3(2 * s.mid.x - s.ring.x, s.ring.y, 2 * s.mid.z - s.ring.z), RING.r * 2.3, 0.025), kit.mat.ring);
+      }
     });
     if (E.dial) b.addWorld(floorDisc(E.dial.ring, RING.r * 2.3, 0.025), kit.mat.ring);
     b.flush();
+    if (E.dial) dialRing(group);
     showRings();
   }
 
@@ -666,6 +692,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       s.lean.look.set(0, 0.25, 0).applyMatrix4(job.nook.matrix);
       s.lean.up.set(0, 1, 0).transformDirection(job.nook.matrix);   // the nook's up (an inverted room's points down the world)
     } else { s.ring = new V3().fromArray(d.ring.at); s.facing = d.ring.facing || 0; }
+    if (d.twoSided && !job.nook) { s.mid = { x: d.twoSided[0], z: d.twoSided[1] }; s.out = { x: s.ring.x - s.mid.x, z: s.ring.z - s.mid.z }; s.back = false; }
     // in an inverted room the views' "up" is the room's, and orbit views turn in its terms (a full-size exhibit's:
     // a pedestal's views are in its own space, which is the right way up wherever its nook is)
     var roll = d.kind === 'full' ? M.kit.rollOf(job.room) : null;

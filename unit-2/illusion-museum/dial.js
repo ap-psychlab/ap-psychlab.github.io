@@ -1,29 +1,31 @@
 /* Hall of Illusions — the day and night dial: APPSYCH_MUSEUM.dial
  *
- * Load after registry.js. The model only: a stone disc about 1.4 m across that hangs in one of the
- * rotunda's niches (the hub names the place: registry.js, ROOM dial; rooms/hub.js builds the
- * bracket and the marker over it), half day (a gold sun on pale blue) and half night (a pale
- * crescent and stars on deep blue). Whichever half is at the top, under the marker, is the time
- * it is; engine/time.js builds it, turns it half a turn as day changes to night, and owns the switch.
+ * Load after registry.js. The model only: a round stone stand whose top slants toward whoever comes to it, and on
+ * it a disc about 1.4 m across (the hub names the place on the rotunda's floor: registry.js, ROOM dial), half day (a
+ * gold sun on pale blue) and half night (a pale crescent and stars on deep blue). Whichever half is at the top,
+ * under the gold marker, is the time it is; engine/time.js builds it, raises it out of the floor, turns the disc half a
+ * turn as day changes to night, and owns the switch.
  *
  *   var dial = APPSYCH_MUSEUM.dial.create(THREE, pal)
- *   dial.root     a THREE.Group at the disc's centre, facing +z (toward whoever looks at it); the
+ *   dial.root     a THREE.Group on the floor in the middle of the stand, facing +z (toward whoever looks at it); the
  *                 engine places and turns it
  *   dial.set(k)   k from 0 (day at the top) to 1 (night at the top): the disc turns k half turns
- *   APPSYCH_MUSEUM.dial.DIAL   { R, T }: the disc's radius and thickness (m)
+ *   dial.angle()  the angle the disc stands at (radians), for scripted checks
+ *   APPSYCH_MUSEUM.dial.DIAL   { R, T, BASE, MID, TILT }: the disc's radius and thickness, the stand's radius and how high
+ *                 its top is in the middle (m), and the top's slant (radians)
  * Colours: --art-dial-day and --art-dial-night (the two fields), and the twisting hall's sun and
  * moon (--art-hall-sun, --art-hall-moon), so the museum has one sun and one moon.
- * One mesh and one texture (a draw call): the face is the whole canvas; the rim, the raised band
+ * Two meshes, the disc and the stand, and one texture: the face is the whole canvas; the rim, the raised band
  * and the boss at the centre take their colour from the canvas's corners, which the round face
  * never reaches (STONE and GOLD, below). The night half is drawn upside down, so it's upright once
- * it has turned to the top. Lit like any stone (Lambert), so it's bluer at night like the wall
+ * it has turned to the top. Lit like any stone (Lambert), so it's bluer at night like the stone
  * round it.
  */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
   if (!M) return;
-  var DIAL = { R: 0.7, T: 0.14 };
+  var DIAL = { R: 0.7, T: 0.1, BASE: 0.84, MID: 0.86, TILT: 0.56 };
   var STONE = [0.02, 0.02], GOLD = [0.98, 0.02];   // where the canvas keeps the plain colours (UV; v up)
 
   function create(THREE, pal) {
@@ -87,13 +89,26 @@
     var boss = new THREE.SphereGeometry(0.075, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2); boss.rotateX(Math.PI / 2); boss.translate(0, 0, DIAL.T / 2);
     var mesh = new THREE.Mesh(THREE.mergeGeometries([disc, plain(band, GOLD), plain(boss, GOLD)], false), new THREE.MeshLambertMaterial({ map: tex }));
     mesh.name = 'dial-disc';
-    mesh.receiveShadow = true;   // in its niche the sun never reaches it, and the shadow map says so
-    var root = new THREE.Group();
+    mesh.receiveShadow = true;
+    // the stand: a drum with a plinth, its top cut on the slant, and at the top's upper edge a gold marker pointing down at the disc
+    var B = DIAL.BASE, rise = Math.tan(DIAL.TILT), stand = new THREE.CylinderGeometry(B - 0.08, B - 0.08, 1, 48, 1).toNonIndexed(), sp = stand.attributes.position;
+    for (q = 0; q < sp.count; q++) sp.setY(q, sp.getY(q) > 0 ? DIAL.MID - sp.getZ(q) * rise : 0);
+    var side = stand.attributes.normal.clone();
+    stand.computeVertexNormals();
+    for (q = 0; q < sp.count; q++) if (Math.abs(side.getY(q)) < 0.5) stand.attributes.normal.setXYZ(q, side.getX(q), side.getY(q), side.getZ(q));   // (its side stays smooth)
+    var foot = new THREE.CylinderGeometry(B, B, 0.16, 48); foot.translate(0, 0.08, 0);
+    var tip = new THREE.ConeGeometry(0.075, 0.17, 4); tip.scale(1, 1, 0.5); tip.rotateX(Math.PI); tip.translate(0, DIAL.R + 0.1, 0.05);
+    var slope = new THREE.Matrix4().makeRotationX(-(Math.PI / 2 - DIAL.TILT)).setPosition(0, DIAL.MID, 0); tip.applyMatrix4(slope);
+    var base = new THREE.Mesh(THREE.mergeGeometries([plain(stand, STONE), plain(foot, STONE), plain(tip, GOLD)], false), mesh.material);
+    base.name = 'dial-stand'; base.receiveShadow = true;
+    var face = new THREE.Group(), root = new THREE.Group();   // face: the slant, its middle the disc's
+    face.matrixAutoUpdate = false; face.matrix.copy(slope).multiply(new THREE.Matrix4().makeTranslation(0, 0, DIAL.T / 2 - 0.02)); face.add(mesh);
     root.name = 'dial';
-    root.add(mesh);
+    root.add(face, base);
     return {
       root: root,
-      set: function (k) { mesh.rotation.z = Math.PI * k; }
+      set: function (k) { mesh.rotation.z = Math.PI * k; },
+      angle: function () { return mesh.rotation.z; }
     };
   }
 

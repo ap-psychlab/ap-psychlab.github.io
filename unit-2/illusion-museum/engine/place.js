@@ -5,7 +5,7 @@
    Which is which: null is the museum; 0 and 1 are the place's two sides, entered through the opening's two faces
    (0 going the way its normal points, 1 going against it). Every crossing takes her from the museum to the place or
    back: out of a side through either face she is in the museum again.
-   Owns E.place:
+   Owns E.tones ("pure" or "soft": how black and white are drawn there) and E.place:
      here   where she is (null, 0 or 1)
      view   where the camera is
      on     whether the line from her head to the camera passes through the opening: the two are then in different
@@ -47,6 +47,20 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('place', function (E,
   var THREE = E.THREE, UI = E.UI, V3 = E.V3, ctl = E.ctl, fox = E.fox, renderer = E.renderer, scene = E.scene,
     traveler = E.traveler, world = E.world;
   E.buildPlace = buildPlace;
+
+  /* ---------- Black and white, pure or softer (the menu's buttons; saved on this device): the place reads it as soft() ---------- */
+  var TONES_KEY = 'illusion-museum.tones', tonesBtns = Array.prototype.slice.call(document.querySelectorAll('[data-tones]'));
+  E.tones = UI && UI.store && UI.store.get(TONES_KEY, 'pure') === 'soft' ? 'soft' : 'pure';
+  function showTones() { tonesBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tones') === E.tones ? 'true' : 'false'); }); }
+  tonesBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      E.tones = b.getAttribute('data-tones');
+      if (UI && UI.store) UI.store.set(TONES_KEY, E.tones);
+      showTones();
+      if (E.ready) E.draw(performance.now());   // once, even behind the menu, so the change shows
+    });
+  });
+  showTones();
 
   var REACH = 0.9, SHADE = 0.45;       // m from the opening: she is drawn on both sides of it; she still casts a shadow in the museum
   var FADE = [24, 30];                 // m: seen from the place, the museum beyond the opening gives way to a plain stand-in between these

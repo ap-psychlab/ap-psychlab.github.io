@@ -11,14 +11,14 @@
    It stands clear of Motion (2.7 m), the rotunda's niches (3.3 m) and the twisting hall (6.2 m), walls included.
 
    The door (DOOR): two stone leaves in the rotunda's opening, within the drum's own thickness, that slide into the wall. On each
-   face a small disc and three arcs to either side of it, as on a loudspeaker's sign; a glow runs outward through them (PULSE:
-   slow, and steady under reduced motion). It opens when she comes within NEAR of it, from either side, and shuts once she's past
+   face stands a pair of gold eighth notes joined by a beam (NOTES), one note on each leaf and the beam cut where the leaves meet, the
+   same way round from either side; a band of light runs across them from left to right (PULSE: slow, and steady under reduced motion). It opens when she comes within NEAR of it, from either side, and shuts once she's past
    FAR and the camera is on her side of it, well clear; it changes at once under reduced motion. While it's shut each side is hidden
    from the other (portals, closed). The leaves and the lining of the
    opening behind them are one mesh, slid and lit in its shader.
 
    Its outside shows from the garden only past the south end of Motion (outside()): its dome is too low to show over Motion's roof.
-   Where to change what: its size and distance, R and U; the dome's height, RISE; the door, DOOR and PULSE; the stand, STAND. */
+   Where to change what: its size and distance, R and U; the dome's height, RISE; the door, DOOR, NOTES and PULSE; the stand, STAND. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -29,8 +29,13 @@
   var WAY = { w: 3, spring: 2.5, h: 4, wall: 0.8 };       // the passage: as wide and high as the rotunda's door
   var NOOKS = [36, 72, 108, 144, 216, 252, 288, 324];
   var DOOR = { u: 15.6, thick: 0.25, near: 6, far: 7.5, time: 1, eye: 0.8 };   // its middle; how near she opens it; how far she must be, and the camera, before it shuts; seconds
-  var ARCS = { y: 1.95, disc: 0.17, r: [0.5, 0.84, 1.18], half: 46, tube: 0.06 };   // on the door: the disc and the arcs, half their angle
-  var PULSE = { every: 3, lag: 0.3, wide: 0.7, still: 0.3 };                     // seconds from one to the next, from one arc to the one outside it, how long each glows; how much they glow under reduced motion
+  /* The notes on the door, in metres as you face it (0 across: where the leaves meet): stems, the right edge of each note's stem; foot, the heads' middles'
+     height; top, the beam's upper edge at the first stem, and how much it rises for each metre across; beam, its thickness; stem, a stem's width; head,
+     half a head's length and height, and its tilt; out, how far they stand out from the stone */
+  var NOTES = { stems: [-0.37, 0.87], foot: 1.24, top: 2.92, rise: 0.14, beam: 0.3, stem: 0.125, head: [0.345, 0.235, 0.42], out: 0.07 };
+  // the light that runs across them: seconds from one to the next, how long one takes, how wide its band is and how far it leans (m); how
+  // strong it is, and the steady light between two and under reduced motion
+  var PULSE = { every: 3.2, time: 1.7, wide: 0.42, lean: 0.35, most: 0.7, rest: 0.2, still: 0.42 };
   var ARRIVE = U - 4.6, STAND = { u: ARRIVE + 0.6, v: 1.05, reach: 1.6 };
 
   function from(at, r, s) { var a = at * D2R; return F.at(U + r * Math.cos(a) - (s || 0) * Math.sin(a), r * Math.sin(a) + (s || 0) * Math.cos(a)); }
@@ -53,8 +58,8 @@
     });
   }
 
-  var k = 0, to = 0;   // the door: 0 shut to 1 open, and where it's going
-  var door = { closed: function () { return k <= 0; }, state: function () { return { k: k, to: to }; }, at: at(DOOR.u, 0) };
+  var k = 0, to = 0, light = null;   // the door: 0 shut to 1 open, and where it's going; the light on its notes (uBand, below)
+  var door = { closed: function () { return k <= 0; }, state: function () { return { k: k, to: to, light: light ? light.toArray() : null }; }, at: at(DOOR.u, 0) };
 
   M.room({
     id: ID,
@@ -116,27 +121,46 @@
       })();
 
       /* ---------- The door ---------- */
-      // each vertex has the way its leaf slides (aSide) and which arc it belongs to (aArc: 0 none, 1 the disc, 2 to 4 the arcs)
+      // each vertex has the way its leaf slides (aSide), and whether it's part of the notes and how far along the light's way it is (aNote: x 1 or 0,
+      // y metres, from left to right as you face it)
       var parts = [];
-      function part(g, side, arc) {
+      function part(g, side, face) {   // face: 1 or -1 for a piece of the notes, on the side toward the rotunda or toward the passage; 0 for plain stone
         g = g.index ? g.toNonIndexed() : g;
         g.deleteAttribute('uv');
-        var c = g.attributes.position.count;
+        var p = g.attributes.position, n = g.attributes.normal, c = p.count, on = new Float32Array(c * 2);
+        for (var j = 0; j < c; j++) {
+          if (face) { var nn = new V3(n.getX(j), n.getY(j) + 0.7, n.getZ(j)).normalize(); n.setXYZ(j, nn.x, nn.y, nn.z); }   // (turned up a little, toward the light, which comes from above here: a lighter gold)
+          on[j * 2] = face ? 1 : 0; on[j * 2 + 1] = face * p.getX(j) + PULSE.lean * (p.getY(j) - 2);
+        }
         g.setAttribute('aSide', new THREE.Float32BufferAttribute(new Float32Array(c).fill(side), 1));
-        g.setAttribute('aArc', new THREE.Float32BufferAttribute(new Float32Array(c).fill(arc), 1));
+        g.setAttribute('aNote', new THREE.Float32BufferAttribute(on, 2));
         parts.push(g);
+      }
+      // a bar with bevelled long edges: its section ([across, out]) carried from a to b along `along` (x or y), leaning by rise
+      function bar(w, a, b, along, at) {
+        var o = NOTES.out, e = 0.035, s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-w / 2, o - e); s.lineTo(-w / 2 + e, o); s.lineTo(w / 2 - e, o); s.lineTo(w / 2, o - e); s.lineTo(w / 2, 0); s.closePath();
+        var g = new THREE.ExtrudeGeometry(s, { depth: b - a, bevelEnabled: false }), p = g.attributes.position;
+        for (var j = 0; j < p.count; j++) {
+          var q = p.getX(j), z = p.getY(j), l = a + p.getZ(j);
+          if (along === 'x') p.setXYZ(j, l, at(l) + q, z); else p.setXYZ(j, at - q, l, z);
+        }
+        g.computeVertexNormals();
+        return g;
       }
       [-1, 1].forEach(function (s) {
         var leaf = new THREE.BoxGeometry(hw + 0.05, WAY.h + 0.12, DOOR.thick); leaf.translate(s * (hw + 0.05) / 2, WAY.h / 2, 0); part(leaf, s, 0);
-        [-1, 1].forEach(function (face) {
-          var zf = face * DOOR.thick / 2;
-          var disc = new THREE.CylinderGeometry(ARCS.disc, ARCS.disc, 0.07, 20, 1, false, 0, Math.PI);   // half a disc on each leaf
-          disc.rotateX(Math.PI / 2); if (s < 0) disc.rotateZ(Math.PI);
-          disc.translate(0, ARCS.y, zf); part(disc, s, 1);
-          ARCS.r.forEach(function (r, j) {
-            var g = new THREE.TorusGeometry(r, ARCS.tube, 8, 28, 2 * ARCS.half * D2R);
-            g.rotateZ(-ARCS.half * D2R + (s < 0 ? Math.PI : 0)); g.translate(0, ARCS.y, zf); part(g, s, j + 2);
-          });
+      });
+      [-1, 1].forEach(function (face) {
+        var N = NOTES, mid = function (x) { return N.top - N.beam / 2 + (x - N.stems[0]) * N.rise; };
+        function put(g, side) { if (face < 0) g.rotateY(Math.PI); g.translate(0, 0, face * DOOR.thick / 2); part(g, face * side, face); }   // drawn as you face it, then turned round for the passage's side
+        N.stems.forEach(function (x, i) {
+          var side = i ? 1 : -1, end = i ? x : N.stems[0] - N.stem;
+          put(bar(N.beam, Math.min(0, end), Math.max(0, end), 'x', mid), side);
+          put(bar(N.stem, N.foot + 0.05, mid(x - N.stem / 2), 'y', x - N.stem / 2), side);
+          var o = new THREE.Shape(); o.absellipse(0, 0, N.head[0] - 0.05, N.head[1] - 0.05, 0, Math.PI * 2, false, N.head[2]);
+          var head = new THREE.ExtrudeGeometry(o, { depth: N.out - 0.05, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3, curveSegments: 28 });
+          var reach = Math.sqrt(Math.pow(N.head[0] * Math.cos(N.head[2]), 2) + Math.pow(N.head[1] * Math.sin(N.head[2]), 2));   // half its width as it's tilted
+          head.translate(x - reach, N.foot, 0); put(head, side);
         });
       });
       // the lining of the opening behind the leaves, which stays put: from the passage the rotunda's own stone isn't there to see
@@ -152,16 +176,18 @@
       geo.rotateY(-BEARING * D2R); geo.translate(door.at[0], 0, door.at[2]);
       geo.computeBoundingSphere(); geo.boundingSphere.radius += slide;
       var right = F.at(0, 1);
-      var uni = { uWay: { value: new V3(right[0] * slide, 0, right[1] * slide) }, uOpen: { value: 0 }, uGlow: { value: ctx.pal.earGlow }, uPale: { value: ctx.pal.stone.clone().lerp(new THREE.Color(1, 1, 1), 0.35) }, uArc: { value: [0, 0, 0, 0] } };
+      var uni = { uWay: { value: new V3(right[0] * slide, 0, right[1] * slide) }, uOpen: { value: 0 }, uNote: { value: ctx.pal.earNote }, uLit: { value: ctx.pal.earNoteLit }, uBand: { value: new THREE.Vector3(-9, 0, 0) } };   // uBand: the light's middle, its strength, and the steady light
+      light = uni.uBand.value;
       var stone = new THREE.MeshLambertMaterial({ color: ctx.pal.stoneDark });
       stone.name = 'auditory-door';
       stone.customProgramCacheKey = function () { return 'auditory-door'; };
       stone.onBeforeCompile = function (sh) {
         Object.assign(sh.uniforms, uni);
-        sh.vertexShader = 'attribute float aSide; attribute float aArc; uniform vec3 uWay; uniform float uOpen; uniform float uArc[4]; varying float vGlow; varying float vPale;\n' +
-          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += uWay * aSide * uOpen;\n int n = int(aArc + 0.5); vGlow = n == 0 ? 0.0 : uArc[n - 1]; vPale = n == 0 ? 0.0 : 1.0;');
-        sh.fragmentShader = 'uniform vec3 uGlow; uniform vec3 uPale; varying float vGlow; varying float vPale;\n' +
-          sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, uPale, vPale);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += uGlow * vGlow;');
+        sh.vertexShader = 'attribute float aSide; attribute vec2 aNote; uniform vec3 uWay; uniform float uOpen; varying vec2 vNote;\n' +
+          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += uWay * aSide * uOpen; vNote = aNote;');
+        sh.fragmentShader = 'uniform vec3 uNote; uniform vec3 uLit; uniform vec3 uBand; varying vec2 vNote;\n' +
+          sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, uNote, vNote.x);').replace('#include <emissivemap_fragment>',
+            '#include <emissivemap_fragment>\n float band = (vNote.y - uBand.x) / ' + PULSE.wide.toFixed(3) + ';\n totalEmissiveRadiance += uLit * vNote.x * (uBand.z + uBand.y * exp(-band * band));');
       };
       var leaves = new THREE.Mesh(geo, stone);
       leaves.name = 'auditory-door'; leaves.receiveShadow = true; leaves.userData.between = 'hub';
@@ -182,10 +208,8 @@
           shape.off = k > 0.65;
         }
         clock = (clock + dt) % PULSE.every;
-        for (var j = 0; j < 4; j++) {
-          var x = (clock - j * PULSE.lag) / PULSE.wide;
-          uni.uArc.value[j] = still ? PULSE.still : x > 0 && x < 1 ? 0.75 * Math.pow(Math.sin(Math.PI * x), 2) : 0;
-        }
+        var t = clock / PULSE.time, end = NOTES.stems[1] + 2.4 * PULSE.wide + PULSE.lean;   // (from past one end of the notes to past the other)
+        uni.uBand.value.set(still || t >= 1 ? -9 : -end + 2 * end * t, still || t >= 1 ? 0 : PULSE.most, still ? PULSE.still : PULSE.rest);
       });
     }
   });

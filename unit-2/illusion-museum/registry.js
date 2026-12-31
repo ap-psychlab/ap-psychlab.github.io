@@ -79,9 +79,10 @@
  *   start     the hub only: the id of the warp point where a visit starts
  *   moon      the hub only: [x, z], where the moon circle is set in the floor (moon.js; the engine
  *             builds it and places the shards)
- *   dial      the hub only: { at: [x, y, z], facing, ring: [x, y, z] }: the day and night dial
- *             (dial.js; engine/time.js builds it and its ring): the centre of its disc, the compass
- *             bearing it faces, and where you stand to turn it
+ *   dial      the hub only: { at: [x, y, z], facing, ring: [x, y, z], shape() }: the day and night dial
+ *             (dial.js; engine/time.js builds it and its ring, and raises it once night is unlocked): its place on
+ *             the floor, the compass bearing it faces, where you stand to turn it, and a function giving the
+ *             collision shape that is on while it's up
  *   lit       optional: function (p, dir) for a room the sun's and the moon's light can reach (the
  *             rotunda, through the hole in its dome): whether light from dir (a unit
  *             THREE.Vector3 pointing toward the sun or the moon) reaches the world point p, as
@@ -217,6 +218,8 @@
  *   on        full size, optional: function () returning whether the exhibit's ring is there now (the star dial's, at
  *             night only). Its ring is then drawn, and E works in it, only while on() says so. Asked every frame: keep
  *             it cheap. The ring is one of the exhibit's own pieces, so bounds, if given, must hold it
+ *   twoSided  full size, optional: [x, z], the middle of an exhibit that is the same from behind: it has a second ring, turned half
+ *             round that point, and while the Traveler is on that side its views, company and shard are turned round it too (hook side)
  *   company   full size, optional: [x, y, z]: where the fox goes and sits while the exhibit is open. It is then in the
  *             picture (in any other full-size exhibit it fades out meanwhile), so it can speak there (BUILD CONTEXT, ctx.say())
  *   away      full size, optional: true if See it isn't seen from the ring but from farther off: opening and
@@ -317,6 +320,7 @@
  *                        keyboard (or null); return true if it was used. With a piece, the arrow
  *                        keys come here even in an orbit view
  *     leave()            the player left the exhibit
+ *     side(back)         a full-size exhibit with twoSided: she has come round to the other side (back: the one its ring isn't on)
  *     debug()            optional: a plain object describing the exhibit's state, for scripted
  *                        checks only
  *     Puzzles also:
@@ -385,7 +389,8 @@
  *   fox       optional: what the fox says while she's in it
  *   entered, left   what a screen reader hears on the way in and on the way out
  *   build     required: function (pctx) → the place. pctx: THREE, pal, kit (the kit itself, not a builder), rng, reduced(),
- *             move (the walking and running speeds), time(fn) (as ctx.time), dayLight(out) (engine/scene.js), built(id) (as
+ *             move (the walking and running speeds), time(fn) (as ctx.time), dayLight(out) (engine/scene.js), soft() (whether the player
+ *             chose softer colors for black and white: engine/place.js), built(id) (as
  *             ctx.built), token(exhibitId, id) and takeToken(exhibitId, id) (PUZZLES, tokens: how far one has got, as ctx.token();
  *             and she has just found it: false if she had it already), traveler, camera, and way ({ o, n, t, hw, spring, ring }: the opening's middle, the unit
  *             vectors along facing and along the opening, half its width). It returns:
@@ -762,6 +767,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (e.keep != null && !(Array.isArray(e.keep) && e.keep.every(function (c) { return isPoint(c, 3); }))) p('warn', w, 'keep must be a list of [x, z, r] circles');
       if (e.bounds != null && !(e.kind === 'full' && (isSphere(e.bounds) || (Array.isArray(e.bounds) && e.bounds.length > 0 && e.bounds.every(isSphere))))) p('error', w, 'bounds must be [x, y, z, r], or a list of them (a full-size exhibit\'s)', e);
       if (e.drawnWith != null && !(e.kind === 'full' && getRoom(e.drawnWith))) p('error', w, 'drawnWith must name a registered room (a full-size exhibit\'s)', e);
+      if (e.twoSided != null && !(e.kind === 'full' && isPoint(e.twoSided, 2) && !e.spot && !e.on)) p('error', w, 'twoSided must be [x, z] (a full-size exhibit\'s, with a ring that is always there)', e);
       if (e.company != null && !(e.kind === 'full' && isPoint(e.company, 3))) p('error', w, 'company must be [x, y, z] (a full-size exhibit\'s)', e);
       if (e.on != null && !(e.kind === 'full' && typeof e.on === 'function')) p('error', w, 'on must be a function (a full-size exhibit\'s)', e);
       if (e.puzzle != null && e.puzzle !== true) p('error', w, 'puzzle must be true or left out', e);

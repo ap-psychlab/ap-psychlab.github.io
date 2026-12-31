@@ -1,5 +1,5 @@
-/* Exhibit: Light and dark (a puzzle), full size: the portrait in the Gestalt Garden's outer garden, on the long wall by the
-   stone arch. Registers with APPSYCH_MUSEUM (format: registry.js, EXHIBIT and PUZZLES).
+/* Exhibit: Light and dark (a puzzle), full size: the portrait in the Gestalt Garden's outer garden, on both faces of the
+   standing stone beside the arch. Registers with APPSYCH_MUSEUM (format: registry.js, EXHIBIT and PUZZLES).
    The portrait has only the outline of the Traveler. In each of the two black and white woods (rooms/black-and-white-woods.js,
    through the arch) something in color can be found, a sun by day and a full moon by night: the puzzle's two tokens. Each
    fills one half of the figure, in the color she has in that wood: black on your left, white on your right. On her chest each half
@@ -11,12 +11,13 @@
    - In See it the portrait says its riddle, then the fox, which sits beside it (EXHIBIT company), says a line that goes by
      which tokens she has found (FOX); Read the riddle says both again (ctx.say).
    - The tokens are saved (engine/save.js), so a half that is in stays in.
-   How it's drawn: one mesh, one material, lit as the wall round it is. What each point of the picture is comes from a mask
+   How it's drawn: one mesh, one material, lit as the stone round it is, for both faces. What each point of the picture is comes from a mask
    drawn once from the Traveler's own model (traveler.js, statue()), seen from the front: red where the figure is, green where
    its outline is, blue where the whole one is white (its right half and the crescent, but not the sun). The shader puts the ground, the line and the two halves together, with how far each half has filled
    (uFill), so nothing is drawn afresh while one fills. The frame is the same mesh, colored by vertex. LIFT adds a little light
-   of its own (it dims at night with the sky light: ctx.time), so that white is white in the wall's shade.
-   Coordinates: the mesh's own, metres: x to your right as you look at it, y up from the ground, z out of the wall.
+   of its own (it dims at night with the sky light: ctx.time), so that white is white on the stone's shaded face.
+   Coordinates: the mesh's own, metres: x to your right as you look at it from the court's side, y up from the ground, z out of the stone's
+   face there. The other face is the same, turned half round the stone's middle (EXHIBIT twoSided).
    Where to change what: sizes, W, H, Y0; the emblem's place and size, EMBLEM; where it hangs, PORTRAIT in rooms/gestalt-garden.js; where she and the fox stand and the
    shard rises, RING, COMPANY, SHARD; timings, FILL. */
 (function () {
@@ -25,11 +26,12 @@
   if (!M) return;
   var ROOM = 'gestalt-garden', G = M.getRoom(ROOM), PL = G && G.grounds && G.grounds.portrait;
   if (!PL) return;
-  var A = M.frame(G.bearing).at(PL.u, PL.v), FACE = PL.facing * Math.PI / 180;   // its foot on the wall's face; the bearing you look along
-  // a place by the portrait as world coordinates: r to your right, d out from the wall, y up
+  var MID0 = M.frame(G.bearing).at(PL.u, PL.v), FACE = PL.facing * Math.PI / 180, HALF = PL.thick / 2;   // the stone's middle; the bearing you look along
+  var A = [MID0[0] - Math.sin(FACE) * HALF, MID0[1] + Math.cos(FACE) * HALF];   // the foot of the face toward the court
+  // a place by the portrait as world coordinates: r to your right, d out from the stone, y up
   function P(r, d, y) { return [A[0] + Math.cos(FACE) * r - Math.sin(FACE) * d, y || 0, A[1] + Math.sin(FACE) * r + Math.cos(FACE) * d]; }
   var W = 1.18, H = 1.96, Y0 = 0.52, BAR = 0.11;     // the picture's width and height, how high it hangs, its frame's width
-  var RING = 2.7, COMPANY = [1.3, 0.75], SHARD = [-1.3, 1.1];
+  var RING = 2.7, COMPANY = [1.25, 0.75], SHARD = [-1.3, 1.1];
   var MID = Y0 + H / 2;
   var NEAR = 5.5, LOOK = 0.5, FILL = 2.4, FADE = 0.4, REST = 0.6;   // m; seconds: looked at before a half fills, filling, fading in, between the two
   var WAIT = 0.6;                                    // seconds in See it before the portrait speaks
@@ -44,14 +46,15 @@
   M.exhibit({
     id: 'light-and-dark',
     title: 'Light and dark',
-    fox: 'There’s a portrait on the long wall, by the stone arch. Somebody’s missing from it.',
+    fox: 'There’s a portrait on the stone beside the arch. Somebody’s missing from it.',
     room: ROOM,
     kind: 'full',
     puzzle: true,
     ring: { at: P(0, RING), facing: PL.facing },
+    twoSided: MID0,
     company: P(COMPANY[0], COMPANY[1]),
     shard: { at: P(SHARD[0], SHARD[1]), from: P(0, 0.2, MID) },
-    keep: [[0, 0.4, 1.0], [0, RING, 0.95], [COMPANY[0], COMPANY[1], 0.5]].map(function (c) { var p = P(c[0], c[1]); return [p[0], p[2], c[2]]; }),
+    keep: [[0, 0.4, 1.0], [0, RING, 0.95], [COMPANY[0], COMPANY[1], 0.5]].reduce(function (l, c) { var p = P(c[0], c[1]); return l.concat([[p[0], p[2], c[2]], [2 * MID0[0] - p[0], 2 * MID0[1] - p[2], c[2]]]); }, []),
     tokens: {
       sun: { name: 'the sun you found', found: 'You found a sun. Something in the garden is waiting for it.', placed: 'The right half of the portrait fills with white, with half a black sun on it.' },
       moon: { name: 'the full moon you found', found: 'You found a full moon. Something in the garden is waiting for it.', placed: 'The left half of the portrait fills with black, with a white crescent moon on it.' }
@@ -157,15 +160,16 @@
       };
       mat.customProgramCacheKey = function () { return 'portrait'; };
       ctx.time(function (night, tint) { U.uLift.value.copy(tint).multiplyScalar(LIFT); });
-      var mesh = new THREE.Mesh(THREE.mergeGeometries(list), mat);
+      var front = THREE.mergeGeometries(list), mesh = new THREE.Mesh(THREE.mergeGeometries([front, front.clone().rotateY(Math.PI).translate(0, 0, -2 * HALF)]), mat);
       mesh.name = 'portrait'; mesh.position.set(A[0], 0, A[1]); mesh.rotation.y = -FACE;
       ctx.kit.object(mesh);
 
       /* ---------- Filling it in ---------- */
-      var IDS = ['sun', 'moon'], fill = U.uFill.value, seen = U.uSeen.value, going = null, looked = 0, rest = 0, open = false, spoke = false, inView = 0, centre = P(0, 0.05, MID);
+      var IDS = ['sun', 'moon'], fill = U.uFill.value, seen = U.uSeen.value, going = null, looked = 0, rest = 0, open = false, spoke = false, inView = 0, back = false;
+      function here(r, d, y) { var p = P(r, d, y); return back ? [2 * MID0[0] - p[0], p[1], 2 * MID0[1] - p[2]] : p; }   // as P(), on the side she's on
       function set(v, i, k) { if (i) v.y = k; else v.x = k; }
       IDS.forEach(function (id, i) { if (ctx.token(id) === 2) set(fill, i, 1); });
-      function watching(at) { return Math.hypot(at.x - A[0], at.z - A[1]) < NEAR && ctx.inPicture(centre, 0.12); }
+      function watching(at) { return Math.hypot(at.x - A[0], at.z - A[1]) < NEAR && ctx.inPicture(here(0, 0.05, MID), 0.12); }
       ctx.watch(function (dt, at) {
         if (going) {
           going.t += dt;
@@ -191,9 +195,10 @@
       function speak() {
         var sun = ctx.token('sun') > 0, moon = ctx.token('moon') > 0;
         spoke = true;
-        return ctx.say([{ who: 'The portrait', text: RIDDLE, at: P(-1.68, 0.3, 1.35) }, { who: 'The fox', fox: true, text: FOX[sun && moon ? 'both' : sun ? 'sun' : moon ? 'moon' : 'none'] }]);
+        return ctx.say([{ who: 'The portrait', text: RIDDLE, at: here(-1.68, 0.3, 1.35) }, { who: 'The fox', fox: true, text: FOX[sun && moon ? 'both' : sun ? 'sun' : moon ? 'moon' : 'none'] }]);
       }
       return {
+        side: function (b) { back = b; },
         view: function () { if (!open) { open = true; spoke = false; inView = 0; } },
         update: function (dt) { inView += dt; if (!spoke && inView > WAIT) speak(); },
         controls: function (el) {
@@ -203,7 +208,7 @@
           el.appendChild(b);
         },
         leave: function () { open = false; },
-        debug: function () { return { fill: [fill.x, fill.y], seen: [seen.x, seen.y], going: going ? IDS[going.i] : null, centre: centre, width: W, height: H, y0: Y0, bar: BAR, corners: [P(-hw - BAR, 0.1, Y0 - BAR), P(hw + BAR, 0.1, Y0 + H + BAR)], halves: [P(0.09, 0.05, Y0 + 0.75), P(-0.09, 0.05, Y0 + 0.75)], emblem: [P(0.03, 0.05, Y0 + FOOT + EMBLEM.y), P(-0.1, 0.05, Y0 + FOOT + EMBLEM.y)], ground: P(-0.5, 0.05, Y0 + 1.7), ring: P(0, RING) }; }
+        debug: function () { return { fill: [fill.x, fill.y], seen: [seen.x, seen.y], going: going ? IDS[going.i] : null, back: back, centre: here(0, 0.05, MID), width: W, height: H, y0: Y0, bar: BAR, corners: [here(-hw - BAR, 0.1, Y0 - BAR), here(hw + BAR, 0.1, Y0 + H + BAR)], halves: [here(0.09, 0.05, Y0 + 0.75), here(-0.09, 0.05, Y0 + 0.75)], emblem: [here(0.03, 0.05, Y0 + FOOT + EMBLEM.y), here(-0.1, 0.05, Y0 + FOOT + EMBLEM.y)], ground: here(-0.5, 0.05, Y0 + 1.7), ring: here(0, RING), facing: (PL.facing + (back ? 180 : 0)) % 360 }; }
       };
     }
   });

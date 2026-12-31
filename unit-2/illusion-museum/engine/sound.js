@@ -209,7 +209,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
     // the ones always there, told only when something has changed
     var lv = {
       hush: MIX.hush * (1 - p.air) * (ears ? 0 : E.inside ? 0.6 : 1), wind: MIX.wind * p.air * (1 - (1 - NIGHT_WIND) * night) * apart,
-      crickets: MIX.crickets * p.wild * night * apart, grind: E.timeMoving && !E.reducedMotion() ? MIX.grind * near() : 0, echo: 0.5 - 0.42 * p.air
+      crickets: MIX.crickets * p.wild * night * apart, grind: (E.timeMoving || E.dialMoving) && !E.reducedMotion() ? MIX.grind * near() : 0, echo: 0.5 - 0.42 * p.air
     };
     var key = Object.keys(lv).map(function (n) { return lv[n].toFixed(3); }).join();
     if (key !== told) { told = key; K.level('grind', lv.grind, 0.12); ['hush', 'wind', 'crickets', 'echo'].forEach(function (n) { K.level(n, lv[n], 0.6); }); }

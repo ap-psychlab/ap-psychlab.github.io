@@ -4,7 +4,7 @@
    shows it: showReadout(), which owns readoutOn), the number of moon shards found (- and =:
    setShards()), and window.__museum for scripted checks (only with ?dev). Owns problems (the registry's, plus
    build() failures) and slow (how fast the game's clock runs: 1, or less in ?dev's slow motion,
-   T: cycleSlow(); script.js's loop multiplies each frame's time by E.slow).
+   M: cycleSlow(); script.js's loop multiplies each frame's time by E.slow).
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine).
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
@@ -28,7 +28,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
   E.devFly = devFly; E.placeFreeCamera = placeFreeCamera; E.readout = readout; E.setFree = setFree;
   E.showShapes = showShapes; E.cycleSlow = cycleSlow; E.showReadout = showReadout; E.setShards = setShards; E.tuneKey = tuneKey;
 
-  /* ---------- ?dev slow motion (T): for judging how something moves ---------- */
+  /* ---------- ?dev slow motion (M): for judging how something moves ---------- */
   E.slow = 1;
   var SLOW = [1, 0.25, 0.1];
   function cycleSlow() { E.slow = SLOW[(SLOW.indexOf(E.slow) + 1) % SLOW.length]; return E.slow; }
@@ -160,7 +160,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       E.time + (E.timeMoving ? ' (changing, ' + E.night.toFixed(2) + ')' : '') + ' · moonlight on the cape ' + E.moonGlow.toFixed(2) + (E.night > 0.5 ? (E.moonRay ? ' (the ray reaches the moon)' : ' (the ray is blocked)') : '') + '\n' +
       (E.free ? 'free camera (V: back) ' : 'camera (V: free) ') + f1(camera.position.x) + ', ' + f1(camera.position.y) + ', ' + f1(camera.position.z) + ' facing ' + Math.round(deg) + '°' + (E.free ? '' : ' · ' + cam.cur.toFixed(1) + ' m back') + '\n' +
       'you: ' + (room ? room.name : 'outside the rooms') + (E.place.here != null ? ' (beyond its opening, side ' + E.place.here + ')' : '') + ' · ' + f1(ctl.pos.x) + ', ' + ctl.pos.y.toFixed(2) + ', ' + f1(ctl.pos.z) + ' · up ' + ctl.up.toArray().map(function (v) { return v.toFixed(2); }).join(', ') + '\n' +
-      ctl.speed.toFixed(1) + ' m/s' + (ctl.grounded ? '' : ' · in the air') + ' · fox (' + foxModel.root.userData.fox.tails + ' tails) ' + fox.pos.distanceTo(ctl.pos).toFixed(1) + ' m away' + (fox.sit > 0.5 ? ', sitting' : '') + '\n' +
+      ctl.speed.toFixed(1) + ' m/s' + (ctl.grounded ? '' : ' · in the air') + ' · fox (' + foxModel.root.userData.fox.tails + ' tail' + (foxModel.root.userData.fox.tails === 1 ? '' : 's') + ') ' + fox.pos.distanceTo(ctl.pos).toFixed(1) + ' m away' + (fox.sit > 0.5 ? ', sitting' : '') + '\n' +
       E.lampsLit + ' of ' + lamps.length + ' lamps lit, ' + E.lampsNear + ' in reach · sky light ×' + E.skyGain.toFixed(2) + ' · ' + world.shapes.length + ' collision shapes' + (E.shapesShown ? ' (shown)' : ' (C shows)') + '\n' +
       'puzzles ' + solved.size + ' solved · shards: ' + E.shardsFound + ' found (- and = change it), ' + E.shardsCarried + ' carried, ' + E.shardsPlaced + ' placed, ' + shardList.length + ' out\n' +
       (E.mode === 'view' && E.open ? 'viewing ' + E.open.def.id + ' · ' + curView().id + (E.inside ? ' (its own space)' : '') : 'E: ' + (E.promptKey || '—')) + (E.seq ? ' · moving' : '') + (E.bubbleOpen ? ' · bubble open' : '') + '\n' +
@@ -205,6 +205,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       // her speeds as shares of the usual, and the follow camera's ways ({ walls: 'early' or 'late', turning: 'camera' or 'course', turnMost: °/s, dist: m }); both give what's set
       speed: function (run, walk) { if (run != null) pace('run', run); if (walk != null) pace('walk', walk); return { run: MOVE.run, walk: MOVE.walk }; },
       camera: function (o) { ['walls', 'turning', 'turnMost', 'dist'].forEach(function (k) { if (o && o[k] != null) CAM[k] = o[k]; }); return { walls: CAM.walls, turning: CAM.turning, turnMost: CAM.turnMost, dist: CAM.dist }; },
+      placed: function (n) { setShards(Math.max(n, E.shardsFound)); E.shardsPlaced = n; E.shardsCarried = E.shardsFound - n; if (E.moonCircle) E.moonCircle.fill(n); E.updateCounter(); return n; },   // n shards in the moon circle
+      tails: function (n) { E.setTails(n); return foxModel.root.userData.fox.tails; },   // the fox with n tails, 1 to 9
       motion: function (reduced) { E.motionOverride = reduced == null ? null : !!reduced; },
       loop: function (on) { if (on) { E.running = false; E.start(); } else E.running = false; },
       render: function (t) { E.draw(t == null ? performance.now() : t * 1000); },

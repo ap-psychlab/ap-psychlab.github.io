@@ -62,13 +62,14 @@
             "up", speed, the fox, lamps lit and in reach, the sky light's strength, collision shapes, registry problems), the registry's
             problems in the console, C shows the collision shapes, V switches to a free camera
             and back (W A S D or ↑ ↓ to fly, ← → to turn, Q / E down and up, Shift faster), Home
-            puts you back at the start, T steps through slow motion (×1, ×0.25, ×0.1; shown in
+            puts you back at the start, M steps through slow motion (×1, ×0.25, ×0.1; shown in
             the readout, scripted as .slow(f)), R hides the readout and shows it again (.readout(on)),
             [ and ] slow her running down and speed it up by 5% of the usual (with Shift, her walking; .speed(run, walk) as
             shares), K switches the camera near walls between early (it draws in before a wall is in the way) and late (at
             once, when one is), J how it comes round behind her between camera (the keys measured from it on every
             frame, as players have it) and course (she keeps her course while a direction is held), , and . the top turning speed of course, ; and ' how far back the camera starts
             (.camera({ walls, turning, turnMost, dist }))
+            .placed(n) puts n of them in the moon circle; B switches the fox between one tail and nine (.tails(n) for any number),
             - and = take a moon shard away and give one (.shards(n) sets how many have been found; no
             puzzle is solved by it), and window.__museum for scripted checks and screenshots:
             .view(x, y, z, yawDeg, pitchDeg, side) (free camera there; side: in the second place), .follow() (back to the
@@ -108,7 +109,7 @@
    moves: the character breathes, the fox's glow pulses), or about 30 a second while you stand
    still and touch nothing (loop(), IDLE_AFTER), except while the page is covered
    (APPSYCH_UI.pause: a popover, a dialog, a hidden tab), when the loop stops and keys are let
-   go. A quality change draws one frame behind the menu, so the change shows. */
+   go. A change of quality or of the black and white draws one frame behind the menu, so it shows. */
 (function () {
   'use strict';
   var UI = window.APPSYCH_UI, M = window.APPSYCH_MUSEUM;
@@ -366,7 +367,7 @@
   var IDLE_AFTER = 1.5, IDLE_FPS = 30;
   E.busyAt = 0; E.idle = false;
   function busy() {
-    return E.mode !== 'walk' || !!E.seq || E.free || E.bubbleOpen || !!E.filling || E.timeMoving || ctl.speed > 0.02 || E.place.busy() || !ctl.grounded || fox.speed > 0.05 || E.fadeA > 0;
+    return E.mode !== 'walk' || !!E.seq || E.free || E.bubbleOpen || !!E.filling || E.timeMoving || E.dialMoving || ctl.speed > 0.02 || E.place.busy() || !ctl.grounded || fox.speed > 0.05 || E.fadeA > 0;
   }
   ['keydown', 'keyup', 'pointerdown', 'pointermove', 'wheel', 'touchstart'].forEach(function (ev) {
     window.addEventListener(ev, function () { E.busyAt = performance.now(); }, { passive: true, capture: true });
@@ -574,7 +575,7 @@
     if (!def || def._bad || !room || room._bad) return;
     try {
       E.buildPlace({ def: def, THREE: THREE, pal: pal, kit: kit, rng: M.rng(SCENERY_SEED + M.seedFor(def.id)), reduced: reducedMotion, move: MOVE,
-        time: function (fn) { E.timeHooks.push(fn); }, dayLight: E.dayLight, quality: function () { return E.quality; },
+        time: function (fn) { E.timeHooks.push(fn); }, dayLight: E.dayLight, quality: function () { return E.quality; }, soft: function () { return E.tones === 'soft'; },
         token: E.tokenAt, takeToken: E.takeToken,
         built: function (id) { return scene.getObjectByName('room:' + id) || null; } });
     } catch (err) {
@@ -599,12 +600,12 @@
     updateCounter();
     E.stepBar();
     canvas.setAttribute('role', 'application');
-    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold Shift to walk); the left and right arrow keys turn the camera. E steps into an exhibit when you stand in its ring, takes a moon shard, turns the day and night dial in the rotunda and, on the moon circle in the middle of the rotunda, places your shards; F talks to the fox, who points out something you haven’t seen; M warps you to any room; N changes day to night.' +
+    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold Shift to walk); the left and right arrow keys turn the camera. E steps into an exhibit when you stand in its ring, takes a moon shard, turns the day and night dial in the rotunda and, on the moon circle in the middle of the rotunda, places your shards; F talks to the fox, who points out something you haven’t seen; T warps you to any room; N changes day to night, once three shards are placed.' +
       (DEV ? ' Dev: V switches to a free camera, C shows the collision shapes, Home goes back to the start.' : ''));
     if (DEV) {
       $('readout').hidden = false;
       readout();
-      E.walkHint = 'Dev: V free camera (W A S D / ↑ ↓ fly, ← → turn, Q / E down and up, Shift faster), C collision shapes, R the readout, - and = moon shards, Home back to the start. E acts, F the fox.';
+      E.walkHint = 'Dev: V free camera (W A S D / ↑ ↓ fly, ← → turn, Q / E down and up, Shift faster), C collision shapes, R the readout, - and = moon shards, B one tail or nine, M slow motion, Home back to the start. E acts, F the fox.';
       setHint();
     }
     if (E.onReady) E.onReady();

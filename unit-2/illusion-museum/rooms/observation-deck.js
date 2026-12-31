@@ -15,8 +15,8 @@
    night the way stays open. Opening takes no shards. Until then the room is hidden from the directory (ROOM
    hidden). A screen reader hears how many shards the gate asks for and how many you have, each time the carving
    lights, and that the gate is open.
-   The room's entry carries the gate for the engine and for scripted checks: gate.isOpen(), gate.open() (at
-   once), gate.shut() and gate.state() ({ open, phase: shut, slide or open, k: 0 shut to 1 open, glow: the lines
+   The room's entry carries the gate for the engine and for scripted checks: gate.isOpen(), gate.says(n) (the fox's line about it, with n
+   shards found), gate.open() (at once), gate.shut() and gate.state() ({ open, phase: shut, slide or open, k: 0 shut to 1 open, glow: the lines
    and diamonds, 0 to 1, lit: each crescent from the bottom, 0 to 1, near, need }).
    How it's drawn: everything of stone is one mesh coloured by vertex (the paving's slabs are its own quads over a
    sunk bed, 2 cm down), the leaves included: sliding them moves their vertices. The glow is a second small mesh
@@ -58,6 +58,7 @@
   for (var a = -75; a <= 75; a += 15) outline.push(F.at(ROUND.u + DECK.hw * Math.cos(a * D2R), DECK.hw * Math.sin(a * D2R)));
   outline.push(F.at(ROUND.u, DECK.hw), F.at(WALL.u1, DECK.hw));
 
+  var WORDS = ['none', 'one', 'two', 'three', 'four'];
   // the gate, shared with the engine and scripted checks (the header); build() fills in what it does
   var state = { open: false, phase: 'shut', k: 0, glow: 0, lit: [0, 0, 0, 0], near: false, fade: 1, t: 0 }, show = function () {};
   function setOpen(on) {
@@ -68,6 +69,7 @@
     isOpen: function () { return state.open; },
     open: function () { setOpen(true); },
     shut: function () { setOpen(false); },
+    says: function (have) { return have >= NEED ? 'You have the ' + WORDS[NEED] + ' moon shards the gate asks for. Walk right up to it.' : 'The gate opens with ' + WORDS[NEED] + ' moon shards. You have ' + (WORDS[have] || have) + '.'; },
     state: function () { return { open: state.open, phase: state.phase, k: state.k, glow: state.glow, lit: state.lit.slice(), near: state.near, need: NEED }; }
   };
 
