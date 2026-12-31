@@ -115,7 +115,7 @@
       { t: 'Watch this light wave travel to an eye.', wait: true, pause: 500 },          // it slides out; the iris lights
       'When the wave arrives, the eye sees the light.',
       'What the eye sees depends on the wave’s wavelength and its amplitude.'] },
-    { id: '2-2', chapter: 2, title: 'Wavelength sets the color', scene: 'color', lines: [
+    { id: '2-2', chapter: 2, title: 'What does wavelength change?', scene: 'color', lines: [
       'The wavelength of this light wave is about to get shorter.'],
       turn: { prompt: 'What will change about the light the eye sees?', custom: true,
         done: 'The color changed, and the brightness stayed the same. The wavelength of a light wave sets its color. Long wavelengths look red, and short wavelengths look blue or violet.' } },
