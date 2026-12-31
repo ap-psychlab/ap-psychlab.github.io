@@ -19,6 +19,8 @@
  *   let go   to 5.7      they act on the next neuron, then drift back into the gap
  *   reuptake to 8.4      the sending neuron takes them back in
  *   clear    to 9.8      only with a reuptake inhibitor: what was left in the gap drifts off
+ * At a muscle nothing is taken back in: what is left in the gap fades (to 7.6), and no reuptake
+ * channels are drawn.
  * What a run does depends on its setup, { add, site }: add is '' or a drug ('agonist',
  * 'antagonist', 'inhibitor'), site is 'neuron', 'muscle' or 'mg' (a muscle with most of its
  * receptor sites out of use). plan(setup) works out each neurotransmitter's path and when it is
@@ -107,7 +109,7 @@
   };
 
   /* ---------- 2. One synapse, close up ---------- */
-  const VES = [[402, 232], [420, 300], [402, 368], [300, 205], [272, 300], [300, 395]], CUPS = [190, 245, 300, 355, 410], CUPX = y => 588 + Math.abs(y - 300) * .08;
+  const VES = [[402, 232], [420, 300], [402, 368], [300, 205], [272, 300], [300, 395]], CUPS = [190, 245, 300, 355, 410], CUPX = y => 584 + (y - 300) * (y - 300) * .00151;     // along the next neuron's edge
   const STOPS = SY.STOPS = { start: 0, arrive: 1.2, release: 2.4, bind: 3.7, act: 4.4, letGo: 5.7, end: 8.4, clear: 9.8 };
   const BROKEN = [0, 2, 3, 4];                      // the receptor sites out of use in myasthenia gravis
   const PLANS = {};
@@ -115,29 +117,31 @@
   function plan(o) {
     const add = o.add || '', site = o.site || 'neuron', key = add + '|' + site;
     if (PLANS[key]) return PLANS[key];
-    const R = N.rng(31), list = [], stay = add === 'inhibitor';
+    const R = N.rng(31), list = [], stay = add === 'inhibitor', fades = site !== 'neuron';
     // The sites this run can bind to: three in a neuron, all five in a muscle
     const wants = site === 'neuron' ? { 0: 0, 6: 2, 12: 4 } : { 0: 0, 3: 1, 6: 2, 9: 3, 12: 4 };
     for (let i = 0; i < 15; i++) {
       const v = i / 5 | 0, j = i % 5, a = j / 5 * TAU + v, ox = Math.cos(a) * 10, oy = Math.sin(a) * 10, hx = VES[v][0], hy = VES[v][1];
       const g1 = [522 + R() * 40, clamp(hy + (R() - .5) * 150, 175, 425)], g2 = [520 + R() * 40, clamp(g1[1] + (R() - .5) * 60, 175, 425)];
       const s = j * .05 + v * .04, u = 6 + i * .055, top = g2[1] < 300, kf = [[0, hx + ox, hy + oy], [.8, hx + ox, hy + oy], [1.6, 478 + ox, hy + oy], [2.3 + s, g1[0], g1[1]]];
-      const cup = wants[i], y = CUPS[cup], x = CUPX(y) - 5;
+      const cup = wants[i], y = CUPS[cup], x = CUPX(y) + 3;
       const blocked = cup != null && (add === 'antagonist' || (site === 'mg' && BROKEN.indexOf(cup) >= 0));
       let hold = null;
-      if (cup != null && blocked) kf.push([2.5 + s, g1[0], g1[1]], [3.3, x - 26, y], [3.6, x - 26, y], [4.6, g2[0], g2[1]]);
+      if (cup != null && blocked) kf.push([2.5 + s, g1[0], g1[1]], [3.3, x - 34, y], [3.6, x - 34, y], [4.6, g2[0], g2[1]]);
       else if (cup != null) {
         const off = stay ? STOPS.end + .3 : 5;
         kf.push([2.5 + s, g1[0], g1[1]], [3.3 + s * .5, x, y], [off, x, y], [off + .6, g2[0], g2[1]]); hold = [3.3, off];
       } else if (stay && (i === 4 || i === 10)) {   // with reuptake blocked, two more find a site
-        const y2 = CUPS[i === 4 ? 1 : 3], x2 = CUPX(y2) - 5;
+        const y2 = CUPS[i === 4 ? 1 : 3], x2 = CUPX(y2) + 3;
         kf.push([4.9, g2[0], g2[1]], [5.9, x2, y2], [STOPS.end + .3, x2, y2], [STOPS.end + .9, g2[0], g2[1]]); hold = [5.9, STOPS.end + .3];
       } else kf.push([5.6, g2[0], g2[1]]);
-      if (!stay) kf.push([u, g2[0], g2[1]], [u + .6, 506, top ? 164 : 436], [u + .9, 476, top ? 190 : 410], [u + 1.2, 446, top ? 216 : 384], [u + 1.75, hx + ox, hy + oy]);
-      else if (i === 2 || i === 13) kf.push([6, g2[0], g2[1]], [6.7, 520, top ? 160 : 440], [7.4, g2[0], g2[1]]);   // turned away at a blocked channel
+      if (fades) kf.push([6, g2[0], g2[1]]);
+      else if (!stay) kf.push([u, g2[0], g2[1]], [u + .6, 506, top ? 164 : 436], [u + .9, 476, top ? 190 : 410], [u + 1.2, 446, top ? 216 : 384], [u + 1.75, hx + ox, hy + oy]);
+      else if (i === 2 || i === 13) kf.push([6, g2[0], g2[1]], [6.7, 531, top ? 146 : 454], [7.4, g2[0], g2[1]]);   // turned away at a blocked channel
       list.push({ kf: kf, hold: hold, i: i, home: [hx + ox, hy + oy], free: 5.6 });
     }
-    const p = PLANS[key] = { list: list, stay: stay, fires: null };
+    // clear: when what is left in the gap fades (Infinity: it is taken back in); back: when the three vesicles are there again
+    const p = PLANS[key] = { list: list, clear: stay ? 8.7 : fades ? 6.2 : Infinity, back: stay ? 9.2 : fades ? 7 : 7.5, fires: null };
     return p;
   }
   function ntPos(n, tau, still) {
@@ -169,14 +173,14 @@
   };
 
   const SYN = {
-    wide: { x: 0, y: 0, mx: 850, side: 1, next: [760, 106], cap: [850, 150], send: [104, 300], syn: 545,
+    wide: { x: 0, y: 0, mx: 850, side: 1, next: [760, 106], cap: [850, 150], send: [104, 364], syn: 545,
       ves: { to: [278, 205], at: [150, 196], o: { dy: -16 } }, nt: { to: [300, 408], at: [250, 540], o: { dy: 18 } }, rec: [624, 272],
-      re: { to: [470, 186], at: [386, 92], o: { dy: -16 } }, drugR: { to: [574, 420], at: [545, 540], o: { dy: 18 } }, drugC: { to: [500, 434], at: [450, 540], o: { dy: 18 } },
-      off: { to: [596, 422], at: [545, 548], o: { dy: 18 } } },
-    narrow: { x: -235, y: 30, mx: 540, side: -1, next: [500, 66], cap: [492, 172], send: [112, 66], syn: 545,
-      ves: { to: [300, 184], at: [296, 116], o: { dy: -14 } }, nt: { to: [300, 408], at: [356, 540], o: { dy: 18 } }, rec: [642, 486],
-      re: { to: [470, 414], at: [386, 540], o: { dy: 18 } }, drugR: { to: [574, 420], at: [560, 540], o: { dy: 18 } }, drugC: { to: [500, 434], at: [450, 540], o: { dy: 18 } },
-      off: { to: [596, 422], at: [545, 548], o: { dy: 18 } } }
+      re: { to: [470, 186], at: [386, 92], o: { dy: -16 } }, drugR: { to: [579, 422], at: [545, 540], o: { dy: 18 } }, drugC: { to: [511, 446], at: [450, 540], o: { dy: 18 } },
+      off: { to: [602, 425], at: [545, 548], o: { dy: 18 } } },
+    narrow: { x: -235, y: 30, mx: 540, side: -1, next: [500, 66], cap: [506, 172], send: [112, 66], syn: 545,
+      ves: { to: [300, 184], at: [296, 116], o: { dy: -14 } }, nt: { to: [300, 408], at: [356, 540], o: { dy: 18 } }, rec: { to: [617, 420], at: [742, 466] },
+      re: { to: [470, 414], at: [386, 540], o: { dy: 18 } }, drugR: { to: [579, 422], at: [560, 540], o: { dy: 18 } }, drugC: { to: [511, 446], at: [450, 540], o: { dy: 18 } },
+      off: { to: [602, 425], at: [470, 548], o: { dy: 18 } } }
   };
   const sender = c => { c.beginPath(); c.moveTo(-20, 262); c.lineTo(190, 262); c.bezierCurveTo(250, 262, 250, 140, 370, 140); c.bezierCurveTo(470, 140, 505, 220, 505, 300); c.bezierCurveTo(505, 380, 470, 460, 370, 460); c.bezierCurveTo(250, 460, 250, 338, 190, 338); c.lineTo(-20, 338); c.closePath(); };
   const taker = c => { c.beginPath(); c.moveTo(1040, 80); c.lineTo(668, 80); c.bezierCurveTo(606, 150, 585, 230, 585, 300); c.bezierCurveTo(585, 370, 606, 450, 668, 520); c.lineTo(1040, 520); c.closePath(); };
@@ -211,7 +215,7 @@
   const PLACES = { agonist: [1, 3], antagonist: [0, 1, 2, 3, 4] };
   function drugs(c, L, kind, u) {
     if (!kind || u <= 0) return;
-    const spots = kind === 'inhibitor' ? [-1, 1].map(s => [487, 300 + s * 121, s * .7854]) : PLACES[kind].map(k => [CUPX(CUPS[k]) - 1, CUPS[k], 0]);
+    const spots = kind === 'inhibitor' ? [-1, 1].map(s => [499, 300 + s * 133, s * .7854]) : PLACES[kind].map(k => [CUPX(CUPS[k]) - 1, CUPS[k], 0]);
     spots.forEach(function (p, i) {               // each comes down (or up) the gap to its place
       const f = ease(clamp(u * 1.5 - i * .5 / spots.length)), low = p[1] > 300, y0 = low ? 660 : -60;
       const w = Math.sin(f * Math.PI);
@@ -245,7 +249,7 @@
       if (k > 0) { c.save(); sender(c); c.clip(); c.fillStyle = css(L.signal, .3 * k); c.fillRect(180, 130, 340, 340); c.restore(); }
     }
     // Reuptake channels: two posts across the edge at each
-    [-1, 1].forEach(s => [-8, 8].forEach(function (d) { const x = 476 + d * .7, y = 300 + s * (110 - d * .7); K.seg(c, [[x - 9, y - s * 9], [x + 9, y + s * 9]], L.chan, 7); }));
+    if (!flesh) [-1, 1].forEach(s => [-8, 8].forEach(function (d) { const x = 476 + d * .7, y = 300 + s * (110 - d * .7); K.seg(c, [[x - 9, y - s * 9], [x + 9, y + s * 9]], L.chan, 7); }));
     // Receptor sites
     const bad = site === 'mg' ? (st.broken == null ? 1 : st.broken) : 0;
     CUPS.forEach(function (y, k) {
@@ -253,13 +257,12 @@
       let hit = held && tau > 0 ? win(tau, held.hold[0], held.hold[1], .3, .4) : 0;
       if (st.add === 'agonist' && PLACES.agonist.indexOf(k) >= 0) hit = Math.max(hit, ease((drug - .6) / .4));
       if (hit > 0) { c.save(); c.globalAlpha *= hit * .5; c.fillStyle = css(L.rec); c.beginPath(); c.arc(x + 4, y, 23, 0, TAU); c.fill(); c.restore(); }
-      c.save(); c.lineCap = 'round'; c.lineWidth = 7; c.strokeStyle = css(mix(L.rec, L.refr, out)); c.globalAlpha *= 1 - .35 * out;
-      if (out > .5) c.setLineDash([3, 9]);
+      c.save(); c.lineCap = 'round'; c.lineWidth = 7; c.strokeStyle = css(mix(L.rec, L.inMuted, out));
       c.beginPath(); c.arc(x + 4, y, 11.5, Math.PI * .5, Math.PI * 1.5, true); c.stroke(); c.restore();
-      if (out > 0) { K.seg(c, [[x - 6, y - 9], [x + 12, y + 9]], L.text, 4, { a: out, halo: 1 }); K.seg(c, [[x - 6, y + 9], [x + 12, y - 9]], L.text, 4, { a: out, halo: 1 }); }
+      if (out > 0) [[L.halo, L.glow ? 6.5 : 0], [L.text, 3.5]].forEach(q => q[1] && [-1, 1].forEach(s => K.seg(c, [[x - 11, y - 17 * s], [x + 21, y + 17 * s]], q[0], q[1], { a: out })));
     });
     // Vesicles: the first three open into the gap, and are there again once the run is over
-    const back = p.stay ? 9.2 : 7.5;
+    const back = p.back;
     VES.forEach(function (q, v) {
       let x = q[0], al = 1;
       if (v < 3) { x = lerp(q[0], 478, ease((tau - .8) / .8)); if (tau > 1.6) al = 1 - ease((tau - 1.6) / .5); if (tau > back - .3) { x = q[0]; al = ease((tau - back) / .6); } }
@@ -268,7 +271,7 @@
     });
     drugs(c, L, st.add, drug);
     // Neurotransmitters: the fifteen that cross, then those waiting in the other vesicles
-    const gone = p.stay ? ease((tau - 8.7) / .5) : 0, home = p.stay ? ease((tau - 9.2) / .6) : 0;
+    const left = p.clear < Infinity, gone = left ? ease((tau - p.clear) / (flesh ? .8 : .5)) : 0, home = left ? ease((tau - back) / .6) : 0;
     p.list.forEach(function (n) {
       const q = ntPos(n, tau, st.still);
       if (gone < 1) { c.save(); c.globalAlpha *= 1 - gone; molecule(c, L, inh, q[0], q[1]); c.restore(); }
@@ -291,16 +294,17 @@
       K.dot(c, mx, yv, 14.5, L.wall); K.dot(c, mx, yv, 12, mix(L.id === 'ink' ? L.cell : it, nt, clamp(lv * 2)));
       K.text(c, 'Threshold', lx, th, { align: al, size: 18, color: it, halo: false }); K.text(c, 'Resting', lx, rest, { align: al, size: 18, color: im, halo: false });
       const f = inh ? Infinity : firesAt(o), fired = tau >= f && lv > .9;
-      K.text(c, fired ? 'It fires' : inh ? 'Less likely to fire' : 'More likely to fire', g.cap[0], g.cap[1], { size: 19, color: it, halo: false, a: clamp(lv * 2.5) * (st.cap == null ? 1 : st.cap) });
+      const says = fired ? ['It fires'] : G.narrow ? [inh ? 'Less likely' : 'More likely', 'to fire'] : [inh ? 'Less likely to fire' : 'More likely to fire'];
+      says.forEach((s, i) => K.text(c, s, g.cap[0], g.cap[1] - (says.length - 1 - i) * 25, { size: 19, color: it, halo: false, a: clamp(lv * 2.5) * (st.cap == null ? 1 : st.cap) }));
       const s = st.still ? 0 : (tau - f) / .7;       // its own message, on its way
-      if (s > 0 && s < 1.4) { const x0 = X(700), x1 = G.W + 20, x = lerp(x0, x1, s); c.save(); c.beginPath(); c.rect(x0, 0, G.W, G.H); c.clip(); K.glow(c, [[x - 90, Y(492)], [x, Y(492)]], L.signal, 11); c.restore(); }
+      if (s > 0 && s < 1.4) { const x0 = X(700), x1 = x0 + (G.W + 100 - x0) / 1.25, x = lerp(x0, x1, s); c.save(); c.beginPath(); c.rect(x0, 0, G.W, G.H); c.clip(); K.glow(c, [[x - 90, Y(492)], [x, Y(492)]], L.signal, 11); c.restore(); }
       c.restore();
     }
     const sides = st.sides == null ? 1 : st.sides, inside = !G.narrow;
-    K.text(c, 'Sending neuron', g.send[0], g.send[1], { size: 19, color: inside ? L.inMuted : L.muted, halo: !inside, a: sides });
-    if (flesh) K.text(c, 'Muscle', G.narrow ? 500 : 820, G.narrow ? 66 : 38, { size: 19, color: L.muted, a: sides });
+    K.text(c, 'Sending neuron', g.send[0], g.send[1], { size: 19, color: L.muted, a: sides });
+    if (flesh) K.text(c, 'Muscle', G.narrow ? 500 : 820, G.narrow ? 60 : 26, { size: 19, color: L.muted, a: sides });
     else K.text(c, 'Next neuron', g.next[0], g.next[1], { size: 19, color: inside ? L.inMuted : L.muted, halo: !inside, a: sides });
-    if (flesh && lv > .02) K.text(c, site === 'mg' ? 'A weak contraction' : 'The muscle contracts', G.narrow ? 440 : 850, G.narrow ? 636 : 568, { size: 20, a: clamp(lv * 5) });
+    if (flesh && lv > .02) K.text(c, site === 'mg' ? 'A weak contraction' : 'The muscle contracts', G.narrow ? 498 : 850, G.narrow ? 638 : 568, { size: 20, a: clamp(lv * 5) });
     // Names
     const lab = st.lab || {}, la = st.labA == null ? 1 : st.labA;
     if (la > 0) {
@@ -310,7 +314,11 @@
       tag('Vesicle', lab.ves, g.ves); tag('Neurotransmitters', lab.nt, g.nt); tag('Reuptake', lab.re, g.re);
       if (st.add) tag(st.drugName || 'Drug', lab.drug, st.add === 'inhibitor' ? g.drugC : st.add === 'agonist' ? Object.assign({}, g.drugR, { to: [566, 362] }) : g.drugR);
       tag('Blocked or destroyed', lab.off, g.off);
-      if (lab.rec > 0) K.text(c, 'Receptor sites', X(g.rec[0]), Y(g.rec[1]), { align: 'left', size: 21, color: flesh ? L.text : L.inText, halo: flesh, a: caps(lab.rec) });
+      if (lab.rec > 0 && G.narrow) {               // inside the next neuron, so in the colors of the text there
+        const r = g.rec, u = ease((lab.rec * 1.3 - .3) / .6), col = flesh ? L.text : L.inText, x0 = X(r.to[0]), y0 = Y(r.to[1]);
+        K.seg(c, [[x0, y0], [lerp(x0, X(r.at[0]), u), lerp(y0, Y(r.at[1]), u)]], col, 2.5); K.dot(c, x0, y0, 4.5 * clamp(u * 3), col);
+        K.text(c, 'Receptor sites', X(r.at[0]), Y(r.at[1] + 18), { size: 21, color: col, halo: flesh, a: caps(lab.rec) });
+      } else if (lab.rec > 0) K.text(c, 'Receptor sites', X(g.rec[0]), Y(g.rec[1]), { align: 'left', size: 21, color: flesh ? L.text : L.inText, halo: flesh, a: caps(lab.rec) });
       c.restore();
     }
     c.restore();
@@ -334,6 +342,12 @@
   // The charge, in steps, t seconds into the messages of mix (each 1 or -1, one after another)
   const sumAt = SY.sumAt = function (mix, t) { let v = 0; mix.forEach(function (m, i) { v += m * ease((t - i * SY.SUM_STEP - .75) / .5); }); return v; };
   SY.sumEnd = mix => mix.length * SY.SUM_STEP + .4;
+  // A synapse's mark: round and plus (sg 1), or square and minus (-1)
+  SY.mark = function (c, L, sg, x, y) {
+    c.fillStyle = css(sg > 0 ? L.nt : L.nt2); c.strokeStyle = css(L.drugEdge); c.lineWidth = 2.5;
+    c.beginPath(); if (sg > 0) c.arc(x, y, 15.5, 0, TAU); else c.rect(x - 14, y - 14, 28, 28); c.fill(); c.stroke();
+    c.strokeStyle = css(L.id === 'ink' ? L.chip : L.wall); c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 7, y); c.lineTo(x + 7, y); if (sg > 0) { c.moveTo(x, y - 7); c.lineTo(x, y + 7); } c.stroke();
+  };
   // st: { a, mix (five of 1 or -1), t (seconds, or -1), track, show (0-1: the synapses' marks), sum
   //       (0-1: the caption) }
   SY.drawSum = function (c, K, st) {
@@ -351,11 +365,7 @@
       K.dot(c, e[0], e[1], r, L.cell);
       const hit = win(tt, .55, .9, .2, .5);
       if (hit > 0) { const u = q.touch[i]; K.dot(c, lerp(e[0], u[0], .8), lerp(e[1], u[1], .8), 17 * hit, col, .85); }
-      if (show > 0) {                                // round and plus, or square and minus
-        c.save(); c.globalAlpha *= show; c.fillStyle = css(col); c.strokeStyle = css(L.drugEdge); c.lineWidth = 2.5;
-        c.beginPath(); if (sg > 0) c.arc(e[0], e[1], 15.5, 0, TAU); else c.rect(e[0] - 14, e[1] - 14, 28, 28); c.fill(); c.stroke();
-        c.strokeStyle = css(L.id === 'ink' ? L.chip : L.wall); c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(e[0] - 7, e[1]); c.lineTo(e[0] + 7, e[1]); if (sg > 0) { c.moveTo(e[0], e[1] - 7); c.lineTo(e[0], e[1] + 7); } c.stroke(); c.restore();
-      }
+      if (show > 0) { c.save(); c.globalAlpha *= show; SY.mark(c, L, sg, e[0], e[1]); c.restore(); }
     });
     const done = t - end;
     if (fires && done > 0) { const s = done / .9 * q.axon.len; K.dot(c, g.s[0], g.s[1], g.r * .8, L.signal, win(done, 0, .2, .2, .7)); if (s < q.axon.len + 90) K.glow(c, sub(q.axon, s - 90, s), L.signal, 15); }
@@ -368,7 +378,7 @@
       for (let n = -2; n <= 4; n++) if (n && n !== 3) K.seg(c, [[mx - 9, y(n)], [mx + 9, y(n)]], L.muted, 3);
       K.seg(c, [[mx - 26, y(3)], [mx + 26, y(3)]], L.gold, 5, { dash: [8, 6], cap: 'butt' }); K.seg(c, [[mx - 16, y(0)], [mx + 16, y(0)]], L.text, 4);
       K.text(c, 'Threshold', mx + 38 * sd, y(3), { align: al, size: 19 }); K.text(c, 'Resting', mx + 38 * sd, y(0), { align: al, size: 19, color: L.muted });
-      K.dot(c, mx, y(v), 15, L.halo); K.dot(c, mx, y(v), 12.5, L.text);
+      K.dot(c, mx, y(v), 19, L.halo); K.dot(c, mx, y(v), 14.5, L.text); K.dot(c, mx, y(v), 12, mix(L.text, v > 0 ? L.nt : L.nt2, clamp(Math.abs(v) * 1.5)));
       c.restore();
     }
     if (done > 0 && st.sum !== 0) K.text(c, fires ? 'It fires' : 'It doesn\u2019t fire', g.cap[0], g.cap[1], { size: 22, a: ease(done / .4) * (st.sum == null ? 1 : st.sum) });
@@ -379,9 +389,9 @@
   // The arm is in its own units (A), turning at the elbow; the spinal cord in its own (S)
   const ARC = {
     wide: { A: { k: 1, x: 0, y: 0 }, S: { k: 1, x: 0, y: 0 }, s1: [[400, 372], [560, 176]], m1: [[676, 330], [610, 430]], brain: [790, 22],
-      lab: { sens: { at: [330, 236], p: .62, dy: -16 }, inter: { at: [900, 322], dy: 16 }, motor: { at: [800, 440], p: .55, align: 'left', dx: 8 } }, let: { sens: [400, 236], inter: [900, 372], motor: [790, 430] }, cord: [905, 92], skin: [120, 380], mus: [452, 594] },
+      lab: { sens: { at: [330, 236], p: .62, dy: -16 }, inter: { at: [900, 322], dy: 16 }, motor: { at: [800, 440], p: .55, align: 'left', dx: 8 } }, let: { sens: [400, 236], inter: [900, 372], motor: [790, 430] }, cord: [905, 92], skin: [120, 380], mus: { to: [532, 536], at: [436, 578], o: { dy: 16 } } },
     narrow: { A: { k: .7, x: -30, y: 258 }, S: { k: 1, x: -372, y: 10 }, s1: [[196, 470], [236, 236]], m1: [[330, 350], [372, 470]], brain: [420, 24],
-      lab: { sens: { at: [116, 214], p: .66, dy: -16 }, inter: { at: [500, 356], dy: 16 }, motor: { at: [448, 452], p: .5, align: 'left', dx: 8 } }, let: { sens: [128, 226], inter: [520, 356], motor: [470, 452] }, cord: [530, 92], skin: [84, 520], mus: [520, 560] }
+      lab: { sens: { at: [116, 214], p: .66, dy: -16 }, inter: { at: [500, 356], dy: 16 }, motor: { at: [448, 452], p: .5, align: 'left', dx: 8 } }, let: { sens: [128, 226], inter: [520, 356], motor: [470, 452] }, cord: [530, 92], skin: [84, 520], mus: { to: [412, 640], at: [520, 584], o: { dy: -16 } } }
   };
   const ELBOW = [430, 492], LIFT = .44;
   const P = (T, p) => [T.x + p[0] * T.k, T.y + p[1] * T.k];
@@ -395,9 +405,10 @@
     if (Object.keys(arcMemo).length > 420) arcMemo = {};
     const g = ARC[G.narrow ? 'narrow' : 'wide'], th = LIFT * lift, arm = p => P(g.A, turn(p, th)), S = p => P(g.S, p);
     return arcMemo[key] = {
-      sens: smooth([arm(TIP), arm([200, 484]), arm([330, 478])].concat(g.s1, [S([676, 128]), S([742, 146])])),
-      inter: smooth([S([750, 160]), S([770, 190]), S([752, 222])]),
-      motor: smooth([S([744, 238])].concat(g.m1, [P(g.A, [572, 520])]))
+      sens: smooth([arm(TIP), arm([200, 484]), arm([330, 478])].concat(g.s1, [S([676, 124]), S([724, 134])])),
+      inter: smooth([S([752, 156]), S([776, 184]), S([764, 210])]),
+      motor: smooth([S([738, 246])].concat(g.m1, [P(g.A, [572, 520])])),
+      up: smooth([S([742, 126]), S([772, 112]), S([788, 86]), S([790, 46])])
     };
   }
   SY.drawArc = function (c, K, st) {
@@ -432,7 +443,6 @@
     c.restore();
     // The spinal cord, cut across
     c.save(); c.translate(g.S.x, g.S.y); c.scale(g.S.k, g.S.k);
-    if (st.up > 0 || st.upLine > 0) K.seg(c, [[790, 100], [790, lerp(100, 48, st.upLine == null ? 1 : st.upLine)]], L.muted, 4, { dash: [3, 9], a: 1 });
     c.beginPath(); c.ellipse(790, 192, 122, 96, 0, 0, TAU); c.fillStyle = css(L.body); c.fill(); c.strokeStyle = css(L.cell); c.lineWidth = line; c.stroke();
     c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = css(L.body2);
     [[34, [[750, 140], [762, 192], [748, 240]]], [34, [[830, 140], [818, 192], [832, 240]]], [26, [[762, 192], [818, 192]]]].forEach(function (q) { c.lineWidth = q[0]; N.trace(c, q[1]); c.stroke(); });
@@ -448,15 +458,18 @@
     };
     const st0 = at(w.sens, w.sens.len * .86);
     neuron('sens', w.sens, { at: [st0[0] - 4, st0[1] - 30], stalk: st0, r: 15 }, 11);
-    neuron('motor', w.motor, { at: S([746, 240]), r: 14 }, 16);
-    neuron('inter', w.inter, { at: S([768, 188]), r: 11 }, 8);
+    neuron('motor', w.motor, { at: S([738, 246]), r: 14 }, 16);
+    neuron('inter', w.inter, { at: S([775, 184]), r: 11 }, 8);
+    const i0 = w.inter.pts[0]; [-.5, .5, 1.5].forEach(function (f) { K.seg(c, [i0, [i0[0] - 8 * Math.cos(f), i0[1] - 8 * Math.sin(f)]], mix(L.cell, L.fade, dim.inter || 0), 3.5 * k); });
     const t0 = w.sens.pts[0]; [-.7, .1, .9].forEach(function (f) { K.seg(c, [t0, [t0[0] - 11 * Math.cos(f), t0[1] + 11 * Math.sin(f)]], mix(L.cell, L.fade, dim.sens || 0), 4); });
     // Messages: s runs from 0 to 1 along each neuron
     const msg = function (path, s, len) { if (s > 0 && s < 1.3) { const x = s * (path.len + len * .4); K.glow(c, sub(path, x - len, x), L.signal, 10 * k); } };
     msg(w.sens, st.mS || 0, 90); msg(w.inter, st.mI || 0, 46); msg(w.motor, st.mM || 0, 80);
-    if (st.up > 0 && st.up < 1) { const y = lerp(150, 40, st.up); K.glow(c, [S([790, y + 26]), S([790, y])], L.signal, 9); }
+    // The way up to the brain, from where the sensory neuron ends
+    if (st.upLine > 0) K.seg(c, sub(w.up, 0, w.up.len * st.upLine), L.text, 4, { dash: [3, 9] });
+    if (st.up > 0 && st.up < 1) { const x = st.up * (w.up.len + 26); K.glow(c, sub(w.up, x - 26, x), L.signal, 9); }
     // Names
-    const lab = st.lab || {}, mid = { sens: at(w.sens, w.sens.len * (g.lab.sens.p)), inter: S([774, 200]), motor: at(w.motor, w.motor.len * g.lab.motor.p) }, NAMES = { sens: 'Sensory neuron', inter: 'Interneuron', motor: 'Motor neuron' };
+    const lab = st.lab || {}, mid = { sens: at(w.sens, w.sens.len * (g.lab.sens.p)), inter: S([780, 193]), motor: at(w.motor, w.motor.len * g.lab.motor.p) }, NAMES = { sens: 'Sensory neuron', inter: 'Interneuron', motor: 'Motor neuron' };
     ['sens', 'inter', 'motor'].forEach(function (id) {
       const o = g.lab[id], u = lab[id] || 0, z = (st.letters || {})[id] || 0;
       if (u > 0) K.named(c, NAMES[id], o.at[0], o.at[1], mid[id][0], mid[id][1], u, { align: o.align, dx: o.dx, dy: o.dy, gap: .08 });
@@ -472,7 +485,7 @@
     });
     if (st.places !== 0) {
       const pa = st.places == null ? 1 : st.places;
-      K.text(c, 'Spinal cord', g.cord[0], g.cord[1], { size: 19, color: L.muted, a: pa, align: 'left' }); K.text(c, 'Skin', g.skin[0], g.skin[1], { size: 19, color: L.muted, a: pa * (1 - clamp(lift * 3)) }); K.text(c, 'Muscle', g.mus[0], g.mus[1], { size: 19, color: L.muted, a: pa });
+      K.text(c, 'Spinal cord', g.cord[0], g.cord[1], { size: 19, color: L.muted, a: pa, align: 'left' }); K.text(c, 'Skin', g.skin[0], g.skin[1], { size: 19, color: L.muted, a: pa * (1 - clamp(lift * 3)) }); K.named(c, 'Muscle', g.mus.at[0], g.mus.at[1], g.mus.to[0], g.mus.to[1], 1, Object.assign({ color: L.muted, alpha: pa }, g.mus.o));
     }
     if (st.upName > 0) K.text(c, 'To the brain', g.brain[0], g.brain[1], { size: 19, a: ease(st.upName) });
     c.restore();

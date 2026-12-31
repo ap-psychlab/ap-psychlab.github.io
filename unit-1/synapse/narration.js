@@ -16,10 +16,10 @@ window.APPSYCH_SYNAPSE.narration = {
     "2-1": [6570, 4712, 2631],
     "2-2": [4214, 2245, 2652],
     "2-3": [4360, 8524],
-    "3-1": [4580, 5514, 4270, 4807, 6750],
+    "3-1": [4580, 5514, 4270, 4807, 7826],
     "3-2": [6763, 3767, 5282, 9864],
     "3-3": [6889, 4480, 2870, 6066],
-    "3-4": [3378],
+    "3-4": [4640],
     "3-5": [7994, 6173, 2676, 3594],
     "4-1": [4475, 4143],
     "4-2": [3892, 3787, 5507, 3448],
@@ -47,7 +47,7 @@ window.APPSYCH_SYNAPSE.narration = {
     "2-3": [8420]
   },
   "questions": {
-    "3-4": [[ "What kind of drug is at work in this synapse?", 2247],
+    "3-4": [[ "What is the most specific name for the drug in this synapse?", 2942],
       ["What about this one?", 1173],
       ["And this last one?", 1095]
     ],
@@ -58,8 +58,8 @@ window.APPSYCH_SYNAPSE.narration = {
     "5-1": [[ "How does a message get from one neuron to the next?", 2822],
       ["Look at the next neuron\u2019s charge. What kind of neurotransmitter was released?", 4280],
       ["After a message, the sending neuron takes its leftover neurotransmitters back in. What is this called?", 6232],
-      ["Ana takes a medicine for depression. It keeps her neurons from taking serotonin back in. What kind of drug is it?", 6948],
-      ["A drug attaches to the receptor sites and keeps a neurotransmitter from binding. What is the result?", 6283],
+      ["Ana takes a medicine for depression. It keeps her neurons from taking serotonin back in. What is the most specific name for this kind of drug?", 8573],
+      ["A drug attaches to the receptor sites and keeps an excitatory neurotransmitter from binding. What is the result?", 7127],
       ["Marcus steps on a sharp shell, and his foot jerks up before he feels any pain. Why does he move first?", 6116]
     ]
   },
@@ -71,7 +71,7 @@ window.APPSYCH_SYNAPSE.narration = {
     "3-4": [[ "An agonist would act like the neurotransmitter. Here, the charge stays at rest.", 4986],
       ["Correct. The drug blocks the receptor sites, so the message has no effect.", 3903],
       ["Look at where the drug sits. The channels for reuptake are open.", 3654],
-      ["An agonist sits in the receptor sites. Look for where this drug sits.", 4054],
+      ["This drug does make the neurotransmitter\u2019s effect stronger, but a more specific name says how. Look at where the drug sits.", 7266],
       ["An antagonist blocks the receptor sites. Here, neurotransmitters can still bind to them.", 5781],
       ["Correct. The drug blocks the channels, so the neurotransmitters stay in the synapse.", 4041],
       ["Correct. The drug acts like the neurotransmitter at the receptor sites.", 3804],
@@ -95,7 +95,7 @@ window.APPSYCH_SYNAPSE.narration = {
       ["Release is when the neurotransmitters leave the vesicles.", 3133],
       ["A reflex arc is a path through three neurons.", 2681],
       ["Binding is when neurotransmitters attach to the receptor sites.", 3729],
-      ["An agonist acts like a neurotransmitter at the receptor sites. This medicine affects reuptake.", 6417],
+      ["It does increase serotonin\u2019s effect, but a more specific name says how. This medicine affects reuptake.", 6624],
       ["An antagonist blocks the receptor sites. This medicine affects reuptake.", 4592],
       ["Correct. It blocks reuptake, so more serotonin stays in the synapse.", 3750],
       ["The neurotransmitter can\u2019t deliver its message, so it can\u2019t encourage firing.", 4682],

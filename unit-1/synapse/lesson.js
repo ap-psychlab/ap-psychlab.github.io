@@ -51,12 +51,12 @@
   const SHOWN = [2, 0, 3, 1];       // the order the buttons are in
   // 3-4: which drug is it? Each question's picture is its drug at work.
   const DRUGS = [
-    { q: 'What kind of drug is at work in this synapse?', add: 'antagonist', choices: [
+    { q: 'What is the most specific name for the drug in this synapse?', add: 'antagonist', choices: [
       { t: 'An agonist', fb: 'An agonist would act like the neurotransmitter. Here, the charge stays at rest.' },
       { t: 'An antagonist', ok: true, fb: 'Correct. The drug blocks the receptor sites, so the message has no effect.' },
       { t: 'A reuptake inhibitor', fb: 'Look at where the drug sits. The channels for reuptake are open.' }] },
     { q: 'What about this one?', add: 'inhibitor', choices: [
-      { t: 'An agonist', fb: 'An agonist sits in the receptor sites. Look for where this drug sits.' },
+      { t: 'An agonist', fb: 'This drug does make the neurotransmitter’s effect stronger, but a more specific name says how. Look at where the drug sits.' },
       { t: 'An antagonist', fb: 'An antagonist blocks the receptor sites. Here, neurotransmitters can still bind to them.' },
       { t: 'A reuptake inhibitor', ok: true, fb: 'Correct. The drug blocks the channels, so the neurotransmitters stay in the synapse.' }] },
     { q: 'And this last one?', add: 'agonist', choices: [
@@ -87,11 +87,11 @@
       { t: 'Release', fb: 'Release is when the neurotransmitters leave the vesicles.' },
       { t: 'A reflex arc', fb: 'A reflex arc is a path through three neurons.' },
       { t: 'Binding', fb: 'Binding is when neurotransmitters attach to the receptor sites.' }] },
-    { q: 'Ana takes a medicine for depression. It keeps her neurons from taking serotonin back in. What kind of drug is it?', pic: 'rei', review: '3-3', choices: [
-      { t: 'An agonist', fb: 'An agonist acts like a neurotransmitter at the receptor sites. This medicine affects reuptake.' },
+    { q: 'Ana takes a medicine for depression. It keeps her neurons from taking serotonin back in. What is the most specific name for this kind of drug?', pic: 'rei', review: '3-3', choices: [
+      { t: 'An agonist', fb: 'It does increase serotonin’s effect, but a more specific name says how. This medicine affects reuptake.' },
       { t: 'An antagonist', fb: 'An antagonist blocks the receptor sites. This medicine affects reuptake.' },
       { t: 'A reuptake inhibitor', ok: true, fb: 'Correct. It blocks reuptake, so more serotonin stays in the synapse.' }] },
-    { q: 'A drug attaches to the receptor sites and keeps a neurotransmitter from binding. What is the result?', pic: 'ant', review: '3-2', choices: [
+    { q: 'A drug attaches to the receptor sites and keeps an excitatory neurotransmitter from binding. What is the result?', pic: 'ant', review: '3-2', choices: [
       { t: 'The next neuron is more likely to fire', fb: 'The neurotransmitter can’t deliver its message, so it can’t encourage firing.' },
       { t: 'The message has little or no effect', ok: true, fb: 'Correct. The drug is an antagonist. It blocks the message.' },
       { t: 'Reuptake stops', fb: 'Reuptake happens at the sending neuron. This drug is at the receptor sites.' }] },
@@ -156,7 +156,7 @@
       { t: 'Now a drug is added. It fits the receptor sites, and it acts like the neurotransmitter.', wait: true, pause: 300 },
       { t: 'With the drug, the same message moves the charge all the way to the threshold.', wait: true, pause: 300 },
       'A drug like this is called an agonist. Agonists encourage neural firing.',
-      'Morphine is an agonist. It acts like endorphins, the body’s own painkillers, at their receptor sites.'],
+      'Morphine, an opioid, is an agonist. It acts like endorphins, the body’s own painkillers, at their receptor sites.'],
       note: '<b>Agonist:</b> a drug that acts like a neurotransmitter or increases its effect' },
     { id: '3-2', chapter: 3, title: 'Antagonists', scene: 'antagonist', lines: [
       { t: 'This drug fits the receptor sites too, but it does not act like the neurotransmitter. It only blocks the way.', wait: true, pause: 300 },
@@ -171,7 +171,7 @@
       'Cocaine blocks the reuptake of dopamine. Some antidepressants block the reuptake of serotonin.'],
       note: '<b>Reuptake inhibitor:</b> a drug that blocks reuptake, leaving more neurotransmitter in the synapse' },
     { id: '3-4', chapter: 3, title: 'Which drug is it?', scene: 'which', lines: [
-      'Here are three synapses, each with a different kind of drug.'],
+      'You will see three synapses, one at a time. Each has a different kind of drug.'],
       turn: { intro: 'Look at where the drug sits, and at what the charge does.', prompt: '', custom: true, questions: DRUGS } },
     { id: '3-5', chapter: 3, title: 'Myasthenia gravis', scene: 'mg', lines: [
       { t: 'Neurons send messages to muscles too. The neurotransmitter acetylcholine crosses the synapse, and the muscle contracts.', say: 'Neurons send messages to muscles too. The neurotransmitter [acetylcholine](/ˌæsəTᵊlkˈOlˌin/) crosses the synapse, and the muscle [contracts](/kəntɹˈækts/).', wait: true, pause: 300 },
@@ -385,7 +385,8 @@
     const name = k => tw(k, 1, 1300, true);
     // A drug comes down the gap to its place, and gets its label
     function addDrug(kind) { pic.add = kind; pic.drugName = 'Drug'; v.tau = 0; v.drug = 0; tw('drug', 1, 2400); after(1900, function () { name('lDrug'); }); }
-    const LG = { plain: ['msg', 'any', 'rec', 'chan'], charge: ['msg', 'nt', 'rec', 'thr'], inh: ['msg', 'nt2', 'rec', 'thr'], drug: ['any', 'rec', 'chan', 'drug', 'thr'] };
+    const LG = { plain: ['msg', 'any', 'rec', 'chan'], charge: ['msg', 'nt', 'rec', 'thr'], inh: ['msg', 'nt2', 'rec', 'thr'] };
+    const drugLG = (kind, thr) => ['any', 'rec', 'chan', 'drug-' + kind].concat(thr === false ? [] : 'thr');     // the drug's swatch has the shape on the picture
 
     /* ---------- 2. Adding up ---------- */
     const MIXES = [[1, 1, -1, 1, 1], [1, -1, 1, -1, 1]];
@@ -479,7 +480,7 @@
       },
       // 2-3: five synapses on one neuron; predict, twice, then the charge adds up (key moments)
       sum: {
-        legend: ['msg', 'nt', 'nt2', 'thr'], draw: drawAdding,
+        legend: ['msg', 'plus', 'minus', 'thr'], draw: drawAdding,
         enter: function () { pic.mix = MIXES[0]; v.t = -1; v.show = instant() ? 1 : 0; v.track = instant() ? 1 : 0; },
         cue: function (i) { if (i === 0) tw('show', 1, 700); if (i === 1) tw('track', 1, 600); },
         turn: function (body, api) {
@@ -507,7 +508,7 @@
 
       // 3-1: a message with no drug, its mark left on the track; then the same message with one
       agonist: {
-        legend: LG.drug, draw: drawClose,
+        legend: drugLG('agonist'), draw: drawClose,
         enter: function () { pic.type = 'exc'; v.track = 1; v.tau = 0; },
         cue: function (i) {
           if (i === 0) { play(8.4, 1.1); after(3700, function () { tw('peak', 1, 400); }); }
@@ -518,21 +519,21 @@
       },
       // 3-2: a drug that only blocks
       antagonist: {
-        legend: LG.drug, draw: drawClose,
+        legend: drugLG('antagonist'), draw: drawClose,
         enter: function () { pic.type = 'exc'; pic.add = ''; Object.assign(v, { track: 1, peak: 1, tau: 0 }); },
         cue: function (i) { if (i === 0) addDrug('antagonist'); if (i === 1) play(HOLD.antagonist, .8); if (i === 2) { pic.drugName = 'Antagonist'; touch(); } }
       },
       // 3-3: a drug in the reuptake channels
       inhibitor: {
-        legend: LG.drug, draw: drawClose,
+        legend: drugLG('inhibitor'), draw: drawClose,
         enter: function () { pic.type = 'exc'; pic.add = ''; Object.assign(v, { track: 1, peak: 1, tau: 0 }); },
         cue: function (i) { if (i === 0) addDrug('inhibitor'); if (i === 1) play(HOLD.inhibitor, 1); if (i === 2) { pic.drugName = 'Reuptake inhibitor'; touch(); } }
       },
       // 3-4: three synapses, each with a drug at work
       which: {
-        legend: LG.drug, draw: drawClose,
+        draw: drawClose,
         enter: function () { this.set(DRUGS[0]); },
-        set: function (Q) { pic.type = 'exc'; pic.add = Q.add; Object.assign(v, { track: 1, peak: 1, drug: 1, tau: 0 }); },
+        set: function (Q) { legend(drugLG(Q.add)); pic.type = 'exc'; pic.add = Q.add; Object.assign(v, { track: 1, peak: 1, drug: 1, tau: 0 }); },
         cue: function () {},
         turn: function (body, api, t) {
           const me = this;
@@ -591,7 +592,8 @@
           if (Q.pic === 'rei') { pic.add = 'inhibitor'; Object.assign(v, { drug: 1, tau: HOLD.inhibitor }); }
           if (Q.pic === 'ant') { pic.add = 'antagonist'; Object.assign(v, { drug: 1, tau: 3.6 }); }
           if (Q.pic === 'arc') Object.assign(v, { lift: 1, flex: 1 });
-          legend({ gap: LG.plain, inh: LG.inh, reup: LG.plain, rei: ['any', 'rec', 'chan', 'drug'], ant: ['any', 'rec', 'chan', 'drug'], arc: [] }[Q.pic]);
+          // Where the legend would name the answer, it doesn't: the squares are just neurotransmitters, and the channels aren't in it
+          legend({ gap: LG.plain, inh: ['msg', 'any2', 'rec', 'thr'], reup: ['msg', 'any', 'rec'], rei: drugLG('inhibitor', false), ant: drugLG('antagonist', false), arc: [] }[Q.pic]);
         },
         draw: function (c, K) { (this.kind === 'arc' ? drawReflex : drawClose)(c, K); },
         cue: function () {},

@@ -145,9 +145,8 @@
       // A bracket over a stretch, drawn from its left end
       span: function (c, xa, xb, y, p, col) {
         if (p <= 0) return;
-        K.seg(c, [[xa, y - 9], [xa, y + 9]], col, 3.5, { a: clamp(p * 6), halo: 1 });
-        K.seg(c, [[xa, y], [lerp(xa, xb, p), y]], col, 3.5, { halo: 1 });
-        K.seg(c, [[xb, y - 9], [xb, y + 9]], col, 3.5, { a: clamp((p - .85) * 7), halo: 1 });
+        const parts = [[[xa, y], [lerp(xa, xb, p), y], 1], [[xa, y - 9], [xa, y + 9], clamp(p * 6)], [[xb, y - 9], [xb, y + 9], clamp((p - .85) * 7)]];
+        [1, 0].forEach(h => parts.forEach(q => K.seg(c, q.slice(0, 2), col, 3.5, { a: q[2], halo: h })));     // every halo first, so none covers another part
       }
     };
     function fit() {

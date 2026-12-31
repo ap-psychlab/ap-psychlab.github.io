@@ -113,7 +113,7 @@
   function exUI() {
     each('[data-type]', b => b.setAttribute('aria-pressed', String(b.getAttribute('data-type') === ex.type)));
     each('[data-add]', b => b.setAttribute('aria-pressed', String(b.getAttribute('data-add') === ex.add)));
-    const keys = ['msg', ex.type === 'inh' ? 'nt2' : 'nt', 'rec', 'chan', 'thr'].concat(ex.add ? ['drug'] : []);
+    const keys = ['msg', ex.type === 'inh' ? 'nt2' : 'nt', 'rec', 'chan', 'thr'].concat(ex.add ? ['drug-' + ex.add] : []);
     Array.prototype.forEach.call($('eLegend').children, el => { el.hidden = keys.indexOf(el.getAttribute('data-lg')) < 0; });
   }
   // A new neurotransmitter is a new picture, so it fades through; a drug comes into the one there
@@ -148,9 +148,9 @@
     each('[data-chip]', function (el) {
       let cv = el.firstChild;
       if (!cv) { cv = document.createElement('canvas'); cv.width = 72; cv.height = 48; cv.setAttribute('aria-hidden', 'true'); el.appendChild(cv); }
-      const c = cv.getContext('2d'), kind = el.getAttribute('data-chip');
+      const c = cv.getContext('2d'), kind = el.getAttribute('data-chip'), drug = kind.indexOf('drug-') ? '' : kind.slice(5);
       c.setTransform(1, 0, 0, 1, 0, 0); c.setLineDash([]); c.shadowBlur = 0; c.clearRect(0, 0, 72, 48);
-      c.fillStyle = css(L.glow && kind !== 'drug' ? L.tube : L.paper); c.fillRect(0, 0, 72, 48);
+      c.fillStyle = css(L.glow && !drug && kind !== 'plus' && kind !== 'minus' ? L.tube : L.paper); c.fillRect(0, 0, 72, 48);
       if (kind === 'msg' || kind === 'thr') {
         c.strokeStyle = css(kind === 'msg' ? L.signal : L.gold); c.lineWidth = kind === 'msg' ? 10 : 6; c.lineCap = kind === 'msg' ? 'round' : 'butt';
         if (kind === 'thr') c.setLineDash([10, 8]); else if (L.glow) { c.shadowColor = css(L.signal, .95); c.shadowBlur = 12; }
@@ -159,7 +159,8 @@
       if (kind === 'nt' || kind === 'nt2') { c.save(); c.scale(2, 2); [[10, 8], [19, 15], [27, 8]].forEach(p => SY.molecule(c, L, kind === 'nt2', p[0], p[1])); c.restore(); }
       if (kind === 'rec') { c.strokeStyle = css(L.rec); c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.arc(34, 24, 15, Math.PI * .5, Math.PI * 1.5, true); c.stroke(); }
       if (kind === 'chan') { c.strokeStyle = css(L.chan); c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.moveTo(24, 12); c.lineTo(24, 36); c.moveTo(48, 12); c.lineTo(48, 36); c.stroke(); }
-      if (kind === 'drug') { c.save(); c.scale(1.4, 1.4); SY.drugShape(c, L, 'inhibitor', 25.7, 17, 0); c.restore(); }
+      if (kind === 'plus' || kind === 'minus') { c.save(); c.scale(1.25, 1.25); SY.mark(c, L, kind === 'plus' ? 1 : -1, 28.8, 19.2); c.restore(); }
+      if (drug) { const q = { agonist: [1.25, 10.8], antagonist: [1.1, 8.5], inhibitor: [1.1, 0] }[drug]; c.save(); c.translate(36, 24); c.scale(q[0], q[0]); SY.drugShape(c, L, drug, q[1], 0, 0); c.restore(); }
     });
   }
 
