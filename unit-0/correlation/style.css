@@ -1,0 +1,146 @@
+/* Correlation — styles for this interactive (theme comes from ../../shared/theme.css; the lesson
+   player's own styles are in ../../shared/lesson-player.css). The stage's art is drawn on a
+   canvas in one of three looks, each with its own art palette below (read by stage.js); the page
+   around the stage uses theme.css's tokens, never these. */
+
+:root {
+  /* the lesson's start button, over the stage (lesson-player.css): one pair that reads over every look */
+  --ls-scrim: rgba(20, 22, 36, .76);
+  --ls-on-scrim: #F6EEDC;
+
+  /* art palette: Clean. Each name is the same in every look; stage.js lists what each is for. */
+  --co-clean-paper: #F5F8FD;
+  --co-clean-line: #1B2540;      /* axes, arrows, the number line */
+  --co-clean-grid: #DFE6F2;
+  --co-clean-text: #1B2540;
+  --co-clean-muted: #55607C;
+  --co-clean-halo: #F5F8FD;      /* under a label */
+  --co-clean-card: #FFFFFF;      /* a named box */
+  --co-clean-dot: #3D5BD9;
+  --co-clean-hi: #E4572E;        /* the dot being read; the second arrow */
+  --co-clean-fit: #15803D;       /* the line of best fit, r's marker; the first arrow */
+  --co-clean-band: #E0A100;      /* the shape around the dots */
+  --co-clean-t0: #2C7FB8;        /* cool, warm and hot days */
+  --co-clean-t1: #E08A00;
+  --co-clean-t2: #D7352A;
+  --co-clean-mark: #FFFFFF;      /* the mark inside a warm or hot day's dot */
+
+  /* art palette: Blackboard (colored chalk on black slate) */
+  --co-board-paper: #17171A;
+  --co-board-dust: #E2E4EC;      /* old chalk left on the slate, very faint */
+  --co-board-line: #F3F0E8;
+  --co-board-grid: #3A3A40;
+  --co-board-text: #F7F5EE;
+  --co-board-muted: #BCBCC5;
+  --co-board-halo: #1A1A1D;
+  --co-board-card: #17171A;
+  --co-board-dot: #F3F0E8;
+  --co-board-hi: #FF8676;
+  --co-board-fit: #8FD3F0;
+  --co-board-band: #FFCB5A;
+  --co-board-t0: #8FC7FF;
+  --co-board-t1: #FFCB5A;
+  --co-board-t2: #FF8676;
+  --co-board-mark: #17171A;
+
+  /* art palette: Cut Paper */
+  --co-paper-paper: #FAF6EC;     /* the sheet */
+  --co-paper-back: #7DB9CF;      /* the card behind it */
+  --co-paper-shade: #0F2D41;     /* shadows */
+  --co-paper-line: #173042;
+  --co-paper-grid: #E4DECF;
+  --co-paper-text: #173042;
+  --co-paper-muted: #48606E;
+  --co-paper-halo: #FAF6EC;
+  --co-paper-card: #FCE3C6;
+  --co-paper-dot: #1E7F86;
+  --co-paper-hi: #F0A81E;
+  --co-paper-fit: #E8503A;
+  --co-paper-band: #F0A81E;
+  --co-paper-t0: #2F7FC1;
+  --co-paper-t1: #EE9A1F;
+  --co-paper-t2: #CF3227;
+  --co-paper-mark: #FFFFFF;
+
+  /* art palette: the gym (the same in every look) */
+  --co-gym-wood: #E9C48C;
+  --co-gym-plank: #DBAA6B;
+  --co-gym-seam: #8A5A24;
+  --co-gym-band: #17305E;        /* the painted border the axes' words are on */
+  --co-gym-paint: #FFFFFF;
+  --co-gym-shirt: #2F62B5;
+  --co-gym-sleeve: #17305E;
+  --co-gym-spot: #D6322B;
+  --co-gym-shoe: #F7F7F7;
+  --co-gym-shade: #3A1E05;
+  --co-gym-hair: #2B1B12 #17120F #17120F #4A2C17 #C08A45 #2B1B12 #8A5A2B #17120F;      /* pairs with skin, in order */
+  --co-gym-skin: #F0C39B #8D5A36 #5E3A22 #E2AE85 #F0C39B #C98E62 #F0C39B #E2AE85;
+}
+
+/* ---------- Settings popover ---------- */
+#settings h2 { margin-bottom: 8px; }
+.set-label { margin: 12px 0 8px; font-weight: 700; color: var(--heading); }
+#paceSeg { margin-bottom: 0; }
+.look-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.look-btn {
+  display: grid; gap: 6px; min-height: 40px; padding: 8px 10px; text-align: left;
+  border: 1px solid var(--btn); border-radius: var(--radius-btn); background-color: transparent;
+  color: var(--heading); font: 700 .95rem var(--font-body); cursor: pointer;
+}
+.look-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--btn); }
+.look-btn[aria-pressed="true"]::after { content: 'Selected'; font-size: .8rem; font-weight: 400; color: var(--text); }
+.look-swatch { display: block; height: 28px; border-radius: 6px; border: 1px solid var(--border); }
+
+/* ---------- The stage: a panel in the page's colors holding the picture (a canvas in the chosen
+   look) and its legend. script.js sizes the canvas; it is centered where the window's height,
+   not the panel's width, sets its size. ---------- */
+.panel { position: relative; padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.wrap { position: relative; width: 100%; display: flex; justify-content: center; }
+.view { position: relative; line-height: 0; }
+.view canvas { display: block; border-radius: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; align-content: center; min-height: 28px; margin-top: 12px; font-size: .95rem; color: var(--heading); }
+.legend .item { display: inline-flex; align-items: center; gap: 8px; }
+.legend .item[hidden] { display: none; }
+/* A swatch is a small piece of the picture (script.js draws it in the chosen look) */
+.chip { flex: none; display: block; width: 36px; height: 24px; border-radius: 5px; border: 1px solid var(--border); overflow: hidden; }
+.chip canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- Lesson: the side card's extras ---------- */
+/* A prediction's buttons (2-3): the chosen one is filled, the others fade */
+.ls-actions .btn[aria-pressed="true"] { background: var(--btn); color: var(--bg); }
+.co-said { margin: 0 0 8px; color: var(--heading); }
+
+/* A slider (the Your turns and Explore) */
+.co-range { display: grid; gap: 4px; margin-bottom: 8px; }
+.co-range-name { font-weight: 700; color: var(--heading); }
+.co-range-name small { font-weight: 400; font-size: .9rem; color: var(--muted); }
+.co-range-row { display: flex; align-items: center; gap: 8px; }
+.co-range-row i { font-style: normal; font-size: .9rem; color: var(--muted); min-width: 2.6em; }
+.co-range-row i:last-child { text-align: right; }
+.co-range input { flex: 1; min-width: 0; height: 40px; margin: 0; accent-color: var(--btn); }
+.co-range input:disabled { opacity: .5; }
+.co-status { margin: 8px 0 0; color: var(--heading); }
+.co-status:empty { display: none; }
+/* The picture while its dots can be dragged: a finger on a dot moves it, not the page */
+.view canvas.grabbable { touch-action: none; }
+.view canvas.dragging { cursor: grabbing !important; }
+
+/* ---------- Explore ---------- */
+.side .card { margin-bottom: 16px; }
+.side .card h2 { margin-bottom: 12px; }
+#exploreView .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0; }
+#exploreView .stat { background: var(--bg); text-align: left; padding: 8px 12px; }
+#exploreView .stat strong { font-size: 1.35rem; }
+.co-check { display: flex; align-items: center; gap: 10px; min-height: 40px; color: var(--heading); cursor: pointer; }
+.co-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--btn); }
+#eNew { margin-top: 8px; }
+.notice summary { padding: 8px 0; cursor: pointer; color: var(--heading); }
+.notice ul { margin: 0; padding-left: 20px; }
+.notice li { margin-bottom: 6px; }
+
+@media (max-width: 600px) {
+  .panel { padding: 8px; }
+  /* Room for two rows, so the controls under the stage don't move from step to step */
+  #lLegend { min-height: 64px; }
+  .legend { gap: 8px 12px; font-size: .9rem; }
+}

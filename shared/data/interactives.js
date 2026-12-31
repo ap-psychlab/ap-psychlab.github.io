@@ -71,6 +71,24 @@ window.APPSYCH_INTERACTIVES = [
     ]
   },
   {
+    id: "correlation",
+    title: "Correlation",
+    description: "Watch students turn into a scatterplot, learn to read the direction and strength of a correlation, and see why it can’t show cause.",
+    path: "unit-0/correlation/",
+    courses: ["ap", "dc-intro", "dc-life", "reg"],
+    ced: ["0.5", "0.2"], groups: ["statistics", "research-methods", "dc-life:life-research-methods"],
+    review: false,
+    template: "split",
+    type: "lesson",
+    status: "unlisted",
+    image: "", alt: "",
+    howTo: [
+      "Lesson: press play. It stops at the end of each step; select Next (or click the picture) to go on. The arrows step back or ahead.",
+      "Explore: set the correlation with the slider, or drag the dots and watch it change.",
+      "Your place in the lesson is saved on this device. The settings gear changes the look and the lesson's pace."
+    ]
+  },
+  {
     id: "neuron",
     title: "The Neuron",
     description: "Meet the parts of a neuron, then watch it fire: the threshold, the all-or-none action potential, the refractory period and what myelin does.",
