@@ -121,6 +121,11 @@
   --art-ear-up: #86DDBB; --art-ear-down: #D3A8F5;
   /* The point-light walker (exhibits/point-light-walker.js): the dark stage, a light, and the way it goes */
   --art-walk-stage: #0D0C0E; --art-walk-light: #FFF4D8; --art-walk-path: #E0A95A;
+  /* The colored-light room (exhibits/colored-light.js), each thing as it is in white light: the three fruits its lights are worked out from (tomato, banana,
+     pear), the other fruit, leaves and stems, the china and the cloth, the wood, the floor, the walls, the pots; and the neutral gray that comes down over the room */
+  --art-fruit-tomato: #D66258; --art-fruit-banana: #F0D068; --art-fruit-pear: #96C462; --art-fruit-orange: #E8964A; --art-fruit-plum: #6B4A7E; --art-fruit-grape: #7F5C93;
+  --art-fruit-leaf: #5E8A4E; --art-fruit-stem: #6E5233; --art-fruit-china: #E6E4DF; --art-fruit-wood: #A87C54; --art-fruit-floor: #B9A48A; --art-fruit-plaster: #DAD6CC; --art-fruit-dado: #8FA9A6;
+  --art-fruit-vase: #4F78A8; --art-fruit-clay: #C4785A; --art-fruit-gold: #DDB25A; --art-fruit-gray: #808080;
   /* Drifting shapes (exhibits/drifting-shapes.js): the still wall round the card and the still box's line; the card's,
      the strip's and the shape's grays are worked out in its file */
   --art-drift-wall: #6E6E6E; --art-drift-box: #1E1B19;
