@@ -12007,5 +12007,1141 @@ window.APPSYCH_QUESTIONS = [
       "Correct: she has picked up that \"-s\" makes plurals and \"-ed\" makes the past tense, and she applies both too widely.",
       "Language learning continues well past age 3, and children normally go on to learn these forms."
     ]
+  },
+
+  // attachment
+  {
+    id: "q-parenting-styles-1",
+    status: "draft",
+    term: "parenting-styles",
+    ced: ["3.6.A.2"], groups: ["attachment"],
+    difficulty: 5,
+    stem: "Dr. Abernathy studied 10-year-olds in two cultural communities. She recorded how each child was being raised and how confident the child felt. Which conclusion about parenting styles is best supported by the graph?",
+    figure: {
+      type: "bar",
+      title: "Children's average confidence, by parenting style",
+      alt: "Bar graph of children's average confidence. Community 1: authoritative 8.1, authoritarian 5.6, permissive 6.3. Community 2: authoritative 7.2, authoritarian 7.9, permissive 6.2.",
+      x: { label: "Parenting style" },
+      y: { label: "Average confidence (1 to 10)", min: 0, max: 10, step: 2 },
+      categories: ["Authoritative", "Authoritarian", "Permissive"],
+      series: [
+        { name: "Community 1", values: [8.1, 5.6, 6.3] },
+        { name: "Community 2", values: [7.2, 7.9, 6.2] }
+      ],
+      showValues: true
+    },
+    choices: [
+      "Warmth combined with firm, explained rules goes with the highest confidence in both communities.",
+      "Warmth with few rules goes with the lowest confidence in both communities.",
+      "Strict rules without explanations go with the lowest confidence in one community but the highest in the other.",
+      "Strict rules without explanations lower children's confidence, whatever the community."
+    ],
+    answer: 2,
+    choiceRefs: ["authoritative-parenting", "permissive-parenting", "authoritarian-parenting", "authoritarian-parenting"],
+    hint: "Match each description to a style on the graph, and then check it in both communities.",
+    explanation: "Strict rules without explanations describe authoritarian parenting. It goes with the lowest confidence in Community 1 (5.6) but with the highest in Community 2 (7.9), so the pattern differs by culture.",
+    feedback: [
+      "This is authoritative parenting. It has the highest average in Community 1 (8.1), but in Community 2 authoritarian parenting is higher (7.9 and 7.2).",
+      "This is permissive parenting. It has the lowest average in Community 2 (6.2), but in Community 1 authoritarian parenting is lower (5.6 and 6.3).",
+      "Correct: this is authoritarian parenting, which goes with the lowest confidence in Community 1 (5.6) but the highest in Community 2 (7.9).",
+      "This is authoritarian parenting. Its average is the highest in Community 2 (7.9), and a comparison like this one can't show that a style changes confidence."
+    ]
+  },
+  {
+    id: "q-authoritarian-parenting-1",
+    status: "draft",
+    term: "authoritarian-parenting",
+    ced: ["3.6.A.2"], groups: ["attachment"],
+    difficulty: 1,
+    stem: "Bartosz asks whether he can keep his phone until 9:00 tonight to finish a group project. \"Phones go in the drawer at 8:00,\" says his mother. When he asks why, she takes the phone for the whole weekend for talking back. Her response best reflects which parenting style?",
+    choices: ["Authoritarian", "Uninvolved", "Authoritative", "Permissive"],
+    answer: 0,
+    choiceRefs: ["authoritarian-parenting", "uninvolved-parenting", "authoritative-parenting", "permissive-parenting"],
+    hint: "Notice what happens when Bartosz asks for a reason.",
+    explanation: "Bartosz's mother holds him to a strict rule, gives no reason for it, and punishes him for asking about it. She is demanding but not responsive.",
+    feedback: [
+      "Correct: she expects him to obey, and she treats his question as something to punish rather than answer.",
+      "An uninvolved parent pays little attention to what a child does. His mother is watching closely and enforcing a rule.",
+      "An authoritative parent also sets firm rules, but would explain this one and listen to his reason for wanting more time.",
+      "A permissive parent makes few demands and would probably let him keep the phone. His mother enforces a strict rule."
+    ]
+  },
+  {
+    id: "q-authoritative-parenting-1",
+    status: "draft",
+    term: "authoritative-parenting",
+    ced: ["3.6.A.2"], groups: ["attachment"],
+    difficulty: 2,
+    stem: "Four teenagers each came home an hour after curfew. Which parent's response best illustrates authoritative parenting?",
+    choices: [
+      "A father hugs his son, says that he was worried, and drops the penalty because his son seems upset.",
+      "A father hears about it from a neighbor days later and never brings it up with his son.",
+      "A father grounds his son for a month and tells him that the reason he was late doesn't matter.",
+      "A father hears his son's side, says why the curfew matters, and keeps the penalty they had agreed on."
+    ],
+    answer: 3,
+    choiceRefs: ["permissive-parenting", "uninvolved-parenting", "authoritarian-parenting", "authoritative-parenting"],
+    hint: "Look for both firmness and a real conversation.",
+    explanation: "The first thing to look for is a rule that is enforced, and the second is a parent who listens and gives reasons. Only one father does both.",
+    feedback: [
+      "This is permissive parenting. The father is warm, but he doesn't hold his son to the rule.",
+      "This is uninvolved parenting. The father neither enforces the rule nor shows much interest in what happened.",
+      "This is authoritarian parenting. The father is firm, but he won't listen or discuss the rule.",
+      "Correct: he is demanding, because the penalty stands, and also responsive, because he listens and explains."
+    ]
+  },
+  {
+    id: "q-permissive-parenting-1",
+    status: "draft",
+    term: "permissive-parenting",
+    ced: ["3.6.A.2"], groups: ["attachment"],
+    difficulty: 3,
+    stem: "Juno, 9, eats candy for dinner, skips her chores, and picks her own bedtime, often after midnight. Her father knows all about her friends, her favorite songs, and what worried her at school today. His approach best reflects which parenting style?",
+    choices: ["Uninvolved", "Permissive", "Authoritarian", "Authoritative"],
+    answer: 1,
+    choiceRefs: ["uninvolved-parenting", "permissive-parenting", "authoritarian-parenting", "authoritative-parenting"],
+    hint: "Two styles involve few rules. Ask what the father's knowledge of Juno's life says about him.",
+    explanation: "Juno's father sets almost no limits, but he is warm and closely interested in her life. That interest separates his style from an uninvolved one.",
+    feedback: [
+      "Uninvolved parents also set few rules, but they show little interest in the child. Juno's father knows her friends, tastes, and worries.",
+      "Correct: he makes few demands on Juno, but he pays close attention to her feelings and her day.",
+      "Authoritarian parents set strict rules and expect obedience. Juno makes nearly all of her own decisions.",
+      "Authoritative parents are warm too, but they also set and enforce rules. Juno has no limits on food, chores, or bedtime."
+    ]
+  },
+  {
+    id: "q-uninvolved-parenting-1",
+    status: "draft",
+    term: "uninvolved-parenting",
+    ced: ["3.6.A.2", "0.2"], groups: ["attachment", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Otieno will use teenagers' answers on a survey to sort their parents by parenting style. Which pair of answers should she count as a sign of uninvolved parenting?",
+    choices: [
+      "\"I have many rules at home.\" \"My parents rarely ask what I think.\"",
+      "\"I have few rules at home.\" \"My parents rarely ask about my day.\"",
+      "\"I have few rules at home.\" \"My parents ask about my day every night.\"",
+      "\"I have many rules at home.\" \"My parents often ask what I think.\""
+    ],
+    answer: 1,
+    choiceRefs: ["authoritarian-parenting", "uninvolved-parenting", "permissive-parenting", "authoritative-parenting"],
+    hint: "Judge each pair twice: once for how much the parents demand and once for how much interest they show.",
+    explanation: "The first answer in each pair is about demands, and the second is about responsiveness. Uninvolved parents are low on both.",
+    feedback: [
+      "Many rules with little interest in the teen's opinion point to authoritarian parenting.",
+      "Correct: few rules show low demands, and rarely asking about the teen's day shows low responsiveness.",
+      "Few rules together with a lot of interest in the teen's life point to permissive parenting.",
+      "Many rules together with interest in the teen's opinion point to authoritative parenting."
+    ]
+  },
+  {
+    id: "q-attachment-styles-1",
+    status: "draft",
+    term: "attachment-styles",
+    ced: ["3.6.A.3"], groups: ["attachment"],
+    difficulty: 4,
+    stem: "Dr. Carvalho sorted 1-year-olds in three countries by attachment style:\nCountry 1: 62% secure, 25% avoidant, 13% anxious\nCountry 2: 54% secure, 36% avoidant, 10% anxious\nCountry 3: 65% secure, 9% avoidant, 26% anxious\nWhich conclusion about attachment styles do these results best support?",
+    choices: [
+      "A child's culture decides which attachment style the child will have.",
+      "Avoidant attachment is the most common insecure style in each country.",
+      "Insecure attachment is most common in Country 3, where many children are anxious.",
+      "Secure attachment is the most common in each country, but the mix of insecure styles varies."
+    ],
+    answer: 3,
+    choiceRefs: [null, "avoidant-attachment", "insecure-attachment", "secure-attachment"],
+    hint: "Add up the two insecure styles in each country, and then compare them with each other.",
+    explanation: "More than half of the children in every country are secure. Among the rest, avoidant is more common in Countries 1 and 2, and anxious is more common in Country 3.",
+    feedback: [
+      "Every country has children of all three styles, so culture is related to attachment style but doesn't decide it for a child.",
+      "Avoidant is more common than anxious in Countries 1 and 2, but in Country 3 it is much less common (9% and 26%).",
+      "Country 3 has the most anxious children, but only 35% are insecure in all. Country 2 has the most, with 46%.",
+      "Correct: secure is above 50% everywhere, while avoidant ranges from 9% to 36% and anxious from 10% to 26%."
+    ]
+  },
+  {
+    id: "q-secure-attachment-1",
+    status: "draft",
+    term: "secure-attachment",
+    ced: ["3.6.A.3"], groups: ["attachment"],
+    difficulty: 3,
+    stem: "Linnea, 14 months, cries hard when her mother leaves her at day care. When her mother returns, Linnea reaches up for a hug, calms down within a minute, and goes back to her blocks. A worker says that the crying shows an insecure attachment. Which of the following best evaluates the worker's claim?",
+    choices: [
+      "It is probably wrong, because Linnea is easily comforted when her mother returns.",
+      "It is probably wrong, because children Linnea's age haven't formed attachments yet.",
+      "It is probably right, because securely attached children stay calm when a parent leaves.",
+      "It is probably right, because going back to her blocks shows that Linnea is avoiding her mother."
+    ],
+    answer: 0,
+    choiceRefs: ["secure-attachment", null, "secure-attachment", "avoidant-attachment"],
+    hint: "Think about which moment tells the most about a child's trust in a parent.",
+    explanation: "Many securely attached children cry when a parent leaves. Linnea goes to her mother, settles quickly, and returns to exploring, which shows that she trusts her mother for comfort.",
+    feedback: [
+      "Correct: seeking her mother and calming quickly point to a secure attachment, even though the separation upset her.",
+      "Children normally have clear attachments to caregivers by their first birthday, and Linnea's behavior shows one.",
+      "Securely attached children may well be upset when a parent leaves. What matters more is how they respond to the parent's return.",
+      "A child with an avoidant attachment would ignore her mother. Linnea reaches for a hug first and plays once she feels better."
+    ]
+  },
+  {
+    id: "q-insecure-attachment-1",
+    status: "draft",
+    term: "insecure-attachment",
+    ced: ["3.6.A.3"], groups: ["attachment"],
+    difficulty: 2,
+    stem: "Dr. Duarte films toddlers as their parents return from a short absence. She puts some of them in Group X: a few ignore the parent, a few cling to the parent but keep crying and pushing away, and a few walk over and then freeze. What do the toddlers in Group X most likely have in common?",
+    choices: ["A highly reactive temperament", "A secure attachment", "An insecure attachment", "Separation anxiety"],
+    answer: 2,
+    choiceRefs: ["temperament", "secure-attachment", "insecure-attachment", "separation-anxiety"],
+    hint: "Look for what is missing from all three kinds of reunion.",
+    explanation: "Ignoring, resisting, and freezing look very different, but none of these toddlers uses the parent as a dependable source of comfort.",
+    feedback: [
+      "A highly reactive child responds strongly to many things. That doesn't fit the toddlers who simply ignore the parent.",
+      "Securely attached toddlers greet a returning parent and are easily comforted. None of the toddlers in Group X does this.",
+      "Correct: the three behaviors fit avoidant, anxious, and disorganized attachment, which are all insecure.",
+      "Separation anxiety is distress when a caregiver is away. These toddlers are grouped by how they act once the parent is back."
+    ]
+  },
+  {
+    id: "q-avoidant-attachment-1",
+    status: "draft",
+    term: "avoidant-attachment",
+    ced: ["3.6.A.3"], groups: ["attachment"],
+    difficulty: 2,
+    stem: "Idris, 15 months, barely looks up when his father leaves him with a sitter he has just met. An hour later his father walks in, calls his name, and holds out his arms. Idris glances at him, turns his back, and goes on stacking cups. His behavior best fits which type of attachment?",
+    choices: ["Anxious", "Disorganized", "Secure", "Avoidant"],
+    answer: 3,
+    choiceRefs: ["anxious-attachment", "disorganized-attachment", "secure-attachment", "avoidant-attachment"],
+    hint: "Compare how Idris acts when his father leaves with how he acts when his father returns.",
+    explanation: "Idris shows little reaction when his father leaves and turns away from him when he comes back.",
+    feedback: [
+      "A child with an anxious attachment would be very upset by the separation and hard to soothe afterward. Idris stays calm throughout.",
+      "Disorganized attachment shows up as confused, mixed behavior, such as approaching and then freezing. Idris acts the same way both times.",
+      "A securely attached child may stay calm too, but would welcome the father back rather than turn away from his open arms.",
+      "Correct: he shows little distress when his father leaves, and he turns away when his father returns."
+    ]
+  },
+  {
+    id: "q-anxious-attachment-1",
+    status: "draft",
+    term: "anxious-attachment",
+    ced: ["3.6.A.3"], groups: ["attachment"],
+    difficulty: 3,
+    stem: "Dr. Eastman has observed Gemma, 16 months, many times and describes her attachment to her mother as anxious. Today Gemma's mother leaves the room for three minutes and then comes back. What will Gemma most likely do when her mother returns?",
+    choices: [
+      "Hug her mother, stop crying, and soon go back to her toys",
+      "Hold on to her mother, but keep crying and push against her",
+      "Start toward her mother, and then stop and stare blankly",
+      "Look up for a moment, and then turn away and keep playing"
+    ],
+    answer: 1,
+    choiceRefs: ["secure-attachment", "anxious-attachment", "disorganized-attachment", "avoidant-attachment"],
+    hint: "Rule out the reactions that would show trust, a lack of interest, or confusion.",
+    explanation: "Dr. Eastman's description means that a separation upsets Gemma a great deal and that her mother's return doesn't easily calm her. She is likely to seek contact and resist it at the same time.",
+    feedback: [
+      "Being comforted quickly and returning to play would suggest a secure attachment.",
+      "Correct: a child with an anxious attachment both clings to the caregiver and resists being comforted.",
+      "Approaching and then freezing would suggest a disorganized attachment, in which behavior toward the caregiver is confused.",
+      "Showing little interest in the mother's return would suggest an avoidant attachment."
+    ]
+  },
+  {
+    id: "q-disorganized-attachment-1",
+    status: "draft",
+    term: "disorganized-attachment",
+    ced: ["3.6.A.3"], groups: ["attachment"],
+    difficulty: 2,
+    stem: "When Ephraim's mother comes back into the room, he takes a few steps toward her, stops with a dazed look, and drops to the floor. Another day, he backs toward her with his face turned away. His behavior best fits which type of attachment?",
+    choices: ["Disorganized", "Avoidant", "Anxious", "Secure"],
+    answer: 0,
+    choiceRefs: ["disorganized-attachment", "avoidant-attachment", "anxious-attachment", "secure-attachment"],
+    hint: "Ask whether Ephraim seems to have any steady way of dealing with his mother's return.",
+    explanation: "Ephraim starts toward his mother and then stops, or comes near while looking away. His actions contradict each other and change from day to day.",
+    feedback: [
+      "Correct: his behavior toward his mother is confused and inconsistent, as if he both wants and fears to come near.",
+      "Children with an avoidant attachment steadily ignore the caregiver. Ephraim keeps starting to approach his mother.",
+      "Children with an anxious attachment cling, cry, and resist comfort. Ephraim seems dazed rather than upset and hard to soothe.",
+      "A securely attached child would go to his mother and be comforted. Ephraim never completes his approach."
+    ]
+  },
+  {
+    id: "q-temperament-1",
+    status: "draft",
+    term: "temperament",
+    ced: ["3.6.A.3", "0.2"], groups: ["attachment", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Fofanah thinks that a baby's temperament affects how the baby later attaches to caregivers. She will visit the same families when the babies are 3 months old and again at 15 months. What should she measure at the first visit to test her idea?",
+    choices: [
+      "How the babies act when a parent returns after an absence",
+      "How many rules the parents have set for older children",
+      "How strongly the babies react to new sights and sounds",
+      "How quickly the parents respond when the babies cry"
+    ],
+    answer: 2,
+    choiceRefs: ["attachment-styles", "parenting-styles", "temperament", null],
+    hint: "Look for something that belongs to the baby and shows up very early.",
+    explanation: "Temperament is the child's own way of reacting emotionally, and it can be seen in the first months. Dr. Fofanah needs to measure it before she measures attachment.",
+    feedback: [
+      "This is a way to measure attachment, the outcome in her idea. It belongs at the second visit.",
+      "This is about parenting style, which describes the caregivers rather than the baby.",
+      "Correct: the strength of a baby's emotional reactions is part of temperament, and it can be observed at 3 months.",
+      "This measures the parents' behavior toward the baby. It may affect attachment, but it isn't the baby's temperament."
+    ]
+  },
+  {
+    id: "q-separation-anxiety-1",
+    status: "draft",
+    term: "separation-anxiety",
+    ced: ["3.6.A.3.i"], groups: ["attachment"],
+    difficulty: 4,
+    stem: "Dr. Bui visited the same 150 children seven times. Each time, a parent left the room for two minutes, and she recorded whether the child cried before the parent came back. Which conclusion is best supported by the graph?",
+    figure: {
+      type: "line",
+      title: "Children who cried while a parent was away",
+      alt: "Line graph of the percentage of children who cried while a parent was away. It rises from 12% at 6 months to 38% at 9 months and a peak of 70% at 12 months, and then falls to 62% at 15 months, 50% at 18 months, 28% at 24 months, and 12% at 30 months.",
+      x: { label: "Age (months)", min: 6, max: 30, step: 6 },
+      y: { label: "Children who cried (%)", min: 0, max: 100, step: 20 },
+      series: [
+        { name: "Children who cried", points: [[6, 12], [9, 38], [12, 70], [15, 62], [18, 50], [24, 28], [30, 12]] }
+      ]
+    },
+    choices: [
+      "Anxious attachment was most common at about 12 months and much less common by 30 months.",
+      "Separation anxiety became more and more common as the children grew from 6 to 30 months.",
+      "Secure attachment became less common after 12 months, as fewer children cried for their parents.",
+      "Separation anxiety was most common at about 12 months and much less common by 30 months."
+    ],
+    answer: 3,
+    choiceRefs: ["anxious-attachment", "separation-anxiety", "secure-attachment", "separation-anxiety"],
+    hint: "Decide what crying during a parent's absence can tell us, and what it can't, before you look at the line's shape.",
+    explanation: "Crying while a parent is away is a sign of separation anxiety. The percentage of children who cried rose to 70% at 12 months and fell to 12% by 30 months.",
+    feedback: [
+      "The numbers are right, but the style can't be judged from crying during the absence. Dr. Bui would have to see how children act at the reunion.",
+      "It became more common only until 12 months (70%). After that, it fell at every visit.",
+      "Securely attached children may or may not cry when a parent leaves, so a drop in crying doesn't mean less secure attachment.",
+      "Correct: distress at being apart from a parent rose to 70% at 12 months and then fell to 12%."
+    ]
+  },
+  {
+    id: "q-harlow-study-1",
+    status: "draft",
+    term: "harlow-study",
+    ced: ["3.6.A.3.ii", "0.3"], groups: ["attachment", "experimental-design"],
+    difficulty: 5,
+    stem: "In Harlow's experiments, baby monkeys lived with a soft cloth \"mother\" and a bare wire one. For some monkeys only the cloth one gave milk, and for others only the wire one did. All of the statements below are true. Which one best answers a critic who says that the monkeys clung to the cloth \"mother\" because it fed them?",
+    choices: [
+      "Monkeys fed only by the wire \"mother\" spent most of the day on the cloth one.",
+      "Monkeys in both groups had been taken from their real mothers soon after birth.",
+      "Monkeys fed only by the cloth \"mother\" spent most of the day on it.",
+      "Monkeys fed only by the wire \"mother\" went to it when they were hungry."
+    ],
+    answer: 0,
+    choiceRefs: ["harlow-study", null, "harlow-study", "harlow-study"],
+    hint: "Find the group in which food and softness pull in different directions.",
+    explanation: "The critic's idea predicts that monkeys will cling to whichever \"mother\" feeds them. Monkeys fed by the wire one still clung to the cloth one, so comfort, not food, explains the clinging.",
+    feedback: [
+      "Correct: for these monkeys the cloth \"mother\" gave no milk, so food can't be why they clung to it.",
+      "This was the same for both groups, so it can't show whether food or comfort led to the clinging.",
+      "This is just what the critic would expect, because the cloth \"mother\" gave both food and softness to these monkeys.",
+      "This shows only that the monkeys knew where to get milk. It doesn't explain why any monkey clung to the cloth \"mother.\""
+    ]
+  },
+  // identity
+  {
+    id: "q-sex-1",
+    status: "draft",
+    term: "sex",
+    ced: ["3.3.A", "0.2"], groups: ["identity", "research-methods"],
+    difficulty: 2,
+    stem: "For a study of heart disease, Dr. Greenberg needs to record each participant's sex, not the person's gender or gender identity. Which of the following would give her that information?",
+    choices: [
+      "Answers to a question about whom each person is attracted to",
+      "Medical records of each person's anatomy and chromosomes",
+      "Answers to a question about whether each person feels male, female, or something else",
+      "Ratings of how masculine or feminine each person's clothes look"
+    ],
+    answer: 1,
+    choiceRefs: ["sexual-orientation", "sex", "gender-identity", "gender"],
+    hint: "One of these is about the body rather than about culture or feelings.",
+    explanation: "Sex is based on biological characteristics, so Dr. Greenberg needs information about participants' bodies.",
+    feedback: [
+      "Whom a person is attracted to is the person's sexual orientation, which doesn't tell her the person's sex.",
+      "Correct: anatomy and chromosomes are biological characteristics, which is what sex is based on.",
+      "A person's inner sense of being male, female, or something else is gender identity, which she isn't recording.",
+      "What counts as masculine or feminine clothing is set by culture, so this is about gender."
+    ]
+  },
+  {
+    id: "q-gender-1",
+    status: "draft",
+    term: "gender",
+    ced: ["3.3.A"], groups: ["identity"],
+    difficulty: 2,
+    stem: "In the valley where Annika grew up, weaving is seen as men's work, and boys learn it from their uncles. In the next valley, people see weaving as women's work, and few men would try it. What differs between the two valleys is best described as a difference in",
+    choices: ["sex", "sexual orientation", "gender", "gender identity"],
+    answer: 2,
+    choiceRefs: ["sex", "sexual-orientation", "gender", "gender-identity"],
+    hint: "Ask where the idea of who should weave comes from.",
+    explanation: "The people in the two valleys have the same kinds of bodies, but their communities link weaving with different groups. Roles that a culture ties to men or women are part of gender.",
+    feedback: [
+      "Sex is based on biological characteristics, such as chromosomes. Those don't change from one valley to the next.",
+      "Sexual orientation is a pattern of attraction to other people. The valleys differ in who is expected to do a job.",
+      "Correct: each community has its own idea of which work belongs to men or women, and such roles are part of gender.",
+      "Gender identity is one person's inner sense of being male, female, or something else. This is about what whole communities expect."
+    ]
+  },
+  {
+    id: "q-sexual-orientation-1",
+    status: "draft",
+    term: "sexual-orientation",
+    ced: ["3.6.A.8", "3.3.A"], groups: ["identity"],
+    difficulty: 3,
+    stem: "Nolan tells his cousin that he is gay. His cousin is supportive but asks, \"So does that mean you don't think of yourself as a man?\" Which reply is the most accurate?",
+    choices: [
+      "\"Yes. Attraction and a person's sense of being a man or a woman always go together.\"",
+      "\"No. Being gay is about the roles my culture expects of men, not about attraction.\"",
+      "\"No. Being gay is about whom I'm attracted to, not about my sense of being a man.\"",
+      "\"Yes. Sexual orientation and gender identity are two names for the same thing.\""
+    ],
+    answer: 2,
+    choiceRefs: ["gender-identity", "gender", "sexual-orientation", "gender-identity"],
+    hint: "Two different parts of identity are being mixed up in the cousin's question.",
+    explanation: "Nolan has told his cousin about his sexual orientation. His cousin's question is about gender identity, which is a separate part of who a person is.",
+    feedback: [
+      "They are separate. People with the same gender identity can have different sexual orientations.",
+      "Roles that a culture expects of men are part of gender. Being gay is about attraction.",
+      "Correct: sexual orientation is a pattern of attraction, and it doesn't tell us a person's gender identity.",
+      "Sexual orientation is about attraction to others, and gender identity is about one's own sense of self."
+    ]
+  },
+  {
+    id: "q-socialization-1",
+    status: "draft",
+    term: "socialization",
+    ced: ["3.3.A", "0.3"], groups: ["identity", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Lazar asked 80 adults to play with the same baby, who was dressed in yellow. Half of the adults, chosen at random, were told that the baby was a girl, and the rest that it was a boy. \"Girls\" were usually handed a doll, and \"boys\" were usually handed a truck. Which conclusion is best supported?",
+    choices: [
+      "Adults may teach gender roles by treating babies differently.",
+      "Adults may pick toys to suit a baby's temperament.",
+      "Babies show their gender identity in the toys they choose.",
+      "Babies are born preferring toys that match their sex."
+    ],
+    answer: 0,
+    choiceRefs: ["socialization", "temperament", "gender-identity", null],
+    hint: "Ask what was the same for everyone in the study and what was different.",
+    explanation: "The baby was the same for everyone, so nothing about the baby can explain the difference. The adults acted on what they expected of girls and boys, which is one way children learn a culture's roles.",
+    feedback: [
+      "Correct: only the label changed, and the adults' behavior changed with it. Such treatment is part of socialization.",
+      "It was the same baby each time, and the label was assigned at random, so the baby's temperament can't explain the difference.",
+      "The adults picked the toys, not the baby, so their choices say nothing about the baby's sense of self.",
+      "The adults picked the toys, not the baby. The study doesn't show what any baby prefers."
+    ]
+  },
+  {
+    id: "q-stage-theory-of-psychosocial-development-1",
+    status: "draft",
+    term: "stage-theory-of-psychosocial-development",
+    ced: ["3.6.A.6"], groups: ["identity"],
+    difficulty: 3,
+    stem: "Which statement most accurately compares the stage theory of psychosocial development with Piaget's theory of cognitive development?",
+    choices: [
+      "Only Piaget's theory describes development as a series of stages.",
+      "Only the psychosocial theory describes new stages that begin after adolescence.",
+      "Both theories describe how children's reasoning becomes more logical.",
+      "Both theories say that a social conflict must be resolved at each stage."
+    ],
+    answer: 1,
+    choiceRefs: ["discontinuous-development", "stage-theory-of-psychosocial-development", null, "stage-theory-of-psychosocial-development"],
+    hint: "Think about where each theory's list of stages ends.",
+    explanation: "The psychosocial theory has stages for young, middle, and late adulthood. Piaget's last stage begins at about age 12.",
+    feedback: [
+      "Both are stage theories. The psychosocial theory has eight stages, and Piaget's has four.",
+      "Correct: psychosocial stages continue through late adulthood, while Piaget's last stage begins at about age 12.",
+      "This is true of Piaget's theory only. The psychosocial theory is about people's relationships and sense of self.",
+      "This is true of the psychosocial theory only. Piaget's stages are about how children think."
+    ]
+  },
+  {
+    id: "q-trust-and-mistrust-1",
+    status: "draft",
+    term: "trust-and-mistrust",
+    ced: ["3.6.A.6"], groups: ["identity"],
+    difficulty: 1,
+    stem: "Leandro is 6 months old. When he is hungry or cries, one of his grandparents nearly always comes quickly. Lately he stops fussing as soon as he hears their footsteps in the hall. Which psychosocial conflict is Leandro most likely facing?",
+    choices: ["Industry and inferiority", "Autonomy and shame and doubt", "Initiative and guilt", "Trust and mistrust"],
+    answer: 3,
+    choiceRefs: ["industry-and-inferiority", "autonomy-and-shame-and-doubt", "initiative-and-guilt", "trust-and-mistrust"],
+    hint: "Ask what the footsteps have come to mean to him.",
+    explanation: "Leandro calms down before anyone reaches him because he has learned that help will come. Learning whether caregivers can be counted on is the conflict of infancy.",
+    feedback: [
+      "This conflict belongs to schoolchildren, who are finding out whether they are good at their work.",
+      "This conflict belongs to toddlers, who are learning to do things for themselves. Leandro still depends on others for everything.",
+      "This conflict belongs to preschoolers, who start activities and make plans.",
+      "Correct: his grandparents meet his needs again and again, so he is learning to count on them."
+    ]
+  },
+  {
+    id: "q-autonomy-and-shame-and-doubt-1",
+    status: "draft",
+    term: "autonomy-and-shame-and-doubt",
+    ced: ["3.6.A.6"], groups: ["identity"],
+    difficulty: 3,
+    stem: "Every morning Esme, 2, shouts \"Me do it!\" and tries to pull on her own boots. Every morning her father sighs, tells her that she is too slow, and does it for her. According to the stage theory of psychosocial development, what is Esme most likely to develop if this goes on in much of her day?",
+    choices: [
+      "A sense that her schoolwork is worse than other children's",
+      "A sense that no one will come when she needs help",
+      "Guilt about the games and plans that she comes up with",
+      "Doubt about whether she can do things for herself"
+    ],
+    answer: 3,
+    choiceRefs: ["industry-and-inferiority", "trust-and-mistrust", "initiative-and-guilt", "autonomy-and-shame-and-doubt"],
+    hint: "Decide first what Esme is trying to accomplish with the boots.",
+    explanation: "Esme is working on autonomy: she wants to manage everyday tasks on her own. In this theory, toddlers who are often stopped or criticized when they try may come to feel shame and doubt.",
+    feedback: [
+      "Feeling less able than classmates is inferiority, which goes with the elementary school years.",
+      "This would be mistrust, from infancy. Esme's father does help her, even when she doesn't want him to.",
+      "Guilt goes with the next stage, when preschoolers start activities and make plans. Esme is trying to dress herself.",
+      "Correct: she is trying to be independent, and being told that she is too slow may lead her to doubt her abilities."
+    ]
+  },
+  {
+    id: "q-initiative-and-guilt-1",
+    status: "draft",
+    term: "initiative-and-guilt",
+    ced: ["3.6.A.6"], groups: ["identity"],
+    difficulty: 3,
+    stem: "Gideon, 4, has dressed and fed himself for a long time. Today he announces that the living room is a zoo. He decides which animal each cousin will be, makes paper tickets, and plans a parade. Which psychosocial conflict does his behavior best reflect?",
+    choices: ["Autonomy and shame and doubt", "Initiative and guilt", "Trust and mistrust", "Industry and inferiority"],
+    answer: 1,
+    choiceRefs: ["autonomy-and-shame-and-doubt", "initiative-and-guilt", "trust-and-mistrust", "industry-and-inferiority"],
+    hint: "Compare what Gideon has done for a long time with what he is doing today.",
+    explanation: "Gideon already manages everyday tasks alone. Now he is thinking up an activity, making plans, and leading others, which is the focus of the preschool years.",
+    feedback: [
+      "This earlier conflict is about doing things for oneself, such as dressing and eating. Gideon has already mastered those.",
+      "Correct: he is starting an activity of his own and planning it, the main task of this stage.",
+      "This is the conflict of infancy, about whether caregivers can be relied on. Nothing here involves that question.",
+      "This later conflict is about doing well at schoolwork and other skills. Gideon is inventing a game, not trying to meet a standard."
+    ]
+  },
+  {
+    id: "q-industry-and-inferiority-1",
+    status: "draft",
+    term: "industry-and-inferiority",
+    ced: ["3.6.A.6", "0.2"], groups: ["identity", "research-methods"],
+    difficulty: 2,
+    stem: "Dr. Kessler is writing a survey for 9-year-olds. Children will rate how much they agree with each statement. Which statement would best show how a child is handling the conflict of industry and inferiority?",
+    choices: [
+      "\"I am good at the things we do at school.\"",
+      "\"Someone will take care of me if I get hurt.\"",
+      "\"I know what I believe in, even if my friends don't agree.\"",
+      "\"I have found a person I want to share my life with.\""
+    ],
+    answer: 0,
+    choiceRefs: ["industry-and-inferiority", "trust-and-mistrust", "identity-and-role-confusion", "intimacy-and-isolation"],
+    hint: "Think about what children this age spend much of their day trying to do.",
+    explanation: "In the elementary school years, children come to feel either capable or not as good as others, mostly through their work. A rating of one's own skill at school gets at this directly.",
+    feedback: [
+      "Correct: this conflict is about whether children feel capable in their work.",
+      "Expecting to be cared for fits trust and mistrust, the conflict of infancy.",
+      "Being sure of one's own beliefs fits identity and role confusion, the conflict of adolescence.",
+      "Forming a lasting partnership fits intimacy and isolation, the conflict of young adulthood."
+    ]
+  },
+  {
+    id: "q-identity-and-role-confusion-1",
+    status: "draft",
+    term: "identity-and-role-confusion",
+    ced: ["3.6.A.6"], groups: ["identity"],
+    difficulty: 1,
+    stem: "Hadiya, 16, keeps a notebook in which she writes about what she believes, which causes matter to her, and what kind of person she is. \"I want the answers to be mine,\" she says, \"not just what everyone around me thinks.\" Which psychosocial conflict is she most likely facing?",
+    choices: ["Generativity and stagnation", "Intimacy and isolation", "Identity and role confusion", "Industry and inferiority"],
+    answer: 2,
+    choiceRefs: ["generativity-and-stagnation", "intimacy-and-isolation", "identity-and-role-confusion", "industry-and-inferiority"],
+    hint: "Put all of the questions in her notebook into one short question.",
+    explanation: "Hadiya is working out her own values and what kind of person she is. That is the main conflict of adolescence.",
+    feedback: [
+      "This conflict is about contributing to the next generation in middle adulthood. Hadiya is still working out who she is.",
+      "This conflict is about forming close, committed relationships in young adulthood. Hadiya's questions are about herself.",
+      "Correct: she is trying to form a clear sense of who she is and what she values.",
+      "This conflict is about feeling capable at schoolwork and other skills. Hadiya is asking about her values, not her abilities."
+    ]
+  },
+  {
+    id: "q-intimacy-and-isolation-1",
+    status: "draft",
+    term: "intimacy-and-isolation",
+    ced: ["3.6.A.6"], groups: ["identity"],
+    difficulty: 2,
+    stem: "Dashiell, 28, likes his career and knows what he stands for. He goes out with friends most weekends, but he ends every romance as soon as it gets serious, and he has never told a friend anything personal. Lately he feels alone even in a crowd. Which psychosocial conflict best fits his situation?",
+    choices: ["Intimacy and isolation", "Identity and role confusion", "Generativity and stagnation", "Integrity and despair"],
+    answer: 0,
+    choiceRefs: ["intimacy-and-isolation", "identity-and-role-confusion", "generativity-and-stagnation", "integrity-and-despair"],
+    hint: "Notice what all of his relationships are missing.",
+    explanation: "Dashiell knows many people but lets no one get close, and he feels alone. Forming deep, committed relationships is the main task of young adulthood.",
+    feedback: [
+      "Correct: he hasn't formed close, committed relationships, and he feels isolated as a result.",
+      "Someone facing this conflict is unsure of who he is. Dashiell knows what he stands for and likes his career.",
+      "This conflict, in middle adulthood, is about contributing to the next generation. Dashiell's problem is a lack of closeness.",
+      "This conflict, in late adulthood, is about looking back on one's life. Dashiell is unhappy with his relationships now."
+    ]
+  },
+  {
+    id: "q-generativity-and-stagnation-1",
+    status: "draft",
+    term: "generativity-and-stagnation",
+    ced: ["3.6.A.6"], groups: ["identity"],
+    difficulty: 3,
+    stem: "Four women, all in their fifties, describe what matters most to them this year. Which one is most clearly resolving the conflict of generativity and stagnation in a positive way?",
+    choices: [
+      "A clerk who is trying out new faiths to learn what she believes",
+      "A nurse who feels at peace when she looks back over her whole life",
+      "A driver who is learning to trust and confide in her new husband",
+      "A baker who is teaching her trade to teenagers in her town"
+    ],
+    answer: 3,
+    choiceRefs: ["identity-and-role-confusion", "integrity-and-despair", "intimacy-and-isolation", "generativity-and-stagnation"],
+    hint: "Look for the person whose efforts will matter most to someone younger.",
+    explanation: "Generativity means contributing to the next generation through family, work, or community. The baker is passing on her skills to young people.",
+    feedback: [
+      "Working out one's own beliefs fits identity and role confusion, the conflict of adolescence.",
+      "Looking back on life with satisfaction fits integrity and despair, the conflict of late adulthood.",
+      "Building a close, committed relationship fits intimacy and isolation, the conflict of young adulthood.",
+      "Correct: by passing on her trade, she is contributing to the next generation."
+    ]
+  },
+  {
+    id: "q-integrity-and-despair-1",
+    status: "draft",
+    term: "integrity-and-despair",
+    ced: ["3.6.A.6", "0.3"], groups: ["identity", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Maldonado randomly assigns adults in their eighties to a storytelling program or a card-playing program. She thinks that telling their life stories will help people with the conflict of integrity and despair. Which dependent variable should she measure?",
+    choices: [
+      "How close they feel to the others in their program",
+      "How quickly they can solve puzzles that are new to them",
+      "How satisfied they are with the lives they have lived",
+      "How much time they spend helping younger people"
+    ],
+    answer: 2,
+    choiceRefs: ["intimacy-and-isolation", "fluid-intelligence", "integrity-and-despair", "generativity-and-stagnation"],
+    hint: "Think about which direction in time this conflict makes people look.",
+    explanation: "In late adulthood, people look back and feel either satisfaction or regret. A measure of how they feel about their lives would show whether the storytelling helped with this conflict.",
+    feedback: [
+      "Closeness to others fits intimacy and isolation, the conflict of young adulthood.",
+      "Solving new puzzles quickly shows fluid intelligence, which isn't part of this conflict.",
+      "Correct: this conflict is about looking back on one's life with satisfaction or with regret.",
+      "Helping younger people is a sign of generativity, the focus of middle adulthood."
+    ]
+  },
+  {
+    id: "q-identity-diffusion-1",
+    status: "draft",
+    term: "identity-diffusion",
+    ced: ["3.6.A.8"], groups: ["identity"],
+    difficulty: 1,
+    stem: "Sergio, 17, hasn't thought about what he might do after high school, and he hasn't looked into any jobs or programs. When a counselor asks what matters to him, he shrugs and says, \"I don't really think about that stuff.\" Which identity status best fits Sergio?",
+    choices: ["Moratorium", "Diffusion", "Achievement", "Foreclosure"],
+    answer: 1,
+    choiceRefs: ["identity-moratorium", "identity-diffusion", "identity-achievement", "identity-foreclosure"],
+    hint: "Ask two questions: Has he looked around? Has he decided?",
+    explanation: "Sergio hasn't explored any possibilities, and he hasn't settled on any plans or values.",
+    feedback: [
+      "In moratorium, he would be actively exploring his options. Sergio hasn't looked into any.",
+      "Correct: he has neither explored his options nor made a commitment.",
+      "In achievement, he would have explored and then committed. Sergio has done neither.",
+      "In foreclosure, he would have settled on a plan without exploring. Sergio has no plan."
+    ]
+  },
+  {
+    id: "q-identity-foreclosure-1",
+    status: "draft",
+    term: "identity-foreclosure",
+    ced: ["3.6.A.8"], groups: ["identity"],
+    difficulty: 3,
+    stem: "Since she was 8, Willa has told everyone that she will be a dentist, like both of her parents. At 17, she is sure of it, though she has never looked into any other job. A friend says that Willa has reached identity achievement. Which of the following best evaluates the friend's claim?",
+    choices: [
+      "It is wrong, because Willa has neither explored careers nor committed to one.",
+      "It is wrong, because Willa committed to a career without exploring others.",
+      "It is wrong, because Willa is exploring careers but hasn't committed to one.",
+      "It is right, because Willa has made a firm commitment to one career."
+    ],
+    answer: 1,
+    choiceRefs: ["identity-diffusion", "identity-foreclosure", "identity-moratorium", "identity-achievement"],
+    hint: "A firm decision is only half of identity achievement. Look for the other half.",
+    explanation: "Willa is firmly committed, but she took on her parents' path and never considered another. Identity achievement requires exploration before the commitment.",
+    feedback: [
+      "This describes diffusion. Willa hasn't explored, but she has certainly committed.",
+      "Correct: a firm commitment that comes without exploration, often to parents' plans, is foreclosure.",
+      "This describes moratorium. Willa made up her mind long ago and isn't looking at other jobs.",
+      "Commitment alone isn't enough. In identity achievement, it comes after exploring other options."
+    ]
+  },
+  {
+    id: "q-identity-moratorium-1",
+    status: "draft",
+    term: "identity-moratorium",
+    ced: ["3.6.A.8"], groups: ["identity"],
+    difficulty: 3,
+    stem: "Dr. Nair interviewed four 17-year-olds about careers, politics, and religion. She rated how much each had looked into different options and how settled each was, from 1 (not at all) to 10 (very much):\nTeen W: looked into options 9, settled 9\nTeen X: looked into options 9, settled 2\nTeen Y: looked into options 2, settled 9\nTeen Z: looked into options 1, settled 2\nWhich teen's ratings best fit identity moratorium?",
+    choices: ["Teen W", "Teen X", "Teen Y", "Teen Z"],
+    answer: 1,
+    choiceRefs: ["identity-achievement", "identity-moratorium", "identity-foreclosure", "identity-diffusion"],
+    shuffle: false,
+    hint: "Decide which of the two ratings should be high for this status and which should be low.",
+    explanation: "Teen X has looked into many options (9) but isn't settled on any of them (2). Searching without having committed is identity moratorium.",
+    feedback: [
+      "Teen W has explored (9) and is settled (9), which fits identity achievement.",
+      "Correct: a high rating for looking into options and a low one for being settled show an active search.",
+      "Teen Y is settled (9) without having looked into much (2), which fits identity foreclosure.",
+      "Teen Z has done little looking (1) and isn't settled (2), which fits identity diffusion."
+    ]
+  },
+  {
+    id: "q-identity-achievement-1",
+    status: "draft",
+    term: "identity-achievement",
+    ced: ["3.6.A.8"], groups: ["identity"],
+    difficulty: 4,
+    stem: "At 15, Xochitl planned to run her family's bakery and had never considered anything else. Over the next four years, she tried coding, nursing, and art classes and talked with people in each field. At 19, she chose the bakery. \"This time, it's really my choice,\" she says. How is her identity status at 15 and at 19 best described?",
+    choices: [
+      "Foreclosure at 15, achievement at 19",
+      "Diffusion at 15, achievement at 19",
+      "Foreclosure at 15, moratorium at 19",
+      "Foreclosure at 15, foreclosure at 19"
+    ],
+    answer: 0,
+    choiceRefs: ["identity-achievement", "identity-diffusion", "identity-moratorium", "identity-foreclosure"],
+    hint: "Her plan is the same at both ages, so look at what came before each decision.",
+    explanation: "At 15, Xochitl had committed without exploring, which is foreclosure. By 19, she had explored several fields and then committed, which is achievement, even though the plan itself didn't change.",
+    feedback: [
+      "Correct: the plan is the same, but at 19 it follows four years of exploring other options.",
+      "The second half is right. In diffusion, though, she would have had no plan at 15, and she was set on the bakery.",
+      "The first half is right. Moratorium was the time in between, when she was exploring; at 19, she has made her choice.",
+      "Her plan didn't change, but how she reached it did. By 19, she had explored other fields before committing."
+    ]
+  },
+  {
+    id: "q-racial-ethnic-identity-1",
+    status: "draft",
+    term: "racial-ethnic-identity",
+    ced: ["3.6.A.8", "0.5"], groups: ["identity", "statistics"],
+    difficulty: 4,
+    stem: "Dr. Rosen asked 600 teens how much they agree with statements such as \"I feel a strong bond with others of my ethnic background\" and \"I am glad to belong to this group.\" Their scores had a correlation of +0.25 with their self-esteem. Which conclusion is best supported?",
+    choices: [
+      "Teens with a stronger ethnic identity nearly always had higher self-esteem.",
+      "Teens with a stronger familial identity tended to have slightly higher self-esteem.",
+      "Strengthening a teen's ethnic identity will lead to slightly higher self-esteem.",
+      "Teens with a stronger ethnic identity tended to have slightly higher self-esteem."
+    ],
+    answer: 3,
+    choiceRefs: ["correlation-coefficient", "familial-identity", "correlation-does-not-equal-causation", "racial-ethnic-identity"],
+    hint: "First decide what the statements measure, and then what a correlation of this size can show.",
+    explanation: "The statements ask about belonging to an ethnic group and what it means to the teen, so they measure ethnic identity. A correlation of +0.25 is positive but weak, and it can't show cause.",
+    feedback: [
+      "The correlation is positive, but +0.25 is weak, so there were many exceptions.",
+      "The size of the link is right, but the statements are about an ethnic group. Familial identity is about a person's role in the family.",
+      "A correlation can't show cause. Higher self-esteem might strengthen ethnic identity, or something else might affect both.",
+      "Correct: the statements measure ethnic identity, and +0.25 is a weak positive correlation."
+    ]
+  },
+  {
+    id: "q-gender-identity-1",
+    status: "draft",
+    term: "gender-identity",
+    ced: ["3.6.A.8"], groups: ["identity"],
+    difficulty: 1,
+    stem: "Rowan, 19, was recorded as female at birth. In an interview about growing up, he says, \"For as long as I can remember, I have known that I am a boy, and now I am a man.\" Which part of himself is Rowan describing?",
+    choices: ["His sex", "His occupational identity", "His gender identity", "His sexual orientation"],
+    answer: 2,
+    choiceRefs: ["sex", "occupational-identity", "gender-identity", "sexual-orientation"],
+    hint: "Focus on what Rowan says that he has always known.",
+    explanation: "Rowan is talking about his own inner sense of being a man.",
+    feedback: [
+      "Sex is based on biological characteristics, such as anatomy. Rowan is describing what he knows about himself, not his body.",
+      "Occupational identity is about work and career goals, which Rowan doesn't mention.",
+      "Correct: he describes an inner sense of who he is, which is gender identity.",
+      "Sexual orientation is about whom a person is attracted to. Rowan doesn't mention attraction."
+    ]
+  },
+  {
+    id: "q-religious-identity-1",
+    status: "draft",
+    term: "religious-identity",
+    ced: ["3.6.A.8"], groups: ["identity"],
+    difficulty: 2,
+    stem: "Imran, 17, used to fast during Ramadan because his parents told him to. This year, after months of reading and talks with his imam, he fasts because his faith is central to who he is. His friends at the mosque come from many countries and backgrounds, and he feels at home with them. Imran's story best illustrates the development of his",
+    choices: ["religious identity", "racial/ethnic identity", "occupational identity", "familial identity"],
+    answer: 0,
+    choiceRefs: ["religious-identity", "racial-ethnic-identity", "occupational-identity", "familial-identity"],
+    hint: "Ask what Imran shares with his friends at the mosque.",
+    explanation: "Imran now sees his beliefs, his fasting, and his community at the mosque as a central part of himself.",
+    feedback: [
+      "Correct: his beliefs, his practices, and his community of faith have become part of how he sees himself.",
+      "Ethnic identity is about belonging to a racial or ethnic group. Imran's friends come from many backgrounds and share a faith.",
+      "Occupational identity is about work and career goals, which aren't part of the story.",
+      "Familial identity is about one's role in the family. Imran has moved from following his parents to holding beliefs of his own."
+    ]
+  },
+  {
+    id: "q-occupational-identity-1",
+    status: "draft",
+    term: "occupational-identity",
+    ced: ["3.6.A.8"], groups: ["identity"],
+    difficulty: 1,
+    stem: "After two summers of helping at an animal hospital, Jada, 16, introduces herself as \"a future vet.\" She chooses her classes with that goal in mind, and she says that caring for animals is the work she was meant to do. Which part of her identity is Jada developing?",
+    choices: ["Familial identity", "Religious identity", "Gender identity", "Occupational identity"],
+    answer: 3,
+    choiceRefs: ["familial-identity", "religious-identity", "gender-identity", "occupational-identity"],
+    hint: "Notice what kind of goal is shaping how she describes herself.",
+    explanation: "Jada has made a career goal, becoming a vet, part of how she sees and introduces herself.",
+    feedback: [
+      "Familial identity is about a person's role in the family. Jada's story is about the work she wants to do.",
+      "Religious identity is about beliefs, practices, and a faith community, which Jada doesn't mention.",
+      "Gender identity is an inner sense of being male, female, or something else, which isn't part of the story.",
+      "Correct: she sees herself in terms of the career she plans to have."
+    ]
+  },
+  {
+    id: "q-familial-identity-1",
+    status: "draft",
+    term: "familial-identity",
+    ced: ["3.6.A.8"], groups: ["identity"],
+    difficulty: 2,
+    stem: "Ms. Marchand asks her students to finish the sentence \"More than anything, I am …\" Which answer best reflects familial identity?",
+    choices: [
+      "\"a proud Cuban who loves being with other Cubans.\"",
+      "\"the big sister who holds everyone at home together.\"",
+      "\"a person who turns to prayer before big decisions.\"",
+      "\"a cook who will have her own restaurant someday.\""
+    ],
+    answer: 1,
+    choiceRefs: ["racial-ethnic-identity", "familial-identity", "religious-identity", "occupational-identity"],
+    hint: "Look for a role that a person has with only a few particular people.",
+    explanation: "Being the big sister who holds everyone together is a role within a family, and this student puts it at the center of who she is.",
+    feedback: [
+      "This reflects racial/ethnic identity, because it is about belonging to an ethnic group.",
+      "Correct: she sees herself mainly through her role in her family.",
+      "This reflects religious identity, because it is about faith and practice.",
+      "This reflects occupational identity, because it is about work and career goals."
+    ]
+  },
+  {
+    id: "q-possible-selves-1",
+    status: "draft",
+    term: "possible-selves",
+    ced: ["3.6.A.8", "0.3"], groups: ["identity", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Thorne thinks that picturing possible selves leads students to work harder in school. She will randomly assign eighth graders to an experimental group or a control group. Both groups will write for ten minutes every Monday. What should the experimental group write about?",
+    choices: [
+      "What their classmates probably notice and think about them",
+      "The ages at which people are expected to finish school and marry",
+      "The events that have mattered most in their lives so far",
+      "The adults they hope to become and the adults they fear becoming"
+    ],
+    answer: 3,
+    choiceRefs: ["imaginary-audience", "social-clock", "autobiographical-memory", "possible-selves"],
+    hint: "\"Possible\" points to a particular time in a person's life.",
+    explanation: "The experimental group needs the condition that Dr. Thorne thinks makes a difference. Possible selves are images of who a person might turn into, good or bad.",
+    feedback: [
+      "This topic fits the imaginary audience, the feeling that others are always watching.",
+      "This topic fits the social clock, a culture's timing for life events. It isn't about who a particular student might become.",
+      "This topic calls on autobiographical memory. It is about the past, not about who a student might become.",
+      "Correct: possible selves include both hoped-for and feared pictures of one's future."
+    ]
+  },
+  // social-contexts
+  {
+    id: "q-ecological-systems-theory-1",
+    status: "draft",
+    term: "ecological-systems-theory",
+    ced: ["3.6.A.1"], groups: ["social-contexts"],
+    difficulty: 2,
+    stem: "Dr. Uchida wants to know why many teens in one city stop going to school. She plans to ask about their friends, how often their parents and teachers talk, their parents' work schedules, the community's beliefs about school, and recent changes in their lives. Which theory does her plan best fit?",
+    choices: [
+      "Piaget's theory of cognitive development",
+      "Social learning theory",
+      "Ecological systems theory",
+      "The stage theory of psychosocial development"
+    ],
+    answer: 2,
+    choiceRefs: [null, "social-learning-theory", "ecological-systems-theory", "stage-theory-of-psychosocial-development"],
+    hint: "Look at how near to or far from the teens each of her topics is.",
+    explanation: "Dr. Uchida's topics run from people close to the teens out to their parents' jobs, their culture, and changes over time. One theory treats all of these as layers of influence on development.",
+    feedback: [
+      "This theory would focus on how the teens think and reason, not on their surroundings.",
+      "Social learning theory would focus on whom the teens watch and imitate. It wouldn't lead her to ask about parents' work schedules.",
+      "Correct: her five topics match the theory's five systems, from friends in the microsystem to life changes in the chronosystem.",
+      "This theory would focus on the teens' search for identity, not on layers of their surroundings."
+    ]
+  },
+  {
+    id: "q-microsystem-1",
+    status: "draft",
+    term: "microsystem",
+    ced: ["3.6.A.1"], groups: ["social-contexts"],
+    difficulty: 2,
+    stem: "Abdul is in seventh grade. According to ecological systems theory, which of these is a change in his microsystem?",
+    choices: [
+      "A new coach works with Abdul after each practice.",
+      "The company his father works for gets a new owner.",
+      "People in his country come to value sports more than they used to.",
+      "His mother and his math teacher start to email each other."
+    ],
+    answer: 0,
+    choiceRefs: ["microsystem", "exosystem", "macrosystem", "mesosystem"],
+    hint: "Ask which change Abdul takes part in himself.",
+    explanation: "The coach deals with Abdul face to face, so the coach is part of his microsystem. The other changes reach him less directly.",
+    feedback: [
+      "Correct: the microsystem is made up of the people and groups that Abdul deals with directly.",
+      "Abdul takes no part in his father's workplace, so a change there is in the exosystem.",
+      "Values shared across a whole country are part of the macrosystem.",
+      "His mother and teacher are each in his microsystem, but a link between them is part of the mesosystem."
+    ]
+  },
+  {
+    id: "q-mesosystem-1",
+    status: "draft",
+    term: "mesosystem",
+    ced: ["3.6.A.1"], groups: ["social-contexts"],
+    difficulty: 3,
+    stem: "Marlon's grades fell because his big assignments were always due the day after a game. Then his coach and his teachers began to plan their calendars together. His classes, his team, and the amount of work stayed the same, but his grades went up. In ecological systems theory, the change that helped Marlon was in his",
+    choices: ["microsystem", "mesosystem", "macrosystem", "exosystem"],
+    answer: 1,
+    choiceRefs: ["microsystem", "mesosystem", "macrosystem", "exosystem"],
+    hint: "Notice what stayed the same and what was new.",
+    explanation: "Marlon had the same coach, teachers, and work as before. What changed was the connection between two parts of his life, his team and his school.",
+    feedback: [
+      "The coach and teachers are in his microsystem, but they were there before. What helped was the new connection between them.",
+      "Correct: his team and his school are both in his microsystem, and the new link between them is in the mesosystem.",
+      "The macrosystem is the wider culture's values and beliefs. This change was between a few people at one school.",
+      "The exosystem is made up of settings that he isn't part of, such as a parent's workplace. Marlon is part of both the team and the school."
+    ]
+  },
+  {
+    id: "q-exosystem-1",
+    status: "draft",
+    term: "exosystem",
+    ced: ["3.6.A.1"], groups: ["social-contexts"],
+    difficulty: 3,
+    stem: "Dr. Villanueva wants to know whether something in the exosystem is related to how much sleep 8-year-olds get. Which of the following should she compare with the children's hours of sleep?",
+    choices: [
+      "How often their parents and teachers discuss sleep",
+      "How strictly their parents enforce a bedtime",
+      "How often their parents' bosses change work shifts",
+      "How much their culture values going to bed early"
+    ],
+    answer: 2,
+    choiceRefs: ["mesosystem", "microsystem", "exosystem", "macrosystem"],
+    hint: "For each choice, ask whether the children themselves take part in what it describes.",
+    explanation: "The children take no part in their parents' workplaces, but a boss's decisions can change when parents are home and how evenings go. That makes the workplace an exosystem setting.",
+    feedback: [
+      "Home and school are both parts of the children's microsystem, so a link between them is part of the mesosystem.",
+      "Parents deal with their children directly, so a bedtime rule at home is part of the microsystem.",
+      "Correct: the workplace can affect the children's evenings even though they aren't part of it.",
+      "The values of a whole culture are part of the macrosystem."
+    ]
+  },
+  {
+    id: "q-macrosystem-1",
+    status: "draft",
+    term: "macrosystem",
+    ced: ["3.6.A.1"], groups: ["social-contexts"],
+    difficulty: 2,
+    stem: "Nearly everyone in Signe's country believes that children should learn to get around on their own. TV shows, laws, and neighbors all reflect this view, so no one is surprised to see Signe, 7, walking to school alone. In ecological systems theory, this shared belief is part of Signe's",
+    choices: ["chronosystem", "mesosystem", "exosystem", "macrosystem"],
+    answer: 3,
+    choiceRefs: ["chronosystem", "mesosystem", "exosystem", "macrosystem"],
+    hint: "Think about how many people the belief reaches.",
+    explanation: "The belief isn't held by just one family or school. It runs through the whole country, and it shapes Signe's life and the lives of everyone around her.",
+    feedback: [
+      "The chronosystem is about time: her stage of life and changes over the years. The story doesn't describe a change.",
+      "The mesosystem is made up of links between parts of her daily life, such as home and school.",
+      "The exosystem is a particular setting that affects her indirectly, such as a parent's workplace. This belief is spread across the whole culture.",
+      "Correct: values and beliefs shared across a culture make up the macrosystem."
+    ]
+  },
+  {
+    id: "q-chronosystem-1",
+    status: "draft",
+    term: "chronosystem",
+    ced: ["3.6.A.1"], groups: ["social-contexts"],
+    difficulty: 5,
+    stem: "Dr. Whelan studied families that moved to the same city in the same year, for the same kind of job. A year later, children who had moved at age 4 were doing as well as ever. Those who had moved at 14 still missed their old friends and felt alone. Which system best explains why the same move affected the two groups so differently?",
+    choices: ["Microsystem", "Chronosystem", "Exosystem", "Macrosystem"],
+    answer: 1,
+    choiceRefs: ["microsystem", "chronosystem", "exosystem", "macrosystem"],
+    hint: "List what the two groups shared, and then find the one thing about the children that differed from the start.",
+    explanation: "The city, the year, and the reason for the move were the same for both groups. What differed was the children's stage of life: friends matter much more to a teenager than to a 4-year-old.",
+    feedback: [
+      "Friends are in the microsystem, but both groups left theirs behind. The children's stage of life explains why it mattered more to one group.",
+      "Correct: a person's stage of life is part of the chronosystem, and it is what set the two groups apart.",
+      "A parent's job is in the exosystem, and it may have led to the move. But it was the same kind of job for both groups.",
+      "Both groups moved to the same city in the same year, so its culture can't explain the difference between them."
+    ]
+  },
+  {
+    id: "q-parallel-play-1",
+    status: "draft",
+    term: "parallel-play",
+    ced: ["3.6.A.4.i"], groups: ["social-contexts"],
+    difficulty: 1,
+    stem: "Mei and Ruben, both 2, sit next to each other at a sand table. Each one fills a bucket, dumps it out, and starts over. Now and then they look at each other's sand, but they don't talk, trade tools, or build anything together. What does their behavior best illustrate?",
+    choices: ["Parallel play", "Scaffolding", "Pretend play", "Avoidant attachment"],
+    answer: 0,
+    choiceRefs: ["parallel-play", "scaffolding", "pretend-play", "avoidant-attachment"],
+    hint: "Notice both how near the children are and how little they do as a pair.",
+    explanation: "Mei and Ruben do the same thing side by side, but each plays alone.",
+    feedback: [
+      "Correct: they play next to each other with similar toys, but not with each other.",
+      "Scaffolding is help from a more skilled person. Neither child is helping the other.",
+      "In pretend play, children act out imaginary roles, such as running a bakery. Mei and Ruben are just filling and dumping buckets.",
+      "Avoidant attachment is about how a child acts toward a caregiver, not toward another child."
+    ]
+  },
+  {
+    id: "q-adolescent-egocentrism-1",
+    status: "draft",
+    term: "adolescent-egocentrism",
+    ced: ["3.6.A.4.ii"], groups: ["social-contexts"],
+    difficulty: 3,
+    stem: "Which statement most accurately compares adolescent egocentrism with the egocentrism of a child in the preoperational stage?",
+    choices: [
+      "Both come from not understanding that other people can have a different point of view.",
+      "Both usually end when a child enters the concrete operational stage and can reason logically.",
+      "Teens know that others have their own thoughts but overestimate how often those thoughts are about them.",
+      "Teens have trouble telling that others see things differently, while young children do this easily."
+    ],
+    answer: 2,
+    choiceRefs: ["egocentrism", "concrete-operational-stage", "adolescent-egocentrism", "egocentrism"],
+    hint: "Think about what a self-conscious 13-year-old assumes and what a 4-year-old doesn't yet understand.",
+    explanation: "A young child has trouble taking another person's point of view at all. Teens can do it, but they are so focused on themselves that they assume others are focused on them too.",
+    feedback: [
+      "This describes egocentrism in the preoperational stage only. Teens do understand that others have their own points of view.",
+      "Egocentrism in young children fades as they reach this stage, but the adolescent kind appears years later.",
+      "Correct: teens can think about other minds, but their focus on themselves leads them to misjudge what is in those minds.",
+      "This is backward. Seeing another person's point of view is hard for children in the preoperational stage, not for teens."
+    ]
+  },
+  {
+    id: "q-imaginary-audience-1",
+    status: "draft",
+    term: "imaginary-audience",
+    ced: ["3.6.A.4.ii"], groups: ["social-contexts"],
+    difficulty: 2,
+    stem: "For Dr. Zuniga's study, 40 ninth graders each sat through a class with a smear of paint on one sleeve. Afterward, they guessed how many of their 25 classmates had noticed it. The average guess was 17. When the classmates were asked, an average of 5 had. Which concept best explains the ninth graders' guesses?",
+    choices: ["The personal fable", "The imaginary audience", "Stereotype threat", "The social clock"],
+    answer: 1,
+    choiceRefs: ["personal-fable", "imaginary-audience", "stereotype-threat", "social-clock"],
+    hint: "Compare the two averages, and ask what the ninth graders believed about the people around them.",
+    explanation: "The ninth graders thought that 17 classmates had noticed the paint, but only 5 had. Teens often feel that everyone is watching them, even when few people are.",
+    feedback: [
+      "The personal fable is a teen's belief in being unique or safe from harm. These guesses are about being watched.",
+      "Correct: they greatly overestimated how much attention others were paying to them.",
+      "Stereotype threat is worry about confirming a negative belief about one's group. No group or stereotype is involved here.",
+      "The social clock is a culture's timing for events such as marriage and retirement. It has nothing to do with being noticed."
+    ]
+  },
+  {
+    id: "q-personal-fable-1",
+    status: "draft",
+    term: "personal-fable",
+    ced: ["3.6.A.4.ii"], groups: ["social-contexts"],
+    difficulty: 3,
+    stem: "In driver's education, Vince, 16, learns how often teen drivers crash while texting. He believes the numbers and warns his friends about them. But he keeps texting at the wheel, even when he is alone in the car. \"That happens to other people,\" he says. \"It won't happen to me.\" Which concept best explains his behavior?",
+    choices: ["Identity diffusion", "The imaginary audience", "Hindsight bias", "The personal fable"],
+    answer: 3,
+    choiceRefs: ["identity-diffusion", "imaginary-audience", "hindsight-bias", "personal-fable"],
+    hint: "Compare what Vince believes about other drivers with what he believes about himself.",
+    explanation: "Vince accepts that texting is dangerous for teens in general, but he sees himself as an exception. Many teens feel that they are special in this way and can't be harmed.",
+    feedback: [
+      "Identity diffusion is not having explored or chosen an identity. It says nothing about feeling safe from danger.",
+      "The imaginary audience is a teen's feeling of being watched and judged. Vince does this even when no one can see him.",
+      "Hindsight bias is feeling that one knew an outcome all along, once it has happened. Nothing has happened to Vince yet.",
+      "Correct: he feels uniquely safe from a danger that he knows is real for everyone else."
+    ]
+  },
+  {
+    id: "q-social-clock-1",
+    status: "draft",
+    term: "social-clock",
+    ced: ["3.6.A.5.i"], groups: ["social-contexts"],
+    difficulty: 4,
+    stem: "Dr. Osman asked adults in two countries for the best age at which to do each of three things. The graph shows the average answers. Which conclusion is best supported?",
+    figure: {
+      type: "bar",
+      title: "Best age for each life event, according to adults",
+      alt: "Bar graph of the average age that adults in two countries call best for three life events. Finish school: Country X 21, Country Y 22. Marry: Country X 23, Country Y 30. Have a child: Country X 24, Country Y 32.",
+      x: { label: "Life event" },
+      y: { label: "Best age (average answer)", min: 0, max: 40, step: 10 },
+      categories: ["Finish school", "Marry", "Have a child"],
+      series: [
+        { name: "Country X", values: [21, 23, 24] },
+        { name: "Country Y", values: [22, 30, 32] }
+      ],
+      showValues: true
+    },
+    choices: [
+      "The two countries have different social clocks for starting a family.",
+      "Adults in Country X go through a longer period of emerging adulthood.",
+      "Most adults in Country X are married by the time they are 23 years old.",
+      "The two countries have the same social clock for all three life events."
+    ],
+    answer: 0,
+    choiceRefs: ["social-clock", "emerging-adulthood", null, "social-clock"],
+    hint: "Notice whether people were asked about their own lives or about what they think is right.",
+    explanation: "The graph shows when people think life events should happen, which is a culture's social clock. The answers are close for finishing school (21 and 22) but far apart for marrying (23 and 30) and having a child (24 and 32).",
+    feedback: [
+      "Correct: the expected ages for marrying and having a child are seven and eight years apart.",
+      "Emerging adulthood is a time between adolescence and settling down. Country X expects people to settle down soon after school, which suggests less of it.",
+      "The graph shows the age that people call best for marrying, not the age at which they really marry.",
+      "The clocks nearly match for finishing school (21 and 22), but not for marrying (23 and 30) or having a child (24 and 32)."
+    ]
+  },
+  {
+    id: "q-emerging-adulthood-1",
+    status: "draft",
+    term: "emerging-adulthood",
+    ced: ["3.6.A.5.i"], groups: ["social-contexts"],
+    difficulty: 4,
+    stem: "Dr. Delgado asked 22-year-olds in two regions, \"Do you feel like an adult?\" In Region 1, where most people that age are still studying or trying out jobs, 62% said, \"In some ways yes, in some ways no.\" In Region 2, where most have been married and working for several years, 8% did. What do these results best suggest about emerging adulthood?",
+    choices: [
+      "It is a biological stage that begins everywhere when puberty ends.",
+      "It is a stage of life that is common in some cultures but not in others.",
+      "It is a stage that people in Region 2 will reach later in their lives.",
+      "It is a stage that people in Region 1 finish sooner than others do."
+    ],
+    answer: 1,
+    choiceRefs: ["puberty", "emerging-adulthood", null, null],
+    hint: "The people in both regions are the same age, so look at what else differs.",
+    explanation: "People of the same age felt very different depending on how their culture arranges these years. In Region 2, people move into adult roles early, so few feel in between.",
+    feedback: [
+      "If it were biological, 22-year-olds in both regions should answer alike. They didn't (62% and 8%).",
+      "Correct: feeling in between was common only where the culture leaves time between adolescence and adult roles.",
+      "Emerging adulthood comes before settling into adult roles. People in Region 2 already have those roles, so they aren't likely to go through it later.",
+      "Most people in Region 1 still feel in between at 22, so they haven't finished this stage."
+    ]
+  },
+  {
+    id: "q-adverse-childhood-experiences-1",
+    status: "draft",
+    term: "adverse-childhood-experiences",
+    ced: ["5.1.B.2", "3.6.A.7", "0.5"], groups: ["social-contexts", "stress", "statistics"],
+    difficulty: 5,
+    stem: "Dr. Yazzie surveyed 9,000 adults, all age 60, about adverse childhood experiences (ACEs) and their health. The percentage who had heart disease:\nNo ACEs: 7%\n1 to 3 ACEs: 10%\n4 or more ACEs: 15%\nWhich conclusion is best supported?",
+    choices: [
+      "Adults with more ACEs had a higher risk, but most of those with four or more didn't have heart disease.",
+      "ACEs were a source of stress in childhood, but their link with health had faded by the time people were 60.",
+      "Adults with four or more ACEs had about twice the risk, so ACEs caused about half of their heart disease.",
+      "ACEs made little difference to health, because most adults in every group didn't have heart disease."
+    ],
+    answer: 0,
+    choiceRefs: ["adverse-childhood-experiences", "adverse-childhood-experiences", "correlation-does-not-equal-causation", "adverse-childhood-experiences"],
+    hint: "Compare the groups with one another, and then look at how large each percentage is by itself.",
+    explanation: "Heart disease was about twice as common with four or more ACEs (15%) as with none (7%), so the risk was higher. Still, 85% of that group didn't have it. More ACEs went with a higher chance of heart disease, but they didn't decide anyone's future.",
+    feedback: [
+      "Correct: the percentage rises from 7% to 15%, yet 85% of the group with the most ACEs didn't have heart disease.",
+      "ACEs are a source of stress, but the link hadn't faded. At 60, the percentage was still higher in groups with more ACEs.",
+      "The risk was about double, but a survey can't show cause. Other things, such as poverty, may be linked to both ACEs and heart disease.",
+      "It is true that most adults in every group were free of it, but the risk still doubled from the lowest group to the highest."
+    ]
   }
 ];
