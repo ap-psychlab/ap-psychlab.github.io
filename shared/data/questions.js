@@ -13143,5 +13143,965 @@ window.APPSYCH_QUESTIONS = [
       "The risk was about double, but a survey can't show cause. Other things, such as poverty, may be linked to both ACEs and heart disease.",
       "It is true that most adults in every group were free of it, but the risk still doubled from the lowest group to the highest."
     ]
+  },
+
+  // ===== Social Psychology & Personality =====
+  // attribution
+  {
+    id: "q-person-perception-1",
+    status: "draft",
+    term: "person-perception",
+    ced: ["4.1.C"], groups: ["attribution"],
+    difficulty: 1,
+    stem: "Which of the following people is relying most on person perception?",
+    choices: [
+      "Camila notices that a new neighbor's coat is the same green as her own",
+      "Joel guesses that a person across a field is about 50 meters away",
+      "Adrian decides within a minute of meeting a new neighbor that she is kind",
+      "Usha mishears a word on the phone but uses the topic to figure it out"
+    ],
+    answer: 2,
+    choiceRefs: [null, "depth-perception", "person-perception", "top-down-processing"],
+    hint: "This kind of perception goes beyond what the eyes and ears pick up.",
+    explanation: "Adrian judges a neighbor's character after a very short meeting. The others are judging a color, a distance, and a sound.",
+    feedback: [
+      "Camila is noticing the color of an object. She isn't judging what the neighbor is like.",
+      "Joel is using depth perception to judge distance. He would do the same if he were looking at a tree.",
+      "Correct: Adrian has formed an impression of what the neighbor is like, which is a judgment about a person.",
+      "Usha is using context to understand a sound, which is top-down processing. She isn't forming an impression of the caller."
+    ]
+  },
+  {
+    id: "q-attribution-1",
+    status: "draft",
+    term: "attribution",
+    ced: ["4.1.A.1"], groups: ["attribution"],
+    difficulty: 2,
+    stem: "When Silas misses the first day of band camp, the director decides that he must not care about the band. A week later, she learns that a storm had closed the roads near his home, and she decides that the storm kept him away. Learning about the storm led the director to change her",
+    choices: ["attribution", "explanatory style", "stereotype", "self-concept"],
+    answer: 0,
+    choiceRefs: ["attribution", "explanatory-style", "stereotype", "self-concept"],
+    hint: "Ask what \"he must not care\" and \"the storm kept him away\" have in common.",
+    explanation: "Both of the director's ideas answer the question of why Silas was absent. When she learned about the storm, she replaced one cause with another.",
+    feedback: [
+      "Correct: she first explained his absence by his attitude and later by the storm, so her explanation of his behavior changed.",
+      "An explanatory style is a habit of explaining events in the same way again and again. She changed her explanation of one absence.",
+      "A stereotype is a belief about a whole group. Her idea was about Silas alone.",
+      "A self-concept is what people think about themselves. She changed what she thought about Silas's absence."
+    ]
+  },
+  {
+    id: "q-dispositional-attribution-1",
+    status: "draft",
+    term: "dispositional-attribution",
+    ced: ["4.1.A.1"], groups: ["attribution"],
+    difficulty: 2,
+    stem: "Four diners see a waiter drop a tray of glasses. Which diner's comment makes a dispositional attribution?",
+    choices: [
+      "\"They gave him too many glasses to carry at once.\"",
+      "\"The floor must be wet over there.\"",
+      "\"I would be so embarrassed if that were me.\"",
+      "\"He never pays attention to what he's doing.\""
+    ],
+    answer: 3,
+    choiceRefs: ["situational-attribution", "situational-attribution", null, "dispositional-attribution"],
+    hint: "Sort the comments by where each one places the cause of the accident.",
+    explanation: "Saying that the waiter never pays attention places the cause in his character. A heavy tray or a wet floor would place it in his surroundings.",
+    feedback: [
+      "This blames the load that the waiter was given, which is part of his situation, not a quality of his.",
+      "This is a situational attribution. A wet floor is a cause outside the waiter.",
+      "This describes how the diner would feel. It doesn't explain why the waiter dropped the tray.",
+      "Correct: this diner explains the accident by what the waiter is like, not by anything around him."
+    ]
+  },
+  {
+    id: "q-situational-attribution-1",
+    status: "draft",
+    term: "situational-attribution",
+    ced: ["4.1.A.1"], groups: ["attribution"],
+    difficulty: 1,
+    stem: "Mabel's bus driver usually jokes with everyone, but today he doesn't say a word. Mabel figures that the icy roads must be taking all of his attention. Her explanation is an example of",
+    choices: [
+      "a dispositional attribution",
+      "a situational attribution",
+      "the fundamental attribution error",
+      "the just-world phenomenon"
+    ],
+    answer: 1,
+    choiceRefs: ["dispositional-attribution", "situational-attribution", "fundamental-attribution-error", "just-world-phenomenon"],
+    hint: "Is the cause that Mabel names inside the driver or outside him?",
+    explanation: "Mabel explains the driver's silence by the road conditions, which are outside him, rather than deciding that he is unfriendly.",
+    feedback: [
+      "This would explain his silence by his personality, such as deciding that he is a rude person.",
+      "Correct: the icy roads are part of the driver's circumstances, not part of his personality.",
+      "This error overlooks the situation and blames personality. Mabel did the opposite: she considered the roads.",
+      "This is the belief that people get what they deserve. Mabel isn't saying that the driver deserves anything."
+    ]
+  },
+  {
+    id: "q-explanatory-style-1",
+    status: "draft",
+    term: "explanatory-style",
+    ced: ["4.1.A.2", "0.2"], groups: ["attribution", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Quillen wants to measure the explanatory style of college swimmers. Which of the following should she record for each swimmer?",
+    choices: [
+      "The reasons the swimmer gives for many good and bad races",
+      "The reason the swimmer gives for losing the biggest race of the year",
+      "How sure the swimmer is of doing well in the next race",
+      "How the swimmer's race times compare with a teammate's"
+    ],
+    answer: 0,
+    choiceRefs: ["explanatory-style", "attribution", "self-efficacy", "social-comparison"],
+    hint: "One answer can't show a pattern.",
+    explanation: "An explanatory style is a person's usual way of explaining events. To see it, Dr. Quillen needs each swimmer's reasons for a number of races that went well or badly.",
+    feedback: [
+      "Correct: explanations of many events, good and bad, can show the pattern that makes up an explanatory style.",
+      "This is one attribution for one event. A single answer can't show how the swimmer usually explains things.",
+      "This measures self-efficacy, a belief about what the swimmer can do, not how the swimmer explains what has happened.",
+      "Comparing times shows how the swimmer ranks, not how the swimmer explains events."
+    ]
+  },
+  {
+    id: "q-optimistic-explanatory-style-1",
+    status: "draft",
+    term: "optimistic-explanatory-style",
+    ced: ["4.1.A.2"], groups: ["attribution"],
+    difficulty: 2,
+    stem: "Ivy has an optimistic explanatory style. A magazine has just turned down one of her poems. Which of the following is she most likely to think?",
+    choices: [
+      "\"I'm just not a good writer, so no one will ever print my poems.\"",
+      "\"They printed one of my poems last year, but that was only luck.\"",
+      "\"This editor likes another kind of poem, so I'll try a new magazine.\"",
+      "\"My friend was turned down three times, so I'm doing better than he is.\""
+    ],
+    answer: 2,
+    choiceRefs: ["pessimistic-explanatory-style", "pessimistic-explanatory-style", "optimistic-explanatory-style", "downward-social-comparison"],
+    hint: "Ask how long the problem lasts, and how much of her life it affects, in each thought.",
+    explanation: "Blaming one editor's taste keeps the bad news small and temporary, so Ivy can expect a better result somewhere else.",
+    feedback: [
+      "This treats the setback as lasting and as her own fault, which fits a pessimistic explanatory style.",
+      "Calling a success luck fits a pessimistic explanatory style. An optimistic one would give her credit for it.",
+      "Correct: Ivy sees the setback as limited to one editor and expects that things can go better next time.",
+      "This is downward social comparison. It might cheer her up, but it doesn't explain why her poem was turned down."
+    ]
+  },
+  {
+    id: "q-pessimistic-explanatory-style-1",
+    status: "draft",
+    term: "pessimistic-explanatory-style",
+    ced: ["4.1.A.2"], groups: ["attribution"],
+    difficulty: 2,
+    stem: "When Emmett failed his first driving test, he said that he messes up everything he tries. When he passed the second one, he said that the examiner must have been in a good mood. He explains most events in his life this way. His comments best reflect",
+    choices: ["an optimistic explanatory style", "self-serving bias", "actor/observer bias", "a pessimistic explanatory style"],
+    answer: 3,
+    choiceRefs: ["optimistic-explanatory-style", "self-serving-bias", "actor-observer-bias", "pessimistic-explanatory-style"],
+    hint: "Compare how he explains the failure with how he explains the success.",
+    explanation: "Emmett blames himself for the failure and spreads it to \"everything,\" but he gives the examiner's mood the credit for his success. He does this again and again, so it is a style.",
+    feedback: [
+      "This would be the reverse: he would see the failure as a one-time problem and take credit for passing.",
+      "With self-serving bias, he would credit himself for passing and blame the examiner for failing. He does the opposite.",
+      "This bias is about explaining your own behavior and other people's in different ways. Emmett explains only what happens to him.",
+      "Correct: he sees a failure as his own fault in everything he does and a success as someone else's good mood."
+    ]
+  },
+  {
+    id: "q-actor-observer-bias-1",
+    status: "draft",
+    term: "actor-observer-bias",
+    ced: ["4.1.A.3"], groups: ["attribution"],
+    difficulty: 3,
+    stem: "Josefina and Ian both took summer jobs as lifeguards, and both say that the pool is close to home and pays well. Josefina says that she took the job for those reasons but that Ian took it because he is the kind of person who likes to be in charge. Which of the following best explains the difference between her two explanations?",
+    choices: ["The fundamental attribution error", "Actor/observer bias", "Self-serving bias", "The false consensus effect"],
+    answer: 1,
+    choiceRefs: ["fundamental-attribution-error", "actor-observer-bias", "self-serving-bias", "false-consensus-effect"],
+    hint: "Make sure that your answer covers what she says about herself as well as what she says about Ian.",
+    explanation: "Josefina and Ian made the same choice for the same reasons. She points to the situation when she explains her own behavior and to personality when she explains his.",
+    feedback: [
+      "This could describe only what she says about Ian. It doesn't cover how she explains her own choice.",
+      "Correct: she explains her own choice by the situation (pay and distance) and Ian's same choice by his personality.",
+      "This bias takes credit for success and blames failure on other things. Taking a summer job is neither a success nor a failure.",
+      "This would lead her to assume that Ian thinks as she does. Instead, she gives him a different reason."
+    ]
+  },
+  {
+    id: "q-fundamental-attribution-error-1",
+    status: "draft",
+    term: "fundamental-attribution-error",
+    ced: ["4.1.A.3"], groups: ["attribution"],
+    difficulty: 4,
+    stem: "Dr. Choi flips a coin to decide whether each debater will argue for or against school uniforms. Listeners are told about the coin flip, and then they rate what each debater really thinks about uniforms. Which result would best show the fundamental attribution error?",
+    choices: [
+      "Listeners say that debaters argued a side because of the coin.",
+      "Debaters come to believe in the side that they argued.",
+      "Listeners agree most with the debaters they find likable.",
+      "Listeners say that debaters believe in the side they argued."
+    ],
+    answer: 3,
+    choiceRefs: ["situational-attribution", "cognitive-dissonance", "peripheral-route", "fundamental-attribution-error"],
+    hint: "Find the true cause of what each debater said, and then look for people who overlook it.",
+    explanation: "The coin, a part of the situation, decided what each debater said. Listeners who still see the speech as a sign of the debater's own views are giving the situation too little weight.",
+    feedback: [
+      "This is an accurate situational attribution. The error would be to overlook the coin.",
+      "This would be a change in the debaters' own attitudes, as with cognitive dissonance. The error is in how listeners explain the debaters' behavior.",
+      "Being swayed by a likable speaker is persuasion through the peripheral route, not a mistake about why someone acted.",
+      "Correct: they treat the speech as a sign of the debater's own beliefs, although they know that a coin picked the side."
+    ]
+  },
+  {
+    id: "q-self-serving-bias-1",
+    status: "draft",
+    term: "self-serving-bias",
+    ced: ["4.1.A.3"], groups: ["attribution"],
+    difficulty: 5,
+    stem: "Dr. Shah formed two groups at random. After a reasoning test, she told one group that they had done well and the other that they had done poorly. The graph shows how much each group said that two causes affected their results. If the ratings show self-serving bias, which group was told that it did poorly, and why?",
+    figure: {
+      type: "bar",
+      title: "How each group explained its results",
+      alt: "Bar graph of average ratings. Group P rated its own ability 8 and unfair questions 2. Group Q rated its own ability 3 and unfair questions 7.",
+      x: { label: "Group" },
+      y: { label: "Average rating (0 to 10)", min: 0, max: 10, step: 2 },
+      categories: ["Group P", "Group Q"],
+      series: [
+        { name: "Own ability", values: [8, 3] },
+        { name: "Unfair questions", values: [2, 7] }
+      ],
+      showValues: true
+    },
+    choices: [
+      "Group Q, because it mostly blamed the questions",
+      "Group Q, because it mostly blamed its own ability",
+      "Group P, because it mostly blamed the questions",
+      "Group P, because it mostly pointed to its own ability"
+    ],
+    answer: 0,
+    choiceRefs: ["self-serving-bias", null, null, null],
+    hint: "First work out which kind of cause this bias would lead people to choose after bad news.",
+    explanation: "People showing self-serving bias take credit for success and blame failure on something else. Group Q points to unfair questions, so it is the group that heard bad news.",
+    feedback: [
+      "Correct: self-serving bias blames a failure on outside causes, and Group Q rated unfair questions (7) far above ability (3).",
+      "This is the right group, but the graph shows the reverse: it rated ability only 3 and unfair questions 7.",
+      "Group P gave unfair questions a rating of only 2. Its main explanation was its own ability (8).",
+      "Group P did point to ability (8), but with self-serving bias, people do that after a success, not a failure."
+    ]
+  },
+  {
+    id: "q-internal-locus-of-control-1",
+    status: "draft",
+    term: "internal-locus-of-control",
+    ced: ["4.1.B", "0.2"], groups: ["attribution", "stress", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Whitcomb is writing a survey about health and stress. People will rate how much they agree with each statement. Strong agreement with which statement would best show an internal locus of control?",
+    choices: [
+      "\"I'm sure that I could learn to run two miles.\"",
+      "\"Getting sick is mostly a matter of bad luck.\"",
+      "\"How healthy I am depends mostly on my own choices.\"",
+      "\"I like who I am, even when I'm not at my best.\""
+    ],
+    answer: 2,
+    choiceRefs: ["self-efficacy", "external-locus-of-control", "internal-locus-of-control", "self-esteem"],
+    hint: "Being confident isn't the same as believing that you are in control.",
+    explanation: "An internal locus of control is a belief about what decides how things turn out. This statement says that health depends on the person's own choices.",
+    feedback: [
+      "This shows self-efficacy, confidence about one task. It doesn't say what controls the person's health in general.",
+      "This places control in luck, an outside force, so it shows an external locus of control.",
+      "Correct: this places control over health inside the person, in the choices that he or she makes.",
+      "This shows self-esteem, a sense of one's own worth. It says nothing about what controls events."
+    ]
+  },
+  {
+    id: "q-external-locus-of-control-1",
+    status: "draft",
+    term: "external-locus-of-control",
+    ced: ["4.1.B"], groups: ["attribution", "stress"],
+    difficulty: 1,
+    stem: "Rosalie doesn't worry about job interviews. \"If I'm meant to get the job, I'll get it,\" she says, \"and nothing I do will change that.\" She feels the same way about her health and her friendships, and she finds the idea calming. Rosalie's view best reflects",
+    choices: ["an internal locus of control", "an external locus of control", "low self-esteem", "the just-world phenomenon"],
+    answer: 1,
+    choiceRefs: ["internal-locus-of-control", "external-locus-of-control", "self-esteem", "just-world-phenomenon"],
+    hint: "According to Rosalie, what decides how her life turns out?",
+    explanation: "Rosalie thinks that her interviews, health, and friendships are all decided by what is \"meant\" to happen and not by anything she does.",
+    feedback: [
+      "This would be the belief that her own effort decides the outcome. She says that nothing she does will change it.",
+      "Correct: she believes that fate, not her own actions, decides what happens to her.",
+      "Low self-esteem is a poor opinion of oneself. Rosalie talks about what controls events, not about her own worth.",
+      "This is the belief that people get what they deserve. Rosalie says that things are meant to be, not that they are earned."
+    ]
+  },
+  {
+    id: "q-mere-exposure-effect-1",
+    status: "draft",
+    term: "mere-exposure-effect",
+    ced: ["4.1.C.1", "0.3"], groups: ["attribution", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Hossain wants to test the mere exposure effect with melodies that her volunteers have never heard. Which procedure should she use?",
+    choices: [
+      "Play some melodies twice and others 15 times, and then ask how much people like each one.",
+      "Play some melodies twice and others 15 times, and then ask people to hum each one.",
+      "Play every melody ten times, hand out prizes during some of them, and then ask how much people like each one.",
+      "Play every melody once, say which ones are popular, and then ask how much people like each one."
+    ],
+    answer: 0,
+    choiceRefs: ["mere-exposure-effect", "recall", "classical-conditioning", "conformity"],
+    hint: "Decide what should differ from melody to melody, and then what should be measured.",
+    explanation: "The mere exposure effect predicts that repeated contact alone increases liking. So the number of plays has to vary, nothing else should, and Dr. Hossain has to measure liking.",
+    feedback: [
+      "Correct: only the number of times each melody is heard changes, and the measure is liking.",
+      "This varies exposure, but humming a melody shows how well it is remembered, not how much it is liked.",
+      "Here, any difference in liking would come from being paired with prizes, since every melody is heard equally often.",
+      "Here, people might like a melody because others do. Every melody is heard once, so exposure doesn't differ."
+    ]
+  },
+  {
+    id: "q-self-fulfilling-prophecy-1",
+    status: "draft",
+    term: "self-fulfilling-prophecy",
+    ced: ["4.1.C.2"], groups: ["attribution"],
+    difficulty: 3,
+    stem: "Rory is told that a new coworker, Lorna, is unfriendly, so he never smiles at her and keeps his answers short. Lorna is warm with everyone else, but within a week she hardly speaks to him. Which of the following best explains why this is a self-fulfilling prophecy, and not just confirmation bias?",
+    choices: [
+      "Rory noticed only the times when Lorna was unfriendly.",
+      "Rory blamed Lorna's personality for how she treated him.",
+      "Rory kept his belief after learning that the rumor was false.",
+      "Rory's own behavior led Lorna to act as he expected."
+    ],
+    answer: 3,
+    choiceRefs: ["confirmation-bias", "dispositional-attribution", "belief-perseverance", "self-fulfilling-prophecy"],
+    hint: "Ask why Lorna treats Rory differently from everyone else.",
+    explanation: "Lorna is friendly with others, so the rumor wasn't true to begin with. Rory's cold behavior, which came from what he expected, brought about the unfriendliness.",
+    feedback: [
+      "Noticing only what fits a belief is confirmation bias. Here, Lorna's behavior toward Rory really did change.",
+      "This would be a dispositional attribution. It is about explaining her behavior, not about causing it.",
+      "This would be belief perseverance. Nothing in the story tells Rory that the rumor is false.",
+      "Correct: his expectation made him act coldly, and his coldness made her pull away, so the expectation came true."
+    ]
+  },
+  {
+    id: "q-social-comparison-1",
+    status: "draft",
+    term: "social-comparison",
+    ced: ["4.1.C.3"], groups: ["attribution"],
+    difficulty: 1,
+    stem: "Malik finishes his first 5K race in 31 minutes and has no idea whether that is good. He looks up the times of all the other runners his age, some faster and some slower, to see where he stands. Which concept does this best illustrate?",
+    choices: ["Conformity", "Social facilitation", "Social comparison", "Relative deprivation"],
+    answer: 2,
+    choiceRefs: ["conformity", "social-facilitation", "social-comparison", "relative-deprivation"],
+    hint: "What is Malik using the other runners' times for?",
+    explanation: "A time of 31 minutes means little to Malik by itself. He judges it by looking at how other people did.",
+    feedback: [
+      "Conformity is changing to match a group. Malik isn't changing anything; he is judging his own time.",
+      "Social facilitation is how being watched affects a performance. Malik is looking up times after the race is over.",
+      "Correct: he uses other runners' times to judge how well he did.",
+      "Relative deprivation is feeling worse off than others. Malik is only finding out how he did, and some runners were slower."
+    ]
+  },
+  {
+    id: "q-upward-social-comparison-1",
+    status: "draft",
+    term: "upward-social-comparison",
+    ced: ["4.1.C.3", "0.3"], groups: ["attribution", "experimental-design"],
+    difficulty: 2,
+    stem: "Dr. Bergeron thinks that upward social comparison can inspire beginning guitar players. Before they practice, each beginner will be randomly assigned to watch one video. What should the upward comparison group see?",
+    choices: [
+      "A player who started last year but still plays worse than they do",
+      "A player who started last year and now plays well",
+      "A player who started this week and plays about as well as they do",
+      "A recording of their own playing from their first lesson"
+    ],
+    answer: 1,
+    choiceRefs: ["downward-social-comparison", "upward-social-comparison", null, null],
+    hint: "Picture where the person in each video stands compared with the beginners.",
+    explanation: "In an upward comparison, people compare themselves with someone who is doing better. A player who now plays well fits, and starting only a year ago makes that success seem possible.",
+    feedback: [
+      "Comparing themselves with someone less skilled would be downward social comparison.",
+      "Correct: this player is more skilled than the beginners, so they would be comparing themselves upward.",
+      "This player is at the same level as the beginners, so the comparison is neither upward nor downward.",
+      "This compares the beginners with their own past, not with another person."
+    ]
+  },
+  {
+    id: "q-downward-social-comparison-1",
+    status: "draft",
+    term: "downward-social-comparison",
+    ced: ["4.1.C.3"], groups: ["attribution"],
+    difficulty: 2,
+    stem: "Penny is let down because only 5 of her 12 tomato plants survived the summer. Then she visits a neighbor, who lost 11 of his 12. Penny walks home thinking that she is a pretty good gardener after all. Which concept best explains the change in how she feels?",
+    choices: ["Upward social comparison", "Relative deprivation", "Self-serving bias", "Downward social comparison"],
+    answer: 3,
+    choiceRefs: ["upward-social-comparison", "relative-deprivation", "self-serving-bias", "downward-social-comparison"],
+    hint: "Did her neighbor's garden do better or worse than hers?",
+    explanation: "Penny's own results didn't change. She felt better because she measured them against those of someone who had done worse.",
+    feedback: [
+      "This would mean comparing herself with a more successful gardener, but her neighbor lost more plants than she did.",
+      "This is feeling worse off than the people around you. After the visit, Penny feels better off.",
+      "This would show in how she explains her results, such as blaming the weather. Her feelings changed because of her neighbor's results.",
+      "Correct: she compared herself with someone whose garden did worse, and she felt better about her own."
+    ]
+  },
+  {
+    id: "q-relative-deprivation-1",
+    status: "draft",
+    term: "relative-deprivation",
+    ced: ["4.1.C.3"], groups: ["attribution"],
+    difficulty: 4,
+    stem: "Four teams of workers rated how satisfied they were with their raises, from 1 (not at all) to 10 (completely). Each team knew what the team next door got:\nTeam W: got $1,000, next door got $1,000, satisfaction 7\nTeam X: got $1,000, next door got $400, satisfaction 8\nTeam Y: got $3,000, next door got $6,000, satisfaction 3\nTeam Z: got $0, next door got $0, satisfaction 3\nWhich team's rating is best explained by relative deprivation?",
+    choices: ["Team W", "Team X", "Team Y", "Team Z"],
+    answer: 2,
+    choiceRefs: [null, "downward-social-comparison", "relative-deprivation", null],
+    shuffle: false,
+    hint: "Two teams are equally unhappy. Compare the reason each one has to be.",
+    explanation: "Team Y did well in actual dollars, yet it was unhappy. The feeling makes sense only in comparison with the $6,000 that the team next door got.",
+    feedback: [
+      "Team W got the same raise as the team next door and was fairly satisfied (7), so it didn't seem to feel worse off.",
+      "Team X got more than the team next door and was the most satisfied (8). That fits downward social comparison.",
+      "Correct: Team Y got the largest of the four raises but rated its satisfaction only 3, because the team next door got twice as much.",
+      "Team Z was as unhappy as Team Y (3), but it did no worse than the team next door. It simply got no raise."
+    ]
+  },
+  // attitudes
+  {
+    id: "q-stereotype-1",
+    status: "draft",
+    term: "stereotype",
+    ced: ["4.2.A.1"], groups: ["attitudes"],
+    difficulty: 2,
+    stem: "Curtis is about to meet the summer interns, who all go to the same art school. \"Art students are creative, but they're never on time,\" he tells a coworker. He is looking forward to working with them. Curtis's comment is best described as",
+    choices: ["prejudice", "a stereotype", "discrimination", "in-group bias"],
+    answer: 1,
+    choiceRefs: ["prejudice", "stereotype", "discrimination", "in-group-bias"],
+    hint: "Is Curtis telling us what he believes, how he feels, or how he treats people?",
+    explanation: "Curtis describes what he thinks art students in general are like. He shows no dislike of the interns and hasn't treated them in any way yet.",
+    feedback: [
+      "Prejudice is an unjustified attitude, usually a negative one. Curtis looks forward to working with the interns; his comment is a belief.",
+      "Correct: he applies a general belief about art students to people he hasn't met. A stereotype can include positive and negative parts.",
+      "Discrimination is unfair treatment. Curtis hasn't done anything to the interns.",
+      "This is favoring your own group. Curtis doesn't compare the interns with a group of his own."
+    ]
+  },
+  {
+    id: "q-cognitive-load-1",
+    status: "draft",
+    term: "cognitive-load",
+    ced: ["4.2.A.1", "0.3"], groups: ["attitudes", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Tadesse thinks that people rely more on stereotypes when they are under a heavy cognitive load. All of his volunteers will read about the same stranger and then rate her. What should half of them, chosen at random, also do while they read?",
+    choices: [
+      "Take as much time as they would like",
+      "Sit beside someone who is also reading",
+      "Wear a badge with their own name on it",
+      "Keep an eight-digit number in mind"
+    ],
+    answer: 3,
+    choiceRefs: [null, "social-facilitation", null, "cognitive-load"],
+    hint: "Which activity would leave the least mental effort for the reading?",
+    explanation: "To give half of the volunteers a heavy cognitive load, Dr. Tadesse has to add something that takes constant mental effort. Remembering eight digits does that.",
+    feedback: [
+      "Extra time would make the task easier, not harder. Dr. Tadesse needs to use up more of their mental effort.",
+      "Being near others can affect performance, as in social facilitation, but sitting beside someone adds little mental work.",
+      "A badge might make people feel less anonymous, but wearing one takes almost no mental effort.",
+      "Correct: holding a long number in mind uses up mental effort, which leaves less for judging the stranger carefully."
+    ]
+  },
+  {
+    id: "q-prejudice-1",
+    status: "draft",
+    term: "prejudice",
+    ced: ["4.2.A.1"], groups: ["attitudes"],
+    difficulty: 3,
+    stem: "Two teachers are talking about Eastfield, a nearby high school. Damon says, \"Eastfield students are all into sports. Some of my favorite people went there.\" Celeste says, \"I can't tell you why, but I just can't stand anyone from Eastfield.\" Which statement is most accurate?",
+    choices: [
+      "Damon's comment shows a stereotype, and Celeste's shows prejudice.",
+      "Damon's comment shows prejudice, and Celeste's shows a stereotype.",
+      "Damon's comment shows a stereotype, and Celeste's shows discrimination.",
+      "Damon's comment shows discrimination, and Celeste's shows prejudice."
+    ],
+    answer: 0,
+    choiceRefs: ["prejudice", "stereotype", "discrimination", "discrimination"],
+    hint: "Separate a belief, a feeling, and an action.",
+    explanation: "Damon believes that Eastfield students are a certain way but likes them. Celeste has a negative attitude toward all of them and no reason for it.",
+    feedback: [
+      "Correct: Damon states a general belief about the students, and Celeste reports a dislike that she can't justify.",
+      "This is backward. Damon expresses a belief with no dislike, and Celeste expresses dislike without saying what she believes.",
+      "Damon's part is right, but discrimination is unfair behavior. Celeste describes a feeling, not something that she did.",
+      "Celeste's part is right, but Damon describes a belief. He hasn't treated anyone unfairly."
+    ]
+  },
+  {
+    id: "q-discrimination-1",
+    status: "draft",
+    term: "discrimination",
+    ced: ["4.2.A.1", "5.3.A.2"], groups: ["attitudes", "defining-disorders"],
+    difficulty: 2,
+    stem: "Arturo is the best applicant for a warehouse job. Then the manager learns that he was once treated for depression. She says that she has nothing against him, but because of his past treatment, she gives the job to someone less qualified. Her decision is best described as",
+    choices: ["prejudice", "a stereotype", "discrimination", "confirmation bias"],
+    answer: 2,
+    choiceRefs: ["prejudice", "stereotype", "discrimination", "confirmation-bias"],
+    hint: "Think about whether the question asks what she believes, how she feels, or what she did.",
+    explanation: "The manager passed over the best applicant because he was once treated for a disorder. That is unfair behavior toward a member of a group.",
+    feedback: [
+      "Prejudice is an attitude or a feeling. She may have one, but the question is about her decision, which is an action.",
+      "A stereotype is a belief about a group. One may lie behind her decision, but refusing to hire him is a behavior.",
+      "Correct: she treated Arturo unfairly because of his past depression, whatever she says about her feelings.",
+      "This is favoring information that supports a belief. She already saw that Arturo was the best applicant and turned him down anyway."
+    ]
+  },
+  {
+    id: "q-implicit-attitude-1",
+    status: "draft",
+    term: "implicit-attitude",
+    ced: ["4.2.A.2", "0.2"], groups: ["attitudes", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Abrams wants to measure people's implicit attitudes toward older adults. Which of the following should he record?",
+    choices: [
+      "How strongly people agree that older adults are good workers",
+      "How quickly people match older faces with good and bad words",
+      "What people write about older adults in an unsigned note",
+      "How warmly people say that they feel toward older adults"
+    ],
+    answer: 1,
+    choiceRefs: [null, "implicit-attitude", "anonymity", null],
+    hint: "Which measure doesn't depend on what people know, or are willing to say, about themselves?",
+    explanation: "People may not know about their implicit attitudes or may not admit to them. Matching speed can show them without asking for a description.",
+    feedback: [
+      "Agreeing with a statement shows only an attitude that people know about and are willing to report.",
+      "Correct: speed can show an attitude that people don't report because they aren't aware of it or won't admit it.",
+      "Leaving off names may make people more honest, but they can still write only about attitudes that they know they have.",
+      "This asks people to describe their own feelings, so it misses any attitude that they are unaware of."
+    ]
+  },
+  {
+    id: "q-just-world-phenomenon-1",
+    status: "draft",
+    term: "just-world-phenomenon",
+    ced: ["4.2.A.2"], groups: ["attitudes"],
+    difficulty: 2,
+    stem: "Thieves steal a car from a man's locked garage. The police say that he did everything right, but his neighbor Faye insists that he must have done something to bring this on himself. Which of the following best explains why Faye might think this way?",
+    choices: [
+      "She thinks that people outside her own group are all alike.",
+      "She feels that she knew all along that his car would be stolen.",
+      "She is taking credit for a success and blaming others for a failure.",
+      "She wants to believe that bad things don't happen to good people."
+    ],
+    answer: 3,
+    choiceRefs: ["out-group-homogeneity-bias", "hindsight-bias", "self-serving-bias", "just-world-phenomenon"],
+    hint: "What would Faye have to accept if the man had done nothing wrong?",
+    explanation: "The theft of a careful man's car suggests that bad luck can strike anyone. Deciding that he brought it on himself protects the belief that people get what they deserve.",
+    feedback: [
+      "This is out-group homogeneity bias. Faye is judging one neighbor, not saying that a whole group is the same.",
+      "This is hindsight bias, feeling that you saw an outcome coming. Faye says that he caused the theft, not that she expected it.",
+      "This is self-serving bias. The theft isn't a success or a failure of Faye's.",
+      "Correct: if he somehow deserved it, she can go on seeing the world as a fair place."
+    ]
+  },
+  {
+    id: "q-out-group-homogeneity-bias-1",
+    status: "draft",
+    term: "out-group-homogeneity-bias",
+    ced: ["4.2.A.2"], groups: ["attitudes"],
+    difficulty: 4,
+    stem: "Dr. Kang asked students in two dorms, East Hall and West Hall, how much the residents of each dorm differ from one another, from 1 (all alike) to 10 (all very different). Which concept do the results in the graph best illustrate?",
+    figure: {
+      type: "bar",
+      title: "How much do the residents differ from one another?",
+      alt: "Bar graph of average ratings. East Hall students rated East Hall residents 8 and West Hall residents 4. West Hall students rated East Hall residents 4 and West Hall residents 8.",
+      x: { label: "Who gave the ratings" },
+      y: { label: "Average rating (1 to 10)", min: 0, max: 10, step: 2 },
+      categories: ["East Hall students", "West Hall students"],
+      series: [
+        { name: "East Hall residents", values: [8, 4] },
+        { name: "West Hall residents", values: [4, 8] }
+      ],
+      showValues: true
+    },
+    choices: ["Out-group homogeneity bias", "In-group bias", "The false consensus effect", "Ethnocentrism"],
+    answer: 0,
+    choiceRefs: ["out-group-homogeneity-bias", "in-group-bias", "false-consensus-effect", "ethnocentrism"],
+    hint: "Read what the rating scale measures before you compare the bars.",
+    explanation: "Students in both halls gave their own dorm an 8 and the other dorm a 4. On this scale, a low rating means that the people seem alike.",
+    feedback: [
+      "Correct: each dorm rated its own residents as varied (8) and the other dorm's as much more alike (4).",
+      "In-group bias is favoring your own group. These ratings show how varied people seem, not how good or likable they are.",
+      "This is overestimating how many people share your views. No one was asked what others believe.",
+      "Ethnocentrism is judging another culture by the standards of your own. The students rated variety, not whether a way of life is right."
+    ]
+  },
+  {
+    id: "q-in-group-bias-1",
+    status: "draft",
+    term: "in-group-bias",
+    ced: ["4.2.A.2", "0.3"], groups: ["attitudes", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Alvarado flips a coin to put each volunteer on the Blue Team or the Green Team. The volunteers are strangers, and the teams never meet or compete. Each person then splits $10 between two others, one from each team. Most give more to the person on their own team. Which conclusion is best supported?",
+    choices: [
+      "People may favor their own group because they know its members better.",
+      "People may see the members of the other team as being all alike.",
+      "People may favor their own group even when chance decides who is in it.",
+      "People everywhere would do the same, because the teams were formed at random."
+    ],
+    answer: 2,
+    choiceRefs: [null, "out-group-homogeneity-bias", "in-group-bias", "random-sampling"],
+    hint: "Ask what the two teams really have in common, and what sets them apart.",
+    explanation: "The teams differ only in a coin flip and a name. Since people still gave more to their own team, simply belonging to a group seems to be enough for in-group bias.",
+    feedback: [
+      "The volunteers are strangers and the teams never meet, so knowing one another can't explain the result.",
+      "This would be out-group homogeneity bias. The study measured how people split money, not how alike the other team seemed.",
+      "Correct: a coin formed the teams, and people still favored their own, so shared history or real differences weren't needed.",
+      "The coin gives random assignment to teams. Applying results to people everywhere depends on how the volunteers were chosen in the first place."
+    ]
+  },
+  {
+    id: "q-ethnocentrism-1",
+    status: "draft",
+    term: "ethnocentrism",
+    ced: ["4.2.A.2"], groups: ["attitudes"],
+    difficulty: 3,
+    stem: "Four friends are visiting a country where most people eat dinner at 10 p.m. Which friend's comment best illustrates ethnocentrism?",
+    choices: [
+      "\"They eat much later here than we do at home, so I'll need a snack.\"",
+      "\"People here are all the same, so they must all love late dinners.\"",
+      "\"They eat much too late here. At home, we do dinner the right way.\"",
+      "\"The four of us are the most fun group of travelers in this whole hotel.\""
+    ],
+    answer: 2,
+    choiceRefs: [null, "out-group-homogeneity-bias", "ethnocentrism", "in-group-bias"],
+    hint: "Noticing a difference isn't the same as judging it.",
+    explanation: "Calling dinner at home \"the right way\" measures another culture by the speaker's own and puts the speaker's own culture above it.",
+    feedback: [
+      "This points out a difference and plans for it. It doesn't say that either custom is better.",
+      "Seeing the members of another group as all alike is out-group homogeneity bias. This comment doesn't call the custom wrong.",
+      "Correct: this friend treats the customs at home as the standard and judges the other culture as wrong for being different.",
+      "Favoring your own small group is in-group bias. This comment doesn't judge another culture's customs."
+    ]
+  },
+  {
+    id: "q-belief-perseverance-1",
+    status: "draft",
+    term: "belief-perseverance",
+    ced: ["4.2.B.1"], groups: ["attitudes"],
+    difficulty: 4,
+    stem: "Dr. Pereira gave volunteers scores for how well they could spot fake smiles. Half, chosen at random, got high scores, and half got low ones. She then told everyone that a computer had made up the scores. Even so, the high-score group still rated themselves as better than most people at the task, and the low-score group still rated themselves as worse. Which concept best explains these ratings?",
+    choices: ["Confirmation bias", "Belief perseverance", "Self-serving bias", "A self-fulfilling prophecy"],
+    answer: 1,
+    choiceRefs: ["confirmation-bias", "belief-perseverance", "self-serving-bias", "self-fulfilling-prophecy"],
+    hint: "Focus on what everyone had learned by the time they gave the ratings, and remember to explain both groups.",
+    explanation: "Once the volunteers knew that the scores were made up, they had no reason to think that they were good or bad at the task. Their beliefs lasted anyway, in both groups.",
+    feedback: [
+      "This would be looking for or noticing evidence that fits a belief. Here, people kept a belief after its evidence was taken away.",
+      "Correct: both groups held on to what the scores had led them to believe, even after learning that the scores meant nothing.",
+      "This could lead people to keep a flattering belief, but the low-score group kept an unflattering one.",
+      "This would need the scores to change how well people actually spot fake smiles. The study shows only how they rated themselves."
+    ]
+  },
+  {
+    id: "q-cognitive-dissonance-1",
+    status: "draft",
+    term: "cognitive-dissonance",
+    ced: ["4.2.B.2"], groups: ["attitudes"],
+    difficulty: 4,
+    stem: "Dr. Rezaei finds students who oppose a longer school day and asks each one to give a speech to parents in favor of it. They are free to say no, but all of them give the speech. A week afterward, she asks for their opinions again. Based on cognitive dissonance, which result is most likely?",
+    choices: [
+      "They will oppose a longer day less, because that fits better with what they said.",
+      "They will oppose a longer day less, because they want the parents to like them.",
+      "They will oppose a longer day more, because they regret having argued for it.",
+      "They will oppose a longer day as much as ever, because beliefs outlast evidence."
+    ],
+    answer: 0,
+    choiceRefs: ["cognitive-dissonance", "normative-social-influence", null, "belief-perseverance"],
+    hint: "The speech can't be taken back, so ask what the students can still change.",
+    explanation: "The students' speeches clash with what they believe. They can't undo a speech, but they can soften their attitude until the two fit together better.",
+    feedback: [
+      "Correct: their speech and their attitude conflict, and changing the attitude is a way to ease the discomfort.",
+      "Changing to be liked is normative social influence. Cognitive dissonance comes from the clash between their own words and attitude, not from what the parents think.",
+      "This would widen the gap between what they said and what they believe. Cognitive dissonance pushes people to close it.",
+      "This would be belief perseverance. Cognitive dissonance predicts that acting against an attitude can push the attitude to change."
+    ]
+  },
+  // social-influence
+  {
+    id: "q-social-norm-1",
+    status: "draft",
+    term: "social-norm",
+    ced: ["4.3.A.1"], groups: ["social-influence"],
+    difficulty: 1,
+    stem: "The movie theater is nearly empty, but Hazel sits down right next to a stranger. No sign or posted rule says that she can't, yet the stranger stares at her and then moves three seats away. What has Hazel gone against?",
+    choices: ["A social norm", "A stereotype", "An implicit attitude", "A superordinate goal"],
+    answer: 0,
+    choiceRefs: ["social-norm", "stereotype", "implicit-attitude", "superordinate-goals"],
+    hint: "Why does the stranger seem surprised, when no posted rule was broken?",
+    explanation: "No posted rule was broken, yet the stranger's reaction shows that people share an unspoken expectation about where to sit.",
+    feedback: [
+      "Correct: people in a nearly empty theater are expected to leave some space, although no one says so.",
+      "A stereotype is a general belief about a group of people. The stranger is reacting to where Hazel sat.",
+      "This is an attitude that a person may not be aware of having. It isn't an expectation about how people should act.",
+      "This is a goal that groups can reach only by working together. Hazel and the stranger have no shared project."
+    ]
+  },
+  {
+    id: "q-social-influence-theory-1",
+    status: "draft",
+    term: "social-influence-theory",
+    ced: ["4.3.A.2"], groups: ["social-influence"],
+    difficulty: 2,
+    stem: "In her first week at a new school, June copies how her lab partners hold the test tubes, because they seem to know what they are doing. At lunch, she laughs at jokes she doesn't find funny so that her classmates will like her. Which of the following best explains both of these behaviors?",
+    choices: ["Attribution theory", "The elaboration likelihood model", "Trait theory", "Social influence theory"],
+    answer: 3,
+    choiceRefs: ["attribution", "elaboration-likelihood-model", "trait-theory", "social-influence-theory"],
+    hint: "Look for what sets off June's behavior in both places.",
+    explanation: "In the lab, June goes along because the others seem to know what is right. At lunch, she goes along to be accepted. Social influence theory covers both kinds of pressure.",
+    feedback: [
+      "Attribution theory is about how people explain the causes of behavior. June isn't explaining anyone's behavior; she is going along with others.",
+      "This model is about how carefully people think about a persuasive message. No one is trying to persuade June of anything.",
+      "Trait theory looks to lasting characteristics. June's reasons for acting this way come from the people around her.",
+      "Correct: pressure from others shaped both behaviors. She copied her partners to get it right and laughed along to be liked."
+    ]
+  },
+  {
+    id: "q-normative-social-influence-1",
+    status: "draft",
+    term: "normative-social-influence",
+    ced: ["4.3.A.2"], groups: ["social-influence"],
+    difficulty: 3,
+    stem: "All of Reuben's teammates rave about the new team jerseys. At home, Reuben tells his sister that the jerseys are ugly and that his teammates have no taste. But whenever the team is together, he raves about the jerseys too. Which concept best explains what he says to the team?",
+    choices: ["Informational social influence", "Normative social influence", "Obedience", "Belief perseverance"],
+    answer: 1,
+    choiceRefs: ["informational-social-influence", "normative-social-influence", "obedience", "belief-perseverance"],
+    hint: "What he tells his sister shows whether the team has changed his mind.",
+    explanation: "Reuben privately dislikes the jerseys and doesn't trust his teammates' taste. That leaves wanting to be accepted as the likely reason that he goes along.",
+    feedback: [
+      "This would mean that he agrees because he thinks his teammates know better. He says that they have no taste.",
+      "Correct: he hasn't been convinced, so he is most likely agreeing in public to fit in with the team.",
+      "Obedience is following an order from someone in authority. No one told Reuben what to say.",
+      "This is keeping a belief after evidence shows that it is wrong. It doesn't explain why he says something that he doesn't believe."
+    ]
+  },
+  {
+    id: "q-informational-social-influence-1",
+    status: "draft",
+    term: "informational-social-influence",
+    ced: ["4.3.A.2"], groups: ["social-influence"],
+    difficulty: 2,
+    stem: "Ansel is waiting for a train in a country where he can't understand the announcements. After one of them, everyone else on the platform picks up their bags and crosses to another platform. Ansel figures that they must know something he doesn't, so he follows them. Which concept best explains why he follows?",
+    choices: ["Normative social influence", "Obedience", "Informational social influence", "Social facilitation"],
+    answer: 2,
+    choiceRefs: ["normative-social-influence", "obedience", "informational-social-influence", "social-facilitation"],
+    hint: "What does Ansel hope to get by doing what the others do?",
+    explanation: "Ansel isn't sure what to do, and he believes that the others understood the announcement. He goes along because they are a source of information.",
+    feedback: [
+      "This is going along to be accepted. Ansel isn't worried about what the other passengers think of him.",
+      "Obedience is following an order from an authority. Ansel couldn't understand the announcement, so he followed the crowd instead.",
+      "Correct: he uses the other passengers' behavior as a clue about where his train will be.",
+      "This is how the presence of others changes how well someone does a task. Ansel is deciding where to go."
+    ]
+  },
+  {
+    id: "q-persuasion-1",
+    status: "draft",
+    term: "persuasion",
+    ced: ["4.3.A.3"], groups: ["social-influence"],
+    difficulty: 2,
+    stem: "A town wants its residents to use less water. Which of its plans relies most on persuasion?",
+    choices: [
+      "Sending residents a $5 gift card after each month of low use",
+      "Running ads in which residents explain why they save water",
+      "Having officers order residents to turn off their sprinklers",
+      "Turning off the fountains in the town's parks at night"
+    ],
+    answer: 1,
+    choiceRefs: ["positive-reinforcement", "persuasion", "obedience", null],
+    hint: "Which plan tries to win people over?",
+    explanation: "The ads aim to convince residents that saving water is worthwhile. The other plans depend on rewards, orders, or a change that involves no residents at all.",
+    feedback: [
+      "This rewards people for using less, which is reinforcement. It can change what they do without changing their minds.",
+      "Correct: the ads try to change how people think and act by giving them reasons to agree.",
+      "This relies on obedience to authority. Residents may stop without being convinced that saving water matters.",
+      "This saves water without changing what any resident thinks or does."
+    ]
+  },
+  {
+    id: "q-elaboration-likelihood-model-1",
+    status: "draft",
+    term: "elaboration-likelihood-model",
+    ced: ["4.3.A.3.i", "0.2"], groups: ["social-influence", "research-methods"],
+    difficulty: 5,
+    stem: "Dr. Thapa is testing ads for an electric bike. Some volunteers plan to buy a bike this month, and others have no interest in one. Each ad gives either strong or weak facts about the bike and shows either a famous rider or an unknown one. Which hypothesis best fits the elaboration likelihood model?",
+    choices: [
+      "The fame of the rider will matter more to people who plan to buy a bike.",
+      "The strength of the facts will matter more to people who have no interest in a bike.",
+      "The strength of the facts and the fame of the rider will matter equally to everyone.",
+      "The strength of the facts will matter more to people who plan to buy a bike."
+    ],
+    answer: 3,
+    choiceRefs: [null, null, null, "elaboration-likelihood-model"],
+    hint: "Start with which people are likely to think hard about the ad.",
+    explanation: "The model says that people who think carefully about a message are swayed by its evidence, while others rely on surface cues. Planning to buy gives people a reason to think carefully.",
+    feedback: [
+      "Fame is a surface cue. It should matter more to people who have little reason to think carefully about the ad.",
+      "People with no interest have little reason to weigh the facts, so strong and weak ones should affect them about equally.",
+      "The model predicts a difference: how carefully people think about a message affects what sways them.",
+      "Correct: people about to buy have a reason to think carefully, so the quality of the facts should affect them most."
+    ]
+  },
+  {
+    id: "q-central-route-1",
+    status: "draft",
+    term: "central-route",
+    ced: ["4.3.A.3.i"], groups: ["social-influence"],
+    difficulty: 2,
+    stem: "A famous actor speaks at a town meeting in favor of a new bridge. Nell barely notices who he is. She writes down his figures on cost and traffic, checks them against the city's report, and decides to vote for the bridge. Nell was persuaded through",
+    choices: ["the central route", "the peripheral route", "the foot-in-the-door technique", "normative social influence"],
+    answer: 0,
+    choiceRefs: ["central-route", "peripheral-route", "foot-in-the-door-technique", "normative-social-influence"],
+    hint: "What did Nell pay attention to, and what did she ignore?",
+    explanation: "Although the speaker is famous, Nell bases her decision on his figures and on the city's report. She thinks carefully about the evidence.",
+    feedback: [
+      "Correct: she was won over by weighing the evidence, not by who gave the speech.",
+      "This would fit if the actor's fame had swayed her. She barely noticed who he was and checked his figures.",
+      "This technique starts with a small request and then makes a larger one. No one asked Nell for a small favor first.",
+      "This is going along with others to be accepted. Nell made up her mind from the figures."
+    ]
+  },
+  {
+    id: "q-peripheral-route-1",
+    status: "draft",
+    term: "peripheral-route",
+    ced: ["4.3.A.3.i"], groups: ["social-influence"],
+    difficulty: 1,
+    stem: "A TV ad for a toothpaste shows a beautiful beach while cheerful music plays. Rocco couldn't repeat one thing that the ad said about the toothpaste, but the next day he picks that brand. He was most likely persuaded through",
+    choices: ["the central route", "the door-in-the-face technique", "the peripheral route", "informational social influence"],
+    answer: 2,
+    choiceRefs: ["central-route", "door-in-the-face-technique", "peripheral-route", "informational-social-influence"],
+    hint: "Which parts of the ad could have affected him, if not what it said?",
+    explanation: "Rocco took in none of the ad's claims, so its evidence can't have persuaded him. That leaves its surface features, the beach and the music.",
+    feedback: [
+      "This would mean that he had thought carefully about the ad's claims. He can't remember any of them.",
+      "This technique begins with a large request that is likely to be refused. The ad made no such request.",
+      "Correct: the scenery and music swayed him, not any facts about the toothpaste.",
+      "This is following others because they seem to know what is right. Rocco wasn't following anyone's example."
+    ]
+  },
+  {
+    id: "q-halo-effect-1",
+    status: "draft",
+    term: "halo-effect",
+    ced: ["4.3.A.3.i"], groups: ["social-influence"],
+    difficulty: 2,
+    stem: "The mechanic who greets Winnie is strikingly good-looking. Before he has even opened the hood of her car, she feels sure that he is honest and good at his job. When he says that she needs new brakes, she agrees right away. Which concept best explains why she trusts him so quickly?",
+    choices: ["The mere exposure effect", "A self-fulfilling prophecy", "The just-world phenomenon", "The halo effect"],
+    answer: 3,
+    choiceRefs: ["mere-exposure-effect", "self-fulfilling-prophecy", "just-world-phenomenon", "halo-effect"],
+    hint: "What is the only thing that Winnie really knows about him so far?",
+    explanation: "Winnie has seen only the mechanic's looks, not his work. She lets that one trait color her judgment of his honesty and skill.",
+    feedback: [
+      "This is liking something more after seeing it many times. Winnie has only just met the mechanic.",
+      "This would mean that her expectation changed how he acts. Nothing shows that it made him honest or skilled.",
+      "This is the belief that people get what they deserve. Winnie is judging his character, not explaining his luck.",
+      "Correct: one appealing trait, his looks, led her to assume that he had other good qualities."
+    ]
+  },
+  {
+    id: "q-foot-in-the-door-technique-1",
+    status: "draft",
+    term: "foot-in-the-door-technique",
+    ced: ["4.3.A.3.ii", "0.3"], groups: ["social-influence", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Olatunji asked 100 drivers to put a small \"Keep It Clean\" sticker on their cars, and nearly all agreed. A week later, 52% of them agreed to spend a Saturday picking up litter. To find out whether the foot-in-the-door technique raised this number, what should she ask a similar group of drivers to do?",
+    choices: [
+      "Only to put the sticker on their cars",
+      "Only to spend a Saturday picking up litter",
+      "To pick up litter for ten Saturdays and then, if they refuse, for one",
+      "To put the sticker on their cars and then to spend a Saturday picking up litter"
+    ],
+    answer: 1,
+    choiceRefs: [null, null, "door-in-the-face-technique", "foot-in-the-door-technique"],
+    hint: "The new group should differ from the first group in just one way.",
+    explanation: "The technique is to make a small request before the large one. A group that hears only the large request shows how many people would have agreed anyway.",
+    feedback: [
+      "This repeats the first request. It wouldn't show how many people agree to the Saturday without being asked for something small first.",
+      "Correct: if fewer than 52% of this group agree, the small first request probably made the difference.",
+      "This is the door-in-the-face technique. It would compare two techniques, not show what happens with no technique at all.",
+      "This uses the same technique again, so there would still be nothing to compare the 52% with."
+    ]
+  },
+  {
+    id: "q-door-in-the-face-technique-1",
+    status: "draft",
+    term: "door-in-the-face-technique",
+    ced: ["4.3.A.3.ii"], groups: ["social-influence"],
+    difficulty: 3,
+    stem: "Lila and Elias each want to work from home one day a week. Lila asks their boss for five days a week, is turned down, and then asks for one. Elias asks for a single afternoon at home, gets it, and a month later asks for one day a week. Which statement is most accurate?",
+    choices: [
+      "Lila used the door-in-the-face technique, and Elias used the foot-in-the-door technique.",
+      "Lila used the foot-in-the-door technique, and Elias used the door-in-the-face technique.",
+      "Lila and Elias both used the door-in-the-face technique, but they asked at different times.",
+      "Lila and Elias both used the foot-in-the-door technique, but they asked at different times."
+    ],
+    answer: 0,
+    choiceRefs: ["door-in-the-face-technique", "foot-in-the-door-technique", "door-in-the-face-technique", "foot-in-the-door-technique"],
+    hint: "Compare the size of each person's first request, and what the boss said to it.",
+    explanation: "After Lila's request for five days was refused, one day seemed small. Elias got a yes to something small and then asked for more.",
+    feedback: [
+      "Correct: Lila began with a request that was too big to accept, and Elias began with one that was easy to accept.",
+      "This is backward. Foot-in-the-door starts small, as Elias did, and door-in-the-face starts with a request likely to be refused.",
+      "This fits Lila, but Elias was never turned down. He started with a small request and moved up to a larger one.",
+      "This fits Elias, but Lila's first request was the larger one, and it was refused."
+    ]
+  },
+  {
+    id: "q-conformity-1",
+    status: "draft",
+    term: "conformity",
+    ced: ["4.3.A.4"], groups: ["social-influence"],
+    difficulty: 4,
+    stem: "On a busy sidewalk, Dr. Contreras had groups of actors stop and stare up at an ordinary window. She didn't tell anyone else to look. The graph shows what percentage of the people walking by looked up too. Which conclusion is best supported?",
+    figure: {
+      type: "line",
+      title: "People who looked up at the window",
+      alt: "Line graph. The percentage who looked up was 4 with no actors, 10 with one, 24 with two, 40 with three, 50 with four, 53 with six, 54 with eight, and 54 with ten.",
+      x: { label: "Number of actors looking up", min: 0, max: 10, step: 2 },
+      y: { label: "Percentage who looked up", min: 0, max: 80, step: 20 },
+      series: [
+        { name: "People walking by", points: [[0, 4], [1, 10], [2, 24], [3, 40], [4, 50], [6, 53], [8, 54], [10, 54]] }
+      ]
+    },
+    choices: [
+      "Conformity rose by about the same amount with each added actor.",
+      "Obedience rose with the size of the group and then leveled off.",
+      "Conformity rose with the size of the group and then leveled off.",
+      "Obedience rose by about the same amount with each added actor."
+    ],
+    answer: 2,
+    choiceRefs: [null, "obedience", "conformity", "obedience"],
+    hint: "Decide what kind of influence this is, and then follow the line all the way to the right.",
+    explanation: "People copied what a group was doing without being told to. The line climbs steeply up to four actors and is nearly flat after that.",
+    feedback: [
+      "The first four actors raised the rate from 4% to 50%. The next six added only 4 more points.",
+      "The pattern is right, but obedience means following an authority's orders. No one told these people to look up.",
+      "Correct: people followed the group's example, and the rate climbed from 4% to 50% with four actors but reached only 54% with ten.",
+      "No one gave an order, so this isn't obedience. The line also flattens after four actors."
+    ]
+  },
+  {
+    id: "q-obedience-1",
+    status: "draft",
+    term: "obedience",
+    ced: ["4.3.A.5", "0.3"], groups: ["social-influence", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Cordero has an actor tell people on a sidewalk to pick up a paper cup. On some days, chosen at random, he wears a security guard's uniform, and on the others he wears jeans. More people pick up the cup when he is in uniform. Which choice correctly names the independent variable and the concept that the results show?",
+    choices: [
+      "The actor's clothing; conformity",
+      "Picking up the cup; obedience",
+      "Picking up the cup; conformity",
+      "The actor's clothing; obedience"
+    ],
+    answer: 3,
+    choiceRefs: ["conformity", null, "conformity", "obedience"],
+    hint: "First find what Dr. Cordero controls, and then ask why a uniform would make a difference.",
+    explanation: "Dr. Cordero sets what the actor wears and counts how many people pick up the cup. A uniform suggests authority, which made people more likely to do as they were told.",
+    feedback: [
+      "The variable is right, but conformity is matching a group. These people are following one person's order.",
+      "The concept is right, but picking up the cup is what Dr. Cordero measures, so it is the dependent variable.",
+      "Picking up the cup is the dependent variable, and there is no group whose behavior people are matching.",
+      "Correct: the clothing is what Dr. Cordero changes, and people more often follow an order from someone who seems to have authority."
+    ]
   }
 ];
