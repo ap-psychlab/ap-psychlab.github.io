@@ -17,7 +17,8 @@
    from the other (portals, closed). The leaves and the lining of the
    opening behind them are one mesh, slid and lit in its shader.
 
-   Its outside shows from the garden only past the south end of Motion (outside()): its dome is too low to show over Motion's roof.
+   Its outside shows from the garden only past the south end of Motion and its annex, or from high up over the annex's roof (outside()): its dome
+   is too low to show over Motion's.
    Where to change what: its size and distance, R and U; the dome's height, RISE; the door, DOOR, NOTES and PULSE; the stand, STAND. */
 (function () {
   'use strict';
@@ -46,15 +47,17 @@
   var outline = [circle, strip(180, R - 0.3, U - W.START, WAY.w / 2)];
   NOOKS.forEach(function (n) { outline.push(strip(n, R - 0.3, R + W.NOOK_D, W.NOOK_W / 2)); });
 
-  // The south end of Motion's hall and of its apse, walls included ([half its width, how far south]), and the room's outer corners: from
-  // the garden the room is in sight only if a line to one of them passes south of both
-  var ENDS = [[6.5, 36], [3, 39]], corners = [];
+  // The south end of Motion's hall, of its apse and of its annex, walls included ([half its width, how far south, and from how high up the
+  // room shows over it]), and the room's outer corners: from the garden the room is in sight only if a line to one of them passes south of
+  // all three, or over the annex
+  var NEXT = M.getRoom('motion-annex'), ENDS = [[6.5, 36, 9], [3, 39, 9]], corners = [];
+  if (NEXT) ENDS.push([W.NAVE + W.WALL, M.kit.wingEnds(NEXT, M.kit.annexEntry(NEXT).start).door, 8]);
   NOOKS.concat([0]).forEach(function (n) { corners.push(from(n, R + W.NOOK_D + W.WALL, -W.NOOK_W / 2 - W.WALL), from(n, R + W.NOOK_D + W.WALL, W.NOOK_W / 2 + W.WALL)); });
   function outside(eye) {
     if (eye.x > -ENDS[0][0] || eye.y > 9) return true;
     return corners.some(function (p) {
       var slope = (p[1] - eye.z) / (p[0] - eye.x);
-      return ENDS.every(function (e) { return eye.z + slope * (-e[0] - eye.x) > e[1] && eye.z + slope * (e[0] - eye.x) > e[1]; });
+      return ENDS.every(function (e) { return eye.y > e[2] || eye.z + slope * (-e[0] - eye.x) > e[1] && eye.z + slope * (e[0] - eye.x) > e[1]; });
     });
   }
 

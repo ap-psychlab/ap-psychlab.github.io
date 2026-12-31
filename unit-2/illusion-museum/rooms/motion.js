@@ -1,7 +1,7 @@
 /* Room: Wing 4, Motion (south). Registers with APPSYCH_MUSEUM (format: registry.js).
    Built with the wing kit (kit.js): the entry arch, one bay with a nook on each side, an open
    hall 12 × 12 m (walls 9 m high, a flat coffered ceiling, sconces and a hanging lamp over its
-   middle), the apse and its sealed doorway, 38.5 m from the centre. Roofed and lit by its lamps.
+   middle), the apse and its far doorway, 38.5 m from the centre, open to the annex (rooms/motion-annex.js: the train ride). Roofed and lit by its lamps.
    Sides as you walk in (south): your left is east. Bay 1: drifting shapes (left nook, exhibits/drifting-shapes.js) and
    lights in the dark (right nook, exhibits/point-light-walker.js). The open hall: the
    zoetrope in its middle, under the lamp, with the table of its twelve pictures by the west

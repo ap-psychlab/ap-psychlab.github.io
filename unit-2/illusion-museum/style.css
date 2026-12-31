@@ -152,6 +152,12 @@
      what's left over, the copy that's laid beside a thing, the Ebbinghaus figure's gray circles and orange ones, the side of the checkerboard's post; the board is the checker shadow's */
   --art-measure-paper: #F5EEDF; --art-measure-gray: #DEDEDE; --art-measure-ink: #2A2521; --art-measure-faint: #B9AA91; --art-measure-mark: #C4412B; --art-measure-copy: #3F7F9E;
   --art-measure-ring: #8D9AA6; --art-measure-circle: #E59A3C; --art-measure-post: #8F5638;
+  /* The train ride (exhibits/train-ride.js): the sky, the haze far things fade into, clouds and three rows of hills; the ground; the track; what stands
+     beside it; the plain cover, the driver's desk and the gauge */
+  --art-ride-sky: #6FAFD8; --art-ride-haze: #F3E7CF; --art-ride-cloud: #FFFDF7; --art-ride-hill-far: #A6BBCB; --art-ride-hill: #8FAEA8; --art-ride-hill-near: #86A682;
+  --art-ride-grass: #93B25F; --art-ride-grass-deep: #5F8543; --art-ride-wheat: #E0C06C; --art-ride-soil: #AD8259; --art-ride-gravel: #B3A797; --art-ride-sleeper: #5F4B3B; --art-ride-rail: #E3E7E8;
+  --art-ride-wood: #7B6048; --art-ride-leaf: #55813F; --art-ride-leaf-pale: #A5BF58; --art-ride-wall: #F3E6CD; --art-ride-roof: #BF583C;
+  --art-ride-cover: #211C1A; --art-ride-desk: #3B2D25; --art-ride-dial: #F9F2E3; --art-ride-ink: #2A2521; --art-ride-needle: #C4412B;
   /* Chasing lights (exhibits/chasing-lights.js): a lamp's glass unlit and lit, its holder, and its glow on the wall */
   --art-chase-glass: #5E4A36; --art-chase-lit: #FFF3D6; --art-chase-holder: #7A6248; --art-chase-glow: #FFC870;
   /* Spot the change (exhibits/change-blindness.js): the cabinet's wood, its back and the tone the middle shelf's back
@@ -657,6 +663,10 @@ main > .hint { margin-bottom: 0; }
 .measure-done { min-width: 116px; }
 .stack .view-controls > .measure-line { min-height: 2.6em; }
 .two .view-controls > .measure-line { flex: 1 1 220px; text-wrap: balance; }
+/* The train ride (exhibits/train-ride.js): a Start button as wide as Stop, the three choices in one row on a phone, and a line that keeps its height */
+.ride-go { min-width: 76px; }
+.stack .view-controls > .ride-cover button { padding-left: 9px; padding-right: 9px; }
+.stack .view-controls > .view-read.ride-line { min-height: 2.6em; }
 .view-key { font-size: .85rem; color: var(--text); }   /* a legend among an exhibit's controls (the blind spot's rays) */
 .view-read { font-size: .9rem; font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; }   /* an exhibit's own readout among its controls */
 .attn-num { min-width: 1.8em; text-align: center; font-size: 1.1rem; }   /* Count the doves: the number between its − and + */

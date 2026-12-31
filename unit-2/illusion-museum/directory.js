@@ -16,9 +16,8 @@
  * you're in filled with the accent, a "you are here" ring, a dot for each warp point (filled once
  * its room is visited) and the room names (hidden under 600px; the list carries them there; an
  * annex's is the one word "annex", and a room that gives a label shows that in place of its name; "annex" east and west of the rotunda sits below its floor and to the north-west above it,
- * since a wing's name there is longer than the wing and would run under it; the names' size
- * stops growing once the map is about 125 m across, LABEL_MAX). The
- * dots answer the mouse and touch only and aren't focusable: the list's Go buttons are the
+ * since a wing's name there is longer than the wing and would run under it; south of the rotunda it sits to the right of its
+ * floor; the names' size stops growing once the map is about 125 m across, LABEL_MAX). The dots answer the mouse and touch only and aren't focusable: the list's Go buttons are the
  * keyboard's way to every warp point. An "upper" room (the balcony) is drawn dashed, above.
  * The list: each room with a Go button per warp point ("You're here" for the room you're in), a
  * check once visited, and its exhibits beneath, checked once seen; a puzzle is labelled "puzzle"
@@ -89,16 +88,18 @@
       // an annex is named "annex" alone, its wing's name being beside it; east and west of the rotunda that name runs
       // along the same line, so there the word goes just below the annex's floor
       // (in the middle of the whole annex; off its floor, the word keeps the plain colour when you're there)
-      var annex = r.kind === 'annex', below = false;
+      var annex = r.kind === 'annex', below = false, beside = false;
       if (annex) {
         var all = [].concat.apply([], r.outline), ax = all.map(function (q) { return q[0]; }), az = all.map(function (q) { return q[1]; });
         cx = (Math.min.apply(null, ax) + Math.max.apply(null, ax)) / 2; cz = (Math.min.apply(null, az) + Math.max.apply(null, az)) / 2;
         var diagonal = cz < 0 && Math.abs(Math.abs(cx) - Math.abs(cz)) < 5;   // (the gallery's name fills the ground below that one)
         below = diagonal || Math.abs(cx) > Math.abs(cz);
+        beside = !below && cz > 0;   // (a short one: the word would cover it, and the dot)
+        if (beside) cx = Math.max.apply(null, ax) + fs * 0.4;
         if (diagonal) cz = Math.min.apply(null, az) - fs * 0.75;
         else if (below) cz = Math.max.apply(null, az) + fs * 0.75;
       }
-      var t = svg('text', { x: cx.toFixed(2), y: cz.toFixed(2), class: 'dir-label' + (r.here && !below ? ' here' : ''), 'font-size': fs.toFixed(2), 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
+      var t = svg('text', { x: cx.toFixed(2), y: cz.toFixed(2), class: 'dir-label' + (r.here && !below && !beside ? ' here' : ''), 'font-size': fs.toFixed(2), 'text-anchor': beside ? 'start' : 'middle', 'dominant-baseline': 'middle' });
       t.textContent = annex ? 'annex' : r.label || r.name;
       root.appendChild(t);
     });

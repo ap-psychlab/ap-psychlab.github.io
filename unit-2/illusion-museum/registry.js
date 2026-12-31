@@ -170,10 +170,10 @@
  *   Room ids so far (the hub's arches and doors name them; a door stays sealed until its room is
  *   registered): hub, balcony, depth, expectations, light-and-color, motion, gestalt-garden,
  *   attention, auditory, observation-deck (through the garden's gate); the annexes depth-annex,
- *   expectations-annex, light-and-color-annex and attention-annex (an annex is <its parent's id>-annex and comes 2
+ *   expectations-annex, light-and-color-annex, motion-annex and attention-annex (an annex is <its parent's id>-annex and comes 2
  *   after its parent in the directory); passages twisting-hall and spiral-stair; the side room painted-hall.
  *   Directory order: hub 0, balcony 10, spiral-stair 15, depth 20, depth-annex 22, twisting-hall 25,
- *   expectations 30, painted-hall 31, expectations-annex 32, light-and-color 40, light-and-color-annex 42, motion 50,
+ *   expectations 30, painted-hall 31, expectations-annex 32, light-and-color 40, light-and-color-annex 42, motion 50, motion-annex 52,
  *   gestalt-garden 60, observation-deck 62, attention 70, attention-annex 72, auditory 80 (passages and side rooms aren't listed, but their up() and carry() are
  *   asked in this order too: Expectations answers for its doorway before its annex does).
  *
