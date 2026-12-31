@@ -8217,7 +8217,7 @@ window.APPSYCH_QUESTIONS = [
     answer: 2,
     choiceRefs: ["multi-store-model", "levels-of-processing-model", "working-memory-model", "short-term-memory"],
     hint: "Compare each of the two extra tasks with doing nothing else, and ask why only one made a big difference.",
-    explanation: "Saying a word cut recall from 90% to 48%, but tracing a shape left it at 86%. The working memory model explains this: sounds and words are kept in one part, and images and locations in another.",
+    explanation: "Saying a word cut recall from 90% to 48%, but tracing a shape left it at 86%. People usually hold numbers by silently saying them, so talking gets in the way. The working memory model explains this: sounds and words are kept in one part, and images and locations in another.",
     feedback: [
       "This is part of the multi-store model. The study compares tasks done after the numbers were read, not the sensory stage.",
       "This is the main idea of the levels of processing model. No one in this study was asked to think about meaning.",
@@ -9153,17 +9153,17 @@ window.APPSYCH_QUESTIONS = [
     difficulty: 4,
     stem: "Dr. Vance teaches the meanings of 40 road signs to two groups, chosen at random. Group 1 uses an app and then picks each meaning from four choices. Group 2 uses a booklet and then writes each meaning on a blank line. Group 1 scores higher, so she concludes that the app teaches better. What is the main problem with her conclusion?",
     choices: [
-      "Only Group 1's test relied on recognition, which offers more cues than recall does.",
+      "Only Group 1's test relied on recognition, so the two groups' scores can't be compared fairly.",
       "Both tests relied on recall, so they can't show what people would recognize.",
       "Both tests relied on recognition, so they can't show what people could recall.",
-      "Only Group 2's test relied on recognition, which offers more cues than recall does."
+      "Only Group 2's test relied on recognition, so the two groups' scores can't be compared fairly."
     ],
     answer: 0,
     choiceRefs: ["recognition", "recall", "recognition", "recall"],
     hint: "Compare what each group had to do on its test, not just how it studied.",
     explanation: "The two groups differed in how they learned and in how they were tested. Because picking from choices is usually easier than writing answers from memory, the tests alone could explain the scores.",
     feedback: [
-      "Correct: Group 1 saw the right meaning among the choices. An easier test, not the app, could explain the higher scores.",
+      "Correct: Group 1 saw the right meaning among the choices, and those cues made its test easier. The test, not the app, could explain the higher scores.",
       "Only Group 2 had to come up with answers. Group 1 picked from choices, which is recognition.",
       "Only Group 1 had choices to pick from. Group 2 had to come up with each meaning, which is recall.",
       "This is backward. Writing an answer on a blank line is recall. Picking from choices is recognition."
@@ -9214,8 +9214,8 @@ window.APPSYCH_QUESTIONS = [
     hint: "Compare the two tall bars with the two short ones, and ask what each pair has in common.",
     explanation: "Neither place was better in general. Actors recalled about 80% of their lines when they were tested where they had learned them and only about 60% in the other place. Better recall in the place of learning is context-dependent memory.",
     feedback: [
-      "State-dependent memory is about being in the same physical or mental state, such as sleepy or alert. Here, only the places were changed.",
-      "Mood-congruent memory is recalling experiences that match your current mood. Nothing here shows that the actors' moods differed.",
+      "State-dependent memory is about being in the same physical state, such as tired or well rested. Here, only the places were changed.",
+      "Mood-congruent memory is recalling more easily when your mood matches the mood you were in when the memory formed. Nothing here shows that the actors' moods differed.",
       "Correct: recall was about 80% when the places matched (82% and 80%) and about 60% when they didn't (61% and 59%).",
       "The testing effect is better memory after practicing retrieval. Every actor was tested once, so it can't explain the differences between groups."
     ]
@@ -9225,21 +9225,21 @@ window.APPSYCH_QUESTIONS = [
     status: "draft",
     term: "mood-congruent-memory",
     ced: ["2.6.A.2", "0.3"], groups: ["memory", "experimental-design"],
-    difficulty: 3,
+    difficulty: 2,
     stem: "Dr. Winslow randomly assigns adults to watch either a sad movie scene or a cheerful one. Then each person writes about three events from their school years. Which result would best show mood-congruent memory?",
     choices: [
       "Both groups write mostly about their last year of school.",
-      "Both groups write more if they sit in an old classroom.",
+      "Both groups write more if they sit in one of their own old classrooms.",
       "Those who saw the sad scene write longer descriptions.",
       "Those who saw the sad scene write about sadder events."
     ],
     answer: 3,
     choiceRefs: [null, "context-dependent-memory", null, "mood-congruent-memory"],
     hint: "Think about what the movie scenes change, and what that should do to the memories that come up.",
-    explanation: "The scenes differ in the mood they create. Mood-congruent memory predicts that people will more easily recall events that match how they feel.",
+    explanation: "The scenes differ in the mood they create. Mood-congruent memory predicts that people will more easily recall events from times when they felt the same way.",
     feedback: [
       "This would be about when the events happened, not about how the person feels now.",
-      "Remembering more in a familiar place is context-dependent memory. It has to do with the setting, not mood.",
+      "Remembering more in the place where the memories were formed is context-dependent memory. It has to do with the setting, not mood.",
       "The length of a description doesn't show whether the memory matches the person's mood.",
       "Correct: the scene put them in a sad mood, and memories of sad times came to mind more easily."
     ]
@@ -9260,7 +9260,7 @@ window.APPSYCH_QUESTIONS = [
       "Correct: her body was working hard when she learned the names, and being in that condition again helped her recall them.",
       "Procedural memory is for skills, such as how to pedal. She is recalling the names of stars.",
       "Context-dependent memory is about the place. She was on the same bike in the same room both times, so the place can't explain it.",
-      "Mood-congruent memory is about feelings, such as recalling sad events when sad. What changed here was how hard her body was working."
+      "Mood-congruent memory is about feelings, such as recalling sad times more easily when sad. What changed here was how hard her body was working."
     ]
   },
   {
@@ -9366,7 +9366,7 @@ window.APPSYCH_QUESTIONS = [
     answer: 1,
     choiceRefs: ["retroactive-interference", "proactive-interference", "encoding-failure", "state-dependent-memory"],
     hint: "Decide which part she learned first and which one she is having trouble remembering.",
-    explanation: "The old part was learned years before the new one, and the new one is what she can't recall. When earlier learning disrupts later learning, it is proactive interference.",
+    explanation: "The old part was learned years before the new one, and the new one is what she can't recall. When earlier learning makes something learned later harder to recall, it is proactive interference.",
     feedback: [
       "This would be the reverse: learning the new part would make her forget the old one. She remembers the old one easily.",
       "Correct: what she learned first, the old part, is getting in the way of what she learned later.",
@@ -9517,7 +9517,7 @@ window.APPSYCH_QUESTIONS = [
     explanation: "Reggie began unsure, no one suggested an answer, and the ride never happened. The only thing that changed was how often he had pictured it.",
     feedback: [
       "Correct: picturing the ride night after night made it feel more and more like something that had really happened.",
-      "This is recalling experiences that match a current mood. The example says nothing about how he felt.",
+      "This is recalling something more easily because your mood matches the mood you were in back then. The example says nothing about how he felt.",
       "This would mean that misleading information had changed his memory of a real event. No one told him anything, and there was no ride.",
       "Repression is a proposed way of keeping upsetting memories out of awareness. He gained a memory; he didn't lose one."
     ]
