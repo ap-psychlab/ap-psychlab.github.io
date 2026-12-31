@@ -10,8 +10,8 @@
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
    Where to change what: which keys reach the game, GAME_KEYS; which reach an exhibit, the
-   keydown handler after typing() and onButton(); the joystick's reach, JOY_R; drag speeds, the
-   pointermove handler. */
+   keydown handler after typing() and onButton(); the joystick's reach, JOY_R; drag speeds, CAM.mouseTurn and touchTurn
+   (engine/controller.js), and in a view the pointermove handler. */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E, M) {
   'use strict';
   var $ = E.$, CAM = E.CAM, DEV = E.DEV, act = E.act, callHook = E.callHook, cam = E.cam,
@@ -55,6 +55,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
     if (!E.free && !e.repeat) {
       if (e.code === 'KeyF') { E.talk(); e.preventDefault(); return; }
       if (e.code === 'KeyT') { E.warpKey(); e.preventDefault(); return; }
+      if (e.code === 'KeyQ') { E.behind(); e.preventDefault(); return; }   // the camera behind her
       if (e.code === 'KeyN') { E.nightKey(); e.preventDefault(); return; }
     }
     if (E.bubbleOpen) return;
@@ -125,7 +126,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
     if (!l) return;
     var ddx = e.clientX - l.x, ddy = e.clientY - l.y;
     l.x = e.clientX; l.y = e.clientY;
-    var s = e.pointerType === 'touch' ? 0.007 : 0.005;
+    var s = e.pointerType === 'touch' ? 0.007 : 0.005;   // radians a pixel (a view, the free camera)
     if (E.free) {   // drag right to turn right, down to look down
       E.view.yaw += ddx * s; E.view.pitch = Math.max(-E.PITCH_MAX, Math.min(E.PITCH_MAX, E.view.pitch - ddy * s));
       return;
@@ -138,6 +139,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
       return;
     }
     if (E.mode !== 'walk') return;
+    s = (e.pointerType === 'touch' ? CAM.touchTurn : CAM.mouseTurn) * E.D2R / Math.max(320, canvas.clientWidth);   // the same turn for a drag across the picture, whatever its size
     cam.yaw -= ddx * s; cam.pitch = Math.max(-0.35, Math.min(1.2, cam.pitch + ddy * s)); cam.lastManual = E.clock;
   });
   // what a mouse is over in an exhibit that asks (its hover hook); a finger is never over anything

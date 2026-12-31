@@ -5,7 +5,8 @@
    heading in the character's own frame (headingFor(): rolled in an upside-down room); the keys, joystick and
    drags held now (keys, joy, looks: input.js fills them; letGo() clears them); passages that
    carry you (carry(), ROOM carry); a bump that throws her back (bump(), BUMP); one physics step (stepController(): "up", the wish to move,
-   walls, floor, the fox's trail); the follow camera (stepCamera(), never in a wall: it feels the
+   walls, floor, the fox's trail); the follow camera (stepCamera(): it trails her a little (trail()), turns by hand (turnByKeys()), aside where a wall would bring it in (turnAside())
+   and behind her when asked (behind()), and is never in a wall: it feels the
    walls round it and those she is coming to, and draws in before they are in the way (roomBehind()), sliding
    to the roomiest nearby angle in tight spaces; followTarget(), its pose with no easing). Owns
    clock (game seconds). While she is in the second place (engine/place.js), she walks on its own floor
@@ -17,7 +18,7 @@
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
    Where to change what: speeds and the camera, MOVE and CAM; the body, BODY; how the camera
    chooses an angle in tight spaces, CANDS and followPose(); how early and how fast it comes in for a wall, FAN,
-   AHEAD and WALLS; how it comes round behind her, CAM.turning (stepCamera(), comeRound()); turning toward where
+   AHEAD and WALLS; how it turns and trails her, CAM's own numbers; turning toward where
    you walk, stepController() and courseYaw(). */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', function (E, M) {
   'use strict';
@@ -25,14 +26,16 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     canvas = E.canvas, pal = E.pal, roomAt = E.roomAt, scene = E.scene, upAt = E.upAt,
     world = E.world;
   E.followTarget = followTarget; E.frameAxes = frameAxes; E.headingFor = headingFor; E.goToStart = goToStart; E.letGo = letGo;
-  E.bump = bump; E.placeAt = placeAt; E.stepCamera = stepCamera; E.stepController = stepController;
+  E.bump = bump; E.placeAt = placeAt; E.stepCamera = stepCamera; E.stepController = stepController; E.behind = behind;
 
   // the character and the camera
-  var MOVE = { walk: 1.9, run: 5.2 };                 // m/s; running is the default, Shift walks
-  var CAM = { dist: 5.0, height: 1.55, pitch: 16, fov: 55, zoomMin: 0.45, zoomMax: 1.7, hideBelow: 0.7, followAfter: 1.2,
-    walls: 'early', turning: 'camera', turnMost: 90, turnTime: 0.5 };
-    // walls: 'early' (it draws in before a wall is in the way) or 'late' (at once, when one is); turning, what the direction keys are measured from:
-    // 'camera' (on every frame) or 'course' (courseYaw()), with the camera's top turning speed (degrees a second) and the seconds it takes to start and stop
+  var MOVE = { walk: 1.9, usual: 4.16, run: 5.2 };    // m/s: Shift runs; a stick goes from under walk to run
+  var CAM = { dist: 6.0, height: 1.55, pitch: 16, fov: 55, zoomMin: 0.375, zoomMax: 1.417, hideBelow: 0.7, followAfter: 1.2,
+    keyTurn: 80, keyEase: 0.25,          // the arrow keys: degrees a second, and the seconds they take to get there and to stop
+    mouseTurn: 180, touchTurn: 150,      // a drag as wide as the picture: degrees
+    lag: 0.2, buffer: 0.3,               // how it trails her: seconds behind, and the m she can move before it follows
+    wallTurn: 60,                        // degrees a second at most that it turns aside by itself where a wall would bring it in (0: it doesn't)
+    stickFollow: true };                 // with the touch stick it comes round behind her by itself, followAfter seconds after the player last turned it
   var SPOT_DIST = 5;                                  // a find-the-spot puzzle's camera distance: its picture closes there, whatever CAM.dist is
   var BODY = { radius: 0.3, spheres: [0.65, 1.35], stepUp: 0.45, snap: 0.4, gravity: 20 };
 
@@ -121,20 +124,20 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     if (keys.has('KeyA')) x -= 1;
     var m = Math.hypot(x, y);
     if (m > 1) { x /= m; y /= m; m = 1; }
-    var run = !(keys.has('ShiftLeft') || keys.has('ShiftRight'));
+    var run = keys.has('ShiftLeft') || keys.has('ShiftRight');
     if (joy.active) { x = joy.x; y = joy.y; m = Math.min(1, Math.hypot(x, y)); run = m > 0.8; }
     return { x: x, y: y, m: m, run: run };
   }
 
-  /* The yaw the keys or the stick are measured from. CAM.turning 'camera': the camera's, on every frame. 'course': the camera's when the
-     direction was given, kept while it's held, so she keeps her course as the camera comes round behind her; a new key, or the
-     stick moved clearly (COURSE), is measured from the camera as it is then. Turning the camera by hand turns her with it */
-  var COURSE = 0.44, way = { on: false, yaw: 0, dir: 0, cam: 0 };   // cam: the camera's yaw after its last turn of its own
+  /* The yaw the keys or the stick are measured from: the camera's when the direction was given, kept while it's held, so she keeps
+     her course when the camera turns by itself. A new key, or the stick moved clearly (COURSE), is measured from the camera as it is
+     then, and turning the camera by hand turns her with it. While the camera follows the stick (CAM.stickFollow) it's the camera's on every frame */
+  var COURSE = 0.44, way = { on: false, yaw: 0, dir: 0, cam: 0, since: 0 };   // cam: the camera's yaw after its last turn of its own
   function courseYaw(inp) {
     var by = cam.yaw - way.cam; way.cam = cam.yaw;
-    if (CAM.turning !== 'course' || inp.m < (joy.active ? 0.2 : 0.05)) { way.on = false; return cam.yaw; }
+    if (inp.m < (joy.active ? 0.2 : 0.05) || (joy.active && CAM.stickFollow)) { way.on = false; return cam.yaw; }
     var dir = Math.atan2(-inp.x, inp.y), d = dir - way.dir; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
-    if (!way.on || d > (joy.active ? COURSE : 0.01)) { way.on = true; way.yaw = cam.yaw; way.dir = dir; }
+    if (!way.on || d > (joy.active ? COURSE : 0.01)) { way.on = true; way.yaw = cam.yaw; way.dir = dir; way.since = E.clock; }
     else way.yaw += by;
     return way.yaw;
   }
@@ -190,7 +193,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     _wish.set(0, 0, 0).addScaledVector(_fwd, inp.y).addScaledVector(_right, inp.x);
     _wish.addScaledVector(up, -_wish.dot(up));
     var wl = _wish.length();
-    var target = inp.m < 0.05 ? 0 : (joy.active ? THREE.MathUtils.lerp(MOVE.walk * 0.6, MOVE.run, Math.min(1, Math.max(0, (inp.m - 0.2) / 0.6))) : (inp.run ? MOVE.run : MOVE.walk));
+    var target = inp.m < 0.05 ? 0 : (joy.active ? THREE.MathUtils.lerp(MOVE.walk * 0.6, MOVE.run, Math.min(1, Math.max(0, (inp.m - 0.2) / 0.6))) : (inp.run ? MOVE.run : MOVE.usual));
     if (wl > 1e-4) _wish.multiplyScalar(target / wl);
     ctl.vel.addScaledVector(up, -ctl.vel.dot(up));
     ctl.vel.lerp(_wish, 1 - Math.exp(-dt * (ctl.grounded ? 10 : 2)));   // speed eases in and out
@@ -237,7 +240,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
   // how far the camera can go from p in direction (yaw, pitch) before it would enter a wall
   function clearFrom(p, yaw, pitch, maxD, step, out) {
     out.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).applyQuaternion(ctl.frameQ);
-    for (var s = 0.25; s <= maxD; s += step) { _cp.copy(p).addScaledVector(out, s); if (E.place.inside(p, _cp, 0.22)) return Math.max(0.3, s - step * 1.5); }
+    for (var s = 0.25, out1 = false; s <= maxD; s += step) {
+      _cp.copy(p).addScaledVector(out, s);
+      if (!E.place.inside(p, _cp, 0.22)) out1 = true;
+      else if (out1 || s > 0.8) return Math.max(0.3, s - step * 1.5);   // (the point it starts from can be crossing the end of a wall: trailing())
+    }
     return maxD;
   }
   function clearance(yaw, pitch, maxD, step, out) { return clearFrom(_pv, yaw, pitch, maxD, step, out); }
@@ -297,8 +304,47 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
   var aim = [0, 0];   // the angle asked for: cam's yaw and pitch, turned a little to follow her through an opening (engine/place.js, steer())
   var CANDS = [[0, 0], [0, 0.35], [0.35, 0.15], [-0.35, 0.15], [0.7, 0.3], [-0.7, 0.3], [0, 0.75], [1.1, 0.35], [-1.1, 0.35]];
   function score(c, want) { return clearance(aim[0] + c[0], Math.min(1.3, aim[1] + c[1]), want, 0.15, _co) - 0.45 * (Math.abs(c[0]) + Math.abs(c[1])); }
+  /* The point the camera looks at and turns round trails her head: it follows CAM.lag seconds behind, once she is more than CAM.buffer
+     from it, along the ground only, and slides along walls as she does. Kept as metres from her in her own frame, so whatever carries
+     her carries it too. It trails less the nearer the camera has come in, or with something between it and her, and is exactly at her head where the camera's place matters (calm()) */
+  var back = { x: 0, z: 0, vx: [0], vz: [0], room: 0, k: 0, ax: 0, az: 0, hid: false, at: new V3() }, FAR = 1.6, _bd = new V3(), _bq = new Q();   // room: the buffer now; k: how much it counts; ax, az: where it is, which goes from one side of a wall to the other in a few steps; hid: something stood between her and the camera in the last frame; FAR: m from her at most
+  function trailing(dt, still) {
+    if (still) { back.x = back.z = back.vx[0] = back.vz[0] = back.k = back.room = back.ax = back.az = 0; back.hid = false; back.at.copy(ctl.vis); return; }
+    _bd.subVectors(ctl.vis, back.at); back.at.copy(ctl.vis);
+    if (_bd.lengthSq() > 0.36) _bd.copy(ctl.vel).multiplyScalar(dt);   // (carried somewhere: only what she walked counts)
+    _bd.applyQuaternion(_bq.copy(ctl.frameQ).invert());
+    back.ax -= _bd.x; back.az -= _bd.z;
+    var c = calm(), near = back.hid ? 0 : c * Math.max(0, Math.min(1, (cam.cur - 0.7) / 2)), lag = CAM.lag * (0.4 + 0.6 * near);
+    back.room += ((E.clock - cam.lastManual < 0.1 ? 0 : CAM.buffer * near) - back.room) * (1 - Math.exp(-dt * 5));   // (turned by hand, it turns round her)
+    var x = back.x - _bd.x, z = back.z - _bd.z, far = Math.hypot(x, z), in1 = far > back.room ? back.room / far : 1;
+    if (lag > 0.02) { x = damp(x, x * in1, back.vx, 0, lag, 40, dt); z = damp(z, z * in1, back.vz, 0, lag, 40, dt); }
+    else { x *= in1; z *= in1; }
+    far = Math.hypot(x, z); if (far > FAR) { x *= FAR / far; z *= FAR / far; }
+    _bd.set(x, 0, z).applyQuaternion(ctl.frameQ).add(_pv); _as.set(0, 0, 0);
+    if (E.place.world().push(_bd, 0.3, _as)) { _as.applyQuaternion(_bq); x += _as.x; z += _as.z; }
+    back.x = x; back.z = z;
+    back.k = Math.min(c, back.k + (c - back.k) * (1 - Math.exp(-dt * 5)));
+    x = x * back.k - back.ax; z = z * back.k - back.az; far = Math.hypot(x, z);
+    var most = (ctl.speed + 5) * dt, go = far > most && c >= 1 ? most / far : 1;
+    back.ax += x * go; back.az += z * go;
+    if (back.k > 0) _pv.add(_bd.set(back.ax, 0, back.az).applyQuaternion(ctl.frameQ));
+  }
+  // whether something stands between her head and the camera, at p
+  function hidden(p) {
+    _ah.copy(ctl.vis).addScaledVector(ctl.upS, CAM.height); _co.subVectors(p, _ah); var L = _co.length(); if (L < 0.8 || E.place.on) return false;
+    _co.divideScalar(L);
+    for (var s = 0.3; s < L - 0.2; s += 0.2) { _cp.copy(_ah).addScaledVector(_co, s); if (E.place.inside(_ah, _cp, 0.05)) return true; }
+    return false;
+  }
+  // 0 where the camera must be exactly where it's asked for (where a find-the-spot puzzle is solved from, at the opening to the second place) to 1 well away
+  function calm() {
+    var k = E.place.apart(ctl.vis), s = E.shows || [];
+    if (E.place.here == null) for (var i = 0; i < s.length && k > 0; i++) if (s[i].spot) k = Math.min(k, (ctl.vis.distanceTo(s[i].ring) - 1.5) / 3);
+    return Math.max(0, k);
+  }
   function followPose(dt, outPos, outLook) {
     _pv.copy(ctl.vis).addScaledVector(ctl.upS, CAM.height);
+    trailing(dt, !(dt > 0) || cam.settle || cam.cur > 20);
     E.place.steer(_pv, cam, dt); aim[0] = cam.yaw + E.place.turn; aim[1] = cam.pitch + E.place.tilt;
     var want = Math.min(cam.dist, 2.8), still = !(dt > 0) || cam.settle || cam.cur > 20;   // still: just placed, or asked where it would rest
     var base = clearance(aim[0], aim[1], cam.dist, 0.15, _co);
@@ -311,44 +357,89 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     // just placed (a warp, a skip): the camera starts at the angle it would glide to. (Gliding there from close behind her
     // would be a zoom in, then a swing out and to one side, wherever there's a wall behind her)
     if (cam.settle) { cam.oy = cam.tgt[0]; cam.op = cam.tgt[1]; cam.settle = false; }
-    var late = CAM.walls === 'late', k = dt > 0 ? 1 - Math.exp(-dt * 2.2) : 1;
-    if (late || still) { cam.oy += (cam.tgt[0] - cam.oy) * k; cam.op += (cam.tgt[1] - cam.op) * k; vel[1] = vel[2] = 0; }
+    if (still) { cam.oy = cam.tgt[0]; cam.op = cam.tgt[1]; vel[1] = vel[2] = 0; }
     else { cam.oy = damp(cam.oy, cam.tgt[0], vel, 1, WALLS.turn, WALLS.turnMost, dt); cam.op = damp(cam.op, cam.tgt[1], vel, 2, WALLS.turn, WALLS.turnMost, dt); }
     var yaw = aim[0] + cam.oy, pitch = Math.min(1.3, aim[1] + cam.op), hit;
-    if (late) {
-      hit = clearance(yaw, pitch, cam.dist, 0.08, _off);
-      cam.cur = hit < cam.cur ? hit : cam.cur + (hit - cam.cur) * (1 - Math.exp(-dt * 2.5));   // in at once, out gently
-      yaw0 = null;
-    } else {
-      var q = quiet(yaw, pitch);
-      felt = still ? q : felt + (q - felt) * (1 - Math.exp(-dt * 6));
-      if (still || yaw0 == null) rate = vel[0] = held = 0;
-      else { var d = yaw - yaw0; d = Math.atan2(Math.sin(d), Math.cos(d)); rate += (Math.max(-4, Math.min(4, d / dt)) - rate) * (1 - Math.exp(-dt * 14)); }
-      yaw0 = yaw;
-      hit = roomBehind(yaw, pitch, cam.dist, felt, !still && !E.place.on);
-      if (still) cam.cur = hit;
-      else {
-        if (hit < cam.cur - 0.02) held = WALLS.hold; else held = Math.max(0, held - dt);
-        if (hit < cam.cur || held === 0) cam.cur = damp(cam.cur, hit, vel, 0, hit < cam.cur ? WALLS.in : WALLS.out, open < cam.cur ? WALLS.most : WALLS.early, dt); else vel[0] = 0;
-        // the camera itself is never in stone: there it comes in at once, to the near side of what it is in
-        for (var n = 0; cam.cur > 0.3 && n < 200; n++) { _cp.copy(_pv).addScaledVector(_off, cam.cur); if (!E.place.inside(_pv, _cp, 0.22)) break; cam.cur = Math.max(0.3, cam.cur - 0.05); vel[0] = Math.min(0, vel[0]); }
-      }
-      _off.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).applyQuaternion(ctl.frameQ);
+    var q = quiet(yaw, pitch);
+    felt = still ? q : felt + (q - felt) * (1 - Math.exp(-dt * 6));
+    if (still || yaw0 == null) rate = vel[0] = held = 0;
+    else { var d = yaw - yaw0; d = Math.atan2(Math.sin(d), Math.cos(d)); rate += (Math.max(-4, Math.min(4, d / dt)) - rate) * (1 - Math.exp(-dt * 14)); }
+    yaw0 = yaw;
+    hit = roomBehind(yaw, pitch, cam.dist, felt, !still && !E.place.on);
+    if (still) cam.cur = hit;
+    else {
+      if (hit < cam.cur - 0.02) held = WALLS.hold; else held = Math.max(0, held - dt);
+      if (hit < cam.cur || held === 0) cam.cur = damp(cam.cur, hit, vel, 0, hit < cam.cur ? WALLS.in : WALLS.out, open < cam.cur ? WALLS.most : WALLS.early, dt); else vel[0] = 0;
+      // the camera itself is never in stone: there it comes in at once, to the near side of what it is in
+      for (var n = 0; cam.cur > 0.12 && n < 200; n++) { _cp.copy(_pv).addScaledVector(_off, cam.cur); if (!E.place.inside(_pv, _cp, 0.22)) break; cam.cur = Math.max(0.12, cam.cur - 0.05); vel[0] = Math.min(0, vel[0]); }
     }
+    _off.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).applyQuaternion(ctl.frameQ);
     outPos.copy(_pv).addScaledVector(_off, cam.cur);
+    if (!still) back.hid = hidden(outPos);
     outLook.copy(_pv);
   }
-  // the camera coming round behind her, d radians away: it starts and stops gently (CAM.turnTime) and has a top speed (CAM.turnMost,
-  // degrees a second at a run). Under reduced motion it turns no faster than with CAM.turning 'camera', and leaves alone what that leaves alone
-  var turnV = [0];
-  function comeRound(d, idle, dt) {
+  // turned with the left and right arrow keys: it gets up to CAM.keyTurn and stops again in CAM.keyEase seconds
+  var keyV = 0;
+  function turnByKeys(dt) {
+    var to = 0, most = CAM.keyTurn * D2R, by = CAM.keyEase > 0.02 ? most * dt / CAM.keyEase : 9;
+    if (E.walking() && keys.has('ArrowLeft')) to += most;
+    if (E.walking() && keys.has('ArrowRight')) to -= most;
+    keyV = E.walking() ? keyV + Math.max(-by, Math.min(by, to - keyV)) : 0;
+    if (Math.abs(keyV) < 1e-6) { keyV = 0; return; }
+    cam.yaw += keyV * dt; cam.lastManual = E.clock;
+  }
+  // behind her, looking where she looks (Q): on its way until it's there or the player turns it
+  var going = null, goV = [0, 0];
+  function behind() {
+    if (!E.walking()) return;
+    if (E.reducedMotion()) { cam.yaw = ctl.heading; cam.pitch = CAM.pitch * D2R; way.cam = cam.yaw; cam.lastManual = E.clock; return; }
+    going = E.clock; goV[0] = goV[1] = 0;
+  }
+  function wrap(d) { return Math.atan2(Math.sin(d), Math.cos(d)); }
+  function goBehind(dt) {
+    if (going == null || !(dt > 0)) return;
+    if (cam.lastManual > going || !E.walking()) { going = null; return; }
+    var d = wrap(ctl.heading - cam.yaw);
+    cam.yaw += damp(0, d, goV, 0, 0.3, 7, dt); cam.pitch = damp(cam.pitch, CAM.pitch * D2R, goV, 1, 0.3, 3, dt);
+    way.cam = cam.yaw;
+    if (Math.abs(d) < 0.01) { going = null; cam.lastManual = E.clock; }
+  }
+  /* Where a wall is about to bring the camera in and there is more room to one side, it turns that way, slowly, while she walks. It leaves
+     off once there's room, never turns while the player does or for CAM.followAfter seconds after, and not at all under reduced motion.
+     ASIDE: ahead, the seconds it looks ahead; from and to, the share of its distance under which it starts and over which it stops;
+     gain, the m it must win; each, the m a radian of turning costs; back, the m more it must win to turn back within keep seconds; tries, the turns it weighs (radians) */
+  var ASIDE = { ahead: 0.7, from: 0.8, to: 0.95, gain: 0.7, each: 0.9, back: 2, keep: 1.5, tries: [0.26, 0.52, 0.79, 1.05], time: 0.6 };
+  var aside = { goal: null, v: [0], wait: 0, side: 0, when: -9 }, _hd1 = new V3(), _hd2 = new V3();
+  function roomAlong(yaw) {
+    var pitch = Math.min(1.3, cam.pitch), a = clearFrom(_hd1, yaw, pitch, cam.dist, 0.2, _co);
+    return a < 1 ? a : Math.min(a, clearFrom(_hd2, yaw, pitch, a, 0.2, _co));
+  }
+  function weigh() {
+    var i, s, c, best = null, bestS, c0, dir = aside.goal == null ? 0 : wrap(aside.goal - cam.yaw) > 0 ? 1 : -1, last = E.clock - aside.when < ASIDE.keep && aside.when > way.since ? aside.side : 0, to = wrap(ctl.heading - cam.yaw);
+    _hd1.copy(ctl.vis).addScaledVector(ctl.upS, CAM.height); _hd2.copy(_hd1);
+    for (i = 0; i < 2; i++) {
+      _hd2.addScaledVector(ctl.vel, ASIDE.ahead / 2);
+      _ap.copy(_hd2).addScaledVector(ctl.upS, 0.9 - CAM.height); _as.set(0, 0, 0);
+      if (E.place.world().push(_ap, BODY.radius, _as)) { _as.addScaledVector(ctl.upS, -_as.dot(ctl.upS)); _hd2.add(_as); }
+    }
+    c0 = roomAlong(cam.yaw);
+    if (c0 >= cam.dist * (dir ? ASIDE.to : ASIDE.from)) { aside.goal = null; return; }
+    bestS = c0 + ASIDE.gain;
+    for (s = -1; s <= 1; s += 2) for (i = 0; i < ASIDE.tries.length; i++) {
+      c = roomAlong(cam.yaw + s * ASIDE.tries[i]) - ASIDE.each * ASIDE.tries[i] + (to * s > 0.2 ? 0.5 : 0) - (last === -s ? ASIDE.back : 0);   // (rather to behind her, and not back the way it has just come while she keeps on)
+      if (c > bestS) { bestS = c; best = s * ASIDE.tries[i]; }
+    }
+    aside.goal = best == null ? null : cam.yaw + best;
+    if (best != null) { aside.side = best > 0 ? 1 : -1; aside.when = E.clock; }
+  }
+  function turnAside(dt) {
     if (!(dt > 0)) return;
-    if (idle < dt * 1.5) { turnV[0] = 0; return; }   // the player is turning it
-    var on = ctl.speed > 0.5 && idle > CAM.followAfter, pace = Math.min(1.5, ctl.speed / MOVE.run), most = CAM.turnMost * D2R * pace;
-    if (E.reducedMotion()) { if (Math.abs(d) >= 2.3) on = false; most = Math.min(most, 1.1 * Math.abs(d) * pace); }
-    if (Math.abs(d) > 2.6 && turnV[0] && (d > 0) !== (turnV[0] > 0)) d += d > 0 ? -2 * Math.PI : 2 * Math.PI;   // (right behind her: the way it's already going)
-    if (on && most > 1e-4) cam.yaw += damp(0, d, turnV, 0, CAM.turnTime, most, dt);
-    else { turnV[0] *= Math.exp(-dt * 8); if (Math.abs(turnV[0]) < 1e-3 || ctl.speed < 0.05) turnV[0] = 0; cam.yaw += turnV[0] * dt; }
+    var idle = E.clock - cam.lastManual, k = CAM.wallTurn > 0 && ctl.speed > 0.5 && idle > CAM.followAfter && going == null && !(joy.active && CAM.stickFollow) && !E.reducedMotion() ? calm() : 0;
+    if (idle < dt * 1.5) { aside.v[0] = 0; aside.goal = null; return; }   // the player is turning it
+    if (k < 0.5) aside.goal = null;
+    else if ((aside.wait -= dt) <= 0) { aside.wait = 0.06; weigh(); }
+    if (aside.goal != null) cam.yaw = damp(cam.yaw, aside.goal, aside.v, 0, ASIDE.time, CAM.wallTurn * D2R, dt);
+    else if (aside.v[0]) { aside.v[0] *= Math.exp(-dt * 6); if (Math.abs(aside.v[0]) < 1e-3) aside.v[0] = 0; cam.yaw += aside.v[0] * dt; }
     way.cam = cam.yaw;
   }
   // the distance asked for: near the place a find-the-spot puzzle is solved from it eases to SPOT_DIST
@@ -359,14 +450,12 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     return (SPOT_DIST + (CAM.dist - SPOT_DIST) * k) * cam.zoom;
   }
   function stepCamera(dt) {
-    var turn = 0;
-    if (E.walking() && keys.has('ArrowLeft')) turn += 1;
-    if (E.walking() && keys.has('ArrowRight')) turn -= 1;
-    if (turn) { cam.yaw += turn * 2.2 * dt; cam.lastManual = E.clock; }
-    // swing in behind the character while it walks, unless the player turned the camera lately
-    var idle = E.clock - cam.lastManual, d = ctl.heading - cam.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-    if (CAM.turning === 'course') comeRound(d, idle, dt);
-    else if (ctl.speed > 0.5 && idle > CAM.followAfter && Math.abs(d) < 2.3) cam.yaw += d * (1 - Math.exp(-dt * 1.1 * ctl.speed / MOVE.run));
+    turnByKeys(dt); goBehind(dt);
+    if (joy.active && CAM.stickFollow) {   // it swings in behind her as she walks, unless the player turned it lately
+      var d = wrap(ctl.heading - cam.yaw);
+      if (ctl.speed > 0.5 && E.clock - cam.lastManual > CAM.followAfter && Math.abs(d) < 2.3) cam.yaw += d * (1 - Math.exp(-dt * 1.1 * ctl.speed / MOVE.run));
+    }
+    turnAside(dt);
     cam.dist = distNow();
     followPose(dt, cam.pos, cam.look);
     E.place.looked(cam.look, cam.pos);

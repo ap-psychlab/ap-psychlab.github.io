@@ -10,7 +10,7 @@
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
-   Also her speed and the follow camera's ways, to try (tuneKey()).
+   Also a panel for trying her speeds and the follow camera's numbers (TUNE, tune(), buildPanel(), tuneKey()).
    Where to change what: a new test hook, window.__museum below (and script.js's header); the readout's lines, readout(). */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M) {
   'use strict';
@@ -33,25 +33,55 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
   var SLOW = [1, 0.25, 0.1];
   function cycleSlow() { E.slow = SLOW[(SLOW.indexOf(E.slow) + 1) % SLOW.length]; return E.slow; }
 
-  /* ---------- ?dev: her speed and the follow camera, to try (engine/controller.js, MOVE and CAM; a reload puts them back) ----------
-     tuneKey(code, shift): [ ] running speed by 5% (Shift: walking); K the camera near walls (early or late); J how it
-     comes round behind her (camera, as players have it, or course); , . its top turning speed (course); ; ' how far back it starts */
-  var MOVE = E.MOVE, CAM = E.CAM, USUAL = { run: MOVE.run, walk: MOVE.walk };
-  function pace(which, share) { MOVE[which] = USUAL[which] * Math.max(0.3, Math.min(2, Math.round(share * 100) / 100)); return MOVE[which]; }
-  function share(which) { return MOVE[which] / USUAL[which]; }
+  /* ---------- ?dev: her speeds and the follow camera, to try (engine/controller.js, MOVE and CAM; a reload puts them back) ----------
+     A panel of sliders (the Tune button), with the values as text to copy. Keys: [ ] her usual speed (Shift: the run), ; ' how far
+     back the camera starts, K whether it turns aside for walls */
+  var MOVE = E.MOVE, CAM = E.CAM;
+  var TUNE = [   // name, where it lives, label, least, most, step, unit
+    ['usual', MOVE, 'Usual speed', 2, 7, 0.05, 'm/s'], ['run', MOVE, 'Run (Shift, full stick)', 2, 8, 0.05, 'm/s'], ['dist', CAM, 'Camera distance', 3, 8, 0.25, 'm'],
+    ['keyTurn', CAM, 'Arrow keys turn', 20, 200, 5, '°/s'], ['keyEase', CAM, 'Arrow keys ease', 0, 0.8, 0.05, 's'],
+    ['mouseTurn', CAM, 'Mouse drag across', 40, 500, 10, '°'], ['touchTurn', CAM, 'Finger drag across', 40, 500, 10, '°'],
+    ['lag', CAM, 'Catch-up', 0, 0.8, 0.02, 's'], ['buffer', CAM, 'Buffer', 0, 1.5, 0.05, 'm'], ['wallTurn', CAM, 'Turn aside for walls', 0, 150, 5, '°/s'], ['stickFollow', CAM, 'Touch stick: turns by itself']
+  ];
+  TUNE.forEach(function (t) { t.usual = t[1][t[0]]; });
+  function tune(o) {
+    var out = {};
+    TUNE.forEach(function (t) { if (o === false) t[1][t[0]] = t.usual; else if (o && o[t[0]] != null) t[1][t[0]] = o[t[0]]; out[t[0]] = t[1][t[0]]; });
+    if (E.readoutOn && E.ready) readout();
+    if (panel) panel.show();
+    return out;
+  }
   function tuneKey(code, shift) {
-    var which = shift ? 'walk' : 'run';
-    if (code === 'BracketLeft') pace(which, share(which) - 0.05);
-    else if (code === 'BracketRight') pace(which, share(which) + 0.05);
-    else if (code === 'KeyK') CAM.walls = CAM.walls === 'late' ? 'early' : 'late';
-    else if (code === 'KeyJ') CAM.turning = CAM.turning === 'course' ? 'camera' : 'course';
-    else if (code === 'Comma') CAM.turnMost = Math.max(20, CAM.turnMost - 10);
-    else if (code === 'Period') CAM.turnMost = Math.min(240, CAM.turnMost + 10);
-    else if (code === 'Semicolon') CAM.dist = Math.max(3, CAM.dist - 0.25);
-    else if (code === 'Quote') CAM.dist = Math.min(8, CAM.dist + 0.25);
+    var o = {}, which = shift ? 'run' : 'usual';
+    if (code === 'BracketLeft' || code === 'BracketRight') o[which] = Math.max(1, Math.min(8, +(MOVE[which] + (code === 'BracketLeft' ? -0.1 : 0.1)).toFixed(2)));
+    else if (code === 'Semicolon' || code === 'Quote') o.dist = Math.max(3, Math.min(8, CAM.dist + (code === 'Quote' ? 0.25 : -0.25)));
+    else if (code === 'KeyK') o.wallTurn = CAM.wallTurn ? 0 : TUNE.filter(function (t) { return t[0] === 'wallTurn'; })[0].usual || 60;
     else return false;
-    if (E.readoutOn) readout();
+    tune(o);
     return true;
+  }
+  var panel = null;
+  function buildPanel() {
+    var btn = document.createElement('button'), box = document.createElement('div'), rows = [], text = document.createElement('textarea'), back = document.createElement('button'), view3d = E.canvas;
+    btn.type = back.type = 'button'; btn.className = 'dev-tune-btn'; btn.textContent = 'Tune'; btn.setAttribute('aria-expanded', 'false');
+    box.className = 'dev-tune'; box.hidden = true;
+    TUNE.forEach(function (t) {
+      var l = document.createElement('label'), name = document.createElement('span'), i = document.createElement('input'), v = document.createElement('output');
+      name.textContent = t[2];
+      if (t.length < 5) i.type = 'checkbox'; else { i.type = 'range'; i.min = t[3]; i.max = t[4]; i.step = t[5]; }
+      i.addEventListener('input', function () { var o = {}; o[t[0]] = i.type === 'checkbox' ? i.checked : +i.value; tune(o); });
+      i.addEventListener('pointerup', function () { setTimeout(function () { view3d.focus({ preventScroll: true }); }); });   // the keys go on moving her
+      l.append(name, i, v); box.append(l);
+      rows.push(function () { var x = t[1][t[0]]; if (i.type === 'checkbox') i.checked = x; else { i.value = x; v.textContent = +x.toFixed(2) + ' ' + t[6]; } l.classList.toggle('changed', x !== t.usual); });
+    });
+    text.readOnly = true; text.rows = 4; text.setAttribute('aria-label', 'The values, to copy');
+    text.addEventListener('focus', function () { text.select(); });
+    back.textContent = 'Put them all back'; back.addEventListener('click', function () { tune(false); });
+    box.append(text, back);
+    btn.addEventListener('click', function () { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', box.hidden ? 'false' : 'true'); showReadout(box.hidden); view3d.focus({ preventScroll: true }); });
+    $('loupeDot').before(btn, box);   // (the colour sampler's pieces stay last in the stage)
+    panel = { show: function () { rows.forEach(function (f) { f(); }); text.value = TUNE.map(function (t) { var x = t[1][t[0]]; return t[2] + ' ' + (t[6] ? +x.toFixed(2) + ' ' + t[6] : x ? 'on' : 'off'); }).join(', '); } };
+    panel.show();
   }
 
   /* ---------- ?dev free camera: V switches; fly with W A S D / ↑ ↓, ← → turn, Q / E down and up ---------- */
@@ -166,11 +196,12 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       (E.mode === 'view' && E.open ? 'viewing ' + E.open.def.id + ' · ' + curView().id + (E.inside ? ' (its own space)' : '') : 'E: ' + (E.promptKey || '—')) + (E.seq ? ' · moving' : '') + (E.bubbleOpen ? ' · bubble open' : '') + '\n' +
       M.rooms().length + ' rooms (' + (E.sight.on ? E.sightDrawn.length + ' drawn' : 'all drawn: hiding is off') + ') · ' + M.exhibits().length + ' exhibits · ' +
       (E.problems.length ? errs + ' errors, ' + (E.problems.length - errs) + ' warnings (console)' : 'registry OK') + '\n' +
-      'speed ([ ]; Shift: walk): run ' + share('run').toFixed(2) + ' (' + MOVE.run.toFixed(2) + ' m/s), walk ' + share('walk').toFixed(2) + ' (' + MOVE.walk.toFixed(2) + ' m/s)\n' +
-      'camera: near walls ' + CAM.walls + ' (K) · turning ' + CAM.turning + ' (J)' + (CAM.turning === 'course' ? ', at most ' + CAM.turnMost + '°/s (, .)' : '') + ' · starts ' + CAM.dist.toFixed(2) + ' m back (; \')\nR hides this';
+      'speed ([ ]; Shift: the run): ' + MOVE.usual.toFixed(2) + ' m/s, run ' + MOVE.run.toFixed(2) + ' m/s\n' +
+      'camera: starts ' + CAM.dist.toFixed(2) + ' m back (; \') · turns aside for walls: ' + (CAM.wallTurn ? 'yes' : 'no') + ' (K)\nR hides this';
   }
 
   if (DEV) {
+    buildPanel();
     window.__museum = {
       view: function (x, y, z, yawDeg, pitchDeg, place) {   // place: 0 or 1, a side of the second place
         setFree(true, place == null ? null : place);
@@ -202,9 +233,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
         cam.cur = 9; cam.lastManual = E.clock;
         if (!E.free) E.step(0);
       },
-      // her speeds as shares of the usual, and the follow camera's ways ({ walls: 'early' or 'late', turning: 'camera' or 'course', turnMost: °/s, dist: m }); both give what's set
-      speed: function (run, walk) { if (run != null) pace('run', run); if (walk != null) pace('walk', walk); return { run: MOVE.run, walk: MOVE.walk }; },
-      camera: function (o) { ['walls', 'turning', 'turnMost', 'dist'].forEach(function (k) { if (o && o[k] != null) CAM[k] = o[k]; }); return { walls: CAM.walls, turning: CAM.turning, turnMost: CAM.turnMost, dist: CAM.dist }; },
+      // her speeds (m/s) and the follow camera's numbers, by their names in MOVE and CAM (engine/controller.js); false puts them all back; gives what's set
+      tune: tune,
       placed: function (n) { setShards(Math.max(n, E.shardsFound)); E.shardsPlaced = n; E.shardsCarried = E.shardsFound - n; if (E.moonCircle) E.moonCircle.fill(n); E.updateCounter(); return n; },   // n shards in the moon circle
       tails: function (n) { E.setTails(n); return foxModel.root.userData.fox.tails; },   // the fox with n tails, 1 to 9
       motion: function (reduced) { E.motionOverride = reduced == null ? null : !!reduced; },

@@ -64,11 +64,9 @@
             and back (W A S D or ↑ ↓ to fly, ← → to turn, Q / E down and up, Shift faster), Home
             puts you back at the start, M steps through slow motion (×1, ×0.25, ×0.1; shown in
             the readout, scripted as .slow(f)), R hides the readout and shows it again (.readout(on)),
-            [ and ] slow her running down and speed it up by 5% of the usual (with Shift, her walking; .speed(run, walk) as
-            shares), K switches the camera near walls between early (it draws in before a wall is in the way) and late (at
-            once, when one is), J how it comes round behind her between camera (the keys measured from it on every
-            frame, as players have it) and course (she keeps her course while a direction is held), , and . the top turning speed of course, ; and ' how far back the camera starts
-            (.camera({ walls, turning, turnMost, dist }))
+            the Tune button opens sliders for her speeds and the follow camera's numbers, with the values as text to copy; [ and ]
+            change her usual speed (with Shift, the run), ; and ' how far back the camera starts, K switches off its
+            turning aside for walls and on again (.tune({ usual, run, dist, … }), by their names in engine/dev.js, TUNE; .tune(false) puts them back);
             .placed(n) puts n of them in the moon circle; B switches the fox between one tail and nine (.tails(n) for any number),
             - and = take a moon shard away and give one (.shards(n) sets how many have been found; no
             puzzle is solved by it), and window.__museum for scripted checks and screenshots:
@@ -628,7 +626,7 @@
     updateCounter();
     E.stepBar();
     canvas.setAttribute('role', 'application');
-    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold Shift to walk); the left and right arrow keys turn the camera. E steps into an exhibit when you stand in its ring, takes a moon shard, turns the day and night dial in the rotunda and, on the moon circle in the middle of the rotunda, places your shards; F talks to the fox, who points out something you haven’t seen; T warps you to any room; N changes day to night, once three shards are placed.' +
+    canvas.setAttribute('aria-label', '3D view of the museum. W A S D or the up and down arrow keys move you (hold the left Shift key to run); the left and right arrow keys turn the camera, and Q puts it behind you. E steps into an exhibit when you stand in its ring, takes a moon shard, turns the day and night dial in the rotunda and, on the moon circle in the middle of the rotunda, places your shards; F talks to the fox, who points out something you haven’t seen; T warps you to any room; N changes day to night, once three shards are placed.' +
       (DEV ? ' Dev: V switches to a free camera, C shows the collision shapes, Home goes back to the start.' : ''));
     if (DEV) {
       $('readout').hidden = false;

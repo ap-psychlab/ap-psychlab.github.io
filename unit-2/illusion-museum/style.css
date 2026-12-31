@@ -745,7 +745,7 @@ main > .hint { margin-bottom: 0; }
 /* ?dev readout (art overlay, not page UI) */
 .dev-readout {
   position: absolute;
-  top: 56px;
+  top: 104px;
   left: 8px;
   padding: 4px 10px;
   border-radius: var(--radius-btn);
@@ -758,6 +758,19 @@ main > .hint { margin-bottom: 0; }
   pointer-events: none;
 }
 .dev-readout[hidden] { display: none; }
+/* ?dev's sliders */
+.dev-tune-btn, .dev-tune { position: absolute; left: 8px; border: 0; border-radius: var(--radius-btn); background: var(--art-chip); color: var(--art-chip-text); font: 400 .85rem/1.3 var(--font-body); }
+.dev-tune-btn { top: 56px; min-height: 40px; padding: 0 16px; font-weight: 700; }
+.dev-tune { top: 104px; bottom: 8px; width: min(340px, calc(100% - 16px)); max-height: max-content; padding: 8px 12px; overflow-y: auto; }
+.dev-tune[hidden] { display: none; }
+.stage:has(#viewBar:not([hidden])) :is(.dev-tune-btn, .dev-tune) { display: none; }
+.dev-tune label { display: grid; grid-template-columns: 8.5em 1fr 4.5em; align-items: center; gap: 8px; min-height: 32px; }
+.dev-tune label.changed span { font-weight: 700; }
+.dev-tune input[type="range"] { width: 100%; min-width: 0; }
+.dev-tune input[type="checkbox"] { justify-self: start; width: 24px; height: 24px; }
+.dev-tune output { text-align: right; font-variant-numeric: tabular-nums; }
+.dev-tune textarea { width: 100%; margin-top: 8px; font: inherit; }
+.dev-tune button { min-height: 40px; padding: 0 12px; }
 
 /* Whole-page full screen: the picture alone, with no bars, margins or line of controls */
 :root:fullscreen :is(.sitebar, .topbar, #stageHint) { display: none; }
