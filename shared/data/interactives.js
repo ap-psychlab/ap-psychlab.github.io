@@ -202,7 +202,7 @@ window.APPSYCH_INTERACTIVES = [
     description: "Explore a sunlit, half-ruined temple of visual illusions: see each one from the spot where it works, then find out what's really going on.",
     path: "unit-2/illusion-museum/",
     courses: ["ap", "dc-intro", "dc-life", "reg"],
-    ced: ["2.1.A.1", "2.1.A.2", "2.1.A.3", "2.1.A.4", "2.1.A.5.ii", "2.1.B.1", "2.1.B.2", "2.1.B.3", "2.1.B.4", "1.6.A.3", "1.6.B.1", "1.6.B.4.ii", "1.6.C.1", "1.6.C.2"], groups: ["perception", "depth-perception", "vision", "hearing", "dc-intro:thinking", "dc-life:life-infancy-physical"],
+    ced: ["2.1.A.1", "2.1.A.2", "2.1.A.3", "2.1.A.4", "2.1.A.5.ii", "2.1.B.1", "2.1.B.2", "2.1.B.3", "2.1.B.4", "1.6.A.3", "1.6.B.1", "1.6.B.4.ii", "1.6.C.1", "1.6.C.2", "1.6.C.3"], groups: ["perception", "depth-perception", "vision", "hearing", "dc-intro:thinking", "dc-life:life-infancy-physical"],
     review: false,
     template: "stage",
     type: "experiment",
