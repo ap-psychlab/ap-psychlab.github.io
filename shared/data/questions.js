@@ -16637,5 +16637,1305 @@ window.APPSYCH_QUESTIONS = [
       "Correct: the struggle led to a positive change, a clearer sense of what matters and closer relationships.",
       "Posttraumatic growth follows a real struggle. This person describes little struggle and no change."
     ]
+  },
+
+  // ===== Clinical Psychology =====
+  // defining-disorders
+  {
+    id: "q-dysfunction-1",
+    status: "draft",
+    term: "dysfunction",
+    ced: ["5.3.A.1", "0.2"], groups: ["defining-disorders", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Abebe is studying college students who have psychological disorders. She has a separate measure for each factor used to identify a disorder, and the only one still missing is for dysfunction. Which of the following would best measure it?",
+    choices: [
+      "Each student's rating of how upsetting the symptoms feel",
+      "Classmates' ratings of how unusual each student's behavior seems",
+      "The number of classes and work shifts each student misses because of symptoms",
+      "The number of each student's relatives who have had the same disorder"
+    ],
+    answer: 2,
+    choiceRefs: ["distress-disorder", "deviation-from-the-social-norm", "dysfunction", null],
+    hint: "Picture two students with the same symptoms, one who is keeping up and one who is falling behind.",
+    explanation: "Dysfunction is about how well a person manages daily life. For college students, classes and work are a big part of that, so missed ones are a good sign of it.",
+    feedback: [
+      "This measures distress, how troubled a student feels. A student can feel very upset and still keep up with school and work.",
+      "This measures deviation from the social norm. Behavior can seem unusual to others without getting in the way of a student's life.",
+      "Correct: missed classes and shifts show how much the symptoms get in the way of a student's daily life.",
+      "Family history can point to a genetic vulnerability, a possible cause. It doesn't show how the student is managing now."
+    ]
+  },
+  {
+    id: "q-distress-disorder-1",
+    status: "draft",
+    term: "distress-disorder",
+    ced: ["5.3.A.1"], groups: ["defining-disorders"],
+    difficulty: 2,
+    stem: "Aisha worries about money no more than her coworkers do. She does well at her job, and her friendships are strong. But she tells a counselor that the worrying makes her miserable and that she can't stand it anymore. Which factor used to identify psychological disorders does Aisha show most clearly?",
+    choices: ["Distress", "Dysfunction", "Deviation from the social norm", "Stigma"],
+    answer: 0,
+    choiceRefs: ["distress-disorder", "dysfunction", "deviation-from-the-social-norm", "stigma"],
+    hint: "Compare how her life looks from the outside with what she tells the counselor.",
+    explanation: "Aisha tells the counselor that her worrying makes her miserable. Her work and friendships are fine, and her worrying isn't unusual, so the other factors don't fit.",
+    feedback: [
+      "Correct: she is miserable, even though she is managing well and worries no more than the people around her.",
+      "Dysfunction is trouble handling everyday life. Aisha's job and friendships are both going well.",
+      "This is thinking or behavior that differs greatly from what is typical. Aisha worries no more than her coworkers do.",
+      "Stigma is negative attitudes toward a group, such as people with disorders. It isn't a factor used to identify one, and no one here is judging Aisha."
+    ]
+  },
+  {
+    id: "q-deviation-from-the-social-norm-1",
+    status: "draft",
+    term: "deviation-from-the-social-norm",
+    ced: ["5.3.A.1"], groups: ["defining-disorders"],
+    difficulty: 3,
+    stem: "In Blanca's community, people are expected to talk aloud to relatives who have died. In Colin's, almost no one does, and people would find it alarming. Blanca and Colin each talk aloud to a late grandmother every evening, find it comforting, and are doing well at work and at home. Which factor used to identify psychological disorders differs most between the two?",
+    choices: ["Distress", "Dysfunction", "Genetic vulnerability", "Deviation from the social norm"],
+    answer: 3,
+    choiceRefs: ["distress-disorder", "dysfunction", "diathesis-stress-model", "deviation-from-the-social-norm"],
+    hint: "List what is the same for both people, and then see what is left.",
+    explanation: "The behavior, the comfort it brings, and how well they are doing are the same for both. What changes is whether their community sees the behavior as typical.",
+    feedback: [
+      "Distress is how troubled a person feels. Both of them find the habit comforting, so they don't differ on this.",
+      "Dysfunction is trouble handling everyday life. Both are doing well at work and at home, so they don't differ on this.",
+      "A genetic vulnerability is a possible cause of a disorder, not a factor used to identify one, and nothing is said about their families.",
+      "Correct: the same habit is expected in Blanca's community and very unusual in Colin's, so only his goes against a norm."
+    ]
+  },
+  {
+    id: "q-stigma-1",
+    status: "draft",
+    term: "stigma",
+    ced: ["5.3.A.2", "0.3"], groups: ["defining-disorders", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Aguilar sends out job applications that are identical except for the reason given for a few months away from work: travel, a broken leg, or depression. The reason is chosen at random for each employer. The travel and broken-leg versions get about the same number of replies, but the depression version gets far fewer. What does the broken-leg version add to the study?",
+    choices: [
+      "It shows that people with depression have more trouble doing their jobs than people with injuries do.",
+      "It shows that the employers were reacting to stigma about a psychological disorder, not to health problems in general.",
+      "It makes sure that the applicants in all three versions have equally strong skills and experience.",
+      "It shows that employers hold a stigma against anyone who has recently been treated for a health problem."
+    ],
+    answer: 1,
+    choiceRefs: ["dysfunction", "stigma", null, "stigma"],
+    hint: "Imagine the study with only the travel and depression versions, and ask what else could explain the result.",
+    explanation: "With only two versions, employers might simply have been avoiding applicants with any health problem. The broken-leg version did as well as travel, so the lower rate is about depression in particular.",
+    feedback: [
+      "That would be dysfunction, but no one's work was measured. The applications were identical except for one line.",
+      "Correct: a health problem alone didn't cost replies. Only the psychological disorder did, which points to negative attitudes about it.",
+      "Keeping the rest of the application identical does that. The study would have equal skills even without the broken-leg version.",
+      "If that were so, the broken-leg version would also have received fewer replies. It did about as well as the travel version."
+    ]
+  },
+  {
+    id: "q-racism-1",
+    status: "draft",
+    term: "racism",
+    ced: ["5.3.A.2", "0.3"], groups: ["defining-disorders", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Albrecht suspects that racism affects how clinicians diagnose their patients. Which of the following studies would best test this idea?",
+    choices: [
+      "Clinicians of several races all diagnose the same patient's case report.",
+      "Clinicians diagnose case reports that are identical except for the patient's race.",
+      "Clinicians rate how much a patient's race affects the diagnoses they make.",
+      "Clinicians' records are used to compare how common a disorder is in patients of each race."
+    ],
+    answer: 1,
+    choiceRefs: [null, "racism", null, null],
+    hint: "Ask which study leaves only one possible reason for a difference in the diagnoses.",
+    explanation: "To show racism in diagnosis, patients who are alike in every way but race must be diagnosed differently. Identical case reports make that comparison possible.",
+    feedback: [
+      "This varies the clinician's race. Racism in diagnosis means treating patients differently because of the patient's race, which never changes here.",
+      "Correct: when only the patient's race differs, a difference in the diagnoses can be traced to how clinicians respond to race.",
+      "People may not notice their own bias or may not want to admit it, so what clinicians say may not match what they do.",
+      "A difference in the records could have many causes, such as different symptoms or different access to care, so it wouldn't show bias by itself."
+    ]
+  },
+  {
+    id: "q-sexism-1",
+    status: "draft",
+    term: "sexism",
+    ced: ["5.3.A.2"], groups: ["defining-disorders"],
+    difficulty: 1,
+    stem: "Twins Iris and Isaac, 8, both lose their homework, leave chores half done, and can't sit through a story. Their doctor says that Isaac should be tested for ADHD but that Iris shouldn't, because \"girls are just daydreamers.\" The doctor's decision best reflects",
+    choices: ["ageism", "racism", "an eclectic approach", "sexism"],
+    answer: 3,
+    choiceRefs: ["ageism", "racism", "eclectic-approach", "sexism"],
+    hint: "The doctor gives a reason for the decision. Look at what it's based on.",
+    explanation: "Iris and Isaac show the same behavior, yet only Isaac will be tested. The doctor's reason is a stereotype about girls, and it could cost Iris the help she needs.",
+    feedback: [
+      "Ageism is unfair treatment because of age. The twins are the same age, so age can't explain the difference.",
+      "Racism is unfair treatment because of race or ethnicity. The doctor's reason has nothing to do with either one.",
+      "An eclectic approach draws on several psychological perspectives. The doctor isn't using a perspective, only a belief about girls.",
+      "Correct: the twins have the same problems, but a belief about girls keeps Iris from being tested."
+    ]
+  },
+  {
+    id: "q-ageism-1",
+    status: "draft",
+    term: "ageism",
+    ced: ["5.3.A.2"], groups: ["defining-disorders"],
+    difficulty: 2,
+    stem: "Which of the following best shows ageism affecting whether a person gets a diagnosis?",
+    choices: [
+      "A doctor doesn't look into an 81-year-old's sadness, because \"everyone is gloomy by then.\"",
+      "A doctor asks a 78-year-old for a list of her medicines, because some of them can affect mood.",
+      "A doctor tells a woman with a racing heart that women worry too much, and sends her home.",
+      "A 16-year-old doesn't tell a doctor about his anxiety, because he thinks that people will laugh."
+    ],
+    answer: 0,
+    choiceRefs: ["ageism", null, "sexism", "stigma"],
+    hint: "An older patient isn't enough. Look for a belief that changes what the doctor does.",
+    explanation: "The doctor assumes that sadness is just part of being old, so the 81-year-old isn't evaluated. The same sadness in a younger person would probably be looked into.",
+    feedback: [
+      "Correct: a belief about older people leads the doctor to dismiss a problem that should be looked into.",
+      "The patient is older, but the doctor is taking her mood seriously and looking for a cause. That is careful work, not prejudice.",
+      "This is sexism. The doctor dismisses her because of a belief about women, not about her age.",
+      "This is stigma. He is afraid of how people see those who have a disorder, not of how they see people his age."
+    ]
+  },
+  {
+    id: "q-diagnostic-and-statistical-manual-of-mental-disorders-1",
+    status: "draft",
+    term: "diagnostic-and-statistical-manual-of-mental-disorders",
+    ced: ["5.3.A.3"], groups: ["defining-disorders"],
+    difficulty: 2,
+    stem: "Boris notices that the current DSM describes some disorders differently than the edition his mother used in college. He says that this shows the manual isn't based on science. Which of the following is the best response to Boris?",
+    choices: [
+      "The manual is a guide to treatments, and treatments change more often than disorders.",
+      "The manual is written by the World Health Organization, which has to suit every country.",
+      "The manual is updated as research improves what experts know about disorders.",
+      "The manual changes only its wording, because the disorders in it have to stay the same."
+    ],
+    answer: 2,
+    choiceRefs: [null, "international-classification-of-mental-disorders", "diagnostic-and-statistical-manual-of-mental-disorders", null],
+    hint: "Think about what scientists do when they learn something new.",
+    explanation: "The DSM is revised regularly to keep up with new research and practice. The differences Boris sees are a sign that it responds to evidence.",
+    feedback: [
+      "The DSM is used to classify and diagnose disorders. It isn't a guide to treating them.",
+      "The World Health Organization developed the ICD. The DSM comes from the American Psychiatric Association.",
+      "Correct: changing in response to new evidence is what a scientific tool should do, so the differences aren't a sign of weakness.",
+      "More than the wording can change. Disorders have been added, removed, and described in new ways as evidence has built up."
+    ]
+  },
+  {
+    id: "q-international-classification-of-mental-disorders-1",
+    status: "draft",
+    term: "international-classification-of-mental-disorders",
+    ced: ["5.3.A.3"], groups: ["defining-disorders"],
+    difficulty: 2,
+    stem: "Which of the following statements about the International Classification of Mental Disorders (ICD) and the Diagnostic and Statistical Manual of Mental Disorders (DSM) is accurate?",
+    choices: [
+      "Both come from the American Psychiatric Association, but only the ICD is used in other countries.",
+      "The DSM is for diagnosing disorders, while the ICD is for choosing treatments for them.",
+      "The DSM is updated regularly, while the ICD stays the same so that countries can compare records.",
+      "Both classify disorders, but only the ICD comes from the World Health Organization."
+    ],
+    answer: 3,
+    choiceRefs: [null, null, null, "international-classification-of-mental-disorders"],
+    hint: "Consider what the two systems have in common before you look for the difference.",
+    explanation: "The DSM and the ICD do much the same job, and both are updated regularly. They differ in who developed them.",
+    feedback: [
+      "The American Psychiatric Association developed only the DSM. The ICD comes from the World Health Organization.",
+      "Both are used to classify disorders. Neither one is a guide to choosing treatments.",
+      "Both are updated regularly as research and practice advance. The ICD isn't fixed.",
+      "Correct: the two systems have a similar purpose, but the ICD comes from the World Health Organization and the DSM from the American Psychiatric Association."
+    ]
+  },
+  {
+    id: "q-eclectic-approach-1",
+    status: "draft",
+    term: "eclectic-approach",
+    ced: ["5.3.B.1"], groups: ["defining-disorders"],
+    difficulty: 3,
+    stem: "Derek is terrified of thunderstorms. Dr. Arroyo teaches him to stay relaxed while he listens to recordings of thunder, helps him question his belief that every storm will destroy his home, and asks about childhood memories that may be behind the fear. Dr. Arroyo's work with Derek best reflects",
+    choices: ["the biopsychosocial model", "an eclectic approach", "the diathesis-stress model", "the behavioral perspective"],
+    answer: 1,
+    choiceRefs: ["biopsychosocial-model", "eclectic-approach", "diathesis-stress-model", "behavioral-perspective"],
+    hint: "Match each of the three things Dr. Arroyo does to a psychological perspective.",
+    explanation: "Staying relaxed while facing a fear is a behavioral technique, questioning a belief is a cognitive one, and looking into childhood memories is a psychodynamic one. Dr. Arroyo uses all three.",
+    feedback: [
+      "This model explains a problem through biological, psychological, and sociocultural factors. Dr. Arroyo is mixing techniques, and none of them deals with biology or culture.",
+      "Correct: he combines behavioral, cognitive, and psychodynamic techniques to help one client.",
+      "This model explains a disorder as a genetic vulnerability combined with stress. Nothing here is about Derek's genes.",
+      "Staying relaxed while listening to thunder is behavioral, but questioning beliefs and exploring childhood memories come from other perspectives."
+    ]
+  },
+  {
+    id: "q-maladaptive-learned-associations-1",
+    status: "draft",
+    term: "maladaptive-learned-associations",
+    ced: ["5.3.B.2"], groups: ["defining-disorders"],
+    difficulty: 2,
+    stem: "Just as a teacher handed Fabian a quiz, a pipe burst above his desk with a deafening bang. Years later, his heart still pounds whenever someone hands him a sheet of paper, even a birthday card. A psychologist with a behavioral perspective would most likely say that his fear comes from",
+    choices: [
+      "a maladaptive belief about himself",
+      "an unconscious conflict from childhood",
+      "a maladaptive learned association",
+      "an inherited tendency to be anxious"
+    ],
+    answer: 2,
+    choiceRefs: ["cognitive-perspective", "psychodynamic-perspective", "maladaptive-learned-associations", "biological-perspective"],
+    hint: "Think about what happened at the same moment in that classroom.",
+    explanation: "The behavioral perspective looks to conditioning. The bang came just as Fabian was handed paper, so being handed paper now brings on fear, even when it's harmless.",
+    feedback: [
+      "Maladaptive beliefs are the focus of the cognitive perspective. A behavioral psychologist looks at what Fabian has learned to connect.",
+      "Unconscious conflicts are the focus of the psychodynamic perspective. The behavioral perspective looks at events that can be observed.",
+      "Correct: being handed paper came together with a frightening bang, and now paper alone sets off the fear.",
+      "An inherited tendency is the focus of the biological perspective. The behavioral perspective looks at experience, such as the burst pipe."
+    ]
+  },
+  {
+    id: "q-biopsychosocial-model-1",
+    status: "draft",
+    term: "biopsychosocial-model",
+    ced: ["5.3.C.1", "5.3.C.2"], groups: ["defining-disorders"],
+    difficulty: 5,
+    stem: "Dr. Asante finds that teens with a family history of depression are most likely to develop it after a serious loss, which fits the diathesis-stress model. She wants her next study to reflect the biopsychosocial model instead. Which question should she add?",
+    choices: [
+      "Do teens' thinking habits and their culture's views of sadness also play a part?",
+      "Do teens with a family history develop depression even when they have no serious loss?",
+      "Do teens who go through several serious losses have a higher risk than teens with one?",
+      "Do teens with more relatives who have had depression have a higher risk after a loss?"
+    ],
+    answer: 0,
+    choiceRefs: ["biopsychosocial-model", "diathesis-stress-model", "diathesis-stress-model", "diathesis-stress-model"],
+    hint: "Sort what she has studied so far into kinds of factors, and see which kinds are missing.",
+    explanation: "Her first study covered genetic vulnerability and stress. The biopsychosocial model takes a wider view, so she also needs psychological factors, such as thinking habits, and sociocultural ones, such as a culture's views.",
+    feedback: [
+      "Correct: this adds psychological and sociocultural factors to the biological one that she has already studied.",
+      "This tests whether vulnerability needs stress to have an effect. It stays within the diathesis-stress model.",
+      "This looks more closely at stress, which is already half of the diathesis-stress model. It adds no new kind of factor.",
+      "This looks more closely at the inherited vulnerability, which is already half of the diathesis-stress model."
+    ]
+  },
+  {
+    id: "q-diathesis-stress-model-1",
+    status: "draft",
+    term: "diathesis-stress-model",
+    ced: ["5.3.C.2"], groups: ["defining-disorders"],
+    difficulty: 5,
+    stem: "Dr. Bakker followed a large group of adults for five years. The graph shows the percentage who developed a certain disorder, by their genetic risk and by how much stress they went through. Which conclusion do the results best support?",
+    figure: {
+      type: "bar",
+      title: "Adults who developed the disorder within five years",
+      alt: "Bar graph of the percentage who developed the disorder. With low stress: 4% of the lower genetic risk group and 6% of the higher genetic risk group. With high stress: 7% of the lower genetic risk group and 29% of the higher genetic risk group.",
+      x: { label: "Stress during the five years" },
+      y: { label: "Developed the disorder (%)", min: 0, max: 35, step: 5 },
+      categories: ["Low stress", "High stress"],
+      series: [
+        { name: "Lower genetic risk", values: [4, 7] },
+        { name: "Higher genetic risk", values: [6, 29] }
+      ],
+      showValues: true
+    },
+    choices: [
+      "The diathesis-stress model, because the rate was high only when genetic risk and stress were both high",
+      "The diathesis-stress model, because high stress raised the rate by about the same amount in both groups",
+      "The biological perspective, because higher genetic risk led to a high rate at both levels of stress",
+      "The biopsychosocial model, because biological, psychological, and sociocultural factors each raised the rate"
+    ],
+    answer: 0,
+    choiceRefs: ["diathesis-stress-model", "diathesis-stress-model", "biological-perspective", "biopsychosocial-model"],
+    hint: "Compare the two groups at low stress first, and then again at high stress.",
+    explanation: "At low stress, the two genetic risk groups had similar rates (4% and 6%). At high stress, the rate was 7% in the lower-risk group but 29% in the higher-risk group. It was high only where genetic risk and stress were both high.",
+    feedback: [
+      "Correct: where only one of the two was high, the rate stayed low (6% and 7%). It reached 29% only where both were high.",
+      "The model fits, but the reason doesn't. From low to high stress, the rate was 3 points higher in the lower-risk group and 23 points higher in the higher-risk group.",
+      "With low stress, the higher-risk group's rate was only 6%, close to the other group's 4%. Genetic risk alone made little difference.",
+      "The biopsychosocial model covers all three kinds of factors, but this study didn't measure how people think or what their culture is like."
+    ]
+  },
+  // schizophrenia
+  {
+    id: "q-neurodevelopmental-disorders-1",
+    status: "draft",
+    term: "neurodevelopmental-disorders",
+    ced: ["5.4.A.1"], groups: ["schizophrenia"],
+    difficulty: 2,
+    stem: "Dr. Barzani thinks that a chemical in some old water pipes raises the risk of neurodevelopmental disorders. She plans to compare children who grew up in homes with these pipes and children who didn't. Which diagnoses should she count to test her idea?",
+    choices: [
+      "Specific phobia and panic disorder",
+      "Major and persistent depressive disorder",
+      "ADHD and autism spectrum disorder",
+      "Anorexia nervosa and bulimia nervosa"
+    ],
+    answer: 2,
+    choiceRefs: ["anxiety-disorders", "depressive-disorders", "neurodevelopmental-disorders", "feeding-and-eating-disorders"],
+    hint: "Look for disorders that show up while a child is still developing.",
+    explanation: "Dr. Barzani's idea is about neurodevelopmental disorders, so she has to count disorders from that category. ADHD and autism spectrum disorder both belong to it.",
+    feedback: [
+      "These are anxiety disorders, marked by excessive fear. They would test a different idea about the pipes.",
+      "These are depressive disorders, marked by a sad, empty, or irritable mood. They aren't defined by how a child develops.",
+      "Correct: both begin early in life and affect whether a child's behavior is typical for his or her age.",
+      "These are feeding and eating disorders, marked by disturbed eating. They belong to a different category."
+    ]
+  },
+  {
+    id: "q-attention-deficit-hyperactivity-disorder-1",
+    status: "draft",
+    term: "attention-deficit-hyperactivity-disorder",
+    ced: ["5.4.A.1"], groups: ["schizophrenia"],
+    difficulty: 1,
+    stem: "Kelvin, 11, has ADHD. His coach says that he's just lazy, because he forgets his equipment and wanders off in the middle of drills. Which of the following is the best response to the coach?",
+    choices: [
+      "Kelvin's disorder makes him afraid of being judged, so he avoids the drills.",
+      "Trouble staying focused is part of Kelvin's disorder, even when he is trying hard.",
+      "Kelvin would be able to stay focused if the adults around him were stricter.",
+      "Kelvin's disorder makes him lose touch with reality when he gets bored."
+    ],
+    answer: 1,
+    choiceRefs: ["social-anxiety-disorder", "attention-deficit-hyperactivity-disorder", null, "schizophrenia"],
+    hint: "Consider whether Kelvin is choosing to act this way.",
+    explanation: "Forgetting equipment and wandering off fit the inattention that is part of ADHD. It can look like laziness, but it happens even when a person wants to do well.",
+    feedback: [
+      "A strong fear of being judged is a sign of social anxiety disorder. Kelvin loses focus; he isn't avoiding an audience.",
+      "Correct: forgetting things and drifting off are signs of inattention, not of a lack of effort.",
+      "ADHD isn't caused by a lack of strictness. Kelvin's trouble with attention isn't a choice that punishment would change.",
+      "Losing touch with reality is a sign of schizophrenia. Kelvin knows what is real; he has trouble keeping his mind on it."
+    ]
+  },
+  {
+    id: "q-autism-spectrum-disorder-1",
+    status: "draft",
+    term: "autism-spectrum-disorder",
+    ced: ["5.4.A.1"], groups: ["schizophrenia"],
+    difficulty: 2,
+    stem: "Since he was a toddler, Arjun, now 9, has found it hard to tell when people are joking. He enjoys meeting people and tells them about elevators, his one great interest, without noticing when they want to leave. A small change in his bus route can upset him all day. Arjun's behavior best fits",
+    choices: [
+      "social anxiety disorder",
+      "attention-deficit/hyperactivity disorder",
+      "obsessive-compulsive disorder",
+      "autism spectrum disorder"
+    ],
+    answer: 3,
+    choiceRefs: ["social-anxiety-disorder", "attention-deficit-hyperactivity-disorder", "obsessive-compulsive-disorder", "autism-spectrum-disorder"],
+    hint: "Look for two kinds of signs, one about other people and one about interests and routines.",
+    explanation: "Arjun misses social cues, such as jokes and signs that a listener wants to leave. He also has one narrow interest and is upset by small changes. Together, these fit autism spectrum disorder.",
+    feedback: [
+      "People with social anxiety disorder fear being judged. Arjun enjoys meeting people; he just misses their signals.",
+      "ADHD involves inattention, hyperactivity, or impulsivity. It wouldn't explain why one small change in routine can upset him all day.",
+      "In OCD, unwanted thoughts cause anxiety, and rituals relieve it. Arjun enjoys thinking about elevators.",
+      "Correct: he has trouble reading social cues, one very strong interest, and a need for routines to stay the same."
+    ]
+  },
+  {
+    id: "q-schizophrenic-spectrum-disorders-1",
+    status: "draft",
+    term: "schizophrenic-spectrum-disorders",
+    ced: ["5.4.B.1"], groups: ["schizophrenia"],
+    difficulty: 2,
+    stem: "Dr. Basu is looking for volunteers for a study of schizophrenic spectrum disorders. Based only on these descriptions, which volunteer fits her study best?",
+    choices: [
+      "Anika, who can't remember the month after her house burned down",
+      "Efua, who checks every lock in her house nine times before bed",
+      "Elias, who often hears a choir singing in empty rooms",
+      "Ernesto, who has weeks of wild energy and then weeks of despair"
+    ],
+    answer: 2,
+    choiceRefs: ["dissociative-disorders", "obsessive-compulsive-and-related-disorders", "schizophrenic-spectrum-disorders", "bipolar-disorders"],
+    hint: "One of these people is perceiving the world in a way that doesn't match reality.",
+    explanation: "Elias perceives something that isn't there. Hallucinations are one of the five areas that mark schizophrenic spectrum disorders.",
+    feedback: [
+      "Losing memories of a stressful time fits a dissociative disorder. Anika shows no loss of contact with what is real now.",
+      "Repeated checking is a compulsion, which fits an obsessive-compulsive or related disorder.",
+      "Correct: hearing sounds that aren't there is a hallucination, one of the main signs of these disorders.",
+      "Periods of very high and very low mood fit a bipolar disorder. It's his mood that changes, not his contact with reality."
+    ]
+  },
+  {
+    id: "q-schizophrenia-1",
+    status: "draft",
+    term: "schizophrenia",
+    ced: ["5.4.B.1"], groups: ["schizophrenia"],
+    difficulty: 3,
+    stem: "Hazel learns that her neighbor Gordon has schizophrenia. She expects him to have several personalities, each with its own name. Which of the following is Gordon actually more likely to tell her?",
+    choices: [
+      "\"The man on the radio hides orders for me in the weather report.\"",
+      "\"There are clothes in my closet that I don't remember buying.\"",
+      "\"When I hear brakes squeal, I'm suddenly back in my car crash.\"",
+      "\"I feel on top of the world for weeks, and then I can't get up.\""
+    ],
+    answer: 0,
+    choiceRefs: ["schizophrenia", "dissociative-identity-disorder", "posttraumatic-stress-disorder", "bipolar-disorders"],
+    hint: "Hazel is mixing up two disorders. Set aside the choice that fits the one she is picturing.",
+    explanation: "Schizophrenia is often confused with dissociative identity disorder. What marks schizophrenia is a loss of contact with reality, as when a person believes that a weather report holds secret orders.",
+    feedback: [
+      "Correct: this is a delusion. Schizophrenia involves losing contact with reality, not having several personalities.",
+      "Gaps in memory fit dissociative identity disorder, in which a person has two or more identities. That is the disorder Hazel has in mind.",
+      "Reliving a frightening event is a flashback, which fits posttraumatic stress disorder.",
+      "Moving between very high and very low moods fits a bipolar disorder."
+    ]
+  },
+  {
+    id: "q-delusions-1",
+    status: "draft",
+    term: "delusions",
+    ced: ["5.4.B.1.i"], groups: ["schizophrenia"],
+    difficulty: 3,
+    stem: "Ignacio sees the same license plates that everyone else sees, but he is certain that the city picks the numbers to send him orders. His daughter shows him how the numbers are really assigned, and he still isn't persuaded. Which of the following is Ignacio experiencing?",
+    choices: ["A hallucination", "An obsession", "A flashback", "A delusion"],
+    answer: 3,
+    choiceRefs: ["hallucinations", "obsessions", "flashback", "delusions"],
+    hint: "Decide whether the problem is in what he sees or in what he makes of it.",
+    explanation: "Ignacio's senses are working normally, so the problem isn't in what he perceives. It's in what he believes, and he keeps believing it when he is shown the facts.",
+    feedback: [
+      "A hallucination is perceiving something that isn't there. The plates and their numbers are real, and others see them too.",
+      "An obsession is an unwanted thought that a person tries to push away. Ignacio accepts his idea completely.",
+      "A flashback is suddenly reliving a traumatic event. Ignacio isn't reliving anything from his past.",
+      "Correct: he sees the plates accurately, but he holds a false belief about them that clear evidence doesn't change."
+    ]
+  },
+  {
+    id: "q-hallucinations-1",
+    status: "draft",
+    term: "hallucinations",
+    ced: ["5.4.B.1.ii"], groups: ["schizophrenia"],
+    difficulty: 2,
+    stem: "Which of the following people is most likely having a hallucination?",
+    choices: [
+      "Caleb is certain that a neighbor is breeding ants to ruin him.",
+      "Leona feels ants crawling on her arm, but nothing is there.",
+      "Alina sees an ant on her desk and shakes with fear.",
+      "Davi can't get the thought of ants in his food out of his mind."
+    ],
+    answer: 1,
+    choiceRefs: ["delusions", "hallucinations", "specific-phobia", "obsessions"],
+    hint: "Check whether each person's senses are reporting something real.",
+    explanation: "Leona's sense of touch tells her that ants are on her arm when none are. The other three have a belief, a fear, or a thought about ants, not a false perception of them.",
+    feedback: [
+      "This is more likely a delusion, a false belief. Caleb isn't seeing, hearing, or feeling anything that isn't there.",
+      "Correct: she feels something that isn't there. Hallucinations can involve touch as well as hearing or sight.",
+      "This looks like a specific phobia. The ant is real; it's her fear that is out of proportion.",
+      "This is more like an obsession, an unwanted thought that keeps coming back. Davi doesn't perceive any ants."
+    ]
+  },
+  {
+    id: "q-disorganized-thinking-1",
+    status: "draft",
+    term: "disorganized-thinking",
+    ced: ["5.4.B.1.iii", "0.2"], groups: ["schizophrenia", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Beltran is studying disorganized thinking in people with schizophrenia. She can't see thoughts directly, so she records each person describing a typical morning. What should she score in the recordings?",
+    choices: [
+      "How much feeling comes through in the person's voice",
+      "How well each idea connects to the one before it",
+      "How many of the person's beliefs are clearly false",
+      "How often the person reports sounds that no one else hears"
+    ],
+    answer: 1,
+    choiceRefs: ["flat-affect", "disorganized-thinking", "delusions", "hallucinations"],
+    hint: "Think about what the word \"organized\" would mean for a person's thoughts.",
+    explanation: "Disorganized thinking is jumbled and illogical. Dr. Beltran can't observe it directly, but she can hear whether one idea leads sensibly to the next.",
+    feedback: [
+      "This would measure flat affect. A person can speak without feeling and still have thoughts that make sense.",
+      "Correct: when thinking is disorganized, ideas don't follow from one another, and that can be heard in a person's speech.",
+      "This would measure delusions. A false belief can be explained in a clear and orderly way.",
+      "This would measure hallucinations, which are false perceptions. They don't show whether a person's ideas fit together."
+    ]
+  },
+  {
+    id: "q-disorganized-speech-1",
+    status: "draft",
+    term: "disorganized-speech",
+    ced: ["5.4.B.1.iii"], groups: ["schizophrenia"],
+    difficulty: 1,
+    stem: "A nurse asks Curtis, who has schizophrenia, how his weekend was. He answers cheerfully, \"Weekends end. The end of the rope. Ropes hold sails, and sales are at the mall. Malls need shoes.\" Which symptom does his answer show most clearly?",
+    choices: ["Delusions", "Hallucinations", "Flat affect", "Disorganized speech"],
+    answer: 3,
+    choiceRefs: ["delusions", "hallucinations", "flat-affect", "disorganized-speech"],
+    hint: "Try to follow his answer from start to finish.",
+    explanation: "Curtis jumps from weekends to rope to sails to shoes, linked only by words that sound alike or go together. The nurse can't get an answer from it.",
+    feedback: [
+      "Delusions are firmly held false beliefs. Curtis doesn't state any false belief; his ideas just don't lead anywhere.",
+      "Hallucinations are false perceptions, such as hearing voices. Nothing here suggests that he perceives something that isn't there.",
+      "Flat affect is a lack of emotional expression. Curtis answers cheerfully.",
+      "Correct: he slides from one unrelated idea to the next and never answers the nurse's question."
+    ]
+  },
+  {
+    id: "q-disorganized-motor-behavior-1",
+    status: "draft",
+    term: "disorganized-motor-behavior",
+    ced: ["5.4.B.1.iv"], groups: ["schizophrenia"],
+    difficulty: 2,
+    stem: "In a waiting room, Jared, who has schizophrenia, stands up, turns in small circles, and waves his arms in odd patterns. His mood and energy are the same as usual, nothing is frightening him, and he says that he feels no need to do it. His movements are best described as",
+    choices: ["disorganized motor behavior", "a compulsion", "a manic episode", "a panic attack"],
+    answer: 0,
+    choiceRefs: ["disorganized-motor-behavior", "compulsions", "mania", "panic-attack"],
+    hint: "Use what Jared says about his mood, his fears, and his reasons to rule choices out.",
+    explanation: "Jared's circling and waving serve no purpose. He isn't unusually energetic, afraid, or driven to do it, so the movements themselves are the symptom.",
+    feedback: [
+      "Correct: his movements are unusual and have no purpose, which is one of the main areas of symptoms in schizophrenia.",
+      "A compulsion is something a person feels driven to do, often to relieve anxiety. Jared feels no need to move this way.",
+      "Mania brings an elevated or irritable mood and high energy. Jared's mood and energy are the same as usual.",
+      "A panic attack is a burst of intense fear with a pounding heart or shortness of breath. Nothing is frightening Jared."
+    ]
+  },
+  {
+    id: "q-negative-symptoms-1",
+    status: "draft",
+    term: "negative-symptoms",
+    ced: ["5.4.B.1.v"], groups: ["schizophrenia"],
+    difficulty: 3,
+    stem: "Daniela has schizophrenia. Which of the following would be a negative symptom?",
+    choices: [
+      "She hears a cruel voice that insults her all day long.",
+      "She is sure that her neighbors hate her and will hurt her.",
+      "She rarely speaks, and she no longer starts conversations.",
+      "She jumps between topics so much that people give up on her."
+    ],
+    answer: 2,
+    choiceRefs: ["hallucinations", "delusions-of-persecution", "negative-symptoms", "disorganized-speech"],
+    hint: "In this term, \"negative\" doesn't mean bad.",
+    explanation: "Negative symptoms take something typical away, and Daniela's usual conversation is gone. The other choices are unpleasant, but each one adds an unusual experience or behavior.",
+    feedback: [
+      "Hearing a voice is upsetting, but \"negative\" doesn't mean unpleasant. A hallucination is something added, so it's a positive symptom.",
+      "The belief is dark, but \"negative\" doesn't mean unpleasant. A delusion is something added, so it's a positive symptom.",
+      "Correct: \"negative\" means that a typical behavior is missing. Here, it's ordinary conversation.",
+      "This causes problems for her, but jumbled speech is an unusual behavior that is present, so it's a positive symptom."
+    ]
+  },
+  {
+    id: "q-positive-symptoms-1",
+    status: "draft",
+    term: "positive-symptoms",
+    ced: ["5.4.B.1.i", "5.4.B.1.ii"], groups: ["schizophrenia"],
+    difficulty: 4,
+    stem: "Dr. Bianchi rated four symptoms in people with schizophrenia before and after eight weeks on a new medicine. Which conclusion about the ratings best fits the graph?",
+    figure: {
+      type: "bar",
+      title: "Average symptom ratings before and after eight weeks",
+      alt: "Bar graph of average severity from 0 to 10, before and after eight weeks. Hearing voices fell from 7.8 to 3.1 and false beliefs from 6.4 to 3.0. Speaking little went from 6.6 to 6.2 and a blank face from 7.3 to 7.0.",
+      x: { label: "Symptom" },
+      y: { label: "Severity (0 to 10)", min: 0, max: 10, step: 2 },
+      categories: ["Hearing voices", "False beliefs", "Little speech", "Blank face"],
+      series: [
+        { name: "Before", values: [7.8, 6.4, 6.6, 7.3] },
+        { name: "After", values: [3.1, 3, 6.2, 7] }
+      ],
+      showValues: true
+    },
+    choices: [
+      "Negative symptoms eased much more than positive symptoms did.",
+      "Positive and negative symptoms eased by about the same amount.",
+      "The more severe a symptom was at the start, the more it eased.",
+      "Positive symptoms eased much more than negative symptoms did."
+    ],
+    answer: 3,
+    choiceRefs: ["negative-symptoms", null, null, "positive-symptoms"],
+    hint: "First sort the four symptoms into two kinds, and then compare how far each kind fell.",
+    explanation: "Voices and false beliefs are unusual experiences that are present, so they're positive symptoms, and both fell by more than half. Speaking little and a blank face are missing behaviors, and they barely changed.",
+    feedback: [
+      "This has the two reversed. Little speech and a blank face are the negative symptoms, and they fell by less than half a point.",
+      "Two symptoms fell by more than 3 points, and the other two fell by less than half a point.",
+      "A blank face started at 7.3, higher than false beliefs at 6.4, but it hardly changed. Starting severity doesn't explain the pattern.",
+      "Correct: hearing voices (7.8 to 3.1) and false beliefs (6.4 to 3.0) fell by more than half, while the two negative symptoms barely changed."
+    ]
+  },
+  {
+    id: "q-delusions-of-persecution-1",
+    status: "draft",
+    term: "delusions-of-persecution",
+    ced: ["5.4.B.1.i"], groups: ["schizophrenia"],
+    difficulty: 1,
+    stem: "Lakshmi, who has schizophrenia, is certain that her coworkers have hidden a camera in her lamp and are swapping her vitamins to make her sick. A search turns up nothing, but she won't be persuaded. Lakshmi is experiencing",
+    choices: ["delusions of grandeur", "delusions of persecution", "hallucinations", "flashbacks"],
+    answer: 1,
+    choiceRefs: ["delusions-of-grandeur", "delusions-of-persecution", "hallucinations", "flashback"],
+    hint: "Think about what she believes other people want to do.",
+    explanation: "Lakshmi believes that her coworkers are spying on her and making her sick, and a search that finds nothing doesn't change her mind.",
+    feedback: [
+      "In delusions of grandeur, a person believes that he or she has great power or importance. Lakshmi believes that she is a target.",
+      "Correct: she firmly believes that others are spying on her and trying to harm her, even though the evidence says otherwise.",
+      "Hallucinations are false perceptions. Lakshmi doesn't see or hear the camera; she believes that it's there.",
+      "A flashback is reliving a past trauma as if it were happening again. Lakshmi's fear is about what others are doing now."
+    ]
+  },
+  {
+    id: "q-delusions-of-grandeur-1",
+    status: "draft",
+    term: "delusions-of-grandeur",
+    ced: ["5.4.B.1.i"], groups: ["schizophrenia"],
+    difficulty: 2,
+    stem: "Dr. Boateng sorts statements made by people with schizophrenia by the symptom each one shows. Which statement best illustrates a delusion of grandeur?",
+    choices: [
+      "\"The cook is putting something in my soup to make me weak.\"",
+      "\"A choir sings in my room, but my roommate can't hear it.\"",
+      "\"The sun can't rise until I give it permission.\"",
+      "\"Window the seven marching, blue my shoes of cloud.\""
+    ],
+    answer: 2,
+    choiceRefs: ["delusions-of-persecution", "hallucinations", "delusions-of-grandeur", "word-salad"],
+    hint: "The word \"grand\" is a clue to how the speaker sees himself or herself.",
+    explanation: "A person who believes that the sun waits for permission has a false belief about being enormously powerful.",
+    feedback: [
+      "This is a delusion of persecution. The speaker believes that someone is trying to do harm.",
+      "This describes a hallucination, a false perception. The speaker hears something that isn't there.",
+      "Correct: the speaker believes that he or she has a power that no person could have.",
+      "This is word salad, words strung together without meaning. It doesn't state any belief."
+    ]
+  },
+  {
+    id: "q-word-salad-1",
+    status: "draft",
+    term: "word-salad",
+    ced: ["5.4.B.1.iii"], groups: ["schizophrenia"],
+    difficulty: 3,
+    stem: "Dr. Cabrera asked four people with schizophrenia what they had for lunch and wrote down their answers:\nPerson A: \"Soup is hot. Summer is hot. My birthday is in summer.\"\nPerson B: \"Soup, but the cook works for the people who are after me.\"\nPerson C: \"Ladder soup the green of Thursday, seven quiet my spoons.\"\nPerson D: \"Soup.\" (in a flat voice, with no expression)\nWhich person's answer is the best example of word salad?",
+    choices: ["Person A", "Person B", "Person C", "Person D"],
+    answer: 2,
+    choiceRefs: ["disorganized-speech", "delusions-of-persecution", "word-salad", "flat-affect"],
+    shuffle: false,
+    hint: "Read each answer one sentence at a time, and ask whether that sentence means anything.",
+    explanation: "Person C's words are real, but together they have no meaning. Person A changes topics, but \"Soup is hot\" and the other sentences can each be understood.",
+    feedback: [
+      "Person A's speech is disorganized, because the topic keeps changing. But each sentence makes sense by itself.",
+      "Person B's sentence is clear. What it shows is a delusion of persecution, the belief that others are out to harm him or her.",
+      "Correct: the words don't form a meaningful sentence at all. They are strung together in a nonsensical way.",
+      "Person D's answer makes sense but shows no emotion, which is flat affect."
+    ]
+  },
+  {
+    id: "q-catatonia-1",
+    status: "draft",
+    term: "catatonia",
+    ced: ["5.4.B.1.iv"], groups: ["schizophrenia"],
+    difficulty: 3,
+    stem: "On some days Cesar, who has schizophrenia, holds one stiff pose for hours. On other days he paces wildly and flings his arms about for no reason. His mood is much the same on both kinds of days. Which of the following best describes what Cesar shows?",
+    choices: ["Catatonia", "Bipolar cycling", "Compulsions", "Flat affect"],
+    answer: 0,
+    choiceRefs: ["catatonia", "bipolar-cycling", "compulsions", "flat-affect"],
+    hint: "Ask what changes from day to day and what stays the same.",
+    explanation: "Both kinds of days involve disordered movement: almost none on some, and wild, purposeless movement on others. One symptom covers both.",
+    feedback: [
+      "Correct: disordered movement can take the form of stupor, with little or no movement, or of excited movement without a purpose.",
+      "In bipolar cycling, a person's mood alternates between mania and depression. Cesar's movement changes, but his mood doesn't.",
+      "Compulsions are repeated acts that a person feels driven to do, often to relieve anxiety. Cesar's movements have no such aim.",
+      "Flat affect is a lack of emotional expression. It wouldn't explain holding a pose for hours or pacing wildly."
+    ]
+  },
+  {
+    id: "q-flat-affect-1",
+    status: "draft",
+    term: "flat-affect",
+    ced: ["5.4.B.1.v", "0.2"], groups: ["schizophrenia", "research-methods"],
+    difficulty: 4,
+    stem: "Dr. Cardoso thinks that people with schizophrenia who have flat affect feel emotions as strongly as other people do. She shows the same funny films to a group with flat affect and a group without schizophrenia. If she is right, how should the flat affect group compare with the other group?",
+    choices: [
+      "They should find the films just as funny but smile much less.",
+      "They should find the films less funny and smile much less.",
+      "They should find the films less funny but smile just as much.",
+      "They should find the films just as funny and smile just as much."
+    ],
+    answer: 0,
+    choiceRefs: ["flat-affect", null, null, null],
+    hint: "Work out what flat affect predicts and what her idea predicts, one at a time.",
+    explanation: "Flat affect is about what shows on the face and in the voice, so this group should smile less. Dr. Cardoso's idea is about what is felt, so their ratings of the films should match the other group's.",
+    feedback: [
+      "Correct: flat affect is a lack of expression, so they should smile less, and her idea is that the feeling itself is just as strong.",
+      "Smiling less fits flat affect, but finding the films less funny would mean weaker feelings, the opposite of her idea.",
+      "This has it backward. It would mean weaker feelings, and a group with flat affect wouldn't show as much expression.",
+      "Equal feelings would fit her idea, but smiling just as much would mean that the group doesn't have flat affect."
+    ]
+  },
+  {
+    id: "q-catatonic-stupor-1",
+    status: "draft",
+    term: "catatonic-stupor",
+    ced: ["5.4.B.1.iv", "5.4.B.1.v"], groups: ["schizophrenia"],
+    difficulty: 1,
+    stem: "Dao, who has schizophrenia, has been sitting on the edge of his bed since breakfast with one arm half raised. He is awake, but he doesn't answer the nurse, and he doesn't react when she puts a blanket around him. Dao's state is best described as",
+    choices: ["dissociative fugue", "mania", "catatonic stupor", "a panic attack"],
+    answer: 2,
+    choiceRefs: ["dissociative-fugue", "mania", "catatonic-stupor", "panic-attack"],
+    hint: "Focus on how much he moves and responds.",
+    explanation: "Dao stays in one position for hours and doesn't react to the nurse's voice or touch, even though he is awake.",
+    feedback: [
+      "In dissociative fugue, a person travels or wanders away and loses track of his or her identity. Dao hasn't gone anywhere.",
+      "Mania brings high energy, fast speech, and risky behavior. Dao isn't moving or speaking.",
+      "Correct: he is awake but hardly moves and doesn't respond to what is going on around him.",
+      "A panic attack is a sudden burst of intense fear with symptoms such as a pounding heart. Dao shows no sign of fear."
+    ]
+  },
+  {
+    id: "q-dopamine-hypothesis-1",
+    status: "draft",
+    term: "dopamine-hypothesis",
+    ced: ["5.4.B.2", "0.3"], groups: ["schizophrenia", "experimental-design"],
+    difficulty: 5,
+    stem: "In a well-run experiment, a drug that blocks dopamine receptors eased hallucinations in people with schizophrenia more than a placebo did. A student tells Dr. Contreras that this proves schizophrenia is caused by too much dopamine activity. Which of the following is the best evaluation of the student's claim?",
+    choices: [
+      "The result proves the dopamine hypothesis, because experiments can show cause and effect.",
+      "The result fits the dopamine hypothesis, but what eases a disorder may not be what caused it.",
+      "The result goes against the dopamine hypothesis, because the drug makes dopamine more active.",
+      "The result has no bearing on the dopamine hypothesis, because it's about symptoms and not genes."
+    ],
+    answer: 1,
+    choiceRefs: [null, "dopamine-hypothesis", null, null],
+    hint: "Aspirin eases a headache. Does that tell you what brought the headache on?",
+    explanation: "Less dopamine activity went along with fewer hallucinations, so the result supports the hypothesis. Still, the experiment tested a cause of relief, not the cause of schizophrenia.",
+    feedback: [
+      "The experiment shows that the drug caused symptoms to ease. It didn't test what caused the disorder in the first place.",
+      "Correct: the result is evidence for the hypothesis. But it shows what the drug does to symptoms, not how the disorder began.",
+      "Blocking receptors reduces dopamine's effects. Symptoms eased as those effects went down, which is what the hypothesis would predict.",
+      "The hypothesis links dopamine activity to schizophrenia, so a drug that lowers that activity and eases hallucinations is relevant evidence."
+    ]
+  },
+  // mood-disorders
+  {
+    id: "q-depressive-disorders-1",
+    status: "draft",
+    term: "depressive-disorders",
+    ced: ["5.4.C.1"], groups: ["mood-disorders"],
+    difficulty: 3,
+    stem: "Eduardo, 16, doesn't cry or say that he's sad. But he has been irritable almost every day for months, sleeps badly, can't concentrate, and has quit band, which he used to love. He has had no unusual highs, and he isn't afraid or worried. His symptoms best fit which category?",
+    choices: ["Bipolar disorders", "Anxiety disorders", "Neurodevelopmental disorders", "Depressive disorders"],
+    answer: 3,
+    choiceRefs: ["bipolar-disorders", "anxiety-disorders", "neurodevelopmental-disorders", "depressive-disorders"],
+    hint: "Sadness isn't the only mood that can mark this category.",
+    explanation: "Eduardo's mood is irritable, and it comes with poor sleep, trouble concentrating, and a loss of interest that affect his daily life. No highs or fears point to another category.",
+    feedback: [
+      "Bipolar disorders include periods of mania as well as depression. Eduardo has had no unusual highs.",
+      "Anxiety disorders are marked by excessive fear or worry. Eduardo isn't afraid or worried.",
+      "These begin in childhood. Eduardo's poor concentration came along with changes in his mood, sleep, and interests.",
+      "Correct: the mood can be irritable instead of sad. His sleep, concentration, and interest in band have changed too."
+    ]
+  },
+  {
+    id: "q-major-depressive-disorder-1",
+    status: "draft",
+    term: "major-depressive-disorder",
+    ced: ["5.4.C.1"], groups: ["mood-disorders"],
+    difficulty: 3,
+    stem: "Georgia was cheerful until this fall. Now she can barely get out of bed, eats almost nothing, feels worthless, and has given up painting, which she loved. She has never had a period of unusually high energy. Georgia's symptoms best fit",
+    choices: ["persistent depressive disorder", "bipolar II disorder", "major depressive disorder", "generalized anxiety disorder"],
+    answer: 2,
+    choiceRefs: ["persistent-depressive-disorder", "bipolar-ii-disorder", "major-depressive-disorder", "generalized-anxiety-disorder"],
+    hint: "Consider how severe her low mood is and how she felt before it began.",
+    explanation: "Georgia went from cheerful to barely able to get out of bed, with changes in appetite, energy, and interest. Her depression is severe, not mild and long-running, and she has had no highs.",
+    feedback: [
+      "This is a milder low mood that lasts a long time. Georgia was cheerful until recently, and her symptoms are severe.",
+      "Bipolar II disorder includes severe depression, but also milder highs. Georgia has never had a period of unusually high energy.",
+      "Correct: her low mood is severe, she has lost interest in what she loved, and her energy and appetite have changed.",
+      "This is ongoing worry about many things. Georgia's main problems are low mood and a loss of interest."
+    ]
+  },
+  {
+    id: "q-persistent-depressive-disorder-1",
+    status: "draft",
+    term: "persistent-depressive-disorder",
+    ced: ["5.4.C.1"], groups: ["mood-disorders"],
+    difficulty: 4,
+    stem: "Four patients at Dr. Cruz's clinic rated their mood regularly for three years. On the scale, 0 is a mood that is neither high nor low. Based on the graph, which patient's pattern best fits persistent depressive disorder?",
+    figure: {
+      type: "line",
+      title: "Mood ratings of four patients over three years",
+      alt: "Line graph of mood from -5 to 5 over 36 months. Patient A stays near 0, drops to about -4.5 from month 12 to month 18, and returns to 0. Patient B swings between about 4 and -4. Patient C stays within 1 point of 0. Patient D stays close to -2 the whole time.",
+      x: { label: "Month", min: 0, max: 36, step: 6 },
+      y: { label: "Mood (0 is neutral)", min: -5, max: 5, step: 1 },
+      series: [
+        { name: "Patient A", points: [[0, 0.2], [6, -0.3], [12, -4.4], [18, -4.6], [24, -1], [30, 0.1], [36, 0.3]] },
+        { name: "Patient B", points: [[0, -3.6], [6, 3.8], [12, 1.6], [18, -3.9], [24, -3.2], [30, 4.1], [36, -3.5]] },
+        { name: "Patient C", points: [[0, 0.8], [6, 0.4], [12, -0.5], [18, 0.6], [24, 0.9], [30, -0.6], [36, 0.7]] },
+        { name: "Patient D", points: [[0, -1.9], [6, -2.2], [12, -1.8], [18, -2.1], [24, -2.3], [30, -1.9], [36, -2.1]] }
+      ]
+    },
+    choices: ["Patient A", "Patient B", "Patient C", "Patient D"],
+    answer: 3,
+    choiceRefs: ["major-depressive-disorder", "bipolar-cycling", null, "persistent-depressive-disorder"],
+    shuffle: false,
+    hint: "Two things matter here: how low the mood is and whether it lifts.",
+    explanation: "Persistent depressive disorder is a milder low mood that lasts a long time. Patient D stays around -2 on every rating, without the deep drop that Patient A has.",
+    feedback: [
+      "Patient A's mood drops to about -4.5 for several months and then recovers. A severe low like this fits major depressive disorder better.",
+      "Patient B swings between about 4 and -4. Alternating highs and lows fit a bipolar disorder.",
+      "Patient C's mood stays within 1 point of neutral. Small ups and downs like these are part of everyday life.",
+      "Correct: Patient D's mood stays near -2 the whole time. It never drops as low as Patient A's, but it doesn't lift either."
+    ]
+  },
+  {
+    id: "q-bipolar-disorders-1",
+    status: "draft",
+    term: "bipolar-disorders",
+    ced: ["5.4.D.1"], groups: ["mood-disorders"],
+    difficulty: 3,
+    stem: "Cecilia comes to a clinic with a very low mood and no interest in her hobbies. Dr. Dang isn't sure whether she has a bipolar disorder or a depressive disorder. Which question is most likely to help him decide?",
+    choices: [
+      "\"Have you had times when you had endless energy and hardly slept?\"",
+      "\"Has your low mood made it hard to do your work or see friends?\"",
+      "\"Did your low mood begin after a loss or some other great stress?\"",
+      "\"Have you been eating much more or much less than you used to?\""
+    ],
+    answer: 0,
+    choiceRefs: ["bipolar-disorders", "dysfunction", "diathesis-stress-model", null],
+    hint: "Look for something that would be found in one kind of disorder but not in the other.",
+    explanation: "Cecilia's low mood fits both kinds of disorders. Bipolar disorders also include periods of mania, so Dr. Dang needs to know whether she has had any.",
+    feedback: [
+      "Correct: a yes would point to mania. Both kinds of disorders include low periods, so only the highs can tell them apart.",
+      "This asks about dysfunction, which can be part of either kind of disorder.",
+      "Stressful events can play a part in either kind of disorder, so the answer wouldn't separate them.",
+      "Appetite can change during depression in either kind of disorder, so the answer wouldn't separate them."
+    ]
+  },
+  {
+    id: "q-bipolar-cycling-1",
+    status: "draft",
+    term: "bipolar-cycling",
+    ced: ["5.4.D.1"], groups: ["mood-disorders"],
+    difficulty: 3,
+    stem: "Last year Emeka, who has bipolar I disorder, had ten weeks of depression, two weeks of mania, five weeks of depression, and then a month of mania. His brother says that this can't be bipolar cycling, because the periods are so uneven. Which of the following is the best response?",
+    choices: [
+      "It is cycling, because he spent more of the year in depression than he spent in mania.",
+      "It isn't cycling, because his periods of mania and depression would have to be equally long.",
+      "It isn't cycling, because a person who is cycling changes mood many times in a single day.",
+      "It is cycling, because the two states alternate, and each can last a different amount of time."
+    ],
+    answer: 3,
+    choiceRefs: ["bipolar-cycling", null, null, "bipolar-cycling"],
+    hint: "Focus on the order of the periods in Emeka's year.",
+    explanation: "Emeka's year goes from depression to mania, back to depression, and back to mania. That alternating pattern is what makes it cycling, however long each period lasts.",
+    feedback: [
+      "It is cycling, but not for this reason. What matters is that the two states alternate, not which one takes up more time.",
+      "The periods can last various amounts of time. Uneven ones, like Emeka's, are still cycling.",
+      "This is a common mistake. In bipolar disorders, each period of mania or depression usually lasts much longer than part of a day.",
+      "Correct: Emeka goes back and forth between depression and mania. The periods don't have to match in length."
+    ]
+  },
+  {
+    id: "q-mania-1",
+    status: "draft",
+    term: "mania",
+    ced: ["5.4.D.1"], groups: ["mood-disorders"],
+    difficulty: 1,
+    stem: "Donovan is usually quiet and careful. This week he feels unstoppable. He sleeps two hours a night and isn't tired, talks so fast that his friends can't keep up, and has spent all his savings on three new businesses. Donovan is most likely experiencing",
+    choices: ["insomnia", "mania", "a panic attack", "dissociative fugue"],
+    answer: 1,
+    choiceRefs: ["insomnia", "mania", "panic-attack", "dissociative-fugue"],
+    hint: "Look at his mood, energy, and spending together, not at his sleep alone.",
+    explanation: "Donovan's mood and energy are far above his normal level. He hardly needs sleep, talks very fast, and takes big risks with his money.",
+    feedback: [
+      "People with insomnia want to sleep but can't, and they feel tired. Donovan feels full of energy on two hours a night.",
+      "Correct: he has an elevated mood, great energy, little need for sleep, fast speech, and risky spending.",
+      "A panic attack is a sudden burst of intense fear that passes fairly quickly. Donovan feels unstoppable, not afraid.",
+      "In dissociative fugue, a person travels or wanders away and loses track of his or her identity. Donovan knows who he is."
+    ]
+  },
+  {
+    id: "q-depression-1",
+    status: "draft",
+    term: "depression",
+    ced: ["5.4.D.1", "0.3"], groups: ["mood-disorders", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Delgado is testing whether bright morning light eases the depression that people with bipolar disorders go through. She randomly assigns some of them to use a bright lamp and the rest to use a dim one. Which difference in the bright-light group would best show that the light works?",
+    choices: [
+      "During high periods, they sleep more and spend less money.",
+      "During low periods, they have more energy and enjoy their hobbies more.",
+      "They talk faster and need much less sleep than they used to.",
+      "They have fewer sudden episodes of terror and a racing heart."
+    ],
+    answer: 1,
+    choiceRefs: ["mania", "depression", "mania", "panic-attack"],
+    hint: "Decide which part of a bipolar disorder she wants to change and what it looks like.",
+    explanation: "In bipolar disorders, depression is the period of low mood, low energy, and lost interest. If the light eases it, people should have more energy and interest during those low periods.",
+    feedback: [
+      "Sleeping more and spending less during high periods would mean that mania has eased. Dr. Delgado is testing for a change in depression.",
+      "Correct: low energy and loss of interest are signs of depression, so improvement in both during low periods is what she hopes to see.",
+      "These are signs of mania. They could mean that the light is bringing on high periods, not easing low ones.",
+      "Sudden terror with a racing heart describes a panic attack, which isn't what Dr. Delgado is studying."
+    ]
+  },
+  {
+    id: "q-bipolar-i-disorder-1",
+    status: "draft",
+    term: "bipolar-i-disorder",
+    ced: ["5.4.D.1"], groups: ["mood-disorders"],
+    difficulty: 3,
+    stem: "Claudia has been through several periods of depression. This month was different. She hardly slept, told strangers that she would soon be running the country, gave away her savings, and behaved so recklessly that she lost her job. Claudia's symptoms best fit",
+    choices: ["bipolar II disorder", "persistent depressive disorder", "borderline personality disorder", "bipolar I disorder"],
+    answer: 3,
+    choiceRefs: ["bipolar-ii-disorder", "persistent-depressive-disorder", "borderline-personality-disorder", "bipolar-i-disorder"],
+    hint: "Judge how extreme this month was and what it did to her life.",
+    explanation: "Claudia barely slept, had wildly unrealistic plans, and took risks that cost her a job and her savings. That is a full manic episode, which sets bipolar I disorder apart.",
+    feedback: [
+      "In bipolar II disorder, the highs are milder and never become full mania. Claudia's high was extreme and did serious damage.",
+      "This is a long, milder low mood with no highs. It wouldn't explain what happened this month.",
+      "This is a lasting pattern of unstable moods, relationships, and self-image. Claudia has separate periods of depression and mania.",
+      "Correct: this month's behavior is full mania. It was extreme enough to cost her both her savings and her job."
+    ]
+  },
+  {
+    id: "q-bipolar-ii-disorder-1",
+    status: "draft",
+    term: "bipolar-ii-disorder",
+    ced: ["5.4.D.1"], groups: ["mood-disorders"],
+    difficulty: 3,
+    stem: "Compared with a person who has bipolar I disorder, a person who has bipolar II disorder is more likely to have",
+    choices: [
+      "high periods that are milder and never become full mania",
+      "low periods that are milder and never become severe",
+      "high periods that are more extreme and harder to control",
+      "low periods that are never followed by high periods"
+    ],
+    answer: 0,
+    choiceRefs: ["bipolar-ii-disorder", null, "bipolar-i-disorder", "major-depressive-disorder"],
+    hint: "The \"II\" doesn't mean \"twice as strong.\"",
+    explanation: "The two disorders differ mainly in their highs. In bipolar II disorder, the person feels unusually energetic but never reaches full mania.",
+    feedback: [
+      "Correct: bipolar II disorder has hypomania, a milder high. A person with bipolar I disorder has had at least one full manic episode.",
+      "The low periods in bipolar II disorder are major depression, which is severe. It's the highs that are milder.",
+      "This is reversed. The more extreme highs, full mania, are what mark bipolar I disorder.",
+      "Low periods with no highs at all would fit a depressive disorder, such as major depressive disorder."
+    ]
+  },
+  // anxiety
+  {
+    id: "q-anxiety-disorders-1",
+    status: "draft",
+    term: "anxiety-disorders",
+    ced: ["5.4.E.1"], groups: ["anxiety"],
+    difficulty: 4,
+    stem: "Dr. Demir's clinic recorded these diagnoses last year:\nSpecific phobia: 30\nPanic disorder: 10\nGeneralized anxiety disorder: 20\nObsessive-compulsive disorder: 15\nPosttraumatic stress disorder: 25\nHow many of these diagnoses belong to the category of anxiety disorders?",
+    choices: ["20", "60", "75", "100"],
+    answer: 1,
+    choiceRefs: ["generalized-anxiety-disorder", "anxiety-disorders", null, null],
+    shuffle: false,
+    hint: "Two of these disorders involve anxiety but are classified somewhere else.",
+    explanation: "Three of the five are anxiety disorders: 30 + 10 + 20 = 60. OCD belongs with the obsessive-compulsive and related disorders, and posttraumatic stress disorder with the trauma and stressor-related disorders.",
+    feedback: [
+      "This counts only generalized anxiety disorder. A disorder can belong to the category without having \"anxiety\" in its name.",
+      "Correct: specific phobia (30), panic disorder (10), and generalized anxiety disorder (20) are the anxiety disorders on this list.",
+      "This adds the 15 diagnoses of OCD. It can involve a lot of anxiety, but it's in the category of obsessive-compulsive and related disorders.",
+      "This counts every diagnosis. OCD and posttraumatic stress disorder can both involve anxiety, but each belongs to a different category."
+    ]
+  },
+  {
+    id: "q-specific-phobia-1",
+    status: "draft",
+    term: "specific-phobia",
+    ced: ["5.4.E.1.i"], groups: ["anxiety"],
+    difficulty: 5,
+    stem: "Dr. Dogan studies what causes a specific phobia of dogs. About 60% of the adults she interviews who have the phobia were badly frightened by a dog as children. But so were about 60% of the adults she interviews who don't have it. Which conclusion do these results best support?",
+    choices: [
+      "Learned associations play no part in the phobia, so it must be caused by genes alone.",
+      "A scare is what causes the phobia, because most of the people who have it were frightened by a dog.",
+      "A scare can't be the whole explanation, so other factors, such as genes or thinking, probably matter too.",
+      "Most children who are badly frightened by a dog will have the phobia as adults."
+    ],
+    answer: 2,
+    choiceRefs: [null, "maladaptive-learned-associations", "specific-phobia", null],
+    hint: "Compare the two percentages before you decide what the first one means.",
+    explanation: "If a scare alone caused the phobia, it should be more common among people who have it. The two groups had the same rate, about 60%, so other factors probably help decide who develops one.",
+    feedback: [
+      "This goes too far. A scare may still matter for some people, such as those with a genetic vulnerability, and genes weren't studied.",
+      "Most were, but so were most of the people without the phobia. A cause by itself should be more common in the first group.",
+      "Correct: scares were equally common in both groups, so something else must help explain why only some people developed the phobia.",
+      "The results don't show this. Many of the adults without the phobia had been badly frightened by a dog too."
+    ]
+  },
+  {
+    id: "q-acrophobia-1",
+    status: "draft",
+    term: "acrophobia",
+    ced: ["5.4.E.1.i"], groups: ["anxiety"],
+    difficulty: 1,
+    stem: "Adriana loves crowded concerts and takes the subway every day. But she turned down a job she wanted because the office is on the 20th floor, and she starts to shake whenever she steps onto a balcony. Adriana most likely has",
+    choices: ["agoraphobia", "arachnophobia", "social anxiety disorder", "acrophobia"],
+    answer: 3,
+    choiceRefs: ["agoraphobia", "arachnophobia", "social-anxiety-disorder", "acrophobia"],
+    hint: "Find what a 20th-floor office and a balcony have in common.",
+    explanation: "Adriana is afraid on balconies and in tall buildings but is fine in crowds and on the subway. What she fears is heights.",
+    feedback: [
+      "Agoraphobia is fear of situations such as crowds and public transportation. Adriana enjoys concerts and rides the subway.",
+      "Arachnophobia is a fear of spiders, and nothing here involves them.",
+      "This is a fear of being watched or judged. Adriana isn't worried about what other people think.",
+      "Correct: tall buildings and balconies have one thing in common, their height, and her fear is keeping her from a job she wants."
+    ]
+  },
+  {
+    id: "q-arachnophobia-1",
+    status: "draft",
+    term: "arachnophobia",
+    ced: ["5.4.E.1.i"], groups: ["anxiety"],
+    difficulty: 2,
+    stem: "Dr. Duong showed four kinds of pictures to three groups of people. Each group had a different disorder. She measured how much their heart rates rose. Based on the graph, which disorder do the people in Group B most likely have?",
+    figure: {
+      type: "bar",
+      title: "Average rise in heart rate for each kind of picture",
+      alt: "Bar graph of the average rise in heart rate, in beats per minute. Group A: spiders 3, high ledges 27, packed buses 6, flowers 1. Group B: spiders 29, high ledges 4, packed buses 3, flowers 2. Group C: spiders 4, high ledges 7, packed buses 25, flowers 1.",
+      x: { label: "Kind of picture" },
+      y: { label: "Rise in heart rate (bpm)", min: 0, max: 35, step: 5 },
+      categories: ["Spiders", "High ledges", "Packed buses", "Flowers"],
+      series: [
+        { name: "Group A", values: [3, 27, 6, 1] },
+        { name: "Group B", values: [29, 4, 3, 2] },
+        { name: "Group C", values: [4, 7, 25, 1] }
+      ],
+      showValues: true
+    },
+    choices: ["Acrophobia", "Arachnophobia", "Agoraphobia", "Generalized anxiety disorder"],
+    answer: 1,
+    choiceRefs: ["acrophobia", "arachnophobia", "agoraphobia", "generalized-anxiety-disorder"],
+    hint: "Find Group B's tallest bar, and see what it stands for.",
+    explanation: "Group B reacted strongly to only one kind of picture: spiders, with a rise of 29 beats per minute. Its other rises were between 2 and 4.",
+    feedback: [
+      "Acrophobia is a fear of heights. That fits Group A, whose biggest rise (27) was for high ledges.",
+      "Correct: Group B's heart rates rose by 29 beats per minute for spiders and by no more than 4 for anything else.",
+      "Agoraphobia includes fear of crowds and public transportation. That fits Group C, whose biggest rise (25) was for packed buses.",
+      "This is worry that isn't tied to any one object or situation. Group B reacted strongly to only one kind of picture."
+    ]
+  },
+  {
+    id: "q-agoraphobia-1",
+    status: "draft",
+    term: "agoraphobia",
+    ced: ["5.4.E.1.ii"], groups: ["anxiety"],
+    difficulty: 3,
+    stem: "Ana enjoys giving parties and making speeches at them. But she won't take a bus, stand in a long line, or go to the market by herself, because she is terrified that she couldn't get out or get help. What others think of her doesn't worry her. Ana's symptoms best fit",
+    choices: ["social anxiety disorder", "generalized anxiety disorder", "agoraphobia", "avoidant personality disorder"],
+    answer: 2,
+    choiceRefs: ["social-anxiety-disorder", "generalized-anxiety-disorder", "agoraphobia", "avoidant-personality-disorder"],
+    hint: "Ask what exactly she is afraid will happen in these places.",
+    explanation: "Ana avoids several public situations because she might be stuck there without help. She is comfortable with people and with attention, so being judged isn't the problem.",
+    feedback: [
+      "This is a fear of being watched or judged. Ana enjoys making speeches and doesn't worry about what others think.",
+      "This is worry that isn't tied to anything in particular. Ana's fear is about certain situations outside her home.",
+      "Correct: buses, lines, and being out alone are typical feared situations, and her fear is about being unable to get away or get help.",
+      "This involves feeling inadequate and being very sensitive to rejection. Ana is confident around people."
+    ]
+  },
+  {
+    id: "q-panic-disorder-1",
+    status: "draft",
+    term: "panic-disorder",
+    ced: ["5.4.E.1.iii"], groups: ["anxiety"],
+    difficulty: 3,
+    stem: "Several times this spring, terror has swept over Carmen for no clear reason: at her desk, in the shower, and while she was reading in bed. Each time, her heart pounded and she couldn't catch her breath. She now spends much of the day dreading the next time. Carmen's symptoms best fit",
+    choices: ["panic disorder", "generalized anxiety disorder", "agoraphobia", "a specific phobia"],
+    answer: 0,
+    choiceRefs: ["panic-disorder", "generalized-anxiety-disorder", "agoraphobia", "specific-phobia"],
+    hint: "Notice what sets off her terror and what she is afraid of between episodes.",
+    explanation: "Carmen's attacks come without warning in ordinary, safe places. Between them, she dreads the next one, and that repeated pattern fits panic disorder.",
+    feedback: [
+      "Correct: she has had repeated, unexpected panic attacks, and she lives in fear of having another.",
+      "This is ongoing worry about many different things. Carmen has sudden bursts of terror, and those are what she worries about.",
+      "Agoraphobia is fear of situations such as crowds, buses, or being out alone. Carmen's terror strikes even at home in bed.",
+      "A specific phobia is set off by one object or situation. Nothing in particular sets off Carmen's terror."
+    ]
+  },
+  {
+    id: "q-panic-attack-1",
+    status: "draft",
+    term: "panic-attack",
+    ced: ["5.4.E.1.iii"], groups: ["anxiety"],
+    difficulty: 3,
+    stem: "Arturo was choosing a library book when he suddenly felt terrified. His heart pounded, he was dizzy, and he thought that he was dying. It passed within minutes. That was long ago. It has never happened again, and he doesn't worry about it. What did Arturo experience?",
+    choices: ["A panic attack", "Panic disorder", "Generalized anxiety disorder", "A specific phobia"],
+    answer: 0,
+    choiceRefs: ["panic-attack", "panic-disorder", "generalized-anxiety-disorder", "specific-phobia"],
+    hint: "Pay attention to what happened afterward, not only to the episode itself.",
+    explanation: "Arturo's terror came on suddenly, with a pounding heart and dizziness, and passed within minutes. It never came back and he doesn't dread it, so it was a single episode, not a disorder.",
+    feedback: [
+      "Correct: it was one sudden episode of intense fear with strong physical symptoms, and it was soon over.",
+      "Panic disorder involves repeated attacks and ongoing worry about having more. Arturo had one episode and doesn't worry about it.",
+      "This is long-lasting worry about many things. Arturo's fear was sudden and brief.",
+      "A specific phobia is a lasting fear of a certain object or situation. Arturo isn't afraid of libraries or books."
+    ]
+  },
+  {
+    id: "q-ataque-de-nervios-1",
+    status: "draft",
+    term: "ataque-de-nervios",
+    ced: ["5.4.E.1.iii"], groups: ["anxiety"],
+    difficulty: 1,
+    stem: "Graciela grew up in the Dominican Republic. When she heard that her brother's house had burned down, she began to shout and sob. Her body shook, and she felt that she had lost all control of herself. Her aunts had seen this in other relatives and had a name for it. The episode best fits",
+    choices: ["taijin kyofusho", "dissociative fugue", "ataque de nervios", "catatonic stupor"],
+    answer: 2,
+    choiceRefs: ["taijin-kyofusho", "dissociative-fugue", "ataque-de-nervios", "catatonic-stupor"],
+    hint: "Consider both what the episode is like and the fact that her family recognizes it.",
+    explanation: "Graciela's intense upset, shaking, and loss of control after bad news fit a culture-bound form of panic that is known mainly among people of Caribbean or Iberian descent.",
+    feedback: [
+      "This is a fear, found mainly in Japan, that one's body offends other people. Graciela isn't worried about how she seems to others.",
+      "In dissociative fugue, a person travels or wanders away and loses track of his or her identity. Graciela does neither.",
+      "Correct: shouting, crying, trembling, and a sense of losing control are typical, and it's a pattern that her Caribbean family recognizes.",
+      "A person in a catatonic stupor hardly moves or responds. Graciela is shouting, sobbing, and shaking."
+    ]
+  },
+  {
+    id: "q-social-anxiety-disorder-1",
+    status: "draft",
+    term: "social-anxiety-disorder",
+    ced: ["5.4.E.1.iv"], groups: ["anxiety"],
+    difficulty: 2,
+    stem: "Dr. Endo is planning an experiment on social anxiety disorder. She needs a task that will make people with the disorder far more anxious than people without it. Which task would suit her purpose best?",
+    choices: [
+      "Looking down from the roof of a tall building",
+      "Talking about a hobby while strangers score the talk",
+      "Riding across the city on a bus full of strangers",
+      "Holding a large spider that they know is harmless"
+    ],
+    answer: 1,
+    choiceRefs: ["acrophobia", "social-anxiety-disorder", "agoraphobia", "arachnophobia"],
+    hint: "Having other people around isn't enough. Think about what those people are doing.",
+    explanation: "What people with social anxiety disorder fear is being judged. Strangers who score a talk bring out that fear directly.",
+    feedback: [
+      "This would frighten people with acrophobia, a fear of heights. No one is judging them.",
+      "Correct: people with this disorder intensely fear being watched and judged, and that is just what happens in this task.",
+      "This would frighten people with agoraphobia most. There are people around, but they aren't judging anyone.",
+      "This would frighten people with arachnophobia, a fear of spiders. It has nothing to do with other people."
+    ]
+  },
+  {
+    id: "q-taijin-kyofusho-1",
+    status: "draft",
+    term: "taijin-kyofusho",
+    ced: ["5.4.E.1.iv"], groups: ["anxiety"],
+    difficulty: 2,
+    stem: "Haruto, who lives in Osaka, has stopped eating lunch with his coworkers. He is afraid that the way he looks at them and the smell of his skin disgust them, although no one has ever complained. He feels awful about making them uncomfortable. Haruto's symptoms best fit",
+    choices: ["ataque de nervios", "agoraphobia", "paranoid personality disorder", "taijin kyofusho"],
+    answer: 3,
+    choiceRefs: ["ataque-de-nervios", "agoraphobia", "paranoid-personality-disorder", "taijin-kyofusho"],
+    hint: "Think about whom Haruto believes is being harmed, and by what.",
+    explanation: "Haruto avoids people because he thinks that his body is unpleasant to them. That concern, more than where he lives, is what sets this culture-bound disorder apart.",
+    feedback: [
+      "This is an episode of shouting, crying, and trembling, known mainly among people of Caribbean or Iberian descent. Haruto has a lasting fear.",
+      "Agoraphobia is fear of situations such as crowds, lines, or public transportation. Haruto fears the effect that he has on others.",
+      "This is a lasting distrust of others. Haruto doesn't suspect his coworkers of anything; he thinks that he is bothering them.",
+      "Correct: he fears that his gaze and body odor offend other people, a form of anxiety found mainly in Japan."
+    ]
+  },
+  {
+    id: "q-generalized-anxiety-disorder-1",
+    status: "draft",
+    term: "generalized-anxiety-disorder",
+    ced: ["5.4.E.1.v"], groups: ["anxiety"],
+    difficulty: 2,
+    stem: "For years, Habib has gone to bed tense. One night it's the rent, the next it's his mother's health, a noise in his car, or an email he sent. As soon as one problem is solved, he starts to worry about something else. Habib's symptoms best fit",
+    choices: ["panic disorder", "a specific phobia", "generalized anxiety disorder", "persistent depressive disorder"],
+    answer: 2,
+    choiceRefs: ["panic-disorder", "specific-phobia", "generalized-anxiety-disorder", "persistent-depressive-disorder"],
+    hint: "Look at what happens each time one of his problems goes away.",
+    explanation: "Habib's worry moves from the rent to his mother to his car, so no single thing explains it. Long-lasting worry with no particular focus fits generalized anxiety disorder.",
+    feedback: [
+      "Panic disorder involves sudden attacks of terror and a fear of the next one. Habib's worry is steady, not sudden.",
+      "A specific phobia is a fear of one certain object or situation. What Habib worries about keeps changing.",
+      "Correct: his worry has gone on for years and isn't tied to any one thing. When one problem ends, it moves to another.",
+      "This also lasts a long time, but it's a low mood. Habib is tense and worried, not down."
+    ]
+  },
+  {
+    id: "q-obsessive-compulsive-and-related-disorders-1",
+    status: "draft",
+    term: "obsessive-compulsive-and-related-disorders",
+    ced: ["5.4.F.1", "5.4.J.1.iii"], groups: ["anxiety"],
+    difficulty: 4,
+    stem: "Dr. Estrada is planning a study of obsessive-compulsive and related disorders. She will include one group with obsessive-compulsive disorder, one with hoarding disorder, and one with obsessive-compulsive personality disorder. What is the main problem with her plan?",
+    choices: [
+      "Obsessive-compulsive personality disorder belongs to a different category.",
+      "Hoarding disorder belongs to a different category.",
+      "Obsessive-compulsive disorder belongs to a different category.",
+      "Two of the groups have the same disorder under different names."
+    ],
+    answer: 0,
+    choiceRefs: ["obsessive-compulsive-personality-disorder", "hoarding-disorder", "obsessive-compulsive-disorder", null],
+    hint: "Don't go by the names alone. Think about how each disorder is classified.",
+    explanation: "Obsessive-compulsive disorder and hoarding disorder are both in the category Dr. Estrada is studying. Obsessive-compulsive personality disorder has a similar name but is a Cluster C personality disorder.",
+    feedback: [
+      "Correct: despite its name, it's a personality disorder, marked by perfectionism and a need for control, so this group doesn't fit the study.",
+      "Hoarding disorder does belong. It's one of the disorders grouped with obsessive-compulsive disorder.",
+      "This disorder is at the center of the category. It's often mistaken for an anxiety disorder, because it can involve so much anxiety.",
+      "The first and third names are alike, but the disorders aren't. One involves obsessions and compulsions, the other a lasting need for order and control."
+    ]
+  },
+  {
+    id: "q-obsessions-1",
+    status: "draft",
+    term: "obsessions",
+    ced: ["5.4.F.1"], groups: ["anxiety"],
+    difficulty: 3,
+    stem: "Which of the following best shows that Latoya is having an obsession?",
+    choices: [
+      "She checks her stove eight times each morning before she can leave home.",
+      "She is certain that a neighbor sneaks in to light her stove, though no one could get in.",
+      "She loves to cook, and she thinks about new recipes whenever she has time.",
+      "She keeps picturing her stove on fire, though she tries to push the image away."
+    ],
+    answer: 3,
+    choiceRefs: ["compulsions", "delusions", null, "obsessions"],
+    hint: "In psychology, this word means something different from loving a hobby.",
+    explanation: "The picture of a fire forces its way into Latoya's mind even though she doesn't want it. The other choices show a repeated action, a false belief, and an interest that she enjoys.",
+    feedback: [
+      "Repeated checking is a compulsion, something a person does. An obsession is in the mind and often drives the checking.",
+      "This is a delusion, a false belief that she fully accepts. An obsession is a thought that a person doesn't want.",
+      "People may say that she's \"obsessed with cooking,\" but she enjoys these thoughts. An obsession is unwanted and causes anxiety.",
+      "Correct: the image is unwanted, and it keeps coming back no matter what she does."
+    ]
+  },
+  {
+    id: "q-compulsions-1",
+    status: "draft",
+    term: "compulsions",
+    ced: ["5.4.F.1", "0.3"], groups: ["anxiety", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Faber studies people with obsessive-compulsive disorder whose compulsion is hand washing. Each person touches a dirty doorknob. Half of them, chosen at random, may wash right away, and the rest must wait an hour. Which result should Dr. Faber expect, given the purpose that compulsions usually serve?",
+    choices: [
+      "Anxiety falls faster in the people who must wait.",
+      "Anxiety falls faster in the people who wash right away.",
+      "Anxiety rises in the people who wash and falls in the people who wait.",
+      "Anxiety falls at about the same speed in both groups."
+    ],
+    answer: 1,
+    choiceRefs: [null, "compulsions", null, null],
+    hint: "Ask what a person with this disorder gets from washing, at least for a short time.",
+    explanation: "The doorknob sets off fears about germs. People who wash right away carry out their compulsion, which usually eases that anxiety, while those who wait have to live with it longer.",
+    feedback: [
+      "This would mean that washing keeps anxiety up in the short run. Compulsions usually bring quick relief, which is one reason people repeat them.",
+      "Correct: compulsions are usually meant to relieve the anxiety that obsessions cause, so washing should bring quick relief.",
+      "Washing is what these people feel driven to do when they're anxious. It should calm them for a while, not upset them.",
+      "Equal speeds would mean that washing makes no difference. Then it would be hard to explain why they feel driven to do it."
+    ]
+  },
+  {
+    id: "q-obsessive-compulsive-disorder-1",
+    status: "draft",
+    term: "obsessive-compulsive-disorder",
+    ced: ["5.4.F.1"], groups: ["anxiety"],
+    difficulty: 3,
+    stem: "Itzel's room is messy, and she doesn't mind. But every night, the thought that her family will be hurt forces its way into her mind, and she taps each window latch four times to quiet it. If she loses count, she starts over, sometimes for hours. Itzel's symptoms best fit",
+    choices: [
+      "obsessive-compulsive personality disorder",
+      "obsessive-compulsive disorder",
+      "generalized anxiety disorder",
+      "hoarding disorder"
+    ],
+    answer: 1,
+    choiceRefs: ["obsessive-compulsive-personality-disorder", "obsessive-compulsive-disorder", "generalized-anxiety-disorder", "hoarding-disorder"],
+    hint: "The messy room is a clue, but not to the answer. Look at what the tapping is for.",
+    explanation: "A thought that Itzel doesn't want keeps coming back, and tapping the latches quiets it for a while. The ritual takes up hours of her night.",
+    feedback: [
+      "This is a lasting concern with order, perfection, and control. Itzel doesn't mind a mess; she has unwanted thoughts and a ritual.",
+      "Correct: an unwanted thought causes her anxiety, and she feels driven to repeat a ritual to relieve it. The ritual isn't about liking things tidy.",
+      "This is worry that moves among many topics. Itzel has one intrusive thought and a ritual to quiet it.",
+      "This is great difficulty getting rid of possessions. Itzel's room is messy, but nothing says that she can't throw things away."
+    ]
+  },
+  {
+    id: "q-hoarding-disorder-1",
+    status: "draft",
+    term: "hoarding-disorder",
+    ced: ["5.4.F.1"], groups: ["anxiety"],
+    difficulty: 2,
+    stem: "Gus can't cook in his kitchen anymore, because it's packed with old magazines, broken lamps, and empty jars. When his niece offers to recycle just a few of the jars, he gets so upset that she has to stop. Gus most likely has",
+    choices: ["obsessive-compulsive disorder", "persistent depressive disorder", "dependent personality disorder", "hoarding disorder"],
+    answer: 3,
+    choiceRefs: ["obsessive-compulsive-disorder", "persistent-depressive-disorder", "dependent-personality-disorder", "hoarding-disorder"],
+    hint: "Look at what upsets him and what it has done to his home.",
+    explanation: "Gus gets upset at the thought of giving up even empty jars, and his belongings have made his kitchen unusable.",
+    feedback: [
+      "This involves unwanted thoughts and rituals meant to relieve them. Gus shows neither one; his trouble is parting with his things.",
+      "This is a long-lasting low mood. Gus isn't described as feeling down; he gets upset when his things are taken away.",
+      "This is an excessive need to be taken care of by others. Gus is attached to his belongings, not clinging to a person.",
+      "Correct: he can't part with things, even empty jars, and the clutter keeps him from using a room."
+    ]
   }
 ];
