@@ -1,8 +1,8 @@
-/* The Neuron — the two looks and the canvas they are drawn on:
+/* The Neuron and The Synapse — the two looks and the canvas they are drawn on:
  * window.APPSYCH_NEURO (with cell.js, which adds the neuron itself as APPSYCH_NEURO.cell)
  *
- * This file, look.css and cell.js hold only the looks, the canvas and the neuron's shape, nothing about the lesson's steps,
- * and have a namespace of their own.
+ * This file, look.css and cell.js hold only the looks, the canvas and the neuron's shape, nothing about either lesson's
+ * steps, and have a namespace of their own. Both lessons load them: ../synapse/ by relative path.
  *
  * The looks (the student chooses under the settings gear):
  *   ink     a pen drawing on paper (the default). The drawing is multiplied onto the paper, so a
@@ -13,7 +13,7 @@
  * COLORS, read into L.<camelCase> as [r, g, b]) and three flags (mode, glow, backCells).
  * Colors by meaning, the same in every step: signal is the message and positive charge; cool is rest and negative charge;
  * gold is the threshold; refr is the refractory stretch (always hatched as well). Each also has a label, a sign or a
- * pattern.
+ * pattern. The names from ves on are The Synapse's.
  *
  * APPSYCH_NEURO.looks()            [{ id, name }]
  * APPSYCH_NEURO.createStage({ canvas, wrap, layouts: { wide: { W, H }, narrow: { W, H } },
@@ -58,7 +58,8 @@
 
   /* ---------- The looks ---------- */
   const COLORS = ['paper', 'fade', 'cell', 'my', 'my-edge', 'nuc', 'glia', 'signal', 'cool', 'refr', 'gold', 'pos-out', 'neg-out', 'pos-in', 'neg-in',
-    'tube', 'wall', 'text', 'muted', 'in-text', 'in-muted', 'halo', 'chip'];
+    'tube', 'wall', 'text', 'muted', 'in-text', 'in-muted', 'halo', 'chip',
+    'ves', 'ves-edge', 'nt', 'nt2', 'rec', 'chan', 'drug', 'drug-edge', 'muscle', 'body', 'body-2'];
   const diag = G => Math.hypot(G.W, G.H);
   const DEFS = [
     { id: 'ink', name: 'Ink', mode: 'multiply', glow: false, backCells: false, haloA: 1, extra: ['grain', 'vignette'],

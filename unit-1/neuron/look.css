@@ -1,4 +1,4 @@
-/* The Neuron — the two looks' art palettes (read by look.js), and the look buttons in the settings popover. Each look has
+/* The Neuron and The Synapse — the two looks' art palettes (read by look.js), and the look buttons in the settings popover. Each look has
    the same names; look.js lists what each is for. The page around the stage uses theme.css's tokens, never these. */
 
 :root {
@@ -28,6 +28,18 @@
   --ink-in-muted: #5E4A3A;
   --ink-halo: #FFFFFF;       /* under a label, so it reads on top of lines */
   --ink-chip: #FFFFFF;       /* the legend's swatches sit on this */
+  /* the synapse */
+  --ink-ves: #FFFFFF;        /* a vesicle, and its outline */
+  --ink-ves-edge: #2A1C14;
+  --ink-nt: #D8432A;         /* an excitatory neurotransmitter (round) */
+  --ink-nt2: #2D6A94;        /* an inhibitory neurotransmitter (square) */
+  --ink-rec: #2F7D57;        /* receptor sites */
+  --ink-chan: #7A4FA3;       /* reuptake channels */
+  --ink-drug: #2A1C14;       /* a drug, and its outline */
+  --ink-drug-edge: #FFFFFF;
+  --ink-muscle: #D9A08C;
+  --ink-body: #F1E6D0;       /* the arm and the spinal cord, and the cord's darker middle */
+  --ink-body-2: #D8C6A6;
 
   /* art palette: Stain (a dark cell on an amber slide) */
   --stain-paper: #E3A944;
@@ -60,6 +72,18 @@
   --stain-in-muted: #D9BE8C;
   --stain-halo: #ECB450;
   --stain-chip: #2A1A0E;
+  /* the synapse */
+  --stain-ves: #5B3A17;
+  --stain-ves-edge: #B98A40;
+  --stain-nt: #FFF1BE;
+  --stain-nt2: #8FD3D6;
+  --stain-rec: #8CCB7A;
+  --stain-chan: #CBA6EE;
+  --stain-drug: #F07A3C;
+  --stain-drug-edge: #150C06;
+  --stain-muscle: #8E3B26;
+  --stain-body: #EDC069;
+  --stain-body-2: #C98F30;
 }
 
 /* ---------- Settings: the look buttons ---------- */

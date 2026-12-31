@@ -89,6 +89,24 @@ window.APPSYCH_INTERACTIVES = [
     ]
   },
   {
+    id: "synapse",
+    title: "The Synapse",
+    description: "Follow a message across the gap between two neurons, see how drugs change it, and watch three neurons pull a hand away from a flame.",
+    path: "unit-1/synapse/",
+    courses: ["ap", "dc-intro", "reg"],
+    ced: ["1.3.B.1", "1.3.B.2", "1.3.C.1", "1.3.A.2"], groups: ["neurotransmitters", "neurons", "drugs"],
+    review: false,
+    template: "split",
+    type: "lesson",
+    status: "unlisted",
+    image: "", alt: "",
+    howTo: [
+      "Lesson: press play. It stops at the end of each step; select Next (or click the picture) to go on. The arrows step back or ahead.",
+      "Explore: choose an excitatory or inhibitory neurotransmitter, add a drug, and select Fire.",
+      "Your place in the lesson is saved on this device. The settings gear changes the look and the lesson's pace."
+    ]
+  },
+  {
     id: "waves",
     title: "Waves",
     description: "See how a wave's wavelength and amplitude become the color and brightness of light and the pitch and loudness of sound.",

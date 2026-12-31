@@ -1,0 +1,57 @@
+/* The Synapse — styles for this interactive (theme comes from ../../shared/theme.css; the lesson
+   player's own styles are in ../../shared/lesson-player.css; the two looks' art palettes and the
+   look buttons are in ../neuron/look.css) */
+
+:root {
+  /* the lesson's start button, over the stage (lesson-player.css): one pair that reads over both looks */
+  --ls-scrim: rgba(29, 18, 10, .74);
+  --ls-on-scrim: #FBEBC8;
+}
+
+/* ---------- Settings popover ---------- */
+#settings h2 { margin-bottom: 8px; }
+.set-label { margin: 12px 0 8px; font-weight: 700; color: var(--heading); }
+#paceSeg { margin-bottom: 0; }
+
+/* ---------- The stage: a panel in the page's colors holding the picture (a canvas in the chosen
+   look) and its legend. script.js sizes the canvas; it is centered where the window's height,
+   not the panel's width, sets its size. ---------- */
+.panel { position: relative; padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.wrap { position: relative; width: 100%; display: flex; justify-content: center; }
+.view { position: relative; line-height: 0; }
+.view canvas { display: block; border-radius: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; align-content: center; min-height: 28px; margin-top: 12px; font-size: .95rem; color: var(--heading); }
+.legend .item { display: inline-flex; align-items: center; gap: 8px; }
+.legend .item[hidden] { display: none; }
+/* A swatch is a small piece of the picture (script.js draws it in the chosen look) */
+.chip { flex: none; display: block; width: 36px; height: 24px; border-radius: 5px; border: 1px solid var(--border); overflow: hidden; }
+.chip canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- Lesson: the side card's extras ---------- */
+/* A prediction's buttons (2-3): the chosen one is filled, the others fade */
+.ls-actions .btn[aria-pressed="true"], .sy-adds .btn[aria-pressed="true"] { background-color: var(--btn); color: var(--bg); }
+.sy-said { margin: 0 0 8px; color: var(--heading); }
+/* 1-5: each event's mark takes its number once it is placed */
+.sy-order .ls-mark { font-size: .85rem; line-height: 1; }
+/* 4-3: the three letters in one row */
+.ls-choices.sy-letters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sy-letters .ls-choice { flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 2px; text-align: center; }
+
+/* ---------- Explore ---------- */
+.side .card { margin-bottom: 16px; }
+.side .card h2 { margin-bottom: 12px; }
+#exploreView .segmented { margin-bottom: 0; }
+.sy-adds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sy-adds .btn { padding: 0 8px; }
+.sy-go { margin-top: 16px; }
+.sy-status { margin: 8px 0 0; min-height: 4.5em; color: var(--heading); }
+.notice summary { padding: 8px 0; cursor: pointer; color: var(--heading); }
+.notice ul { margin: 0; padding-left: 20px; }
+.notice li { margin-bottom: 6px; }
+
+@media (max-width: 600px) {
+  .panel { padding: 8px; }
+  /* Room for two rows, so the controls under the stage don't move from step to step */
+  #lLegend { min-height: 64px; }
+  .legend { gap: 8px 12px; font-size: .9rem; }
+}

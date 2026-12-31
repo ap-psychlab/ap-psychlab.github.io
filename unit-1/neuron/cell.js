@@ -1,4 +1,4 @@
-/* The Neuron — the neuron itself: APPSYCH_NEURO.cell (after look.js)
+/* The Neuron and The Synapse — the neuron itself: APPSYCH_NEURO.cell (after look.js)
  *
  * One fixed drawing, the same for every student and in both looks: seed 82 of look.js's generator. The shape depends on the
  * order of the calls below. It is in 1000 x 620 units; a scene places it with a transform T = { x, y, k }.

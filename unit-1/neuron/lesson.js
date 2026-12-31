@@ -194,7 +194,7 @@
       'It fires only when its charge reaches the threshold, and every action potential is the same size.',
       'After it fires, it needs a short refractory period before it can fire again.',
       'Myelin speeds the message along, and damage to the myelin slows it down.'],
-      turn: { intro: 'What next.', prompt: 'Stimulate a neuron yourself in Explore, or go through the lesson again.', tag: 'What next?', custom: true } }
+      turn: { intro: 'What next.', prompt: 'Go on to The Synapse, stimulate a neuron yourself in Explore, or go through this lesson again.', tag: 'What next?', custom: true } }
   ];
   // The slides, with the words to speak
   NR.SLIDES = SLIDES;
@@ -202,7 +202,7 @@
   NR.OPENERS = { right: ['Good job.', "That's right.", 'Nice work.', 'You got it.'],
     wrong: ['Not quite.', 'Not quite. Look again.', 'Not quite. Try again.'] };
   // The folder of a lesson that follows this one ("../name/"): when set, the wrap-up links to it
-  const NEXT_LESSON = '';
+  const NEXT_LESSON = '../synapse/';
 
   NR.createLesson = function (dom, opt) {
     const UI = window.APPSYCH_UI, N = window.APPSYCH_NEURO, C = N.cell, clamp = N.clamp, lerp = N.lerp, ease = N.ease;

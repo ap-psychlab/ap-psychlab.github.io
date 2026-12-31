@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Synapse · AP Psych Lab</title>
+<script src="../../shared/theme-init.js"></script>
+<link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../shared/apple-touch-icon.png">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/lesson-player.css">
+<link rel="stylesheet" href="../neuron/look.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../shared/data/topics.js" defer></script>
+<script src="../../shared/data/interactives.js" defer></script>
+<script src="../../shared/ui.js" defer></script>
+<script src="../neuron/look.js" defer></script>
+<script src="../neuron/cell.js" defer></script>
+<script src="stage.js" defer></script>
+<script src="../../shared/lesson-player.js" defer></script>
+<script src="lesson.js" defer></script>
+<script src="narration.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<nav class="sitebar wide" aria-label="Site"></nav>
+<header class="topbar wide" data-interactive="synapse">
+  <div class="topbar-inner">
+    <div class="brand"><h1>The Synapse</h1></div>
+    <div class="modes" role="group" aria-label="Mode">
+      <button class="mode" type="button" id="modeLesson" aria-pressed="true">Lesson</button>
+      <button class="mode" type="button" id="modeExplore" aria-pressed="false">Explore</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-ui="sound"></button>
+      <button class="icon-btn" type="button" data-ui="settings" aria-controls="settings"></button>
+      <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>
+        <h2>Settings</h2>
+        <p class="set-label" id="lookLbl">Look</p>
+        <div class="look-list" id="lookList" role="group" aria-labelledby="lookLbl"></div>
+        <p class="set-label" id="paceLbl">Lesson pace</p>
+        <div class="segmented" id="paceSeg" role="group" aria-labelledby="paceLbl">
+          <button type="button" data-pace="0.75" aria-pressed="false">Slower</button>
+          <button type="button" data-pace="1" aria-pressed="true">Normal</button>
+          <button type="button" data-pace="1.35" aria-pressed="false">Faster</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wide">
+  <!-- Lesson: the stage on the left, the controls, words and Your turn on the right (shared/lesson-player.js fills #lBar and #lCard) -->
+  <div class="split" id="lessonView">
+    <section class="play" aria-label="Lesson">
+      <div class="panel" id="lPanel">
+        <div class="wrap" id="lWrap">
+          <div class="view" id="lView">
+            <canvas id="lStage" role="img" aria-label="Illustration"></canvas>
+          </div>
+        </div>
+        <div class="legend" id="lLegend" aria-label="Legend">
+          <span class="item" data-lg="msg"><span class="chip" data-chip="msg"></span>The message</span>
+          <span class="item" data-lg="any"><span class="chip" data-chip="nt"></span>Neurotransmitter</span>
+          <span class="item" data-lg="nt"><span class="chip" data-chip="nt"></span>Excitatory</span>
+          <span class="item" data-lg="nt2"><span class="chip" data-chip="nt2"></span>Inhibitory</span>
+          <span class="item" data-lg="rec"><span class="chip" data-chip="rec"></span>Receptor site</span>
+          <span class="item" data-lg="chan"><span class="chip" data-chip="chan"></span>Reuptake channel</span>
+          <span class="item" data-lg="drug"><span class="chip" data-chip="drug"></span>Drug</span>
+          <span class="item" data-lg="thr"><span class="chip" data-chip="thr"></span>The threshold</span>
+        </div>
+        <div class="ls-start" id="lStart">
+          <button class="ls-start-main" type="button" data-start>
+            <span class="ls-start-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="ls-start-text">Start the lesson</span>
+            <span class="ls-start-sub">About 12 minutes</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <aside class="side" aria-label="Lesson controls and text">
+      <div class="ls-bar" id="lBar"></div>
+      <div class="card ls-card" id="lCard"></div>
+      <p class="hint" id="lHint">Press play to start. The lesson stops at the end of each step: select Next, press the right arrow key, or click the picture to go on. Press Space to pause.</p>
+    </aside>
+  </div>
+
+  <!-- Explore: fire one synapse and change it -->
+  <div class="split" id="exploreView" hidden>
+    <section class="play" aria-label="Synapse">
+      <div class="panel">
+        <div class="wrap" id="eWrap">
+          <div class="view">
+            <canvas id="eStage" role="img" aria-label="One synapse, close up, with the next neuron’s charge" aria-describedby="eStatus"></canvas>
+          </div>
+        </div>
+        <div class="legend" id="eLegend" aria-label="Legend">
+          <span class="item" data-lg="msg"><span class="chip" data-chip="msg"></span>The message</span>
+          <span class="item" data-lg="any"><span class="chip" data-chip="nt"></span>Neurotransmitter</span>
+          <span class="item" data-lg="nt"><span class="chip" data-chip="nt"></span>Excitatory</span>
+          <span class="item" data-lg="nt2"><span class="chip" data-chip="nt2"></span>Inhibitory</span>
+          <span class="item" data-lg="rec"><span class="chip" data-chip="rec"></span>Receptor site</span>
+          <span class="item" data-lg="chan"><span class="chip" data-chip="chan"></span>Reuptake channel</span>
+          <span class="item" data-lg="drug"><span class="chip" data-chip="drug"></span>Drug</span>
+          <span class="item" data-lg="thr"><span class="chip" data-chip="thr"></span>The threshold</span>
+        </div>
+      </div>
+      <p class="hint" id="eHint">Choose a neurotransmitter and a drug, then select Fire. The marker shows the next neuron’s charge.</p>
+    </section>
+
+    <aside class="side" aria-label="Controls and results">
+      <div class="card">
+        <h2>Fire the synapse</h2>
+        <p class="set-label" id="typeLbl">Neurotransmitter</p>
+        <div class="segmented" id="typeSeg" role="group" aria-labelledby="typeLbl">
+          <button type="button" data-type="exc" aria-pressed="true">Excitatory</button>
+          <button type="button" data-type="inh" aria-pressed="false">Inhibitory</button>
+        </div>
+        <p class="set-label" id="addLbl">Add a drug</p>
+        <div class="sy-adds" id="addSeg" role="group" aria-labelledby="addLbl">
+          <button class="btn alt" type="button" data-add="" aria-pressed="true">Nothing</button>
+          <button class="btn alt" type="button" data-add="agonist" aria-pressed="false">Agonist</button>
+          <button class="btn alt" type="button" data-add="antagonist" aria-pressed="false">Antagonist</button>
+          <button class="btn alt" type="button" data-add="inhibitor" aria-pressed="false">Reuptake inhibitor</button>
+        </div>
+        <div class="sy-go"><button class="btn" type="button" id="eGo">Fire</button></div>
+        <p class="sy-status" id="eStatus" role="status">The next neuron is at rest.</p>
+      </div>
+      <details class="card notice" open>
+        <summary><strong>What to try</strong></summary>
+        <ul>
+          <li>Fire with no drug, then add an agonist and fire again. Compare the marker with the “No drug” line.</li>
+          <li>Which drug keeps the message from having any effect?</li>
+          <li>Add a reuptake inhibitor and watch the synapse after the message. What stays behind?</li>
+          <li>Switch to an inhibitory neurotransmitter. What does an agonist do now?</li>
+        </ul>
+      </details>
+    </aside>
+  </div>
+</main>
+</body>
+</html>
