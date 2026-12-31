@@ -45,7 +45,7 @@
   var ROUND = { u: 64, r: 2.6 };                                     // the platform's middle and the inside of its parapet
   var TOP = STEP.rise * STEP.n;                                      // the platform's height
   var STAND = { u: 66.05, r: 0.42, h: 0.95 };                        // the dial stand
-  var BROKEN = [[-1, 49.2, 51.0, 0.45], [1, 54.4, 55.6, 0.3], [-1, 57.0, 57.9, 0.55]];   // fallen stretches of parapet: side, from, to (u), what's left (m)
+  var BROKEN = [[-1, 49.2, 51.0, 0.45], [1, 54.4, 55.6, 0.45], [-1, 57.0, 57.9, 0.55]];   // fallen stretches of parapet: side, from, to (u), what's left (m): over 0.35, or she steps over it
   var NEED = 4;                                                      // moon shards found before the gate opens: one to a crescent
   var NEAR = { u: 35.5, v: 4.5 };                                    // the carving glows while the Traveler is beyond u, within v of the axis, at night
   var CLOSE = { u: 40.7, v: 2.0 };                                   // and the gate opens when she's this close
