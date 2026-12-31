@@ -79,7 +79,7 @@
     {
       id: 'muller-lyer', name: 'Müller-Lyer', ask: 'Make the two halves of the line look equally long.', short: ['the left half', 'longer', 'shorter'], control: 'Where the middle arrowhead is',
       set: function (r) { return pct(r) === 0 ? 'You made the two halves equal.' : 'You made the left half ' + pct(r) + '% ' + (r > 1 ? 'longer' : 'shorter') + ' than the right one.'; },
-      usual: 'Most people make the left half longer than the right one, so the half between arrowheads must look shorter than it is.', typical: null,
+      usual: 'Most people make the left half longer than the right one, so the half between arrowheads must look shorter than it is.', typical: { percent: 33, source: 'Axelrod and others, 2017' },
       why: 'The arrowheads change how long a line looks. One explanation is that they look like corners: the edge of a box pointing at you, or the far corner of a room. Your brain allows for distance, and sees the line that seems to be in a far corner as longer.',
       follow: function (dx, dy, r) { var m = Math.max(-ML.half * 0.6, Math.min(ML.half * 0.6, mlMid(r) + dx)); return (m + ML.half) / (ML.half - m); },
       paint: function (g, C, r, c, k) {
@@ -99,7 +99,7 @@
     {
       id: 'ponzo', name: 'Ponzo', ask: 'Make the two black bars look equally long.', short: ['the top bar', 'longer', 'shorter'], control: 'How long the top bar is',
       set: function (r) { return pct(r) === 0 ? 'You made the two bars equal.' : 'You made the top bar ' + pct(r) + '% ' + (r > 1 ? 'longer' : 'shorter') + ' than the bottom one.'; },
-      usual: 'Most people make the top bar shorter than the bottom one, so it must look longer than it is.', typical: null,
+      usual: 'Most people make the top bar shorter than the bottom one, so it must look longer than it is.', typical: { percent: 10, source: 'Axelrod and others, 2017' },
       why: 'Lines that come together look like a road or a railroad track running away from you (linear perspective), so the top bar seems farther off. Something farther off that takes up as much room in the picture has to be bigger, and that’s how you see it.',
       follow: function (dx, dy, r) { return r + 2 * dx / PZ.bar; },
       paint: function (g, C, r, c, k) {
@@ -117,7 +117,7 @@
     {
       id: 'ebbinghaus', name: 'Ebbinghaus', ask: 'Make the two orange circles look the same size.', short: ['the right circle', 'wider', 'narrower'], control: 'How big the right orange circle is',
       set: function (r) { return pct(r) === 0 ? 'You made the two circles equal.' : 'You made the right circle ' + pct(r) + '% ' + (r > 1 ? 'wider' : 'narrower') + ' than the left one.'; },
-      usual: 'Most people make the right circle larger than the left one, so among large circles it must look smaller than it is.', typical: null,
+      usual: 'Most people make the right circle larger than the left one, so among large circles it must look smaller than it is.', typical: { percent: 25, source: 'Axelrod and others, 2017' },
       why: 'You judge a size against what’s next to it. Among small circles the orange one is the biggest thing there; among large ones it’s the smallest. Your brain takes its surroundings into account, and you can’t tell it not to.',
       follow: function (dx, dy, r) { return r + dx / EB.r; },
       paint: function (g, C, r, c, k) {
@@ -175,10 +175,11 @@
   // what the line says of a try, in few words, so that the bar never changes its height
   function brief(f, r) { return pct(r) === 0 ? 'You set them exactly equal.' : 'You set ' + f.short[0] + ' ' + pct(r) + '% ' + f.short[r > 1 ? 1 : 2] + '.'; }
   var first = {};   // each figure's first try, a ratio, once made: the placard's
-  function usual(f) { return f.usual + (f.typical ? ' In one study it came to about ' + f.typical.percent + '% (' + f.typical.source + ').' : ''); }
+  function usual(f) { return f.usual + (f.typical ? ' In one study the difference was about ' + f.typical.percent + '% on average (' + f.typical.source + ').' : ''); }
   function placardWhy() {
     var out = ['In each picture you matched two things by eye, and your eye and the screen didn’t agree. The difference you ended up with is the size of the illusion, for you, that time. It isn’t a mistake: it shows how much your brain had changed what you saw. Knowing about an illusion doesn’t switch it off, which is why the second try has to be made by measuring and not by looking.'];
     FIGURES.forEach(function (f) { out.push(f.name + '. ' + f.why + '\n\n' + (first[f.id] ? 'Your first try: ' + f.set(first[f.id]) + ' ' : '') + usual(f)); });
+    out.push('How strong an illusion is depends on how it’s drawn, and the pictures in that study weren’t drawn exactly like these.');
     return out.join('\n\n');
   }
 
