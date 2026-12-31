@@ -112,8 +112,9 @@
  * Spoken feedback: feedback with a recording is spoken after one opener: a right one for
  * api.say(text, 'good') and for a conclusion (api.done; { opener: false } leaves it out where the
  * turn had no right answer, as after a prediction), a wrong one for api.say(text, 'bad'). The
- * openers of a kind take turns, so answers in a row start differently; one whose last words start
- * the feedback is passed over for that answer ("Not quite. Look again." before "Look again: …"). A new
+ * openers of a kind take turns, so answers in a row start differently; one whose last sentence starts
+ * with the feedback's first word is passed over for that answer ("Not quite. Look again." before
+ * "Look again: …" or "Look for …"). A new
  * answer (api.say with a tone, api.done) cuts off whatever is being said; api.prompt(n) while
  * feedback is being said waits until it ends, so a message and the next prompt come in order.
  * Feedback without a recording (built from the student's own results) is shown, not spoken, and
@@ -234,8 +235,8 @@ window.APPSYCH_LESSON = (function () {
       for (let n = 0; n < r.length; n++) {
         const k = ((turnOf[kind] || 0) + n) % r.length, e = r[k];
         if (!e || !e[1]) continue;
-        const last = e[0].replace(/[.!?]+$/, '').split(/[.!?]\s+/).pop().toLowerCase();   // "look again"
-        if (e[0].indexOf('.') < e[0].length - 1 && fb.indexOf(last) === 0) continue;   // would say it twice
+        const first = s => (s.match(/[a-z’']+/) || [''])[0], last = first(e[0].replace(/[.!?]+$/, '').split(/[.!?]\s+/).pop().toLowerCase());   // "look"
+        if (e[0].indexOf('.') < e[0].length - 1 && first(fb) === last) continue;   // would say it twice
         turnOf[kind] = k + 1;
         return AU.base + 'opener-' + kind + (k ? '-' + (k + 1) : '') + '.mp3';
       }
