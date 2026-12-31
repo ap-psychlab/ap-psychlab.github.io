@@ -7,7 +7,7 @@
    viewPose(): orbit, split, glides, the camera hook; setCam(): a view's far lens, deep), leaving (leaveExhibit()), the view bar (fillViewBar();
    its rows: layoutBar(); its icons and shared buttons: controls.js) and the placard (term help), what E does now and its prompt (findTarget(), setPrompt(), act(): an exhibit's ring, a
    shard, the moon circle, the day and night dial's ring, a lever, a skip, the fox), the hint under the
-   stage (setHint()), the rings (buildRings(); showRings(): a ring can be there only some of the time, EXHIBIT on), the reduced-motion skips through passages
+   stage (setHint()), the rings (buildRings(); toHerRing(): an exhibit can have several, EXHIBIT rings; showRings(): a ring can be there only some of the time, EXHIBIT on), the reduced-motion skips through passages
    (buildSkips(), skipThrough(), showSkips(): a skip can be there only some of the time, ROOM skips on),
    levers (addLever(), ctx.lever: a thing E pulls where it stands, with no ring and no view) and a move
    of the building's that the player waits through (hold(), ctx.hold), and a built exhibit's record (showFor()).
@@ -473,6 +473,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     for (var i = 0; i < shows.length; i++) {
       var s = shows[i];
       if (s.mid) toHerSide(s);
+      if (s.rings) toHerRing(s);
       if (s.ringHidden && !E.solved.has(s.def.id)) continue;   // a find-the-spot puzzle's ring: only once found
       if (s.on && !ringOn(s)) continue;                        // a ring that is there only some of the time (EXHIBIT on)
       _rd.subVectors(ctl.pos, s.ring);
@@ -505,6 +506,14 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       }
     }
     return null;
+  }
+  // an exhibit with several rings (EXHIBIT rings): its ring is the one nearest her
+  function toHerRing(s) {
+    var best = s.ringI, bd = ctl.pos.distanceToSquared(s.rings[best].at) - 0.01;
+    for (var i = 0; i < s.rings.length; i++) { var d = ctl.pos.distanceToSquared(s.rings[i].at); if (d < bd) { bd = d; best = i; } }
+    if (best === s.ringI) return;
+    s.ringI = best; s.ring.copy(s.rings[best].at); s.facing = s.rings[best].facing;
+    callHook(s, 'ring', best);
   }
   // an exhibit that is the same from behind (EXHIBIT twoSided): everything about it that has a place is on the side she's on
   function toHerSide(s) {
@@ -629,6 +638,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
         (s.group || group).add(s.ringMesh); ringsOwn.push(s);
       } else {
         b.addWorld(ringGeo(s), kit.mat.ring);
+        if (s.rings) s.rings.slice(1).forEach(function (r) { b.addWorld(floorDisc(r.at, RING.r * 2.3, 0.025), kit.mat.ring); });
         if (s.mid) b.addWorld(floorDisc(new V3(2 * s.mid.x - s.ring.x, s.ring.y, 2 * s.mid.z - s.ring.z), RING.r * 2.3, 0.025), kit.mat.ring);
       }
     });
@@ -692,6 +702,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       s.lean.look.set(0, 0.25, 0).applyMatrix4(job.nook.matrix);
       s.lean.up.set(0, 1, 0).transformDirection(job.nook.matrix);   // the nook's up (an inverted room's points down the world)
     } else { s.ring = new V3().fromArray(d.ring.at); s.facing = d.ring.facing || 0; }
+    if (d.rings && !job.nook) { s.ringI = 0; s.rings = [d.ring].concat(d.rings).map(function (r) { return { at: new V3().fromArray(r.at), facing: r.facing || 0 }; }); }
     if (d.twoSided && !job.nook) { s.mid = { x: d.twoSided[0], z: d.twoSided[1] }; s.out = { x: s.ring.x - s.mid.x, z: s.ring.z - s.mid.z }; s.back = false; }
     // in an inverted room the views' "up" is the room's, and orbit views turn in its terms (a full-size exhibit's:
     // a pedestal's views are in its own space, which is the right way up wherever its nook is)

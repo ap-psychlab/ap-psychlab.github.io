@@ -23,6 +23,8 @@
  * paint.material(THREE, texture, o)   lit like stone, so it follows the lamps, day and night, High and Low: the picture times
  *   the light that falls on it. o.gain: how bright (1: as white plaster holding the picture's colours); o.tint: how much of
  *   the light's colour it takes (0 to 1). material.userData.gain and .tint are its uniforms ({ value }).
+ *   .even is another, a THREE.Vector4: x, y, z an even light of its own and w how much of it (0 to 1) takes the place of the
+ *   light that falls there, so that pictures in different places can be seen in the same light (exhibits/paintings.js).
  */
 (function () {
   'use strict';
@@ -92,16 +94,16 @@
   }
 
   function material(THREE, texture, o) {
-    var uni = { uPic: { value: texture }, uGain: { value: o && o.gain != null ? o.gain : 1 }, uTint: { value: o && o.tint != null ? o.tint : 1 } };
+    var uni = { uPic: { value: texture }, uGain: { value: o && o.gain != null ? o.gain : 1 }, uTint: { value: o && o.tint != null ? o.tint : 1 }, uEven: { value: new THREE.Vector4(1, 1, 1, 0) } };
     var mat = new THREE.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 });
     mat.name = 'paint';
-    mat.userData.gain = uni.uGain; mat.userData.tint = uni.uTint;
+    mat.userData.gain = uni.uGain; mat.userData.tint = uni.uTint; mat.userData.even = uni.uEven;
     mat.onBeforeCompile = function (sh) {
       Object.keys(uni).forEach(function (u) { sh.uniforms[u] = uni[u]; });
       sh.vertexShader = 'attribute vec3 pic; varying vec3 vPic;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPic = pic;');
       // the material is white, so what the shader works out is the light alone; the picture goes on at the end
-      sh.fragmentShader = 'uniform sampler2D uPic; uniform float uGain, uTint; varying vec3 vPic;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
-        'outgoingLight = texture2D(uPic, vPic.xy / vPic.z).rgb * uGain * mix(vec3(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722))), outgoingLight, uTint);\n#include <opaque_fragment>');
+      sh.fragmentShader = 'uniform sampler2D uPic; uniform float uGain, uTint; uniform vec4 uEven; varying vec3 vPic;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+        'outgoingLight = texture2D(uPic, vPic.xy / vPic.z).rgb * uGain * mix(mix(vec3(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722))), outgoingLight, uTint), uEven.xyz, uEven.w);\n#include <opaque_fragment>');
     };
     mat.customProgramCacheKey = function () { return 'paint'; };
     return mat;

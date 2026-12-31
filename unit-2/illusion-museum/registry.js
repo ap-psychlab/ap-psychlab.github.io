@@ -193,6 +193,8 @@
  *             (kit.js, NOOK FRAME)
  *   ring      full size: { at: [x, y, z], facing }: where the player stands (world coordinates)
  *             and the compass bearing the character turns to; the engine draws the ring
+ *   rings     full size, optional: more rings, each like ring: an exhibit that hangs in several places (the paintings). ring is its
+ *             first; the one nearest the Traveler is the one that counts (hook ring). Not with on, spot or twoSided
  *   build     required: function (ctx). A pedestal adds the small model on its pedestal, built
  *             with ctx.kit in the nook frame (kit.js, NOOK FRAME: y = 0 is the pedestal's top, the
  *             model faces +z, toward the player); it may animate with ctx.animate. A full-size
@@ -287,7 +289,7 @@
  *             (Spot the change: its hint says how)
  *   keep      full size, optional: [[x, z, r], …]: circles on the floor (world coordinates) that
  *             its room's scenery leaves clear (the Gestalt Garden's grass and wild flowers stay
- *             off its exhibits' terraces and beds: rooms/gestalt-garden.js reads them)
+ *             off its exhibits' terraces and beds: rooms/gestalt-garden.js reads them; the rotunda's fallen stones: rooms/hub.js)
  *   keeps     optional: the exhibit has something of its own saved between visits (sctx.keep()): what Start over says will be lost ("how
  *             far you’ve got in …")
  *   puzzle, spot, reach, shard, more   puzzles only (PUZZLES, below)
@@ -322,6 +324,7 @@
  *                        keyboard (or null); return true if it was used. With a piece, the arrow
  *                        keys come here even in an orbit view
  *     leave()            the player left the exhibit
+ *     ring(i)            a full-size exhibit with rings: another of its rings is now the nearest to her (0 is ring, 1 the first of rings)
  *     side(back)         a full-size exhibit with twoSided: she has come round to the other side (back: the one its ring isn't on)
  *     debug()            optional: a plain object describing the exhibit's state, for scripted
  *                        checks only
@@ -762,6 +765,7 @@ window.APPSYCH_MUSEUM = (function () {
       } else if (e.kind === 'full') {
         if (!e.ring || !isPoint(e.ring.at, 3)) p('error', w, 'ring.at must be [x, y, z]', e);
         else if (typeof e.ring.facing !== 'number') p('warn', w, 'ring.facing missing (compass degrees)');
+        if (e.rings != null && (!Array.isArray(e.rings) || e.on || e.spot || e.twoSided || !e.rings.every(function (r) { return r && isPoint(r.at, 3) && typeof r.facing === 'number'; }))) p('error', w, 'rings must be a list of { at: [x, y, z], facing }, without on, spot or twoSided', e);
       }
       checkViews(e, w, e.views);
       if (e.without != null && !(Array.isArray(e.without) && e.away && e.kind === 'full' && e.without.every(function (id) { return id !== e.id && getExhibit(id); })))

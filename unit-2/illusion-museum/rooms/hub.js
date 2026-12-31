@@ -25,6 +25,7 @@
    clear of the way through. All but the glass are part of meshes the rotunda has anyway (its stone, and the leaves of the vines on the
    broken edge, colored one by one); the glass and the colors on the floor are one mesh more, unlit, dimmed at night by ctx.time.
    The north-north-west niche is painted (exhibits/painted-hallway.js, which takes R, DRUM_T and NICHE from here: keep them in step).
+   Six more hold the paintings (exhibits/paintings.js); the south-south-west one stays bare, behind the ruins. The ruins leave clear what an exhibit asks for (EXHIBIT keep).
    Pitfalls: the signs' random numbers are their own (garlandLeaves()). seal() draws 20 random numbers, so an opening whose room exists draws 20 too (or each
    new room would move the ruins: broken columns, the dome's edge, rubble, grass). The ground is a
    220 m shape with a hole for each room's below polygons, drawn in (x, −z) because the shape is
@@ -228,7 +229,10 @@
       // cornice on top of the drum, and a ledge just below it
       var cornice = new THREE.CylinderGeometry(R + 0.2, R + 0.2, 0.9, 96, 1, true);
       cornice.translate(0, WALL_H - 0.45, 0);
-      k.add(cornice, new THREE.MeshLambertMaterial({ color: pal.stoneDark, side: THREE.DoubleSide, shadowSide: THREE.FrontSide }));
+      var inside = cornice.clone(), cn = inside.attributes.normal;   // its two faces, so that it can be part of the dark stone's mesh
+      inside.setIndex(Array.prototype.slice.call(inside.index.array).reverse());
+      for (var ci = 0; ci < cn.count; ci++) cn.setXYZ(ci, -cn.getX(ci), -cn.getY(ci), -cn.getZ(ci));
+      k.add(cornice, mat.stoneDark); k.add(inside, mat.stoneDark, { shadow: false });
       var ledge = new THREE.TorusGeometry(R - 0.1, 0.35, 8, 96);
       ledge.rotateX(Math.PI / 2); ledge.translate(0, WALL_H - 1.1, 0);
       k.add(ledge, mat.stone);
@@ -367,6 +371,9 @@
       /* ---------- The ruins: two heaps either side of the sunlit path to the garden door ---------- */
       var rubbleGeo = new THREE.DodecahedronGeometry(1, 0), N_RUB = 34;
       var rubble = new THREE.InstancedMesh(rubbleGeo, mat.stone, N_RUB * HEAPS.length), ri = 0;
+      // what an exhibit keeps clear (registry.js, EXHIBIT keep: the ring behind the western heap, and the way to it): a stone there is left out, its random numbers drawn all the same
+      var clear = [];
+      APPSYCH_MUSEUM.exhibits().forEach(function (x) { if (x.room === 'hub' && Array.isArray(x.keep)) clear = clear.concat(x.keep); });
       HEAPS.forEach(function (h) {
         for (var n = 0; n < N_RUB; n++) {
           var ang = rr(0, Math.PI * 2), dist = Math.pow(rnd(), 0.7) * h[2], sc = rr(0.15, 0.7);
@@ -374,6 +381,7 @@
           var x = h[0] + Math.cos(ang) * dist, z = h[1] + Math.sin(ang) * dist;
           o3.position.set(x, sc * 0.45, z);
           o3.rotation.set(rr(-0.3, 0.3), yaw, rr(-0.3, 0.3)); o3.scale.set(sx, sc, sz);
+          if (clear.some(function (c) { return Math.hypot(x - c[0], z - c[1]) < c[2] + sc; })) { o3.scale.setScalar(0); o3.updateMatrix(); rubble.setMatrixAt(ri++, o3.matrix); continue; }
           o3.updateMatrix(); rubble.setMatrixAt(ri++, o3.matrix);
           // stones you could trip on get a shape you can step onto (the character steps up 0.45 m)
           if (sc > 0.3) k.collide(new C.Box(new V3(x, sc * 0.6, z), new V3(Math.cos(yaw), 0, -Math.sin(yaw)), new V3(0, 1, 0), new V3(Math.sin(yaw), 0, Math.cos(yaw)), new V3(sx * 0.75, sc * 0.6, sz * 0.75)));

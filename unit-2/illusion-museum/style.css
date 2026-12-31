@@ -205,6 +205,15 @@
   --art-hallway-wall: #F7EFE0; --art-hallway-trim: #FFFAEF; --art-hallway-tile-a: #EFE6D2; --art-hallway-tile-b: #B98F78;
   --art-hallway-light: #FFF8E6; --art-hallway-patch: #FFF0CF; --art-hallway-cloth-a: #2F6C74; --art-hallway-cloth-b: #8C3F5C; --art-hallway-gold: #D9A94E;
   --art-hallway-pot: #C98A6A; --art-hallway-leaf: #7FA35C; --art-hallway-trunk: #7A5638; --art-hallway-iron: #4A3D33;
+  /* The paintings (exhibits/paintings.js): the harbor's own colors, with the two a thing can have (a, b), the frames' gold, the gray
+     between two paintings and the rings Compare draws */
+  --art-harbor-sky: #4F7FB8; --art-harbor-sky-low: #E8B7A0; --art-harbor-glow: #FAD9A6; --art-harbor-sun: #FFF2C8; --art-harbor-cloud: #FFF3E6; --art-harbor-far: #9C94B8;
+  --art-harbor-near: #75799F; --art-harbor-snow: #F7F1F2; --art-harbor-ink: #2F3240; --art-harbor-shade: #23283C; --art-harbor-balloon-a: #C8493F; --art-harbor-balloon-b: #F6E3BF;
+  --art-harbor-sea-low: #F0C39A; --art-harbor-sea: #5D9DB4; --art-harbor-sea-deep: #2F6E8E; --art-harbor-cliff: #8E7A6C; --art-harbor-grass: #7FA05A; --art-harbor-sand: #E9D2A2;
+  --art-harbor-white: #FBF5EA; --art-harbor-stripe: #C44B40; --art-harbor-lamp: #FFD67A; --art-harbor-wood: #9B6440; --art-harbor-wood-dark: #5F4030;
+  --art-harbor-sail-a: #FFF6E2; --art-harbor-sail-b: #EDC069; --art-harbor-brick: #A9604A; --art-harbor-wall: #F1E0C2; --art-harbor-roof-a: #BE5B3E; --art-harbor-roof-b: #7C6A7E;
+  --art-harbor-door: #3F6E6A; --art-harbor-path: #E7D3AB; --art-harbor-tree: #2F5B46; --art-harbor-tree-light: #4A7D57; --art-harbor-fox: #D97B3C; --art-harbor-flower: #D9596E;
+  --art-harbor-pot: #B8674A; --art-harbor-pot-rim: #D08863; --art-harbor-gold: #D2A24C; --art-harbor-gold-dark: #8C6428; --art-harbor-gap: #8E8A84; --art-harbor-mark: #FFD25E;
   /* Line them up (exhibits/statue-track.js): the track's raised bed, its rails and ties, and the three statues' stone */
   --art-lineup-bed: #C4B08C; --art-lineup-rail: #6B5540; --art-lineup-statue: #DCD0BA;
   /* The spirit fox (fox.js): white, glowing a cool white toward its edges */
@@ -604,6 +613,7 @@ main > .hint { margin-bottom: 0; }
 .view-range input { width: 120px; height: 40px; accent-color: var(--btn); }
 .view-range .segmented, .view-pop .segmented, .view-controls > .segmented { margin-bottom: 0; }
 .view-controls > .segmented button { flex: 0 0 auto; padding: 0 12px; white-space: nowrap; }
+.view-controls > .segmented.paint-pick button { min-width: 40px; }   /* the paintings' numbers: each as wide as a finger */
 .view-controls > .segmented button:disabled { opacity: .5; cursor: default; }
 .view-range .segmented button { flex: 1 0 auto; min-width: 40px; }   /* as wide as its word, and never less than a finger (the impossible track's levels) */
 /* What a button in the bar opens over the picture (controls.js, opens()): a slider, or a row of choices */
