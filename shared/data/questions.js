@@ -14103,5 +14103,1169 @@ window.APPSYCH_QUESTIONS = [
       "Picking up the cup is the dependent variable, and there is no group whose behavior people are matching.",
       "Correct: the clothing is what Dr. Cordero changes, and people more often follow an order from someone who seems to have authority."
     ]
+  },
+
+  // groups
+  {
+    id: "q-individualism-1",
+    status: "draft",
+    term: "individualism",
+    ced: ["4.3.B.1"], groups: ["groups"],
+    difficulty: 3,
+    stem: "Dr. Abebe asked large groups of adults in two countries to finish the sentence \"I am ...\" ten times. These were the average shares of two kinds of answers:\nCountry X: 68% personal qualities or goals, 14% family or group ties\nCountry Y: 31% personal qualities or goals, 52% family or group ties\nWhich conclusion is best supported?",
+    choices: [
+      "Country X's culture seems to put more emphasis on collectivism.",
+      "Adults in Country X tend to have higher self-esteem than adults in Country Y.",
+      "Country X's culture seems to put more emphasis on individualism.",
+      "Every adult in Country Y cares more about family than any adult in Country X does."
+    ],
+    answer: 2,
+    choiceRefs: ["collectivism", "self-esteem", "individualism", null],
+    hint: "Compare what people in each country tend to mention most when they think about who they are.",
+    explanation: "In Country X, 68% of answers were about the person's own qualities and goals, and few were about groups. That pattern fits a culture that stresses personal identity, though it doesn't describe every person there.",
+    feedback: [
+      "Collectivism stresses family and group ties. Those made up only 14% of the answers in Country X and 52% in Country Y.",
+      "Self-esteem is a person's overall sense of worth. The answers show what people mention about themselves, not how much they value themselves.",
+      "Correct: people in Country X mostly described their own qualities and goals (68%, against 31% in Country Y), which fits an individualist culture.",
+      "Averages describe what a culture tends to emphasize. Some people in Country Y may focus on personal goals, and some in Country X on family."
+    ]
+  },
+  {
+    id: "q-collectivism-1",
+    status: "draft",
+    term: "collectivism",
+    ced: ["4.3.B.1"], groups: ["groups"],
+    difficulty: 2,
+    stem: "Four parents give their teenagers advice about choosing a summer job. Which parent's advice best reflects collectivism?",
+    choices: [
+      "\"Take the job that helps our family most, even if you'd enjoy another one more.\"",
+      "\"Take the job that you want most, even if our family would rather you took another one.\"",
+      "\"Take a job with our own people, because other cultures don't know how to work.\"",
+      "\"Take a job where you'll meet people from many cultures and learn to respect them all.\""
+    ],
+    answer: 0,
+    choiceRefs: ["collectivism", "individualism", "ethnocentrism", "multiculturalism"],
+    hint: "Ask whose goals come first in each parent's advice.",
+    explanation: "The parent asks the teenager to give up a more enjoyable job for the good of the family. Putting group goals ahead of personal ones is what collectivism emphasizes.",
+    feedback: [
+      "Correct: this parent puts what the family needs ahead of what the teenager would personally enjoy.",
+      "This puts the teenager's own wishes ahead of the family's, which reflects individualism.",
+      "This judges other cultures as worse than one's own, which is ethnocentrism. Valuing the family's goals doesn't require looking down on others.",
+      "Respect for many cultures within one society is multiculturalism. It doesn't say whether group or personal goals come first."
+    ]
+  },
+  {
+    id: "q-multiculturalism-1",
+    status: "draft",
+    term: "multiculturalism",
+    ced: ["4.3.B.1"], groups: ["groups"],
+    difficulty: 1,
+    stem: "A city hospital treats patients from dozens of cultures. It hires interpreters, has quiet rooms for prayer in several religions, and trains its staff to respect customs that differ from their own. The hospital's approach best reflects",
+    choices: ["ethnocentrism", "individualism", "groupthink", "multiculturalism"],
+    answer: 3,
+    choiceRefs: ["ethnocentrism", "individualism", "groupthink", "multiculturalism"],
+    hint: "Look at what the interpreters, the prayer rooms, and the training have in common.",
+    explanation: "Interpreters, prayer rooms, and staff training all show respect for the many cultures found among the hospital's patients.",
+    feedback: [
+      "Ethnocentrism is judging other cultures by the standards of one's own. The hospital teaches its staff to do the opposite.",
+      "Individualism puts personal goals ahead of group goals. The hospital is responding to cultural differences, not to personal goals.",
+      "Groupthink is poor decision making by a group that avoids disagreement. No faulty group decision is described here.",
+      "Correct: the hospital makes room for its patients' many cultures and treats each one with respect."
+    ]
+  },
+  {
+    id: "q-group-polarization-1",
+    status: "draft",
+    term: "group-polarization",
+    ced: ["4.3.B.2"], groups: ["groups"],
+    difficulty: 4,
+    stem: "Dr. Kang formed four groups of people with similar views on a plan for a new stadium. Members rated the plan before and after a group discussion, from 0 (strongly against) to 10 (strongly for), with 5 as neutral. Which group in the graph shows group polarization?",
+    figure: {
+      type: "bar",
+      title: "Ratings of the plan before and after discussion",
+      alt: "Bar graph of average ratings before and after discussion. Group A goes from 8 to 6.5, Group B from 3.5 to 1.5, Group C from 3 to 6, and Group D stays at 6.5.",
+      x: { label: "Discussion group" },
+      y: { label: "Average rating (0 to 10)", min: 0, max: 10, step: 2 },
+      categories: ["Group A", "Group B", "Group C", "Group D"],
+      series: [
+        { name: "Before", values: [8, 3.5, 3, 6.5] },
+        { name: "After", values: [6.5, 1.5, 6, 6.5] }
+      ],
+      showValues: true
+    },
+    choices: ["Group A", "Group B", "Group C", "Group D"],
+    answer: 1,
+    choiceRefs: [null, "group-polarization", null, null],
+    shuffle: false,
+    hint: "For each group, find which side of 5 it started on, and then see which way it moved.",
+    explanation: "Group polarization strengthens the view that a group already holds. Group B began mildly against the plan and moved even farther from neutral after talking it over.",
+    feedback: [
+      "Group A started out for the plan and moved toward neutral, from 8 to 6.5. Its view got weaker, not stronger.",
+      "Correct: Group B was already somewhat against the plan (3.5) and ended up much more against it (1.5).",
+      "Group C changed the most, but it switched from the \"against\" side (3) to the \"for\" side (6). Its original view wasn't strengthened.",
+      "Group D stayed at 6.5, so the discussion didn't make its view any more extreme."
+    ]
+  },
+  {
+    id: "q-groupthink-1",
+    status: "draft",
+    term: "groupthink",
+    ced: ["4.3.B.2"], groups: ["groups"],
+    difficulty: 3,
+    stem: "The board of a small theater is close and proud of never arguing. Bettina, its director, will soon propose a season of expensive new shows, and she wants to lower the risk of groupthink. Which step would help the most?",
+    choices: [
+      "Ask one member to argue against the plan",
+      "Give each member credit for a separate task",
+      "Remind the members how well they get along",
+      "Invite only people who already like the plan"
+    ],
+    answer: 0,
+    choiceRefs: ["groupthink", "social-loafing", "groupthink", "group-polarization"],
+    hint: "Think about what a group that prizes getting along is likely to leave unsaid.",
+    explanation: "The board values getting along, so members may hide their doubts about the costly season. Making criticism part of someone's job gives the group a realistic look at the plan.",
+    feedback: [
+      "Correct: an assigned critic brings doubts and alternatives into the open, where a friendly board might otherwise keep quiet.",
+      "Making each person's work visible reduces social loafing. The board's risk is agreeing too easily, not a lack of effort.",
+      "Stressing harmony would make members even less willing to raise doubts, so the risk would go up.",
+      "Talking only with like-minded people tends to make their views more extreme. It would also keep out anyone likely to spot a flaw."
+    ]
+  },
+  {
+    id: "q-diffusion-of-responsibility-1",
+    status: "draft",
+    term: "diffusion-of-responsibility",
+    ced: ["4.3.B.2"], groups: ["groups"],
+    difficulty: 2,
+    stem: "Seven lifeguards each notice that the latch on the pool gate is broken. Each one figures that one of the other six must have reported it by now, so nobody does. Which concept best explains why the latch goes unreported?",
+    choices: ["Group polarization", "Groupthink", "Diffusion of responsibility", "Deindividuation"],
+    answer: 2,
+    choiceRefs: ["group-polarization", "groupthink", "diffusion-of-responsibility", "deindividuation"],
+    hint: "Imagine that only one lifeguard had seen the latch, and ask what would change.",
+    explanation: "Each lifeguard counts on one of the other six to act. The duty is spread so thin that no one feels it is theirs.",
+    feedback: [
+      "Group polarization is a shared view growing stronger through discussion. The lifeguards never talked about the latch.",
+      "Groupthink happens when a group makes a poor decision to keep the peace. The lifeguards didn't meet or decide anything together.",
+      "Correct: with six others who could report the latch, each lifeguard feels less personal duty to do it.",
+      "Deindividuation is losing self-restraint when a group makes people feel anonymous. The lifeguards aren't acting wildly."
+    ]
+  },
+  {
+    id: "q-social-loafing-1",
+    status: "draft",
+    term: "social-loafing",
+    ced: ["4.3.B.2", "0.3"], groups: ["groups", "experimental-design"],
+    difficulty: 5,
+    stem: "In Dr. Duarte's study, people working alone stuffed 40 envelopes an hour. In groups of six, where all the envelopes went into one box, they averaged 27 each. She suspects social loafing. A colleague says that six people at one table just get in each other's way. Which new condition would best show who is right?",
+    choices: [
+      "Twelve people at the table, with all the envelopes in one box",
+      "One person at the table, with several people standing by to watch",
+      "Six people at the table, with a harder task and one shared box",
+      "Six people at the table, with each person's envelopes counted"
+    ],
+    answer: 3,
+    choiceRefs: ["social-loafing", "social-facilitation", "social-loafing", "social-loafing"],
+    hint: "Look for a condition in which the two explanations predict different results.",
+    explanation: "Social loafing depends on individual effort going unnoticed, while crowding depends only on how many people are at the table. Keeping six people but making each one's work visible changes only the first.",
+    feedback: [
+      "Both explanations predict lower output here, because a bigger group is more crowded and also makes loafing easier.",
+      "This tests social facilitation, the effect of being watched. It doesn't show why people in groups did less.",
+      "The new task changes the difficulty but leaves both the crowding and the shared box in place, so it can't separate them.",
+      "Correct: the table is just as crowded, but no one can hide. If output rises to about 40, loafing explains the drop."
+    ]
+  },
+  {
+    id: "q-deindividuation-1",
+    status: "draft",
+    term: "deindividuation",
+    ced: ["4.3.B.2", "0.3"], groups: ["groups", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Elmasry thinks that deindividuation makes people ruder when they comment online. She will randomly assign volunteers to two groups, and everyone will comment on the same news story. Which independent variable would best test her idea?",
+    choices: [
+      "How many rude words each volunteer uses in the comments",
+      "Whether comments appear under real names or as \"Guest\"",
+      "Whether volunteers are paid by the comment or by the hour",
+      "Whether volunteers discuss the story with people who agree"
+    ],
+    answer: 1,
+    choiceRefs: ["dependent-variable", "deindividuation", "independent-variable", "group-polarization"],
+    hint: "First rule out anything that is a result, and then think about what makes people in a crowd drop their usual self-control.",
+    explanation: "Deindividuation is more likely when people feel anonymous. Dr. Elmasry should control whether volunteers can be identified and then compare how rude their comments are.",
+    feedback: [
+      "Rudeness is the result she expects to change, so this is the dependent variable.",
+      "Correct: being an unnamed \"Guest\" makes people anonymous, which should weaken their self-restraint if she is right.",
+      "She could control how people are paid, but pay doesn't affect how anonymous they feel.",
+      "Talking with like-minded people is linked to group polarization, in which views grow stronger. It wouldn't make anyone anonymous."
+    ]
+  },
+  {
+    id: "q-social-facilitation-1",
+    status: "draft",
+    term: "social-facilitation",
+    ced: ["4.3.B.3"], groups: ["groups"],
+    difficulty: 2,
+    stem: "Damir can juggle three balls without even thinking about it. Yesterday, he began learning to juggle five. Tonight, he will try both in front of a crowd. Compared with when he practices alone, Damir will most likely do",
+    choices: [
+      "worse with three balls and better with five",
+      "better with both three balls and five",
+      "better with three balls and worse with five",
+      "worse with both three balls and five"
+    ],
+    answer: 2,
+    choiceRefs: [null, "social-facilitation", "social-facilitation", null],
+    hint: "Consider how well he knows each trick.",
+    explanation: "Three balls is a skill that Damir has mastered, and five is new to him. Being watched tends to improve the first kind of performance and harm the second.",
+    feedback: [
+      "This is backward. Being watched tends to help with what comes easily, and three balls is the easy task.",
+      "A crowd doesn't help with everything. On a new or hard task, such as five balls, people tend to do worse when watched.",
+      "Correct: an audience tends to help with a well-practiced skill, such as three balls, and to hurt with a new one, such as five.",
+      "Being watched does tend to hurt on the new task, but it usually improves one that a person has mastered."
+    ]
+  },
+  {
+    id: "q-false-consensus-effect-1",
+    status: "draft",
+    term: "false-consensus-effect",
+    ced: ["4.3.B.4"], groups: ["groups"],
+    difficulty: 3,
+    stem: "Before a school votes on a four-day week, Dr. Galindo asks students to guess the results. Students who like the plan guess, on average, that 69% of the school will vote for it. Students who dislike it guess that 66% will vote against it. Which concept best explains both guesses?",
+    choices: ["Group polarization", "False consensus effect", "Conformity", "Out-group homogeneity bias"],
+    answer: 1,
+    choiceRefs: ["group-polarization", "false-consensus-effect", "conformity", "out-group-homogeneity-bias"],
+    hint: "Add the two guesses together, and think about what each side is assuming.",
+    explanation: "Each side guesses that most of the school shares its opinion. The guesses add up to more than 100%, so at least one side must be overestimating how many people agree with it.",
+    feedback: [
+      "Group polarization would show up as stronger opinions after a discussion. Here, students guess what other people think.",
+      "Correct: each side assumes that most of the school feels as it does, and both can't be right.",
+      "Conformity is changing to match a group. These students keep their own opinions and expect others to share them.",
+      "This bias is seeing the members of another group as all alike. The guesses are about how many students agree with the guesser."
+    ]
+  },
+  {
+    id: "q-superordinate-goals-1",
+    status: "draft",
+    term: "superordinate-goals",
+    ced: ["4.3.B.5"], groups: ["groups"],
+    difficulty: 2,
+    stem: "Two neighborhoods on opposite sides of a river have distrusted each other for years. Which plan for improving their relationship best uses superordinate goals?",
+    choices: [
+      "Hold a contest every year to see which side has the cleanest streets.",
+      "Hold a picnic every month where people from both sides can meet and talk.",
+      "Pay each side to plant trees along its own part of the riverbank.",
+      "Have the two sides build a flood wall that neither could finish alone."
+    ],
+    answer: 3,
+    choiceRefs: [null, null, null, "superordinate-goals"],
+    hint: "Check whether each plan could succeed if the two sides never cooperated.",
+    explanation: "The flood wall protects both neighborhoods, and neither can build it alone. Working toward it gives rivals a reason to cooperate, which can reduce their distrust.",
+    feedback: [
+      "A contest sets the two sides against each other. Only one can win, so they have no shared goal.",
+      "Spending time together may help, but a picnic doesn't give the two sides a goal that takes both to reach.",
+      "Each side can do its part without the other, so nothing requires them to cooperate.",
+      "Correct: both sides need the wall, and they can get it only by working together."
+    ]
+  },
+  {
+    id: "q-social-trap-1",
+    status: "draft",
+    term: "social-trap",
+    ced: ["4.3.B.5"], groups: ["groups"],
+    difficulty: 2,
+    stem: "Dropping a child off at the school's front door, rather than a block away, saves Faith's family about two minutes. Nearly every other family makes the same choice. The street jams every morning, and everyone waits 20 minutes. The families' situation is an example of",
+    choices: ["a social trap", "groupthink", "deindividuation", "social facilitation"],
+    answer: 0,
+    choiceRefs: ["social-trap", "groupthink", "deindividuation", "social-facilitation"],
+    hint: "Compare what the choice does for one family with what it does when everyone makes it.",
+    explanation: "The front door saves time for any one family. When nearly all of them act in their own interest, they create the jam that costs each of them 20 minutes.",
+    feedback: [
+      "Correct: each family does what is quickest for itself, and together those choices leave everyone worse off.",
+      "Groupthink comes from a group's wish to avoid disagreement. The families never decided on this together.",
+      "Deindividuation is a loss of self-restraint when people feel anonymous in a group. The parents are making an ordinary, sensible-looking choice.",
+      "Social facilitation is the effect of an audience on how well a person performs. No one's performance is being watched here."
+    ]
+  },
+  {
+    id: "q-industrial-organizational-psychologist-1",
+    status: "draft",
+    term: "industrial-organizational-psychologist",
+    ced: ["4.3.B.6"], groups: ["groups"],
+    difficulty: 1,
+    stem: "At a shipping company, Dr. Greenberg asks drivers how they feel about their jobs, tests whether new schedules help crews work together, and advises managers on how to give feedback. What kind of psychologist is she most likely to be?",
+    choices: ["Developmental", "Clinical", "Industrial-organizational", "Cognitive"],
+    answer: 2,
+    choiceRefs: ["developmental-psychology", null, "industrial-organizational-psychologist", "cognitive-perspective"],
+    hint: "Think about where all three of her projects take place.",
+    explanation: "Dr. Greenberg looks at how drivers feel about their jobs, how crews cooperate, and how managers lead. All three are questions about people in the workplace.",
+    feedback: [
+      "Developmental psychologists study how people change over the life span. Dr. Greenberg isn't comparing ages or stages.",
+      "Clinical psychologists assess and treat psychological disorders. Dr. Greenberg is improving how a company runs, not treating patients.",
+      "Correct: she studies job attitudes, teamwork, and management, which are all part of psychology at work.",
+      "Cognitive psychologists study processes such as memory and problem solving. Her focus is on schedules, managers, and crews."
+    ]
+  },
+  {
+    id: "q-burnout-1",
+    status: "draft",
+    term: "burnout",
+    ced: ["4.3.B.6", "0.2"], groups: ["groups", "research-methods"],
+    difficulty: 2,
+    stem: "Dr. Inoue is writing a survey to find out how common burnout is among teachers. Teachers will rate how strongly they agree with each statement. Which statement would be the best measure of burnout?",
+    choices: [
+      "\"After years of pressure, I'm too drained to care about my job.\"",
+      "\"I do less on team projects than on work I do by myself.\"",
+      "\"I'm worse off than most of the people I compare myself with.\"",
+      "\"Most of what happens to me at my job is out of my hands.\""
+    ],
+    answer: 0,
+    choiceRefs: ["burnout", "social-loafing", "relative-deprivation", "external-locus-of-control"],
+    hint: "Picture a teacher who once loved the work, and think about what long-term stress would do.",
+    explanation: "Burnout is exhaustion that builds up from long-term stress at work, and people often stop caring as well. Only one statement covers both the cause and the result.",
+    feedback: [
+      "Correct: being drained and no longer caring after years of pressure at work is just what she wants to detect.",
+      "This describes social loafing, or putting in less effort in a group. A person can do that without being worn out.",
+      "This describes relative deprivation. It is about how a person's life compares with others', not exhaustion from work.",
+      "This describes an external locus of control. Lack of control can add to stress, but the statement doesn't mention exhaustion."
+    ]
+  },
+  {
+    id: "q-altruism-1",
+    status: "draft",
+    term: "altruism",
+    ced: ["4.3.C.1"], groups: ["groups"],
+    difficulty: 2,
+    stem: "During a flood, four people each drive a stranger to safety. Which driver's reason best shows altruism?",
+    choices: [
+      "\"My club wanted two more service hours from me by Friday.\"",
+      "\"People from her town once pulled my car out of a ditch.\"",
+      "\"My boss ordered all of us to go out and look for people.\"",
+      "\"She was in danger, and getting her out was all that mattered.\""
+    ],
+    answer: 3,
+    choiceRefs: ["prosocial-behavior", "social-debt", "obedience", "altruism"],
+    hint: "Ask what each driver gets, repays, or obeys by helping.",
+    explanation: "The driver who thinks only of getting the stranger out of danger is moved by her welfare alone. The other three have an outside reason to help.",
+    feedback: [
+      "The help is real, so it is prosocial behavior, but this driver gets service hours for it. Altruism expects no reward.",
+      "This driver is paying back a favor, which is social debt. Altruism isn't about owing anything.",
+      "Following a boss's order is obedience. The reason given isn't concern for the stranger.",
+      "Correct: this driver acts out of concern for the stranger and expects nothing back."
+    ]
+  },
+  {
+    id: "q-prosocial-behavior-1",
+    status: "draft",
+    term: "prosocial-behavior",
+    ced: ["4.3.C.1"], groups: ["groups"],
+    difficulty: 3,
+    stem: "Kalani tutors younger students every week because her scholarship requires it. Her friend says that the tutoring can't be prosocial behavior, since Kalani gets something out of it. Which of the following best evaluates the friend's claim?",
+    choices: [
+      "It is wrong, because anything that helps other people is altruism.",
+      "It is wrong, because the tutoring helps others whatever her reason is.",
+      "It is right, because prosocial behavior has to be completely selfless.",
+      "It is right, because doing what a rule requires is only obedience."
+    ],
+    answer: 1,
+    choiceRefs: ["altruism", "prosocial-behavior", "altruism", "obedience"],
+    hint: "Separate what Kalani's action does for others from why she does it.",
+    explanation: "Prosocial behavior is judged by its benefit to others. Kalani's students learn from her even though the scholarship is her reason for coming.",
+    feedback: [
+      "The friend is wrong, but not for this reason. Altruism is selfless, and Kalani tutors in order to keep her scholarship.",
+      "Correct: what makes behavior prosocial is that it benefits others, and the younger students are being helped.",
+      "Being selfless is what defines altruism. Prosocial behavior is broader and includes helping that also benefits the helper.",
+      "Kalani may be meeting a requirement, but that doesn't cancel the benefit to the students. An act can be both required and helpful."
+    ]
+  },
+  {
+    id: "q-social-debt-1",
+    status: "draft",
+    term: "social-debt",
+    ced: ["4.3.C.1"], groups: ["groups"],
+    difficulty: 2,
+    stem: "Last month, a coworker covered three of Boaz's shifts. It has weighed on him ever since that he hasn't done anything for her. When she needs a ride to the airport at 4 a.m., he offers at once and finally feels at ease. Boaz's offer is best explained by",
+    choices: ["altruism", "superordinate goals", "social debt", "the social responsibility norm"],
+    answer: 2,
+    choiceRefs: ["altruism", "superordinate-goals", "social-debt", "social-responsibility-norm"],
+    hint: "Notice why he feels at ease once he has made the offer.",
+    explanation: "The three shifts weighed on Boaz until he could do something in return. That feeling of owing someone can lead people to help.",
+    feedback: [
+      "Altruism is help given only out of concern for the other person. Boaz is also easing his own feeling of owing her.",
+      "Superordinate goals are shared goals that take cooperation between groups. The ride is a favor from one person to another.",
+      "Correct: he has felt that he owes her since she covered his shifts, and the ride lets him pay her back.",
+      "This norm is about helping anyone in need, whatever they have done for you. The three shifts are what's on Boaz's mind."
+    ]
+  },
+  {
+    id: "q-social-reciprocity-norm-1",
+    status: "draft",
+    term: "social-reciprocity-norm",
+    ced: ["4.3.C.1", "0.3"], groups: ["groups", "experimental-design"],
+    difficulty: 4,
+    stem: "Outside a library, Dr. Hakimi's assistant asks people to fill out a survey. Before asking, she helps half of them, chosen at random, carry their books. The people she helped say yes almost twice as often. Which choice names both the dependent variable and the concept that best explains the results?",
+    choices: [
+      "Whether people say yes; social reciprocity norm",
+      "Whether people say yes; social responsibility norm",
+      "Whether people get help; social reciprocity norm",
+      "Whether people get help; social responsibility norm"
+    ],
+    answer: 0,
+    choiceRefs: ["social-reciprocity-norm", "social-responsibility-norm", "social-reciprocity-norm", "social-responsibility-norm"],
+    hint: "Decide which event the researcher controlled and which one she waited to see. Then ask what was different for the people who agreed more.",
+    explanation: "The assistant controlled who got help with their books, and the outcome was whether each person agreed. People who had been helped agreed more often, as expected if they feel that help should be returned.",
+    feedback: [
+      "Correct: agreeing to the survey is the outcome, and people tend to return help that they have just been given.",
+      "The variable is right. But the social responsibility norm covers helping anyone in need, so it doesn't explain why people she had helped agreed more.",
+      "The concept is right, but Dr. Hakimi's assistant controlled who got help, so that is the independent variable.",
+      "Getting help is the independent variable, and this norm is about people in need, not about returning a favor."
+    ]
+  },
+  {
+    id: "q-social-responsibility-norm-1",
+    status: "draft",
+    term: "social-responsibility-norm",
+    ced: ["4.3.C.1"], groups: ["groups"],
+    difficulty: 3,
+    stem: "On a mountain road, Gemma stops for a stranger whose car has broken down. She is running late, and she doubts that she'll ever see him again. \"He's stuck and he needs a hand,\" she tells her daughter. \"People are supposed to stop.\" Gemma's words best reflect",
+    choices: ["the social reciprocity norm", "social debt", "the bystander effect", "the social responsibility norm"],
+    answer: 3,
+    choiceRefs: ["social-reciprocity-norm", "social-debt", "bystander-effect", "social-responsibility-norm"],
+    hint: "Check whether the two have any history, and then reread her last sentence.",
+    explanation: "Gemma has no past favor to return and expects none. She stops because the man needs help and because she believes that people should.",
+    feedback: [
+      "The reciprocity norm says to help those who have helped you. This man is a stranger who has never done anything for her.",
+      "Social debt is feeling that you owe someone for past help. Gemma owes the stranger nothing.",
+      "The bystander effect makes help less likely when others are around. Gemma does help, and no crowd is mentioned.",
+      "Correct: she sees helping a person in need as something that everyone should do, even with nothing to gain."
+    ]
+  },
+  {
+    id: "q-bystander-effect-1",
+    status: "draft",
+    term: "bystander-effect",
+    ced: ["4.3.C.2", "0.3"], groups: ["groups", "experimental-design"],
+    difficulty: 3,
+    stem: "To study the bystander effect, Dr. Lacroix will have an actor trip and fall in a hallway as each volunteer walks by. What should she make different between her two groups of volunteers?",
+    choices: [
+      "How badly hurt the actor seems to be",
+      "How many other people are in the hallway",
+      "How busy the volunteers are with their phones",
+      "How quickly the volunteers go to help"
+    ],
+    answer: 1,
+    choiceRefs: ["situational-variables", "bystander-effect", "attentional-variables", "dependent-variable"],
+    hint: "Several of these could affect helping, so pick the one that is part of the bystander effect itself.",
+    explanation: "The bystander effect is a drop in helping when others are present. Comparing an empty hallway with a crowded one, and keeping the fall the same, tests exactly that.",
+    feedback: [
+      "How serious the fall looks can affect helping, but it is a different situational variable. It doesn't test the effect of other people.",
+      "Correct: the bystander effect is about how the presence of others changes helping, so that is what she should vary.",
+      "This is an attentional variable. It would show how distraction affects helping, not how other people do.",
+      "This is a result that she would measure, a dependent variable. It isn't something she controls."
+    ]
+  },
+  {
+    id: "q-situational-variables-1",
+    status: "draft",
+    term: "situational-variables",
+    ced: ["4.3.C.2"], groups: ["groups"],
+    difficulty: 4,
+    stem: "In Dr. Ledesma's study, an actor sits on a sidewalk holding his ankle. On days chosen at random, he either says, \"I think it's broken,\" or stays silent. Videos show that nearly everyone looks right at him either way, but 74% stop when he speaks and only 21% when he's silent. The difference in helping is best explained by",
+    choices: ["attentional variables", "social debt", "situational variables", "diffusion of responsibility"],
+    answer: 2,
+    choiceRefs: ["attentional-variables", "social-debt", "situational-variables", "diffusion-of-responsibility"],
+    hint: "Use what the videos show to rule out one tempting explanation.",
+    explanation: "People saw the actor on both kinds of days, so noticing him wasn't the difference. \"I think it's broken\" turned an unclear scene into an obvious emergency, and that is a feature of the situation.",
+    feedback: [
+      "Attentional variables affect whether people notice someone. Nearly everyone looked right at him on both kinds of days.",
+      "Social debt comes from having been helped by someone. The people walking by were strangers to the actor.",
+      "Correct: the videos show that people saw him either way. What changed was how clear the emergency was.",
+      "Diffusion of responsibility lowers helping. More people stopped when he spoke, not fewer."
+    ]
+  },
+  {
+    id: "q-attentional-variables-1",
+    status: "draft",
+    term: "attentional-variables",
+    ced: ["4.3.C.2"], groups: ["groups"],
+    difficulty: 3,
+    stem: "Linh walks down an empty street to a job interview, going over her answers in her head. She passes a man on a bench who is holding a badly cut hand. That evening, she is shocked to hear about him, because she never saw him. Her failure to help is best explained by",
+    choices: ["attentional variables", "situational variables", "the bystander effect", "diffusion of responsibility"],
+    answer: 0,
+    choiceRefs: ["attentional-variables", "situational-variables", "bystander-effect", "diffusion-of-responsibility"],
+    hint: "Decide whether the cause was in the scene around her or in what was on her mind.",
+    explanation: "Linh was rehearsing her answers and didn't see the man at all. Being lost in thought affects whether a person notices that someone needs help.",
+    feedback: [
+      "Correct: she was so lost in thought that she never noticed the man, and people can't respond to a need they don't notice.",
+      "These are features of the scene, such as how clear the emergency is. The cut was plain to see, but Linh's mind was elsewhere.",
+      "The bystander effect depends on other people being present. The street was empty.",
+      "This means feeling less duty to act because others could. Linh was alone and didn't know that anyone needed help."
+    ]
+  },
+  // personality-psychodynamic
+  {
+    id: "q-psychodynamic-theory-1",
+    status: "draft",
+    term: "psychodynamic-theory",
+    ced: ["4.4.A.1"], groups: ["personality-psychodynamic"],
+    difficulty: 2,
+    stem: "Gustavo redoes every report until it is flawless, and he can't say why. Four psychologists each explain his behavior. Which explanation best fits the psychodynamic theory of personality?",
+    choices: [
+      "\"He has always been a more careful person than most people are.\"",
+      "\"Childhood conflicts that he isn't aware of are driving him.\"",
+      "\"He has felt accepted only when he succeeded, which holds back his growth.\"",
+      "\"His belief in his skill, his habits, and his boss's praise all feed one another.\""
+    ],
+    answer: 1,
+    choiceRefs: ["trait-theory", "psychodynamic-theory", "humanistic-psychology", "social-cognitive-theory"],
+    hint: "Remember which theory is most interested in what a person can't explain about himself.",
+    explanation: "Gustavo can't say why he redoes his work. Psychodynamic theory would look for a cause outside his awareness, often one rooted in childhood.",
+    feedback: [
+      "This describes a lasting characteristic, which is how trait theory explains behavior.",
+      "Correct: this explanation points to hidden causes from early in life, which is the heart of psychodynamic theory.",
+      "Acceptance and personal growth are the focus of humanistic psychology.",
+      "This describes thoughts, behavior, and environment affecting one another, which is social-cognitive theory."
+    ]
+  },
+  {
+    id: "q-unconscious-processes-1",
+    status: "draft",
+    term: "unconscious-processes",
+    ced: ["4.4.A.1", "0.2"], groups: ["personality-psychodynamic", "research-methods"],
+    difficulty: 4,
+    stem: "Dr. Fitzgerald tells her client Harold that unconscious anger at his brother makes him late to every family dinner. Harold says that he isn't angry. \"That shows how well hidden it is,\" she replies. She would have taken a yes as proof, too. Which of the following best explains what is wrong with her claim?",
+    choices: [
+      "Because the claim is about only one client, it can't be true of him.",
+      "Because Harold says that he isn't angry, the claim has been proved false.",
+      "Because unconscious processes are hidden, they can't affect how people act.",
+      "Because the anger is said to be unconscious, no answer could count against it."
+    ],
+    answer: 3,
+    choiceRefs: ["case-study", "self-report-bias", "unconscious-processes", "unconscious-processes"],
+    hint: "Ask what Harold could have said that would have changed her mind.",
+    explanation: "Dr. Fitzgerald treats a no as a sign of hidden anger and would treat a yes as proof. A claim that fits every possible answer can't be tested by asking him.",
+    feedback: [
+      "One case can't show what is true of most people, but her claim is only about Harold. A single case can still be true.",
+      "People don't always know or report their feelings accurately, so his answer alone can't settle the question.",
+      "Psychodynamic theory says the opposite: processes outside awareness drive much of what people do.",
+      "Correct: whether Harold says yes or no, she counts it as support, so his answers can't really test her claim."
+    ]
+  },
+  {
+    id: "q-ego-defense-mechanisms-1",
+    status: "draft",
+    term: "ego-defense-mechanisms",
+    ced: ["4.4.A.2"], groups: ["personality-psychodynamic"],
+    difficulty: 3,
+    stem: "Adela and Karim are both waiting for surgery. Adela says that she's scared and writes down questions for her doctor. Karim says that he feels fine, but he has started snapping at his kids. A psychodynamic psychologist says that only Karim is using ego defense mechanisms. Which of the following best explains why?",
+    choices: [
+      "He has a careful plan for keeping his fear under control.",
+      "He is more frightened by the surgery than she is.",
+      "He is protecting himself from his fear without knowing it.",
+      "He is lower in emotional stability than she is."
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "ego-defense-mechanisms", "emotional-stability"],
+    hint: "Compare how much each person knows about his or her own feelings.",
+    explanation: "Adela knows that she's afraid and chooses what to do about it. Karim believes that he feels fine, yet his snapping suggests that his mind is keeping the fear out of his awareness.",
+    feedback: [
+      "A deliberate plan is a conscious way of coping. That fits Adela's list of questions better than Karim's behavior.",
+      "The strength of the fear isn't the point. Adela may be just as scared, but she faces the feeling openly.",
+      "Correct: he isn't aware of his fear or of how he is handling it, and defense mechanisms work outside awareness.",
+      "This is a trait explanation. In psychodynamic theory, people of any personality use defense mechanisms."
+    ]
+  },
+  {
+    id: "q-denial-1",
+    status: "draft",
+    term: "denial",
+    ced: ["4.4.A.2"], groups: ["personality-psychodynamic"],
+    difficulty: 2,
+    stem: "Fernando opens a letter saying that his job will end on Friday, and for a moment he feels sick with fear. With the letter still in his hand, he tells his wife that nothing at work is changing. He believes it, and he orders new uniforms for next year. Fernando is showing",
+    choices: ["denial", "repression", "rationalization", "displacement"],
+    answer: 0,
+    choiceRefs: ["denial", "repression", "rationalization", "displacement"],
+    hint: "Notice that the letter is still in his hand.",
+    explanation: "The letter says plainly that his job is ending, and Fernando insists that nothing is changing. Refusing to accept the facts protects him from his fear.",
+    feedback: [
+      "Correct: the news is right in front of him, but he refuses to accept that it's true.",
+      "Repression would push the painful news out of his memory. Fernando is holding the letter and rejecting what it says.",
+      "Rationalization gives an excuse for something, such as \"I wanted to leave anyway.\" Fernando doesn't admit that he is losing his job.",
+      "Displacement would aim his fear or anger at a safer target, such as his wife. He isn't taking it out on anyone."
+    ]
+  },
+  {
+    id: "q-displacement-1",
+    status: "draft",
+    term: "displacement",
+    ced: ["4.4.A.2"], groups: ["personality-psychodynamic"],
+    difficulty: 3,
+    stem: "Casey and Dorothea are both furious with a manager who could fire them. Casey goes home and screams at a roommate over a dirty cup. Dorothea takes up stone carving and wins prizes for it, never seeing a link to her anger. Which statement about their defense mechanisms is most accurate?",
+    choices: [
+      "Casey is using sublimation, and Dorothea is using displacement.",
+      "Casey is using displacement, and Dorothea is using sublimation.",
+      "Casey is using projection, and Dorothea is using sublimation.",
+      "Casey is using displacement, and Dorothea is using reaction formation."
+    ],
+    answer: 1,
+    choiceRefs: ["sublimation", "displacement", "projection", "reaction-formation"],
+    hint: "For each person, ask where the anger ends up.",
+    explanation: "Screaming at the manager would be risky, so Casey's anger lands on a roommate who can't fire anyone. Dorothea's anger comes out as prize-winning art.",
+    feedback: [
+      "This is backward. Sublimation leads to something that society values, and screaming at a roommate isn't that.",
+      "Correct: Casey aims the anger at a safer person, while Dorothea's goes into work that other people admire.",
+      "Dorothea's part is right. Projection would mean that Casey sees the anger in someone else, such as saying that the roommate is furious.",
+      "Casey's part is right. Reaction formation would have Dorothea acting very fond of the manager."
+    ]
+  },
+  {
+    id: "q-projection-1",
+    status: "draft",
+    term: "projection",
+    ced: ["4.4.A.2"], groups: ["personality-psychodynamic"],
+    difficulty: 3,
+    stem: "Emeka is bitterly jealous of his best friend's new job. The feeling clashes with how he sees himself, and he isn't aware of it. Lately he has been telling people, \"She's so jealous of me that she can't even hide it.\" Which defense mechanism is Emeka using?",
+    choices: ["Displacement", "Reaction formation", "Rationalization", "Projection"],
+    answer: 3,
+    choiceRefs: ["displacement", "reaction-formation", "rationalization", "projection"],
+    hint: "Compare who really has the feeling with who Emeka says has it.",
+    explanation: "Emeka is the jealous one, but he can't accept that. He says that his friend is jealous instead.",
+    feedback: [
+      "Displacement moves a feeling to a safer target, such as snapping at someone else. Emeka says that the feeling belongs to his friend.",
+      "Reaction formation would have him act the opposite of jealous, such as being overly thrilled about her new job.",
+      "Rationalization makes up a good-sounding reason for one's own behavior. Emeka isn't excusing anything that he did.",
+      "Correct: the jealousy is his own, but he sees it in his friend."
+    ]
+  },
+  {
+    id: "q-rationalization-1",
+    status: "draft",
+    term: "rationalization",
+    ced: ["4.4.A.2"], groups: ["personality-psychodynamic"],
+    difficulty: 2,
+    stem: "Lorenzo finds a wallet and keeps the cash. The thought that he has stolen something stings. Soon he is sure that he took it only because the owner was careless and wouldn't miss the money. Which defense mechanism is Lorenzo using?",
+    choices: ["Denial", "Repression", "Sublimation", "Rationalization"],
+    answer: 3,
+    choiceRefs: ["denial", "repression", "sublimation", "rationalization"],
+    hint: "He knows what he did, so look at what changes in how he explains it.",
+    explanation: "The real reason, that he wanted the money, is painful to face. Blaming the owner's carelessness lets Lorenzo feel that he did nothing wrong.",
+    feedback: [
+      "Denial would be refusing to accept that he took the cash. Lorenzo admits that he took it and explains it away.",
+      "Repression would push the event out of his memory. Lorenzo remembers it and has reasons ready.",
+      "Sublimation turns an unacceptable urge into something that society values. Keeping a stranger's cash isn't valued.",
+      "Correct: he covers the painful idea that he stole with reasons that make keeping the cash seem all right."
+    ]
+  },
+  {
+    id: "q-reaction-formation-1",
+    status: "draft",
+    term: "reaction-formation",
+    ced: ["4.4.A.2"], groups: ["personality-psychodynamic"],
+    difficulty: 3,
+    stem: "Deep down, Benita can't stand her new stepsister, but the feeling is so unacceptable to her that she isn't aware of it. She hugs her stepsister constantly, buys her gifts, and tells everyone that she is the sweetest girl alive. Which defense mechanism is Benita using?",
+    choices: ["Displacement", "Reaction formation", "Projection", "Sublimation"],
+    answer: 1,
+    choiceRefs: ["displacement", "reaction-formation", "projection", "sublimation"],
+    hint: "Compare what she feels deep down with how she behaves.",
+    explanation: "Benita's hugs, gifts, and praise are the reverse of what she feels deep down. Acting this way keeps the unacceptable feeling out of sight, even from herself.",
+    feedback: [
+      "With displacement, she would take out her dislike on someone else, such as a classmate. Here the dislike never comes out.",
+      "Correct: she turns dislike that she can't accept into a show of extreme affection.",
+      "With projection, she would say that her stepsister can't stand her. Benita says nothing about how her stepsister feels.",
+      "Sublimation puts an urge to use in a valued activity, such as a sport. Benita's dislike isn't being used; it is covered up."
+    ]
+  },
+  {
+    id: "q-regression-1",
+    status: "draft",
+    term: "regression",
+    ced: ["4.4.A.2"], groups: ["personality-psychodynamic"],
+    difficulty: 1,
+    stem: "Eduardo, 9, is anxious about starting at a new school, where he knows no one. He has begun using baby talk again and asking for the night-light that he gave up when he was 4. Which defense mechanism is Eduardo using?",
+    choices: ["Regression", "Repression", "Rationalization", "Reaction formation"],
+    answer: 0,
+    choiceRefs: ["regression", "repression", "rationalization", "reaction-formation"],
+    hint: "Think about the age at which baby talk and a night-light would be typical.",
+    explanation: "Baby talk and the night-light belong to a time when Eduardo was much younger. Returning to them helps him cope with his anxiety about the new school.",
+    feedback: [
+      "Correct: under stress, he goes back to habits that he had outgrown years ago.",
+      "The names look alike, but repression pushes upsetting thoughts out of awareness. Eduardo is acting younger, not forgetting.",
+      "Rationalization is giving excuses that sound better than the real reason. Eduardo isn't explaining his behavior.",
+      "Reaction formation is acting the opposite of how one feels. He would be acting thrilled about the new school."
+    ]
+  },
+  {
+    id: "q-sublimation-1",
+    status: "draft",
+    term: "sublimation",
+    ced: ["4.4.A.2"], groups: ["personality-psychodynamic"],
+    difficulty: 2,
+    stem: "As a teenager, Giulia often had urges to smash things, which frightened her. Now she loves her job tearing down unsafe buildings so that new homes can go up. She has never seen a connection between the two. A psychodynamic psychologist would most likely see her career as an example of",
+    choices: ["displacement", "reaction formation", "rationalization", "sublimation"],
+    answer: 3,
+    choiceRefs: ["displacement", "reaction-formation", "rationalization", "sublimation"],
+    hint: "Consider how other people would view what she does with the urge.",
+    explanation: "Giulia's urge to smash things was once frightening. Tearing down unsafe buildings gives it an outlet that others need and respect.",
+    feedback: [
+      "Displacement sends a feeling toward a safer target, but not in a useful way. Giulia's work is something that society values.",
+      "Reaction formation would have her do the opposite of the urge, such as becoming overly careful with objects.",
+      "Rationalization is making excuses for one's behavior. Giulia isn't justifying anything; she doesn't see a connection at all.",
+      "Correct: her urge to smash things now comes out in work that helps her community."
+    ]
+  },
+  {
+    id: "q-projective-test-1",
+    status: "draft",
+    term: "projective-test",
+    ced: ["4.4.A.3"], groups: ["personality-psychodynamic"],
+    difficulty: 4,
+    stem: "Dr. Malhotra shows 40 clients the same vague drawing and has each one make up a story about it. She and a colleague, working separately, judge whether each story reveals hidden anger. They agree on only 19 of the 40. Which conclusion is best supported?",
+    choices: [
+      "The drawing was too vague to be used in a test of this kind.",
+      "About half of the clients have anger that they aren't aware of.",
+      "The results depend a great deal on who interprets the stories.",
+      "The clients gave the answers that they thought sounded best."
+    ],
+    answer: 2,
+    choiceRefs: ["projective-test", "unconscious-mind", "projective-test", "social-desirability-bias"],
+    hint: "Work out what the number 19 is counting.",
+    explanation: "Both psychologists read the same 40 stories, yet they disagreed on more than half. The difference must come from how each of them interpreted the stories.",
+    feedback: [
+      "Projective tests use vague pictures on purpose, so that people fill in the meaning themselves.",
+      "The 19 is how often the two judges agreed. It doesn't tell how many clients were judged to have hidden anger.",
+      "Correct: two trained people read the same stories and disagreed on 21 of 40, a common criticism of projective tests.",
+      "That is a bigger concern with a personality inventory. Nothing here shows it, and it wouldn't make two judges read a story differently."
+    ]
+  },
+  {
+    id: "q-preconscious-mind-1",
+    status: "draft",
+    term: "preconscious-mind",
+    ced: ["4.4.A.3"], groups: ["personality-psychodynamic"],
+    difficulty: 2,
+    stem: "At work, Ioana is thinking only about the email she is writing. According to psychodynamic theory, which of the following is most likely in her preconscious mind at this moment?",
+    choices: [
+      "The sentence that she is putting into words",
+      "Her old street address, which she could give if asked",
+      "A wish that she couldn't admit to, even if asked",
+      "The nerve signals that keep her heart beating"
+    ],
+    answer: 1,
+    choiceRefs: ["consciousness", "preconscious-mind", "unconscious-mind", "autonomic-nervous-system"],
+    hint: "Sort the choices by how easily she could start thinking about each one.",
+    explanation: "Ioana isn't thinking about her old address, but one question would bring it back. That sets it apart from what she is thinking now and from what she can't reach.",
+    feedback: [
+      "She is thinking about this sentence right now, so it is already in her conscious awareness.",
+      "Correct: she isn't thinking about the address now, but she could bring it to mind right away.",
+      "A wish that she can't reach even when asked would be in the unconscious mind.",
+      "These signals are automatic body functions, not thoughts or memories that she could call to mind."
+    ]
+  },
+  {
+    id: "q-unconscious-mind-1",
+    status: "draft",
+    term: "unconscious-mind",
+    ced: ["4.4.A.1", "4.4.A.3"], groups: ["personality-psychodynamic"],
+    difficulty: 2,
+    stem: "Destiny is sure that she has forgiven her sister for missing her wedding. Yet she keeps leaving her sister out of family plans by accident. When her therapist asks why, Destiny honestly has no idea. In psychodynamic theory, any leftover anger is most likely in her",
+    choices: ["unconscious mind", "preconscious mind", "self-concept", "short-term memory"],
+    answer: 0,
+    choiceRefs: ["unconscious-mind", "preconscious-mind", "self-concept", "short-term-memory"],
+    hint: "Pay attention to what happens when the therapist asks her directly.",
+    explanation: "Destiny's \"accidents\" suggest anger, but she can't find it even when her therapist asks. Feelings that shape behavior while staying out of reach fit this part of the mind.",
+    feedback: [
+      "Correct: she can't find the anger even when asked, yet it still seems to affect what she does.",
+      "Something in the preconscious mind comes up easily when a person is asked. Destiny looks for a reason and finds none.",
+      "A self-concept is made up of what people believe about themselves. Destiny sees herself as someone who has forgiven.",
+      "Short-term memory holds what a person is thinking about right now, for a few seconds. Destiny isn't aware of any anger."
+    ]
+  },
+  {
+    id: "q-humanistic-psychology-1",
+    status: "draft",
+    term: "humanistic-psychology",
+    ced: ["4.4.B.1"], groups: ["personality-psychodynamic"],
+    difficulty: 1,
+    stem: "Leif has a well-paid job but feels stuck. Dr. Matsuda asks him what sort of person he wants to become and when he has felt free to be himself. She trusts that he'll begin to grow once he feels fully accepted. Dr. Matsuda's view of personality best fits",
+    choices: ["psychodynamic theory", "trait theory", "social-cognitive theory", "humanistic psychology"],
+    answer: 3,
+    choiceRefs: ["psychodynamic-theory", "trait-theory", "social-cognitive-theory", "humanistic-psychology"],
+    hint: "Look at what she believes people need in order to change.",
+    explanation: "Dr. Matsuda asks about who Leif wants to become and believes that acceptance will help him get there. Both ideas are central to this approach.",
+    feedback: [
+      "Psychodynamic theory would look for hidden conflicts, often from Leif's childhood.",
+      "Trait theory would describe Leif's lasting characteristics, such as how outgoing or organized he is.",
+      "Social-cognitive theory would look at how Leif's thoughts, his actions, and the people around him affect one another.",
+      "Correct: she focuses on acceptance and on Leif's own drive to grow."
+    ]
+  },
+  {
+    id: "q-unconditional-positive-regard-1",
+    status: "draft",
+    term: "unconditional-positive-regard",
+    ced: ["4.4.B.1", "5.5.D.5"], groups: ["personality-psychodynamic", "therapies"],
+    difficulty: 3,
+    stem: "Malik, 15, tells his therapist that he took the family car without asking and dented it. Which response from the therapist would best show unconditional positive regard?",
+    choices: [
+      "\"Don't worry about it. You didn't do anything wrong.\"",
+      "\"I'll think well of you again once you've paid for the dent.\"",
+      "\"Taking the car was risky, and I value you as much as ever.\"",
+      "\"So you took the car without asking, and now it has a dent.\""
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "unconditional-positive-regard", "active-listening"],
+    hint: "Separate how the therapist sees what he did from how she sees him.",
+    explanation: "The therapist can disagree with taking the car and still accept Malik completely. Her regard for him doesn't depend on whether he behaves well.",
+    feedback: [
+      "Accepting a person doesn't mean approving of everything he does. The therapist can call the choice a poor one and still accept him.",
+      "This makes the therapist's regard depend on what he does next. It has a condition attached.",
+      "Correct: the therapist is honest about what he did but makes it clear that his worth to her hasn't changed.",
+      "Restating what a client says is active listening. It shows that she is paying attention, but not that she accepts him no matter what."
+    ]
+  },
+  {
+    id: "q-self-actualizing-tendency-1",
+    status: "draft",
+    term: "self-actualizing-tendency",
+    ced: ["4.4.B.1"], groups: ["personality-psychodynamic"],
+    difficulty: 3,
+    stem: "Dr. Andersson interviews adults who have taken up a difficult hobby and sorts their reasons into categories. Which reason should she count as a sign of the self-actualizing tendency?",
+    choices: [
+      "\"I was already certain that I could do it well if I tried.\"",
+      "\"There's more in me than I've used so far, and I want to find it.\"",
+      "\"My family accepts me completely, whether I'm good at it or not.\"",
+      "\"My friends all do it, and I'd feel left out if I didn't.\""
+    ],
+    answer: 1,
+    choiceRefs: ["self-efficacy", "self-actualizing-tendency", "unconditional-positive-regard", "normative-social-influence"],
+    hint: "Look for a reason that comes from within and would remain even if no one else knew about the hobby.",
+    explanation: "Humanistic psychologists believe that people have an inborn drive to develop their potential. Only one reason is about growing for its own sake.",
+    feedback: [
+      "Being certain of success at a particular task is self-efficacy. It isn't a drive to grow.",
+      "Correct: this person is moved by an inner wish to grow into everything he or she could be.",
+      "This describes unconditional positive regard. It can help people grow, but it comes from others and isn't the drive itself.",
+      "Joining in to avoid being left out is normative social influence, a push from outside the person."
+    ]
+  },
+  // personality-trait
+  {
+    id: "q-social-cognitive-theory-1",
+    status: "draft",
+    term: "social-cognitive-theory",
+    ced: ["4.5.A.1"], groups: ["personality-trait"],
+    difficulty: 3,
+    stem: "Danilo jokes with everyone at home but hardly says a word at work. Dr. Carvalho, who studies personality from the view of social-cognitive theory, wants to understand why. Which information would she most likely look for?",
+    choices: [
+      "What he expects when he speaks up, and how his coworkers respond",
+      "What he sees in a set of inkblots, and what it says about his childhood",
+      "Where he falls on several broad traits, compared with other adults",
+      "How much he feels free to grow and accepted for who he is"
+    ],
+    answer: 0,
+    choiceRefs: ["social-cognitive-theory", "projective-test", "trait-theory", "humanistic-psychology"],
+    hint: "Danilo acts differently in two places, so ask which information could explain that.",
+    explanation: "Danilo acts differently in two settings. Social-cognitive theory would explain this through what he thinks will happen and how the people in each place treat him.",
+    feedback: [
+      "Correct: she would look at how his thoughts, his behavior, and the people around him work together.",
+      "Inkblots are used in projective tests, which psychodynamic psychologists use to look for unconscious conflicts.",
+      "This is what trait theory would look for. Lasting traits also don't easily explain why he acts so differently in two places.",
+      "Growth and acceptance are the focus of humanistic psychology."
+    ]
+  },
+  {
+    id: "q-reciprocal-determinism-1",
+    status: "draft",
+    term: "reciprocal-determinism",
+    ced: ["4.5.A.1"], groups: ["personality-trait"],
+    difficulty: 4,
+    stem: "Hannah thinks of herself as funny, so she tells jokes at lunch. Her classmates laugh and start saving her a seat. Which added detail would best complete an example of reciprocal determinism?",
+    choices: [
+      "Her father and her grandmother were also known for being funny.",
+      "She told just as many jokes at her old school, with different classmates.",
+      "Their laughter makes her surer that she's funny, so she jokes even more.",
+      "She tells jokes to cover a fear of being left out that she isn't aware of."
+    ],
+    answer: 2,
+    choiceRefs: ["heredity", "trait-theory", "reciprocal-determinism", "unconscious-processes"],
+    hint: "The story so far runs from her thoughts to her actions to other people, so ask what is still missing.",
+    explanation: "So far, Hannah's belief leads to jokes, and the jokes change how her classmates act. The example is complete when their reaction feeds back into her belief and her behavior.",
+    feedback: [
+      "This suggests that humor runs in the family. It adds another cause but not a loop among her thoughts, actions, and surroundings.",
+      "This suggests a lasting trait that doesn't depend on who is around her. The classmates would have no effect.",
+      "Correct: her classmates' reaction now changes her thoughts and behavior, so the influence runs in every direction.",
+      "This is a psychodynamic explanation. It gives a hidden cause but doesn't show her classmates affecting her."
+    ]
+  },
+  {
+    id: "q-self-concept-1",
+    status: "draft",
+    term: "self-concept",
+    ced: ["4.5.A.1", "0.2"], groups: ["personality-trait", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Cisneros is studying how self-concept changes during the teenage years. She has time to ask each teenager only one question. Which question would tell her the most about a teenager's self-concept as a whole?",
+    choices: [
+      "\"Overall, how much do you like yourself and feel that you matter?\"",
+      "\"How sure are you that you could pass a hard math test tomorrow?\"",
+      "\"How much of what happens to you depends on your own choices?\"",
+      "\"Who are you, and how are you like or unlike other people?\""
+    ],
+    answer: 3,
+    choiceRefs: ["self-esteem", "self-efficacy", "internal-locus-of-control", "self-concept"],
+    hint: "Think about how much ground each question would let a teenager cover.",
+    explanation: "A self-concept takes in everything that people believe about themselves. An open question lets a teenager mention traits, skills, roles, and comparisons with others.",
+    feedback: [
+      "This asks about self-esteem, the overall sense of worth. It is one part of a self-concept, not the whole picture.",
+      "This asks about self-efficacy for one task. It covers only a small part of what teenagers believe about themselves.",
+      "This asks about locus of control, or what a person thinks causes events. It doesn't ask what kind of person the teenager is.",
+      "Correct: it invites any belief that teenagers have about themselves, including how they see themselves next to others."
+    ]
+  },
+  {
+    id: "q-self-efficacy-1",
+    status: "draft",
+    term: "self-efficacy",
+    ced: ["4.5.A.1"], groups: ["personality-trait"],
+    difficulty: 4,
+    stem: "Abdi is certain that he can fix any bicycle, and he nearly always does. Still, he often feels that he isn't worth much as a person, and he thinks that luck decides most of what happens in life. Which of the following best describes Abdi?",
+    choices: [
+      "Low self-efficacy for bicycle repair and high self-esteem",
+      "High self-efficacy for bicycle repair and low self-esteem",
+      "High self-efficacy for bicycle repair and an internal locus of control",
+      "High self-esteem and an external locus of control"
+    ],
+    answer: 1,
+    choiceRefs: ["self-esteem", "self-efficacy", "internal-locus-of-control", "external-locus-of-control"],
+    hint: "Take the three clues one at a time: a certain skill, his worth, and what controls events.",
+    explanation: "Being certain that he can fix a bicycle is a belief about one kind of task. Feeling that he isn't worth much is about his value as a whole person, so one can be high while the other is low.",
+    feedback: [
+      "This is backward. He is sure of his skill with bicycles and doubts his worth as a person.",
+      "Correct: he trusts his ability at this one task but has a low sense of his overall worth.",
+      "The first part is right. But believing that luck decides most things is an external locus of control.",
+      "He does have an external locus of control, since he credits luck. But he doubts his worth, so his self-esteem is low."
+    ]
+  },
+  {
+    id: "q-self-esteem-1",
+    status: "draft",
+    term: "self-esteem",
+    ced: ["4.5.A.1", "0.5"], groups: ["personality-trait", "statistics"],
+    difficulty: 4,
+    stem: "Dr. Boateng finds that students with higher self-esteem tend to have slightly higher grades. A principal decides to raise the school's grades by having teachers build students' self-esteem. Which of the following is the best criticism of the principal's reasoning?",
+    choices: [
+      "Earning good grades may be what gives students a greater sense of worth.",
+      "Self-esteem is about one kind of task, so it can't be related to grades.",
+      "Raising self-esteem should lower grades, because the correlation is positive.",
+      "A slight relationship means that nearly all the students had low self-esteem."
+    ],
+    answer: 0,
+    choiceRefs: ["self-esteem", "self-efficacy", "positive-correlation", "correlation-coefficient"],
+    hint: "The study found that two things go together, so ask what it can't tell the principal.",
+    explanation: "Dr. Boateng measured both things but changed neither. Students may value themselves more because they do well, and then building self-esteem wouldn't have to improve grades.",
+    feedback: [
+      "Correct: the study shows only that the two go together. Grades could affect self-esteem, so raising self-esteem might not raise grades.",
+      "A belief about one kind of task is self-efficacy. Self-esteem is overall, and the study did find a relationship.",
+      "In a positive correlation, two things rise and fall together. Higher self-esteem went with higher grades, not lower ones.",
+      "The strength of a relationship shows how closely two things go together. It doesn't tell whether scores were high or low."
+    ]
+  },
+  {
+    id: "q-trait-theory-1",
+    status: "draft",
+    term: "trait-theory",
+    ced: ["4.5.B.1"], groups: ["personality-trait"],
+    difficulty: 5,
+    stem: "Dr. Dang recorded how much each of 200 adults talked at work, at home, and at parties. Which result would best support the trait theory of personality?",
+    choices: [
+      "Nearly all of the adults talked more at parties than they did at work.",
+      "Those who got friendly responses in a place talked more there than elsewhere.",
+      "Those who talked more than others in one place tended to do so in all three.",
+      "Those who talked the most also recalled more conflicts with their parents."
+    ],
+    answer: 2,
+    choiceRefs: [null, "social-cognitive-theory", "trait-theory", "psychodynamic-theory"],
+    hint: "Decide what should stay the same about a person if this theory is right.",
+    explanation: "Trait theory says that people have lasting characteristics that lead to typical behavior. If so, the same people should stand out as talkative at work, at home, and at parties.",
+    feedback: [
+      "This shows the power of the situation. It affects everyone and says nothing about lasting differences between people.",
+      "Here behavior shifts with how other people respond, which fits social-cognitive theory better.",
+      "Correct: talkative people stay talkative compared with others wherever they are, as expected of a lasting characteristic.",
+      "Linking behavior to childhood conflicts fits psychodynamic theory. It doesn't show that people are consistent from place to place."
+    ]
+  },
+  {
+    id: "q-big-five-theory-1",
+    status: "draft",
+    term: "big-five-theory",
+    ced: ["4.5.B.2", "0.5"], groups: ["personality-trait", "statistics"],
+    difficulty: 4,
+    stem: "These are Jacinta's percentile ranks on a Big Five inventory:\nOpenness to experience: 18\nConscientiousness: 90\nExtraversion: 52\nAgreeableness: 84\nEmotional stability: 12\nCompared with most people, Jacinta is probably",
+    choices: [
+      "kinder to others, but less organized",
+      "calmer under stress, but less outgoing",
+      "more curious, but quicker to argue",
+      "more organized, but quicker to worry"
+    ],
+    answer: 3,
+    choiceRefs: ["agreeableness", "emotional-stability", "openness-to-experience", "big-five-theory"],
+    hint: "A percentile rank tells what percentage of people scored at or below a person, so start with the ranks farthest from 50.",
+    explanation: "Jacinta scored at or above 90% of people in conscientiousness but only 12% in emotional stability. She is likely to be well organized and to get anxious easily.",
+    feedback: [
+      "Her agreeableness (84) does suggest kindness, but conscientiousness at 90 means that she is more organized than most people.",
+      "Emotional stability at 12 means less calm than most people, and extraversion at 52 is about average.",
+      "Openness at 18 suggests less interest in new things than most people have, and agreeableness at 84 suggests that she seldom argues.",
+      "Correct: conscientiousness at 90 means very organized, and emotional stability at 12 means that she worries more than most people."
+    ]
+  },
+  {
+    id: "q-agreeableness-1",
+    status: "draft",
+    term: "agreeableness",
+    ced: ["4.5.B.2"], groups: ["personality-trait"],
+    difficulty: 2,
+    stem: "Agnes assumes that most people are out for themselves. She rarely does favors, and in a disagreement, she would rather win than compromise. On a Big Five inventory, Agnes would most likely score low in",
+    choices: ["conscientiousness", "agreeableness", "openness to experience", "extraversion"],
+    answer: 1,
+    choiceRefs: ["conscientiousness", "agreeableness", "openness-to-experience", "extraversion"],
+    hint: "The question asks for the trait that she lacks, so picture her opposite.",
+    explanation: "Agnes doesn't trust people, do favors, or compromise. Someone at the high end of this trait would do all three.",
+    feedback: [
+      "Low conscientiousness would show up as being disorganized or unreliable. Nothing suggests that Agnes is careless.",
+      "Correct: people low in this trait tend to be distrustful and competitive rather than kind and cooperative.",
+      "Low openness would show up as avoiding new ideas and activities. Agnes's behavior is about how she treats people.",
+      "Low extraversion would mean being quiet and less sociable. A person can be outgoing and still be hard to get along with."
+    ]
+  },
+  {
+    id: "q-openness-to-experience-1",
+    status: "draft",
+    term: "openness-to-experience",
+    ced: ["4.5.B.2"], groups: ["personality-trait"],
+    difficulty: 1,
+    stem: "Aiko spends most weekends by herself, reading about religions that are new to her, inventing strange recipes, and writing fantasy stories. On which Big Five trait would Aiko most likely score high?",
+    choices: ["Openness to experience", "Agreeableness", "Extraversion", "Emotional stability"],
+    answer: 0,
+    choiceRefs: ["openness-to-experience", "agreeableness", "extraversion", "emotional-stability"],
+    hint: "Look for what her three weekend activities have in common.",
+    explanation: "Aiko explores unfamiliar ideas and uses her imagination in both cooking and writing.",
+    feedback: [
+      "Correct: her curiosity about new religions and her inventive recipes and stories all fit this trait.",
+      "Agreeableness is about being kind, trusting, and cooperative. Nothing here shows how Aiko treats other people.",
+      "People high in extraversion are outgoing and seek company. Aiko spends her weekends alone.",
+      "Emotional stability is about staying calm and secure. The description doesn't mention stress or moods."
+    ]
+  },
+  {
+    id: "q-extraversion-1",
+    status: "draft",
+    term: "extraversion",
+    ced: ["4.5.B.2", "0.5"], groups: ["personality-trait", "statistics"],
+    difficulty: 4,
+    stem: "Dr. Bianchi gave 14 adults a Big Five inventory and counted how many conversations each one started in a day. On the graph, each point is one person. Which trait is Trait T most likely to be, and what does the graph show?",
+    figure: {
+      type: "scatter",
+      title: "Trait T and conversations started",
+      alt: "Scatterplot of 14 people. As scores on Trait T rise from 12 to 92, conversations started in a day tend to rise from about 3 to about 17, with some scatter.",
+      x: { label: "Score on Trait T (0 to 100)", min: 0, max: 100, step: 20 },
+      y: { label: "Conversations started per day", min: 0, max: 20, step: 5 },
+      points: [[12, 4], [18, 7], [25, 3], [31, 9], [36, 6], [42, 11], [48, 7], [55, 13], [60, 8], [66, 14], [72, 10], [79, 16], [85, 12], [92, 17]]
+    },
+    choices: [
+      "Extraversion; higher scores made people start more conversations",
+      "Conscientiousness; higher scores tended to go with more conversations",
+      "Extraversion; higher scores tended to go with more conversations",
+      "Extraversion; higher scores tended to go with fewer conversations"
+    ],
+    answer: 2,
+    choiceRefs: ["extraversion", "conscientiousness", "extraversion", "extraversion"],
+    hint: "Take it in two steps: who tends to start conversations, and which way the points run.",
+    explanation: "Starting many conversations is typical of outgoing people. The points rise from left to right, so people with higher scores tended to start more of them, but the graph can't show why.",
+    feedback: [
+      "The trait is right, but the graph shows a relationship. Measuring two things can't show that one caused the other.",
+      "The pattern is right, but conscientiousness is about being organized and dependable, so it is a less likely match for starting conversations.",
+      "Correct: outgoing people would be expected to start conversations, and the points rise from left to right.",
+      "The trait is right, but the points rise from about 3 conversations to about 17. They would have to fall for this to be true."
+    ]
+  },
+  {
+    id: "q-conscientiousness-1",
+    status: "draft",
+    term: "conscientiousness",
+    ced: ["4.5.B.2"], groups: ["personality-trait"],
+    difficulty: 1,
+    stem: "Donovan writes every due date on a calendar, checks his work twice, and hasn't missed a deadline in years. On which Big Five trait would Donovan most likely score high?",
+    choices: ["Agreeableness", "Openness to experience", "Extraversion", "Conscientiousness"],
+    answer: 3,
+    choiceRefs: ["agreeableness", "openness-to-experience", "extraversion", "conscientiousness"],
+    hint: "Ask what a boss would praise Donovan for.",
+    explanation: "The calendar, the double-checking, and the record of met deadlines all show that Donovan is organized and dependable.",
+    feedback: [
+      "Agreeableness is about being kind and cooperative with others. The description is about how Donovan handles his work.",
+      "Openness is about curiosity and new ideas. A careful routine doesn't show whether Donovan likes new things.",
+      "Extraversion is about being outgoing and sociable. Nothing here involves other people.",
+      "Correct: planning ahead, checking his work, and meeting deadlines show that he is organized and responsible."
+    ]
+  },
+  {
+    id: "q-emotional-stability-1",
+    status: "draft",
+    term: "emotional-stability",
+    ced: ["4.5.B.2"], groups: ["personality-trait"],
+    difficulty: 2,
+    stem: "When her bus is five minutes late, Efua panics. A short text from a friend can leave her upset for hours, and small changes of plan make her tense all day. On a Big Five inventory, Efua would most likely score",
+    choices: ["low in agreeableness", "low in emotional stability", "high in extraversion", "high in conscientiousness"],
+    answer: 1,
+    choiceRefs: ["agreeableness", "emotional-stability", "extraversion", "conscientiousness"],
+    hint: "Compare the size of each event with the size of her reaction.",
+    explanation: "A late bus, a short text, and a change of plan are small events, but each one leaves Efua anxious or upset. People at the other end of this trait would stay calm.",
+    feedback: [
+      "Low agreeableness shows up as being distrustful or uncooperative with others. Efua is upset, not unkind.",
+      "Correct: being easily upset and anxious over small things is typical of the low end of this trait.",
+      "High extraversion means being outgoing and energized by people. How strongly she reacts to small problems is a different trait.",
+      "Conscientious people like to plan and be on time, but the trait is about being organized. It isn't about panicking when things go wrong."
+    ]
+  },
+  {
+    id: "q-personality-inventory-1",
+    status: "draft",
+    term: "personality-inventory",
+    ced: ["4.5.B.2", "0.4"], groups: ["personality-trait", "research-bias"],
+    difficulty: 4,
+    stem: "Job applicants filled out a personality inventory with items such as \"I always finish what I start.\" Months after being hired, the same people filled it out again without giving their names. Dr. Maalouf found that their conscientiousness scores were much lower the second time. Which of the following best explains the change?",
+    choices: [
+      "Inventories rely on what people say about themselves, and applicants want to look good.",
+      "Inventories use vague pictures, and two scorers may read the same answer differently.",
+      "Inventories measure lasting traits, and most traits change a great deal within months.",
+      "Inventories reach unconscious wishes, and these fade once a person gets the job."
+    ],
+    answer: 0,
+    choiceRefs: ["personality-inventory", "projective-test", "trait-theory", "unconscious-mind"],
+    hint: "Compare what the people had to gain the first time with what they had to gain the second time.",
+    explanation: "The first time, a high score could help people get hired. The second time, there were no names and nothing to win, so they had less reason to answer in a flattering way.",
+    feedback: [
+      "Correct: people can shape their answers on a questionnaire, and only the first time did they have a job to win.",
+      "Vague pictures and interpretation belong to projective tests. An inventory has set items that are scored the same way for everyone.",
+      "Lasting traits, by definition, stay fairly steady. A large change within months points to the answers, not to the people.",
+      "Probing the unconscious is the aim of projective tests. An inventory asks people directly what they are like."
+    ]
+  },
+  {
+    id: "q-factor-analysis-1",
+    status: "draft",
+    term: "factor-analysis",
+    ced: ["4.5.B.2", "0.5"], groups: ["personality-trait", "statistics"],
+    difficulty: 5,
+    stem: "Dr. Fofanah gave 900 adults a new four-item personality survey. These are the correlations between their answers:\nItems 1 and 3: 0.71\nItems 2 and 4: 0.66\nEvery other pair: between 0 and 0.08\nIf she uses factor analysis on the answers, what will she most likely conclude?",
+    choices: [
+      "All four items measure one trait, since no correlation is negative.",
+      "Items 1 and 3 measure a trait, and Items 2 and 4 don't, since 0.71 is higher.",
+      "Items 1 and 3 measure one trait, and Items 2 and 4 measure another.",
+      "Answers to Item 1 cause the answers to Item 3, and Item 2's cause Item 4's."
+    ],
+    answer: 2,
+    choiceRefs: [null, null, "factor-analysis", "correlation-does-not-equal-causation"],
+    hint: "Group the items by which ones rise and fall together, and count the groups.",
+    explanation: "Factor analysis looks for clusters of related items. Items 1 and 3 are strongly related, and so are Items 2 and 4, but the pairs have almost nothing to do with each other.",
+    feedback: [
+      "For one trait, all the items would have to go together. Most pairs here, such as Items 1 and 2, are close to 0.",
+      "Both correlations are fairly strong, so both pairs form a cluster. The small gap between 0.71 and 0.66 doesn't rule one out.",
+      "Correct: answers to each pair rise and fall together, and the two pairs are almost unrelated, so there are two clusters.",
+      "Factor analysis finds items that go together. A correlation, even a strong one, doesn't show that one answer causes another."
+    ]
   }
 ];
