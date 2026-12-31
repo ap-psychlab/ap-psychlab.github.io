@@ -93,6 +93,7 @@
     const cv = o.canvas, ctx = cv.getContext('2d');
     const ink = document.createElement('canvas'), ic = ink.getContext('2d');
     const tmp = document.createElement('canvas'), tc = tmp.getContext('2d');
+    const later = [];         // what over() holds back until the ink is on the paper
     let L = readLook(DEFS[0]), G = null, bgc = null, gid = 0, hatch = null;
 
     // A paint is a color [r, g, b], or { color, x0, x1, f0, f1 }: the color fading in over f0 units
@@ -107,6 +108,11 @@
     }
     const K = {
       L: L, G: null,
+      // Draws fn(c) as it is, on top of the inks: on a multiplied layer white is the paper, here it is white
+      over: function (c, fn) {
+        if (L.mode === 'source-over') { fn(c); return; }
+        later.push({ m: c.getTransform(), a: c.globalAlpha, fn: fn });
+      },
       // A label, with a halo so it reads on top of the lines it sits near
       text: function (c, str, x, y, t) {
         t = t || {};
@@ -123,6 +129,8 @@
       },
       // The size a label will be drawn at (stage units), for laying things out around it
       size: s => Math.max(s || 19, MIN_PX / G.css),
+      // How wide a label will be (stage units)
+      width: function (c, str, size) { c.save(); c.font = '700 ' + Math.max(size || 19, MIN_PX / G.css).toFixed(1) + 'px Lato, system-ui, sans-serif'; const w = c.measureText(str).width; c.restore(); return w; },
       // A stroked line. t: color or paint (a fading color), w, dash, a, cap, halo (a measuring
       // mark reads on top of the wave it crosses)
       line: function (c, pts, t) {
@@ -223,6 +231,7 @@
       ic.setTransform(1, 0, 0, 1, 0, 0); ic.clearRect(0, 0, ink.width, ink.height);
       ic.setTransform(G.scale, 0, 0, G.scale, 0, 0); ic.save(); fn(ic, K); ic.restore();
       ctx.globalCompositeOperation = L.mode; ctx.drawImage(ink, 0, 0); ctx.globalCompositeOperation = 'source-over';
+      later.splice(0).forEach(function (o) { ctx.save(); ctx.setTransform(o.m); ctx.globalAlpha = o.a; o.fn(ctx); ctx.restore(); });
     }
     return {
       fit: fit, draw: draw, kit: K, look: () => L, geom: () => G,

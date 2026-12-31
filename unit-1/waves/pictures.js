@@ -25,10 +25,11 @@
  * - Sound is air molecules that bunch up and spread out; the graph rises where
  *   they are bunched. A marked pair of bunches (pickBunch, holdBunch) stays the same pair while
  *   the wave slows to a stop and while its wavelength changes.
- * - A light's source has the color and brightness of its light.
+ * - A light's source and its wave have the light's color and brightness.
  * - What is seen is an eye whose iris takes the light's color and brightness.
- * - The cones are placed under the spectrum where each responds best (short, medium, long); how
- *   strongly each lights is a smooth hump around that place, not measured data.
+ * - The cones are placed under the spectrum where each responds best (short, medium, long); a cone
+ *   keeps its color, and an outline shows how strongly it responds: a smooth hump around that place, not
+ *   measured data.
  */
 (function () {
   'use strict';
@@ -41,13 +42,13 @@
     wide: {
       parts: { x0: 60, x1: 940, ym: 340, xp: 240, lam: [110, 330], amp: [30, 125] },
       light: { sx: 85, sr: 26, x0: 114, x1: 744, ym: 205, A: 92, ex: 842, ek: 1, lam: [70, 215], vl: 180,
-        spec: { x0: 150, x1: 712, y: 388, h: 28 }, cone: { y: 508, k: 1.3, cap: 600 }, read: { x: 842, y: 298, dy: 30 } },
+        spec: { x0: 150, x1: 712, y: 388, h: 28 }, cone: { y: 514, k: 1.3, cap: 604 }, read: { x: 842, y: 298, dy: 30 } },
       intro: {
         light: { sx: 85, sr: 24, x0: 112, x1: 744, ym: 170, A: 66, ex: 842, ek: .8, lam: [70, 215], vl: 180 }, lightLab: [469, 58],
         sound: { sp: { x: 62, y: 452, k: .85 }, ear: { x: 910, y: 452, k: .85 }, x0: 150, x1: 868, ay0: 388, ay1: 516, lam: [90, 260], vs: 170 }, soundLab: [469, 352] },
       match: { xa: 330, xb: 670, y: 196, r: 76, lab: 40, name: 350, x0: 110, x1: 890, ym: 486, A: 74, lam: [70, 215], vl: 180 },
-      sound: { sp: { x: 58, y: 186, k: 1 }, ear: { x: 908, y: 186, k: 1 }, x0: 150, x1: 868, ay0: 96, ay1: 276, gy: 462, ga: 72, lam: [90, 260], vs: 170,
-        brk: 68, lab: 42, read: 592, side: true },
+      sound: { sp: { x: 58, y: 156, k: 1 }, ear: { x: 908, y: 156, k: 1 }, x0: 150, x1: 868, ay0: 66, ay1: 246, gy: 462, ga: 72, lam: [90, 260], vs: 170,
+        read: 592, side: true, ok: [316, 34] },
       pair: { lam: [90, 260], vs: 170, panels: [
         { x0: 50, x1: 470, ay0: 130, ay1: 262, gy: 410, ga: 64, lab: [260, 84, 'center'], tag: [260, 530, 'center'] },
         { x0: 530, x1: 950, ay0: 130, ay1: 262, gy: 410, ga: 64, lab: [740, 84, 'center'], tag: [740, 530, 'center'] }] },
@@ -63,8 +64,8 @@
         sound: { sp: { x: 10, y: 440, k: .62 }, ear: { x: 548, y: 440, k: .62 }, x0: 62, x1: 520, ay0: 380, ay1: 500, lam: [57.4, 165.9], vs: 108, fine: .76 }, soundLab: [272, 338] },
       match: { xa: 165, xb: 435, y: 178, r: 58, lab: 30, name: 318, x0: 30, x1: 570, ym: 468, A: 70, lam: [44, 134], vl: 112 },
       // Sound's wavelengths are the same shares of its width as in the wide layout, so a phase means the same in both
-      sound: { sp: { x: 10, y: 152, k: .62 }, ear: { x: 548, y: 152, k: .62 }, x0: 62, x1: 520, ay0: 78, ay1: 226, gy: 408, ga: 60, lam: [57.4, 165.9], vs: 108, fine: .76,
-        brk: 50, lab: 24, read: 570, side: false },
+      sound: { sp: { x: 10, y: 114, k: .62 }, ear: { x: 548, y: 114, k: .62 }, x0: 62, x1: 520, ay0: 40, ay1: 188, gy: 408, ga: 60, lam: [57.4, 165.9], vs: 108, fine: .76,
+        read: 570, side: false, ok: [262, 28] },
       pair: { lam: [62, 180], vs: 112, panels: [
         { x0: 30, x1: 570, ay0: 58, ay1: 160, gy: 222, ga: 44, lab: [30, 32, 'left'], tag: [570, 32, 'right'], fine: .72 },
         { x0: 30, x1: 570, ay0: 352, ay1: 454, gy: 516, ga: 44, lab: [30, 326, 'left'], tag: [570, 326, 'right'], fine: .72 }] },
@@ -92,15 +93,17 @@
   W.lightName = (nm, amp) => W.bright(amp) + (W.bright(amp) === 'medium' ? '-bright ' : ' ') + W.hue(nm);
   W.wl2rgb = wl2rgb;
   // The three kinds of cones: where on the spectrum each responds best
-  const CONES = [{ name: 'Short', at: 440 }, { name: 'Medium', at: 535 }, { name: 'Long', at: 640 }];
-  const coneResp = (nm, at) => Math.exp(-Math.pow((nm - at) / 75, 2));
+  const CONES = [{ name: 'Short', at: 440, w: 70 }, { name: 'Medium', at: 535, w: 75 }, { name: 'Long', at: 640, w: 100 }];      // w: how wide a range each responds to (nm)
+  const coneResp = (nm, cn) => Math.exp(-Math.pow((nm - cn.at) / cn.w, 2));
 
   /* ---------- Pieces ---------- */
+  // A light on its way (its source and its wave) at brightness b: never so dark that it's lost on the background
+  const glow = (L, rgb, b) => mix(L.dark, L.tint(rgb), L.night ? .42 + .58 * b : .3 + .7 * b);
   // The light a wave leaves: a disc with rays, in the light's color and brightness b (open: no rays on the
   // side the wave leaves from)
   function sun(c, K, x, y, r, a, open, rgb, b) {
     if (a <= 0) return;
-    const L = K.L, col = mix(L.dark, L.tint(rgb), .3 + .7 * b);
+    const L = K.L, col = glow(L, rgb, b);
     c.save(); c.globalAlpha *= a; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = css(col); c.fill(); c.restore();
     for (let i = 0; i < 10; i++) {
       const an = i / 10 * TAU;
@@ -168,7 +171,7 @@
     const L = K.L, lam = lerp(g.lam[0], g.lam[1], (st.nm - 400) / 300), rgb = wl2rgb(st.nm);
     const front = lerp(g.x0, g.x1, st.front == null ? 1 : st.front), f = Math.min(46, (g.x1 - g.x0) * .12);
     if (front - g.x0 > 4) {
-      const pts = wave(g.x0, front, g.ym, st.amp * g.A, lam, st.ph || 0), paint = { color: L.tint(rgb), x0: g.x0, x1: front, f0: f, f1: f * 1.13 };
+      const pts = wave(g.x0, front, g.ym, st.amp * g.A, lam, st.ph || 0), paint = { color: glow(L, rgb, st.amp), x0: g.x0, x1: front, f0: f, f1: f * 1.13 };
       K.fillWave(c, pts, g.ym, paint, st.amp * g.A); K.line(c, pts, { w: 9, paint: paint });
     }
     sun(c, K, g.sx, g.ym, g.sr, st.src == null ? 1 : st.src, true, rgb, st.amp);
@@ -224,6 +227,23 @@
   };
 
   /* ---------- 3. Light ---------- */
+  function cone(c) {
+    c.beginPath(); c.moveTo(-14, 6); c.lineTo(-4, -32); c.quadraticCurveTo(0, -38, 4, -32); c.lineTo(14, 6); c.quadraticCurveTo(14, 26, 0, 26); c.quadraticCurveTo(-14, 26, -14, 6); c.closePath();
+  }
+  // The outline of a cone that responds: white, with a thin dark edge so it shows on any background. Kept as
+  // one picture (60 x 100 units around the cone), so its two lines fade as one
+  let ring = null;
+  function outline(c, L) {
+    const m = c.getTransform(), k = Math.ceil(Math.hypot(m.a, m.b) * 4) / 4, key = [k, css(L.dark), css(L.white)].join();
+    if (ring && ring.key === key) return ring.cv;
+    const cv = document.createElement('canvas'), o = cv.getContext('2d');
+    cv.width = Math.ceil(60 * k); cv.height = Math.ceil(100 * k);
+    o.setTransform(cv.width / 60, 0, 0, cv.height / 100, 0, 0); o.translate(30, 56); o.lineJoin = 'round';
+    cone(o); o.lineWidth = 19; o.strokeStyle = css(L.dark); o.stroke(); o.lineWidth = 14; o.strokeStyle = css(L.white); o.stroke();
+    o.globalCompositeOperation = 'destination-out'; o.fill(); o.lineWidth = 3; o.stroke();      // the cone itself shows through
+    ring = { key: key, cv: cv };
+    return cv;
+  }
   // st: nm, amp, ph, front, lit, read (the words for what is seen), spec (the spectrum), cones,
   // flash (the key moment's ring at the eye, 0 to 1)
   W.drawLight = function (c, K, st) {
@@ -248,16 +268,16 @@
     if (ca > 0) {
       const at = nm => lerp(S.x0, S.x1, (nm - 400) / 300);
       CONES.forEach(function (cn) {
-        const x = at(cn.at), r = coneResp(st.nm, cn.at) * lit, fill = mix(L.dark, L.tint(wl2rgb(cn.at)), .1 + .9 * r);
+        const x = at(cn.at), r = coneResp(st.nm, cn) * lit;
         c.save(); c.globalAlpha *= ca; c.translate(x, C.y); c.scale(C.k, C.k);
-        c.beginPath(); c.moveTo(-14, 6); c.lineTo(-4, -32); c.quadraticCurveTo(0, -38, 4, -32); c.lineTo(14, 6); c.quadraticCurveTo(14, 26, 0, 26); c.quadraticCurveTo(-14, 26, -14, 6); c.closePath();
-        c.fillStyle = css(fill); c.fill(); c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = css(L.line); c.stroke(); c.restore();
-        K.text(c, cn.name, x, C.y + 26 * C.k + 22, { a: ca, size: 19 });
+        if (r > .01) { c.save(); c.globalAlpha *= r; K.over(c, function (k) { k.drawImage(outline(k, L), -30, -56, 60, 100); }); c.restore(); }      // it responds
+        cone(c); c.lineJoin = 'round'; c.fillStyle = css(L.tint(wl2rgb(cn.at))); c.fill(); c.lineWidth = 3.5; c.strokeStyle = css(L.dark); c.stroke(); c.restore();
+        K.text(c, cn.name, x, C.y + 26 * C.k + 27, { a: ca, size: 19 });
       });
       K.text(c, 'The three kinds of cones', (at(CONES[0].at) + at(CONES[2].at)) / 2, C.cap, { a: ca, size: 18, color: L.muted });
     }
   };
-  W.cones = nm => CONES.map(cn => coneResp(nm, cn.at));
+  W.cones = nm => CONES.map(cn => coneResp(nm, cn));
 
   /* ---------- 4. Match a light ---------- */
   // st: goal { nm, amp }, nm, amp, ph, m (seconds since they matched; 0 or less: not yet)
@@ -272,7 +292,7 @@
       K.check(c, (g.xa + g.xb) / 2, g.y, m, K.G.narrow ? 28 : 38);
     }
     const lam = lerp(g.lam[0], g.lam[1], (st.nm - 400) / 300), pts = wave(g.x0, g.x1, g.ym, st.amp * g.A, lam, st.ph || 0);
-    const paint = { color: L.tint(rgb), x0: g.x0, x1: g.x1, f0: 52, f1: 52 };
+    const paint = { color: glow(L, rgb, st.amp), x0: g.x0, x1: g.x1, f0: 52, f1: 52 };
     K.fillWave(c, pts, g.ym, paint, st.amp * g.A); K.line(c, pts, { w: 9, paint: paint });
   };
 
@@ -290,37 +310,50 @@
     return [xa, xa + r.lam];
   }
   // st: wl, amp, ph, reach, graph, gLab (the graph's two labels), meas (the measuring marks: guides,
-  // the two dashed lines down from the bracket, can be left out), n (the marked bunch: bunches()), brk, lWl,
+  // the two dashed lines from the bunches down to the graph's peaks, can be left out), n (the marked bunch: bunches()), brk, lWl,
   // arr, lAmp, readP, readL (the words for what is heard), m (seconds since a match)
   W.drawSound = function (c, K, st) {
     const L = K.L, g = geo(K.G).sound, r = soundRow(c, K, g, st), gp = st.graph || 0, la = (st.gLab == null ? 1 : st.gLab) * gp;
     if (la > 0) {
       if (g.side) { K.text(c, 'Bunched up', g.x0 - 14, g.gy - 62, { align: 'right', size: 17, color: L.muted, a: la }); K.text(c, 'Spread out', g.x0 - 14, g.gy + 62, { align: 'right', size: 17, color: L.muted, a: la }); }
-      else { K.text(c, 'Bunched up', g.x0, g.gy - g.ga - 27, { align: 'left', size: 17, color: L.muted, a: la }); K.text(c, 'Spread out', g.x0, g.gy + g.ga + 28, { align: 'left', size: 17, color: L.muted, a: la }); }
+      else { K.text(c, 'Bunched up', 10, g.gy - g.ga - 27, { align: 'left', size: 17, color: L.muted, a: la }); K.text(c, 'Spread out', 10, g.gy + g.ga + 28, { align: 'left', size: 17, color: L.muted, a: la }); }
     }
     const m = st.meas || 0;
     if (m > .01) {
-      const b = bunches(g, r, st.n), xa = b[0], xb = b[1], bot = gp > 0 ? g.gy - r.Ag - 6 : g.ay1 + 10;
-      [xa, xb].forEach(function (x) { K.line(c, [[x, g.brk + 10], [x, bot]], { w: 2.5, color: L.spot, dash: [7, 8], a: m * (st.guides == null ? 1 : st.guides), cap: 'butt' }); });
+      const b = bunches(g, r, st.n), xa = b[0], xb = b[1], ga = m * (st.guides == null ? 1 : st.guides), brk = st.brk || 0, lWl = st.lWl || 0;
+      // The bracket spans two of the graph's peaks, its name above it. Where the name is wider than the bracket,
+      // the dashed lines stop above the name
+      const yb = g.gy - r.Ag - 28, end = lerp(g.gy - r.Ag - 9, yb - 14, brk), name = K.width(c, 'Wavelength', 21), fits = Math.max(1 - lWl, clamp((xb - xa - name - 12) / 16));
+      let yn = yb - 27;
+      if (!g.side) {         // on a phone it goes up a line when it would stand right beside the graph's own label
+        const near = clamp((10 + K.width(c, 'Bunched up', 17) + 50 - ((xa + xb) / 2 - name / 2)) / 16);
+        yn = lerp(yn, Math.min(yn, g.gy - g.ga - 58), near);
+      }
+      [xa, xb].forEach(function (x) {
+        K.line(c, [[x, g.ay0 - 8], [x, yn - 18]], { w: 2.5, color: L.spot, dash: [7, 8], a: ga, cap: 'butt' });
+        c.save(); c.lineDashOffset = yn - 18 - (g.ay0 - 8);      // the dashes carry on where the first part ends
+        K.line(c, [[x, yn - 18], [x, end]], { w: 2.5, color: L.spot, dash: [7, 8], a: ga * fits, cap: 'butt' });
+        c.restore();
+      });
       c.save(); c.globalAlpha *= m;
-      K.bracket(c, xa, xb, g.brk, st.brk || 0, L.spot); K.text(c, 'Wavelength', (xa + xb) / 2, g.lab, { a: st.lWl || 0, size: 21 });
+      K.bracket(c, xa, xb, yb, brk, L.spot); K.text(c, 'Wavelength', (xa + xb) / 2, yn, { a: lWl, size: 21 });
       K.varrow(c, xb, g.gy, g.gy - r.Ag + 6, st.arr || 0, L.sun);
       if (st.guides === 0) K.text(c, 'Amplitude', xb, g.gy - r.Ag - 24, { a: st.lAmp || 0, size: 21 });
-      else K.text(c, 'Amplitude', xb + 12, g.gy - r.Ag - 24, { a: st.lAmp || 0, size: 21, align: 'left' });      // beside the guide line
+      else K.text(c, 'Amplitude', xb, g.gy + r.Ag + 26, { a: st.lAmp || 0, size: 21 });      // under the wave: the bracket is above
       c.restore();
     }
     const cx = (g.x0 + g.x1) / 2;
     K.text(c, 'Pitch: ' + W.pitch(st.wl), cx - 16, g.read, { size: 20, a: st.readP || 0, align: 'right' });
     K.text(c, 'Loudness: ' + W.loud(st.amp), cx + 16, g.read, { size: 20, a: st.readL || 0, align: 'left' });
     if (st.m > 0) {            // the key moment: a check between the air and the graph, with a ring of its own
-      const y = K.G.narrow ? 280 : 332, r = K.G.narrow ? 28 : 34;
+      const y = g.ok[0], r = g.ok[1];
       K.ring(c, cx, y, r, r + 22, (st.m - .45) / .8, L.sun); K.check(c, cx, y, st.m, r);
     }
   };
   W.bunches = (G, st) => { const g = geo(G).sound; return bunches(g, { lam: lamOf(g, st.wl), ph: st.ph || 0 }, st.n); };
 
   /* ---------- 6. Two sound waves ---------- */
-  // st: waves [{ wl, amp, ph }, { … }], tags ['Lower sound', 'Higher sound'], tagA (their fade),
+  // st: waves [{ wl, amp, ph }, { … }], tags ['Lower pitch', 'Higher pitch'], tagA (their fade),
   // on [0 to 1, 0 to 1]: how strongly each is picked out (its tone is playing)
   W.drawPair = function (c, K, st) {
     const L = K.L, g = geo(K.G).pair;

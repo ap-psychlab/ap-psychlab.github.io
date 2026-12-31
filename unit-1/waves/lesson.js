@@ -70,7 +70,7 @@
       { t: 'Sound B is softer', fb: 'Compare the heights of the two waves. A higher amplitude makes a louder sound.' }] },
     { q: 'A singer holds a note, then slides up to a higher note at the same loudness. What changed about the sound wave?', pic: 'sound', review: '3-3', choices: [
       { t: 'Its wavelength got shorter', ok: true, fb: 'Correct. A higher pitch means a shorter wavelength.' },
-      { t: 'Its wavelength got longer', fb: 'A longer wavelength makes a lower sound.' },
+      { t: 'Its wavelength got longer', fb: 'A longer wavelength makes a lower pitch.' },
       { t: 'Its amplitude got higher', fb: SAME_LOUD },
       { t: 'Its amplitude got lower', fb: SAME_LOUD }] },
     { q: 'You turn down a dimmer switch. The lamp’s light gets less bright, but its color stays the same. What changed about the light waves?', pic: 'light', review: '2-4', choices: [
@@ -95,7 +95,7 @@
   const SLIDES = [
     { id: '1-1', chapter: 1, title: 'Light and sound are waves', scene: 'intro', lead: 600, lines: [
       { t: 'Light travels to your eyes as a wave.', wait: true, pause: 300 },          // the light wave slides out to the eye
-      { t: 'Sound travels to your ears as a wave, too.', wait: true, pause: 300 },     // the sound spreads to the ear
+      { t: 'Sound also travels to your ears as a wave.', wait: true, pause: 300 },     // the sound spreads to the ear
       'Every wave has two properties that shape what you see and hear.'] },
     { id: '1-2', chapter: 1, title: 'Wavelength', scene: 'peaks', lines: [
       { t: 'Here is one wave, standing still. Its highest points are called peaks.', pause: 300 },
@@ -144,16 +144,16 @@
       'It has the same shape as the wave you measured earlier.'] },
     { id: '3-3', chapter: 3, title: 'Wavelength sets the pitch', scene: 'pitch', lines: [
       { t: 'The wave is stopped here, so it can be measured.', wait: true, pause: 300 },
-      { t: 'Its wavelength is the distance from one bunch to the next.', pause: 400 },
+      { t: 'Its wavelength is the distance from one peak to the next.', pause: 400 },
       'The wavelength of a sound wave sets its pitch, which is how high or low the sound is.',
-      { t: 'A short wavelength makes a high sound. A long wavelength makes a low sound.', wait: true, pause: 300 },
-      'When the wavelength is shorter, the bunches also reach your ear more often. How often they arrive is called the wave’s frequency, so a high sound has a high frequency.'],
-      note: '<b>Pitch:</b> how high or low a sound is. Short wavelengths (high frequencies) sound high, and long wavelengths (low frequencies) sound low.' },
-    { id: '3-4', chapter: 3, title: 'Which sound is higher?', scene: 'pair', lines: [
+      { t: 'A short wavelength makes a high pitch. A long wavelength makes a low pitch.', wait: true, pause: 300 },
+      'When the wavelength is shorter, the bunches also reach your ear more often. How often they arrive is called the wave’s frequency, so a high pitch has a high frequency.'],
+      note: '<b>Pitch:</b> how high or low a sound is. A short wavelength (a high frequency) makes a high pitch, and a long wavelength (a low frequency) makes a low pitch.' },
+    { id: '3-4', chapter: 3, title: 'Which has the higher pitch?', scene: 'pair', lines: [
       'Here are two sound waves.'],
-      turn: { prompt: 'Which wave is the higher sound?', custom: true, options: [
-        { t: 'Wave A', fb: 'Compare the distance between the bunches. The higher sound has the shorter wavelength.' },
-        { t: 'Wave B', ok: true, fb: 'Correct. Wave B has the shorter wavelength, so it is the higher sound.' }] } },
+      turn: { prompt: 'Which wave has the higher pitch?', custom: true, options: [
+        { t: 'Wave A', fb: 'Compare the distance between the peaks. The wave with the higher pitch has the shorter wavelength.' },
+        { t: 'Wave B', ok: true, fb: 'Correct. Wave B has the shorter wavelength, so it has the higher pitch.' }] } },
     { id: '3-5', chapter: 3, title: 'Amplitude sets the loudness', scene: 'loud', lines: [
       { t: 'The height of the graph is the amplitude of the sound wave.', wait: true, pause: 400 },
       { t: 'When the amplitude is higher, the molecules bunch more tightly, and the sound is louder.', wait: true, pause: 300 },
@@ -162,9 +162,9 @@
       note: '<b>Loudness:</b> how loud or soft a sound is. A higher amplitude makes a louder sound.' },
     { id: '3-6', chapter: 3, title: 'Make the sound', scene: 'make', lines: [
       'This time, you control the sound.'],
-      turn: { prompt: 'Change the wave to make a low, loud sound.', more: ['Now make a high, soft sound.'], custom: true,
-        fb: { a: 'A long wavelength makes the sound low, and a high amplitude makes it loud.' },
-        done: 'A short wavelength makes the sound high, and a low amplitude makes it soft.' } },
+      turn: { prompt: 'Change the wave to make a loud sound with a low pitch.', more: ['Now make a soft sound with a high pitch.'], custom: true,
+        fb: { a: 'A long wavelength makes the pitch low, and a high amplitude makes the sound loud.' },
+        done: 'A short wavelength makes the pitch high, and a low amplitude makes the sound soft.' } },
 
     { id: '4-1', chapter: 4, title: 'Two properties, two senses', scene: 'table', lines: [
       'Light and sound are different kinds of waves, but the same two properties matter for both.',
@@ -480,12 +480,12 @@
       // 2-5: three lights to match (each match is a key moment)
       match: {
         legend: [], draw: function (c, K) { W.drawMatch(c, K, { goal: LIGHTS[pic.goal || 0], nm: v.nm, amp: v.amp, ph: pic.ph || 0, m: v.m || 0 }); },
-        enter: function () { Object.assign(v, { nm: 580, amp: .7, m: 0 }); pic.goal = 0; },
+        enter: function () { Object.assign(v, { nm: 580, amp: .9, m: 0 }); pic.goal = 0; },
         cue: function () {},
         turn: function (body, api, t) {
           let on = true, hold = 0;
           const sW = slider(body, 'Wavelength', 'Short', 'Long', { min: 400, max: 700, step: 5, value: 580 }, function (x) { v.nm = x; tell(); });
-          const sA = slider(body, 'Amplitude', 'Low', 'High', { min: 12, max: 100, step: 2, value: 70 }, function (x) { v.amp = x / 100; tell(); });
+          const sA = slider(body, 'Amplitude', 'Low', 'High', { min: 12, max: 100, step: 2, value: 90 }, function (x) { v.amp = x / 100; tell(); });
           const status = para(body, 'wv-status');
           status.setAttribute('role', 'status');
           const tell = function () { const g = LIGHTS[pic.goal]; status.textContent = 'Your light: ' + W.lightName(v.nm, v.amp) + '. Light to match: ' + W.lightName(g.nm, g.amp) + '.'; };
@@ -522,7 +522,7 @@
         enter: function (carry, old) { Object.assign(v, soundBase({ graph: 0 })); carryIn(carry, old, ['reach'], 900); },
         cue: function (i) { if (i === 0) tw('graph', 1, 1800); }
       },
-      // 3-3: the wave stops; guide lines and a bracket from one bunch to the next; then the
+      // 3-3: the wave stops; guide lines from two bunches to the graph's peaks, and a bracket from peak to peak; then the
       // wavelength gets shorter and longer; then the marks go and a short wave runs
       pitch: {
         keeps: ['graph'], legend: ['wl', 'air', 'mid'], draw: drawSound, tick: flowSound,
@@ -535,10 +535,10 @@
           if (i === 4) { tw('meas', 0, 400); tw('flow', 1, 700); tw('wl', .12, 1300); legend(['air', 'mid']); }
         }
       },
-      // 3-4: two waves; which is the higher sound? After the answer each plays as a tone
+      // 3-4: two waves; which has the higher pitch? After the answer each plays as a tone
       pair: {
         legend: ['air', 'mid'],
-        draw: function (c, K) { W.drawPair(c, K, { waves: [Object.assign({ ph: pic.pa || 0 }, PAIR[0]), Object.assign({ ph: pic.pb || 0 }, PAIR[1])], tags: ['Lower sound', 'Higher sound'], tagA: v.tagA || 0, on: [v.onA || 0, v.onB || 0] }); },
+        draw: function (c, K) { W.drawPair(c, K, { waves: [Object.assign({ ph: pic.pa || 0 }, PAIR[0]), Object.assign({ ph: pic.pb || 0 }, PAIR[1])], tags: ['Lower pitch', 'Higher pitch'], tagA: v.tagA || 0, on: [v.onA || 0, v.onB || 0] }); },
         enter: function () { Object.assign(v, { tagA: 0, onA: 0, onB: 0 }); },
         cue: function () {},
         turn: function (body, api, t) {

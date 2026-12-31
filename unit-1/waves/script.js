@@ -105,8 +105,8 @@
   const note = t => { $('eNote').textContent = t; };
   function stopTone() { W.tone.stop(); $('eTone').textContent = 'Play tone'; $('eTone').setAttribute('aria-pressed', 'false'); }
   const TRY = {
-    light: ['Find the wavelength that makes the light look green.', 'Change the amplitude. Does the color change?', 'Watch the three kinds of cones as you go from short wavelengths to long ones.'],
-    sound: ['Pause the wave, then compare the distance between bunches at a short wavelength and at a long one.', 'Make the highest, softest sound you can. Then make the lowest, loudest one.', 'Turn sound on and select Play tone. Listen as you move each slider.']
+    light: ['Find the wavelength that makes the light look green.', 'Change the amplitude. Does the color change?', 'Watch the three kinds of cones as you go from short wavelengths to long ones. The clearer a cone’s white outline is, the more it responds.'],
+    sound: ['Pause the wave, then compare the distance between peaks at a short wavelength and at a long one.', 'Make a soft sound with the highest pitch you can. Then make a loud one with the lowest pitch.', 'Turn sound on and select Play tone. Listen as you move each slider.']
   };
   function kindUI() {
     const light = ex.kind === 'light', s = ex.set[ex.kind];

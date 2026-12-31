@@ -8,7 +8,7 @@
 window.APPSYCH_WAVES = window.APPSYCH_WAVES || {};
 window.APPSYCH_WAVES.narration = {
   "lines": {
-    "1-1": [2152, 2465, 3354],
+    "1-1": [2152, 2569, 3354],
     "1-2": [4041, 3212],
     "1-3": [2385, 4154],
     "1-4": [1543],
@@ -19,7 +19,7 @@ window.APPSYCH_WAVES.narration = {
     "2-5": [1481],
     "3-1": [3151, 6340, 2436],
     "3-2": [3341, 4260, 3273],
-    "3-3": [2494, 3279, 5102, 4592, 10495],
+    "3-3": [2494, 3260, 5102, 4507, 10295],
     "3-4": [1490],
     "3-5": [3326, 5050, 2775, 2948],
     "3-6": [1978],
@@ -31,14 +31,14 @@ window.APPSYCH_WAVES.narration = {
     "1-4": 3180,
     "2-2": 2148,
     "2-5": 4844,
-    "3-4": 1682,
-    "3-6": 2507,
+    "3-4": 1732,
+    "3-6": 3055,
     "4-3": 5244
   },
   "more": {
     "1-4": [3725],
     "2-5": [1250, 1201],
-    "3-6": [1695]
+    "3-6": [2090]
   },
   "intros": {
     "4-3": 845
@@ -47,7 +47,7 @@ window.APPSYCH_WAVES.narration = {
     "1-4": [7227],
     "2-2": [10741],
     "2-5": [7208],
-    "3-6": [4460]
+    "3-6": [4822]
   },
   "questions": {
     "4-2": [[ "What does the bracket on this wave measure?", 2122],
@@ -63,10 +63,10 @@ window.APPSYCH_WAVES.narration = {
     "2-5": [[ "A long wavelength with a low amplitude makes a dim red light.", 3842],
       ["A short wavelength with a high amplitude makes a bright blue light.", 3884]
     ],
-    "3-4": [[ "Compare the distance between the bunches. The higher sound has the shorter wavelength.", 5019],
-      ["Correct. Wave B has the shorter wavelength, so it is the higher sound.", 3694]
+    "3-4": [[ "Compare the distance between the peaks. The wave with the higher pitch has the shorter wavelength.", 5382],
+      ["Correct. Wave B has the shorter wavelength, so it has the higher pitch.", 3659]
     ],
-    "3-6": [[ "A long wavelength makes the sound low, and a high amplitude makes it loud.", 4285]
+    "3-6": [[ "A long wavelength makes the pitch low, and a high amplitude makes the sound loud.", 4672]
     ],
     "4-2": [[ "Amplitude is the height of a wave. The bracket runs from one peak to the next.", 4859],
       ["Correct. The distance from one peak to the next is the wavelength.", 3212],
@@ -79,7 +79,7 @@ window.APPSYCH_WAVES.narration = {
       ["Correct. Wave B has the higher amplitude, so it is the louder sound.", 3719],
       ["Compare the heights of the two waves. A higher amplitude makes a louder sound.", 4544],
       ["Correct. A higher pitch means a shorter wavelength.", 2276],
-      ["A longer wavelength makes a lower sound.", 2368],
+      ["A longer wavelength makes a lower pitch.", 2337],
       ["Amplitude sets the loudness, and the loudness stayed the same.", 3394],
       ["Wavelength sets the color, and the color stayed the same.", 3132],
       ["A higher amplitude makes a brighter light.", 2330],
