@@ -17937,5 +17937,1526 @@ window.APPSYCH_QUESTIONS = [
       "This is an excessive need to be taken care of by others. Gus is attached to his belongings, not clinging to a person.",
       "Correct: he can't part with things, even empty jars, and the clutter keeps him from using a room."
     ]
+  },
+
+  // dissociative-trauma-eating
+  {
+    id: "q-dissociative-disorders-1",
+    status: "draft",
+    term: "dissociative-disorders",
+    ced: ["5.4.G.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 1,
+    stem: "Dr. Mehta has three new clients. One can't recall the week after her home flooded. One finds that different identities take control of her at different times. One turned up in a strange town, unsure of his own name. Which category best fits all three clients' problems?",
+    choices: ["Schizophrenic spectrum disorders", "Personality disorders", "Dissociative disorders", "Bipolar disorders"],
+    answer: 2,
+    choiceRefs: ["schizophrenic-spectrum-disorders", "personality-disorders", "dissociative-disorders", "bipolar-disorders"],
+    hint: "Look for what has been interrupted in each client's experience.",
+    explanation: "One client has lost memories, one shifts between identities, and one has lost track of who he is. Breaks in memory and identity are the mark of dissociative disorders.",
+    feedback: [
+      "These involve problems such as delusions, hallucinations, and disorganized speech. The three clients have breaks in memory or identity instead.",
+      "These are lasting, inflexible ways of thinking and acting. They don't involve lost memories or not knowing who one is.",
+      "Correct: each client has a break in memory or identity, which is what dissociative disorders share.",
+      "These involve periods of mania and depression. Nothing here describes the clients' moods."
+    ]
+  },
+  {
+    id: "q-dissociation-1",
+    status: "draft",
+    term: "dissociation",
+    ced: ["5.4.G.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 3,
+    stem: "As a tornado shakes her house, Nuria feels as if she is across the room, watching herself crouch under the table. The hands gripping the table leg don't seem to be hers. Which of the following is Nuria most likely experiencing?",
+    choices: ["Emotional detachment", "Dissociation", "A flashback", "Hypervigilance"],
+    answer: 1,
+    choiceRefs: ["emotional-detachment", "dissociation", "flashback", "hypervigilance"],
+    hint: "Think about where Nuria seems to be in relation to her own body.",
+    explanation: "Nuria perceives herself from the outside, and her own hands seem to belong to someone else. That break in perception and identity during extreme stress is dissociation.",
+    feedback: [
+      "This is feeling numb toward people and feelings. Nuria's main change is in how she perceives her own body and self.",
+      "Correct: her sense of her own body and self has come apart from what is happening to her.",
+      "A flashback is reliving a past trauma as if it were happening again. This tornado is happening now.",
+      "This is staying constantly on alert for danger, often long after an event. Nuria feels outside of herself, not on the lookout."
+    ]
+  },
+  {
+    id: "q-dissociative-amnesia-1",
+    status: "draft",
+    term: "dissociative-amnesia",
+    ced: ["5.4.G.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 4,
+    stem: "Since her apartment building burned down, Tatiana hasn't been able to recall anything about that night. Her therapist suspects dissociative amnesia. Which finding would be the strongest reason to doubt that explanation?",
+    choices: [
+      "She can recall her childhood and her job in detail.",
+      "Neighbors say that she was terrified during the fire.",
+      "Some of her memories of the fire return months later.",
+      "A scan shows a brain injury from a fall during the fire."
+    ],
+    answer: 3,
+    choiceRefs: ["dissociative-amnesia", "dissociative-amnesia", "dissociative-amnesia", null],
+    hint: "Ask what else, besides the stress of the fire, could make a night disappear from memory.",
+    explanation: "Dissociative amnesia is linked to trauma or stress rather than to physical damage. If Tatiana's brain was injured that night, the injury could account for the gap.",
+    feedback: [
+      "This fits dissociative amnesia, in which the missing memories are often limited to a stressful event.",
+      "This supports the explanation. Dissociative amnesia is usually related to trauma or stress.",
+      "Memories lost in dissociative amnesia can come back, so their return is no reason to doubt it.",
+      "Correct: an injury could explain the lost memories, and dissociative amnesia isn't caused by damage to the brain."
+    ]
+  },
+  {
+    id: "q-dissociative-fugue-1",
+    status: "draft",
+    term: "dissociative-fugue",
+    ced: ["5.4.G.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 2,
+    stem: "Days after losing his business, Walid boards a bus to a town where he knows no one and rents a room. A week later, he can't tell his landlord his name or where he came from. Doctors find no injury and no drugs in his system. Which of the following best fits Walid's experience?",
+    choices: ["Dissociative identity disorder", "Dissociative fugue", "Agoraphobia", "Mania"],
+    answer: 1,
+    choiceRefs: ["dissociative-identity-disorder", "dissociative-fugue", "agoraphobia", "mania"],
+    hint: "Put two facts together: the sudden trip and what he can't tell his landlord.",
+    explanation: "Walid left home suddenly after a severe stress and can't recall his name or his past. Sudden travel combined with a lost identity points to dissociative fugue.",
+    feedback: [
+      "This involves two or more identities that take control at different times. Walid has lost his identity, and no other one has appeared.",
+      "Correct: after a major stress, he suddenly traveled away and lost track of who he is.",
+      "This is an intense fear of situations such as crowds or public transportation. Walid took a bus and moved to a new town.",
+      "Mania can bring sudden trips, but with high energy and racing thoughts, and people in it still know their own names."
+    ]
+  },
+  {
+    id: "q-dissociative-identity-disorder-1",
+    status: "draft",
+    term: "dissociative-identity-disorder",
+    ced: ["5.4.G.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 2,
+    stem: "Raj tells his study group that people with schizophrenia switch back and forth between different personalities. Which reply is most accurate?",
+    choices: [
+      "That fits bipolar disorders. Schizophrenia involves long periods of sadness.",
+      "That's right. The voices people hear in schizophrenia are their other personalities.",
+      "That fits dissociative identity disorder. Schizophrenia involves a loss of contact with reality.",
+      "That's right, but only in people whose schizophrenia began after a trauma."
+    ],
+    answer: 2,
+    choiceRefs: ["bipolar-disorders", "schizophrenia", "dissociative-identity-disorder", "schizophrenia"],
+    hint: "Separate a change in who is in control from a change in what seems real.",
+    explanation: "People often mix up these two disorders. Switching between identities belongs to dissociative identity disorder, while schizophrenia involves symptoms such as delusions and hallucinations.",
+    feedback: [
+      "Bipolar disorders involve shifts between mania and depression, not between identities, and long periods of sadness suggest a depressive disorder.",
+      "The voices are hallucinations, or false perceptions. They aren't separate identities that take control of the person.",
+      "Correct: distinct identities that take turns are part of dissociative identity disorder, not of schizophrenia.",
+      "Trauma is linked to dissociative disorders. Schizophrenia doesn't involve switching identities, whatever its cause."
+    ]
+  },
+  {
+    id: "q-trauma-and-stressor-related-disorders-1",
+    status: "draft",
+    term: "trauma-and-stressor-related-disorders",
+    ced: ["5.4.H.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 3,
+    stem: "Two of Dr. Nasser's clients have severe anxiety and trouble sleeping. She thinks that Client 1 has a trauma and stressor-related disorder and that Client 2 has an anxiety disorder. Which of the following most likely explains why she put them in different categories?",
+    choices: [
+      "Client 1's symptoms are much more severe.",
+      "Client 1's symptoms include physical changes.",
+      "Client 1's symptoms run in the family.",
+      "Client 1's symptoms started after a frightening event."
+    ],
+    answer: 3,
+    choiceRefs: [null, null, null, "trauma-and-stressor-related-disorders"],
+    hint: "The two clients feel much the same now, so think about their histories.",
+    explanation: "The two categories share symptoms such as severe anxiety and poor sleep. A trauma and stressor-related disorder is tied to a traumatic or stressful event that came first.",
+    feedback: [
+      "Anxiety disorders can be just as severe. What sets this category apart is what the distress follows, not how strong it is.",
+      "Physical changes such as a pounding heart are common in both categories, so they wouldn't separate the two clients.",
+      "Anxiety disorders can also run in families, so this wouldn't point to a trauma and stressor-related disorder.",
+      "Correct: disorders in this category follow exposure to a traumatic or stressful event."
+    ]
+  },
+  {
+    id: "q-hypervigilance-1",
+    status: "draft",
+    term: "hypervigilance",
+    ced: ["5.4.H.1", "0.2"], groups: ["dissociative-trauma-eating", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Takeda is studying whether hypervigilance eases over time in people who survived a tornado. She films each person sitting in a waiting room with others. Which of the following should she count to measure hypervigilance?",
+    choices: [
+      "How often the person speaks sharply to someone sitting nearby",
+      "How often the person seems unmoved by a touching story on the TV",
+      "How often the person seems confused about where they are",
+      "How often the person looks up at small noises or checks the windows"
+    ],
+    answer: 3,
+    choiceRefs: ["hostility", "emotional-detachment", "dissociation", "hypervigilance"],
+    hint: "Picture what someone who expects danger at any moment would do in a quiet room.",
+    explanation: "A good measure has to capture the concept itself. Hypervigilance is being constantly on alert for danger, so Dr. Takeda should count signs that a person is watching and listening for a threat.",
+    feedback: [
+      "This measures hostility, another possible symptom after trauma, rather than being on guard for danger.",
+      "This is closer to emotional detachment, or feeling numb, than to watching for danger.",
+      "This is closer to dissociation, a break in awareness, than to watching for danger.",
+      "Correct: reacting to small noises and checking the windows are observable signs of being on alert for danger."
+    ]
+  },
+  {
+    id: "q-flashback-1",
+    status: "draft",
+    term: "flashback",
+    ced: ["5.4.H.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 2,
+    stem: "Four people lived through the same factory explosion. Which of them is having a flashback?",
+    choices: [
+      "Asked about that day, Nadine calmly describes where she stood and what she saw.",
+      "Asked about that day, Vince can't recall anything between lunch and that night.",
+      "A truck backfires, and Percy feels the blast and heat of that day all over again.",
+      "Whenever she enters a building, Willa looks for the exits and listens for trouble."
+    ],
+    answer: 2,
+    choiceRefs: [null, "dissociative-amnesia", "flashback", "hypervigilance"],
+    hint: "Remembering an event and reliving it are different.",
+    explanation: "A loud noise makes Percy feel the blast and heat as though the explosion were happening now. The others remember it, can't recall it, or watch for new danger.",
+    feedback: [
+      "Nadine is remembering the event. In a flashback, a person feels that the event is happening again.",
+      "A gap in memory for a traumatic event suggests dissociative amnesia, not reliving it.",
+      "Correct: Percy is reliving the explosion as if it were happening again.",
+      "Willa is on alert for new danger, which is hypervigilance. She isn't reliving the explosion."
+    ]
+  },
+  {
+    id: "q-emotional-detachment-1",
+    status: "draft",
+    term: "emotional-detachment",
+    ced: ["5.4.H.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 3,
+    stem: "Since his car crash, Ramiro has gone to his daughter's games and his brother's wedding and felt nothing at all. He used to call his brother every day, but now he doesn't care whether they talk. He recalls the crash clearly and always feels present in his own body. Which of the following best describes Ramiro's symptom?",
+    choices: ["Dissociation", "Hypervigilance", "Hostility", "Emotional detachment"],
+    answer: 3,
+    choiceRefs: ["dissociation", "hypervigilance", "hostility", "emotional-detachment"],
+    hint: "Use the last sentence to rule out a close neighbor of the right answer.",
+    explanation: "Ramiro has lost his feelings for people and events, but his memory and his sense of himself are whole. Numbness toward emotions and other people is emotional detachment.",
+    feedback: [
+      "This is a break in awareness, memory, identity, or perception. Ramiro's memory is clear, and he feels present in his body.",
+      "This is being constantly on alert for danger. Ramiro isn't on guard; he feels nothing.",
+      "This is anger or aggression toward others. Ramiro isn't angry with his family; he feels numb toward them.",
+      "Correct: he feels numb at events that would normally move him and cut off from the people he loves."
+    ]
+  },
+  {
+    id: "q-hostility-1",
+    status: "draft",
+    term: "hostility",
+    ced: ["5.4.H.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 2,
+    stem: "Dr. Sethi asked flood survivors to rate four problems from 0 (none) to 10 (severe) before and after a treatment program. Average ratings:\nFeeling numb around loved ones: 7 before, 3 after\nFeeling as if the flood is happening again: 6 before, 2 after\nSnapping at people and starting arguments: 6 before, 6 after\nJumping at sounds and watching for danger: 8 before, 4 after\nWhich symptom did not improve?",
+    choices: ["Hostility", "Hypervigilance", "Flashbacks", "Emotional detachment"],
+    answer: 0,
+    choiceRefs: ["hostility", "hypervigilance", "flashback", "emotional-detachment"],
+    hint: "Find the line that stayed the same, and then name the symptom it describes.",
+    explanation: "Only the rating for snapping at people and starting arguments stayed the same, at 6. Anger and aggression toward others are signs of hostility.",
+    feedback: [
+      "Correct: snapping and starting arguments are signs of hostility, and that rating stayed at 6.",
+      "Jumping at sounds and watching for danger show hypervigilance. That rating fell from 8 to 4.",
+      "Feeling as if the flood is happening again describes flashbacks. That rating fell from 6 to 2.",
+      "Feeling numb around loved ones shows emotional detachment. That rating fell from 7 to 3."
+    ]
+  },
+  {
+    id: "q-posttraumatic-stress-disorder-1",
+    status: "draft",
+    term: "posttraumatic-stress-disorder",
+    ced: ["5.4.H.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 2,
+    stem: "Two years after a bridge collapsed beneath his bus, Marek still has nightmares about it and rarely sleeps through the night. When a floor shakes, he feels as if he is falling again. He is always on edge and has drifted away from his friends. Which disorder best fits Marek's symptoms?",
+    choices: ["Posttraumatic stress disorder", "Generalized anxiety disorder", "Panic disorder", "Specific phobia"],
+    answer: 0,
+    choiceRefs: ["posttraumatic-stress-disorder", "generalized-anxiety-disorder", "panic-disorder", "specific-phobia"],
+    hint: "Trace the different symptoms back to where they began.",
+    explanation: "Marek relives the collapse, sleeps badly, stays on edge, and has pulled away from people. Lasting symptoms like these after a traumatic event fit posttraumatic stress disorder.",
+    feedback: [
+      "Correct: his flashbacks, poor sleep, and distance from friends all go back to a traumatic event.",
+      "This is long-lasting worry that isn't tied to any one thing. Marek's symptoms center on one terrible event.",
+      "This involves unexpected panic attacks and worry about having more. Marek is reliving a specific event.",
+      "A phobia of bridges would mean fear when he is near one. It wouldn't explain his nightmares or feeling that he is falling again."
+    ]
+  },
+  {
+    id: "q-feeding-and-eating-disorders-1",
+    status: "draft",
+    term: "feeding-and-eating-disorders",
+    ced: ["5.4.I.1", "0.5"], groups: ["dissociative-trauma-eating", "statistics"],
+    difficulty: 4,
+    stem: "Dr. Ncube surveys 900 teens and finds a moderate positive correlation between time spent viewing posts about dieting and symptoms of eating disorders. She concludes that the posts cause eating disorders. Which of the following best evaluates her conclusion?",
+    choices: [
+      "It goes too far, because eating disorders have biological causes and not social ones.",
+      "It goes too far, because teens who already have symptoms may look for such posts.",
+      "It is supported, because 900 teens are enough to show cause and effect.",
+      "It is supported, because the correlation is positive and not negative."
+    ],
+    answer: 1,
+    choiceRefs: ["feeding-and-eating-disorders", "directionality-problem", null, "positive-correlation"],
+    hint: "Imagine the arrow between the two variables pointing the other way.",
+    explanation: "Social influences are among the possible causes of eating disorders, but this survey can't show that the posts are one. Teens with symptoms may seek the posts out.",
+    feedback: [
+      "Possible causes of eating disorders include social and cultural sources as well as biological ones. The problem is with the study's design.",
+      "Correct: a correlation can't show which came first, and symptoms could lead teens to the posts.",
+      "A large sample makes the correlation more dependable, but only an experiment can show cause and effect.",
+      "Positive means only that the two rise together. The direction of a correlation doesn't show that one causes the other."
+    ]
+  },
+  {
+    id: "q-anorexia-nervosa-1",
+    status: "draft",
+    term: "anorexia-nervosa",
+    ced: ["5.4.I.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 1,
+    stem: "Skye has been eating less and less for months, and her doctor is worried that she is dangerously underweight. Skye is terrified of gaining weight, and when she looks in the mirror, she sees someone who is too heavy. Which disorder best fits Skye's symptoms?",
+    choices: ["Bulimia nervosa", "Major depressive disorder", "Obsessive-compulsive disorder", "Anorexia nervosa"],
+    answer: 3,
+    choiceRefs: ["bulimia-nervosa", "major-depressive-disorder", "obsessive-compulsive-disorder", "anorexia-nervosa"],
+    hint: "Compare what the doctor sees with what Skye sees in the mirror.",
+    explanation: "Skye severely limits her food, is terrified of gaining weight, and sees herself as heavy when she is underweight. Together, these symptoms fit anorexia nervosa.",
+    feedback: [
+      "This involves repeated binges followed by attempts to undo them. Skye restricts her food, with no sign of binges.",
+      "Appetite can change in depression, but Skye eats less because she fears gaining weight, not because of a low mood.",
+      "This involves intrusive thoughts and repeated acts meant to relieve them. Skye's symptoms center on food, weight, and body image.",
+      "Correct: she restricts her food severely, fears gaining weight, and sees her body inaccurately."
+    ]
+  },
+  {
+    id: "q-bulimia-nervosa-1",
+    status: "draft",
+    term: "bulimia-nervosa",
+    ced: ["5.4.I.1"], groups: ["dissociative-trauma-eating"],
+    difficulty: 3,
+    stem: "Two of Dr. Palmer's clients are afraid of gaining weight and are unhappy with their bodies. He thinks that one has bulimia nervosa and the other has anorexia nervosa. Which fact about the first client most likely pointed him to bulimia?",
+    choices: [
+      "She has kept cutting back on food until she is dangerously thin.",
+      "She often eats large amounts in secret and then tries to undo it.",
+      "She is very underweight but believes that she is too heavy.",
+      "She skips most meals and says that she isn't hungry."
+    ],
+    answer: 1,
+    choiceRefs: ["anorexia-nervosa", "bulimia-nervosa", "anorexia-nervosa", "anorexia-nervosa"],
+    hint: "The clients share a fear of weight gain, so compare their patterns of eating.",
+    explanation: "Fear of gaining weight can appear in both disorders. Repeated binges followed by attempts to make up for them point to bulimia, while severe restriction points to anorexia.",
+    feedback: [
+      "Severe restriction that leaves a person dangerously thin is more typical of anorexia.",
+      "Correct: binges followed by efforts to prevent weight gain are the central pattern in bulimia.",
+      "Seeing oneself as heavy while being very underweight is more typical of anorexia.",
+      "Steady restriction of food is more typical of anorexia. Nothing here suggests binges."
+    ]
+  },
+  // personality-disorders
+  {
+    id: "q-personality-disorders-1",
+    status: "draft",
+    term: "personality-disorders",
+    ced: ["5.4.J.1"], groups: ["personality-disorders"],
+    difficulty: 3,
+    stem: "Every four years, Dr. Magalhaes rated how much trouble four people's ways of thinking and acting caused them at home, at work, and with friends. Based on the graph, whose pattern best fits a personality disorder?",
+    figure: {
+      type: "line",
+      title: "Trouble in daily life, ages 18 to 38",
+      alt: "Line graph from age 18 to age 38. Person A stays at 0 or 1. Person B jumps to 9 at ages 22 and 34 and is at 2 otherwise. Person C stays at 7 or 8. Person D is at 3 until 26, jumps to 8 at 30, and falls back to 3 by 38.",
+      x: { label: "Age (years)", min: 18, max: 38, step: 4 },
+      y: { label: "Trouble (0 to 10)", min: 0, max: 10, step: 2 },
+      series: [
+        { name: "Person A", points: [[18, 1], [22, 1], [26, 0], [30, 1], [34, 0], [38, 1]] },
+        { name: "Person B", points: [[18, 2], [22, 9], [26, 2], [30, 2], [34, 9], [38, 2]] },
+        { name: "Person C", points: [[18, 7], [22, 8], [26, 8], [30, 7], [34, 8], [38, 7]] },
+        { name: "Person D", points: [[18, 3], [22, 3], [26, 3], [30, 8], [34, 5], [38, 3]] }
+      ]
+    },
+    choices: ["Person A", "Person B", "Person C", "Person D"],
+    answer: 2,
+    choiceRefs: [null, null, "personality-disorders", null],
+    shuffle: false,
+    hint: "Think about when personality disorders begin and how much they tend to change over the years.",
+    explanation: "Personality disorders begin by early adulthood and are stable over time. Only Person C has a high level of trouble at 18 that stays high at every age.",
+    feedback: [
+      "Person A's ratings stay at 0 or 1. A personality disorder causes lasting distress or trouble.",
+      "Person B has two bad periods, at 22 and 34, with little trouble between them. Personality disorders are stable, not episodes that come and go.",
+      "Correct: Person C's trouble is already at 7 by age 18 and stays at 7 or 8 for 20 years.",
+      "Person D's trouble jumps at 30 and fades to 3 by 38, more like a reaction to an event than a lasting pattern."
+    ]
+  },
+  {
+    id: "q-cluster-a-1",
+    status: "draft",
+    term: "cluster-a",
+    ced: ["5.4.J.1.i"], groups: ["personality-disorders"],
+    difficulty: 4,
+    stem: "Dr. Noguchi is recruiting people with Cluster A personality disorders for a study. Based on their lifelong patterns, which volunteer most likely belongs to a different cluster?",
+    choices: [
+      "Someone who longs for friends but stays away for fear of rejection",
+      "Someone who has never wanted friends and shows little feeling",
+      "Someone who suspects that most people mean to cheat or trick them",
+      "Someone who claims to read minds and is uneasy in close relationships"
+    ],
+    answer: 0,
+    choiceRefs: ["cluster-c", "schizoid-personality-disorder", "paranoid-personality-disorder", "schizotypal-personality-disorder"],
+    hint: "Two of the volunteers have no friends, but for different reasons.",
+    explanation: "Cluster A is the odd or eccentric cluster. The volunteer who wants friends but fears rejection shows an anxious pattern, which fits Cluster C.",
+    feedback: [
+      "Correct: wanting closeness but fearing rejection suggests avoidant personality disorder, which is in Cluster C, the anxious or fearful cluster.",
+      "This suggests schizoid personality disorder, which is in Cluster A. This person doesn't want closeness, rather than fearing rejection.",
+      "This suggests paranoid personality disorder, which is in Cluster A.",
+      "This suggests schizotypal personality disorder, which is in Cluster A. Its odd beliefs fit the odd or eccentric cluster."
+    ]
+  },
+  {
+    id: "q-paranoid-personality-disorder-1",
+    status: "draft",
+    term: "paranoid-personality-disorder",
+    ced: ["5.4.J.1.i"], groups: ["personality-disorders"],
+    difficulty: 2,
+    stem: "For as long as she can remember, Perla has expected people to take advantage of her. She takes a friend's late reply as an insult, wonders what a neighbor wants when he brings her soup, and tells coworkers nothing personal in case they use it against her. Which personality disorder best fits this pattern?",
+    choices: ["Avoidant", "Schizoid", "Borderline", "Paranoid"],
+    answer: 3,
+    choiceRefs: ["avoidant-personality-disorder", "schizoid-personality-disorder", "borderline-personality-disorder", "paranoid-personality-disorder"],
+    hint: "Ask what Perla believes other people are up to.",
+    explanation: "With friends, neighbors, and coworkers alike, Perla assumes bad intentions. Distrust and suspicion of people in general fit paranoid personality disorder.",
+    feedback: [
+      "People with this disorder keep away from others because they feel inadequate and fear rejection. Perla fears being used or harmed.",
+      "People with this disorder have little interest in relationships. Perla holds back because she is suspicious, not because she doesn't care.",
+      "This involves unstable moods, relationships, and self-image. Perla's suspicion is steady and applies to everyone.",
+      "Correct: she distrusts nearly everyone and sees harmful motives in ordinary or kind acts."
+    ]
+  },
+  {
+    id: "q-schizoid-personality-disorder-1",
+    status: "draft",
+    term: "schizoid-personality-disorder",
+    ced: ["5.4.J.1.i"], groups: ["personality-disorders"],
+    difficulty: 3,
+    stem: "Orson has preferred to be alone since he was a teenager. He turns down invitations because company doesn't interest him, not because he is nervous. Praise from his boss and insults from a customer get the same blank look. Which personality disorder best fits this pattern?",
+    choices: ["Schizoid", "Avoidant", "Schizotypal", "Antisocial"],
+    answer: 0,
+    choiceRefs: ["schizoid-personality-disorder", "avoidant-personality-disorder", "schizotypal-personality-disorder", "antisocial-personality-disorder"],
+    hint: "What matters is why he turns the invitations down.",
+    explanation: "Orson stays alone because relationships don't interest him, and neither praise nor insults seem to move him. That detachment and limited emotion fit schizoid personality disorder.",
+    feedback: [
+      "Correct: he doesn't want close relationships, and he shows little emotion of any kind.",
+      "People with this disorder want closeness but fear rejection. Orson isn't nervous, and he has no interest in company.",
+      "This includes odd beliefs and eccentric behavior. Orson keeps to himself, but nothing about his beliefs is odd.",
+      "This involves disregarding others' rights without remorse. Orson harms no one; he just isn't interested in people."
+    ]
+  },
+  {
+    id: "q-schizotypal-personality-disorder-1",
+    status: "draft",
+    term: "schizotypal-personality-disorder",
+    ced: ["5.4.J.1.i"], groups: ["personality-disorders"],
+    difficulty: 2,
+    stem: "Since her teens, Vashti has believed that she can sense strangers' moods through walls and that her dreams change the weather. She wears a velvet cape to her office job, and she feels tense even with people she has known for years. Which personality disorder best fits this pattern?",
+    choices: ["Schizoid", "Histrionic", "Obsessive-compulsive", "Schizotypal"],
+    answer: 3,
+    choiceRefs: ["schizoid-personality-disorder", "histrionic-personality-disorder", "obsessive-compulsive-personality-disorder", "schizotypal-personality-disorder"],
+    hint: "Consider her beliefs about walls and weather along with how she feels around people.",
+    explanation: "Vashti's beliefs about moods and weather are odd, her dress is eccentric, and close relationships make her tense. Together, they fit schizotypal personality disorder.",
+    feedback: [
+      "This involves little interest in people and little emotion. It doesn't explain Vashti's unusual beliefs and dress.",
+      "An unusual outfit can draw attention, but Vashti doesn't seek it. Her odd beliefs and tension around people point elsewhere.",
+      "This involves a focus on order, perfection, and control, which Vashti doesn't show.",
+      "Correct: she has odd beliefs, eccentric dress, and discomfort even with people she knows well."
+    ]
+  },
+  {
+    id: "q-cluster-b-1",
+    status: "draft",
+    term: "cluster-b",
+    ced: ["5.4.J.1.ii"], groups: ["personality-disorders"],
+    difficulty: 4,
+    stem: "Three of Dr. Rezaei's clients have personality disorders from the same cluster. One cheats people and feels no guilt. One makes a scene whenever she is ignored. One expects constant admiration. A fourth client's disorder is from this cluster too. Which of the following best describes the fourth client?",
+    choices: [
+      "He asks his sister to make all of his decisions for him.",
+      "He adores a friend one day and despises her the next.",
+      "He believes that he can hear what people are thinking.",
+      "He redoes his coworkers' work until it is perfect."
+    ],
+    answer: 1,
+    choiceRefs: ["dependent-personality-disorder", "borderline-personality-disorder", "schizotypal-personality-disorder", "obsessive-compulsive-personality-disorder"],
+    hint: "First decide what the three clients' behavior has in common.",
+    explanation: "The three clients show dramatic, emotional, or erratic behavior, so their disorders are in Cluster B. Swinging between adoring and despising a friend fits the same cluster.",
+    feedback: [
+      "This suggests dependent personality disorder, which belongs to Cluster C, the anxious or fearful cluster.",
+      "Correct: unstable relationships suggest borderline personality disorder, which belongs to Cluster B with the other three.",
+      "This odd belief suggests schizotypal personality disorder, which belongs to Cluster A, the odd or eccentric cluster.",
+      "This suggests obsessive-compulsive personality disorder, which belongs to Cluster C, the anxious or fearful cluster."
+    ]
+  },
+  {
+    id: "q-antisocial-personality-disorder-1",
+    status: "draft",
+    term: "antisocial-personality-disorder",
+    ced: ["5.4.J.1.ii"], groups: ["personality-disorders"],
+    difficulty: 2,
+    stem: "Nolan enjoys quiet evenings at home and skips most parties. His cousin says that he must have antisocial personality disorder. Which of the following best explains why his cousin is mistaken?",
+    choices: [
+      "The disorder involves wanting friends but staying away because of a fear of rejection.",
+      "The disorder involves having no interest in relationships and showing little emotion.",
+      "The disorder involves violating other people's rights and feeling no remorse for it.",
+      "The disorder involves intense fear of being watched and judged at events such as parties."
+    ],
+    answer: 2,
+    choiceRefs: ["avoidant-personality-disorder", "schizoid-personality-disorder", "antisocial-personality-disorder", "social-anxiety-disorder"],
+    hint: "In everyday talk, antisocial can mean unsociable. Psychologists use the word differently.",
+    explanation: "Nolan simply likes quiet evenings. Antisocial personality disorder is a pattern of disregarding other people's rights, such as lying or cheating without guilt.",
+    feedback: [
+      "This describes avoidant personality disorder, not antisocial personality disorder.",
+      "This describes schizoid personality disorder, not antisocial personality disorder.",
+      "Correct: in this disorder, antisocial means acting against other people, not being quiet or unsociable.",
+      "This describes social anxiety disorder. Antisocial personality disorder isn't about fear."
+    ]
+  },
+  {
+    id: "q-histrionic-personality-disorder-1",
+    status: "draft",
+    term: "histrionic-personality-disorder",
+    ced: ["5.4.J.1.ii"], groups: ["personality-disorders"],
+    difficulty: 3,
+    stem: "At home, at work, and with friends, Monique can't stand it when talk turns to someone else. She may sob, shout, or flirt until all eyes are on her again. She doesn't mind whether people admire her or laugh at her, as long as they notice her. Which personality disorder best fits this pattern?",
+    choices: ["Narcissistic", "Histrionic", "Borderline", "Dependent"],
+    answer: 1,
+    choiceRefs: ["narcissistic-personality-disorder", "histrionic-personality-disorder", "borderline-personality-disorder", "dependent-personality-disorder"],
+    hint: "The last sentence tells what she wants, and what she doesn't care about.",
+    explanation: "Monique turns to dramatic emotion whenever she isn't noticed, and she doesn't need admiration. Excessive emotion and attention seeking fit histrionic personality disorder.",
+    feedback: [
+      "People with this disorder want to be admired as superior. Monique doesn't mind being laughed at.",
+      "Correct: she uses strong, showy emotion to get attention, and any kind of attention will do.",
+      "This also involves strong emotion, but with unstable relationships and self-image. Monique's outbursts are aimed at being noticed.",
+      "People with this disorder want to be taken care of. Monique wants to be watched, not looked after."
+    ]
+  },
+  {
+    id: "q-narcissistic-personality-disorder-1",
+    status: "draft",
+    term: "narcissistic-personality-disorder",
+    ced: ["5.4.J.1.ii"], groups: ["personality-disorders"],
+    difficulty: 3,
+    stem: "Roland has always seen himself as better than those around him. He obeys the rules and pays his debts, but he sulks unless people praise him. When a coworker's father dies, Roland complains that the funeral delayed the party for his award. Which personality disorder best fits this pattern?",
+    choices: ["Antisocial", "Histrionic", "Paranoid", "Narcissistic"],
+    answer: 3,
+    choiceRefs: ["antisocial-personality-disorder", "histrionic-personality-disorder", "paranoid-personality-disorder", "narcissistic-personality-disorder"],
+    hint: "Notice how he sees himself, what he needs from people, and what he fails to feel.",
+    explanation: "Roland sees himself as superior, needs praise, and cares more about his party than a coworker's loss. That mix fits narcissistic personality disorder.",
+    feedback: [
+      "Both disorders can involve a lack of concern for others, but this one involves violating their rights. Roland follows the rules.",
+      "People with this disorder want attention of any kind. Roland wants to be admired as someone special.",
+      "This involves distrust and suspicion. Roland doesn't think that people mean to harm him; he thinks he is above them.",
+      "Correct: he feels superior, needs admiration, and shows no empathy for a grieving coworker."
+    ]
+  },
+  {
+    id: "q-borderline-personality-disorder-1",
+    status: "draft",
+    term: "borderline-personality-disorder",
+    ced: ["5.4.J.1.ii"], groups: ["personality-disorders"],
+    difficulty: 3,
+    stem: "Dr. Orozco is deciding whether Sasha's mood swings fit borderline personality disorder or a bipolar disorder. Which observation points most clearly to borderline personality disorder?",
+    choices: [
+      "When a friend cancels plans, Sasha rages at her, then begs her not to leave.",
+      "Sasha has stretches of racing thoughts when she barely sleeps yet isn't tired.",
+      "Sasha's low periods lift into periods of high energy, whatever is going on around her.",
+      "Sasha sometimes feels so powerful that she starts five businesses in one week."
+    ],
+    answer: 0,
+    choiceRefs: ["borderline-personality-disorder", "mania", "bipolar-cycling", "mania"],
+    hint: "In one of these disorders, mood depends heavily on how relationships are going.",
+    explanation: "In borderline personality disorder, emotions often swing in response to other people, and relationships are unstable. In bipolar disorders, periods of mania and depression alternate.",
+    feedback: [
+      "Correct: a small slight sets off intense emotion and an unstable, back-and-forth relationship.",
+      "High energy with little need for sleep describes mania, which points to a bipolar disorder.",
+      "Moving between depression and mania describes bipolar cycling, which points to a bipolar disorder.",
+      "Grand plans and risky behavior at a time of high mood suggest mania, which points to a bipolar disorder."
+    ]
+  },
+  {
+    id: "q-cluster-c-1",
+    status: "draft",
+    term: "cluster-c",
+    ced: ["5.4.J.1.iii"], groups: ["personality-disorders"],
+    difficulty: 2,
+    stem: "Dr. Molina has three clients with personality disorders. One panics at the thought of living without her partner. One turns down invitations because he is sure he'll be rejected. One gets upset if any detail of a plan is out of order. The three disorders are in the same cluster because all of them mainly involve",
+    choices: [
+      "odd or eccentric behavior",
+      "dramatic or erratic behavior",
+      "a loss of contact with reality",
+      "anxious or fearful behavior"
+    ],
+    answer: 3,
+    choiceRefs: ["cluster-a", "cluster-b", "schizophrenia", "cluster-c"],
+    hint: "Name the feeling behind each client's behavior.",
+    explanation: "The clients dread separation, rejection, and disorder. Those patterns suggest dependent, avoidant, and obsessive-compulsive personality disorders, which make up Cluster C.",
+    feedback: [
+      "This describes Cluster A, which includes suspicion, detachment, and odd beliefs. These clients are worried, not odd.",
+      "This describes Cluster B, which includes attention seeking and unstable relationships. These clients' main problem is worry.",
+      "This describes schizophrenia, not a cluster of personality disorders. All three clients know what is real.",
+      "Correct: fear of separation, of rejection, and of losing control all fit Cluster C."
+    ]
+  },
+  {
+    id: "q-avoidant-personality-disorder-1",
+    status: "draft",
+    term: "avoidant-personality-disorder",
+    ced: ["5.4.J.1.iii"], groups: ["personality-disorders"],
+    difficulty: 3,
+    stem: "Soledad would love to have close friends. But since middle school, she has thought of herself as dull and not worth knowing. She eats lunch alone, turns down invitations, and broods for days over the mildest criticism. Which personality disorder best fits this pattern?",
+    choices: ["Schizoid", "Avoidant", "Dependent", "Paranoid"],
+    answer: 1,
+    choiceRefs: ["schizoid-personality-disorder", "avoidant-personality-disorder", "dependent-personality-disorder", "paranoid-personality-disorder"],
+    hint: "Compare what she wants with what she does, and ask what stands in the way.",
+    explanation: "Soledad wants friends, but she feels that she isn't good enough and dreads criticism. Feeling inadequate and avoiding people out of fear of rejection fit avoidant personality disorder.",
+    feedback: [
+      "People with this disorder don't want close relationships and seem indifferent to criticism. Soledad longs for friends, and criticism hurts her.",
+      "Correct: she wants closeness, but she feels inadequate and is very sensitive to criticism, so she stays away.",
+      "People with this disorder cling to others and want to be taken care of. Soledad keeps her distance.",
+      "People with this disorder keep away because they suspect others of bad intentions. Soledad doubts herself, not other people's motives."
+    ]
+  },
+  {
+    id: "q-dependent-personality-disorder-1",
+    status: "draft",
+    term: "dependent-personality-disorder",
+    ced: ["5.4.J.1.iii"], groups: ["personality-disorders"],
+    difficulty: 1,
+    stem: "Stefan has always relied on others to run his life. His sister picks his clothes, his meals, and even his jobs. He agrees with plans he dislikes so that no one will leave him, and when a relationship ends, he rushes to find someone new to look after him. Which personality disorder best fits this pattern?",
+    choices: ["Dependent", "Antisocial", "Narcissistic", "Schizoid"],
+    answer: 0,
+    choiceRefs: ["dependent-personality-disorder", "antisocial-personality-disorder", "narcissistic-personality-disorder", "schizoid-personality-disorder"],
+    hint: "Think about what role Stefan wants other people to play.",
+    explanation: "Stefan leaves everyday decisions to his sister, gives in to keep people close, and quickly replaces anyone who leaves. An excessive need to be cared for fits dependent personality disorder.",
+    feedback: [
+      "Correct: he needs others to take care of him and decide for him, and he fears being left.",
+      "This involves disregarding other people's rights. Stefan gives in to others instead.",
+      "People with this disorder feel superior and want admiration. Stefan wants to be looked after.",
+      "People with this disorder prefer to be alone. Being alone is what Stefan fears most."
+    ]
+  },
+  {
+    id: "q-obsessive-compulsive-personality-disorder-1",
+    status: "draft",
+    term: "obsessive-compulsive-personality-disorder",
+    ced: ["5.4.J.1.iii"], groups: ["personality-disorders"],
+    difficulty: 3,
+    stem: "Winona has always run her home by strict rules. She rewashes dishes that her roommates have cleaned and misses trips because her packing lists aren't finished. No unwanted thoughts bother her. She is proud of her standards and thinks that everyone else is careless. Which of the following best fits this pattern?",
+    choices: [
+      "Obsessive-compulsive personality disorder",
+      "Obsessive-compulsive disorder",
+      "Generalized anxiety disorder",
+      "Narcissistic personality disorder"
+    ],
+    answer: 0,
+    choiceRefs: ["obsessive-compulsive-personality-disorder", "obsessive-compulsive-disorder", "generalized-anxiety-disorder", "narcissistic-personality-disorder"],
+    hint: "Decide whether her habits feel unwanted to her or right to her.",
+    explanation: "Winona's perfectionism and need for control cost her trips and flexibility, yet she sees them as proper standards. With no intrusive thoughts, this fits the personality disorder rather than obsessive-compulsive disorder.",
+    feedback: [
+      "Correct: order, perfection, and control shape her whole life, and she sees her standards as right.",
+      "This involves unwanted, intrusive thoughts and acts meant to relieve them. Winona has no such thoughts and is proud of her ways.",
+      "This is constant worry about many things. Winona isn't described as worried; she insists on order and perfection.",
+      "Winona looks down on others' work, but she wants order and control rather than admiration."
+    ]
+  },
+  // therapies
+  {
+    id: "q-psychotherapy-1",
+    status: "draft",
+    term: "psychotherapy",
+    ced: ["5.5.A.1", "0.5"], groups: ["therapies", "statistics"],
+    difficulty: 5,
+    stem: "Dr. Perrin combines the results of 120 studies of psychotherapy. She finds that the average client who had therapy ended up better off than 75% of similar people who had no treatment. Which conclusion is best supported?",
+    choices: [
+      "Psychotherapy fully cured about 75% of the clients who tried it.",
+      "Psychotherapy failed to help about 25% of the clients who tried it.",
+      "Psychotherapy works better than medication for about 75% of people.",
+      "Psychotherapy is generally effective, though some untreated people also did well."
+    ],
+    answer: 3,
+    choiceRefs: [null, null, "psychotropic-medication", "psychotherapy"],
+    hint: "Ask who makes up the group that the 75% describes.",
+    explanation: "The 75% is like a percentile rank within the untreated group: the average client did better than most of them. That shows a general benefit, not a cure rate.",
+    feedback: [
+      "The 75% compares the average client with untreated people. It isn't the share of clients who were cured.",
+      "The remaining 25% are untreated people who did as well as the average client or better, not clients whom therapy failed.",
+      "The comparison group had no treatment, so the result says nothing about medication.",
+      "Correct: the average client passed 75% of the untreated group, but the other 25% did as well or better without treatment."
+    ]
+  },
+  {
+    id: "q-evidence-based-intervention-1",
+    status: "draft",
+    term: "evidence-based-intervention",
+    ced: ["5.5.A.1", "0.3"], groups: ["therapies", "experimental-design"],
+    difficulty: 2,
+    stem: "Dr. Rosen wants to treat a client's insomnia with an evidence-based intervention. Which of the following would best support her choice of treatment?",
+    choices: [
+      "A detailed story from a former client who slept well after the treatment",
+      "A survey in which most therapists said that they like using the treatment",
+      "Several experiments in which treated people slept better than a control group",
+      "Her own memory of several clients who improved after having the treatment"
+    ],
+    answer: 2,
+    choiceRefs: [null, "survey", "evidence-based-intervention", "confirmation-bias"],
+    hint: "Look for the source that compares people who had the treatment with people who didn't.",
+    explanation: "An evidence-based intervention rests on research showing that it works. Stories, popularity, and personal memories don't show whether clients would have improved anyway.",
+    feedback: [
+      "One person's story can't show that the treatment works for others, or that it caused the better sleep.",
+      "Being popular with therapists isn't evidence that clients get better.",
+      "Correct: repeated experiments with a control group are strong research evidence that a treatment works.",
+      "She may remember successes and forget failures, and without a comparison group, she can't tell what caused them."
+    ]
+  },
+  {
+    id: "q-cultural-humility-1",
+    status: "draft",
+    term: "cultural-humility",
+    ced: ["5.5.A.1"], groups: ["therapies"],
+    difficulty: 1,
+    stem: "A new client tells Dr. Schroeder that his family honors a death with a year of ceremonies. Dr. Schroeder says that she doesn't know this tradition and asks what it means to him. Later, she thinks about how her own upbringing shapes her ideas of healthy grief. Dr. Schroeder is showing",
+    choices: ["an eclectic approach", "cultural humility", "cognitive restructuring", "free association"],
+    answer: 1,
+    choiceRefs: ["eclectic-approach", "cultural-humility", "cognitive-restructuring", "free-association"],
+    hint: "Notice that she questions her own assumptions as well as asking about his.",
+    explanation: "Dr. Schroeder admits what she doesn't know, lets her client teach her, and reflects on how her own background could bias her. Those are the parts of cultural humility.",
+    feedback: [
+      "This is using ideas from more than one psychological perspective. The scene is about learning from the client's background.",
+      "Correct: she is open to learning about her client's culture and examines her own assumptions.",
+      "This is helping a client replace unrealistic thoughts. Dr. Schroeder isn't trying to change how he thinks about grief.",
+      "In this technique, the client says whatever comes to mind. Dr. Schroeder is asking about a particular tradition."
+    ]
+  },
+  {
+    id: "q-therapeutic-alliance-1",
+    status: "draft",
+    term: "therapeutic-alliance",
+    ced: ["5.5.A.1", "0.5"], groups: ["therapies", "statistics"],
+    difficulty: 4,
+    stem: "After their third session, clients rated how much they agreed with statements such as \"My therapist is on my side\" and \"We want the same things from our work.\" The graph compares their average ratings with how much their symptoms had improved by the end of therapy. Which conclusion is best supported?",
+    figure: {
+      type: "scatter",
+      title: "Early ratings and later improvement (32 clients)",
+      alt: "Scatterplot of 32 clients. Points rise from lower left to upper right, with wide scatter. Ratings run from 2.7 to 6.9 and improvement from 1 to 20 points.",
+      x: { label: "Average agreement rating (1 to 7)", min: 1, max: 7, step: 1 },
+      y: { label: "Improvement (points)", min: 0, max: 20, step: 5 },
+      points: [[3.6, 10], [5, 8], [5.9, 9], [6.9, 18], [4.3, 5], [3.4, 1], [4, 7], [4.5, 12], [5.2, 9], [3, 6], [3.7, 8], [4.5, 12], [6.4, 12], [5.3, 5], [3.1, 10], [6.9, 20], [5.3, 7], [4.7, 14], [4.8, 3], [5, 14], [4, 11], [5.3, 10], [5.4, 14], [5, 13], [6.8, 17], [6.7, 11], [4.1, 6], [5.6, 6], [4.3, 7], [2.7, 10], [4, 7], [3.6, 3]]
+    },
+    choices: [
+      "A stronger therapeutic alliance caused clients to improve more.",
+      "Clients with a stronger therapeutic alliance tended to improve more.",
+      "Clients with greater cultural humility tended to improve more.",
+      "The therapeutic alliance had no relationship with improvement."
+    ],
+    answer: 1,
+    choiceRefs: ["therapeutic-alliance", "therapeutic-alliance", "cultural-humility", "therapeutic-alliance"],
+    hint: "Work out what the statements measure, and then check the direction of the points and what kind of study this is.",
+    explanation: "Feeling that the therapist is on one's side and shares one's goals is part of the therapeutic alliance. Higher ratings tended to go with more improvement, but a correlation can't show that one caused the other.",
+    feedback: [
+      "The two go together, but this is a correlation. Clients who were already improving may have trusted their therapists more.",
+      "Correct: the statements measure the bond between client and therapist, and the points rise from left to right with a fair amount of scatter.",
+      "Cultural humility is a therapist's openness to learning about a client's culture. These statements ask clients about their bond with the therapist.",
+      "The points would show no overall slope. Here, they rise from lower left to upper right."
+    ]
+  },
+  {
+    id: "q-psychotropic-medication-1",
+    status: "draft",
+    term: "psychotropic-medication",
+    ced: ["5.5.B.1", "5.5.G.1"], groups: ["therapies", "biological-treatments"],
+    difficulty: 1,
+    stem: "Which of the following people is taking a psychotropic medication?",
+    choices: [
+      "A man takes a daily pill that acts on serotonin to ease his depression.",
+      "A woman drinks strong coffee to stay alert on her night shift.",
+      "A man takes an antibiotic to clear up a painful ear infection.",
+      "A woman watches her heart rate on a screen as she learns to relax."
+    ],
+    answer: 0,
+    choiceRefs: ["psychotropic-medication", "psychoactive-drug", null, "biofeedback"],
+    hint: "Two things have to be true: how it works and what it's for.",
+    explanation: "A psychotropic medication acts on neurotransmitters to treat a psychological disorder. Only the pill for depression does both.",
+    feedback: [
+      "Correct: the pill acts on a neurotransmitter in order to treat a psychological disorder.",
+      "Caffeine is a psychoactive drug, but she isn't using it to treat a psychological disorder.",
+      "An antibiotic is a medication, but it fights bacteria. It doesn't treat a disorder by acting on neurotransmitters.",
+      "This is biofeedback, which can help with anxiety without any medication."
+    ]
+  },
+  {
+    id: "q-deinstitutionalization-1",
+    status: "draft",
+    term: "deinstitutionalization",
+    ced: ["5.5.B.1"], groups: ["therapies"],
+    difficulty: 3,
+    stem: "The graph shows the number of patients living in state mental hospitals in the United States from 1955 to 1995. Which of the following best explains the overall change?",
+    figure: {
+      type: "line",
+      title: "Patients in U.S. state mental hospitals",
+      alt: "Line graph from 1955 to 1995. The number of patients falls from about 560,000 in 1955 to 475,000 in 1965, 195,000 in 1975, 110,000 in 1985, and 70,000 in 1995.",
+      x: { label: "Year", min: 1955, max: 1995, step: 10 },
+      y: { label: "Patients (thousands)", min: 0, max: 600, step: 100 },
+      series: [
+        { name: "Patients", points: [[1955, 560], [1965, 475], [1975, 195], [1985, 110], [1995, 70]] }
+      ]
+    },
+    choices: [
+      "Lobotomies became common, so fewer people needed to stay in hospitals.",
+      "Severe psychological disorders became much rarer across the country.",
+      "New medications helped more people live and be treated in the community.",
+      "Hospitals replaced medication with long stays and daily psychotherapy."
+    ],
+    answer: 2,
+    choiceRefs: ["lobotomy", null, "deinstitutionalization", "psychotherapy"],
+    hint: "Think about what changed in treatment around the 1950s and where care took place afterward.",
+    explanation: "The number of patients fell by more than 85% in 40 years. This change, deinstitutionalization, followed new medications that made outpatient care possible for many people.",
+    feedback: [
+      "Lobotomies peaked in the mid-20th century and then nearly disappeared, so they can't explain a drop that continued to 1995.",
+      "The graph counts people in hospitals, not people with disorders. Most of those who left still needed treatment.",
+      "Correct: as medications eased severe symptoms, hospitals released large numbers of patients to community-based care.",
+      "Longer stays would keep the number of patients high. The number fell from about 560,000 to 70,000."
+    ]
+  },
+  {
+    id: "q-nonmaleficence-1",
+    status: "draft",
+    term: "nonmaleficence",
+    ced: ["5.5.C.1"], groups: ["therapies"],
+    difficulty: 2,
+    stem: "Halfway through a study of a new group program for grief, Dr. Solberg sees that the program is making many participants' symptoms worse. She stops it at once and offers everyone a treatment known to be safe. Which ethical principle most directly guided her decision?",
+    choices: ["Fidelity", "Integrity", "Respect for people's rights and dignity", "Nonmaleficence"],
+    answer: 3,
+    choiceRefs: ["fidelity", "integrity", "respect-for-peoples-rights-and-dignity", "nonmaleficence"],
+    hint: "Ask what would have kept happening if she had let the program continue.",
+    explanation: "Dr. Solberg acted as soon as she saw that the program was making people worse. Avoiding harm to the people psychologists work with is the principle of nonmaleficence.",
+    feedback: [
+      "This is being trustworthy and keeping professional commitments. She stopped because of harm, not to keep a commitment.",
+      "This is being honest and accurate. Nothing here involves a false or misleading statement.",
+      "This covers privacy and people's right to make their own decisions. The issue here is that the program was making people worse.",
+      "Correct: she ended the program because it was hurting people, and psychologists must avoid causing harm."
+    ]
+  },
+  {
+    id: "q-fidelity-1",
+    status: "draft",
+    term: "fidelity",
+    ced: ["5.5.C.1"], groups: ["therapies"],
+    difficulty: 3,
+    stem: "Dr. Narayan sees the same clients every Tuesday, and they have arranged their work and child care around those sessions. When she is offered a well-paid class to teach at that hour, she turns it down because her clients count on her to be there. Which ethical principle does her decision best reflect?",
+    choices: ["Integrity", "Nonmaleficence", "Respect for people's rights and dignity", "Fidelity"],
+    answer: 3,
+    choiceRefs: ["integrity", "nonmaleficence", "respect-for-peoples-rights-and-dignity", "fidelity"],
+    hint: "Think about what her clients need to be able to expect from her.",
+    explanation: "Dr. Narayan's clients rely on her sessions, and she puts that commitment ahead of a better-paid offer. Being trustworthy and dependable in professional relationships is fidelity.",
+    feedback: [
+      "This is being honest and accurate, such as describing one's training truthfully. No one's honesty is in question here.",
+      "This is avoiding harm, such as stopping a technique that makes a client worse. Here, she is being dependable, not preventing an injury.",
+      "This covers a client's privacy and right to make decisions. Neither one is in question here.",
+      "Correct: she keeps a professional commitment that her clients rely on."
+    ]
+  },
+  {
+    id: "q-integrity-1",
+    status: "draft",
+    term: "integrity",
+    ced: ["5.5.C.1"], groups: ["therapies"],
+    difficulty: 2,
+    stem: "Dr. Zaidi tests a therapy that he created and finds that it works no better than an older one. A company that wants to sell the therapy urges him to publish only the few results that look good. He reports all of them. Which ethical principle does his choice best reflect?",
+    choices: ["Integrity", "Fidelity", "Nonmaleficence", "Respect for people's rights and dignity"],
+    answer: 0,
+    choiceRefs: ["integrity", "fidelity", "nonmaleficence", "respect-for-peoples-rights-and-dignity"],
+    hint: "What would have been wrong with publishing only some of the results?",
+    explanation: "Leaving out the disappointing results would have misled readers. By reporting everything, Dr. Zaidi is being honest and accurate, which is integrity.",
+    feedback: [
+      "Correct: he gives a truthful, complete account of his results even though they disappoint him.",
+      "This is being dependable and keeping commitments, such as holding every scheduled session. The issue here is truthful reporting.",
+      "This is avoiding harm to the people one works with. The issue here is whether the results are reported truthfully.",
+      "This covers people's privacy and right to make their own decisions, which aren't at stake here."
+    ]
+  },
+  {
+    id: "q-respect-for-peoples-rights-and-dignity-1",
+    status: "draft",
+    term: "respect-for-peoples-rights-and-dignity",
+    ced: ["5.5.C.1"], groups: ["therapies"],
+    difficulty: 2,
+    stem: "Dr. Winters thinks that Ruben, who is 30, would do best in a group. Ruben says that he wants to meet alone and that his parents shouldn't be told anything about his therapy. Dr. Winters agrees to both. Which ethical principle do his actions best reflect?",
+    choices: ["Nonmaleficence", "Respect for people's rights and dignity", "Integrity", "Fidelity"],
+    answer: 1,
+    choiceRefs: ["nonmaleficence", "respect-for-peoples-rights-and-dignity", "integrity", "fidelity"],
+    hint: "Think about whose decision it is and who gets to know about it.",
+    explanation: "Dr. Winters accepts Ruben's choice, though he would have chosen differently, and keeps his therapy private. Self-determination and confidentiality are part of respecting people's rights and dignity.",
+    feedback: [
+      "This is avoiding harm. A group wouldn't have hurt Ruben; the choice was simply his to make.",
+      "Correct: he honors Ruben's right to make his own decision and to keep his therapy private.",
+      "This is being honest and accurate. The issue here is Ruben's choice and privacy, not whether Dr. Winters is truthful.",
+      "This is keeping professional commitments. Dr. Winters is accepting Ruben's wishes, not keeping a commitment that others rely on."
+    ]
+  },
+  {
+    id: "q-psychodynamic-therapy-1",
+    status: "draft",
+    term: "psychodynamic-therapy",
+    ced: ["5.5.D.1"], groups: ["therapies"],
+    difficulty: 2,
+    stem: "Veronica quits every job just before she would be promoted, and she can't say why. She begins psychodynamic therapy. Her therapist is most likely to",
+    choices: [
+      "help her test the thought that she would fail against the evidence",
+      "set up rewards for each month that she stays at the same job",
+      "explore how childhood conflicts outside her awareness may play a part",
+      "accept her without judgment and let her find her own direction"
+    ],
+    answer: 2,
+    choiceRefs: ["cognitive-therapy", "applied-behavior-analysis", "psychodynamic-therapy", "person-centered-therapy"],
+    hint: "Think about where this approach expects to find the reason that Veronica can't name.",
+    explanation: "Veronica doesn't know why she quits. A psychodynamic therapist would suspect an unconscious conflict and look for its roots, often in early experiences.",
+    feedback: [
+      "Checking thoughts against evidence is a cognitive approach, which works with thoughts that a client can notice.",
+      "Using rewards to change behavior is applied behavior analysis, not a search for hidden causes.",
+      "Correct: psychodynamic therapy tries to bring unconscious thoughts and conflicts to light, often ones that began in childhood.",
+      "Acceptance and a client-led path describe person-centered therapy, a humanistic approach."
+    ]
+  },
+  {
+    id: "q-free-association-1",
+    status: "draft",
+    term: "free-association",
+    ced: ["5.5.D.1"], groups: ["therapies"],
+    difficulty: 1,
+    stem: "Dr. Stavros asks Yael to say everything that crosses her mind, even if it seems silly or rude. She goes from her grocery list to a song to her older sister, and then she falls silent. Dr. Stavros wonders what the silence might be hiding. Which technique is he using?",
+    choices: ["Free association", "Dream interpretation", "Active listening", "Cognitive restructuring"],
+    answer: 0,
+    choiceRefs: ["free-association", "dream-interpretation", "active-listening", "cognitive-restructuring"],
+    hint: "Consider the instructions that Yael was given.",
+    explanation: "Yael is told to share every thought without holding back, and her therapist treats the path of her thoughts as a clue to her unconscious. That is free association.",
+    feedback: [
+      "Correct: Yael says whatever comes to mind, and he looks for hidden meaning in where her thoughts go and stop.",
+      "This also looks for unconscious meaning, but by analyzing a client's dreams. Yael is awake and sharing her passing thoughts.",
+      "This is echoing and clarifying what a client says. Dr. Stavros is searching for something that Yael isn't saying.",
+      "This is replacing unrealistic thoughts with more realistic ones. Dr. Stavros isn't asking Yael to change her thoughts."
+    ]
+  },
+  {
+    id: "q-dream-interpretation-1",
+    status: "draft",
+    term: "dream-interpretation",
+    ced: ["5.5.D.1", "0.2"], groups: ["therapies", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Pillai gives the same 20 written dreams to three psychodynamic therapists, who work separately. Each says what unconscious wish the dreamer most likely has. All three name the same wish for only 2 of the 20 dreams. Which claim do these results most directly challenge?",
+    choices: [
+      "Dream interpretation gives an accurate picture of a person's unconscious wishes.",
+      "Free association gives an accurate picture of a person's unconscious wishes.",
+      "People often dream about events from the day before.",
+      "Clients who talk with a psychodynamic therapist often feel better."
+    ],
+    answer: 0,
+    choiceRefs: ["dream-interpretation", "free-association", null, "psychodynamic-therapy"],
+    hint: "Ask what three trained people should find if their method works well.",
+    explanation: "If the technique revealed real wishes, therapists reading the same dream should usually reach the same answer. All three agreed on only 2 of 20 dreams.",
+    feedback: [
+      "Correct: an accurate method should lead trained therapists to the same answer, but all three agreed on only 2 of the 20 dreams.",
+      "This is another psychodynamic technique, but the therapists read dreams. No one was asked to say whatever came to mind.",
+      "The therapists judged what the dreams meant. The study didn't look at where the dreams' content came from.",
+      "The study didn't treat anyone or measure how people felt, so it can't test whether the therapy helps."
+    ]
+  },
+  {
+    id: "q-cognitive-therapy-1",
+    status: "draft",
+    term: "cognitive-therapy",
+    ced: ["5.5.D.2", "0.2"], groups: ["therapies", "research-methods"],
+    difficulty: 5,
+    stem: "Dr. Shimizu believes that cognitive therapy eases depression because it changes how clients think. During 16 weeks of therapy, she measures clients' negative thoughts and their depression every week. Which result would best support her explanation?",
+    choices: [
+      "Depression eases first, and negative thoughts ease in the weeks after.",
+      "Negative thoughts ease first, and depression eases in the weeks after.",
+      "Depression eases steadily, but negative thoughts stay about the same.",
+      "Depression eases most in the clients who trust their therapist most."
+    ],
+    answer: 1,
+    choiceRefs: [null, "cognitive-therapy", null, "therapeutic-alliance"],
+    hint: "If one change produces another, consider which should show up earlier.",
+    explanation: "Cognitive therapy aims at maladaptive thinking. Her explanation says that better thinking leads to less depression, so thoughts should improve before depression does.",
+    feedback: [
+      "This order suggests that feeling better changes thinking, which is the reverse of her explanation.",
+      "Correct: if changes in thinking bring relief, they should come before the drop in depression.",
+      "This would show that clients got better without a change in thinking, so something else must have helped.",
+      "This would point to the therapeutic alliance rather than to changes in clients' thinking."
+    ]
+  },
+  {
+    id: "q-cognitive-restructuring-1",
+    status: "draft",
+    term: "cognitive-restructuring",
+    ced: ["5.5.D.2"], groups: ["therapies"],
+    difficulty: 3,
+    stem: "After failing a quiz, Minh thinks, \"I'm too dumb for chemistry.\" Which of the following would be the best example of cognitive restructuring?",
+    choices: [
+      "He tells himself, \"I'm the best student here. That quiz was a trick.\"",
+      "He tells himself, \"I failed one quiz, but I passed the last four.\"",
+      "He takes slow breaths until his shoulders relax and his heart slows.",
+      "He plays a video game until he stops thinking about the quiz."
+    ],
+    answer: 1,
+    choiceRefs: [null, "cognitive-restructuring", null, null],
+    hint: "The goal is a thought that holds up when he checks it against the facts.",
+    explanation: "Minh's first thought turns one bad quiz into a judgment of his whole ability. Checking it against his record gives him a fairer thought, which is the aim of cognitive restructuring.",
+    feedback: [
+      "This thought is new, but it isn't realistic. Cognitive restructuring aims for accuracy, not flattery.",
+      "Correct: he replaces an overly negative thought with one that is more realistic.",
+      "Relaxing may calm his body, but it leaves the thought about being too dumb unchanged.",
+      "This is distraction. He pushes the thought aside without examining or changing it."
+    ]
+  },
+  {
+    id: "q-fear-hierarchy-1",
+    status: "draft",
+    term: "fear-hierarchy",
+    ced: ["5.5.D.2", "5.5.D.3"], groups: ["therapies"],
+    difficulty: 1,
+    stem: "Talia is afraid of speaking in public. She rates how much anxiety each situation would cause, from 0 to 100:\nGiving a speech to the whole school: 95\nAsking a question in class: 40\nReading a poem to one friend: 20\nGiving a talk to her class: 75\nHer therapist turns the ratings into a fear hierarchy. Once Talia can read a poem to one friend calmly, what will she most likely do next?",
+    choices: [
+      "Ask a question in class",
+      "Give a talk to her class",
+      "Give a speech to the whole school",
+      "Wait until she has no fear of any of them"
+    ],
+    answer: 0,
+    choiceRefs: ["fear-hierarchy", "fear-hierarchy", "fear-hierarchy", null],
+    hint: "Put the four ratings in order before you choose.",
+    explanation: "A fear hierarchy goes from the least to the most feared situation, one step at a time. After the 20 comes the 40.",
+    feedback: [
+      "Correct: at 40, this is the next step up from reading to a friend, which she rated 20.",
+      "At 75, this skips a step. She would first become comfortable with asking a question in class, which she rated 40.",
+      "At 95, this is her most feared situation, so it comes last.",
+      "Clients work through a fear hierarchy while they still feel some anxiety. The steps are how the fear fades."
+    ]
+  },
+  {
+    id: "q-cognitive-triad-1",
+    status: "draft",
+    term: "cognitive-triad",
+    ced: ["5.5.D.2"], groups: ["therapies"],
+    difficulty: 4,
+    stem: "Shanice, who is being treated for depression, tells her therapist, \"I can't do anything right,\" and \"Nothing will ever get better for me.\" Which additional statement would complete the cognitive triad?",
+    choices: [
+      "\"I'm a failure as a friend, too.\"",
+      "\"Next year will be as awful as this one.\"",
+      "\"I keep having to check that the door is locked.\"",
+      "\"People everywhere are selfish and cruel.\""
+    ],
+    answer: 3,
+    choiceRefs: ["cognitive-triad", "cognitive-triad", "compulsions", "cognitive-triad"],
+    hint: "Sort her two statements by what each one is about, and see what is left.",
+    explanation: "The cognitive triad is made up of negative thoughts about oneself, the world, and the future. Her first statement is about herself and her second is about the future, so the world is missing.",
+    feedback: [
+      "This is another negative view of herself, which \"I can't do anything right\" already shows.",
+      "This is another negative view of the future, which \"Nothing will ever get better\" already shows.",
+      "This describes a compulsion, not one of the three kinds of negative thinking.",
+      "Correct: she has voiced negative views of herself and the future, and this adds a negative view of the world."
+    ]
+  },
+  {
+    id: "q-applied-behavior-analysis-1",
+    status: "draft",
+    term: "applied-behavior-analysis",
+    ced: ["5.5.D.3", "0.3"], groups: ["therapies", "experimental-design"],
+    difficulty: 5,
+    stem: "Tadeo, a boy with autism, rarely uses words to ask for things. In two stretches of a 16-week program, a therapist using applied behavior analysis gave him praise and a favorite toy each time he did. Based on the graph, which conclusion is best supported?",
+    figure: {
+      type: "line",
+      title: "Tadeo's requests in words",
+      alt: "Line graph of 16 weeks in four stretches. Requests per day stay at 2 or 3 with no reward, rise to 12 with rewards, fall back to 4 when rewards stop, and rise to 14 when rewards return.",
+      x: { label: "Week", min: 0, max: 16, step: 2 },
+      y: { label: "Requests per day", min: 0, max: 16, step: 4 },
+      regions: [{ from: 0, to: 4.5, text: "No reward" }, { from: 4.5, to: 8.5, text: "Reward" }, { from: 8.5, to: 12.5, text: "No reward" }, { from: 12.5, to: 16, text: "Reward" }],
+      series: [
+        { name: "Requests", points: [[1, 2], [2, 3], [3, 2], [4, 3], [5, 6], [6, 9], [7, 11], [8, 12], [9, 9], [10, 6], [11, 5], [12, 4], [13, 8], [14, 11], [15, 13], [16, 14]] }
+      ]
+    },
+    choices: [
+      "He made more requests because he was simply growing older.",
+      "Once he had learned to ask in words, he no longer needed rewards.",
+      "The rewards made him lose interest in asking for things.",
+      "The rewards increased his requests, but the gain didn't last without them."
+    ],
+    answer: 3,
+    choiceRefs: ["confounding-variable", null, null, "applied-behavior-analysis"],
+    hint: "Look at what happens to the line each time the conditions change.",
+    explanation: "Requests rise and fall along with the rewards, twice. That makes the consequences, rather than age or practice, the best explanation for the change.",
+    feedback: [
+      "Growing older would bring a steady rise. Instead, requests fell from 12 to 4 in weeks 9 to 12, when the rewards stopped.",
+      "He learned by week 8, but requests dropped from 12 to 4 over the next four weeks without rewards.",
+      "Requests climbed whenever rewards were given and were lowest in the stretches without them.",
+      "Correct: requests rose in both reward stretches, to 12 and then 14, and fell to 4 when the rewards stopped."
+    ]
+  },
+  {
+    id: "q-exposure-therapy-1",
+    status: "draft",
+    term: "exposure-therapy",
+    ced: ["5.5.D.3", "0.3"], groups: ["therapies", "experimental-design"],
+    difficulty: 4,
+    stem: "Dr. Tadesse randomly assigned adults who were afraid of flying to two groups. Group 1 took short flights with a therapist. Group 2 spent the same number of hours talking with a therapist about hobbies. Afterward, Group 1 was much less afraid of flying than Group 2. Which other explanation for Group 1's progress does having Group 2 help rule out?",
+    choices: [
+      "Facing the feared situation again and again eased the fear.",
+      "Time and attention from a therapist were enough to ease the fear.",
+      "The fear of flying was first learned from a frightening flight.",
+      "The treatment works as well for a fear of dogs as for a fear of flying."
+    ],
+    answer: 1,
+    choiceRefs: ["exposure-therapy", null, "maladaptive-learned-associations", "generalization"],
+    hint: "List what the two groups had in common.",
+    explanation: "Group 2 got the same hours with a therapist but never faced flying. Because Group 1 improved more, the exposure itself, and not just the company of a therapist, seems to have helped.",
+    feedback: [
+      "This is what exposure therapy predicts. The results support it rather than rule it out.",
+      "Correct: both groups had equal time with a therapist, but only the group that faced the fear improved so much.",
+      "The study compares treatments. Neither group's results show how the fear began.",
+      "Everyone in the study was afraid of flying, so neither group can tell us about other fears."
+    ]
+  },
+  {
+    id: "q-systematic-desensitization-1",
+    status: "draft",
+    term: "systematic-desensitization",
+    ced: ["5.5.D.3"], groups: ["therapies"],
+    difficulty: 3,
+    stem: "Rowan is afraid of needles. On the first day of treatment, his therapist has him sit through a blood test with no preparation. What would have to change for this to be systematic desensitization?",
+    choices: [
+      "Rowan would earn a point for each needle he saw and trade points for prizes.",
+      "Rowan would taste something bitter each time he pulled his arm away.",
+      "Rowan would learn to relax and then work up from easier situations.",
+      "Rowan would talk about his childhood to find out why he fears needles."
+    ],
+    answer: 2,
+    choiceRefs: ["token-economy", "aversion-therapy", "systematic-desensitization", "psychodynamic-therapy"],
+    hint: "Think about what his therapist skipped on that first day.",
+    explanation: "Facing a real blood test on day one is exposure, but it isn't gradual and involves no relaxation. Systematic desensitization needs both.",
+    feedback: [
+      "This describes a token economy, which rewards behavior rather than pairing relaxation with small steps.",
+      "This resembles aversion therapy, which makes a behavior unpleasant. It could make his fear worse.",
+      "Correct: it pairs relaxation with gradual steps, such as looking at a photo of a needle first.",
+      "This describes psychodynamic therapy, which looks for unconscious causes instead of facing the fear in steps."
+    ]
+  },
+  {
+    id: "q-aversion-therapy-1",
+    status: "draft",
+    term: "aversion-therapy",
+    ced: ["5.5.D.3"], groups: ["therapies"],
+    difficulty: 4,
+    stem: "At a clinic, Zane agreed to have a foul smell released every time he lit a cigarette, and he soon lost interest in smoking. Back home, where there was no smell, he tried a few cigarettes, and within weeks his old habit returned. Which of the following best explains why the effect of aversion therapy faded?",
+    choices: [
+      "Smoking at home no longer earned him tokens that he could trade for rewards.",
+      "The foul smell had worked as a reward, so he stopped when it was gone.",
+      "Smoking without the smell weakened the link between cigarettes and disgust.",
+      "He had never uncovered the unconscious conflict that made him smoke."
+    ],
+    answer: 2,
+    choiceRefs: ["token-economy", null, "aversion-therapy", "psychodynamic-therapy"],
+    hint: "Think about what happens to a conditioned response when the pairing stops.",
+    explanation: "The clinic paired cigarettes with a foul smell, so smoking became unappealing. At home, cigarettes came without it, and the conditioned response died out.",
+    feedback: [
+      "A token economy rewards desired behavior. Zane's treatment paired smoking with something unpleasant instead.",
+      "The smell was unpleasant, not a reward, and he went back to smoking when it was gone.",
+      "Correct: aversion therapy relies on a learned association, and it fades when the two stop occurring together.",
+      "This is a psychodynamic explanation. Aversion therapy is based on conditioning, not on unconscious conflicts."
+    ]
+  },
+  {
+    id: "q-token-economy-1",
+    status: "draft",
+    term: "token-economy",
+    ced: ["5.5.D.3", "0.3"], groups: ["therapies", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Rojas randomly assigns the residents of a group home to two groups. Group 1 earns a token for each chore done. Group 2 gets the same number of tokens every morning, whatever they do. Both can trade tokens for snacks. Which result would best support the idea behind a token economy?",
+    choices: [
+      "Both groups do more chores than before, by the same amount.",
+      "Group 2 does more chores than Group 1.",
+      "Both groups trade in their tokens for the same number of snacks.",
+      "Group 1 does more chores than Group 2."
+    ],
+    answer: 3,
+    choiceRefs: [null, null, null, "token-economy"],
+    hint: "The groups differ in only one way: what they must do to get tokens.",
+    explanation: "In a token economy, tokens reinforce a desired behavior because they depend on it. If that link matters, the group that earns its tokens should do more chores.",
+    feedback: [
+      "This would suggest that getting tokens is enough, whether or not they are earned.",
+      "This would suggest that free tokens work better than earned ones, the opposite of what a token economy assumes.",
+      "This would show only that both groups like snacks. It says nothing about whether tokens change behavior.",
+      "Correct: tokens should increase chores only when they are earned by doing chores."
+    ]
+  },
+  {
+    id: "q-biofeedback-1",
+    status: "draft",
+    term: "biofeedback",
+    ced: ["5.5.D.3"], groups: ["therapies", "stress"],
+    difficulty: 1,
+    stem: "Sensors on Piotr's shoulders turn his muscle tension into a tone that rises when he tenses up and falls when he relaxes. By listening, he learns what keeps the tone low, and he begins to feel less anxious. Which technique is Piotr using?",
+    choices: ["Hypnosis", "Biofeedback", "Aversion therapy", "Transcranial magnetic stimulation"],
+    answer: 1,
+    choiceRefs: ["hypnosis", "biofeedback", "aversion-therapy", "transcranial-magnetic-stimulation"],
+    hint: "Ask what the tone tells him from moment to moment.",
+    explanation: "The tone lets Piotr hear a body process that he normally wouldn't notice. Using such signals to learn control over the body is biofeedback.",
+    feedback: [
+      "In hypnosis, another person suggests changes in feelings or perceptions. Piotr is learning from a signal about his own body.",
+      "Correct: the tone gives him real-time information about his body, which helps him learn to control the tension.",
+      "This pairs an unwanted behavior with something unpleasant. The tone is there to inform him, not to bother him.",
+      "This sends magnetic pulses to the brain. Piotr's sensors only measure his muscles."
+    ]
+  },
+  {
+    id: "q-cognitive-behavioral-therapy-1",
+    status: "draft",
+    term: "cognitive-behavioral-therapy",
+    ced: ["5.5.D.4", "0.3"], groups: ["therapies", "experimental-design"],
+    difficulty: 5,
+    stem: "Dr. Villanueva randomly assigned adults with social anxiety disorder to four groups. Average drop in anxiety scores after 12 weeks:\nGroup A, questioned their anxious thoughts: 8 points\nGroup B, practiced the situations they feared: 9 points\nGroup C, did both: 15 points\nGroup D, waited for treatment: 2 points\nWhich conclusion is best supported?",
+    choices: [
+      "Group A had cognitive-behavioral therapy, which helped more than waiting did.",
+      "Group B had cognitive-behavioral therapy, which helped about as much as Group A's treatment.",
+      "Group C had cognitive-behavioral therapy, which helped more than either part alone.",
+      "Group C had cognitive-behavioral therapy, but most of its gain came from the passing of time."
+    ],
+    answer: 2,
+    choiceRefs: ["cognitive-therapy", "exposure-therapy", "cognitive-behavioral-therapy", "cognitive-behavioral-therapy"],
+    hint: "First find the group that fits the therapy's full name, and then compare its score with all the others.",
+    explanation: "Cognitive-behavioral therapy changes both thinking and behavior, as Group C did. Its drop of 15 points was larger than for thoughts alone, behavior alone, or waiting.",
+    feedback: [
+      "Group A did better than Group D (8 points to 2), but it worked only on thoughts, not on behavior.",
+      "The scores of 9 and 8 are close, but Group B worked only on behavior, not on thoughts.",
+      "Correct: Group C worked on both thoughts and behavior, and its 15-point drop beat the 8 and 9 points for one part.",
+      "The group is right, but Group D shows that time alone brought a drop of only 2 points, not 15."
+    ]
+  },
+  {
+    id: "q-dialectical-behavior-therapy-1",
+    status: "draft",
+    term: "dialectical-behavior-therapy",
+    ced: ["5.5.D.4"], groups: ["therapies"],
+    difficulty: 2,
+    stem: "Small arguments often leave Reese so upset that he quits teams and ends friendships. In weekly therapy, he practices naming his feelings, waiting out strong urges until they pass, and asking calmly for what he needs. Which type of therapy is Reese most likely in?",
+    choices: ["Dialectical behavior therapy", "Psychodynamic therapy", "Person-centered therapy", "Aversion therapy"],
+    answer: 0,
+    choiceRefs: ["dialectical-behavior-therapy", "psychodynamic-therapy", "person-centered-therapy", "aversion-therapy"],
+    hint: "Look at what he practices each week and what problem those skills are for.",
+    explanation: "Reese's emotions are so strong that they damage his relationships. Therapy that trains him to manage emotions, tolerate distress, and communicate better fits dialectical behavior therapy.",
+    feedback: [
+      "Correct: it teaches skills for handling intense emotions, getting through distress, and improving relationships.",
+      "This looks for unconscious conflicts, often from childhood. Reese is practicing skills for the present.",
+      "In this therapy, the therapist listens with acceptance and lets the client lead, rather than teaching a set of skills.",
+      "This pairs an unwanted behavior with something unpleasant. Nothing unpleasant is being paired with Reese's behavior."
+    ]
+  },
+  {
+    id: "q-rational-emotive-behavior-therapy-1",
+    status: "draft",
+    term: "rational-emotive-behavior-therapy",
+    ced: ["5.5.D.4"], groups: ["therapies"],
+    difficulty: 2,
+    stem: "Zachary tells his therapist, \"If I make one mistake at my recital, I'm worthless.\" Which reply best reflects rational emotive behavior therapy?",
+    choices: [
+      "\"Who says that you have to be perfect? That rule makes no sense.\"",
+      "\"You feel that a mistake would take away all of your value.\"",
+      "\"What is the first thing that comes to mind when you say 'mistake'?\"",
+      "\"For each day that you practice, you'll earn a point toward a prize.\""
+    ],
+    answer: 0,
+    choiceRefs: ["rational-emotive-behavior-therapy", "active-listening", "free-association", "token-economy"],
+    hint: "This kind of therapist is willing to argue with a client's beliefs.",
+    explanation: "Zachary believes that he must never make a mistake. In rational emotive behavior therapy, the therapist forcefully questions a belief like that one.",
+    feedback: [
+      "Correct: the therapist directly disputes the irrational belief behind his distress.",
+      "This restates what Zachary said without challenging it, which is active listening.",
+      "This invites him to say whatever comes to mind, which is free association.",
+      "This rewards a behavior with points, as in a token economy. It doesn't address his belief."
+    ]
+  },
+  {
+    id: "q-person-centered-therapy-1",
+    status: "draft",
+    term: "person-centered-therapy",
+    ced: ["5.5.D.5", "0.2"], groups: ["therapies", "research-methods"],
+    difficulty: 3,
+    stem: "Dr. Wachira is studying person-centered therapy, so she needs to be sure that the therapists in her study are really using it. Observers watch recordings of their sessions. Which behavior should the observers count as a sign of person-centered therapy?",
+    choices: [
+      "The therapist explains what a client's slip of the tongue reveals.",
+      "The therapist points out errors in a client's thinking and corrects them.",
+      "The therapist reflects a client's feelings and accepts them without judging.",
+      "The therapist gives a client praise for each goal met that week."
+    ],
+    answer: 2,
+    choiceRefs: ["psychodynamic-therapy", "cognitive-therapy", "person-centered-therapy", "applied-behavior-analysis"],
+    hint: "This approach comes from the humanistic perspective and trusts clients to find their own way.",
+    explanation: "The observers need to look for what sets the approach apart. In person-centered therapy, the therapist listens with empathy and accepts the client, rather than interpreting, correcting, or rewarding.",
+    feedback: [
+      "Finding hidden meaning in what a client says is a sign of psychodynamic therapy.",
+      "Targeting maladaptive thoughts is a sign of cognitive therapy, in which the therapist guides the client more.",
+      "Correct: person-centered therapy relies on active listening and unconditional positive regard.",
+      "Rewarding particular behaviors is a sign of applied behavior analysis. Acceptance in person-centered therapy doesn't depend on meeting goals."
+    ]
+  },
+  {
+    id: "q-active-listening-1",
+    status: "draft",
+    term: "active-listening",
+    ced: ["5.5.D.5"], groups: ["therapies"],
+    difficulty: 3,
+    stem: "Nell tells her therapist, \"My brother got a big party when he graduated. I got a card.\" Her therapist says, \"It sounds as though you felt overlooked that day. Do I have that right?\" The therapist's reply is the best example of",
+    choices: ["unconditional positive regard", "cognitive restructuring", "active listening", "free association"],
+    answer: 2,
+    choiceRefs: ["unconditional-positive-regard", "cognitive-restructuring", "active-listening", "free-association"],
+    hint: "Compare the therapist's words with Nell's.",
+    explanation: "The therapist puts Nell's feeling into words and asks whether that is right. Echoing, restating, and clarifying with empathy are the parts of active listening.",
+    feedback: [
+      "This is accepting a client completely, whatever she says or does. The reply shows a way of listening and checking understanding.",
+      "This would help Nell replace a thought with a more realistic one. The therapist isn't trying to change her view.",
+      "Correct: the therapist restates the feeling in Nell's words and checks that he understood it.",
+      "This would invite Nell to say whatever comes to mind. The therapist responds to one thing that she said."
+    ]
+  },
+  {
+    id: "q-group-therapy-1",
+    status: "draft",
+    term: "group-therapy",
+    ced: ["5.5.E"], groups: ["therapies"],
+    difficulty: 2,
+    stem: "Zahra has been seeing a therapist alone. She is sure that no one else her age has panic attacks. Her therapist suggests that she try group therapy. Which of the following is the group most likely to offer that her individual sessions can't?",
+    choices: [
+      "A trained therapist who guides the discussion",
+      "More of the therapist's attention for her own concerns",
+      "Greater privacy for the personal things that she says",
+      "A chance to hear how other clients cope with the same problem"
+    ],
+    answer: 3,
+    choiceRefs: ["psychotherapy", null, "confidentiality", "group-therapy"],
+    hint: "Think about her belief that she is the only one.",
+    explanation: "Zahra feels alone with her panic attacks. A group would let her meet people with the same problem, which a one-on-one session can't do.",
+    feedback: [
+      "Both kinds of therapy have a trained therapist, so this isn't something new.",
+      "In a group, the therapist's time is shared, so individual sessions offer more of this.",
+      "Other clients hear what is said in a group, so individual sessions offer more privacy.",
+      "Correct: in a group, she can learn that others share her problem and get support from them."
+    ]
+  },
+  // biological-treatments
+  {
+    id: "q-hypnosis-1",
+    status: "draft",
+    term: "hypnosis",
+    ced: ["5.5.F.1", "0.3"], groups: ["biological-treatments", "experimental-design"],
+    difficulty: 5,
+    stem: "Dr. Sundaram showed 80 adults a video of a robbery. A week later, half of them, chosen at random, were hypnotized before being asked what they saw. Average results:\nHypnosis: 30 details reported, 16 of them correct\nNo hypnosis: 22 details reported, 16 of them correct\nWhich conclusion is best supported?",
+    choices: [
+      "Hypnosis helped people recover memories that the other group had lost.",
+      "Hypnosis made people more careful about reporting only what they were sure of.",
+      "Hypnosis led people to report more but not to remember more accurately.",
+      "Hypnosis had no effect at all on what people reported."
+    ],
+    answer: 2,
+    choiceRefs: ["hypnosis", null, "hypnosis", null],
+    hint: "For each group, work out how many details were wrong.",
+    explanation: "The hypnotized group reported 8 more details, yet the number correct was the same. This fits other research: hypnosis can ease pain and anxiety, but it doesn't bring back accurate memories.",
+    feedback: [
+      "Recovered memories would mean more correct details, but both groups got 16 right.",
+      "More careful people would make fewer errors. The hypnosis group made 14, and the other group made 6.",
+      "Correct: both groups got 16 details right, so all 8 of the extra details reported under hypnosis were wrong.",
+      "The hypnosis group reported 8 more details, and more of its details were wrong (14 compared with 6)."
+    ]
+  },
+  {
+    id: "q-antidepressant-1",
+    status: "draft",
+    term: "antidepressant",
+    ced: ["5.5.G.1", "0.3"], groups: ["biological-treatments", "experimental-design"],
+    difficulty: 5,
+    stem: "In Dr. Rangel's experiment, adults with depression were randomly assigned to take an antidepressant or a placebo. The drug, which leaves more serotonin available in the brain, eased symptoms more than the placebo did. Dr. Rangel concludes that too little serotonin had caused the participants' depression. Which of the following best evaluates her conclusion?",
+    choices: [
+      "It follows from the results, because random assignment lets a study show cause and effect.",
+      "It goes beyond the results, which show that the drug helped, not what caused the depression.",
+      "It conflicts with the results, because an antidepressant works by blocking dopamine receptors.",
+      "It would follow from the results only if the placebo group had not improved at all."
+    ],
+    answer: 1,
+    choiceRefs: ["random-assignment", "antidepressant", "antipsychotic-medication", "placebo-effect"],
+    hint: "Separate what makes a problem better from what started it.",
+    explanation: "The experiment shows that the antidepressant eased symptoms. It didn't test what led to them, and depression can have biological, social, and cognitive sources.",
+    feedback: [
+      "Random assignment supports the claim that the drug eased symptoms. What caused the depression in the first place wasn't tested.",
+      "Correct: a treatment can ease a problem without reversing its cause, as a pain reliever does for a sprained ankle.",
+      "Blocking dopamine receptors is how antipsychotic medications often work. This antidepressant raised the availability of serotonin.",
+      "Even then, the study would show only that the drug works, not how the depression began."
+    ]
+  },
+  {
+    id: "q-antianxiety-drug-1",
+    status: "draft",
+    term: "antianxiety-drug",
+    ced: ["5.5.G.1", "0.3"], groups: ["biological-treatments", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Quan is testing a new drug that increases GABA activity. She expects it to work as an antianxiety drug. Volunteers are randomly assigned to take the drug or a placebo. Which dependent variable would best show whether she is right?",
+    choices: [
+      "How tense people feel while waiting to give a speech",
+      "How often people hear voices that aren't there",
+      "How often people move from mania to depression",
+      "How often people's lips and tongues move on their own"
+    ],
+    answer: 0,
+    choiceRefs: ["antianxiety-drug", "antipsychotic-medication", "lithium", "tardive-dyskinesia"],
+    hint: "Decide what should change if the drug does its job.",
+    explanation: "The dependent variable has to measure what the drug is meant to change. An antianxiety drug, which often increases GABA activity, should make people feel calmer under stress.",
+    feedback: [
+      "Correct: an antianxiety drug should lower nervousness in a stressful situation.",
+      "Easing hallucinations is the job of an antipsychotic medication, which often blocks dopamine receptors.",
+      "Steadying mood in bipolar disorders is the job of lithium.",
+      "These movements suggest tardive dyskinesia, a possible side effect of antipsychotic medications, not a sign of anxiety."
+    ]
+  },
+  {
+    id: "q-lithium-1",
+    status: "draft",
+    term: "lithium",
+    ced: ["5.5.G.1"], groups: ["biological-treatments"],
+    difficulty: 1,
+    stem: "Warren has a bipolar disorder. His periods of racing thoughts and reckless spending alternate with periods of deep sadness. His doctor prescribes a daily medication to steady his mood and prevent both extremes. Which medication is it most likely to be?",
+    choices: ["An antidepressant", "An antianxiety drug", "Lithium", "A stimulant"],
+    answer: 2,
+    choiceRefs: ["antidepressant", "antianxiety-drug", "lithium", "stimulant"],
+    hint: "The treatment has to work on the highs as well as the lows.",
+    explanation: "Warren's mood swings between mania and depression. Lithium is a mood-stabilizing medication often used to treat bipolar disorders.",
+    feedback: [
+      "This is used mainly for depression and some anxiety disorders. It wouldn't be expected to prevent Warren's periods of mania.",
+      "This reduces anxiety and agitation. Warren needs something that prevents both mania and depression.",
+      "Correct: lithium is a mood stabilizer used to treat bipolar disorders.",
+      "Stimulants increase neural activity. One wouldn't be expected to steady Warren's mood, and it could make his periods of mania worse."
+    ]
+  },
+  {
+    id: "q-antipsychotic-medication-1",
+    status: "draft",
+    term: "antipsychotic-medication",
+    ced: ["5.5.G.1", "0.2"], groups: ["biological-treatments", "research-methods"],
+    difficulty: 4,
+    stem: "Dr. Zavala is comparing six antipsychotic medications. She wants to know whether they quiet hallucinations by blocking dopamine receptors. Which result would best support that explanation?",
+    choices: [
+      "All six drugs quiet hallucinations more than a placebo does.",
+      "The drugs quiet hallucinations equally, however many receptors they block.",
+      "The more dopamine receptors a drug blocks, the more it quiets hallucinations.",
+      "The more a drug raises dopamine activity, the more it quiets hallucinations."
+    ],
+    answer: 2,
+    choiceRefs: ["antipsychotic-medication", null, "antipsychotic-medication", "dopamine-hypothesis"],
+    hint: "Showing that a drug works isn't the same as showing how it works.",
+    explanation: "Her explanation links relief to blocked dopamine receptors, so the two should rise together. Beating a placebo would show only that the medications help.",
+    feedback: [
+      "This would show that the drugs work, but not how. They might work in some other way.",
+      "If the amount of blocking made no difference, something else about the drugs would have to explain the relief.",
+      "Correct: if blocking the receptors is what helps, more blocking should bring more relief.",
+      "This is the opposite of her explanation. Blocking receptors lowers dopamine activity."
+    ]
+  },
+  {
+    id: "q-tardive-dyskinesia-1",
+    status: "draft",
+    term: "tardive-dyskinesia",
+    ced: ["5.5.G.1"], groups: ["biological-treatments"],
+    difficulty: 2,
+    stem: "Pamela has schizophrenia. For 12 years, a medication that blocks dopamine receptors has kept her from hearing voices. Lately, her lips smack and her tongue darts out, and she can't stop these movements even though they embarrass her. Which of the following best explains the movements?",
+    choices: ["Tardive dyskinesia", "Catatonia", "Compulsions", "Hallucinations"],
+    answer: 0,
+    choiceRefs: ["tardive-dyskinesia", "catatonia", "compulsions", "hallucinations"],
+    hint: "Consider what else a drug that affects dopamine might change over many years.",
+    explanation: "Pamela has taken an antipsychotic medication for years, and dopamine also helps control movement. Lip and tongue movements that she can't stop fit tardive dyskinesia.",
+    feedback: [
+      "Correct: involuntary face and tongue movements are a possible side effect of using antipsychotic medication for a long time.",
+      "Catatonia is a symptom of schizophrenia with stupor or excited, purposeless activity. Pamela's symptoms are under control, and only her face is affected.",
+      "A person performs compulsions to relieve the anxiety of an obsession. Pamela's movements happen on their own.",
+      "These are false perceptions, such as hearing voices. Pamela's problem is movement, and the voices are gone."
+    ]
+  },
+  {
+    id: "q-psychosurgery-1",
+    status: "draft",
+    term: "psychosurgery",
+    ced: ["5.5.G.2"], groups: ["biological-treatments"],
+    difficulty: 1,
+    stem: "Olivia's obsessive-compulsive disorder is so severe that she can't leave her room, and years of therapy and medication haven't helped. As a last resort, doctors destroy a tiny area of tissue deep in her brain. Which type of treatment has Olivia had?",
+    choices: ["Electroconvulsive therapy", "Psychosurgery", "Transcranial magnetic stimulation", "Psychotropic medication"],
+    answer: 1,
+    choiceRefs: ["electroconvulsive-therapy", "psychosurgery", "transcranial-magnetic-stimulation", "psychotropic-medication"],
+    hint: "Think about what was done to the brain tissue itself.",
+    explanation: "Doctors destroyed a small area of Olivia's brain to relieve her disorder. That is psychosurgery, which is rarely used today.",
+    feedback: [
+      "This sends a brief electric current through the brain to cause a short seizure. It doesn't destroy a chosen area of tissue.",
+      "Correct: brain tissue was deliberately destroyed to treat a psychological disorder.",
+      "This uses magnetic pulses from outside the head and leaves brain tissue in place.",
+      "Medication acts on neurotransmitters, and it had already been tried without success."
+    ]
+  },
+  {
+    id: "q-transcranial-magnetic-stimulation-1",
+    status: "draft",
+    term: "transcranial-magnetic-stimulation",
+    ced: ["5.5.G.2", "0.3"], groups: ["biological-treatments", "experimental-design"],
+    difficulty: 3,
+    stem: "Dr. Yazzie is testing transcranial magnetic stimulation for depression. Half of the participants, chosen at random, get the treatment. The rest sit under a coil that looks and clicks the same but sends nothing to the brain. What is the main reason for using the fake coil?",
+    choices: [
+      "To see whether magnetic pulses help more than an electric current does",
+      "To see whether the magnetic pulses help more than expecting to improve does",
+      "To keep the participants from having a seizure during the treatment",
+      "To let the participants' brains rest between the magnetic pulses"
+    ],
+    answer: 1,
+    choiceRefs: ["electroconvulsive-therapy", "transcranial-magnetic-stimulation", null, null],
+    hint: "The fake coil does the same job as a pill with no active ingredient.",
+    explanation: "The two groups have the same experience except for the pulses. Comparing them separates the effect of the magnetic pulses from the placebo effect.",
+    feedback: [
+      "That would require a group given electroconvulsive therapy. The fake coil sends nothing at all.",
+      "Correct: both groups expect to improve, so any extra improvement in the first group can be credited to the pulses.",
+      "The treatment isn't meant to cause a seizure; that is part of electroconvulsive therapy. The fake coil is for comparison.",
+      "Participants with the fake coil get no pulses at any time. They are a comparison group."
+    ]
+  },
+  {
+    id: "q-electroconvulsive-therapy-1",
+    status: "draft",
+    term: "electroconvulsive-therapy",
+    ced: ["5.5.G.2"], groups: ["biological-treatments"],
+    difficulty: 2,
+    stem: "Medication hasn't helped Mercy's grandmother, who has severe depression, so her doctor suggests electroconvulsive therapy. Mercy is alarmed because she has seen it used as a punishment in an old movie. Which reply would give Mercy the most accurate picture of the treatment today?",
+    choices: [
+      "\"She'll be asleep while a brief current causes a short seizure, and it often helps.\"",
+      "\"She'll be awake in a chair while a coil sends magnetic pulses through her scalp.\"",
+      "\"She'll have surgery that cuts connections in the front part of her brain.\"",
+      "\"She'll watch signals from her body on a screen and learn to control them.\""
+    ],
+    answer: 0,
+    choiceRefs: ["electroconvulsive-therapy", "transcranial-magnetic-stimulation", "lobotomy", "biofeedback"],
+    hint: "Sort the replies by what each one does to the brain or body.",
+    explanation: "Electroconvulsive therapy sends a brief current through the brain of an anesthetized patient. It is often used for severe depression that hasn't improved with medication.",
+    feedback: [
+      "Correct: patients are under anesthesia today, and the treatment helps many people with severe depression.",
+      "This describes transcranial magnetic stimulation, which uses magnetic pulses and doesn't put the patient to sleep.",
+      "This describes a lobotomy, which is rarely if ever performed today. Electroconvulsive therapy involves no surgery.",
+      "This describes biofeedback, which teaches people to control body functions such as heart rate."
+    ]
+  },
+  {
+    id: "q-lobotomy-1",
+    status: "draft",
+    term: "lobotomy",
+    ced: ["5.5.G.2", "0.2"], groups: ["biological-treatments", "research-methods"],
+    difficulty: 4,
+    stem: "In the 1940s, a surgeon reported that 8 of his 10 lobotomy patients had improved. He judged the results himself and counted patients as improved if they gave the hospital staff less trouble. Which of the following best explains why his measure could be misleading?",
+    choices: [
+      "Patients may have seemed calmer because the surgery raised their serotonin levels.",
+      "Patients may have seemed calmer because the surgery blocked their dopamine receptors.",
+      "Patients may have seemed calmer because they had lost their drive and emotion.",
+      "Patients may have seemed calmer because the surgery set off a short seizure."
+    ],
+    answer: 2,
+    choiceRefs: ["antidepressant", "antipsychotic-medication", "lobotomy", "electroconvulsive-therapy"],
+    hint: "Think about what the frontal lobes do, and how a patient might act without their full help.",
+    explanation: "Being less trouble to the staff isn't the same as recovering. Damage to frontal lobe connections often left patients passive, and his measure would count that harm as a success.",
+    feedback: [
+      "Making more serotonin available is how antidepressants often work. A lobotomy cut connections in the brain instead.",
+      "Blocking dopamine receptors is how antipsychotic medications often work. A lobotomy cut connections in the brain instead.",
+      "Correct: cutting connections to the frontal lobes could leave patients calm but listless, which isn't the same as well.",
+      "Causing a short seizure is part of electroconvulsive therapy, not of a lobotomy."
+    ]
   }
 ];
