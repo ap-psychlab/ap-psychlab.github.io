@@ -2,7 +2,7 @@
  * (CED 1.6.C.1: wavelength and amplitude, pitch and loudness; 1.6.B.4.i: cones and short, medium
  * and long wavelengths)
  *
- * Files: stage.js (the two looks, the canvas they are drawn on, the drawing pieces); pictures.js
+ * Files: stage.js (the three looks, the canvas they are drawn on, the drawing pieces); pictures.js
  * (the pictures, which the lesson and Explore both draw with); tone.js (the tones a sound wave is
  * heard as); shared/lesson-player.js and lesson-player.css (the lesson player every lesson
  * shares); lesson.js (the slides' words and the scenes); narration.js and assets/narration/ (the
@@ -21,10 +21,11 @@
  *   ?dev              Lesson: a slide jump menu and "Complete this Your turn"; window.__waves for scripted checks
  *                     (__waves.player.advance(ms) steps the lesson's clock by hand,
  *                     __waves.explore.advance(ms) Explore's)
- *   ?dev&look=ink|blue    open in a look without saving it
+ *   ?dev&look=ink|blue|board    open in a look without saving it
  * Nothing here is random (the air's molecules are placed from a fixed seed), so there is no ?seed.
  *
- * Saved on the device (APPSYCH_UI.store): waves.look, waves.pace (comfort settings, not in the
+ * Until a look is chosen in the settings, the page's light mode shows Ink and its dark mode Blackboard.
+ * Saved on the device (APPSYCH_UI.store): waves.look (once chosen), waves.pace (comfort settings, not in the
  * address) and waves.progress (the lesson: lesson-player.js). Explore isn't saved. Its Light | Sound switch isn't in the
  * address either.
  */
@@ -43,7 +44,10 @@
     } catch (e) { /* file:// may refuse */ }
   }
   const LOOKS = W.looks(), isLook = id => LOOKS.some(l => l.id === id);
-  let look = DEV && isLook(params.get('look')) ? params.get('look') : isLook(UI.store.get('waves.look', 'ink')) ? UI.store.get('waves.look', 'ink') : 'ink';
+  const themeLook = () => UI.theme.get() === 'dark' ? 'board' : 'ink';
+  // The look the student chose (or a test's), which light and dark mode don't change; null until then
+  let chosen = [DEV && params.get('look'), UI.store.get('waves.look', null)].filter(isLook)[0] || null;
+  let look = chosen || themeLook();
   // The most height a wide stage may take, so the picture and its legend fit the window
   const maxHeight = () => window.innerHeight - 236;
   const reduced = () => UI.motion.reduced();
@@ -190,9 +194,11 @@
   $('lookList').addEventListener('click', function (e) {
     const b = e.target.closest('[data-look]');
     if (!b) return;
-    setLook(b.getAttribute('data-look'));
-    UI.store.set('waves.look', look);
+    chosen = b.getAttribute('data-look');
+    setLook(chosen);
+    UI.store.set('waves.look', chosen);
   });
+  UI.theme.onChange(function () { if (!chosen && themeLook() !== look) setLook(themeLook()); });
   function setPace(x) {
     player.setPace(x);
     each('[data-pace]', b => b.setAttribute('aria-pressed', String(+b.getAttribute('data-pace') === x)));

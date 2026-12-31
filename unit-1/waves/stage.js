@@ -1,4 +1,4 @@
-/* Waves — the two looks, the canvas they are drawn on and the drawing pieces: window.APPSYCH_WAVES
+/* Waves — the three looks, the canvas they are drawn on and the drawing pieces: window.APPSYCH_WAVES
  * (pictures.js adds the pictures the lesson and Explore are made of; lesson.js the lesson)
  *
  *
@@ -9,8 +9,12 @@
  *          the paper, so inks darken where they overlap and a white halo under a label is paper.
  *   blue   Blueprint: a white line on deep blue with a faint drafting grid; the wash is hatching.
  *          It is drawn straight onto the sheet (no layer).
- * They differ only in their palette (style.css: one --wv-ink-… or --wv-blue-… variable per name
- * in COLORS, read into L.<name> as [r, g, b]) and in mode, fill, night and tint.
+ *   board  Blackboard: colored chalk on black slate that has been wiped; the wash is the side of
+ *          the chalk. The drawing is made on its own layer, which the slate's grain wears away
+ *          (chalkOn). The grain stays with the slate, so a moving wave slides over it. The words
+ *          are written over the chalk, clean.
+ * They differ only in their palette (style.css: one --wv-<look>-… variable per name in COLORS,
+ * read into L.<name> as [r, g, b]) and in mode, fill, night, tint and solid (shapes with no pen outline).
  * Colors by meaning, the same in every step: spot marks a wavelength, sun marks an amplitude (and
  * is the light); each mark also has its word beside it. A light wave is drawn in the color it
  * looks; any other wave is the pen line.
@@ -59,6 +63,7 @@
   function wave(x0, x1, ym, A, lam, ph) { const pts = []; for (let x = x0; x <= x1; x += 1.5) pts.push([x, ym - A * Math.cos(TAU * ((x - x0) / lam - ph))]); return pts; }
 
   /* ---------- The looks ---------- */
+  const DUST_A = .034;          // how strong the dust on the blackboard is
   const COLORS = ['paper', 'line', 'wash', 'spot', 'sun', 'dark', 'text', 'muted', 'halo', 'white'];
   const diag = G => Math.hypot(G.W, G.H);
   const DEFS = [
@@ -79,8 +84,41 @@
         g.addColorStop(0, css(this.glow, .22)); g.addColorStop(1, css(this.shade, .3)); c.fillStyle = g; c.fillRect(0, 0, G.W, G.H);
         for (let x = 0; x <= G.W; x += 20) { c.fillStyle = css(this.grid, x % 100 ? .045 : .11); c.fillRect(x - .5, 0, 1, G.H); }
         for (let y = 10; y <= G.H; y += 20) { c.fillStyle = css(this.grid, (y - 10) % 100 ? .045 : .11); c.fillRect(0, y - .5, G.W, 1); }
+      } },
+    { id: 'board', name: 'Blackboard', mode: 'chalk', fill: 'smear', night: true, solid: true, extra: ['dust'],
+      tint: c => mix(c, [255, 255, 255], .2),
+      paintBg: function (c, G) {
+        c.fillStyle = css(this.paper); c.fillRect(0, 0, G.W, G.H);
+        c.imageSmoothingQuality = 'high'; c.drawImage(dust(this.dust, G.H / G.W), 0, 0, G.W, G.H);
+        const d = diag(G), g = c.createRadialGradient(G.W / 2, G.H * .42, d * .22, G.W / 2, G.H / 2, d * .6);
+        g.addColorStop(0, css([0, 0, 0], 0)); g.addColorStop(1, css([0, 0, 0], .32)); c.fillStyle = g; c.fillRect(0, 0, G.W, G.H);
       } }
   ];
+  // Smooth noise, 0 to 1, that repeats every n cells
+  function cells(n, seed) {
+    const R = rng(seed), g = new Float32Array(n * n);
+    for (let i = 0; i < n * n; i++) g[i] = R();
+    return function (x, y) {
+      x = ((x % n) + n) % n; y = ((y % n) + n) % n;
+      const a = x | 0, b = y | 0, u = ease(x - a), v = ease(y - b), a1 = (a + 1) % n, b1 = (b + 1) % n;
+      return lerp(lerp(g[b * n + a], g[b * n + a1], u), lerp(g[b1 * n + a], g[b1 * n + a1], u), v);
+    };
+  }
+  const step = (a, b, x) => ease((x - a) / (b - a));
+  // Blackboard: the dust left on the slate, in faint uneven patches (kept for each shape of stage)
+  const DUST = {};
+  function dust(col, tall) {
+    const w = 500, h = Math.round(w * tall), key = css(col) + h;
+    if (DUST[key]) return DUST[key];
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const x = cv.getContext('2d'), D = x.createImageData(w, h), nz = cells(256, 23);
+    const layers = (px, py, n) => { let t = 0, a = .5, m = 0; for (let q = 0; q < n; q++) { t += a * nz(px, py); m += a; px = px * 2.03 + 17.3; py = py * 2.03 + 9.1; a *= .68; } return t / m; };
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const big = layers(i / 75, j / 57, 6), mid = layers(i / 26 + 60, j / 21 + 20, 5);
+      D.data.set([col[0], col[1], col[2], 255 * DUST_A * (.2 + .42 * step(.4, .64, big) + .5 * step(.42, .64, mid)) * (.74 + .52 * nz(i * 1.3, j * 1.3))], (j * w + i) * 4);
+    }
+    x.putImageData(D, 0, 0); return DUST[key] = cv;
+  }
   function readLook(def) {
     const st = getComputedStyle(document.documentElement), L = Object.assign({}, def);
     COLORS.concat(def.extra).forEach(function (k) { const v = st.getPropertyValue('--wv-' + def.id + '-' + k).trim(); L[k] = /^#[0-9a-f]{6}$/i.test(v) ? hex(v) : [128, 128, 128]; });
@@ -94,7 +132,8 @@
     const ink = document.createElement('canvas'), ic = ink.getContext('2d');
     const tmp = document.createElement('canvas'), tc = tmp.getContext('2d');
     const later = [];         // what over() holds back until the ink is on the paper
-    let L = readLook(DEFS[0]), G = null, bgc = null, gid = 0, hatch = null;
+    const rim = document.createElement('canvas'), rc = rim.getContext('2d');
+    let L = readLook(DEFS[0]), G = null, bgc = null, gid = 0, hatch = null, smear = null, grain = null;
 
     // A paint is a color [r, g, b], or { color, x0, x1, f0, f1 }: the color fading in over f0 units
     // from x0 and out over f1 units before x1. The ends of a moving wave fade.
@@ -106,26 +145,33 @@
       g.addColorStop(Math.max(.5, 1 - (p.f1 || 0) / w), css(p.color)); g.addColorStop(1, css(p.color, p.f1 ? 0 : 1));
       return g;
     }
+    function words(c, str, x, y, t) {
+      t = t || {};
+      const a = t.a == null ? 1 : t.a; if (a <= 0) return;
+      const size = Math.max(t.size || 19, MIN_PX / G.css);
+      c.save(); c.globalAlpha *= a;
+      c.font = (t.w || 700) + ' ' + size.toFixed(1) + 'px Lato, system-ui, sans-serif'; c.textAlign = t.align || 'center'; c.textBaseline = t.base || 'middle';
+      if (t.keep !== false) {
+        const w = c.measureText(str).width, left = c.textAlign === 'center' ? x - w / 2 : c.textAlign === 'right' ? x - w : x;
+        if (left < 6) x += 6 - left; else if (left + w > G.W - 6) x -= left + w - (G.W - 6);
+      }
+      if (t.halo !== false) { c.lineJoin = 'round'; c.lineWidth = t.hw || 7; c.strokeStyle = css(L.halo); c.strokeText(str, x, y); }
+      c.fillStyle = css(t.color || L.text); c.fillText(str, x, y); c.restore();
+    }
     const K = {
       L: L, G: null,
-      // Draws fn(c) as it is, on top of the inks: on a multiplied layer white is the paper, here it is white
+      // Draws fn(c) as it is, on top of the inks: on a multiplied layer white is the paper, here it is white. On
+      // the blackboard it goes on the slate under the chalk, so a faint shape stays even
       over: function (c, fn) {
-        if (L.mode === 'source-over') { fn(c); return; }
+        if (L.mode === 'chalk') { ctx.save(); ctx.setTransform(c.getTransform()); ctx.globalAlpha = c.globalAlpha; fn(ctx); ctx.restore(); return; }
+        if (L.mode !== 'multiply') { fn(c); return; }
         later.push({ m: c.getTransform(), a: c.globalAlpha, fn: fn });
       },
-      // A label, with a halo so it reads on top of the lines it sits near
+      // A label, with a halo so it reads on top of the lines it sits near. On the blackboard it is held
+      // back until the chalk is on
       text: function (c, str, x, y, t) {
-        t = t || {};
-        const a = t.a == null ? 1 : t.a; if (a <= 0) return;
-        const size = Math.max(t.size || 19, MIN_PX / G.css);
-        c.save(); c.globalAlpha *= a;
-        c.font = (t.w || 700) + ' ' + size.toFixed(1) + 'px Lato, system-ui, sans-serif'; c.textAlign = t.align || 'center'; c.textBaseline = t.base || 'middle';
-        if (t.keep !== false) {
-          const w = c.measureText(str).width, left = c.textAlign === 'center' ? x - w / 2 : c.textAlign === 'right' ? x - w : x;
-          if (left < 6) x += 6 - left; else if (left + w > G.W - 6) x -= left + w - (G.W - 6);
-        }
-        if (t.halo !== false) { c.lineJoin = 'round'; c.lineWidth = t.hw || 7; c.strokeStyle = css(L.halo); c.strokeText(str, x, y); }
-        c.fillStyle = css(t.color || L.text); c.fillText(str, x, y); c.restore();
+        if (L.mode === 'chalk') { later.push({ m: c.getTransform(), a: c.globalAlpha, fn: k => words(k, str, x, y, t) }); return; }
+        words(c, str, x, y, t);
       },
       // The size a label will be drawn at (stage units), for laying things out around it
       size: s => Math.max(s || 19, MIN_PX / G.css),
@@ -137,13 +183,13 @@
         if (pts.length < 2) return; t = t || {};
         const w = t.w || 5, a = t.a == null ? 1 : t.a; if (a <= 0) return;
         c.save(); c.globalAlpha *= a; c.lineCap = t.cap || (t.paint ? 'butt' : 'round'); c.lineJoin = 'round'; c.setLineDash(t.dash || []); trace(c, pts);
-        if (t.halo) { c.strokeStyle = css(L.halo); c.lineWidth = w + 7; c.stroke(); }
+        if (t.halo) { c.save(); if (L.mode === 'chalk') c.globalCompositeOperation = 'destination-out'; c.strokeStyle = css(L.halo); c.lineWidth = w + 7; c.stroke(); c.restore(); }
         if (L.mode === 'multiply') c.globalCompositeOperation = 'multiply';     // inks darken where they overlap
         c.strokeStyle = style(c, t.paint || t.color || L.line); c.lineWidth = w; c.stroke(); c.restore();
       },
       // The area between a wave and its midline, drawn as a mask just large enough for the wave
       // (Ink: a wash with more pigment toward the wave and a darker edge where it dried;
-      // Blueprint: drafting lines), then given its paint
+      // Blueprint: drafting lines; Blackboard: the side of the chalk, under everything else), then given its paint
       fillWave: function (c, pts, ym, paint, amp) {
         if (pts.length < 2 || amp < .5) return;
         const s = G.scale, ox = Math.floor((pts[0][0] - 3) * s), oy = Math.floor((ym - amp - 4) * s);
@@ -160,11 +206,17 @@
             [-24, 0, 24].forEach(function (d) { x.moveTo(d - 2, 26); x.lineTo(d + 26, -2); }); x.stroke();
           }
           const p = tc.createPattern(hatch, 'repeat'); if (p.setTransform) p.setTransform(new DOMMatrix().scale(.5)); tc.fillStyle = p; tc.fill();
+        } else if (L.fill === 'smear') {
+          const p = tc.createPattern(smearTile(), 'repeat'); if (p.setTransform) p.setTransform(new DOMMatrix().scale(10.5 / 84)); tc.fillStyle = p; tc.fill();
         } else {
           const g = tc.createLinearGradient(0, ym - amp, 0, ym + amp); g.addColorStop(0, 'rgba(255,255,255,.42)'); g.addColorStop(.5, 'rgba(255,255,255,.14)'); g.addColorStop(1, 'rgba(255,255,255,.42)');
           tc.fillStyle = g; tc.fill(); tc.lineJoin = 'round'; tc.lineWidth = 2.5; tc.strokeStyle = 'rgba(255,255,255,.3)'; tc.stroke();
         }
         tc.globalCompositeOperation = 'source-in'; tc.fillStyle = style(tc, paint); tc.fillRect(ox / s, oy / s, pw / s + 1, ph / s + 1);
+        if (L.mode === 'chalk') {
+          tc.setTransform(1, 0, 0, 1, -ox, -oy); wear(tc, tiles().fill, ox, oy, pw, ph);
+          ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = c.globalAlpha; ctx.drawImage(tmp, 0, 0, pw, ph, ox, oy, pw, ph); ctx.restore(); return;
+        }
         c.save(); c.setTransform(1, 0, 0, 1, 0, 0); if (L.mode === 'multiply') c.globalCompositeOperation = 'multiply';
         c.drawImage(tmp, 0, 0, pw, ph, ox, oy, pw, ph); c.restore();
       },
@@ -181,6 +233,7 @@
             c.save(); c.globalAlpha *= p.a; c.lineCap = c.lineJoin = 'round'; c.beginPath();
             parts.forEach(function (q) { if (q.a === p.a) q.pts.forEach(function (pt, i) { c[i ? 'lineTo' : 'moveTo'](pt[0], pt[1]); }); });
             if (!wide && L.mode === 'multiply') c.globalCompositeOperation = 'multiply';
+            if (wide && L.mode === 'chalk') c.globalCompositeOperation = 'destination-out';      // rubbed out: the slate shows
             c.strokeStyle = css(wide ? L.halo : col); c.lineWidth = w + wide; c.stroke(); c.restore();
           });
         });
@@ -210,6 +263,39 @@
         K.line(c, sub(all, 0, all.len * k), { w: 8 * s, color: L.night ? L.paper : L.text });
       }
     };
+    // Blackboard: the slate's grain, one tile for each use, at the canvas's own pixels. line and fill
+    // take chalk away; edge is where the chalk has caught just outside a shape
+    function tiles() {
+      if (grain && grain.s === G.scale) return grain;
+      const n = Math.max(64, Math.round(256 / Math.max(1, G.scale))), px = Math.round(n * 1.15 * G.scale), A = cells(n, 11), B = cells(n, 31), low = cells(Math.max(8, Math.round(n / 5)), 41), k = n / px, kl = Math.max(8, Math.round(n / 5)) / px;
+      const tile = function (f) {
+        const t = document.createElement('canvas'); t.width = t.height = px;
+        const x = t.getContext('2d'), D = x.createImageData(px, px);
+        for (let j = 0; j < px; j++) for (let i = 0; i < px; i++) D.data[(j * px + i) * 4 + 3] = 255 * f(A(i * k, j * k), B(i * k, j * k), low(i * kl, j * kl));
+        x.putImageData(D, 0, 0); return x.createPattern(t, 'repeat');
+      };
+      return grain = { s: G.scale, line: tile((a, b, m) => .17 * (1 - a) + .08 * (1 - m)), edge: tile((a, b) => step(.44, .62, b)), fill: tile((a, b, m) => .55 * step(.35, .75, a) * (.5 + .5 * m)) };
+    }
+    function wear(k, p, x, y, w, h, op) { k.save(); k.globalAlpha = 1; k.globalCompositeOperation = op || 'destination-out'; k.fillStyle = p; k.fillRect(x, y, w, h); k.restore(); }
+    function smearTile() {
+      if (smear) return smear;
+      smear = document.createElement('canvas'); smear.width = 84; smear.height = 153;
+      const x = smear.getContext('2d'); x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = 52; x.beginPath();
+      [-84, 0, 84, 168].forEach(function (d) { x.moveTo(d - 84, 306); x.lineTo(d + 84, 0); x.lineTo(d + 168, -153); }); x.stroke();
+      return smear;
+    }
+    // Lays the drawing on the slate as chalk: a rough edge just outside each shape, then the shape with
+    // the grain showing through it
+    function chalkOn() {
+      const w = ink.width, h = ink.height, r = 1.25 * G.scale, t = tiles();
+      if (rim.width !== w || rim.height !== h) { rim.width = w; rim.height = h; }
+      rc.setTransform(1, 0, 0, 1, 0, 0); rc.globalAlpha = .55; rc.globalCompositeOperation = 'copy';
+      [[0, -r], [.87 * r, .5 * r], [-.87 * r, .5 * r]].forEach(function (d) { rc.drawImage(ink, d[0], d[1]); rc.globalCompositeOperation = 'source-over'; });
+      wear(rc, t.edge, 0, 0, w, h, 'destination-in');
+      rc.globalAlpha = 1; rc.drawImage(ink, 0, 0);
+      wear(rc, t.line, 0, 0, w, h);
+      ctx.drawImage(rim, 0, 0);
+    }
     function fit() {
       const wrapW = o.wrap.clientWidth || 600, narrow = wrapW < (o.narrowBelow || 560), lay = narrow ? o.layouts.narrow : o.layouts.wide;
       let w = wrapW;
@@ -230,7 +316,8 @@
       if (L.mode === 'source-over') { ctx.setTransform(G.scale, 0, 0, G.scale, 0, 0); ctx.save(); fn(ctx, K); ctx.restore(); return; }
       ic.setTransform(1, 0, 0, 1, 0, 0); ic.clearRect(0, 0, ink.width, ink.height);
       ic.setTransform(G.scale, 0, 0, G.scale, 0, 0); ic.save(); fn(ic, K); ic.restore();
-      ctx.globalCompositeOperation = L.mode; ctx.drawImage(ink, 0, 0); ctx.globalCompositeOperation = 'source-over';
+      if (L.mode === 'chalk') { ctx.setTransform(1, 0, 0, 1, 0, 0); chalkOn(); }
+      else { ctx.globalCompositeOperation = L.mode; ctx.drawImage(ink, 0, 0); ctx.globalCompositeOperation = 'source-over'; }
       later.splice(0).forEach(function (o) { ctx.save(); ctx.setTransform(o.m); ctx.globalAlpha = o.a; o.fn(ctx); ctx.restore(); });
     }
     return {

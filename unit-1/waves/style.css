@@ -1,15 +1,15 @@
 /* Waves — styles for this interactive (theme comes from ../../shared/theme.css; the lesson
    player's own styles are in ../../shared/lesson-player.css). The stage's art is drawn on a
-   canvas in one of two looks, each with its own art palette below (read by stage.js); the page
+   canvas in one of three looks, each with its own art palette below (read by stage.js); the page
    around the stage uses theme.css's tokens, never these. */
 
 :root {
-  /* the lesson's start button, over the stage (lesson-player.css): one pair that reads over both looks */
+  /* the lesson's start button, over the stage (lesson-player.css): one pair that reads over every look */
   --ls-scrim: rgba(20, 22, 36, .76);
   --ls-on-scrim: #F6EEDC;
 
   /* art palette: Ink (a black pen line and poster inks on paper; the default). Each name is the
-     same in both looks; stage.js lists what each is for. */
+     same in every look; stage.js lists what each is for. */
   --wv-ink-paper: #F1E6D0;
   --wv-ink-grain: #503214;      /* the paper's speckle, very faint */
   --wv-ink-vignette: #78501E;   /* darkens the paper toward its corners */
@@ -37,6 +37,19 @@
   --wv-blue-muted: #B4C6E0;
   --wv-blue-halo: #183A6C;
   --wv-blue-white: #EAF1FA;
+
+  /* art palette: Blackboard (colored chalk on black slate) */
+  --wv-board-paper: #17171A;
+  --wv-board-dust: #E2E4EC;      /* old chalk left on the slate, very faint */
+  --wv-board-line: #F3F0E8;
+  --wv-board-wash: #C9CDD8;      /* drawn with the side of the chalk */
+  --wv-board-spot: #FF8676;
+  --wv-board-sun: #FFCB5A;
+  --wv-board-dark: #2A2628;
+  --wv-board-text: #F7F5EE;
+  --wv-board-muted: #BCBCC5;
+  --wv-board-halo: #1A1A1D;
+  --wv-board-white: #F6F3EC;
 }
 
 /* ---------- Settings popover ---------- */

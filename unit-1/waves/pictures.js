@@ -118,7 +118,7 @@
       const a = i / 16 * TAU, r0 = r + 14, r1 = r0 + 6 + 34 * b * r / 76;
       K.line(c, [[x + Math.cos(a) * r0, y + Math.sin(a) * r0], [x + Math.cos(a) * r1, y + Math.sin(a) * r1]], { w: 5, color: lit });
     }
-    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = css(lit); c.fill(); c.lineWidth = 4; c.strokeStyle = css(L.line); c.stroke();
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = css(lit); c.fill(); if (!L.solid) { c.lineWidth = 4; c.strokeStyle = css(L.line); c.stroke(); }
   }
   // The eye the light reaches: its iris shows the color and brightness it sees
   function eye(c, K, x, y, k, rgb, b, a) {
@@ -126,9 +126,9 @@
     const L = K.L, lit = mix(L.dark, L.tint(rgb), .06 + .94 * b), w = 100, h = 96;
     const lids = function () { c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(0, -h, w, 0); c.quadraticCurveTo(0, h, -w, 0); c.closePath(); };
     c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(k, k);
-    lids(); c.fillStyle = css(L.white, L.night ? .16 : 1); c.fill();
+    lids(); c.fillStyle = css(L.white, L.night && !L.solid ? .16 : 1); c.fill();
     c.save(); lids(); c.clip();
-    c.beginPath(); c.arc(0, 0, 46, 0, TAU); c.fillStyle = css(lit); c.fill(); c.lineWidth = 4; c.strokeStyle = css(L.line); c.stroke();
+    c.beginPath(); c.arc(0, 0, 46, 0, TAU); c.fillStyle = css(lit); c.fill(); if (!L.solid) { c.lineWidth = 4; c.strokeStyle = css(L.line); c.stroke(); }
     c.beginPath(); c.arc(0, 0, 17, 0, TAU); c.fillStyle = css(L.dark); c.fill();
     c.beginPath(); c.arc(-15, -16, 6.5, 0, TAU); c.fillStyle = css(L.white, .92); c.fill();
     c.restore();
@@ -271,7 +271,7 @@
         const x = at(cn.at), r = coneResp(st.nm, cn) * lit;
         c.save(); c.globalAlpha *= ca; c.translate(x, C.y); c.scale(C.k, C.k);
         if (r > .01) { c.save(); c.globalAlpha *= r; K.over(c, function (k) { k.drawImage(outline(k, L), -30, -56, 60, 100); }); c.restore(); }      // it responds
-        cone(c); c.lineJoin = 'round'; c.fillStyle = css(L.tint(wl2rgb(cn.at))); c.fill(); c.lineWidth = 3.5; c.strokeStyle = css(L.dark); c.stroke(); c.restore();
+        cone(c); c.lineJoin = 'round'; c.fillStyle = css(L.tint(wl2rgb(cn.at))); c.fill(); if (!L.solid) { c.lineWidth = 3.5; c.strokeStyle = css(L.dark); c.stroke(); } c.restore();
         K.text(c, cn.name, x, C.y + 26 * C.k + 27, { a: ca, size: 19 });
       });
       K.text(c, 'The three kinds of cones', (at(CONES[0].at) + at(CONES[2].at)) / 2, C.cap, { a: ca, size: 18, color: L.muted });
