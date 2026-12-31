@@ -44,7 +44,6 @@ var config={
     CRANK_SPEED:200, CRANK_TAU:.25, BLOW_SPEED:150,  /* deg/s while turned; spin-up time constant; fan blows above this */
     PLANK:{rest:9,loaded:14,pressed:-14,speed:60},   /* see-saw angles (deg) and tilt speed (deg/s) */
     AUTO_RESET:600,            /* a finished run resets itself after this long */
-    FAN2:false,   /* the second (upper) fan: off; true turns it on */
     WEB:{ON:true,HOLD:3,Y:268},   /* a spider web catches the rising balloon at balloon-base height Y for HOLD seconds, then snaps */
     CLOCK:{BLOW:3.6,WAKE:1.3,FALL:.5,TIP:.8,X:590,Y:280,LAND:301}   /* the fan blows the balloon at a steady speed to the pop point X,Y (BLOW; Y = knot). The clock wakes WAKE s before the balloon gets there and the cuckoo pops out to pin it as it arrives. Then the bucket drops onto the ramp (FALL; LAND = knot height on the ramp) and tips (TIP). */
   },

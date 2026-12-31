@@ -60,7 +60,7 @@ function applyGears(){
     a=(i%2?-1:1)*gA*GN[0]/GN[i];
     var t='translate('+GX[i].toFixed(1)+' '+GY[i].toFixed(1)+') rotate('+a+')';
     if(i===0)$('#crk').setAttribute('transform',t);else GE[i].setAttribute('transform',t);
-    if(i===GL-1){$('#fan').setAttribute('transform','translate('+GX[i].toFixed(1)+' '+GY[i].toFixed(1)+')');FDP.forEach(function(e){var k=+e.getAttribute('data-k');e.setAttribute('transform','translate('+(3.5*k)+' '+(-5.5*k)+') rotate('+a+')')});$('#fan2').setAttribute('transform','translate(392 112) scale(.85) rotate('+a+')')}
+    if(i===GL-1){$('#fan').setAttribute('transform','translate('+GX[i].toFixed(1)+' '+GY[i].toFixed(1)+')');FDP.forEach(function(e){var k=+e.getAttribute('data-k');e.setAttribute('transform','translate('+(3.5*k)+' '+(-5.5*k)+') rotate('+a+')')})}
   }
 }
 function setSpring(x){
@@ -208,8 +208,7 @@ function reset(keep){
   ['#paw1','#paw2','#paw3','#whap','#fx'].forEach(function(s){$(s).setAttribute('opacity',0)});
   $('#conf').innerHTML='';cannon.reset();door.reset();clock.reset();web.reset();
   if(!keep)rows.forEach(function(r){r.res.textContent=''});
-  $('#wind').style.opacity=0;$('#wind2').style.opacity=0;windOn=0;
-  ['#belt','#fan2','#wind2'].forEach(function(q){$(q).style.display=MC.FAN2?'':'none'});
+  $('#wind').style.opacity=0;windOn=0;
   syncCat();if(M.padOn){M.gateP=1;setGate(1)}
   say('');
   phase('reset');
@@ -475,12 +474,10 @@ async function stepBalloon(n){
   if(out==='away'){bad(460,40);failAt(2,'Nobody turned the crank, so the fan never started. The balloon floats away.');return false}
   var y0=B.yb,x0=B.x,woke=false;
   say('The fan blows the balloon toward the cuckoo clock…');
-  /* a balloon that has risen above the lower fan's wind (centre higher than y 205) is pushed along a straight slope by the upper fan; one still level with the lower fan is pushed across by it */
-  var high=MC.FAN2&&y0-B.r<205;
   /* steady drift. It eases in over the first 20 % (the wind picks it up), then moves at a constant speed and is still moving when the pin hits */
   await tw(CK.BLOW,function(p,q){
     var e=q<.2?q*q/.36:(q-.1)/.9;B.x=lerp(x0,CK.X,e);
-    B.yb=high?lerp(y0,CK.Y,e):lerp(y0,CK.Y,E.o(Math.min(1,q*1.5)))-Math.sin(q*Math.PI)*6;rb();
+    B.yb=lerp(y0,CK.Y,E.o(Math.min(1,q*1.5)))-Math.sin(q*Math.PI)*6;rb();
     var t=CK.BLOW*(1-q);
     if(!woke&&t<=CK.WAKE){woke=true;say('The cuckoo clock whirs awake as the balloon drifts closer…');phase('clock')}
     clock.wake(t);
@@ -568,7 +565,7 @@ function tick(dt){
   var ct=M.crankOn?MC.CRANK_SPEED:0;
   crank+=(ct-crank)*(1-Math.exp(-dt/MC.CRANK_TAU));if(!ct&&crank<2)crank=0;
   if(crank>0){gA+=crank*dt;applyGears()}
-  var w=crank>MC.BLOW_SPEED?1:0;if(w!==windOn){windOn=w;$('#wind').style.opacity=w;$('#wind2').style.opacity=w}
+  var w=crank>MC.BLOW_SPEED?1:0;if(w!==windOn){windOn=w;$('#wind').style.opacity=w}
   if(M.state==='done'&&now()-M.doneAt>MC.AUTO_RESET)reset(true);
 }
 function info(){
