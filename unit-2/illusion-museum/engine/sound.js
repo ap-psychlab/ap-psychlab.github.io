@@ -10,7 +10,7 @@
    ground (ROOM soft, and the second place); the dial's stone turning, while day and night change and she is near it; and sfx(name),
    which other parts and exhibits (ctx.sfx) call: "fox" (it starts to speak), "ring" (a bell struck twice, off to one side; n, from −1, the left, to 1: the
    shell game), "shard" (one is taken, or a puzzle's token is found), "notch" (one lands in the
-   moon circle, or a token is put in its place; n, how many are in).
+   moon circle, or a token is put in its place; n, how many are in), "bump" (she walks into something solid that didn't look it).
    FOR EXHIBITS (sctx.sound, E.ear): an exhibit's own sounds go straight out, past the museum's echo and its limiter, so what is
    heard is what the exhibit made. They fade and stop with everything else. While an exhibit you listen to is open (EXHIBIT
    listen) the hall is silent.
@@ -39,6 +39,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
   var NOW_AND_THEN = { bird: [2.5, 8], owl: [14, 34] };      // seconds from one to the next
   var DIAL = { near: 3, far: 16 };                           // m from the dial: its stone is at its loudest, and not heard at all
   var FALL = { v: 0.075, near: 3, far: 15, inside: 0.5 };   // falling water: how loud it is, m from it where it's loudest and where it's gone, and its share while an exhibit is open
+  var KNOCK = 0.17;                                         // how loud a bump is
   var TAU = Math.PI * 2;
 
   /* ---------- The sounds, on any audio context (scripted checks render them on an offline one) ---------- */
@@ -137,7 +138,12 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
       fox: function (t) { K.bell(t, 1174.7, 0.7, 0.7, -0.1); K.bell(t + 0.11, 1760, 0.9, 0.6, 0.1); },
       shard: function (t) { [659.3, 987.8, 1318.5, 1661.2, 1975.5].forEach(function (f, i) { K.bell(t + i * 0.085, f, 1.1 + i * 0.12, 1 - i * 0.1, (i - 2) * 0.2); }); },
       ring: function (t, side) { [0, 0.42].forEach(function (s) { K.bell(t + s, 880, 0.8, 1, side); K.bell(t + s, 1108.7, 0.6, 0.5, side); }); },
-      notch: function (t, n) { K.bell(t, 523.3 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.max(0, Math.min(8, (n || 1) - 1))] / 12), 0.9, 0.8); }
+      notch: function (t, n) { K.bell(t, 523.3 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.max(0, Math.min(8, (n || 1) - 1))] / 12), 0.9, 0.8); },
+      bump: function (t) {   // a soft, hollow knock: a low note that drops, and a padded thump under it
+        var g = shape(t, 0.004, 0.01, 0.2, KNOCK, K.dry);
+        tone(t, 210, 0.22, g).frequency.exponentialRampToValueAtTime(105, t + 0.12);
+        puff(t, 0.09, filter('lowpass', 320, 0.7, shape(t, 0.003, 0.004, 0.08, KNOCK * 0.9, K.dry)));
+      }
     };
     return K;
   }

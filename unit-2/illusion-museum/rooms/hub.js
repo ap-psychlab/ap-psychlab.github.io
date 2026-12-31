@@ -24,6 +24,7 @@
    stair's. They have no collision shapes: only the vines come lower than the top of an opening, and those keep flat to the wall and
    clear of the way through. All but the glass are part of meshes the rotunda has anyway (its stone, and the leaves of the vines on the
    broken edge, colored one by one); the glass and the colors on the floor are one mesh more, unlit, dimmed at night by ctx.time.
+   The north-north-west niche is painted (exhibits/painted-hallway.js, which takes R, DRUM_T and NICHE from here: keep them in step).
    Pitfalls: the signs' random numbers are their own (garlandLeaves()). seal() draws 20 random numbers, so an opening whose room exists draws 20 too (or each
    new room would move the ruins: broken columns, the dome's edge, rubble, grass). The ground is a
    220 m shape with a hole for each room's below polygons, drawn in (x, −z) because the shape is

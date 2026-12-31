@@ -421,6 +421,31 @@
     if (text) $('loadText').textContent = text;
   }
 
+  /* A scene drawn once into a texture (ctx.still). It's drawn into a render target, read back and made an ordinary texture,
+     and the target is freed. The renderer is left as it was found: its target (and so the canvas's own viewport and scissor),
+     whether the shadow map draws itself, and its counts */
+  function still(sc, cam, w, h) {
+    var size = Math.min(1, renderer.capabilities.maxTextureSize / Math.max(w, h));
+    w = Math.round(w * size); h = Math.round(h * size);
+    var target = new THREE.WebGLRenderTarget(w, h, { samples: 4, colorSpace: THREE.SRGBColorSpace });
+    var was = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate, data = new Uint8Array(w * h * 4);
+    renderer.shadowMap.autoUpdate = false;
+    renderer.setRenderTarget(target);
+    renderer.render(sc, cam);
+    renderer.readRenderTargetPixels(target, 0, 0, w, h, data);
+    renderer.setRenderTarget(was);
+    renderer.shadowMap.autoUpdate = auto;
+    target.dispose();
+    renderer.info.reset();
+    var tex = new THREE.DataTexture(data, w, h);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.generateMipmaps = true; tex.anisotropy = 8;
+    tex.onUpdate = function () { tex.image.data = null; tex.onUpdate = null; };   // on the graphics card: the copy here can go
+    tex.needsUpdate = true;
+    renderer.initTexture(tex);
+    return tex;
+  }
+
   function contextFor(job, group, shapes) {
     var room = job.room;
     var ctx = {
@@ -437,6 +462,7 @@
       animate: function (fn) { animations.push(fn); },
       watch: function (fn) { watchers.push(fn); },
       warm: function (texture) { renderer.initTexture(texture); E.longFrame = true; },
+      still: still,
       time: function (fn) { E.timeHooks.push(fn); },
       // something E pulls where it stands, and a move of the building's that the player waits through (engine/exhibits.js)
       lever: function (o) { return E.addLever(o); },
@@ -460,6 +486,8 @@
       sfx: function (name, n) { E.sfx(name, n); },
       listen: function () { return E.openStand(room.id); },
       announce: function (text) { if (UI && UI.announce) UI.announce(text); },
+      note: function (text) { E.note(text); },
+      bump: function (dir) { E.bump(dir); },
       sampler: E.sampler
     };
     ctx.kit = kit.builder(ctx);

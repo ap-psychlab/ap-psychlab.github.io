@@ -200,6 +200,11 @@
   --art-film-sky: #26355E; --art-film-moon: #F3E9C8; --art-film-gap: #141B35; --art-film-rock: #6A5873; --art-film-rock-top: #9A88A6;
   --art-film-fox: #F8F5EE; --art-film-fox-far: #C9D6EC; --art-film-ink: #1F2633; --art-film-base: #2A2522; --art-film-hole: #C9BDA8;
   --art-projector-body: #3C4650; --art-projector-trim: #C9A24B;
+  /* Painted hallway (exhibits/painted-hallway.js): the hall in the picture: its walls and their trim, the two stones of its floor,
+     daylight and where it falls on the floor, the hangings and their gold, the pots, trees and trunks, and the iron */
+  --art-hallway-wall: #F7EFE0; --art-hallway-trim: #FFFAEF; --art-hallway-tile-a: #EFE6D2; --art-hallway-tile-b: #B98F78;
+  --art-hallway-light: #FFF8E6; --art-hallway-patch: #FFF0CF; --art-hallway-cloth-a: #2F6C74; --art-hallway-cloth-b: #8C3F5C; --art-hallway-gold: #D9A94E;
+  --art-hallway-pot: #C98A6A; --art-hallway-leaf: #7FA35C; --art-hallway-trunk: #7A5638; --art-hallway-iron: #4A3D33;
   /* Line them up (exhibits/statue-track.js): the track's raised bed, its rails and ties, and the three statues' stone */
   --art-lineup-bed: #C4B08C; --art-lineup-rail: #6B5540; --art-lineup-statue: #DCD0BA;
   /* The spirit fox (fox.js): white, glowing a cool white toward its edges */

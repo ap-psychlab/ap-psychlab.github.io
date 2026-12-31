@@ -4,7 +4,7 @@
  * file that registers itself here, and the engine (script.js and its parts, engine/*.js) builds
  * whatever is registered. A new one is a new file plus one <script> line in index.html, in this
  * order:
- *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, traveler.js, fox.js,
+ *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, paint.js, traveler.js, fox.js,
  *   moon.js, directory.js, dial.js, paths.js, player.js, track-stone.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
  *   PARTS in script.js), script.js
  * (topics.js, terms.js, ui.js and term-help.js come first: the placards' term help.)
@@ -477,6 +477,11 @@
  *               all are once it's solved); and put one that has been found in its place
  *   ctx.warm(texture)   sends a texture to the graphics card now, not when it's first drawn: for a picture
  *               that arrives after the museum is built
+ *   ctx.still(scene, camera, w, h)   a picture of a scene of your own (THREE.Scene, its lights and all), drawn once, w by h
+ *               pixels, as a texture (THREE.DataTexture, sRGB, with its smaller copies): for something real that is then only
+ *               painted on a wall (exhibits/painted-hallway.js). Nothing of it is drawn again, so free the scene's geometry and
+ *               materials afterward. It isn't tone mapped, and nothing in it may be brighter than 1: brighten it where it's
+ *               shown (paint.js, gain). The camera's own projection is used as it is, so it may look through an off-centre window
  *   ctx.reduced()    whether to keep still (reduced motion), asked each time: for a full-size
  *               exhibit's own moves (a piece gliding to its place); ctx.animate already stops
  *   ctx.shards()     how many moon shards the player has found so far (carried or placed in the
@@ -520,6 +525,9 @@
  *   ctx.listen()     opens the listening stand's list of this room's sounds (engine/listen.js)
  *   ctx.sfx(name, n)   one of the museum's own sounds, if sound is on (engine/sound.js, sfx())
  *   ctx.announce(text)   says it to a screen reader
+ *   ctx.note(text)   a line over the picture for a few seconds, said to a screen reader too; it goes when a view opens
+ *   ctx.bump([x, y, z])   she has walked into something: she's thrown back a little that way, with a small hop, whatever is
+ *               pressed (engine/controller.js, BUMP). Only while she walks; ask ctx.reduced() first
  *
  * OTHER
  *   APPSYCH_MUSEUM.rooms(), .exhibits()       registered entries, in directory order
@@ -535,7 +543,7 @@
  *   APPSYCH_MUSEUM.rng(seed)                  a seeded random number function
  *   APPSYCH_MUSEUM.seedFor(id)                the seed of a room's or exhibit's ctx.rng: from its id,
  *                                               so a new entry never moves another's scenery
- *   Added by the other files: .collision (collision.js), .kit (kit.js), .traveler (traveler.js,
+ *   Added by the other files: .collision (collision.js), .kit (kit.js), .paint (paint.js: pictures painted on the stone itself), .traveler (traveler.js,
  *   the character's model), .fox (fox.js, the fox's model), .moon (moon.js, the moon shards and
  *   the moon circle), .directory (directory.js, the fox's directory: map and list), .dial
  *   (dial.js, the day and night dial) and .paths (paths.js, the forced-perspective paths); each documents itself at its top.

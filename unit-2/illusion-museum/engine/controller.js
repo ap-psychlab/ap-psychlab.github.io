@@ -4,7 +4,7 @@
    placing the character and the fox at a point (placeAt(), goToStart()); a compass bearing as a
    heading in the character's own frame (headingFor(): rolled in an upside-down room); the keys, joystick and
    drags held now (keys, joy, looks: input.js fills them; letGo() clears them); passages that
-   carry you (carry(), ROOM carry); one physics step (stepController(): "up", the wish to move,
+   carry you (carry(), ROOM carry); a bump that throws her back (bump(), BUMP); one physics step (stepController(): "up", the wish to move,
    walls, floor, the fox's trail); the follow camera (stepCamera(), never in a wall: it feels the
    walls round it and those she is coming to, and draws in before they are in the way (roomBehind()), sliding
    to the roomiest nearby angle in tight spaces; followTarget(), its pose with no easing). Owns
@@ -25,7 +25,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     canvas = E.canvas, pal = E.pal, roomAt = E.roomAt, scene = E.scene, upAt = E.upAt,
     world = E.world;
   E.followTarget = followTarget; E.frameAxes = frameAxes; E.headingFor = headingFor; E.goToStart = goToStart; E.letGo = letGo;
-  E.placeAt = placeAt; E.stepCamera = stepCamera; E.stepController = stepController;
+  E.bump = bump; E.placeAt = placeAt; E.stepCamera = stepCamera; E.stepController = stepController;
 
   // the character and the camera
   var MOVE = { walk: 1.9, run: 5.2 };                 // m/s; running is the default, Shift walks
@@ -69,6 +69,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
   // rotation, so it rolls about the way you face)
   function placeAt(p, facingDeg, toward) {
     var yaw = -(facingDeg || 0) * D2R;
+    bumped = 0;
     ctl.pos.copy(p); ctl.vel.set(0, 0, 0); ctl.vUp = 0; ctl.grounded = true; ctl.visOff = 0; ctl.speed = 0;
     upAt(ctl.pos, ctl.up); ctl.upS.copy(ctl.up);
     // toward: a point to face instead of a compass bearing (on a wall that's a floor, a bearing can't say which way).
@@ -164,6 +165,15 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     return false;
   }
 
+  /* She bumps into something and is thrown back a little (ctx.bump): dir is the way she goes, along the floor. For BUMP.time
+     she goes that way, slowing, whatever is pressed, with a small hop */
+  var BUMP = { time: 0.26, speed: 2.4, hop: 1.5 }, bumped = 0, _bump = new V3();
+  function bump(dir) {
+    if (E.mode !== 'walk' || !ctl.grounded) return;
+    _bump.fromArray(dir).addScaledVector(ctl.up, -_bump.dot(ctl.up)).normalize();
+    bumped = BUMP.time; ctl.vUp = BUMP.hop;
+  }
+
   /* One physics step: "up" (exact for the physics, eased for the camera and the model, with the
      frame carried along so turning never jumps), the wish to move, then move, push out of walls
      (sideways only) and find the floor. */
@@ -184,6 +194,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     if (wl > 1e-4) _wish.multiplyScalar(target / wl);
     ctl.vel.addScaledVector(up, -ctl.vel.dot(up));
     ctl.vel.lerp(_wish, 1 - Math.exp(-dt * (ctl.grounded ? 10 : 2)));   // speed eases in and out
+    if (bumped > 0) { bumped -= dt; ctl.vel.copy(_bump).multiplyScalar(BUMP.speed * Math.max(0, bumped / BUMP.time)); wl = 0; }
     ctl.speed = ctl.vel.length();
     if (wl > 1e-4) {   // turn the model toward where it's going (in the frame's own terms)
       var lx = _wish.dot(_right), ly = _wish.dot(_fwd), targetH = from + Math.atan2(-lx, ly);
