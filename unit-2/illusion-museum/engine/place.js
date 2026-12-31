@@ -74,6 +74,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('place', function (E,
     world: function () { return S.here == null ? world : P.world(S.here); },
     inside: inside, walked: walked, looked: looked, steer: steer, at: at, post: post, reset: reset, eye: eye, step: step, picture: picture, warm: warm, put: put,
     busy: function () { return S.here != null && P.busy(); },
+    soft: function () { return S.here == null || !P.soft || !!P.soft(S.here, ctl.pos); },
     door: door, apart: apart, between: function (a, b) { return S.ready && across(a, b) === 'open'; },
     debug: function () { return P ? Object.assign(P.debug(), { model: P.runner, way: W }) : null; } };
 

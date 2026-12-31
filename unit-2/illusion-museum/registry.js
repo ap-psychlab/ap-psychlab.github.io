@@ -28,7 +28,8 @@
  *             haven't solved" ("in the dome beyond Depth"; a room with exhibits needs one)
  *   air       optional, 0 to 1: how much of the outdoors is heard in it (engine/sound.js): wind, birds, crickets.
  *             0 (a closed room) if left out
- *   soft      optional, true: soft ground underfoot (grass, gravel), for her footsteps; otherwise stone
+ *   soft      optional, for her footsteps: true, soft ground underfoot (grass, gravel), or function (x, z) → whether it's soft
+ *             at that place, for a room with both; stone if left out
  *   order     required; its place in the directory list (lower first; hub 0, then 10, 20…)
  *   kind      required: "hub", "wing", "space" (a diagonal space: garden, gallery), "annex",
  *             "upper" (the balcony), "passage" (the twisting hall, the stair: not in the
@@ -409,6 +410,7 @@
  *                    fade how far a plain stand-in replaces the museum in the opening (0 to 1)
  *     dress(on)      the Traveler's own pieces as they look in it, and back
  *     point(k, x, z)   side k's own metres as world coordinates, [x, y, z]
+ *     soft(k, p)     optional: whether the ground is soft at p on side k, for her footsteps (soft everywhere if left out)
  *     busy()         whether something in it is moving by itself; debug() its state, for scripted checks
  *
  * SPACE CONTEXT — what space(sctx) gets:
@@ -646,6 +648,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (r.up != null && typeof r.up !== 'function') p('error', w, 'up must be a function (p, out)', r);
       if (r.carry != null && typeof r.carry !== 'function') p('error', w, 'carry must be a function (prev, next, m)', r);
       if (r.outside != null && typeof r.outside !== 'function') p('error', w, 'outside must be a function (eye)', r);
+      if (r.soft != null && typeof r.soft !== 'boolean' && typeof r.soft !== 'function') p('error', w, 'soft must be true or a function (x, z)', r);
       if (r.lit != null && typeof r.lit !== 'function') p('error', w, 'lit must be a function (p, dir)', r);
       if (r.hidden != null && typeof r.hidden !== 'function') p('error', w, 'hidden must be a function', r);
       if (r.dial != null && (r.kind !== 'hub' || !isPoint(r.dial.at, 3) || !isPoint(r.dial.ring, 3) || typeof r.dial.facing !== 'number')) p('warn', w, 'dial should be { at: [x, y, z], facing, ring: [x, y, z] }, on the hub (the day and night dial)');

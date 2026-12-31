@@ -6,8 +6,11 @@
    is heard in a room is its air (registry.js, ROOM air: 1 in the open garden, some in the rotunda under the hole in its
    dome, none in a wing). In the second place there is only a little wind.
    Now and then: a bird by day, an owl at night, as often as the place has air (NOW_AND_THEN: seconds between them).
+   The crickets (CRICKETS) are a handful, each with its own pitch, side and distance. Each sings for a while and then rests, for
+   as long as chance says, and every chirp is made when its time comes, a little ahead of being heard (sing()), so
+   nothing in it loops; now and then all of them rest at once.
    As things happen: her footsteps, on the frames her feet come down (traveler.js, stride()), on stone or on soft
-   ground (ROOM soft, and the second place); the dial's stone turning, while day and night change and she is near it; and sfx(name),
+   ground (ROOM soft, and the second place's soft()); the dial's stone turning, while day and night change and she is near it; and sfx(name),
    which other parts and exhibits (ctx.sfx) call: "fox" (it starts to speak), "ring" (a bell struck twice, off to one side; n, from −1, the left, to 1: the
    shell game), "shard" (one is taken, or a puzzle's token is found), "notch" (one lands in the
    moon circle, or a token is put in its place; n, how many are in), "bump" (she walks into something solid that didn't look it).
@@ -34,9 +37,20 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
   E.stepSound = stepSound; E.sfx = sfx;
 
   var ALL = 1.9;
-  var MIX = { hush: 0.06, wind: 0.085, crickets: 0.03, bird: 0.055, owl: 0.06, stone: 0.15, soft: 0.1, grind: 0.16, bell: 0.065 };
-  var NIGHT_WIND = 0.55;                                     // the wind at night, as a share of the day's
+  var MIX = { hush: 0.06, wind: 0.085, crickets: 0.015, bird: 0.055, owl: 0.04, stone: 0.067, soft: 0.045, grind: 0.16, bell: 0.065 };
+  var NIGHT_WIND = 0.37;                                     // the wind at night, as a share of the day's
   var NOW_AND_THEN = { bird: [2.5, 8], owl: [14, 34] };      // seconds from one to the next
+  // each cricket: its pitch (Hz), its side (−1, the left, to 1), how loud it is for how far off it is, the highest pitch the distance
+  // lets through, the seconds from one chirp to the next, and the pulses in a chirp
+  var CRICKETS = [
+    { f: 4310, side: -0.55, v: 0.7, dull: 9000, gap: 0.68, pulses: [2, 4] },
+    { f: 4720, side: 0.7, v: 0.52, dull: 7000, gap: 0.86, pulses: [3, 4] },
+    { f: 4030, side: 0.25, v: 0.32, dull: 5200, gap: 0.59, pulses: [2, 3] },
+    { f: 4950, side: -0.85, v: 0.22, dull: 4800, gap: 1.04, pulses: [3, 5] },
+    { f: 4490, side: 0.95, v: 0.15, dull: 4400, gap: 0.77, pulses: [2, 4] }
+  ];
+  var SPELL = { sing: [3, 12], rest: [8, 30] };              // seconds a cricket sings, and rests
+  var AHEAD = 0.6;                                           // seconds of chirps made before they are heard
   var DIAL = { near: 3, far: 16 };                           // m from the dial: its stone is at its loudest, and not heard at all
   var FALL = { v: 0.075, near: 3, far: 15, inside: 0.5 };   // falling water: how loud it is, m from it where it's loudest and where it's gone, and its share while an exhibit is open
   var KNOCK = 0.17;                                         // how loud a bump is
@@ -79,15 +93,40 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
       });
     })();
     K.crickets = gain(0, K.out);
-    loop(buffer(6.4, 2, function (d, c) {   // two of them, each nearer one ear: short trills of three
-      [[4350, 0.64, 0, 0.75], [4780, 0.8, 0.31, 0.25]].forEach(function (q, j) {
-        var amp = j === c ? 1 : q[3] * 0.5;
-        for (var t = q[2]; t < 6.3; t += q[1]) for (var p = 0; p < 3; p++) {
-          var s0 = Math.round((t + p * 0.042) * rate), n = Math.round(0.028 * rate);
-          for (var i = 0; i < n && s0 + i < d.length; i++) d[s0 + i] += Math.sin(TAU * q[0] * i / rate) * Math.sin(Math.PI * i / n) * amp * 0.6;
+    var chorus = CRICKETS.map(function (c) {
+      return { c: c, to: filter('lowpass', c.dull, 0.5, pan(c.side, K.crickets)), next: null, until: 0, gap: c.gap };
+    });
+    var hump = (function () { var a = new Float32Array(17); for (var i = 0; i < 17; i++) a[i] = Math.sin(Math.PI * i / 16); return a; })();
+    function chirp(t, one) {   // a few pulses, each a little louder than the last, its note sinking slightly
+      var c = one.c, n = c.pulses[0] + Math.floor(Math.random() * (c.pulses[1] - c.pulses[0] + 1)), f = c.f * (0.992 + 0.016 * Math.random()), v = c.v * (0.75 + 0.25 * Math.random());
+      var g = gain(0, one.to), o = ac.createOscillator(), x = t;
+      o.frequency.setValueAtTime(f * 1.01, t);
+      for (var i = 0; i < n; i++) {
+        var long = 0.024 + 0.008 * Math.random(), top = v * (n < 2 ? 1 : 0.6 + 0.4 * i / (n - 1));
+        g.gain.setValueCurveAtTime(hump.map(function (h) { return h * top; }), x, long);
+        x += long + 0.011 + 0.007 * Math.random();
+      }
+      o.frequency.linearRampToValueAtTime(f * 0.985, x);
+      o.connect(g); o.start(t); o.stop(x + 0.02); o.onended = function () { g.disconnect(); };
+      K.chirps++;
+    }
+    K.chirps = 0;
+    // every chirp from now to `to` (the audio's own time) that hasn't been made yet
+    K.sing = function (to) {
+      var now = ac.currentTime;
+      chorus.forEach(function (one) {
+        if (one.next == null || one.next < now - 1) {   // the first time, or nobody has listened for a while: somewhere in a spell or a rest
+          var sings = Math.random() < SPELL.sing[1] / (SPELL.sing[1] + SPELL.rest[1]);
+          one.next = now + (sings ? Math.random() * one.c.gap : between(SPELL.rest) * Math.random());
+          one.until = one.next + between(SPELL.sing) * (sings ? Math.random() : 1);
+        }
+        while (one.next < to) {
+          if (one.next >= now) chirp(one.next, one);
+          one.next += one.gap * (0.82 + 0.36 * Math.random()) + (Math.random() < 0.09 ? one.gap * (0.5 + Math.random()) : 0);   // never evenly, and now and then it misses one
+          if (one.next > one.until) { one.next += between(SPELL.rest); one.until = one.next + between(SPELL.sing); one.gap = one.c.gap * (0.9 + 0.25 * Math.random()); }
         }
       });
-    }), K.crickets);
+    };
     K.grind = gain(0, K.dry);
     (function () {   // stone on stone: low noise that catches and slips
       var rough = buffer(3, 1, function (d) {
@@ -202,9 +241,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
 
   // what is heard where she is: air (0 to 1), whether the ground is soft, and whether anything lives there
   function place() {
-    if (E.place.here != null) return { air: 0.5, soft: true, wild: 0 };
+    if (E.place.here != null) return { air: 0.5, soft: E.place.soft(), wild: 0 };
     var r = E.roomAt(ctl.pos, true) || {}, air = typeof r.air === 'number' ? r.air : 0;
-    return { air: air, soft: !!r.soft, wild: air };
+    return { air: air, soft: typeof r.soft === 'function' ? !!r.soft(ctl.pos.x, ctl.pos.z) : !!r.soft, wild: air };
   }
   function near() {   // the dial, by how far off it is
     if (!E.dial || E.place.here != null) return 0;
@@ -223,6 +262,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
     };
     var key = Object.keys(lv).map(function (n) { return lv[n].toFixed(3); }).join();
     if (key !== told) { told = key; K.level('grind', lv.grind, 0.12); ['hush', 'wind', 'crickets', 'echo'].forEach(function (n) { K.level(n, lv[n], 0.6); }); }
+    if (lv.crickets > 0) K.sing(t + AHEAD);
     // now and then
     clock += dt;
     if (clock >= next.bird) { next.bird = clock + between(NOW_AND_THEN.bird); if (night < 0.4 && p.wild * apart > 0.05) K.bird(t + 0.02, p.wild * apart * (0.35 + 0.65 * Math.random())); }

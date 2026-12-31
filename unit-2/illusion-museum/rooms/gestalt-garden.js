@@ -130,6 +130,12 @@
     for (var i = 0; i < PATHS.length; i++) for (var j = 0; j < PATHS[i].pts.length - 1; j++) if (segD(u, v, PATHS[i].pts[j], PATHS[i].pts[j + 1]) < PATHS[i].hw + margin) return true;
     return PADS.some(function (c) { return Math.hypot(u - c[0], v - c[1]) < PAD.r + margin; });
   }
+  function paved(u, v) {   // stone underfoot (the bridge counts as stone); the lawns and the gravel are soft
+    var d = Math.hypot(u - RING.u, v - RING.v), a = Math.abs(v);
+    if (u < P_END || (a < PATH_HW && Math.abs(u - RING.u) > RING.r0) || (d > RING.r0 - 0.09 && d < RING.r1 + 0.09) || onPath(u, v, 0)) return true;
+    if (a > C_HW - 0.05 && a < C_HW + T + 0.05) { var b = v < 0 ? BREACH.se : BREACH.nw; return u > b[0] && u < b[1]; }
+    return Math.abs(u - BRIDGE.u) < BRIDGE.w / 2 && v < BRIDGE.v0 && v > BRIDGE.v1;
+  }
   function inOuter(u, v, m) {   // on the outer garden's ground, m clear of its walls
     var a = Math.abs(v);
     if (u < SIDE.u0 + m || u > FAR - m || a > SIDE.hw - m || (u - a - SIDE.lim) / Math.SQRT2 < m) return false;
@@ -159,7 +165,7 @@
     id: ID,
     name: 'Gestalt Garden',
     fox: { here: 'I like the garden best as a whole.', to: 'in the Gestalt Garden' },
-    air: 1, soft: true,
+    air: 1, soft: function (x, z) { return !paved(x * F.x(1, 0) + z * F.z(1, 0), x * F.x(0, 1) + z * F.z(0, 1)); },
     sub: 'wing 5',
     order: 60,
     kind: 'space',

@@ -499,6 +499,7 @@
           walker = true; local(here, _d.setFromMatrixPosition(ctx.camera.matrixWorld), eye);
           stepRunner(dt, here);
         },
+        soft: function (k, p) { local(k, p, _l); return Math.abs(_l.x) > 0.6 || _l.z < -6 || _l.z > 2; },   // the path under the arch is stone (pathEdge)
         busy: function () { return runner.on || tokens.some(function (t) { return !!t.fly; }); },
         debug: function () {
           return { wide: WIDE, edge: EDGE, far: FAR, line: LINE, front: FRONT, back: BACK, me: me.toArray(), eye: eye.toArray(), drawn: Object.assign({}, drawn), dealt: { trees: trees.length, rocks: rocks.length, tufts: tufts.length },
