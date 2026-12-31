@@ -7,7 +7,8 @@
  *   var S = APPSYCH_TERM_SEARCH;
  *   var q = S.query(input.value);     what was typed, ready to compare; "" when there's nothing to look for
  *   S.inName(term, q)                 true when q is in the term's name or an alias
- *   S.close(terms, input.value)       for a search that found nothing: the closest names (below)
+ *   S.close(terms, input.value)       for a search that found nothing: the terms found by a searchNames
+ *                                     entry, or else the closest names (below)
  *
  *   To mark matches in a text:
  *   var low = S.norm(text);           lowercase, straight quotes; as long as text, so positions agree
@@ -18,6 +19,9 @@
  *
  * close(terms, text) returns null, or { spelled, hits: { <term id>: q } }, where q is the spelling found
  *   in that term's name or an alias, ready for find().
+ *   - First, the terms' searchNames (terms.js), which are never shown: when what was typed is in one,
+ *     from the start of a word, those terms are the hits, spelled is true and q is what was typed.
+ *     Hyphens, slashes and apostrophes don't matter there ("fight or flight").
  *   - Words are compared one by one, in order, with the words of each name. The last one typed may be
  *     only the start of a word.
  *   - A slip is one letter added, left out, changed or swapped with the next. A word may have none
@@ -51,6 +55,10 @@ window.APPSYCH_TERM_SEARCH = (function () {
     return null;
   }
   function inName(t, q) { return names(t).some(function (name) { return !!find(norm(name), q); }); }
+
+  // A searchNames entry, or what was typed, with only spaces between words and none of the apostrophes
+  function plain(s) { return " " + norm(s).replace(/['.]/g, "").replace(/[\s\/-]+/g, " ").trim(); }
+  function inSearchNames(t, q) { return (t.searchNames || []).some(function (name) { return plain(name).indexOf(q) !== -1; }); }
 
   /* ---------- Misspellings ---------- */
   // The words of norm()ed text without periods, as { w, at, end }; w has no apostrophes
@@ -89,6 +97,10 @@ window.APPSYCH_TERM_SEARCH = (function () {
   }
 
   function close(terms, text) {
+    var typedName = query(text), listed = {}, q = plain(typedName);
+    if (q !== " ") terms.forEach(function (t) { if (inSearchNames(t, q)) listed[t.id] = typedName; });
+    if (Object.keys(listed).length) return { spelled: true, hits: listed };
+
     var clean = function (x) { return norm(x).replace(/\./g, ""); };
     var typed = words(clean(text)).map(function (x) { return x.w; }), best = Infinity, spellings = [];
     if (!typed.length) return null;

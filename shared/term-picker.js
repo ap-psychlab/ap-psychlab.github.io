@@ -29,6 +29,7 @@
  *     items: [{ id, term, aliases }],      // the terms to list (any order; shown by name); ids are
  *                                          // terms.js ids, whose groups and ced place them. With a
  *                                          // definition too, its words aren't taken for misspellings
+ *                                          // and with searchNames (terms.js), those find it too
  *     chosen: ["id", …],                   // checked when it opens (ids not in items are ignored)
  *     start: { view: "groups", ids: [group ids] },  // optional: the topics to check at first
  *                                          // ({ view: "ced", ids: [CED codes] } in AP); with none,
