@@ -232,6 +232,8 @@
  *             only with away, so they go and come back in the dark; their shadows, if they cast any, stay
  *   listen    exhibits you listen to, required for the listening stand to offer it (engine/listen.js): what to expect, in a sentence, never
  *             how it works; and, if it can't be followed by ear alone, a plain word that says so
+ *   water     full size, optional: { at: [x, y, z], on: function () }: falling water, heard softly near at, while on() says it's falling, in the exhibit's own
+ *             room (engine/sound.js). One exhibit has it
  *   views     required: [{ id, label, eye, look, fov, orbit, split }, …]. The first is See it
  *             (labelled "See it", or "Hear it" where the illusion is a sound); the others are Reveal it, as buttons in this order:
  *               id, label  unique within the exhibit; the button's words ("From above"); a label in controls.js's LABELS
@@ -763,6 +765,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (!Array.isArray(e.ced) || !e.ced.length) p('warn', w, 'missing ced codes');
       if (e.hint != null && (typeof e.hint !== 'object' || ['keys', 'touch'].some(function (k) { return e.hint[k] != null && typeof e.hint[k] !== 'string'; })))
         p('warn', w, 'hint must be { keys, touch } (plain text; ignored)');
+      if (e.water != null && !(e.kind === 'full' && isPoint(e.water.at, 3) && typeof e.water.on === 'function')) p('error', w, 'water must be { at: [x, y, z], on: function } on a full-size exhibit', e);
       if (e.listen != null && (typeof e.listen !== 'string' || !e.listen)) p('warn', w, 'listen must be text');
       if (e.keep != null && !(Array.isArray(e.keep) && e.keep.every(function (c) { return isPoint(c, 3); }))) p('warn', w, 'keep must be a list of [x, z, r] circles');
       if (e.bounds != null && !(e.kind === 'full' && (isSphere(e.bounds) || (Array.isArray(e.bounds) && e.bounds.length > 0 && e.bounds.every(isSphere))))) p('error', w, 'bounds must be [x, y, z, r], or a list of them (a full-size exhibit\'s)', e);

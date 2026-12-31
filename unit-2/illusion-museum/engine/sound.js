@@ -23,6 +23,7 @@
    Day to night, the mix follows E.night, so the birds give way to the crickets as the light goes.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine).
+   Falling water (EXHIBIT water; FALL): heard only in its exhibit's room, louder as she comes near it.
    Pitfalls: a context made before the page's first click stays suspended and logs a warning, so nothing is made until
    playable(); a gain is moved with setTargetAtTime, never set, or it clicks.
    Where to change what: how loud each is, MIX (and ALL for everything); what each sounds like, its own function; what
@@ -37,6 +38,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
   var NIGHT_WIND = 0.55;                                     // the wind at night, as a share of the day's
   var NOW_AND_THEN = { bird: [2.5, 8], owl: [14, 34] };      // seconds from one to the next
   var DIAL = { near: 3, far: 16 };                           // m from the dial: its stone is at its loudest, and not heard at all
+  var FALL = { v: 0.075, near: 3, far: 15, inside: 0.5 };   // falling water: how loud it is, m from it where it's loudest and where it's gone, and its share while an exhibit is open
   var TAU = Math.PI * 2;
 
   /* ---------- The sounds, on any audio context (scripted checks render them on an offline one) ---------- */
@@ -94,6 +96,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
       });
       loop(rough, filter('lowpass', 520, 0.5, K.grind));
     })();
+    K.fall = gain(0, K.dry);
+    loop(noise, filter('bandpass', 950, 0.35, K.fall), K.loopEnd); loop(noise, filter('highpass', 2600, 0.4, gain(0.5, K.fall)), K.loopEnd * 0.83);   // falling water: a rush, and a hiss over it
     K.level = function (name, v, secs) { K[name].gain.setTargetAtTime(v, ac.currentTime, secs || 0.5); };
 
     /* the ones that come and go; t: when */
@@ -221,9 +225,18 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
     var f = Math.floor(E.traveler.stride() / Math.PI - 0.5);
     if (foot != null && f !== foot && ctl.grounded && ctl.speed > 0.5 && E.mode === 'walk') K.step(t, p.soft, Math.max(0, Math.min(1, (ctl.speed - E.MOVE.walk) / (E.MOVE.run - E.MOVE.walk))));
     foot = f;
+    splash(ears);
+  }
+  var fall = null, poured = -1;
+  function splash(ears) {
+    if (fall === null) fall = M.exhibits().filter(function (e) { return e.water && !e._bad; })[0] || false;
+    if (!fall) return;
+    var v = 0, r = E.place.here == null && !E.inside && !ears && fall.water.on() && E.roomAt(ctl.pos, true);
+    if (r && r.id === fall.room) { var a = fall.water.at, k = 1 - Math.max(0, Math.min(1, (Math.hypot(ctl.pos.x - a[0], ctl.pos.z - a[2]) - FALL.near) / (FALL.far - FALL.near))); v = FALL.v * k * k * (E.mode === 'view' ? FALL.inside : 1); }
+    if (Math.abs(v - poured) > 0.0005 || (v === 0 && poured !== 0)) { poured = v; K.level('fall', v, 0.5); }
   }
   function between(a) { return a[0] + (a[1] - a[0]) * Math.random(); }
 
   E.soundLive = function () { return K; };   // (for scripted checks, as soundKit and soundState are)
-  E.soundState = function () { return { live: live, made: !!K, state: K ? K.ac.state : null, levels: told }; };
+  E.soundState = function () { return { live: live, made: !!K, state: K ? K.ac.state : null, levels: told, fall: Math.max(0, poured) }; };
 });

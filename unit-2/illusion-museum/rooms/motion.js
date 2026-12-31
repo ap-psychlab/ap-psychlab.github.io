@@ -6,7 +6,8 @@
    lights in the dark (right nook, exhibits/point-light-walker.js). The open hall: the
    zoetrope in its middle, under the lamp, with the table of its twelve pictures by the west
    wall (exhibits/zoetrope.js); the projector's screen and rack on the south wall, east of the
-   apse, its stand and ring before them (exhibits/projector.js). The east wall is spare. The chasing lights hang over the hub
+   apse, its stand and ring before them (exhibits/projector.js). The waterfall and its rocks against the
+   east wall, north of the projector (exhibits/waterfall.js). The chasing lights hang over the hub
    side of the arch (exhibits/chasing-lights.js). */
 (function () {
   'use strict';
