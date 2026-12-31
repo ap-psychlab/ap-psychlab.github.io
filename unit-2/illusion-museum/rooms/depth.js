@@ -4,7 +4,7 @@
    apse and its doorway, 32.5 m from the centre: sealed until an annex names this wing as its
    parent (rooms/depth-annex.js, the dome, does).
    Exhibits register their own nooks: bay 1 west the hollow mask, bay 1 east the spinning silhouette
-   (exhibits/spinning-silhouette.js), bay 2 east spare, bay 2 west the Ponzo painting, on its back wall
+   (exhibits/spinning-silhouette.js), bay 2 east the depth cues (exhibits/depth-cues.js), bay 2 west the Ponzo painting, on its back wall
    (exhibits/ponzo-corridor.js). */
 (function () {
   'use strict';

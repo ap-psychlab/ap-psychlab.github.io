@@ -88,6 +88,12 @@
   /* The Ponzo painting (exhibits/ponzo-corridor.js): the bare canvas behind it; its hall and travelers are painted in the
      hall's stone and the Traveler's own greens, its frame is the Ames room's wood */
   --art-ponzo-canvas: #DCCFB2;
+  /* Depth cues (exhibits/depth-cues.js): the painting's sky and the haze that lies on what is far, its fields and grass, the road, the
+     trees, the mountains, the stone of its arch and temple, the outlines; its frame, by the way each face points, and the wall it hangs on */
+  --art-cue-sky: #6FAFD8; --art-cue-haze: #DCE6E8; --art-cue-field: #A5BB5C; --art-cue-field-b: #94AE50; --art-cue-tuft: #5E7F35; --art-cue-flower: #F6E8C0;
+  --art-cue-road: #E3CDA0; --art-cue-road-line: #A98B5C; --art-cue-tree: #2F5B45; --art-cue-tree-light: #4C7F54; --art-cue-trunk: #6B4A34;
+  --art-cue-peak: #5B5C93; --art-cue-peak-light: #8480B4; --art-cue-snow: #F7F4EE; --art-cue-stone: #F0DDB6; --art-cue-stone-dark: #D9BD8C; --art-cue-stone-deep: #A88457;
+  --art-cue-roof: #C9674A; --art-cue-ink: #33312F; --art-cue-frame: #8A5B3A; --art-cue-frame-light: #B47F55; --art-cue-frame-dark: #5C3A25; --art-cue-wall: #4A423C;
   /* The endless staircase (exhibits/endless-staircase.js): its treads, its sides by the way they face (flat
      tones), and its ball */
   --art-stairs-top: #F1E6CF; --art-stairs-side: #BFA378; --art-stairs-shade: #86694A; --art-stairs-ball: #C8443A;
@@ -600,6 +606,17 @@ main > .hint { margin-bottom: 0; }
 .view-pop.segmented { flex-wrap: wrap; padding: 8px; gap: 8px; border-color: var(--border); overflow: visible; }
 .view-pop.segmented button { flex: 1 0 auto; min-width: 44px; padding: 0 12px; border: 1px solid var(--btn); border-radius: var(--radius-btn); }
 .view-pop.segmented button:disabled { opacity: .4; border-style: dashed; cursor: default; }   /* a choice that isn't open yet */
+/* the depth cues' switches (exhibits/depth-cues.js): a word and a slide switch, its knob right and its track filled when it's on */
+.cue-row { display: flex; }
+.view-controls > .cue-row { flex: 0 1 auto; flex-wrap: wrap; }   /* (on more rows where the stage is narrow) */
+.cue-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; background-color: transparent; border: 0; border-radius: var(--radius-btn); color: var(--heading); font: 700 .9rem/1.15 var(--font-body); white-space: nowrap; cursor: pointer; }
+.cue-switch::before { content: ""; box-sizing: border-box; flex: none; width: 34px; height: 20px; border: 2px solid var(--btn); border-radius: 10px; background: radial-gradient(circle at center, var(--btn) 5px, transparent 5.5px) no-repeat -7px 0 / 28px 100%; transition: background-position var(--t-quick) var(--ease-arrive), background-color var(--t-quick) linear; }
+.cue-switch[aria-checked="true"]::before { background-color: var(--btn); background-image: radial-gradient(circle at center, var(--bg) 5px, transparent 5.5px); background-position: 7px 0; }
+/* its words keep to the switches' row, on two lines if they must; the button is as wide with either word */
+.two .view-controls > .cue-line { flex: 1 1 160px; text-wrap: balance; }
+.cue-all { min-width: 88px; }
+.view-pop.cue-row { display: grid; grid-template-columns: auto auto; padding: 8px; }
+.view-pop.cue-row[hidden] { display: none; }
 .view-key { font-size: .85rem; color: var(--text); }   /* a legend among an exhibit's controls (the blind spot's rays) */
 .view-read { font-size: .9rem; font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; }   /* an exhibit's own readout among its controls */
 .attn-num { min-width: 1.8em; text-align: center; font-size: 1.1rem; }   /* Count the doves: the number between its − and + */
