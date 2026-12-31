@@ -63,6 +63,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
       if (e.code === 'Home') { E.setFree(false); goToStart(); e.preventDefault(); return; }
       if (e.code === 'KeyT') { E.cycleSlow(); e.preventDefault(); return; }   // slow motion
       if (e.code === 'KeyR') { E.showReadout(!E.readoutOn); e.preventDefault(); return; }
+      if (!E.free && E.tuneKey(e.code, e.shiftKey)) { e.preventDefault(); return; }   // her speed and the camera
       if (e.code === 'Minus' || e.code === 'NumpadSubtract') { E.setShards(E.shardsFound - 1); e.preventDefault(); return; }
       if (e.code === 'Equal' || e.code === 'NumpadAdd') { E.setShards(E.shardsFound + 1); e.preventDefault(); return; }
     }

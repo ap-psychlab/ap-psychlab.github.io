@@ -64,6 +64,11 @@
             and back (W A S D or ↑ ↓ to fly, ← → to turn, Q / E down and up, Shift faster), Home
             puts you back at the start, T steps through slow motion (×1, ×0.25, ×0.1; shown in
             the readout, scripted as .slow(f)), R hides the readout and shows it again (.readout(on)),
+            [ and ] slow her running down and speed it up by 5% of the usual (with Shift, her walking; .speed(run, walk) as
+            shares), K switches the camera near walls between early (it draws in before a wall is in the way) and late (at
+            once, when one is), J how it comes round behind her between camera (the keys measured from it on every
+            frame, as players have it) and course (she keeps her course while a direction is held), , and . the top turning speed of course, ; and ' how far back the camera starts
+            (.camera({ walls, turning, turnMost, dist }))
             - and = take a moon shard away and give one (.shards(n) sets how many have been found; no
             puzzle is solved by it), and window.__museum for scripted checks and screenshots:
             .view(x, y, z, yawDeg, pitchDeg, side) (free camera there; side: in the second place), .follow() (back to the

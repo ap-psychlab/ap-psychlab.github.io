@@ -18,6 +18,8 @@
      looked(from, eye)   the camera is at eye
      steer(from, cam, dt)   turns the camera a little (turn, tilt: radians added to cam.yaw and cam.pitch) so that
                          the line keeps to the opening as she walks away from it, and eases that out again after
+     apart(p)            how well away from the opening p is, 0 (at it, or the camera beyond it) to 1; between(a, b): whether the line from a to b
+                         passes through it
      at()                where she is as far as the museum goes: her own place, or the opening while she is beyond it
      post()              where the fox waits meanwhile (null while she is in the museum)
      reset()             she has been put somewhere in the museum
@@ -58,7 +60,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('place', function (E,
     world: function () { return S.here == null ? world : P.world(S.here); },
     inside: inside, walked: walked, looked: looked, steer: steer, at: at, post: post, reset: reset, eye: eye, step: step, picture: picture, warm: warm, put: put,
     busy: function () { return S.here != null && P.busy(); },
-    door: door,
+    door: door, apart: apart, between: function (a, b) { return S.ready && across(a, b) === 'open'; },
     debug: function () { return P ? Object.assign(P.debug(), { model: P.runner, way: W }) : null; } };
 
   /* ---------- Building it (script.js, once every room and exhibit stands) ---------- */
@@ -136,6 +138,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('place', function (E,
     if (Math.abs(turn) > STEER.most) { led = false; return; }
     S.turn = turn;
     if (cam.pitch + S.tilt > top) S.tilt = top - cam.pitch;
+  }
+  function apart(p) {
+    if (!S.ready) return 1;
+    if (S.on) return 0;
+    return Math.max(0, Math.min(1, (Math.hypot(p.x - W.o.x, p.z - W.o.z) - 3) / 2));
   }
   function at() { return S.here == null ? ctl.pos : _at.copy(W.o); }
   function post() {

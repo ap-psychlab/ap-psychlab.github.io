@@ -10,6 +10,7 @@
    The first lines take what this part uses from E (from earlier parts; a later part's, or a value
    that changes, is read as E.<name> where it's used), then share this part's functions; its other
    shared values are set on E at the end, and E.<name> = … in the code is shared state it owns.
+   Also her speed and the follow camera's ways, to try (tuneKey()).
    Where to change what: a new test hook, window.__museum below (and script.js's header); the readout's lines, readout(). */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M) {
   'use strict';
@@ -25,12 +26,33 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
     warpTo = E.warpTo, world = E.world;
   var _t = new V3();   // scratch
   E.devFly = devFly; E.placeFreeCamera = placeFreeCamera; E.readout = readout; E.setFree = setFree;
-  E.showShapes = showShapes; E.cycleSlow = cycleSlow; E.showReadout = showReadout; E.setShards = setShards;
+  E.showShapes = showShapes; E.cycleSlow = cycleSlow; E.showReadout = showReadout; E.setShards = setShards; E.tuneKey = tuneKey;
 
   /* ---------- ?dev slow motion (T): for judging how something moves ---------- */
   E.slow = 1;
   var SLOW = [1, 0.25, 0.1];
   function cycleSlow() { E.slow = SLOW[(SLOW.indexOf(E.slow) + 1) % SLOW.length]; return E.slow; }
+
+  /* ---------- ?dev: her speed and the follow camera, to try (engine/controller.js, MOVE and CAM; a reload puts them back) ----------
+     tuneKey(code, shift): [ ] running speed by 5% (Shift: walking); K the camera near walls (early or late); J how it
+     comes round behind her (camera, as players have it, or course); , . its top turning speed (course); ; ' how far back it starts */
+  var MOVE = E.MOVE, CAM = E.CAM, USUAL = { run: MOVE.run, walk: MOVE.walk };
+  function pace(which, share) { MOVE[which] = USUAL[which] * Math.max(0.3, Math.min(2, Math.round(share * 100) / 100)); return MOVE[which]; }
+  function share(which) { return MOVE[which] / USUAL[which]; }
+  function tuneKey(code, shift) {
+    var which = shift ? 'walk' : 'run';
+    if (code === 'BracketLeft') pace(which, share(which) - 0.05);
+    else if (code === 'BracketRight') pace(which, share(which) + 0.05);
+    else if (code === 'KeyK') CAM.walls = CAM.walls === 'late' ? 'early' : 'late';
+    else if (code === 'KeyJ') CAM.turning = CAM.turning === 'course' ? 'camera' : 'course';
+    else if (code === 'Comma') CAM.turnMost = Math.max(20, CAM.turnMost - 10);
+    else if (code === 'Period') CAM.turnMost = Math.min(240, CAM.turnMost + 10);
+    else if (code === 'Semicolon') CAM.dist = Math.max(3, CAM.dist - 0.25);
+    else if (code === 'Quote') CAM.dist = Math.min(8, CAM.dist + 0.25);
+    else return false;
+    if (E.readoutOn) readout();
+    return true;
+  }
 
   /* ---------- ?dev free camera: V switches; fly with W A S D / ↑ ↓, ← → turn, Q / E down and up ---------- */
   E.free = false;
@@ -143,7 +165,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       'puzzles ' + solved.size + ' solved · shards: ' + E.shardsFound + ' found (- and = change it), ' + E.shardsCarried + ' carried, ' + E.shardsPlaced + ' placed, ' + shardList.length + ' out\n' +
       (E.mode === 'view' && E.open ? 'viewing ' + E.open.def.id + ' · ' + curView().id + (E.inside ? ' (its own space)' : '') : 'E: ' + (E.promptKey || '—')) + (E.seq ? ' · moving' : '') + (E.bubbleOpen ? ' · bubble open' : '') + '\n' +
       M.rooms().length + ' rooms (' + (E.sight.on ? E.sightDrawn.length + ' drawn' : 'all drawn: hiding is off') + ') · ' + M.exhibits().length + ' exhibits · ' +
-      (E.problems.length ? errs + ' errors, ' + (E.problems.length - errs) + ' warnings (console)' : 'registry OK') + '\nR hides this';
+      (E.problems.length ? errs + ' errors, ' + (E.problems.length - errs) + ' warnings (console)' : 'registry OK') + '\n' +
+      'speed ([ ]; Shift: walk): run ' + share('run').toFixed(2) + ' (' + MOVE.run.toFixed(2) + ' m/s), walk ' + share('walk').toFixed(2) + ' (' + MOVE.walk.toFixed(2) + ' m/s)\n' +
+      'camera: near walls ' + CAM.walls + ' (K) · turning ' + CAM.turning + ' (J)' + (CAM.turning === 'course' ? ', at most ' + CAM.turnMost + '°/s (, .)' : '') + ' · starts ' + CAM.dist.toFixed(2) + ' m back (; \')\nR hides this';
   }
 
   if (DEV) {
@@ -178,6 +202,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
         cam.cur = 9; cam.lastManual = E.clock;
         if (!E.free) E.step(0);
       },
+      // her speeds as shares of the usual, and the follow camera's ways ({ walls: 'early' or 'late', turning: 'camera' or 'course', turnMost: °/s, dist: m }); both give what's set
+      speed: function (run, walk) { if (run != null) pace('run', run); if (walk != null) pace('walk', walk); return { run: MOVE.run, walk: MOVE.walk }; },
+      camera: function (o) { ['walls', 'turning', 'turnMost', 'dist'].forEach(function (k) { if (o && o[k] != null) CAM[k] = o[k]; }); return { walls: CAM.walls, turning: CAM.turning, turnMost: CAM.turnMost, dist: CAM.dist }; },
       motion: function (reduced) { E.motionOverride = reduced == null ? null : !!reduced; },
       loop: function (on) { if (on) { E.running = false; E.start(); } else E.running = false; },
       render: function (t) { E.draw(t == null ? performance.now() : t * 1000); },
