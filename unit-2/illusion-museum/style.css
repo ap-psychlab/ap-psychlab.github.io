@@ -661,7 +661,7 @@ main > .hint { margin-bottom: 0; }
 .measure-tabs button { position: relative; min-width: 44px; }
 .measure-tabs .is-done::after { content: ""; position: absolute; top: 7px; right: 7px; width: 9px; height: 5px; border: solid currentColor; border-width: 0 0 2px 2px; rotate: -45deg; }
 .measure-done { min-width: 116px; }
-.stack .view-controls > .measure-line { min-height: 2.6em; }
+.stack .view-controls > .view-read.measure-line { min-height: 2.6em; }
 .two .view-controls > .measure-line { flex: 1 1 220px; text-wrap: balance; }
 /* The train ride (exhibits/train-ride.js): a Start button as wide as Stop, the three choices in one row on a phone, and a line that keeps its height */
 .ride-go { min-width: 76px; }
