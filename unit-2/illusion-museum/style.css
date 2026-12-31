@@ -94,6 +94,10 @@
   --art-cue-road: #E3CDA0; --art-cue-road-line: #A98B5C; --art-cue-tree: #2F5B45; --art-cue-tree-light: #4C7F54; --art-cue-trunk: #6B4A34;
   --art-cue-peak: #5B5C93; --art-cue-peak-light: #8480B4; --art-cue-snow: #F7F4EE; --art-cue-stone: #F0DDB6; --art-cue-stone-dark: #D9BD8C; --art-cue-stone-deep: #A88457;
   --art-cue-roof: #C9674A; --art-cue-ink: #33312F; --art-cue-frame: #8A5B3A; --art-cue-frame-light: #B47F55; --art-cue-frame-dark: #5C3A25; --art-cue-wall: #4A423C;
+  /* Shepard tables (exhibits/shepard-tables.js): the tables' wood by the way a face points, the floor, its edge and the shade under a
+     table, the four lids, and the bright edge of the lid the keyboard is on (it lightens each lid's inlaid line too) */
+  --art-shep-top: #6B4A33; --art-shep-side: #A8774F; --art-shep-shade: #7F573A; --art-shep-floor: #D9C7A3; --art-shep-floor-edge: #A08B66; --art-shep-under: #BBA680;
+  --art-shep-focus: #FFF3D2; --art-shep-gold: #E0A93F; --art-shep-blue: #4F86B8; --art-shep-red: #C8583F; --art-shep-green: #5F9A6B;
   /* The endless staircase (exhibits/endless-staircase.js): its treads, its sides by the way they face (flat
      tones), and its ball */
   --art-stairs-top: #F1E6CF; --art-stairs-side: #BFA378; --art-stairs-shade: #86694A; --art-stairs-ball: #C8443A;

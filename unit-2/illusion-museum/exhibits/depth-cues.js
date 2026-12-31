@@ -308,7 +308,7 @@
       var w = (PIC.w + 2 * F) * S, h = (PIC.h + 2 * F) * S, geo = new THREE.PlaneGeometry(w, h);
       geo.translate(0, h / 2, 0);
       var card = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: texture(THREE, full), side: THREE.DoubleSide }));
-      card.name = 'depth-cues-model'; card.rotation.x = -0.12;
+      card.name = 'depth-cues-model'; card.receiveShadow = true; card.rotation.x = -0.12;
       ctx.kit.place(card);
     },
 

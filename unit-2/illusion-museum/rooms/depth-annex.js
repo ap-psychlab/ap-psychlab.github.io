@@ -5,7 +5,7 @@
    - 180 the way in, 0 its own sealed doorway, 55 m from the rotunda's centre (the strip beyond it is kept
      clear to 67 m);
    - the nooks, on the diagonals: 45 (north-east) the statue track (Line them up: exhibits/statue-track.js), which is 10 m
-     deep so its rails can run away from you (DEEP), the others spare;
+     deep so its rails can run away from you (DEEP), 225 (south-west) the Shepard tables (exhibits/shepard-tables.js), the others spare;
    - 90 a blind doorway;
    - 270 plain wall, behind the window, which is watched from across the dome. The dragon stands on the centre line toward the back,
      facing the way in, its ring across the dome from it.
