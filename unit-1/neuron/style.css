@@ -30,6 +30,7 @@
 /* ---------- Lesson: the side card's extras ---------- */
 /* A prediction's three buttons (2-4, 4-1): the chosen one is filled, the others fade */
 .ls-actions .btn[aria-pressed="true"] { background: var(--btn); color: var(--bg); }
+.ls-actions a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .nr-said { margin: 0 0 8px; color: var(--heading); }
 /* 1-6: the five letters in one row */
 .ls-choices.nr-letters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
