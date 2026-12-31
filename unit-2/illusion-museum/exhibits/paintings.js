@@ -243,6 +243,8 @@
 
       /* ---- the rig: what is held in front of the camera, a metre away: the gray, and Compare's two pictures on a plain ground ---- */
       var rig = new THREE.Group(); rig.name = 'paintings-rig'; rig.visible = false; kit.object(rig);
+      function hold(on) { rig.visible = on; rig.scale.setScalar(on ? 1 : 0.01); }   // small while hidden, since hidden pieces count in the exhibit's box (engine/sight.js)
+      rig.position.set(frameAt(0).at(BACK, 0)[0], MID, frameAt(0).at(BACK, 0)[1]); hold(false);
       function flat(color, order) { return Object.assign(new THREE.MeshBasicMaterial({ color: color, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }), { name: 'paintings-flat' + order }); }
       var ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), flat(ctx.pal.harborGap, 0)); ground.renderOrder = 60; ground.name = 'paintings-gray'; ground.frustumCulled = false;
       var overMat = M.paint.material(THREE, tex, { gain: GAIN, tint: 1 }); overMat.depthTest = false; overMat.depthWrite = false; overMat.transparent = true; overMat.fog = false; overMat.userData.even.value = even;
@@ -298,7 +300,7 @@
         marks.visible = q.p.length > 0;
       }
       function show() {
-        rig.visible = open && (comparing || shut > 0);
+        hold(open && (comparing || shut > 0));
         ground.material.opacity = comparing ? 1 : shut; two.visible = comparing; if (!comparing) marks.visible = false;
       }
 
