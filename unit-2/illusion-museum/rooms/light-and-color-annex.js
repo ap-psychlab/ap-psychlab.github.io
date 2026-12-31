@@ -5,7 +5,7 @@
    (the bay starts 1 m in), an apse and a sealed doorway of its own, 44.3 m from the centre. The rest of
    the strip beyond it (to 56.5 m) stays clear. Roofed and lit by its lamps, like its parent.
    Sides as you walk in (west): your left is south. The left nook: the shadow sculpture
-   (exhibits/shadow-sculpture.js); the right nook is spare. Where it stands is worked out from Light and Color's own entry
+   (exhibits/shadow-sculpture.js); the right nook: Measure the illusion (exhibits/measure.js). Where it stands is worked out from Light and Color's own entry
    (kit.annexEntry), so it follows the wing if the wing's bays ever change. Its nooks are clear of everything: the wing's bay
    2 ends 29 m out; the Gestalt Garden's courtyard and the Attention gallery, and the strips beyond their far ends, are more
    than 10 m off to either side this far west.
