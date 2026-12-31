@@ -13,6 +13,8 @@
  *   capeVerts   the back cape's vertex positions as they are now (x, y, z for each of its 25 × 17 vertices), for scripted
  *               checks
  *   sleeveVerts   the same for each sleeve (her left, then her right; 19 × 17 vertices each)
+ *   joints(phase, out)   where her joints are at a phase of her stride (radians; as she moves now if left out), at the speed last
+ *            given to update(): thirteen points, x, y, z each, in root's own space, in the order of JOINTS
  *   moonlight(glow, points)   the cape's motif glows in moonlight (engine/time.js decides when):
  *            glow from 0 (none: by day, in a wing) to 1; points, five THREE.Vector3s in world
  *            coordinates round her back, a little toward the moon. Where the sun's (the moon's)
@@ -54,6 +56,9 @@
   'use strict';
   var M = window.APPSYCH_MUSEUM;
   if (!M || !window.THREE) return;
+
+  // her joints, her left before her right
+  var JOINTS = ['head', 'left shoulder', 'left elbow', 'left wrist', 'right shoulder', 'right elbow', 'right wrist', 'left hip', 'left knee', 'left ankle', 'right hip', 'right knee', 'right ankle'];
 
   function create(THREE, pal) {
     var V3 = THREE.Vector3, D2R = Math.PI / 180;
@@ -307,7 +312,7 @@
       }
       var geo = clothGeo(srows, function (p, jj) { return srows[jj].c; });
       addMesh(geo, clothMat);
-      sleeves.push({ sd: sd, geo: geo, base: geo.attributes.position.array.slice(), ts: ts, S: S });
+      sleeves.push({ sd: sd, geo: geo, base: geo.attributes.position.array.slice(), ts: ts, S: S, path: pathAt });
     });
 
     /* ---------- Back cape: from under the shoulder cape round the back, cut at an angle (one side reaches the calf, the other
@@ -654,9 +659,28 @@
       for (i = 0; i < joined.length; i++) if (joined[i].userData.stale) { joined[i].userData.stale = false; joined[i].computeVertexNormals(); }
     }
 
+    // where her joints are at a phase of the stride, by the same swings the legs and the sleeves have (header, joints())
+    var ARM = [0.3, 0.62, 1], armPath = sleeves.map(function (sl) { return ARM.map(sl.path); }), _g = { a0: 0, a1: 0, out: 0 };
+    function joints(phase, out) {
+      var ph = phase == null ? anim.phase : phase, mv = anim.mv || 0, run = anim.run || 0, amp = mv * (0.4 + 0.12 * run), n = 0;
+      out = out || new Float32Array(3 * JOINTS.length);
+      var lean = body.rotation.x, c = Math.cos(lean), s = Math.sin(lean), up = phase == null ? body.position.y : -Math.abs(Math.sin(ph)) * 0.035 * mv;
+      function put(x, y, z) { out[n++] = x; out[n++] = y * c - z * s + up; out[n++] = y * s + z * c; }
+      put(0, 1.5, -0.01);
+      sleeves.forEach(function (sl, i) {   // shoulder, elbow, wrist
+        swingAt(sl, ph, mv * (0.28 - 0.1 * run), 0, mv, run, _g);
+        ARM.forEach(function (t, j) { var p = armPath[i][j]; swingPoint(sl, p.x, p.y, p.z, t, _g, _pt, 0); put(_pt[0], _pt[1], _pt[2]); });
+      });
+      legs.forEach(function (L, i) {   // hip, knee, ankle
+        var q = ph + i * Math.PI, th = Math.sin(q) * amp, kn = -Math.max(0, Math.cos(q)) * amp * 1.5, x = L.s * 0.06, ky = LEG.hip - LEG.thigh * Math.cos(th), kz = -LEG.thigh * Math.sin(th);
+        put(x, LEG.hip, 0); put(x, ky, kz); put(x, ky - 0.37 * Math.cos(th + kn), kz - 0.37 * Math.sin(th + kn));
+      });
+      return out;
+    }
+
     // capeVerts: the back cape's positions (x, y, z for each of its 25 × 17 vertices), for scripted checks
     // stride(): how far through her stride she is, in radians, ever growing (a foot comes down at π/2 and every π after it)
-    return { root: root, height: 1.6, update: update, stride: function () { return anim.phase; }, capeVerts: cape[0].geo.attributes.position.array,
+    return { root: root, height: 1.6, update: update, joints: joints, stride: function () { return anim.phase; }, capeVerts: cape[0].geo.attributes.position.array,
       sleeveVerts: sleeves.map(function (sl) { return sl.geo.attributes.position.array; }),
       moonlight: function (glow, points) {
         glowU.glow.value = glow;
@@ -703,5 +727,5 @@
     return out;
   }
 
-  M.traveler = { create: create, statue: statue };
+  M.traveler = { create: create, statue: statue, JOINTS: JOINTS };
 })();

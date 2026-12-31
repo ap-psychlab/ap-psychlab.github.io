@@ -118,7 +118,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     'woods-white', 'woods-black', 'woods-soft-white', 'woods-soft-black', 'woods-day', 'woods-night', 'woods-day-ground', 'woods-day-wall', 'woods-night-ground', 'woods-night-wall', 'woods-moon', 'portrait-ground', 'portrait-line',
     'spin-screen', 'spin-floor', 'spin-stone', 'spin-mark', 'spin-edge', 'stairs-top', 'stairs-side', 'stairs-shade', 'stairs-ball', 'after-wall', 'after-dot', 'drift-wall', 'drift-box',
     'ear-note', 'ear-note-lit', 'ear-horn', 'ear-step', 'ear-side', 'ear-ball', 'ear-bar', 'ear-one', 'ear-mark',
-    'ear-up', 'ear-down'];
+    'ear-up', 'ear-down', 'walk-stage', 'walk-light', 'walk-path'];
   var pal = {};
   (function () {
     var cs = getComputedStyle(document.documentElement);

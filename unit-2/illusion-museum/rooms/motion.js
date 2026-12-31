@@ -3,7 +3,7 @@
    hall 12 × 12 m (walls 9 m high, a flat coffered ceiling, sconces and a hanging lamp over its
    middle), the apse and its sealed doorway, 38.5 m from the centre. Roofed and lit by its lamps.
    Sides as you walk in (south): your left is east. Bay 1: drifting shapes (left nook, exhibits/drifting-shapes.js) and
-   a spare nook (right; the ?dev turning cube borrows it: exhibits/test.js). The open hall: the
+   lights in the dark (right nook, exhibits/point-light-walker.js). The open hall: the
    zoetrope in its middle, under the lamp, with the table of its twelve pictures by the west
    wall (exhibits/zoetrope.js); the projector's screen and rack on the south wall, east of the
    apse, its stand and ring before them (exhibits/projector.js). The east wall is spare. The chasing lights hang over the hub

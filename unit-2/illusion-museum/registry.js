@@ -335,7 +335,7 @@
  *                        the engine); not called again on later visits
  *     reached(i, n)      a reach puzzle with several places: place i was just reached, the n-th of
  *                        them (the last one solves the puzzle, and solved() follows)
- *   Test exhibits (exhibits/test.js) register only with ?dev: a pedestal exhibit and a puzzle.
+ *   The test exhibit (exhibits/test.js) registers only with ?dev: a pedestal puzzle.
  *
  * PUZZLES — optional, each gives one moon shard when solved. Fields, beside an exhibit's:
  *   puzzle    true

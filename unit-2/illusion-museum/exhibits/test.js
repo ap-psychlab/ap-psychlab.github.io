@@ -1,9 +1,5 @@
-/* Test exhibits, registered only with ?dev (format: registry.js, EXHIBIT and PUZZLES).
-   They are fixtures for checking the exhibit system; they aren't part of the museum, so players never see them.
-   - test-cube (pedestal, Motion bay 1 west, a spare nook): a wire cube turning in its own space. Seen straight
-     on through a narrow lens it can be seen turning either way (a Necker cube); From above (a wide lens, so
-     perspective shows the near edges) and Move the camera settle it. Its controls: Pause / Turn; drag or ← → turns
-     it by hand; Space starts and stops it.
+/* A test exhibit, registered only with ?dev (format: registry.js, EXHIBIT and PUZZLES).
+   It's a fixture for checking the exhibit system; it isn't part of the museum, so players never see it.
    - test-dials (a pedestal puzzle, the dome's north-west nook, spare): three dials to turn until every arrow points up. It
      checks pieces picked by the pointer, Tab and the arrow keys (the focused dial gets a bright ring), the goal-only placard
      and the shard. */
@@ -12,81 +8,6 @@
   if (!/[?&]dev(?:[=&]|$)/.test(location.search)) return;
   var M = window.APPSYCH_MUSEUM;
   if (!M) return;
-  var D2R = Math.PI / 180;
-
-  // twelve edges of a cube of side s, as thin boxes (uniform width: no thickness cue), merged into one mesh (one draw call)
-  function wireCube(THREE, s, w, mat) {
-    var g = new THREE.Group(), h = s / 2, edges = [];
-    [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach(function (ax) {
-      [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (c) {
-        var size = ax.map(function (a) { return a ? s + w : w; });
-        var e = new THREE.BoxGeometry(size[0], size[1], size[2]);
-        var pos = [0, 0, 0], k = 0;
-        for (var i = 0; i < 3; i++) if (!ax[i]) pos[i] = c[k++] * h;
-        e.translate(pos[0], pos[1], pos[2]);
-        edges.push(e);
-      });
-    });
-    g.add(new THREE.Mesh(THREE.mergeGeometries(edges, false), mat));
-    return g;
-  }
-
-  M.exhibit({
-    id: 'test-cube',
-    title: 'Test: turning cube',
-    room: 'motion',
-    kind: 'pedestal',
-    slot: { bay: 1, side: 'right' },
-    terms: ['monocular-depth-cues', 'top-down-processing'],
-    ced: ['2.1.B.2', '2.1.A.1'],
-    placard: {
-      saw: 'A wire cube turning on the spot. Straight on, it can seem to turn one way and then suddenly the other.\n\nThis is a test exhibit: it checks the jump into a pedestal’s own space, the views and this placard.',
-      why: 'Through a narrow lens there is almost no perspective, and every edge is the same width and color, so nothing shows which edges are nearer. Your brain picks one reading and can flip to the other at any moment.',
-      tryThis: 'Pause it, then turn it slowly by dragging. Then look From above, where perspective makes the near edges bigger.'
-    },
-    views: [
-      { id: 'see', label: 'See it', eye: [0, 1.9, 20], look: [0, 0, 0], fov: 12 },
-      { id: 'above', label: 'From above', eye: [0, 5.5, 3.2], look: [0, 0, 0], fov: 50 },
-      { id: 'around', label: 'Move the camera', eye: [5, 2.5, 6], look: [0, 0, 0], fov: 40, orbit: { pitch: [5, 75] } },
-      { id: 'both', label: 'Side by side', split: ['see', 'above'] }
-    ],
-    build: function (ctx) {
-      // the small model on the pedestal: the cube on a rod, turning slowly (not under reduced motion)
-      var THREE = ctx.THREE, k = ctx.kit;
-      var rod = new THREE.CylinderGeometry(0.015, 0.015, 0.2, 6); rod.translate(0, 0.1, 0);
-      k.add(rod, k.mat.stoneDark, { shadow: false });
-      var cube = wireCube(THREE, 0.32, 0.018, new THREE.MeshLambertMaterial({ color: ctx.pal.robeLine }));
-      cube.position.y = 0.39;
-      k.place(cube);
-      ctx.animate(function (t) { cube.rotation.y = t * 0.5; });
-    },
-    space: function (sctx) {
-      var THREE = sctx.THREE, sc = sctx.scene, pal = sctx.pal;
-      sc.add(new THREE.HemisphereLight(pal.skyLight, pal.bounce, 1.1));
-      var key = new THREE.DirectionalLight(pal.sun, 1.6); key.position.set(3, 6, 4); sc.add(key);
-      var floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshLambertMaterial({ color: pal.stoneDark }));
-      floor.rotation.x = -Math.PI / 2; floor.position.y = -1.8; sc.add(floor);
-      var cube = wireCube(THREE, 2, 0.07, new THREE.MeshBasicMaterial({ color: pal.stone }));
-      sc.add(cube);
-      var turning = !sctx.reduced(), angle = 0.5, btn = null;
-      function label() { M.controls.playing(btn, turning); }
-      return {
-        update: function (dt) { if (turning) angle += dt * 30 * D2R; cube.rotation.y = angle; },
-        controls: function (el) {
-          btn = M.controls.play(turning, 'Turn', function () { turning = !turning; label(); });
-          el.appendChild(btn);
-        },
-        drag: function (dx) { angle += dx * 0.01; },
-        key: function (code) {
-          if (code === 'Space') { turning = !turning; label(); return true; }
-          if (code === 'ArrowLeft') { angle -= 15 * D2R; return true; }
-          if (code === 'ArrowRight') { angle += 15 * D2R; return true; }
-          return false;
-        },
-        leave: function () { turning = !sctx.reduced(); }
-      };
-    }
-  });
 
   // A puzzle with pieces: three dials to turn until every arrow points up. It checks picking
   // pieces with the pointer, Tab and the arrow keys, the goal-only placard and ctx.solve().

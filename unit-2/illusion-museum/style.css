@@ -119,6 +119,8 @@
   --art-ear-step: #A9BDD6; --art-ear-side: #55698A; --art-ear-ball: #F2C46A; --art-ear-bar: #F2C46A; --art-ear-one: #FF9C6B; --art-ear-mark: #A9BDD6;
   /* ...and what you heard two notes do (exhibits/tritone-paradox.js): go up, or go down */
   --art-ear-up: #86DDBB; --art-ear-down: #D3A8F5;
+  /* The point-light walker (exhibits/point-light-walker.js): the dark stage, a light, and the way it goes */
+  --art-walk-stage: #0D0C0E; --art-walk-light: #FFF4D8; --art-walk-path: #E0A95A;
   /* Drifting shapes (exhibits/drifting-shapes.js): the still wall round the card and the still box's line; the card's,
      the strip's and the shape's grays are worked out in its file */
   --art-drift-wall: #6E6E6E; --art-drift-box: #1E1B19;
