@@ -432,7 +432,7 @@
  *   sctx.solve(goal), sctx.isSolved(goal)   puzzles: as in BUILD CONTEXT; goal: one of its other goals' id (PUZZLES more)
  *   sctx.kept(), sctx.keep(value)   with keeps: what it saved on an earlier visit, or null; and save value (a plain object) in its place
  *   sctx.sampler   the colour sampler, as in BUILD CONTEXT
- *   sctx.line(text), sctx.rest(on), sctx.announce(text)   as in BUILD CONTEXT
+ *   sctx.line(text), sctx.rest(on), sctx.guide(on), sctx.guided(), sctx.finish(), sctx.announce(text)   as in BUILD CONTEXT
  *   sctx.sound     what an exhibit plays its own sounds with (engine/sound.js, FOR EXHIBITS); player.js does the usual things with it
  *
  * BUILD CONTEXT — what build(ctx) gets:

@@ -108,7 +108,7 @@
      the light and a light square in the shadow both come to (everything else is worked out from these two), the
      letters' ink, the board's frame, the drum and the table it all stands on */
   --art-checker-light: #CDCDCD; --art-checker-same: #787878; --art-checker-ink: #1E1B19;
-  --art-checker-frame: #8C735C; --art-checker-drum: #C9825B; --art-checker-table: #4B423B;
+  --art-checker-frame: #8C735C; --art-checker-drum: #C9825B; --art-checker-table: #4B423B; --art-checker-bare: #DEDEDE;
   /* The afterimage (exhibits/afterimage.js): the bare wall (a neutral gray, so it doesn't tint what you see on it) and
      the dot to look at; the flag's own colours are in its file */
   --art-after-wall: #E2E2E2; --art-after-dot: #1E1B19;
@@ -755,13 +755,13 @@ main > .hint { margin-bottom: 0; }
 .guide-q { margin: 0; color: var(--heading); font-weight: 700; line-height: 1.4; }
 .guide-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Buttons whose words change keep one width, so the bar does too */
-.fruit-free { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
-.view-controls > .fruit-free { flex: 0 1 auto; }
-.fruit-free[hidden] { display: none; }
-.fruit-free .segmented { margin-bottom: 0; }
-.fruit-free .segmented button { flex: 0 0 auto; padding: 0 12px; white-space: nowrap; }
-.fruit-free .btn { min-width: 9.75em; padding: 0 12px; white-space: nowrap; }
-.fruit-free .view-opens .btn { min-width: 9.5em; }
+.view-free { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.view-controls > .view-free { flex: 0 1 auto; }
+.view-free[hidden] { display: none; }
+.view-free .segmented { margin-bottom: 0; }
+.view-free .segmented button { flex: 0 0 auto; padding: 0 12px; white-space: nowrap; }
+.view-free .btn { min-width: 9.75em; padding: 0 12px; white-space: nowrap; }
+.view-free .view-opens .btn { min-width: 9.5em; }
 .sculpt-mix { min-width: 7.5em; }
 
 /* The fox's directory */
@@ -875,7 +875,9 @@ main > .hint { margin-bottom: 0; }
   .guide { width: calc(100vw - 42px); padding: 0 4px; }
   .guide-name { display: flex; align-items: center; min-height: 40px; }
   .guide-choices .btn { padding: 0 12px; }
-  .fruit-free { justify-content: flex-start; }
+  .view-free { justify-content: flex-start; }
+  .view-free.few { padding-right: 48px; }   /* (the button at the end stands there) */
+  .view-free.few .btn { flex: 0 0 136px; min-width: 0; padding: 0 4px; }
 }
 @media (max-width: 351px) {   /* (the smallest phones: the title is on the card) */
   .floats .stage-top { flex-wrap: nowrap; }

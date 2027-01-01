@@ -6,6 +6,7 @@
      .show(on, onRead)   turn the loupe on or off for the open exhibit; onRead(rgb, where) is
                          called each time it reads ([r, g, b], 0 to 255; where: the point it
                          follows, [x, y, z], or null). Leaving an exhibit turns it off
+                         In an exhibit with a card (engine/card.js) what it shows is said to a screen reader once it has held for HELD
      .on()               whether it's showing
      .aim([x, y, z])     put it on a point of the scene (the exhibit's own space, or the museum);
                          it follows that point through camera moves until the player moves it
@@ -13,8 +14,8 @@
    and for the other parts: sampleFrame() (script.js, after each frame), samplerPoint() and
    samplerKey() (engine/input.js: the pointer and the arrow keys).
    The pointer moves it (hovering, or a finger on the picture); in a view that doesn't orbit the
-   arrow keys move it too (Shift: one pixel at a time). An exhibit should also give buttons that
-   aim it at what matters, for the keyboard and for touch. A split view hides it.
+   arrow keys move it too (Shift: one pixel at a time). An exhibit with a card aims it at what matters as it comes on; any other
+   should also give buttons that aim it, for the keyboard and for touch. A split view hides it.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share
    (APPSYCH_MUSEUM.engine). The first lines take what this part uses from E (from earlier parts;
@@ -39,17 +40,18 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sampler', function (
   var N = 9;            // the loupe shows N × N screen pixels (odd: the middle one is the reading)
   var EVERY = 120;      // ms between reads while nothing moves
   var STEP = 6;         // px an arrow key moves it (1 with Shift)
+  var HELD = 0.7;       // seconds a reading holds before it's said
   var box = $('loupe'), dot = $('loupeDot'), pic = $('loupePixels'), swatch = $('loupeSwatch'), text = $('loupeText');
   var g2 = pic ? pic.getContext('2d') : null;
   if (pic) { pic.width = N; pic.height = N; }
   var buf = new Uint8Array(N * N * 4), img = g2 ? g2.createImageData(N, N) : null;
-  var S = { on: false, x: 0, y: 0, follow: null, placed: false, rgb: null, dirty: true, readAt: 0, onRead: null, shown: false };
+  var S = { on: false, x: 0, y: 0, follow: null, placed: false, rgb: null, dirty: true, readAt: 0, onRead: null, shown: false, since: null };   // since: when the reading changed, until it has been said
   var _p = new V3();
 
   function show(on, onRead) {
     on = !!on && E.mode === 'view' && !!box;
     S.on = on; S.onRead = on ? (onRead || null) : null;
-    S.dirty = true; S.rgb = null;
+    S.dirty = true; S.rgb = null; S.since = null;
     if (!on) { S.follow = null; S.placed = false; hide(); }
   }
   function hide() {
@@ -84,7 +86,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sampler', function (
      the picture was drawn with (null in a split view), w × h the stage, barH the view bar's height */
   function sampleFrame(cam, w, h, barH) {
     if (!S.on) return;
-    if (!cam || !E.viewing || E.seq) { hide(); return; }
+    if (!cam || !E.viewing || E.seq || E.card.kind()) { hide(); return; }   // (nor under an exhibit's card)
     if (S.follow) {
       _p.copy(S.follow).project(cam);
       S.x = (_p.x + 1) / 2 * w; S.y = (1 - _p.y) / 2 * h; S.placed = true;
@@ -97,6 +99,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sampler', function (
       S.dirty = false; S.readAt = now;
       read(w, h);
     }
+    if (S.since != null && E.clock - S.since >= HELD) { S.since = null; if (E.card.has(E.open) && E.UI && E.UI.announce) E.UI.announce('Red ' + S.rgb[0] + ', green ' + S.rgb[1] + ', blue ' + S.rgb[2]); }
     place(w, h, barH);
   }
   function read(w, h) {
@@ -112,6 +115,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sampler', function (
     var changed = !S.rgb || rgb[0] !== S.rgb[0] || rgb[1] !== S.rgb[1] || rgb[2] !== S.rgb[2];
     S.rgb = rgb;
     if (changed) {
+      S.since = E.clock;
       swatch.style.background = 'rgb(' + rgb.join(',') + ')';
       text.textContent = 'R ' + rgb[0] + '  G ' + rgb[1] + '  B ' + rgb[2];
     }

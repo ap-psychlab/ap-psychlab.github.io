@@ -4,7 +4,7 @@
  * One question at a time, about what the player sees, so any answer will do. An answer goes straight on to the next question, and
  * nothing says what's behind it until the last is answered. Every question takes the same room, so the picture never moves.
  *   o.steps      [{ name, ask, choices: [text, …], enter() }, …]
- *                name: a word or two over the question; enter() sets the picture for it
+ *                name: a word or two over the question, numbered if there's more than one; enter() sets the picture for it
  *   o.done(answers)   the last has been answered: what was chosen, as the choices' own words
  *   o.say(text)  says it to a screen reader
  * What it returns: .el, to append to the controls; .start() from the first question; .at() { step, answers }; .pick(i), as the
@@ -31,7 +31,7 @@
     function show(n, focus) {
       var s = o.steps[n];
       i = n;
-      name.textContent = (n + 1) + ' / ' + o.steps.length + ' · ' + s.name;
+      name.textContent = (o.steps.length > 1 ? (n + 1) + ' / ' + o.steps.length + ' · ' : '') + s.name;
       panes.forEach(function (p, k) { p.classList.toggle('on', k === n); });
       since = performance.now();
       s.enter();

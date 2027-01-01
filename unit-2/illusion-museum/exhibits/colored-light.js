@@ -310,7 +310,7 @@
       k.wbox(S.u - S.hw, S.u + S.hw, S.v - 0.12, S.v + S.d, 0, S.h, null);
       /* ---------- State ---------- */
       var nearby = 1, grayed = false, g = 0, last = LIGHTS[1].star, sampling = false, ui = {}, open = false;
-      var drawn = 0, show = null, all = false, pace = GRAY, heard = null;   // show: what's being shown by itself, { i, t }; all: the three fruits on the gray together; pace: seconds for the gray; heard: a reading not said yet
+      var drawn = 0, show = null, all = false, pace = GRAY;   // show: what's being shown by itself, { i, t }; all: the three fruits on the gray together; pace: seconds for the gray
       function paint() { mat.color.setRGB(light[0], light[1], light[2]); veil.value.set(light[3], light[4], light[5]); var c = [0, 1, 2].map(function (i) { return light[i] + light[i + 3]; }), low = Math.min(c[0], c[1], c[2]) * 0.8; spillMat.color.setRGB(c[0] - low, c[1] - low, c[2] - low).multiplyScalar(0.8 * nearby); }
       function star() { return LIGHTS[target].star || last; }
       function showGray() {
@@ -335,10 +335,8 @@
         if (ui.free && !ui.free.hidden) ctx.announce(says(LIGHTS[i]));
       }
       function setGray(on) { grayed = on; if (ctx.reduced()) { g = on ? 1 : 0; showGray(); } read(); }
-      // what the loupe shows, for a screen reader, once it has held still
-      function onRead(rgb) { var s = 'Red ' + rgb[0] + ', green ' + rgb[1] + ', blue ' + rgb[2]; if (!heard || heard.s !== s) heard = { s: s, t: 0 }; }
       function aim(n) { var a = F.aims[n]; return [E[0] + a[0], a[1], E[2] + a[2]]; }
-      function setSampling(on) { sampling = on; heard = null; ctx.sampler.show(on, onRead); if (on) ctx.sampler.aim(aim('tomato')); read(); }
+      function setSampling(on) { sampling = on; ctx.sampler.show(on); if (on) ctx.sampler.aim(aim('tomato')); read(); }
       /* The questions, what they come to, then the room to play with */
       var guide = M.guide({
         steps: STEPS.map(function (s) { return { name: s.name, ask: s.ask, choices: s.choices, enter: function () { setLight(lightAt(s.light)); } }; }),
@@ -391,7 +389,6 @@
           if (g !== want) g = want > g ? Math.min(1, g + dt / pace) : Math.max(0, g - dt / (show || all ? pace : GRAY * 0.6));
           if (g !== want || joining || g !== drawn) { drawn = g; showGray(); }
           if (!want && g === 0 && all) { all = false; pace = GRAY; showGray(); }
-          if (heard && heard.t < 0.7 && (heard.t += dt) >= 0.7) ctx.announce(heard.s);
         },
         controls: function (el) {
           ui = { lights: [] };
@@ -400,14 +397,14 @@
           ui.opener = M.controls.opens('Light', row()); ui.opener.classList.add('when-narrow');
           ui.gray = button('', 'btn alt', function () { setGray(!grayed); });
           ui.sample = button('', 'btn alt', function () { setSampling(!sampling); });
-          ui.free = document.createElement('div'); ui.free.className = 'fruit-free';
+          ui.free = document.createElement('div'); ui.free.className = 'view-free';
           [wide, ui.opener, ui.gray, ui.sample].forEach(function (n) { ui.free.appendChild(n); });
           ui.guide = guide.el;
           el.appendChild(ui.guide); el.appendChild(ui.free);
           open = true; mode(!ctx.guided());
         },
         key: function (code) { var m = /^(?:Digit|Numpad)([1-4])$/.exec(code); if (!m || !ui.free || ui.free.hidden) return false; setLight(m[1] - 1); return true; },
-        leave: function () { ui = {}; open = false; show = null; all = false; pace = GRAY; grayed = false; g = drawn = 0; sampling = false; heard = null; target = 1; ease = 1; last = LIGHTS[1].star; light = both(LIGHTS[1]); paint(); showGray(); },
+        leave: function () { ui = {}; open = false; show = null; all = false; pace = GRAY; grayed = false; g = drawn = 0; sampling = false; target = 1; ease = 1; last = LIGHTS[1].star; light = both(LIGHTS[1]); paint(); showGray(); },
         // for scripted checks: the light, the gray, and where to read each fruit
         debug: function () { return { light: LIGHTS[target].id, color: light.slice(), lights: LIGHTS.map(function (l) { return { id: l.id, star: l.star || null, own: l.own || [], color: both(l) }; }), easing: ease < 1, grayed: grayed, gray: +g.toFixed(3), star: star(), sampling: sampling, aims: { tomato: aim('tomato'), banana: aim('banana'), pear: aim('pear') }, beside: BESIDE, table: world(0, TABLE.y, TABLE.z0), showing: show ? { i: show.i, t: +show.t.toFixed(2) } : null, all: all, stars: Object.keys(stars).map(function (n) { return [n, stars[n].a.visible ? +stars[n].a.material.opacity.toFixed(3) : 0]; }), asking: !!ui.guide && !ui.guide.hidden, guide: guide.at(), steps: STEPS }; }
       };

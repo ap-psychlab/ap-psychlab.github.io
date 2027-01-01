@@ -4,10 +4,12 @@
    and square B (a light square in the shadow) are the same colour on the screen, pixel for
    pixel, yet A looks dark and B looks light. The illusion was published by Edward Adelson in 1995.
    - One view, See it: the board from the front, looking down.
+   - The first time, it asks which square looks darker (STEP; guide.js). Then, by itself (SHOW, stepShow()), everything but A and B
+     fades to one plain gray, the two stay there by themselves, exactly as they were, and the board comes back. Then the
+     explanation, and its controls.
    - Controls: Join the squares (two bars of the one gray run from A to B, and their ends can't be
      told from the squares) and Sample colors (the colour sampler, engine/sampler.js: a loupe that
-     shows the real colour of the pixel under the pointer), with Square A and Square B to put it
-     on each square and a line that keeps both readings. Leaving puts both away.
+     shows the real colour of the pixel under the pointer; it starts on square A). Leaving puts both away.
    - The model is BOARD below: one unit is a square; x is to the viewer's right, z toward the
      viewer, the board's top at y = 0.
    How it works:
@@ -28,11 +30,13 @@
      core of its shadow. The soft edge widens away from the drum, as a real shadow's does.
    - The letters are the same dark ink on both squares, darker again in the shadow like
      everything else; a light letter on one and a dark one on the other would add its own
-     contrast. The sampler's buttons aim beside the letter, in a corner the bars don't cross.
+     contrast. The sampler starts beside A's letter, in a corner the bars don't cross.
    - Two bars, not one, so the letters stay in view between them.
+   - The plain gray is a sheet before the camera, over everything, and A and B are drawn again on it from the same texture, a hair
+     smaller (INSET), so that no edge pixel holds any of the squares round them.
    - The pedestal's small model stands tilted toward the nave so it reads from there; it's lit
      by the museum (Lambert), so only the jump in shows the exact colours.
-   Colours: the --art-checker-* group in style.css. debug() gives scripted checks the squares' aim points and the expected
+   Colours: the --art-checker-* group in style.css. Where to change what: the question, STEP; what is shown after it and for how long, SHOW. debug() gives scripted checks the squares' aim points and the expected
    colour. */
 (function () {
   'use strict';
@@ -170,7 +174,7 @@
     var drumMesh = new THREE.Mesh(drum, drumMat);
     drumMesh.position.set(D.x, D.h / 2, D.z);
     g.add(drumMesh);
-    return { group: g, tones: T, same: same, flat: flat };
+    return { group: g, tones: T, same: same, flat: flat, top: tex };
   }
 
   // a convex outline round a set of [x, z] points (the slab's shadow on the table)
@@ -183,8 +187,14 @@
     return lo.slice(0, -1).concat(hi.slice(0, -1));
   }
 
-  var VIEW_Y = 0.4;   // what the cameras look at: a little above the board's middle
-  // beside each letter, in the corner of its square the bars don't cross: where Square A and Square B aim
+  var SEE = { eye: [-1.6, 10.6, 14.4], look: [0, 0.95, 0.35], fov: 30, hfov: 32 };   // (the drum's top stays clear of the line at the top, and the board of the question)
+  var INSET = 0.02;   // squares: how much smaller A and B are on each side when they're alone
+  // the question (guide.js), and what it's answered with at the top of the picture
+  var STEP = { name: 'Quick question', ask: 'Which square looks darker?', choices: ['Square A', 'Square B', 'Neither'] };
+  var SAID = { 'Square A': 'You said A looks darker.', 'Square B': 'You said B looks darker.', 'Neither': 'You said neither looks darker.' };
+  // then, by itself: seconds the board stays, fades away, A and B alone before the line that says what they are, and after it; the board coming back, and there again
+  var SHOW = { stay: 1.6, fade: 2.2, alone: 0.8, told: 3.4, back: 2.2, rest: 1.4 };
+  // beside each letter, in the corner of its square the bars don't cross: where the sampler is put
   function aimAt(q) { var c = BOARD.centre(q); return [c[0] + 0.33, 0.002, c[1] + 0.33]; }
 
   M.exhibit({
@@ -196,17 +206,14 @@
     slot: { bay: 1, side: 'left' },
     terms: ['perceptual-constancy', 'top-down-processing'],
     ced: ['2.1.A.3', '2.1.B.3', '2.1.A.1'],
-    hint: {
-      keys: 'Color sampler: point at any spot, or move it with the arrow keys.',
-      touch: 'Color sampler: touch any spot.'
-    },
-    placard: {
-      saw: 'A checkerboard with a drum standing on it, casting a soft shadow. Square A looks dark and square B looks light.\n\nOn your screen, A and B are exactly the same gray.',
-      why: 'Your eyes only get the light that bounces off a surface, but what you want to know is what the surface is like. A square in shadow sends less light to your eye than the same square in the open, so your brain allows for the shadow: B is in the shade and still sends as much light as A, so B must be a lighter square. That is perceptual constancy. A surface keeps looking the same shade when the light on it changes, which is nearly always the right answer.\n\nContext supplies the clues (top-down processing). B is surrounded by darker squares and A by lighter ones, and the shadow’s soft edge tells your brain it’s a shadow and not paint. You don’t see the light itself. You see your brain’s best guess about the board.',
-      tryThis: 'Press Join the squares. Two bars of that one gray run from A to B, and you can’t tell where the bars end and the squares begin.\n\nThen press Sample colors and try Square A and Square B, or point anywhere on the picture. The loupe shows the real color of the pixel under it: its red, green and blue, each from 0 to 255.\n\nKnowing all this doesn’t make the illusion go away. Remove the bars and A looks dark again, every time.'
+    card: {
+      start: { text: 'Look at squares A and B, then answer a quick question.' },
+      why: 'Your brain noticed the shadow and corrected for it. B is in the shade but sends your eye as much light as A, so your brain sees it as a lighter square. This is **perceptual constancy**: things seem to stay the same even when the light on them changes.',
+      more: 'The squares around them help: B has darker neighbors and A has lighter ones. The shadow’s soft edge also tells your brain that it’s a shadow and not paint. Using what you know about shadows to make sense of a picture is **top-down processing**.\n\nKnowing how it works doesn’t make the illusion go away.',
+      then: { title: 'Now you try', text: 'Join the squares with two bars of the same gray, or sample any color.' }
     },
     views: [
-      { id: 'see', label: 'See it', eye: [-1.6, 10.6, 14.4], look: [0, VIEW_Y, 0.35], fov: 27, hfov: 31 }
+      { id: 'see', label: 'See it', eye: SEE.eye, look: SEE.look, fov: SEE.fov, hfov: SEE.hfov }
     ],
 
     // the small model: the board about 0.6 m across, propped up toward the nave
@@ -255,36 +262,55 @@
       bars.visible = false;
       sc.add(bars);
 
-      var joined = false, fade = 0, sampling = false, ui = {}, read = { A: null, B: null }, aims = { A: aimAt(BOARD.A), B: aimAt(BOARD.B) };
-      function rgbText(c) { return 'R ' + c[0] + ', G ' + c[1] + ', B ' + c[2]; }
+      // everything but A and B gone: a plain sheet before the camera, over everything, then the two squares again
+      var sheetMat = new THREE.MeshBasicMaterial({ color: pal.checkerBare, toneMapped: false, fog: false, transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+      var bare = new THREE.Group(), sheet = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), sheetMat), eye = new THREE.Vector3().fromArray(SEE.eye);
+      sheet.position.copy(eye).lerp(new THREE.Vector3().fromArray(SEE.look), 0.2); sheet.lookAt(eye); sheet.renderOrder = 20;
+      bare.add(sheet);
+      var aloneMat = new THREE.MeshBasicMaterial({ map: mdl.top, toneMapped: false, fog: false, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+      [BOARD.A, BOARD.B].forEach(function (q) {
+        var c = BOARD.centre(q), geo = new THREE.PlaneGeometry(1 - 2 * INSET, 1 - 2 * INSET), pos = geo.attributes.position, uv = geo.attributes.uv;
+        for (var i = 0; i < pos.count; i++) uv.setXY(i, (c[0] + pos.getX(i) + BOARD.HALF) / BOARD.N, 1 - (c[1] - pos.getY(i) + BOARD.HALF) / BOARD.N);
+        var m = new THREE.Mesh(geo, aloneMat);
+        m.rotation.x = -Math.PI / 2; m.position.set(c[0], 0.002, c[1]); m.renderOrder = 21;
+        bare.add(m);
+      });
+      bare.visible = false;
+      sc.add(bare);
+
+      var joined = false, fade = 0, sampling = false, ui = {}, aims = { A: aimAt(BOARD.A), B: aimAt(BOARD.B) };
+      var show = null, gone = 0;   // show: seconds into what's being shown by itself; gone: how far the rest of the board has faded
       function sync() {
-        if (ui.join) ui.join.textContent = joined ? 'Remove bars' : 'Join the squares';
-        if (ui.sample) ui.sample.textContent = sampling ? 'Stop sampling' : 'Sample colors';
-        if (ui.a) { ui.a.hidden = ui.b.hidden = !sampling; ui.read.hidden = !sampling; }
-        if (ui.read) {
-          var t = [];
-          if (read.A) t.push('Square A: ' + rgbText(read.A));
-          if (read.B) t.push('Square B: ' + rgbText(read.B));
-          if (read.A && read.B) t.push(read.A.join() === read.B.join() ? 'the same color' : 'not the same');
-          var s = t.join(' · ');
-          if (ui.read.textContent !== s) ui.read.textContent = s;
-        }
+        if (!ui.join) return;
+        ui.join.textContent = joined ? 'Remove bars' : 'Join the squares';
+        ui.sample.textContent = sampling ? 'Stop sampling' : 'Sample colors';
       }
+      function setGone(k) { gone = k; bare.visible = k > 0; sheetMat.opacity = k * k * (3 - 2 * k); }
+      // what the question comes to: the board fades away round A and B, and comes back
+      function stepShow(dt) {
+        var was = show, told = SHOW.stay + SHOW.fade + SHOW.alone, back = told + SHOW.told, end = back + SHOW.back + SHOW.rest;
+        show += dt;
+        function at(t) { return was < t && show >= t; }
+        function part(from, secs) { return sctx.reduced() ? (show >= from ? 1 : 0) : Math.max(0, Math.min(1, (show - from) / secs)); }
+        setGone(part(SHOW.stay, SHOW.fade) - part(back, SHOW.back));
+        if (at(told)) sctx.line('On your screen, A and B are exactly the same gray.');
+        if (at(end)) { show = null; setGone(0); mode(false); sctx.finish(); }
+      }
+      var guide = M.guide({
+        steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
+        done: function (answers) { sctx.rest(true); sctx.line(SAID[answers[0]] + ' Now watch the board disappear.'); show = 0; },
+        say: sctx.announce
+      });
+      function mode(asking) { ui.guide.hidden = !asking; ui.free.hidden = asking; sctx.guide(asking); if (asking) guide.start(); }
       function setJoined(on) {
         joined = on;
         if (sctx.reduced()) fade = on ? 1 : 0;
         sync();
       }
-      // the sampler's reading: kept for a square while the loupe sits where its button put it
-      function onRead(rgb, where) {
-        if (!where) return;
-        ['A', 'B'].forEach(function (k) { if (Math.abs(where[0] - aims[k][0]) < 1e-6 && Math.abs(where[2] - aims[k][2]) < 1e-6) read[k] = rgb; });
-        sync();
-      }
       function setSampling(on) {
         sampling = on;
-        if (!on) read.A = read.B = null;
-        sctx.sampler.show(on, onRead);
+        sctx.sampler.show(on);
+        if (on) sctx.sampler.aim(aims.A);
         sync();
       }
       function button(label, cls, fn) {
@@ -300,19 +326,19 @@
           if (fade !== to) fade = to > fade ? Math.min(1, fade + dt / 0.5) : Math.max(0, fade - dt / 0.3);
           bars.visible = fade > 0;
           barMat.opacity = fade;
+          if (show != null) stepShow(dt);
         },
         controls: function (el) {
           ui.join = button('', 'btn alt', function () { setJoined(!joined); });
           ui.sample = button('', 'btn alt', function () { setSampling(!sampling); });
-          ui.a = button('Square A', 'btn ghost', function () { sctx.sampler.aim(aims.A); });
-          ui.b = button('Square B', 'btn ghost', function () { sctx.sampler.aim(aims.B); });
-          ui.read = document.createElement('span');
-          ui.read.className = 'view-read aside'; ui.read.setAttribute('role', 'status');
-          [ui.read, ui.join, ui.sample, ui.a, ui.b].forEach(function (n) { el.appendChild(n); });
-          sync();
+          ui.free = document.createElement('div'); ui.free.className = 'view-free few';
+          ui.free.appendChild(ui.join); ui.free.appendChild(ui.sample);
+          ui.guide = guide.el;
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          sync(); mode(!sctx.guided());
         },
-        leave: function () { ui = {}; joined = false; fade = 0; bars.visible = false; barMat.opacity = 0; sampling = false; read.A = read.B = null; },
-        debug: function () { return { joined: joined, bars: +fade.toFixed(2), sampling: sampling, same: [mdl.same, mdl.same, mdl.same], a: aims.A, b: aims.B, read: read, shade: +T.shade.toFixed(4) }; }
+        leave: function () { ui = {}; joined = false; fade = 0; bars.visible = false; barMat.opacity = 0; sampling = false; show = null; setGone(0); },
+        debug: function () { return { joined: joined, bars: +fade.toFixed(2), sampling: sampling, same: [mdl.same, mdl.same, mdl.same], a: aims.A, b: aims.B, showing: show, gone: +gone.toFixed(3), shade: +T.shade.toFixed(4) }; }
       };
     }
   });
