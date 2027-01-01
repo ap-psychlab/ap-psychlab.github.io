@@ -54,7 +54,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
   E.floorDisc = floorDisc; E.followShadow = followShadow; E.qualityOf = qualityOf;
   E.reducedMotion = reducedMotion; E.roomAt = roomAt; E.setQuality = setQuality; E.upAt = upAt;
   E.updateLamps = updateLamps; E.applyTime = applyTime; E.sunFor = sunFor; E.carryLamps = carryLamps;
-  E.skyFor = skyFor; E.easeSky = easeSky; E.dayLight = dayLight;
+  E.skyFor = skyFor; E.easeSky = easeSky; E.dayLight = dayLight; E.underAt = underAt; E.setMurk = setMurk;
 
   var PIXEL_RATIO = { high: 1.5, low: 1 };   // caps
   var HEMI = { high: 0.95, low: 1.15 };      // Low has no sun, so the sky light makes up for it
@@ -121,7 +121,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     'garden-water', 'garden-water-deep', 'garden-petal-moon', 'garden-petal-dusk', 'garden-petal-sun', 'garden-petal-rose',
     'garden-arch', 'garden-lacquer', 'garden-wood', 'garden-pine', 'garden-maple', 'garden-bamboo', 'garden-gravel',
     'night-sky-top', 'night-sky-horizon', 'night-sky-light', 'night-bounce', 'night-moon', 'night-haze', 'night-shaft',
-    'night-disc', 'night-star', 'night-motif', 'dial-day', 'dial-night',
+    'night-disc', 'night-star', 'night-motif', 'dial-day', 'dial-night', 'deep-dark', 'deep-wood', 'deep-wood-dark', 'deep-cloth', 'deep-paper', 'deep-gilt', 'deep-iron',
     'woods-white', 'woods-black', 'woods-soft-white', 'woods-soft-black', 'woods-day', 'woods-night', 'woods-day-ground', 'woods-day-wall', 'woods-night-ground', 'woods-night-wall', 'woods-moon', 'portrait-ground', 'portrait-line',
     'spin-screen', 'spin-floor', 'spin-stone', 'spin-mark', 'spin-edge', 'stairs-top', 'stairs-side', 'stairs-shade', 'stairs-ball', 'after-wall', 'after-dot', 'drift-wall', 'drift-box',
     'ear-note', 'ear-note-lit', 'ear-horn', 'ear-step', 'ear-side', 'ear-ball', 'ear-bar', 'ear-one', 'ear-mark',
@@ -287,14 +287,25 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     }
     return inside;
   }
+  // the room under the ground that holds a point (ROOM top), or null
+  function underAt(p) {
+    if (!(p.y < 0)) return null;
+    var rs = M.rooms();
+    for (var i = 0; i < rs.length; i++) {
+      var r = rs[i];
+      if (!r._bad && r.top != null && p.y < r.top && p.y > r.floor - 3) for (var k = 0; k < r.outline.length; k++) if (inPoly(p.x, p.z, r.outline[k])) return r;
+    }
+    return null;
+  }
   // (where two rooms' outlines overlap, one above the other, it's the one whose floor is nearest under the point:
   // ROOM floor, the balcony's)
   // passages: true counts a passage too (the sky light's strength: skyFor()); "you're in" never does
   function roomAt(p, passages) {
-    var rs = M.rooms(), best = null;
+    var rs = M.rooms(), best = underAt(p);
+    if (best) return best;
     for (var i = 0; i < rs.length; i++) {
       var r = rs[i], f = r.floor || 0;
-      if (r._bad || !r.outline || (r.kind === 'passage' && !passages) || (r.floor != null && f > p.y + 1) || (best && f <= (best.floor || 0))) continue;
+      if (r._bad || !r.outline || r.top != null || (r.kind === 'passage' && !passages) || (r.floor != null && f > p.y + 1) || (best && f <= (best.floor || 0))) continue;
       for (var k = 0; k < r.outline.length; k++) if (inPoly(p.x, p.z, r.outline[k])) { best = r; break; }
     }
     return best;
@@ -348,6 +359,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
   E.skyGain = 1; E.skyRoom = null; E.skyTest = null;
   function skyFor(room) { E.skyRoom = room || null; }
   function skyGoal() {
+    if (murk) return murk.sky;
     var v = E.skyRoom ? E.skyRoom.sky : null;
     if (v == null) return 1;
     if (E.skyTest != null) return E.skyTest;
@@ -357,6 +369,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
   // lamps' colour from above and the day's warm bounce from below
   function skyLight() {
     var g = E.skyGain, x = Math.max(0, g - 1), k = E.night, c = hemi.color, b = hemi.groundColor;
+    if (murk) { c.copy(pal.lamp); b.copy(pal.bounce); hemi.intensity = HEMI[E.quality] * g; return; }
     c.copy(pal.skyLight).lerp(pal.nightSkyLight, k);
     b.copy(pal.bounce).lerp(pal.nightBounce, k);
     if (x > 0) {
@@ -367,7 +380,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
   }
   function easeSky(dt, snap) {
     var goal = skyGoal();
-    E.skyGain = snap ? goal : goal + (E.skyGain - goal) * Math.exp(-dt / SKY_EASE);
+    E.skyGain = snap || murk ? goal : goal + (E.skyGain - goal) * Math.exp(-dt / SKY_EASE);
     if (Math.abs(E.skyGain - goal) < 0.002) E.skyGain = goal;
     skyLight();
   }
@@ -375,12 +388,22 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
   // beside lit stone in shade at night as it does by day (given to ctx.time's functions, eased from white)
   var NIGHT_TINT = pal.nightSkyLight.clone().multiplyScalar(NIGHT.hemi), _tint = new THREE.Color();
   NIGHT_TINT.r /= pal.skyLight.r; NIGHT_TINT.g /= pal.skyLight.g; NIGHT_TINT.b /= pal.skyLight.b;
+  /* The air: the day's or the night's haze, or what a place under the ground has in its stead (setMurk({ sky, near, far }), told every frame
+     by engine/basement.js; null anywhere else): black fog from near to far (m), and sky, the strength of the light from all round, in the
+     lamps' color, as a share of the usual sky light. Colors and uniforms only, so nothing recompiles */
+  var murk = null, HAZE = [scene.fog.near, scene.fog.far];
+  function haze() {
+    var f = scene.fog;
+    if (murk) { f.color.copy(pal.deepDark); f.near = murk.near; f.far = murk.far; }
+    else { f.color.copy(pal.haze).lerp(pal.nightHaze, E.night); f.near = HAZE[0]; f.far = HAZE[1]; }
+  }
+  function setMurk(m) { if (!m && !murk) return; murk = m; haze(); }
   function applyTime(k) {
     E.night = k;
     sun.color.copy(pal.sun).lerp(pal.nightMoon, k);
     E.sunPower = SUN * (1 + (NIGHT.sun - 1) * k);
     skyLight();
-    scene.fog.color.copy(pal.haze).lerp(pal.nightHaze, k);
+    haze();
     scene.background.copy(pal.skyHorizon).lerp(pal.nightSkyHorizon, k);   // changed in place: script.js keeps it as the sky's background
     skyU.top.value.copy(pal.skyTop).lerp(pal.nightSkyTop, k);
     skyU.horizon.value.copy(pal.skyHorizon).lerp(pal.nightSkyHorizon, k);

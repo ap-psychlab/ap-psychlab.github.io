@@ -5,7 +5,7 @@
  * whatever is registered. A new one is a new file plus one <script> line in index.html, in this
  * order:
  *   ../../shared/vendor/three.min.js, registry.js, collision.js, kit.js, paint.js, traveler.js, fox.js,
- *   moon.js, directory.js, dial.js, paths.js, player.js, track-stone.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
+ *   moon.js, directory.js, dial.js, lift.js, paths.js, player.js, track-stone.js, rooms/<id>.js…, exhibits/<id>.js…, engine/<part>.js… (in the order of
  *   PARTS in script.js), script.js
  * (topics.js, terms.js, ui.js and term-help.js come first: the placards' term help.)
  * (Classic scripts, not ES modules, because pages must work from file://.)
@@ -24,7 +24,7 @@
  *   sub       optional; the directory's second line ("wing 1")
  *   label     optional; a shorter name for the directory's map, where the whole one wouldn't fit ("deck")
  *   fox       what the fox says about it (engine/companion.js, says()): { here, to }: here, a short line for
- *             when she's in it ("This whole wing is upside down."); to, where it is, to follow "a puzzle you
+ *             when she's in it ("This whole wing is upside down."), or a function that gives one; to, where it is, to follow "a puzzle you
  *             haven't solved" ("in the dome beyond Depth"; a room with exhibits needs one)
  *   air       optional, 0 to 1: how much of the outdoors is heard in it (engine/sound.js): wind, birds, crickets.
  *             0 (a closed room) if left out
@@ -73,8 +73,13 @@
  *   floor     optional, a number: the height of the room's floor (m) when it lies over another
  *             room's (the balcony, 6.4, over the rotunda): "you're in" (the directory, the rooms
  *             visited) is then the room whose floor is nearest under you
+ *   top       optional, with floor: a room under the ground (the basement): the height nothing of it reaches over. A point over its outline and under
+ *             that height is in it and in no other room, whatever lies above; and with the camera there only it is drawn, and never from anywhere else
+ *   deep      the basement only: what engine/basement.js works: { lift: [x, y, z] (the middle of the cage's floor), facing (the bearing she faces as she arrives), turn (the cage's own, degrees), lever: [x, y, z], sky (how
+ *             strong the light from all round is once the lamps are on, of the usual sky light), lamps (how many), lamp(i, k) and pull(k) (a lamp, and the lever's arm, from
+ *             0 to 1), cage (lift.js's) and stone (its warp stone, a THREE.Object3D), both set by build() }
  *   warps     [{ id, name, at: [x, y, z], facing, stone }], facing in compass degrees; stone: where
- *             its glowing marker stands, [x, y, z] (default: 1.1 m to the left of at). The engine
+ *             its glowing marker stands, [x, y, z] (default: 1.1 m to the left of at; false: the room builds its own). The engine
  *             builds the stones. Every room but a passage has at least one. Warp ids are unique
  *             across the museum.
  *   start     the hub only: the id of the warp point where a visit starts
@@ -170,12 +175,12 @@
  *             times a frame.
  *   Room ids so far (the hub's arches and doors name them; a door stays sealed until its room is
  *   registered): hub, balcony, depth, expectations, light-and-color, motion, gestalt-garden,
- *   attention, auditory, observation-deck (through the garden's gate); the annexes depth-annex,
+ *   attention, auditory, observation-deck (through the garden's gate), basement (under the moon circle); the annexes depth-annex,
  *   expectations-annex, light-and-color-annex, motion-annex and attention-annex (an annex is <its parent's id>-annex and comes 2
  *   after its parent in the directory); passages twisting-hall and spiral-stair; the side room painted-hall.
  *   Directory order: hub 0, balcony 10, spiral-stair 15, depth 20, depth-annex 22, twisting-hall 25,
  *   expectations 30, painted-hall 31, expectations-annex 32, light-and-color 40, light-and-color-annex 42, motion 50, motion-annex 52,
- *   gestalt-garden 60, observation-deck 62, attention 70, attention-annex 72, auditory 80 (passages and side rooms aren't listed, but their up() and carry() are
+ *   gestalt-garden 60, observation-deck 62, attention 70, attention-annex 72, auditory 80, basement 90 (passages and side rooms aren't listed, but their up() and carry() are
  *   asked in this order too: Expectations answers for its doorway before its annex does).
  *
  * EXHIBIT — APPSYCH_MUSEUM.exhibit({ … }). Every exhibit is seen the same way: step into its
@@ -460,7 +465,7 @@
  *               what it collected after build()
  *   ctx.collide(shape)   adds a collision shape (collision.js), in world coordinates
  *   ctx.lamp({ at: [x, y, z], color, power, range, far })   a lamp's light (world coordinates;
- *               color defaults to the palette's lamp). The room builds the lamp's fixture;
+ *               color defaults to the palette's lamp). Returns it: its power and far can be changed later. The room builds the lamp's fixture;
  *               the engine lights the four lamps nearest the Traveler with real lights, fading a
  *               light in and out when it changes lamps (engine/scene.js, LAMPS). far: how far away
  *               she can be before the lamp gives up its light (default range + 8 m; its light
@@ -564,7 +569,7 @@
  *   Added by the other files: .collision (collision.js), .kit (kit.js), .paint (paint.js: pictures painted on the stone itself), .traveler (traveler.js,
  *   the character's model), .fox (fox.js, the fox's model), .moon (moon.js, the moon shards and
  *   the moon circle), .directory (directory.js, the fox's directory: map and list), .dial
- *   (dial.js, the day and night dial) and .paths (paths.js, the forced-perspective paths); each documents itself at its top.
+ *   (dial.js, the day and night dial), .lift (lift.js, the elevator's cage) and .paths (paths.js, the forced-perspective paths); each documents itself at its top.
  *   APPSYCH_MUSEUM.pictures: pictures kept as data in files of their own, by id, each { size, src }: size its width and
  *   height in pixels, src a data: address (painted-hall-picture.js, added to the page when it's needed)
  *   APPSYCH_MUSEUM.instruments: recorded notes kept the same way (instrument-notes.js)
@@ -667,6 +672,8 @@ window.APPSYCH_MUSEUM = (function () {
       if (r.dial != null && (r.kind !== 'hub' || !isPoint(r.dial.at, 3) || !isPoint(r.dial.ring, 3) || typeof r.dial.facing !== 'number')) p('warn', w, 'dial should be { at: [x, y, z], facing, ring: [x, y, z] }, on the hub (the day and night dial)');
       if (r.inverted != null && (typeof r.inverted !== 'number' || !r.mirrored)) p('error', w, 'inverted must be the floor\'s height, with mirrored: true', r);
       if (r.floor != null && typeof r.floor !== 'number') p('error', w, 'floor must be a height in metres', r);
+      if (r.top != null && !(typeof r.top === 'number' && r.floor < r.top && r.top < 0)) p('error', w, 'top must be a height under the ground, over its floor', r);
+      if (r.deep != null && (r.top == null || !isPoint(r.deep.lift, 3) || !isPoint(r.deep.lever, 3) || typeof r.deep.lamp !== 'function' || typeof r.deep.pull !== 'function')) p('error', w, 'deep needs top, lift, lever, lamp() and pull()', r);
       if (r.sunless != null && r.sunless !== true) p('warn', w, 'sunless must be true or left out');
       if (r.sky != null && !(r.sky > 0 && r.sky <= 3) && !(Array.isArray(r.sky) && r.sky.length === 2 && r.sky.every(function (v) { return v > 0 && v <= 3; }))) p('error', w, 'sky must be a number, or [by day, at night], each over 0 and at most 3', r);
       if (r.hall != null && !(r.hall && r.hall.length > 0 && r.hall.width > 0 && (r.hall.height == null || r.hall.height > 0) && (r.hall.gap == null || (r.hall.floors && isPoint(r.hall.gap, 2) && r.hall.gap[0] >= 0 && r.hall.gap[1] > r.hall.gap[0])))) p('error', w, 'hall must be { length, width } in metres (height, floors: true and, with floors, gap: [a, b] optional)', r);
@@ -709,7 +716,7 @@ window.APPSYCH_MUSEUM = (function () {
         seenWarp[wp.id] = true;
         if (!isPoint(wp.at, 3)) p('error', ww, 'at must be [x, y, z]', r);
         if (typeof wp.facing !== 'number') p('warn', ww, 'missing facing (compass degrees)');
-        if (wp.stone != null && !isPoint(wp.stone, 3)) p('warn', ww, 'stone must be [x, y, z] (default used)');
+        if (wp.stone != null && wp.stone !== false && !isPoint(wp.stone, 3)) p('warn', ww, 'stone must be [x, y, z] (default used)');
       });
       if (r.kind === 'hub' && !(r.warps || []).some(function (wp) { return wp.id === r.start; })) p('error', w, 'start must name one of its warp points', r);
       if (r.kind === 'hub' && !isPoint(r.moon, 2)) p('warn', w, 'moon should be [x, z] (the moon circle; none built)');

@@ -4,7 +4,7 @@
  * list; script.js opens the dialog and calls render() each time:
  *   APPSYCH_MUSEUM.directory.render(mapEl, listEl, data)
  *   data = {
- *     rooms: [{ id, name, label, sub, outline, kind, here, visited,
+ *     rooms: [{ id, name, label, sub, outline, kind, under, here, visited,
  *               warps: [{ id, name, at }], exhibits: [{ id, title, seen, puzzle, solved }] }]
  *            in directory order, passages already left out
  *     passages: [{ outline }], optional: passages (the twisting hall), drawn on the map only,
@@ -18,7 +18,8 @@
  * annex's is the one word "annex", and a room that gives a label shows that in place of its name; "annex" east and west of the rotunda sits below its floor and to the north-west above it,
  * since a wing's name there is longer than the wing and would run under it; south of the rotunda it sits to the right of its
  * floor; the names' size stops growing once the map is about 125 m across, LABEL_MAX). The dots answer the mouse and touch only and aren't focusable: the list's Go buttons are the
- * keyboard's way to every warp point. An "upper" room (the balcony) is drawn dashed, above.
+ * keyboard's way to every warp point. An "upper" room (the balcony) is drawn dashed, above, and so is a room under
+ * the ground (under: true, the basement), without its name.
  * The list: each room with a Go button per warp point ("You're here" for the room you're in), a
  * check once visited, and its exhibits beneath, checked once seen; a puzzle is labelled "puzzle"
  * and marked with a crescent (a moon shard) once solved.
@@ -67,7 +68,7 @@
     });
     var upper = [];
     data.rooms.forEach(function (r) {
-      if (r.kind === 'upper') { upper.push(r); return; }
+      if (r.kind === 'upper' || r.under) { upper.push(r); return; }
       floors(r);
     });
     upper.forEach(floors);
@@ -75,13 +76,13 @@
       (r.outline || []).forEach(function (poly) {
         root.appendChild(svg('polygon', {
           points: poly.map(function (q) { return q[0] + ',' + q[1]; }).join(' '),
-          class: 'dir-floor' + (r.here ? ' here' : '') + (r.kind === 'upper' ? ' upper' : '')
+          class: 'dir-floor' + (r.here ? ' here' : '') + (r.kind === 'upper' ? ' upper' : r.under ? ' under' : '')
         }));
       });
     }
     data.rooms.forEach(function (r) {
       var poly = (r.outline || [])[0];
-      if (!poly) return;
+      if (!poly || r.under) return;   // (a room under another: its name would lie over that one's)
       var bx = poly.map(function (q) { return q[0]; }), bz = poly.map(function (q) { return q[1]; });
       var cx = (Math.min.apply(null, bx) + Math.max.apply(null, bx)) / 2, cz = (Math.min.apply(null, bz) + Math.max.apply(null, bz)) / 2;
       if (r.kind === 'hub') cz += fs * 2.2;   // below the centre, clear of the start's dot

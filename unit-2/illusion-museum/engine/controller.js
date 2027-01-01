@@ -229,7 +229,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     // the step snap is hidden by an offset that eases the model and the camera back in about 0.1 s
     ctl.visOff = Math.max(-0.5, Math.min(0.5, ctl.visOff)) * Math.exp(-dt * 14);
     ctl.vis.copy(ctl.pos).addScaledVector(ctl.upS, ctl.visOff);
-    if (ctl.pos.y < -12 || ctl.pos.y > 40) goToStart();   // a safety net: never fall forever
+    if ((ctl.pos.y < -12 && !E.underAt(ctl.pos)) || ctl.pos.y > 40) goToStart();   // a safety net: never fall forever
     E.place.walked(_prev, ctl.pos);   // through the opening, to the second place or back
     // footsteps for the fox
     if (E.place.here == null && (!trail.length || trail[trail.length - 1].distanceToSquared(ctl.pos) > 0.06)) { trail.push(ctl.pos.clone()); if (trail.length > 400) trail.shift(); }

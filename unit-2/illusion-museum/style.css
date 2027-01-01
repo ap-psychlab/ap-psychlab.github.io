@@ -26,6 +26,9 @@
   --art-night-disc: #F4F7FF; --art-night-star: #E6EEFF; --art-night-motif: #C2D9FF;
   /* The day and night dial in the rotunda (dial.js): its two fields; its sun, moon and rim are the twisting hall's */
   --art-dial-day: #A9CBE8; --art-dial-night: #27375F;
+  /* The basement (rooms/basement.js, engine/basement.js): the dark, and what is stored there: crates, sheets, drawings, frames, iron */
+  --art-deep-dark: #060608; --art-deep-wood: #A97F52; --art-deep-wood-dark: #6E5035; --art-deep-cloth: #DAD3C6; --art-deep-paper: #F1E9D6;
+  --art-deep-gilt: #B98F45; --art-deep-iron: #4A4A50;
   /* The rotunda's signs (rooms/hub.js): the panes of the fan of colored glass in the west arch, left to right, its middle and
      the small panes between their heads; the flowers on the garden door's vines are the garden's own */
   --art-glass-1: #D8433A; --art-glass-2: #EE8A2E; --art-glass-3: #F4C93C; --art-glass-4: #5FAE57; --art-glass-5: #35A3B5; --art-glass-6: #3F68C4;
@@ -775,7 +778,7 @@ main > .hint { margin-bottom: 0; }
 .dir-svg { display: block; width: 100%; height: auto; max-height: 62vh; }
 .dir-floor { fill: var(--card); stroke: var(--border); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .dir-floor.here { fill: var(--accent); }
-.dir-floor.upper { fill: none; stroke: var(--muted); stroke-dasharray: 4 3; }
+.dir-floor.upper, .dir-floor.under { fill: none; stroke: var(--muted); stroke-dasharray: 4 3; }
 .dir-floor.pass { fill: var(--bg-alt); }
 .dir-label { fill: var(--heading); font-family: var(--font-body); font-weight: 700; pointer-events: none; }
 .dir-label.here { fill: var(--on-accent); }

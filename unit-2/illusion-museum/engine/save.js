@@ -2,7 +2,7 @@
    exhibit, and starting over.
    Saved (illusion-museum.progress, through APPSYCH_UI.store): where the Traveler stands and faces, the exhibits
    seen, the cards read (engine/card.js, told), the rooms visited, the puzzles solved, the moon shards found and placed, the shards risen but not taken
-   (they come back hovering), the tokens found for a puzzle not solved yet (engine/puzzles.js), what an exhibit keeps of its own (registry.js, EXHIBIT keeps), and whether the garden's gate has opened. In the second place (engine/place.js) the
+   (they come back hovering), the tokens found for a puzzle not solved yet (engine/puzzles.js), what an exhibit keeps of its own (registry.js, EXHIBIT keeps), whether the garden's gate has opened and whether the basement is lit (that it is open follows from the shards placed). In the second place (engine/place.js) the
    place kept is in front of its opening. Not saved: an open view, or a puzzle part way (but for its tokens and what it keeps). The quality and the time of
    day are settings of their own (engine/scene.js, engine/time.js).
    Loading: load() runs as this part does, before anything is built, so a room or an exhibit can ask ctx.isSolved()
@@ -44,7 +44,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('save', function (E, 
       found: E.shardsFound, placed: E.shardsPlaced,
       out: E.shardList.filter(function (s) { return s.state !== 'take'; }).map(function (s) { return s.id; }),
       gates: gates().filter(function (r) { return r.gate.isOpen(); }).map(function (r) { return r.id; }),
-      told: Array.from(E.told), tokens: Object.assign({}, E.tokens), kept: Object.assign({}, E.kept)
+      lit: E.basement.lit, told: Array.from(E.told), tokens: Object.assign({}, E.tokens), kept: Object.assign({}, E.kept)
     };
   }
   function save() {
@@ -80,6 +80,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('save', function (E, 
     ids(d.solved).forEach(function (id) { if (goals[id] || (known[id] && known[id].puzzle)) E.solved.add(id); });
     M.exhibits().forEach(function (x) { var v = x.keeps && d.kept && d.kept[x.id]; if (v && typeof v === 'object') E.kept[x.id] = v; });
     M.exhibits().forEach(function (x) { Object.keys(x.tokens || {}).forEach(function (t) { var k = x.id + ':' + t, v = d.tokens && d.tokens[k]; if (v === 1 || v === 2) E.tokens[k] = v; }); });
+    E.basement.lit = d.lit === true;
     E.shardsFound = count(d.found);
     E.shardsPlaced = Math.min(count(d.placed), E.shardsFound, E.SHARDS_NEEDED);
     E.shardsCarried = E.shardsFound - E.shardsPlaced;

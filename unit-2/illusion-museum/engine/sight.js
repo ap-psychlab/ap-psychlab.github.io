@@ -52,6 +52,8 @@
    - Or by a door that stands between the two (a portal's closed): then neither room looks for the other through it. The
      door itself is a mesh marked userData.between, drawn while either room is in sight and the door is in what the
      openings show of it.
+   - A room under the ground (ROOM top) shows from nowhere else and nothing shows from it: with the camera in it, it alone is
+     drawn, without the pieces marked always and without the sun's shadow map.
    - The exhibit that's open, and its room, are always drawn. So is any piece a room marks
      userData.always (the ground outside, rooms/hub.js: walls meet floors with hairline gaps
      here and there, and a pixel of sky through one shows where a pixel of ground doesn't;
@@ -94,7 +96,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
   E.sight = { on: true, places: places };
   E.sightDrawn = [];
 
-  var rooms = [], byId = {}, exhibits = [], links = [], between = [], loose = [], casters = [], ready = false;
+  var rooms = [], byId = {}, exhibits = [], links = [], between = [], loose = [], casters = [], above = [], ready = false;
   var _proj = new THREE.Matrix4(), _inv = new THREE.Matrix4(), _frustum = new THREE.Frustum(), _eye = new V3();
   var _a = new V3(), _b = new V3(), _c = new V3(), _at = new V3(), _box = new THREE.Box3();
   var overAll = false, overViews = [];   // this frame: what shows over the walls of the open rooms in sight (see())
@@ -132,6 +134,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
     var always = [];
     rooms.forEach(function (n) { n.group.traverse(function (o) { if (o.userData.always) always.push(o); }); });
     always.forEach(function (o) { scene.attach(o); });
+    above = always;
     // and one marked userData.between (a door): it's drawn while its own room or the one its opening leads to is in sight
     between = [];
     rooms.forEach(function (n) { n.group.traverse(function (o) { if (o.userData.between && byId[o.userData.between]) between.push({ mesh: o, a: n, b: byId[o.userData.between] }); }); });
@@ -232,7 +235,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
   nowhere.position.set(0, 1e5, 0); nowhere.lookAt(0, 2e5, 1);
   function shadowPass(camera) {
     var sm = renderer.shadowMap;
-    if (!sm.enabled || !sun.castShadow) return;
+    if (!sm.enabled || !sun.castShadow || (sun.shadow.map && E.underAt(camera.position))) return;   // (under the ground there is no sun, and nothing of what casts shows)
     for (var i = 0; i < rooms.length; i++) rooms[i].group.visible = true;
     for (i = 0; i < exhibits.length; i++) exhibits[i].group.visible = true;
     for (i = 0; i < loose.length; i++) { loose[i].userData.shown = loose[i].visible; loose[i].visible = false; }
@@ -264,7 +267,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
   }
   function holds(n, p) {
     var o = n.def.outline;
-    if (!o) return false;
+    if (!o || n.def.top != null) return false;   // (a room under the ground: see())
     for (var k = 0; k < o.length; k++) if (inPoly(p.x, p.z, o[k])) return true;
     return false;
   }
@@ -368,6 +371,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
       var planes = _frustum.planes.map(function (p) { return { n: p.normal.clone(), d: p.constant }; });
       var near = planes[5] || null, start = [], sky = false, at = _eye;
       // (outside every floor and away from every opening, the camera that follows the Traveler takes the rooms she is in)
+      var under = E.underAt(_eye);
+      if (under) start.push(byId[under.id]);   // (nothing else shows from down there)
+      for (i = 0; i < above.length; i++) above[i].visible = !under;
       if (via) {
         n = byId[via.room]; planes = through(_eye, via.poly, near);
         n.views.push(planes); n.over = n.open; sky = n.open;
@@ -401,7 +407,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sight', function (E,
           if (n.state !== 2 || !n.over) continue;
           var whole = n.full || !n.views.length;
           if (whole) overAll = true; else for (var w = 0; w < n.views.length; w++) overViews.push(n.views[w]);
-          for (var k = 0; k < rooms.length; k++) if (rooms[k].state === 0 && n.unseen.indexOf(rooms[k].id) < 0 && (!rooms[k].def.outside || rooms[k].def.outside(_eye)) && (whole || !rooms[k].reach || inViews(rooms[k].reach, null, n.views))) rooms[k].state = 1;
+          for (var k = 0; k < rooms.length; k++) if (rooms[k].state === 0 && rooms[k].def.top == null && n.unseen.indexOf(rooms[k].id) < 0 && (!rooms[k].def.outside || rooms[k].def.outside(_eye)) && (whole || !rooms[k].reach || inViews(rooms[k].reach, null, n.views))) rooms[k].state = 1;
         }
       }
       if (E.open && E.viewing && byId[E.open.def.room]) byId[E.open.def.room].state = 2;

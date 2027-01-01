@@ -114,7 +114,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
     var sy = Math.sin(view.yaw), cy = Math.cos(view.yaw);
     view.x += (sy * f + cy * r) * sp;
     view.z += (-cy * f + sy * r) * sp;
-    view.y = Math.max(0.2, view.y + u * sp);
+    view.y = Math.max(view.y < -1 ? -35.8 : 0.2, view.y + u * sp);   // not through the floor she is on: the basement's lies at −36
   }
 
   /* ?dev: the collision shapes as lines (C) */
@@ -236,6 +236,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       // her speeds (m/s) and the follow camera's numbers, by their names in MOVE and CAM (engine/controller.js); false puts them all back; gives what's set
       tune: tune,
       placed: function (n) { setShards(Math.max(n, E.shardsFound)); E.shardsPlaced = n; E.shardsCarried = E.shardsFound - n; if (E.moonCircle) E.moonCircle.fill(n); E.updateCounter(); return n; },   // n shards in the moon circle
+      basement: function (lit) { if (lit != null) E.basement.set(lit); E.step(0); return E.basement.state(); },   // lit or dark, at once
       tails: function (n) { E.setTails(n); return foxModel.root.userData.fox.tails; },   // the fox with n tails, 1 to 9
       motion: function (reduced) { E.motionOverride = reduced == null ? null : !!reduced; },
       loop: function (on) { if (on) { E.running = false; E.start(); } else E.running = false; },
@@ -264,7 +265,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
           counter: $('shardCount').hidden ? null : $('shardNum').textContent,
           card: { kind: E.card.kind(), holds: E.card.holds(), guiding: E.guiding, told: Array.from(E.told) }, sampler: E.sampler.value(), drawn: E.sightDrawn.slice(), idle: E.idle,
           place: { here: E.place.here, view: E.place.view, through: E.place.on, ready: E.place.ready },
-          sound: E.soundState(), time: E.time, night: +E.night.toFixed(3), timeMoving: E.timeMoving, moonlight: { glow: +E.moonGlow.toFixed(3), ray: E.moonRay }
+          basement: E.basement.state(), sound: E.soundState(), time: E.time, night: +E.night.toFixed(3), timeMoving: E.timeMoving, moonlight: { glow: +E.moonGlow.toFixed(3), ray: E.moonRay }
         };
       },
       sight: function (on) { E.sight.on = on !== false; return E.sight.on; },

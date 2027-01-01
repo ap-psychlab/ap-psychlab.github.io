@@ -201,7 +201,7 @@
       var clock = 0;
       ctx.watch(function (dt, her, eye) {
         var hu = F.x(1, 0) * her.x + F.z(1, 0) * her.z - DOOR.u, hv = F.x(0, 1) * her.x + F.z(0, 1) * her.z, eu = F.x(1, 0) * eye.x + F.z(1, 0) * eye.z - DOOR.u;
-        var far = her.y > 3 ? 99 : Math.hypot(hu, hv);
+        var far = Math.abs(her.y) > 3 ? 99 : Math.hypot(hu, hv);
         if (far < DOOR.near) to = 1;
         else if (far > DOOR.far && (hu > 0 ? eu > DOOR.eye : eu < -DOOR.eye)) to = 0;
         var still = ctx.reduced();

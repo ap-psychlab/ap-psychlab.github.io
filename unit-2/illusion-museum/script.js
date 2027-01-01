@@ -42,6 +42,8 @@
      engine/puzzles.js     pieces, solving, find-the-spot, moon shards, the moon circle, the counter
      engine/time.js        day and night: the switch (saved), the change-over, the dial in the
                            rotunda, the button's words, the moonlight on the Traveler's cape
+     engine/basement.js    the way down under the moon circle once nine shards are placed (the elevator), and the basement's dark:
+                           the glow on her cape, the sound that leads to the lever, the lamps coming on
      engine/save.js        progress saved on the device and brought back, links to an exhibit, starting over
      engine/sound.js       every sound (made with Web Audio), and what is heard where
      engine/listen.js      the listening stand: a list of a room's sounds, opened from one spot, and going on
@@ -91,6 +93,8 @@
             "day", instant) (as the dial does; instant: true skips the change-over; no argument:
             what it is) and state().time, .night (0 by day to 1 at night) and .moonlight ({ glow,
             ray }: the cape's glow before the shadow map's share, and what the ray to the moon said)
+            the basement: state().basement (open, lit, here; k, how far up the cage is; glow and near; the last note's side and loudness: engine/basement.js,
+            state()), .basement(lit) (lit or dark at once)
             sound: state().sound ({ made: there is an audio context, live: it's playing, state, levels })
             The test exhibits (exhibits/test.js) register only with ?dev.
             lamps and the sky light: state().lampsLit (lamps with a real light), .lampsNear (lamps in reach of
@@ -140,8 +144,8 @@
   $('reloadBtn').addEventListener('click', function () { location.reload(); });
 
   /* ---------- Can this device draw it? ---------- */
-  var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'card', 'puzzles', 'time', 'save', 'sound', 'listen', 'bar', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
-  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.dial || !M.paths || !M.player || !M.engine ||
+  var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'card', 'puzzles', 'time', 'basement', 'save', 'sound', 'listen', 'bar', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
+  if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.dial || !M.lift || !M.paths || !M.player || !M.engine ||
     PARTS.some(function (p) { return !M.engine.parts[p]; })) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
     return;
@@ -219,7 +223,7 @@
     var reduced = reducedMotion();
     // (an open exhibit may have her somewhere in its picture: registry.js, HOOKS traveler)
     var her = E.mode === 'view' && E.open && callHook(E.open, 'traveler', _her) === true;
-    traveler.root.position.copy(her ? _her.pos : ctl.vis);
+    traveler.root.position.copy(her ? _her.pos : ctl.vis); traveler.root.position.y += E.rideY;   // (rideY: on the elevator, engine/basement.js)
     if (her) traveler.root.quaternion.setFromAxisAngle(WORLD_UP, _her.yaw); else traveler.root.quaternion.copy(ctl.frameQ).multiply(_hq.setFromAxisAngle(WORLD_UP, ctl.heading));
     traveler.root.scale.setScalar(her ? _her.scale : 1);
     traveler.update(dt, her ? _her.speed : ctl.speed, { walk: MOVE.walk, run: MOVE.run, reduced: reduced });
@@ -247,6 +251,7 @@
     stepTime(dt);        // day and night changing over (engine/time.js)
     for (var wi = 0; wi < watchers.length; wi++) watchers[wi](dt, E.place.at(), camera.position);   // (ctx.watch: the garden's gate)
     E.moonlight(dt);     // the cape's motif in moonlight
+    E.stepBasement(dt);  // the elevator, and the dark under it (after moonlight(): down there the motif glows by its own rule)
     // the sky light follows the player's "up"; the sun (the moon at night: E.sunPower) fades as that "up" tilts away from the sky
     hemi.position.copy(ctl.upS);
     sun.intensity = E.sunless ? 0 : E.sunPower * Math.max(0, ctl.upS.y);   // (and is off in a room that says so: ROOM sunless)
@@ -368,7 +373,7 @@
   var IDLE_AFTER = 1.5, IDLE_FPS = 30;
   E.busyAt = 0; E.idle = false;
   function busy() {
-    return E.mode !== 'walk' || !!E.seq || E.free || E.bubbleOpen || !!E.filling || E.timeMoving || E.dialMoving || ctl.speed > 0.02 || E.place.busy() || !ctl.grounded || fox.speed > 0.05 || E.fadeA > 0;
+    return E.mode !== 'walk' || !!E.seq || E.free || E.bubbleOpen || !!E.filling || E.timeMoving || E.dialMoving || E.liftMoving || ctl.speed > 0.02 || E.place.busy() || !ctl.grounded || fox.speed > 0.05 || E.fadeA > 0;
   }
   ['keydown', 'keyup', 'pointerdown', 'pointermove', 'wheel', 'touchstart'].forEach(function (ev) {
     window.addEventListener(ev, function () { E.busyAt = performance.now(); }, { passive: true, capture: true });
@@ -458,7 +463,9 @@
       collide: function (s) { shapes.push(s); return s; },
       lamp: function (o) {
         var range = o.range || 10;
-        lamps.push({ at: o.at.slice(), color: o.color ? new THREE.Color(o.color) : pal.lamp.clone(), power: o.power || 10, range: range, far: o.far || range + 8, d: 0, room: room.id, slot: null });
+        var l = { at: o.at.slice(), color: o.color ? new THREE.Color(o.color) : pal.lamp.clone(), power: o.power || 10, range: range, far: o.far || range + 8, d: 0, room: room.id, slot: null };
+        lamps.push(l);
+        return l;
       },
       animate: function (fn) { animations.push(fn); },
       watch: function (fn) { watchers.push(fn); },
@@ -525,6 +532,7 @@
     M.rooms().forEach(function (r) {
       if (r._bad) return;
       (r.warps || []).forEach(function (w) {
+        if (w.stone === false) return;   // (the room builds its own)
         var f = (w.facing || 0) * Math.PI / 180;
         var at = w.stone || [w.at[0] - Math.cos(f) * 1.1, w.at[1], w.at[2] - Math.sin(f) * 1.1];
         var p = new V3().fromArray(at), u = upAt(p, new V3());   // on the floor, wherever "down" points
@@ -596,6 +604,7 @@
       buildRings();
       buildSkips();
       buildMoonCircle();
+      E.buildBasement(roomGroups.hub);   // (its levers after the rings, its shapes before the world's grid)
       world.build();
       fitShadow();
       E.sightSetup(roomGroups, exhibitGroups);

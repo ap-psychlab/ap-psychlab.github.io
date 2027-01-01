@@ -165,7 +165,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
   function says() {
     var place = E.place.here != null && M.places()[0];
     if (place && place.fox) return place.fox;
-    var at = E.place.at(), here = roomAt(at, true), id = here && here.id, first = here && here.fox && here.fox.here ? here.fox.here + ' ' : '';
+    var at = E.place.at(), here = roomAt(at, true), id = here && here.id, first = here && here.fox && here.fox.here ? (typeof here.fox.here === 'function' ? here.fox.here() : here.fox.here) + ' ' : '';
+    if (here && here.deep && !E.basement.lit) return first.trim();   // (in the dark there's one thing to do)
     var known = E.shows.filter(function (s) { var r = M.getRoom(s.def.room); return s.def.fox && r && !r._bad && !unlisted(r); });
     function left(s) { return !E.seen.has(s.def.id) && !E.solved.has(s.def.id); }
     function unsolved(s) { return s.def.puzzle && !E.solved.has(s.def.id); }
@@ -209,7 +210,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
       rooms: M.rooms().filter(function (r) { return !r._bad && r.kind !== 'passage' && r.kind !== 'side' && !unlisted(r); }).map(function (r) {
         var parts = [r].concat(sides(r)), ids = parts.map(function (x) { return x.id; });
         return {
-          id: r.id, name: r.name, label: r.label, sub: r.sub, kind: r.kind, outline: [].concat.apply([], parts.map(function (x) { return x.outline || []; })), warps: r.warps || [],
+          id: r.id, name: r.name, label: r.label, sub: r.sub, kind: r.kind, outline: [].concat.apply([], parts.map(function (x) { return x.outline || []; })), warps: r.warps || [], under: r.top != null,
           here: !!here && here.id === r.id, visited: ids.some(function (id) { return E.visited.has(id); }),
           exhibits: E.shows.filter(function (s) { return ids.indexOf(s.def.room) >= 0; }).map(function (s) { return { id: s.def.id, title: s.def.title, seen: E.seen.has(s.def.id), puzzle: !!s.def.puzzle, solved: E.solved.has(s.def.id) }; })
         };
