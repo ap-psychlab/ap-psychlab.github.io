@@ -113,7 +113,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
     if (E.pieceDrag && e.pointerId === E.pieceDrag.id) {
       var px = e.clientX - E.pieceDrag.x, py = e.clientY - E.pieceDrag.y;
       E.pieceDrag.x = e.clientX; E.pieceDrag.y = e.clientY;
-      if (E.open && E.viewing && !E.seq) callHook(E.open, 'drag', px, py, curView().id, E.pieceDrag.piece, pointerNdc(e).clone());
+      if (E.open && E.viewing && !E.seq && !E.card.holds()) callHook(E.open, 'drag', px, py, curView().id, E.pieceDrag.piece, pointerNdc(e).clone());
       return;
     }
     if (e.pointerId === joy.id) {
@@ -123,7 +123,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
       return;
     }
     // the colour sampler follows the pointer (hovering too); only an orbit view's drag still turns the camera
-    if (E.mode === 'view' && E.samplerPoint(e) && !(E.viewing && curView().orbit)) return;
+    if (E.mode === 'view' && !E.card.holds() && E.samplerPoint(e) && !(E.viewing && curView().orbit)) return;
     var l = looks.get(e.pointerId);
     if (!l) return;
     var ddx = e.clientX - l.x, ddy = e.clientY - l.y;
@@ -134,7 +134,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
       return;
     }
     if (E.mode === 'view') {   // an orbit view turns round its point; any other passes the drag to the exhibit
-      if (!E.viewing || E.seq) return;
+      if (!E.viewing || E.seq || E.card.holds()) return;   // (a drag under way when a card comes does nothing either)
       var v = curView();
       if (v.orbit) { orbit.yaw -= ddx * s; orbit.pitch = Math.max(orbit.min, Math.min(orbit.max, orbit.pitch + ddy * s)); E.glide = null; }
       else callHook(E.open, 'drag', ddx, ddy, v.id, null, null);

@@ -99,6 +99,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   // whose goal an id is: a puzzle's own, or one of its others (registry.js, PUZZLES more)
   function goalShow(id) { return shows.filter(function (x) { return x.def.puzzle && (x.def.id === id || (x.def.more || []).indexOf(id) >= 0); })[0] || null; }
   function solvePuzzle(s, goal) {   // goal: one of its others, by its id
+    var again = !!s && !goal && E.fresh === s.def.id;   // (started again: solved as before, but with no second shard)
+    if (again) { E.fresh = null; callHook(s, 'solved'); E.card.solved(s, ''); explainLabel(); E.laterViews(s); return true; }
     if (!s || !s.def.puzzle || (goal && (s.def.more || []).indexOf(goal) < 0) || solved.has(goal || s.def.id)) return false;
     solved.add(goal || s.def.id);
     if (s.ringMesh) s.ringMesh.visible = true;
@@ -182,7 +184,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   /* A line over the picture for a few seconds of the game's clock, read aloud too */
   var NOTE = 7, noteLeft = 0;
   var noteStays = false;   // it's about the open exhibit, so a view doesn't put it away
-  function note(text, inView) { noteStays = !!inView; $('stageNote').textContent = text; $('stageNote').classList.add('on'); noteLeft = NOTE; if (E.UI && E.UI.announce) E.UI.announce(text); }
+  function note(text, inView) { noteStays = !!inView; $('stageNote').textContent = text; $('stageNote').classList.add('on'); noteLeft = inView ? Infinity : NOTE; if (E.UI && E.UI.announce) E.UI.announce(text); }
   E.noteOff = function () { noteLeft = 0; $('stageNote').classList.remove('on'); };
   function stepNote(dt) {   // (looking at an exhibit puts it away: it would lie over the view)
     if (noteLeft > 0 && ((E.mode === 'view' && !noteStays) || (noteLeft -= dt) <= 0)) { noteLeft = 0; $('stageNote').classList.remove('on'); }

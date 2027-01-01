@@ -282,10 +282,11 @@
  *             a viewBox and a width and height; alt says what it shows. why can be a function that returns it, for one that
  *             has more to say later (the impossible track's)
  *   card      optional, in place of placard: the exhibit has a card and controls that float over the picture (engine/card.js):
- *             { start: { text, keys, touch }, why, more, then: { title, text } }, plain text, with **a term** in bold. start: what to do, in a sentence or two, never what will be found;
+ *             { start: { text, keys, touch }, why, more, then: { title, text }, tip }, plain text, with **a term** in bold. start: what to do, in a sentence or two, never what will be found;
  *             keys and touch (optional): how, for a keyboard and mouse, and for a touch screen; it holds the exhibit the first time, until
  *             it's read. why: what's going on, in about 40 words (a puzzle's only once it's solved); more: a little more, shown with the terms;
- *             then (optional): what to try next with its controls, once why has been read for the first time
+ *             then (optional): what to try next with its controls, once why has been read for the first time;
+ *             tip (optional): a few words at the top of the picture once start has been read, until the exhibit takes them away (ctx.line(''))
  *   terms     term ids from terms.js (the placard's terms); ced: CED codes
  *   fox       what the fox says to point it out to someone in its room who hasn't seen it: a sentence or two that say
  *             what to look for, never what it shows or how it's solved. Without one the fox never mentions it
@@ -331,6 +332,7 @@
  *                        keyboard (or null); return true if it was used. With a piece, the arrow
  *                        keys come here even in an orbit view
  *     leave()            the player left the exhibit
+ *     again()            an exhibit with a card: it's being started again, after leave(): put back anything leave() keeps (a puzzle's pieces)
  *     ring(i)            a full-size exhibit with rings: another of its rings is now the nearest to her (0 is ring, 1 the first of rings)
  *     side(back)         a full-size exhibit with twoSided: she has come round to the other side (back: the one its ring isn't on)
  *     debug()            optional: a plain object describing the exhibit's state, for scripted
@@ -430,6 +432,7 @@
  *   sctx.solve(goal), sctx.isSolved(goal)   puzzles: as in BUILD CONTEXT; goal: one of its other goals' id (PUZZLES more)
  *   sctx.kept(), sctx.keep(value)   with keeps: what it saved on an earlier visit, or null; and save value (a plain object) in its place
  *   sctx.sampler   the colour sampler, as in BUILD CONTEXT
+ *   sctx.line(text), sctx.rest(on), sctx.announce(text)   as in BUILD CONTEXT
  *   sctx.sound     what an exhibit plays its own sounds with (engine/sound.js, FOR EXHIBITS); player.js does the usual things with it
  *
  * BUILD CONTEXT — what build(ctx) gets:
@@ -530,6 +533,8 @@
  *   ctx.isSolved()   puzzles: whether it's solved (for a piece of the hall that shows it)
  *   ctx.takeShard([x, y, z])   puzzles whose shard is given: she takes it now, at that place (her feet; without it, where she
  *               stands). A second call does nothing
+ *   ctx.line(text)   an exhibit with a card: a line at the top of the picture, said to a screen reader too, until line('') or its card comes
+ *   ctx.rest(on)     an exhibit with a card: it shows something by itself: its controls are away and its keys and drags wait
  *   ctx.guide(on), ctx.guided(), ctx.finish()   an exhibit with a card that asks questions (guide.js): they have begun, or are over;
  *               whether they have been done before; and the card that says what's going on
  *   ctx.holdBar(on)  while the exhibit is open: the views' and the placard's buttons are off while on, for something it shows

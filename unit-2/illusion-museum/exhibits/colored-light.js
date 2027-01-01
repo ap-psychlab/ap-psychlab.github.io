@@ -12,15 +12,16 @@
      the pears' in purple light has more green than red or blue. check() proves it for the paints as they are, and the build fails if a change breaks it.
    - A change of light eases over (EASE); it never flashes, and is at once under reduced motion.
    - Gray out the rest: a neutral gray (--art-fruit-gray) comes down over everything but the light's own fruit, whose pixels stay
-     exactly as they were, and the same fruit in white light appears beside it. Sample colors: the color sampler (engine/sampler.js), with a
-     button for each of the three fruits and a line that keeps the reading.
-   - The first time, it asks what color the fruit appears in each of the three lights (STEPS; guide.js), and grays out the rest at every answer.
-     Then the light is white and its controls come, with a button that asks again.
+     exactly as they were, and the same fruit in white light appears beside it. Sample colors: the color sampler (engine/sampler.js), which
+     starts on the tomatoes; once it holds still, what it shows is said to a screen reader.
+   - The first time, it asks what color the fruit appears in each of the three lights (STEPS; guide.js), one right after another. Then, by itself
+     (SHOW, stepShow()), each light comes again while the gray comes down round its fruit, and at the end all three lie on the gray, each still
+     in its own light. Under the explanation the light is white; then its controls come.
    - Nobody walks in: the table stands right behind the doorway. See it's camera is in the doorway, so that nothing in the
      picture is outside the colored light.
    - In the hall the room is one mesh, with a second for the light that falls out on the wing's floor, and each is drawn only where it can be
      seen (ctx.watch); the three fruits are drawn again by themselves only over the gray.
-   Colours: --art-fruit-* (style.css). Where to change what: the fruit's colors and the lights, PAINT, LIGHTS; the questions, STEPS; where things stand, the calls at the end of
+   Colours: --art-fruit-* (style.css). Where to change what: the fruit's colors and the lights, PAINT, LIGHTS; the questions, STEPS; what is shown after them and for how long, SHOW; where things stand, the calls at the end of
    furnish(); the room's size, SPACE. */
 (function () {
   'use strict';
@@ -54,15 +55,19 @@
     }).map(function (l) { return l.id; });
   }
   var STARS = { tomato: { name: 'Tomato', many: 'tomatoes', look: 'red' }, banana: { name: 'Banana', many: 'bananas', look: 'yellow' }, pear: { name: 'Pear', many: 'pears', look: 'green' } };
-  // the questions (guide.js), one for each light that isn't white: what color its own fruit appears. Any answer grays out the rest
-  function step(light, name, many, choices, side) {
-    return { light: light, name: name, ask: 'What color do the ' + many + ' appear?', choices: choices, told: 'On your screen, they’re close to gray. On the ' + side + ' are the same ' + many + ' in white light.' };
-  }
+  // the questions (guide.js), one for each light that isn't white: what color its own fruit appears. Nothing is given away until all three are answered
+  function step(light, name, many, choices) { return { light: light, name: name, ask: 'What color do the ' + many + ' appear?', choices: choices }; }
   var STEPS = [
-    step('cyan', 'Blue-green light', 'tomatoes', ['Red', 'Gray', 'Blue-green'], 'right'),
-    step('blue', 'Blue light', 'bananas', ['Yellow', 'Gray', 'Blue'], 'left'),
-    step('purple', 'Purple light', 'pears', ['Green', 'Gray', 'Purple'], 'left')
+    step('cyan', 'Blue-green light', 'tomatoes', ['Red', 'Gray', 'Blue-green']),
+    step('blue', 'Blue light', 'bananas', ['Yellow', 'Gray', 'Blue']),
+    step('purple', 'Purple light', 'pears', ['Green', 'Gray', 'Purple'])
   ];
+  // then, by itself, each light again while the gray comes down round its fruit, and at the end all three on the gray
+  var SHOW = { light: 1.3, gray: 1.1, rest: 0.7, back: 0.5, all: 3.4, join: 0.6 };   // seconds: a light before the gray, the gray coming down, then still; the room coming back; all three; the other two joining
+  function saidOf(a) {
+    a = a.map(function (w) { return w.toLowerCase(); });
+    return 'You said ' + (a[0] === a[1] && a[1] === a[2] ? a[0] + ' each time' : a[0] + ', ' + a[1] + ' and ' + a[2]) + '. Now watch the room disappear.';
+  }
   function lightAt(id) { return LIGHTS.map(function (l) { return l.id; }).indexOf(id); }
   function says(l) { return l.star ? 'The ' + STARS[l.star].many + ' may look ' + STARS[l.star].look + '. On your screen, they’re close to gray.' : 'White light: every color is as it seems.'; }
 
@@ -236,7 +241,6 @@
     terms: ['perceptual-constancy', 'top-down-processing'],
     ced: ['2.1.B.3', '2.1.A.1'],
     lights: LIGHTS, stars: STARS,   // for scripted checks
-    hint: { keys: 'Light: 1 to 4 change it. Color sampler: point at any spot, or move it with the arrow keys.', touch: 'Color sampler: touch any spot.' },
     card: {
       start: { text: 'Look at the fruit in each light, then answer a quick question.' },
       why: 'Your brain noticed the colored light and corrected for it, using everything else in the room as a guide. So the fruit can still look red, yellow or green. This is **color constancy**: things seem to keep their color even when the light changes.',
@@ -261,14 +265,14 @@
       function flat(o) { o.fog = false; o.toneMapped = false; o.side = THREE.DoubleSide; return new THREE.MeshBasicMaterial(o); }
       // a flat material whose color is multiplied by the light and has the veil added
       var veil = { value: new THREE.Vector3() };
-      function tint(m) {
+      function tint(m, veil) {
         m.onBeforeCompile = function (sh) { sh.uniforms.veil = veil; sh.fragmentShader = 'uniform vec3 veil;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += veil;\n#include <opaque_fragment>'); };
         m.customProgramCacheKey = function () { return 'colored-light'; };
         return m;
       }
       function both(l) { return l.light.concat(l.veil); }   // the light, then the veil: six numbers that ease together
       var light = both(LIGHTS[1]), from = light, target = 1, ease = 1;   // it stands in blue-green light until someone changes it
-      var mat = tint(flat({ vertexColors: true }));
+      var mat = tint(flat({ vertexColors: true }), veil);
       var room = new THREE.Mesh(geometry([F.rest, F.star.tomato, F.star.banana, F.star.pear]), mat); room.name = 'colored-light-room';
       k.object(room);
       // the light that falls out of the doorway onto the wing's floor
@@ -285,13 +289,17 @@
       gray.position.fromArray(SEE.eye).lerp(new THREE.Vector3().fromArray(SEE.look), 0.2); gray.lookAt(new THREE.Vector3().fromArray(SEE.eye)); gray.renderOrder = 20;
       var whiteMat = flat({ vertexColors: true, transparent: true, opacity: 0, depthTest: true, depthWrite: true }), stars = {}, over = new THREE.Group();
       over.add(gray); over.visible = false; over.name = 'colored-light-gray'; k.object(over);
-      var starMat = tint(flat({ vertexColors: true, transparent: true, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+      // the light's own fruit stays in its own light whatever the room's is: as the gray lifts it fades into the room as it is by then
+      function starMat(n) {
+        var l = LIGHTS.filter(function (x) { return x.star === n; })[0], m = tint(flat({ vertexColors: true, transparent: true, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), { value: new THREE.Vector3().fromArray(l.veil) });
+        m.color.setRGB(l.light[0], l.light[1], l.light[2]); return m;
+      }
       // how far to the right its twin stands, and how far toward you, so that it's clear of everything
       var BESIDE = { tomato: [0.72, 0], banana: [-0.86, 0], pear: [-0.72, 0] };
       Object.keys(STARS).forEach(function (n) {
-        var a = new THREE.Mesh(geometry([F.star[n]]), starMat), b = new THREE.Mesh(a.geometry, whiteMat);
+        var a = new THREE.Mesh(geometry([F.star[n]]), starMat(n)), b = new THREE.Mesh(a.geometry, whiteMat);
         a.renderOrder = 21; b.renderOrder = 23; b.position.set(BESIDE[n][0], 0, BESIDE[n][1]); a.visible = b.visible = false; b.name = 'colored-light-white-' + n; a.name = 'colored-light-star-' + n;
-        over.add(a, b); stars[n] = { a: a, b: b };
+        over.add(a, b); stars[n] = { a: a, b: b, k: 0 };   // k: how far it has come in
       });
       // the twin is drawn over the gray whatever stood there: the depths are cleared before it
       whiteMat.depthTest = true;
@@ -301,49 +309,64 @@
       k.wbox(S.u - S.hw, S.u + S.hw, 3, S.v + S.d, -0.3, 0, null);
       k.wbox(S.u - S.hw, S.u + S.hw, S.v - 0.12, S.v + S.d, 0, S.h, null);
       /* ---------- State ---------- */
-      var nearby = 1, grayed = false, g = 0, last = LIGHTS[1].star, sampling = false, reading = null, ui = {}, open = false, later = null;   // later: the light to change to once the gray has gone
-      function paint() { mat.color.setRGB(light[0], light[1], light[2]); starMat.color.copy(mat.color); veil.value.set(light[3], light[4], light[5]); var c = [0, 1, 2].map(function (i) { return light[i] + light[i + 3]; }), low = Math.min(c[0], c[1], c[2]) * 0.8; spillMat.color.setRGB(c[0] - low, c[1] - low, c[2] - low).multiplyScalar(0.8 * nearby); }
+      var nearby = 1, grayed = false, g = 0, last = LIGHTS[1].star, sampling = false, ui = {}, open = false;
+      var drawn = 0, show = null, all = false, pace = GRAY, heard = null;   // show: what's being shown by itself, { i, t }; all: the three fruits on the gray together; pace: seconds for the gray; heard: a reading not said yet
+      function paint() { mat.color.setRGB(light[0], light[1], light[2]); veil.value.set(light[3], light[4], light[5]); var c = [0, 1, 2].map(function (i) { return light[i] + light[i + 3]; }), low = Math.min(c[0], c[1], c[2]) * 0.8; spillMat.color.setRGB(c[0] - low, c[1] - low, c[2] - low).multiplyScalar(0.8 * nearby); }
       function star() { return LIGHTS[target].star || last; }
       function showGray() {
         over.visible = g > 0; grayMat.opacity = g; whiteMat.opacity = Math.max(0, g * 2 - 1);
-        Object.keys(stars).forEach(function (n) { stars[n].a.visible = n === star(); stars[n].b.visible = n === star() && g > 0.5; });
+        Object.keys(stars).forEach(function (n) {
+          var s = stars[n], own = n === star();
+          if (!show && !all) s.k = own ? 1 : 0;
+          s.a.visible = s.k > 0; s.a.material.opacity = grayed ? s.k : Math.min(s.k, g);
+          s.b.visible = own && !show && g > 0.5;
+        });
       }
+      // another light under the gray, where it can't be seen changing
+      function under(i) { if (LIGHTS[i].star) last = LIGHTS[i].star; target = i; ease = 1; light = both(LIGHTS[i]); paint(); }
       function setLight(i) {
         if (i === target) return;
         if (grayed && !LIGHTS[i].star) setGray(false);   // (in white light there's nothing for the gray to show)
         if (LIGHTS[target].star) last = LIGHTS[target].star;
         from = light.slice(); target = i; ease = ctx.reduced() ? 1 : 0;
         if (LIGHTS[i].star) last = LIGHTS[i].star;
-        reading = null; if (ease === 1) { light = both(LIGHTS[i]); paint(); }
+        if (ease === 1) { light = both(LIGHTS[i]); paint(); }
         showGray(); read();
+        if (ui.free && !ui.free.hidden) ctx.announce(says(LIGHTS[i]));
       }
       function setGray(on) { grayed = on; if (ctx.reduced()) { g = on ? 1 : 0; showGray(); } read(); }
-      function onRead(rgb, where) {
-        if (!where) return;
-        Object.keys(F.aims).forEach(function (n) { var p = aim(n); if (Math.hypot(where[0] - p[0], where[1] - p[1], where[2] - p[2]) < 1e-6) { reading = { n: n, rgb: rgb }; read(); } });
-      }
+      // what the loupe shows, for a screen reader, once it has held still
+      function onRead(rgb) { var s = 'Red ' + rgb[0] + ', green ' + rgb[1] + ', blue ' + rgb[2]; if (!heard || heard.s !== s) heard = { s: s, t: 0 }; }
       function aim(n) { var a = F.aims[n]; return [E[0] + a[0], a[1], E[2] + a[2]]; }
-      function setSampling(on) { sampling = on; reading = null; ctx.sampler.show(on, onRead); read(); }
-      /* The questions, then the room to play with */
-      function toLight(i) { if (g > 0) { setGray(false); later = i; if (g > 0) return; } later = null; setLight(i); }
+      function setSampling(on) { sampling = on; heard = null; ctx.sampler.show(on, onRead); if (on) ctx.sampler.aim(aim('tomato')); read(); }
+      /* The questions, what they come to, then the room to play with */
       var guide = M.guide({
-        steps: STEPS.map(function (s) {
-          return { name: s.name, ask: s.ask, choices: s.choices, told: s.told, enter: function () { if (sampling) setSampling(false); toLight(lightAt(s.light)); }, show: function () { setGray(true); } };
-        }),
-        done: function () { toLight(lightAt('white')); mode(false); ctx.finish(); },
+        steps: STEPS.map(function (s) { return { name: s.name, ask: s.ask, choices: s.choices, enter: function () { setLight(lightAt(s.light)); } }; }),
+        done: function (answers) { ctx.rest(true); ctx.line(saidOf(answers)); show = { i: 0, t: 0 }; setLight(lightAt(STEPS[0].light)); },
         say: ctx.announce
       });
-      function mode(asking) { ui.guide.hidden = !asking; ui.free.hidden = asking; ctx.guide(asking); if (asking) guide.start(); }
+      function stepShow(dt) {
+        var was = show.t, n = STEPS.length; show.t += dt;
+        function at(t) { return was < t && show.t >= t; }
+        if (show.i < n) {
+          if (at(SHOW.light)) { pace = SHOW.gray; stars[star()].k = 1; setGray(true); }
+          if (at(SHOW.light + SHOW.gray + SHOW.rest)) {
+            show.i++; show.t = 0;
+            if (show.i < n) { under(lightAt(STEPS[show.i].light)); pace = SHOW.back; setGray(false); }
+            else { all = true; ctx.line('On your screen, all three are close to gray.'); }
+          }
+        } else if (at(SHOW.all)) {
+          show = null; under(lightAt('white')); pace = SHOW.back; grayed = false; mode(false); ctx.finish();
+          if (ctx.reduced()) setGray(false);
+        }
+      }
+      function mode(asking) { ui.guide.hidden = !asking; ui.free.hidden = asking; ctx.guide(asking); if (asking) guide.start(); read(); }
       function button(label, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.addEventListener('click', fn); return b; }
       function read() {
-        if (!ui.line) return;
+        if (!ui.gray) return;
         ui.lights.forEach(function (b) { b.el.setAttribute('aria-pressed', b.i === target ? 'true' : 'false'); });
         M.controls.say(ui.opener, 'Light: ' + LIGHTS[target].name.toLowerCase());
         ui.gray.disabled = !LIGHTS[target].star; ui.gray.textContent = grayed ? 'Show the rest' : 'Gray out the rest'; ui.sample.textContent = sampling ? 'Stop sampling' : 'Sample colors';
-        ui.fruit.forEach(function (b) { b.hidden = !sampling; });
-        var s = reading ? STARS[reading.n].name + ': R ' + reading.rgb[0] + ', G ' + reading.rgb[1] + ', B ' + reading.rgb[2]
-          : grayed ? 'Unchanged, and beside them, in white light.' : says(LIGHTS[target]);
-        if (ui.line.textContent !== s) ui.line.textContent = s;
       }
       paint();
       /* Drawn only where it can be seen: from down the wing's axis or beside the doorway, the wall's own thickness hides the room (a line of sight
@@ -361,9 +384,14 @@
             ease = Math.min(1, ease + dt / EASE); var e = ease * ease * (3 - 2 * ease), to = both(LIGHTS[target]);
             light = from.map(function (c, i) { return c + (to[i] - c) * e; }); if (ease === 1) light = to.slice(); paint();
           }
-          var want = grayed ? 1 : 0;
-          if (later != null && g === 0) toLight(later);
-          if (g !== want) { g = want > g ? Math.min(1, g + dt / GRAY) : Math.max(0, g - dt / (GRAY * 0.6)); showGray(); }
+          if (show) stepShow(dt);
+          if (show && !grayed && g === 0) Object.keys(stars).forEach(function (n) { stars[n].k = 0; });
+          var want = grayed ? 1 : 0, joining = all && Object.keys(stars).some(function (n) { return stars[n].k < 1; });
+          if (joining) Object.keys(stars).forEach(function (n) { stars[n].k = ctx.reduced() ? 1 : Math.min(1, stars[n].k + dt / SHOW.join); });
+          if (g !== want) g = want > g ? Math.min(1, g + dt / pace) : Math.max(0, g - dt / (show || all ? pace : GRAY * 0.6));
+          if (g !== want || joining || g !== drawn) { drawn = g; showGray(); }
+          if (!want && g === 0 && all) { all = false; pace = GRAY; showGray(); }
+          if (heard && heard.t < 0.7 && (heard.t += dt) >= 0.7) ctx.announce(heard.s);
         },
         controls: function (el) {
           ui = { lights: [] };
@@ -372,19 +400,16 @@
           ui.opener = M.controls.opens('Light', row()); ui.opener.classList.add('when-narrow');
           ui.gray = button('', 'btn alt', function () { setGray(!grayed); });
           ui.sample = button('', 'btn alt', function () { setSampling(!sampling); });
-          ui.fruit = Object.keys(STARS).map(function (n) { return button(STARS[n].name, 'btn ghost', function () { ctx.sampler.aim(aim(n)); }); });
-          ui.line = document.createElement('span'); ui.line.className = 'view-read steady'; ui.line.setAttribute('role', 'status');
-          var again = M.controls.button('again', 'Ask me again', function () { mode(true); });
-          function group(cls, list) { var d = document.createElement('div'); d.className = cls; list.forEach(function (n) { d.appendChild(n); }); return d; }
-          ui.free = group('fruit-free', [group('fruit-row', [wide, ui.opener, ui.gray, ui.sample, again]), group('fruit-row fruit-said', ui.fruit.concat([ui.line]))]);
+          ui.free = document.createElement('div'); ui.free.className = 'fruit-free';
+          [wide, ui.opener, ui.gray, ui.sample].forEach(function (n) { ui.free.appendChild(n); });
           ui.guide = guide.el;
           el.appendChild(ui.guide); el.appendChild(ui.free);
-          open = true; read(); mode(!ctx.guided());
+          open = true; mode(!ctx.guided());
         },
         key: function (code) { var m = /^(?:Digit|Numpad)([1-4])$/.exec(code); if (!m || !ui.free || ui.free.hidden) return false; setLight(m[1] - 1); return true; },
-        leave: function () { ui = {}; open = false; later = null; grayed = false; g = 0; showGray(); sampling = false; reading = null; target = 1; ease = 1; last = LIGHTS[1].star; light = both(LIGHTS[1]); paint(); },
+        leave: function () { ui = {}; open = false; show = null; all = false; pace = GRAY; grayed = false; g = drawn = 0; sampling = false; heard = null; target = 1; ease = 1; last = LIGHTS[1].star; light = both(LIGHTS[1]); paint(); showGray(); },
         // for scripted checks: the light, the gray, and where to read each fruit
-        debug: function () { return { light: LIGHTS[target].id, color: light.slice(), lights: LIGHTS.map(function (l) { return { id: l.id, star: l.star || null, own: l.own || [], color: both(l) }; }), easing: ease < 1, grayed: grayed, gray: +g.toFixed(3), star: star(), sampling: sampling, reading: reading, aims: { tomato: aim('tomato'), banana: aim('banana'), pear: aim('pear') }, beside: BESIDE, table: world(0, TABLE.y, TABLE.z0), said: ui.line ? ui.line.textContent : null, asking: !!ui.guide && !ui.guide.hidden, guide: guide.at(), steps: STEPS }; }
+        debug: function () { return { light: LIGHTS[target].id, color: light.slice(), lights: LIGHTS.map(function (l) { return { id: l.id, star: l.star || null, own: l.own || [], color: both(l) }; }), easing: ease < 1, grayed: grayed, gray: +g.toFixed(3), star: star(), sampling: sampling, aims: { tomato: aim('tomato'), banana: aim('banana'), pear: aim('pear') }, beside: BESIDE, table: world(0, TABLE.y, TABLE.z0), showing: show ? { i: show.i, t: +show.t.toFixed(2) } : null, all: all, stars: Object.keys(stars).map(function (n) { return [n, stars[n].a.visible ? +stars[n].a.material.opacity.toFixed(3) : 0]; }), asking: !!ui.guide && !ui.guide.hidden, guide: guide.at(), steps: STEPS }; }
       };
     }
   });

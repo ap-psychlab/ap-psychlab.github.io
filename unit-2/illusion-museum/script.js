@@ -482,6 +482,8 @@
       solve: function () { solvePuzzle(byId(job.def.id)); },
       isSolved: function () { return solved.has(job.def.id); },
       takeShard: function (to) { return E.giveShard(byId(job.def.id), to); },
+      line: function (text) { E.card.line(text); },
+      rest: function (on) { E.card.rest(byId(job.def.id), on); },
       guided: function () { return E.told.has(job.def.id + ':guide'); },
       guide: function (on) { E.card.guide(job.def.id, on); },
       finish: function () { if (E.open && E.open.def === job.def) E.card.open('end'); },
