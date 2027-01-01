@@ -51,7 +51,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('listen', function (E
   }
   function standFocus() {
     if (!from) return;
-    var b = $('viewControls').querySelector('button');
+    var b = Array.prototype.filter.call($('viewControls').querySelectorAll('button'), function (x) { return x.offsetParent && getComputedStyle(x).visibility !== 'hidden'; })[0];
     if (b) b.focus({ preventScroll: true });
   }
   function standLeft() { if (from) E.tell = 'Back at the listening stand.'; from = false; }

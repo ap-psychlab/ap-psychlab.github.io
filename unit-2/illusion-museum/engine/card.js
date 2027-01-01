@@ -145,11 +145,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
     line('Solved!');
     return true;
   }
-  // an exhibit's questions have begun (true), or are over (false)
-  function guide(id, on) {
-    if (!on) E.told.add(id + ':guide');
+  // an exhibit's questions have begun (true), or are over (false); again: only for this visit
+  function guide(id, on, again) {
+    if (!on && !again) E.told.add(id + ':guide');
     if (!E.open || E.open.def.id !== id) return;
-    E.guiding = on; E.explainLabel();
+    E.guiding = on; E.explainLabel(); E.laterViews(E.open);
   }
   function step(dt) {
     if (!E.viewing || !has(E.open)) return;

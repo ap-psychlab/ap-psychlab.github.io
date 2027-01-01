@@ -244,8 +244,7 @@
       function mode(on) { asking = on; ui.guide.hidden = !on; ui.free.hidden = on; ctx.guide(on); if (on) guide.start(); }
       function ask() {
         asked = true;
-        ctx.rest(false); guide.start(); ctx.announce(STEP.ask);
-        if (document.activeElement === document.body) ui.guide.querySelector('button').focus({ preventScroll: true });   // (the keyboard was on a button that went away for the wait)
+        ctx.rest(false); guide.next();
       }
       function run(dt) {
         if (!begun) { begun = true; ctx.rest(true); pour(); read(); }

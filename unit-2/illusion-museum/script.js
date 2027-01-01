@@ -503,7 +503,7 @@
       line: function (text, quiet) { E.card.line(text, quiet); },
       rest: function (on) { E.card.rest(byId(job.def.id), on); },
       guided: function () { return E.told.has(job.def.id + ':guide'); },
-      guide: function (on) { E.card.guide(job.def.id, on); },
+      guide: function (on, again) { E.card.guide(job.def.id, on, again); },
       finish: function () { if (E.open && E.open.def === job.def) E.card.open('end'); },
       holdBar: function (on) { if (E.open && E.open.def === job.def) E.holdBar(on); },
       cut: function (fn) { return E.cut(fn); },

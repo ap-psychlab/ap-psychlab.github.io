@@ -7,6 +7,11 @@
    - Where each tone is in its swing as a note begins (TURN) decides what a small speaker's own distortion adds: with these, what the
      six tones make at the fundamental's pitch cancels out, both from pairs of them and from threes. With other LOUD the numbers
      change too.
+   - The first time: its card, then Play. The tune goes round RUN.all times as it is and RUN.without times without its lowest tone, and then it asks
+     whether the tune got higher or lower (STEP; guide.js). Until that's answered every note lies at one height (rise), since
+     their heights would answer it. Then, by itself (stepShow()), the notes go to their heights, and the tune goes round once with the lowest tone and once without. Then the
+     explanation, and its controls. With sound off there is nothing to ask: it goes straight to its controls, and asks on another visit.
+   - Controls: Play and Pause, which tones (All tones, Lowest removed, Lowest alone), and the two views.
    - The picture. Hear it: what it seems to do, a ball bouncing along the notes of the tune, each as high as it sounds, and slimmer
      while the lowest tone is out. Look inside: what is played, each tone a bar as high as it is fast and as wide as it is
      loud, an empty outline while it's silent, with the ball at the height of the pitch you hear; beside them the wave they make together,
@@ -15,7 +20,7 @@
    - Nothing sounds until Play (Space does the same). player.js keeps the time. Pause keeps the place in the tune.
    - The small model in the hall: the bars, the lowest an outline, on a post, one mesh.
    Colours: --art-ear-* (style.css). Where to change what: the tune, TUNE and BEAT; the sound, LOUD, TURN and ALL; the notes in Hear it, ROLL; the
-   bars and the wave, BARS and WAVE; the views and the words, below. */
+   bars and the wave, BARS and WAVE; how often it's heard before the question, RUN; the question, STEP; the views and the words, below. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -28,8 +33,14 @@
   var HOP = 0.17;                                                 // seconds the picture takes from one note to the next
   var ROLL = { beat: 1.5, semi: 0.33, tall: 0.56, slim: 0.18, deep: 1.1, gap: 0.2, x: -0.35, low: -1.6, side: 6 };   // a beat's length, a semitone's height, a note's thickness with the lowest tone and without, its depth, the space after it, where it stands as it begins, the lowest note's top, how many beats show to either side
   var BARS = { x: 40, at: -3.1, top: 5.1, foot: -2.55, thick: 0.2, wide: 2.3, line: 0.035 };   // where the view is; the bars' middle; how high the highest tone of the highest note stands; where 0 is; a bar's thickness, the widest, an outline's
+  var LOWER = { hear: 0.8, inside: 1.5 };                         // how much lower each view stands on an upright screen, clear of the line at the top
   var WAVE = { x: -0.75, w: 5.6, y: 0.35, high: 0.55, secs: 0.0137, thick: 0.028, n: 480, mark: 3.7 };   // its left end, its length, its middle, how high it swings, how much time it shows, half its line, its points, how tall the marks are
-  var TELL = TUNE.reduce(function (s, n) { return s + n[1]; }, 0) * BEAT;   // seconds after a switch until the line says what most people hear: the whole tune once
+  var RUN = { all: 2, without: 2, said: 1.5, early: 0.08, rise: 1.1 };   // how many times the tune goes round with its lowest tone before the question, and without; seconds: how long the answer stands at least, how long before a round its tones change, the notes going to their heights
+  // what starts it, the question (guide.js), and what it's answered with at the top of the picture
+  var FIRST = { name: 'Listen first', ask: 'Press Play to hear a short tune.', button: 'Play' };
+  var STEP = { name: 'Quick question', ask: 'Did the tune get higher or lower?', choices: ['Higher', 'Lower', 'Neither'] };
+  var SAID = { 'Higher': 'You said it got higher.', 'Lower': 'You said it got lower.', 'Neither': 'You said it did neither.' };
+  var NOW = { all: 'All seven tones.', without: 'The lowest tone is gone.', alone: 'Only the lowest tone.' };   // (said to a screen reader)
 
   var LEN = 0, STARTS = TUNE.map(function (n) { var s = LEN; LEN += n[1]; return s; }), N = LOUD.length;
   function hz(semi) { return LOW * Math.pow(2, semi / 12); }
@@ -70,16 +81,15 @@
     slot: { nook: 252 },
     terms: ['pitch-perception', 'frequency-theory', 'place-theory'],
     ced: ['1.6.C.1', '1.6.C.2'],
-    placard: {
-      saw: 'When the lowest tone of every note was taken away, the sound got thinner. But the tune didn’t move. You went on hearing the same low notes, though nothing was playing at that pitch.',
-      why: 'A musical note is several tones at once. The lowest is called the fundamental. The others vibrate exactly two, three, four times as fast, and so on. You hear them all as one note, and its pitch (how high or low it seems) is the fundamental’s.\n\nTake the fundamental away and the pitch stays, because it doesn’t come from the lowest tone. It follows how often the whole sound wave repeats. The tones that are left still fall into step just as many times a second as before, so your brain hears the same note.\n\nPlace theory in its simplest form has trouble with this. It says that each pitch has its own spot on the basilar membrane in your inner ear, but here nothing is playing for that spot. Frequency theory fits better: neurons can still fire in time with the wave’s repeats. That doesn’t settle it. Your brain may also recognize the pattern of spots that the other tones make, and researchers still study how much each one matters.\n\nAugust Seebeck noticed this with a siren in the 1840s, and J. F. Schouten studied it closely around 1940. You’ve probably heard it yourself: a phone’s small speaker can hardly play low notes, but you still hear the bass line.',
-      tryThis: 'Hum along with the tune, and press Lowest removed while you hum. Do you have to change your note? Then open Look inside. The ball is the pitch you hear, and the bars are the tones that are playing (a wider bar is louder). Press Lowest removed and the bottom bar empties, but the ball stays, and the wave beside it repeats just as often. Press Lowest alone to hear what was taken away.'
+    card: {
+      start: { text: 'Listen to a short tune, then answer a quick question.' },
+      why: 'A note is several tones at once. With the lowest one gone, the others still repeat together just as often, so your brain hears the same pitch. That fits **frequency theory**: you hear a pitch by how often your neurons fire, in step with the sound wave.',
+      more: 'The lowest tone is called the fundamental. The others vibrate exactly two, three, four times as fast, and so on.\n\n**Place theory**, which says that each pitch has its own spot on the basilar membrane in your inner ear, has trouble with this: nothing is playing for that spot. That doesn’t settle it. Your brain may also recognize the pattern of spots that the other tones make, and researchers still study how much each one matters.\n\nAugust Seebeck noticed this with a siren in the 1840s, and J. F. Schouten studied it closely around 1940. You’ve probably heard it yourself: a phone’s small speaker can hardly play low notes, but you still hear the bass line.',
+      then: { title: 'Now you try', text: 'Hum along while you take the lowest tone out and put it back. Then look inside the sound.' }
     },
-    hint: { keys: 'Space plays and pauses.' },
     views: [
       { id: 'hear', label: 'Hear it', eye: [0, 2.6, 26], look: [0, 0.1, 0], fov: 16, hfov: 19 },
-      { id: 'inside', label: 'Look inside', eye: [BARS.x, 0.2, 26], look: [BARS.x, 0.05, 0], fov: 15.5, hfov: 23.5 },
-      { id: 'both', label: 'Side by side', split: ['hear', 'inside'] }
+      { id: 'inside', label: 'Look inside', later: true, eye: [BARS.x, 0.2, 26], look: [BARS.x, 0.05, 0], fov: 15.5, hfov: 23.5 }
     ],
 
     // the small model: the bars on a post, the lowest an outline
@@ -101,7 +111,8 @@
       function put(m, i, x, y, z, w, h, d) { o3.position.set(x, y, z); o3.scale.set(w, h, d); o3.updateMatrix(); m.setMatrixAt(i, o3.matrix); m.instanceMatrix.needsUpdate = true; }
 
       /* ---------- What is played ---------- */
-      var which = 'all', from = 0, since = 0, heard = {}, told = false, done = '', view = 'hear', ui = {}, mix = null, mixOf = null;
+      var which = 'all', from = 0, view = 'hear', last = '', ui = {}, mix = null, mixOf = null;   // last: the line at the top
+      var stage = '', back = 0, rise = 1, round = LEN * BEAT;   // stage: where the first time is: ready, listen, ask, said, with, without ('': over, or done before); back: when the round with all the tones begins (P.t); rise: how far the notes are to their heights
       function beat(t) { return from + t / BEAT; }
       var P = M.player(sctx.sound, {
         play: function (way, t0, t1, when) {
@@ -111,19 +122,44 @@
         change: function () { read(); }
       });
       function play() {
-        if (P.on) {
-          var s = noteAt(beat(P.t)); from = s.start % LEN; at -= s.start - from;
-          done = heard.all && heard.without ? 'The same tune, only thinner. Did it move for you?' : heard.without ? 'Now play it with All tones. Does the tune move?' : heard.alone && !heard.all ? 'That’s the tone that gets taken away.' : 'Now try it with Lowest removed. Does the tune move?';
-          P.stop();
-          return;
-        }
-        sctx.sound.ask(function () { heard = {}; done = ''; since = 0; told = false; P.start(); });
+        if (P.on) { var s = noteAt(beat(P.t)); from = s.start % LEN; at -= s.start - from; P.stop(); return; }
+        sctx.sound.ask(function () { P.start(); });
       }
-      function choose(w) {
+      function pick(w) {
         if (w === which) return;
-        which = w; since = P.t; told = false; done = '';
+        which = w;
         if (mix && P.on) mix.set(w, mix.ac.currentTime);
         read();
+      }
+
+      /* ---------- The first time ---------- */
+      var guide = M.guide({
+        first: { name: FIRST.name, ask: FIRST.ask, button: FIRST.button, go: go },
+        steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
+        done: function (answers) { stage = 'said'; back = Math.ceil((P.t + RUN.said) / round) * round; sctx.rest(true); say(SAID[answers[0]]); },
+        say: sctx.announce
+      });
+      function go() {
+        if (stage !== 'ready') return;
+        sctx.sound.ask(function () {
+          if (stage !== 'ready') return;
+          P.start();
+          if (sctx.sound.on()) { stage = 'listen'; sctx.rest(true); read(); } else free(true);
+        });
+      }
+      // on to its controls; again: nothing was asked, so it asks on the next visit
+      function free(again) { stage = ''; ui.guide.hidden = true; ui.free.hidden = false; sctx.rest(false); sctx.guide(false, again); read(); }
+      function ask() {
+        stage = 'ask'; read(); sctx.rest(false); guide.next();
+      }
+      function stepShow() {
+        if (stage === 'listen') {
+          if (!sctx.sound.on()) { free(true); return; }
+          if (P.t >= RUN.all * round - RUN.early) pick('without');
+          if (P.t >= (RUN.all + RUN.without) * round) ask();
+        } else if (stage === 'said' && P.t >= back - RUN.early) { stage = 'with'; pick('all'); read(); }
+        else if (stage === 'with' && P.t >= back + round - RUN.early) { stage = 'without'; pick('without'); read(); }
+        else if (stage === 'without' && P.t >= back + 2 * round) { P.stop(); from = 0; pick('all'); free(false); sctx.finish(); }
       }
 
       /* ---------- The notes of the tune ---------- */
@@ -134,8 +170,8 @@
       var blocks = lots(box, flat({ vertexColors: true }), SHOWN, 'notes', hears);
       var semis = TUNE.map(function (n) { return n[0]; }).filter(function (s, i, a) { return a.indexOf(s) === i; }), plain = new THREE.PlaneGeometry(1, 1);
       var lines = lots(plain, flat({ color: pal.earMark.clone().lerp(pal.gallery, 0.72) }), semis.length, 'lines', hears);
-      function top(semi) { return R.low + semi * R.semi; }
-      semis.forEach(function (s, i) { put(lines, i, 0, top(s), -R.deep, 30, 0.025, 1); });
+      var MID = 5;   // the note whose height they all have until the question is answered
+      function top(semi) { var k = rise * rise * (3 - 2 * rise); return R.low + (MID + (semi - MID) * k) * R.semi; }
       // the tune fades into the dark to either side: a veil over it, the gallery's own colour
       var veil = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.ShaderMaterial({ transparent: true, depthTest: false, toneMapped: false, uniforms: { c: { value: pal.gallery } },
         vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -175,6 +211,7 @@
       var at = 0, lo = 1, hi = 1, shown = { y: 0, f: LOW, hop: 0 };   // the beat that's drawn, how much of the lowest tone and of the others shows
       function draw(dt) {
         var still = sctx.reduced(), v = levels(which), ease = still ? 1 : 1 - Math.exp(-dt / 0.09), s, next, k, i, n;
+        semis.forEach(function (q, j) { put(lines, j, 0, top(q), -R.deep, 30, 0.025, 1); });
         lo += (Math.min(1, v[0]) - lo) * ease; hi += (v[1] - hi) * ease;
         if (P.on) { at = beat(P.t); if (still) at = noteAt(at).start; } else at += (from - at) * (still ? 1 : 1 - Math.exp(-dt / 0.07));
         s = noteAt(at + (P.on ? 0 : 1e-3)); next = noteN(s.n + 1);
@@ -203,18 +240,16 @@
 
       /* ---------- The line, and the buttons ---------- */
       function words() {
-        if (P.on) {
-          if (which === 'alone') return 'The lowest tone alone. This is what gets taken away.';
-          if (view !== 'hear') return which === 'all' ? 'Seven tones at once. The ball: the pitch you hear.' : told ? 'Nothing plays there. Most people still hear that pitch.' : 'Nothing plays at the ball now. Did the tune move?';
-          if (which === 'without') return told ? 'Most people hear it stay where it was, only thinner.' : 'The lowest tone is gone. Did the tune move?';
-          return !heard.without ? 'All the tones. Now press Lowest removed.' : told ? 'Most people hear it stay where it was, only fuller.' : 'The lowest tone is back. Did the tune move?';
-        }
-        return done || (view === 'hear' ? 'Press Play, then Lowest removed. Does the tune move?' : 'Bars: the tones that play. Ball: the pitch you hear.');
+        if (stage === 'listen') return which === 'all' ? 'Listen to the tune.' : 'Now every note is missing its lowest tone.';
+        if (stage === 'with') return 'Here it is with the lowest tone.';
+        if (stage === 'without') return 'And without it. Most hear the same notes.';
+        if (stage) return '';
+        return view === 'inside' ? 'Bars: the tones that play. Ball: the pitch you hear.' : P.silent();
       }
+      function say(t) { if (t !== last) { last = t; sctx.line(t); } }
       function read() {
-        if (!ui.read) return;
-        var t = words();
-        if (ui.read.textContent !== t) ui.read.textContent = t;
+        if (!ui.free) return;
+        if (stage !== 'said') say(words());
         ui.pick.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.which === which ? 'true' : 'false'); });
       }
       draw(1);
@@ -222,29 +257,33 @@
       return {
         update: function (dt) {
           P.step(dt);
-          if (P.on) {
-            if (P.t - since > 1.2) heard[which] = true;
-            if (!told && P.t - since >= TELL) { told = true; read(); }
-          }
+          if (stage) stepShow();
+          var to = stage && stage !== 'said' && stage !== 'with' && stage !== 'without' ? 0 : 1;
+          if (rise !== to) rise = sctx.reduced() ? to : rise < to ? Math.min(1, rise + dt / RUN.rise) : to;
           draw(dt);
         },
-        view: function (id) { if (id !== view) done = ''; view = id; read(); },
+        view: function (id) { view = id; read(); },
+        camera: function (id, out) { if (out.aspect < 0.9) { var d = LOWER[id]; out.eye.y += d; out.look.y += d; } },
         controls: function (el) {
-          P.controls(el, play);
+          ui.free = document.createElement('div'); ui.free.className = 'view-free heard'; ui.guide = guide.el;
+          P.controls(ui.free, play);
           var s = document.createElement('span'); s.className = 'segmented'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Tones');
           ui.pick = [['all', 'All tones'], ['without', 'Lowest removed'], ['alone', 'Lowest alone']].map(function (o) {
-            var b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.dataset.which = o[0]; b.addEventListener('click', function () { choose(o[0]); }); s.appendChild(b); return b;
+            var b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.dataset.which = o[0]; b.addEventListener('click', function () { if (which !== o[0]) { pick(o[0]); sctx.announce(NOW[o[0]]); } }); s.appendChild(b); return b;
           });
-          el.appendChild(s);
-          ui.read = document.createElement('span'); ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status'); el.appendChild(ui.read);
-          P.offLine(el);
+          ui.free.appendChild(s);
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          last = '';
+          var first = !sctx.guided();
+          ui.guide.hidden = !first; ui.free.hidden = first;
+          if (first) { stage = 'ready'; rise = 0; draw(1); sctx.guide(true); guide.start(); }
           read();
         },
-        key: function (code) { if (code === 'Space') { play(); return true; } return false; },
-        leave: function () { P.gone(); ui = {}; mix = mixOf = null; which = 'all'; from = at = since = 0; heard = {}; told = false; done = ''; view = 'hear'; lo = hi = 1; draw(1); },
+        key: function (code) { if (code === 'Space') { if (stage) go(); else play(); return true; } return false; },
+        leave: function () { P.gone(); ui = {}; mix = mixOf = null; which = 'all'; from = at = 0; view = 'hear'; last = stage = ''; back = 0; lo = hi = rise = 1; draw(1); },
         // for scripted checks: its state, and the sound itself on any audio context
         mixer: mixer, sound: sound,
-        debug: function () { return { on: P.on, t: P.t, ahead: P.ahead, which: which, beat: at, note: noteAt(at + 1e-3).i, f: shown.f, y: shown.y, hop: shown.hop, lo: lo, hi: hi, told: told, done: done, notes: TUNE.map(function (n, i) { return { f: hz(n[0]), start: STARTS[i], beats: n[1] }; }), LOUD: LOUD, BEAT: BEAT, LEN: LEN, x0: BARS.x, mark: mark.position.toArray(), bar: high(shown.f) }; }
+        debug: function () { return { on: P.on, t: P.t, ahead: P.ahead, which: which, beat: at, note: noteAt(at + 1e-3).i, f: shown.f, y: shown.y, hop: shown.hop, lo: lo, hi: hi, stage: stage, back: back, rise: rise, RUN: RUN, notes: TUNE.map(function (n, i) { return { f: hz(n[0]), start: STARTS[i], beats: n[1] }; }), LOUD: LOUD, BEAT: BEAT, LEN: LEN, x0: BARS.x, mark: mark.position.toArray(), bar: high(shown.f) }; }
       };
     }
   });

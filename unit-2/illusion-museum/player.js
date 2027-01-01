@@ -7,13 +7,14 @@
  *   o.play(way, from, to, when)   make the sounds that begin from `from` up to `to` (seconds of the player's own time); when(t) is
  *                                 the audio context's time for t; way: { ac, out }. Called a little ahead of time, never twice
  *                                 for the same moment
- *   o.change()                    it has started or stopped
+ *   o.change()                    it has started or stopped, or sound was turned on or off
  * What it returns:
  *   .on, .t          whether it's playing, and its time (seconds since start())
  *   .ahead           how far its sounds have been made: a change to what's played begins there
  *   .step(dt)        each frame, from the exhibit's update hook
  *   .start()         from the beginning, whatever was playing; .stop(); .press() one or the other
  *   .controls(el, press)   adds the Play button to the exhibit's controls (press: what it does, if not .press()); .offLine(el) the line and its button, shown while sound is off
+ *   .silent()        for an exhibit with a card: the words for the line at the top, once it has been started with sound off; '' otherwise
  *   .gone()          for the exhibit's leave hook: stops it and lets the buttons go
  * While sound can be heard, time follows the audio context's own clock, so the picture stays with the notes.
  * Where to change what: how long before it's due a note is made, LEAD. */
@@ -21,14 +22,16 @@
   'use strict';
   var M = window.APPSYCH_MUSEUM;
   if (!M) return;
+  var OFF = 'Sound is off. Turn it on at the top right.';
   var LEAD = 0.15, LATE = 0.1;   // seconds: how far ahead notes are made; how late one may still be made
 
   M.player = function (sound, o) {
-    var way = null, last = null, ui = {};
-    var P = { on: false, t: 0, ahead: 0, step: step, start: start, stop: stop, press: press, controls: controls, offLine: offLine, gone: gone };
+    var way = null, last = null, ui = {}, tried = false, was = null;
+    var P = { on: false, t: 0, ahead: 0, step: step, start: start, stop: stop, press: press, controls: controls, offLine: offLine, silent: silent, gone: gone };
 
     function step(dt) {
       show();
+      if (was !== sound.on()) { var first = was == null; was = sound.on(); if (!first && o.change) o.change(); }
       if (!P.on) return;
       var live = sound.live(), d = dt;
       if (live && !way) { way = sound.open(); last = null; }
@@ -48,7 +51,7 @@
     function letGo() { if (way) sound.close(way); way = null; last = null; }
     function start() {
       letGo();
-      P.on = true; P.t = 0; P.ahead = 0;
+      P.on = tried = true; P.t = 0; P.ahead = 0;
       changed();
     }
     function stop() {
@@ -71,7 +74,8 @@
       el.appendChild(ui.off);
     }
     function show() { if (ui.off && ui.off.hidden !== sound.on()) ui.off.hidden = sound.on(); }
-    function gone() { stop(); ui = {}; }
+    function silent() { return tried && !sound.on() ? OFF : ''; }
+    function gone() { stop(); ui = {}; tried = false; was = null; }
     return P;
   };
 })();

@@ -321,7 +321,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       kept: function () { return E.kept[s.def.id] || null; }, keep: function (v) { E.kept[s.def.id] = v; },
       sampler: E.sampler, sound: E.ear, line: function (text, quiet) { E.card.line(text, quiet); }, rest: function (on) { E.card.rest(s, on); },
       announce: function (text) { if (UI && UI.announce) UI.announce(text); },
-      guided: function () { return E.told.has(s.def.id + ':guide'); }, guide: function (on) { E.card.guide(s.def.id, on); }, finish: function () { if (E.open === s) E.card.open('end'); }
+      guided: function () { return E.told.has(s.def.id + ':guide'); }, guide: function (on, again) { E.card.guide(s.def.id, on, again); }, finish: function () { if (E.open === s) E.card.open('end'); }
     };
     sctx.kit = kit.builder(sctx);
     try {
@@ -373,9 +373,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     $('viewBar').hidden = false;
     resetBar();
   }
-  // a puzzle's views marked later have no button until it's solved, and a view that's only half of a split never has one
+  // a puzzle's views marked later have no button until it's solved, nor another exhibit's while it asks its questions, and a view that's only half of a split never has one
   function laterViews(s) {
-    var btns = $('viewBtns'), wait = !!s.def.puzzle && !solvedHere(s), n = 0;
+    var btns = $('viewBtns'), wait = s.def.puzzle ? !solvedHere(s) : E.guiding, n = 0;
     s.def.views.forEach(function (v, i) { var b = btns.children[i]; b.hidden = !!v.half || (wait && !!v.later); if (!b.hidden) n++; });
     btns.hidden = n < 2;
   }

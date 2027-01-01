@@ -691,7 +691,7 @@ main > .hint { margin-bottom: 0; }
 /* An exhibit with a card (engine/card.js): its controls float over the picture, with Back and its title at the top left */
 .view-top { display: flex; gap: 4px; min-width: 0; }
 .view-top[hidden] { display: none; }
-.view-top .view-head { display: flex; align-items: center; min-width: 0; min-height: 40px; padding: 0 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn); box-shadow: var(--shadow-pop); }
+.view-top .view-head { display: flex; flex: 0 1 auto; align-items: center; min-width: 0; min-height: 40px; padding: 0 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn); box-shadow: var(--shadow-pop); }
 .view-top .view-head h2 { overflow: hidden; text-overflow: ellipsis; font-size: 1.1rem; }
 .view-top #backBtn { width: auto; min-width: 40px; gap: 8px; background-color: var(--bg); border-color: var(--border); box-shadow: var(--shadow-pop); font: 700 1rem/1 var(--font-body); }
 #backBtn .word { display: none; }
@@ -883,6 +883,13 @@ main > .hint { margin-bottom: 0; }
   .view-free { justify-content: flex-start; }
   .view-free.few { padding-right: 48px; }   /* (the button at the end stands there) */
   .view-free.few .btn { flex: 0 0 136px; min-width: 0; padding: 0 4px; }
+  .view-free.heard > .segmented { flex: 1 0 100%; }
+  .view-free.heard > .segmented button { flex: 1 1 auto; min-width: 0; padding: 0 4px; white-space: normal; line-height: 1.15; }
+  .view-free.heard > .icon-btn { order: 1; }   /* (Play goes below the choices, in the row of the buttons at the end) */
+}
+@media (max-width: 400px) {   /* (room for a long title) */
+  .view-top .view-head { padding: 0 8px; }
+  .view-top .view-head h2 { font-size: .95rem; }
 }
 @media (max-width: 351px) {   /* (the smallest phones: the title is on the card) */
   .floats .stage-top { flex-wrap: nowrap; }

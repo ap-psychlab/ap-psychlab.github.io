@@ -262,7 +262,7 @@
  *               orbit      optional, { pitch: [min, max] } in degrees (default [5, 80]): the player
  *                          turns the camera round look (drag, ← → ↑ ↓) and the wheel moves it in
  *                          and out; it opens at eye
- *               later      puzzles, optional: true keeps its button away until the puzzle is solved (never on See it)
+ *               later      optional: true keeps its button away until the puzzle is solved, or while an exhibit with a card asks its questions (never on See it)
  *               half       optional, true: it's only one half of a split, with no button of its own (never on See it)
  *               split      optional, [idA, idB]: two other views (neither a split) drawn side by
  *                          side, or stacked on a tall stage, each with its own camera; no eye or look
@@ -438,7 +438,7 @@
  *   sctx.solve(goal), sctx.isSolved(goal)   puzzles: as in BUILD CONTEXT; goal: one of its other goals' id (PUZZLES more)
  *   sctx.kept(), sctx.keep(value)   with keeps: what it saved on an earlier visit, or null; and save value (a plain object) in its place
  *   sctx.sampler   the colour sampler, as in BUILD CONTEXT
- *   sctx.line(text, quiet), sctx.rest(on), sctx.guide(on), sctx.guided(), sctx.finish(), sctx.announce(text)   as in BUILD CONTEXT
+ *   sctx.line(text, quiet), sctx.rest(on), sctx.guide(on, again), sctx.guided(), sctx.finish(), sctx.announce(text)   as in BUILD CONTEXT
  *   sctx.sound     what an exhibit plays its own sounds with (engine/sound.js, FOR EXHIBITS); player.js does the usual things with it
  *
  * BUILD CONTEXT — what build(ctx) gets:
@@ -542,7 +542,7 @@
  *   ctx.line(text, quiet)   an exhibit with a card: a line at the top of the picture, said to a screen reader too (not with quiet: seconds counting
  *               down), until line('') or its card comes
  *   ctx.rest(on)     an exhibit with a card: it shows something by itself: its controls are away and its keys and drags wait
- *   ctx.guide(on), ctx.guided(), ctx.finish()   an exhibit with a card that asks questions (guide.js): they have begun, or are over;
+ *   ctx.guide(on, again), ctx.guided(), ctx.finish()   an exhibit with a card that asks questions (guide.js): they have begun, or are over (again: only for this visit);
  *               whether they have been done before; and the card that says what's going on
  *   ctx.holdBar(on)  while the exhibit is open: the views' and the placard's buttons are off while on, for something it shows
  *               from beginning to end. Back still leaves
