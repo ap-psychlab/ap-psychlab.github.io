@@ -111,8 +111,12 @@
   /* ---------- 2. One synapse, close up ---------- */
   const VES = [[402, 232], [420, 300], [402, 368], [300, 205], [272, 300], [300, 395]], CUPS = [190, 245, 300, 355, 410], CUPX = y => 584 + (y - 300) * (y - 300) * .00151;     // along the next neuron's edge
   const STOPS = SY.STOPS = { start: 0, arrive: 1.2, release: 2.4, bind: 3.7, act: 4.4, letGo: 5.7, end: 8.4, clear: 9.8 };
+  // The reuptake channels along the sending neuron's edge: [x, y, the direction out of the cell]. A
+  // reuptake inhibitor leaves one of them open (OPEN).
+  const CHANS = [[476, 190, -Math.PI / 4], [503, 266, 0], [503, 334, 0], [476, 410, Math.PI / 4]], OPEN = 1;
+  const out = (k, d) => [CHANS[k][0] + Math.cos(CHANS[k][2]) * d, CHANS[k][1] + Math.sin(CHANS[k][2]) * d];     // d outside channel k (or inside, below 0)
   const BROKEN = [0, 2, 3, 4];                      // the receptor sites out of use in myasthenia gravis
-  const PLANS = {};
+  const PLANS = {}, BACK = { 1: [.2, 452, 262], 7: [.45, 428, 280], 8: [.7, 446, 292] };      // which neurotransmitters, how much later, and where each waits inside
   // Each neurotransmitter's path: keyframes [tau, x, y]; hold: when it is bound to a site
   function plan(o) {
     const add = o.add || '', site = o.site || 'neuron', key = add + '|' + site;
@@ -122,11 +126,12 @@
     const wants = site === 'neuron' ? { 0: 0, 6: 2, 12: 4 } : { 0: 0, 3: 1, 6: 2, 9: 3, 12: 4 };
     for (let i = 0; i < 15; i++) {
       const v = i / 5 | 0, j = i % 5, a = j / 5 * TAU + v, ox = Math.cos(a) * 10, oy = Math.sin(a) * 10, hx = VES[v][0], hy = VES[v][1];
-      const g1 = [522 + R() * 40, clamp(hy + (R() - .5) * 150, 175, 425)], g2 = [520 + R() * 40, clamp(g1[1] + (R() - .5) * 60, 175, 425)];
-      const s = j * .05 + v * .04, u = 6 + i * .055, top = g2[1] < 300, kf = [[0, hx + ox, hy + oy], [.8, hx + ox, hy + oy], [1.6, 478 + ox, hy + oy], [2.3 + s, g1[0], g1[1]]];
+      const g1 = [522 + R() * 40, clamp(hy + (R() - .5) * 150, 175, 425)], g2 = [520 + R() * 40, clamp(g1[1] + (R() - .5) * 60, 175, 425)], chan = g2[1] < 228 ? 0 : g2[1] < 300 ? 1 : g2[1] < 372 ? 2 : 3;
+      if (stay && Math.abs(g2[1] - CHANS[2][1]) < 24) g2[1] = CHANS[2][1] + (g2[1] < CHANS[2][1] ? -24 : 24);     // clear of the drug in the gap
+      const s = j * .05 + v * .04, u = 6 + i * .055, kf = [[0, hx + ox, hy + oy], [.8, hx + ox, hy + oy], [1.6, 478 + ox, hy + oy], [2.3 + s, g1[0], g1[1]]];
       const cup = wants[i], y = CUPS[cup], x = CUPX(y) + 3;
       const blocked = cup != null && ((add === 'antagonist' && PLACES.antagonist.indexOf(cup) >= 0) || (site === 'mg' && BROKEN.indexOf(cup) >= 0));
-      let hold = null;
+      let hold = null, kept = false;
       if (cup != null && blocked) kf.push([2.5 + s, g1[0], g1[1]], [3.3, x - 34, y], [3.6, x - 34, y], [4.6, g2[0], g2[1]]);
       else if (cup != null) {
         const off = stay ? STOPS.end + .3 : 5;
@@ -136,9 +141,13 @@
         kf.push([4.9, g2[0], g2[1]], [5.9, x2, y2], [STOPS.end + .3, x2, y2], [STOPS.end + .9, g2[0], g2[1]]); hold = [5.9, STOPS.end + .3];
       } else kf.push([5.6, g2[0], g2[1]]);
       if (fades) kf.push([6, g2[0], g2[1]]);
-      else if (!stay) kf.push([u, g2[0], g2[1]], [u + .6, 506, top ? 164 : 436], [u + .9, 476, top ? 190 : 410], [u + 1.2, 446, top ? 216 : 384], [u + 1.75, hx + ox, hy + oy]);
-      else if (i === 2 || i === 13) kf.push([6, g2[0], g2[1]], [6.7, 531, top ? 146 : 454], [7.4, g2[0], g2[1]]);   // turned away at a blocked channel
-      list.push({ kf: kf, hold: hold, i: i, home: [hx + ox, hy + oy], free: 5.6 });
+      else if (!stay) kf.push([u, g2[0], g2[1]], [u + .6].concat(out(chan, 40)), [u + .9].concat(out(chan, 0)), [u + 1.2].concat(out(chan, -40)), [u + 1.75, hx + ox, hy + oy]);
+      else if (i === 2 || i === 13) kf.push([6, g2[0], g2[1]], [6.7].concat(out(i === 2 ? 0 : 3, 78)), [7.4, g2[0], g2[1]]);   // turned away at a blocked channel
+      else if (BACK[i]) {                           // three get back in through the one left open
+        kept = true;
+        kf.push([5.6 + BACK[i][0], g2[0], g2[1]], [6.2 + BACK[i][0]].concat(out(OPEN, 40)), [6.5 + BACK[i][0]].concat(out(OPEN, 0)), [7.1 + BACK[i][0], BACK[i][1], BACK[i][2]], [9.2, BACK[i][1], BACK[i][2]], [9.7, hx + ox, hy + oy]);
+      }
+      list.push({ kf: kf, hold: hold, i: i, home: [hx + ox, hy + oy], kept: kept, free: 5.6 });
     }
     // clear: when what is left in the gap fades (Infinity: it is taken back in); back: when the three vesicles are there again
     const p = PLANS[key] = { list: list, clear: stay ? 8.7 : fades ? 6.2 : Infinity, back: stay ? 9.2 : fades ? 7 : 7.5, fires: null };
@@ -212,10 +221,10 @@
     c.restore();
   }
   SY.drugShape = drugShape;
-  const PLACES = { agonist: [1, 3], antagonist: [0, 1, 3, 4] };     // the sites a drug sits in: an antagonist leaves one open
+  const PLACES = { agonist: [1, 3], antagonist: [0, 1, 3, 4] };     // the sites a drug sits in: an antagonist leaves one open, as a reuptake inhibitor does a channel (OPEN)
   function drugs(c, L, kind, u) {
     if (!kind || u <= 0) return;
-    const spots = kind === 'inhibitor' ? [-1, 1].map(s => [499, 300 + s * 133, s * .7854]) : PLACES[kind].map(k => [CUPX(CUPS[k]) - 1, CUPS[k], 0]);
+    const spots = kind === 'inhibitor' ? [0, 2, 3].map(k => out(k, 32.5).concat(CHANS[k][2])) : PLACES[kind].map(k => [CUPX(CUPS[k]) - 1, CUPS[k], 0]);
     spots.forEach(function (p, i) {               // each comes down (or up) the gap to its place
       const f = ease(clamp(u * 1.5 - i * .5 / spots.length)), low = p[1] > 300, y0 = low ? 660 : -60;
       const w = Math.sin(f * Math.PI);
@@ -249,7 +258,7 @@
       if (k > 0) { c.save(); sender(c); c.clip(); c.fillStyle = css(L.signal, .3 * k); c.fillRect(180, 130, 340, 340); c.restore(); }
     }
     // Reuptake channels: two posts across the edge at each
-    if (!flesh) [-1, 1].forEach(s => [-8, 8].forEach(function (d) { const x = 476 + d * .7, y = 300 + s * (110 - d * .7); K.seg(c, [[x - 9, y - s * 9], [x + 9, y + s * 9]], L.chan, 7); }));
+    if (!flesh) CHANS.forEach((q, k) => [-8, 8].forEach(function (d) { const a = out(k, -12.7), b = out(k, 12.7), x = -Math.sin(q[2]) * d, y = Math.cos(q[2]) * d; K.seg(c, [[a[0] + x, a[1] + y], [b[0] + x, b[1] + y]], L.chan, 7); }));
     // Receptor sites
     const bad = site === 'mg' ? (st.broken == null ? 1 : st.broken) : 0;
     CUPS.forEach(function (y, k) {
@@ -274,8 +283,8 @@
     const left = p.clear < Infinity, gone = left ? ease((tau - p.clear) / (flesh ? .8 : .5)) : 0, home = left ? ease((tau - back) / .6) : 0;
     p.list.forEach(function (n) {
       const q = ntPos(n, tau, st.still);
-      if (gone < 1) { c.save(); c.globalAlpha *= 1 - gone; molecule(c, L, inh, q[0], q[1]); c.restore(); }
-      if (home > 0) { c.save(); c.globalAlpha *= home; molecule(c, L, inh, n.home[0], n.home[1]); c.restore(); }
+      if (gone < 1 || n.kept) { c.save(); c.globalAlpha *= n.kept ? 1 : 1 - gone; molecule(c, L, inh, q[0], q[1]); c.restore(); }
+      if (home > 0 && !n.kept) { c.save(); c.globalAlpha *= home; molecule(c, L, inh, n.home[0], n.home[1]); c.restore(); }
     });
     for (let v = 3; v < 6; v++) for (let j = 0; j < 5; j++) { const q = j / 5 * TAU + v; molecule(c, L, inh, VES[v][0] + Math.cos(q) * 10, VES[v][1] + Math.sin(q) * 10); }
     c.restore();
@@ -392,15 +401,15 @@
   /* ---------- 4. The reflex arc ---------- */
   // The arm is in its own units (A), turning at the elbow; the spinal cord in its own (S)
   const ARC = {
-    wide: { A: { k: 1, x: 0, y: 0 }, S: { k: 1, x: 0, y: 0 }, s1: [[436, 318], [560, 176]], m1: [[724, 330], [708, 420]], brain: [790, 22],
-      lab: { sens: { at: [330, 236], p: .62, dy: -16 }, inter: { at: [900, 322], dy: 16 }, motor: { at: [776, 384], p: .55, align: 'left', dx: 8 } }, let: { sens: [400, 236], inter: [916, 318], motor: [800, 372] }, cord: [905, 92], skin: [120, 408], mus: { to: [634, 502], at: [590, 424], o: { dy: -16 } } },
-    narrow: { A: { k: .68, x: -28, y: 236 }, S: { k: 1, x: -372, y: 10 }, s1: [[240, 410], [246, 236]], m1: [[372, 340], [426, 450]], brain: [420, 24],
-      lab: { sens: { at: [116, 214], p: .66, dy: -16 }, inter: { at: [500, 330], dy: 16 }, motor: { at: [442, 420], p: .55, align: 'left', dx: 8 } }, let: { sens: [128, 226], inter: [530, 336], motor: [494, 432] }, cord: [530, 92], skin: [96, 500], mus: { to: [404, 580], at: [324, 520], o: { dy: -16 } } }
+    wide: { A: { k: 1, x: 0, y: 0 }, S: { k: 1, x: 0, y: 0 }, s1: [[566, 330], [612, 184]], m1: [[742, 330], [782, 420]], brain: [790, 22],
+      lab: { sens: { at: [430, 250], p: .68, dy: -16 }, inter: { at: [900, 308], dy: 16 }, motor: { at: [820, 376], p: .55, align: 'left', dx: 8 } }, let: { sens: [460, 250], inter: [916, 318], motor: [838, 372] }, cord: [905, 92], skin: [140, 408], mus: { to: [752, 510], at: [668, 428], o: { dy: -16 } } },
+    narrow: { A: { k: .62, x: -24, y: 262 }, S: { k: 1, x: -372, y: 10 }, s1: [[306, 440], [262, 250]], m1: [[376, 350], [436, 460]], brain: [420, 24],
+      lab: { sens: { at: [124, 236], p: .7, dy: -16 }, inter: { at: [500, 330], dy: 16 }, motor: { at: [452, 404], p: .5, align: 'left', dx: 8 } }, let: { sens: [128, 226], inter: [530, 336], motor: [500, 410] }, cord: [530, 92], skin: [86, 500], mus: { to: [442, 578], at: [370, 506], o: { dy: -16 } } }
   };
-  const ELBOW = [500, 556], LIFT = .38;
+  const ELBOW = [680, 549], LIFT = .27;
   const P = (T, p) => [T.x + p[0] * T.k, T.y + p[1] * T.k];
   const turn = (p, th) => { const x = p[0] - ELBOW[0], y = p[1] - ELBOW[1], cs = Math.cos(th), sn = Math.sin(th); return [ELBOW[0] + x * cs - y * sn, ELBOW[1] + x * sn + y * cs]; };
-  const TIP = [102, 489];                           // in the index finger's tip, over the flame
+  const TIP = [110, 489];                           // in the index finger's tip, over the flame
   let arcMemo = {};
   // The three neurons' paths for how far the hand has lifted (0-1)
   function arcPaths(G, lift) {
@@ -409,9 +418,9 @@
     if (Object.keys(arcMemo).length > 420) arcMemo = {};
     const g = ARC[G.narrow ? 'narrow' : 'wide'], th = LIFT * lift, arm = p => P(g.A, turn(p, th)), S = p => P(g.S, p);
     return arcMemo[key] = {
-      sens: smooth([arm(TIP), arm([146, 474]), arm([190, 465]), arm([240, 471]), arm([300, 484]), arm([364, 436])].concat(g.s1, [S([676, 124]), S([724, 134])])),
+      sens: smooth([arm(TIP), arm([160, 480]), arm([226, 472]), arm([320, 494]), arm([420, 508]), arm([500, 486])].concat(g.s1, [S([676, 124]), S([724, 134])])),
       inter: smooth([S([752, 156]), S([776, 184]), S([764, 210])]),
-      motor: smooth([S([738, 246])].concat(g.m1, [P(g.A, [702, 492])])),
+      motor: smooth([S([738, 246])].concat(g.m1, [P(g.A, [806, 490])])),
       up: smooth([S([742, 126]), S([772, 112]), S([788, 86]), S([790, 46])])
     };
   }
@@ -422,48 +431,49 @@
     // The candle
     const A = g.A;
     c.save(); c.translate(A.x, A.y); c.scale(A.k, A.k); c.lineJoin = 'round'; c.lineCap = 'round';
+    c.save(); c.translate(18, 0);
     c.fillStyle = css(L.body2); c.strokeStyle = css(L.cell); c.lineWidth = line; c.beginPath(); c.rect(62, 560, 44, 90); c.fill(); c.stroke();
     K.seg(c, [[84, 560], [84, 546]], L.cell, 4);
     const flame = (s, col) => { c.beginPath(); c.moveTo(84, 552); c.bezierCurveTo(84 - 26 * s, 540, 84 - 14 * s, 524, 84, lerp(552, 502, s)); c.bezierCurveTo(84 + 14 * s, 524, 84 + 26 * s, 540, 84, 552); c.fillStyle = css(col); c.fill(); };
-    flame(1, L.id === 'ink' ? L.signal : L.posOut); flame(.55, L.gold);
+    flame(1, L.id === 'ink' ? L.signal : L.posOut); flame(.55, L.gold); c.restore();
     // The arm: the upper arm comes down from the shoulder (in a sleeve) to the elbow; the forearm and
     // hand turn at the elbow. Outlines first, then the fills, so the two parts join without a line.
     const both = function (fn) { fn(); c.strokeStyle = css(L.cell); c.lineWidth = line * 2; c.stroke(); }, full = function (fn) { fn(); c.fillStyle = css(L.body); c.fill(); };
     const fore = function (fn) { c.save(); c.translate(ELBOW[0], ELBOW[1]); c.rotate(th); c.translate(-ELBOW[0], -ELBOW[1]); fn(); c.restore(); };
     const upper = function () {
       const b = 10 * flex;
-      c.beginPath(); c.moveTo(506, 517); c.bezierCurveTo(570, 502, 630, 462 - b, 730, 452 - b); c.bezierCurveTo(850, 436, 950, 405, 1060, 388);
-      c.lineTo(1060, 500); c.bezierCurveTo(880, 548, 680, 592, 506, 596); c.closePath();
+      c.beginPath(); c.moveTo(690, 503); c.bezierCurveTo(740, 492, 780, 456 - b, 846, 448 - b); c.bezierCurveTo(910, 438, 980, 410, 1060, 386);
+      c.lineTo(1060, 492); c.bezierCurveTo(940, 530, 800, 595, 680, 595); c.closePath();
     };
-    const elbow = function () { c.beginPath(); c.arc(ELBOW[0], ELBOW[1], 40, 0, TAU); };
+    const elbow = function () { c.beginPath(); c.arc(ELBOW[0], ELBOW[1], 46, 0, TAU); };
     // The forearm and the back of the hand are one shape, with the index finger pointing at the flame
     const lower = function () {
-      c.beginPath(); c.moveTo(512, 518);
-      c.bezierCurveTo(450, 484, 350, 472, 266, 455); c.bezierCurveTo(240, 450, 226, 444, 206, 444);      // the forearm, the wrist and the back of the hand
-      c.bezierCurveTo(186, 444, 176, 453, 160, 458); c.lineTo(98, 477);                                   // over the knuckle, along the finger
-      c.bezierCurveTo(80, 483, 86, 506, 105, 501); c.lineTo(168, 485);                                    // its tip, and back under it
-      c.bezierCurveTo(176, 510, 190, 534, 214, 536); c.bezierCurveTo(240, 537, 246, 510, 268, 510);       // the palm, behind the curled fingers
-      c.bezierCurveTo(330, 532, 400, 584, 488, 594); c.closePath();
+      c.beginPath(); c.moveTo(694, 505);
+      c.bezierCurveTo(650, 482, 600, 480, 540, 479); c.bezierCurveTo(470, 478, 400, 474, 345, 470);       // the forearm, down to the wrist
+      c.bezierCurveTo(306, 466, 268, 448, 232, 457); c.lineTo(107, 478);                                  // the back of the hand, over the knuckle, along the finger
+      c.bezierCurveTo(92, 481, 93, 503, 110, 500); c.lineTo(206, 485);                                    // its tip, and back under it
+      c.bezierCurveTo(196, 504, 202, 540, 224, 556); c.bezierCurveTo(244, 568, 276, 564, 296, 553);       // the curled fingers and the palm
+      c.bezierCurveTo(312, 543, 326, 531, 348, 530); c.bezierCurveTo(420, 540, 520, 582, 600, 592); c.bezierCurveTo(630, 595, 655, 595, 680, 595); c.closePath();
     };
     both(upper); both(elbow); fore(function () { both(lower); });
     full(upper); full(elbow);
     fore(function () {
       full(lower);
       // The other three fingers curled into the palm, then the thumb across them
-      [[[212, 526], [190, 527], 15], [[212, 512], [180, 513], 17], [[210, 497], [174, 497], 18], [[240, 503], [214, 492], [190, 490], 18]].forEach(function (f) {
+      [[[264, 543], [222, 545], 19], [[272, 524], [212, 526], 20], [[272, 504], [208, 505], 21], [[308, 508], [270, 496], [232, 497], 21]].forEach(function (f) {
         const p = f.slice(0, -1), d = f[f.length - 1];
         K.seg(c, p, L.cell, d + line * 1.5); K.seg(c, p, L.body, d);
       });
-      c.fillStyle = css(L.body); c.beginPath(); c.ellipse(246, 500, 20, 13, .35, 0, TAU); c.fill();       // the thumb's base runs into the wrist
+      c.fillStyle = css(L.body); c.beginPath(); c.ellipse(312, 508, 24, 15, .35, 0, TAU); c.fill();       // the thumb's base runs into the wrist
     });
     // The muscle that lifts the hand: it shortens and thickens as it contracts
-    c.save(); c.translate(702, 504 - 4 * flex); c.rotate(-.2); const ml = lerp(112, 92, flex), mh = lerp(23, 34, flex);
+    c.save(); c.translate(812, 504 - 4 * flex); c.rotate(-.24); const ml = lerp(88, 72, flex), mh = lerp(25, 35, flex);
     c.beginPath(); c.ellipse(0, 0, ml, mh, 0, 0, TAU); c.fillStyle = css(L.muscle); c.fill(); c.strokeStyle = css(L.cell); c.lineWidth = 3; c.stroke();
     c.strokeStyle = css(L.wall, .4); c.lineWidth = 2; c.beginPath(); [-.45, 0, .45].forEach(function (f) { c.moveTo(-ml * .82, f * mh * .5); c.quadraticCurveTo(0, f * mh * 1.8, ml * .82, f * mh * .5); }); c.stroke(); c.restore();
     // The sleeve
-    c.beginPath(); c.moveTo(838, 424); c.lineTo(1060, 366); c.lineTo(1060, 524); c.lineTo(858, 566); c.quadraticCurveTo(862, 494, 838, 424); c.closePath();
+    c.beginPath(); c.moveTo(914, 420); c.lineTo(1060, 372); c.lineTo(1060, 508); c.lineTo(940, 556); c.quadraticCurveTo(940, 484, 914, 420); c.closePath();
     c.fillStyle = css(L.body2); c.fill(); c.strokeStyle = css(L.cell); c.lineWidth = line; c.stroke();
-    c.lineWidth = 2; c.beginPath(); c.moveTo(854, 421); c.quadraticCurveTo(878, 490, 874, 561); c.stroke();
+    c.lineWidth = 2; c.beginPath(); c.moveTo(930, 416); c.quadraticCurveTo(956, 480, 956, 549); c.stroke();
     c.restore();
     // The spinal cord, cut across
     c.save(); c.translate(g.S.x, g.S.y); c.scale(g.S.k, g.S.k);
@@ -482,7 +492,7 @@
       if (body) { if (body.stalk) K.seg(c, [body.stalk, body.at], col, 6 * k); K.dot(c, body.at[0], body.at[1], body.r, col); K.dot(c, body.at[0], body.at[1], body.r * .36, mix(L.nuc, L.fade, d)); }
     };
     const st0 = at(w.sens, w.sens.len * .86);
-    neuron('sens', w.sens, { at: [st0[0] - 4, st0[1] - 30], stalk: st0, r: 15 }, 11, 250 * A.k);
+    neuron('sens', w.sens, { at: [st0[0] - 4, st0[1] - 30], stalk: st0, r: 15 }, 11, 320 * A.k);
     neuron('motor', w.motor, { at: S([738, 246]), r: 14 }, 16);
     neuron('inter', w.inter, { at: S([775, 184]), r: 11 }, 8);
     const i0 = w.inter.pts[0]; [-.5, .5, 1.5].forEach(function (f) { K.seg(c, [i0, [i0[0] - 8 * Math.cos(f), i0[1] - 8 * Math.sin(f)]], mix(L.cell, L.fade, dim.inter || 0), 3.5 * k); });
@@ -510,7 +520,7 @@
     });
     if (st.places !== 0) {
       const pa = st.places == null ? 1 : st.places;
-      K.text(c, 'Spinal cord', g.cord[0], g.cord[1], { size: 19, color: L.muted, a: pa, align: 'left' }); K.named(c, 'Skin', g.skin[0], g.skin[1], P(A, [142, 462])[0], P(A, [142, 462])[1], 1, { color: L.muted, alpha: pa * (1 - clamp(lift * 3)), dy: -16 }); K.named(c, 'Muscle', g.mus.at[0], g.mus.at[1], g.mus.to[0], g.mus.to[1], 1, Object.assign({ color: L.muted, alpha: pa }, g.mus.o));
+      K.text(c, 'Spinal cord', g.cord[0], g.cord[1], { size: 19, color: L.muted, a: pa, align: 'left' }); K.named(c, 'Skin', g.skin[0], g.skin[1], P(A, [158, 470])[0], P(A, [158, 470])[1], 1, { color: L.muted, alpha: pa * (1 - clamp(lift * 3)), dy: -16 }); K.named(c, 'Muscle', g.mus.at[0], g.mus.at[1], g.mus.to[0], g.mus.to[1], 1, Object.assign({ color: L.muted, alpha: pa }, g.mus.o));
     }
     if (st.upName > 0) K.text(c, 'To the brain', g.brain[0], g.brain[1], { size: 19, a: ease(st.upName) });
     c.restore();

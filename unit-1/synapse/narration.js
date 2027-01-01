@@ -18,7 +18,7 @@ window.APPSYCH_SYNAPSE.narration = {
     "2-3": [4360, 8524],
     "3-1": [4580, 5514, 4270, 4807, 7826],
     "3-2": [6763, 7351, 5282, 9864],
-    "3-3": [6889, 4480, 2870, 6066],
+    "3-3": [7417, 4929, 2870, 6066],
     "3-4": [4640],
     "3-5": [7994, 6173, 2676, 3594],
     "4-1": [4475, 4143],
@@ -58,7 +58,7 @@ window.APPSYCH_SYNAPSE.narration = {
     "5-1": [[ "How does a message get from one neuron to the next?", 2822],
       ["Look at the next neuron\u2019s charge. What kind of neurotransmitter was released?", 4280],
       ["After a message, the sending neuron takes its leftover neurotransmitters back in. What is this called?", 6232],
-      ["Ana takes a medicine for depression. It keeps her neurons from taking serotonin back in. What is the most specific name for this kind of drug?", 8573],
+      ["Ana takes a medicine for depression. It keeps her neurons from taking back most of their serotonin. What is the most specific name for this kind of drug?", 9248],
       ["A drug attaches to most of the receptor sites, so an excitatory neurotransmitter can\u2019t bind there. What is the result?", 7852],
       ["Marcus steps on a sharp shell, and his foot jerks up before he feels any pain. Why does he move first?", 6116]
     ]
@@ -73,7 +73,7 @@ window.APPSYCH_SYNAPSE.narration = {
       ["Look at where the drug sits. The channels for reuptake are open.", 3654],
       ["This drug does make the neurotransmitter\u2019s effect stronger, but a more specific name says how. Look at where the drug sits.", 7266],
       ["An antagonist blocks receptor sites. Here, they are all open.", 4075],
-      ["Correct. The drug blocks the channels, so the neurotransmitters stay in the synapse.", 4041],
+      ["Correct. The drug blocks most of the channels, so more neurotransmitters stay in the synapse.", 4869],
       ["Correct. The drug acts like the neurotransmitter at the receptor sites.", 3804],
       ["An antagonist would stop the message. Here, the charge reaches the threshold.", 4972],
       ["The channels for reuptake are open. Look at the receptor sites.", 3704]

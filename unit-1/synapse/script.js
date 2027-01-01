@@ -83,14 +83,14 @@
     exc: { '': 'The excitatory message moved the charge toward the threshold. The next neuron is more likely to fire.',
       agonist: 'The agonist acts like the neurotransmitter, so together they brought the charge to the threshold. The next neuron fired.',
       antagonist: 'The antagonist blocked most of the receptor sites, so the charge moved only a little.',
-      inhibitor: 'The reuptake channels are blocked. The neurotransmitters stayed in the synapse, kept acting, and brought the charge to the threshold.' },
+      inhibitor: 'Most of the reuptake channels are blocked. Most of the neurotransmitters stayed in the synapse, kept acting, and brought the charge to the threshold.' },
     inh: { '': 'The inhibitory message moved the charge away from the threshold. The next neuron is less likely to fire.',
       agonist: 'The agonist acts like this neurotransmitter, which is inhibitory. The charge moved even farther from the threshold.',
       antagonist: 'The antagonist blocked most of the receptor sites, so the charge moved only a little.',
-      inhibitor: 'The reuptake channels are blocked. The neurotransmitters stayed in the synapse, kept acting, and moved the charge even farther from the threshold.' }
+      inhibitor: 'Most of the reuptake channels are blocked. Most of the neurotransmitters stayed in the synapse, kept acting, and moved the charge even farther from the threshold.' }
   };
   const ADDED = { '': 'No drug. The next neuron is at rest.', agonist: 'An agonist fits the receptor sites and acts like the neurotransmitter. Now fire the synapse.',
-    antagonist: 'An antagonist fits the receptor sites and blocks most of them. Now fire the synapse.', inhibitor: 'A reuptake inhibitor blocks the channels for reuptake. Now fire the synapse.' };
+    antagonist: 'An antagonist fits the receptor sites and blocks most of them. Now fire the synapse.', inhibitor: 'A reuptake inhibitor blocks most of the channels for reuptake. Now fire the synapse.' };
   function fire() {
     if (ex.live) return;
     ex.tau = 0; ex.live = true; ex.told = false; if (ex.add) ex.drug = 1;

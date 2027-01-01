@@ -58,7 +58,7 @@
     { q: 'What about this one?', add: 'inhibitor', choices: [
       { t: 'An agonist', fb: 'This drug does make the neurotransmitter’s effect stronger, but a more specific name says how. Look at where the drug sits.' },
       { t: 'An antagonist', fb: 'An antagonist blocks receptor sites. Here, they are all open.' },
-      { t: 'A reuptake inhibitor', ok: true, fb: 'Correct. The drug blocks the channels, so the neurotransmitters stay in the synapse.' }] },
+      { t: 'A reuptake inhibitor', ok: true, fb: 'Correct. The drug blocks most of the channels, so more neurotransmitters stay in the synapse.' }] },
     { q: 'And this last one?', add: 'agonist', choices: [
       { t: 'An agonist', ok: true, fb: 'Correct. The drug acts like the neurotransmitter at the receptor sites.' },
       { t: 'An antagonist', fb: 'An antagonist would stop the message. Here, the charge reaches the threshold.' },
@@ -87,7 +87,7 @@
       { t: 'Release', fb: 'Release is when the neurotransmitters leave the vesicles.' },
       { t: 'A reflex arc', fb: 'A reflex arc is a path through three neurons.' },
       { t: 'Binding', fb: 'Binding is when neurotransmitters attach to the receptor sites.' }] },
-    { q: 'Ana takes a medicine for depression. It keeps her neurons from taking serotonin back in. What is the most specific name for this kind of drug?', pic: 'rei', review: '3-3', choices: [
+    { q: 'Ana takes a medicine for depression. It keeps her neurons from taking back most of their serotonin. What is the most specific name for this kind of drug?', pic: 'rei', review: '3-3', choices: [
       { t: 'An agonist', fb: 'It does increase serotonin’s effect, but a more specific name says how. This medicine affects reuptake.' },
       { t: 'An antagonist', fb: 'An antagonist blocks the receptor sites. This medicine affects reuptake.' },
       { t: 'A reuptake inhibitor', ok: true, fb: 'Correct. It blocks reuptake, so more serotonin stays in the synapse.' }] },
@@ -165,8 +165,8 @@
       'Naloxone, also called Narcan, is an antagonist. It blocks the receptor sites that opioids act on, so it can reverse an opioid overdose.'],
       note: '<b>Antagonist:</b> a drug that blocks a neurotransmitter or reduces its effect' },
     { id: '3-3', chapter: 3, title: 'Reuptake inhibitors', scene: 'inhibitor', lines: [
-      { t: 'This drug leaves the receptor sites alone. It blocks the channels that the sending neuron uses for reuptake.', wait: true, pause: 300 },
-      { t: 'The neurotransmitters stay in the synapse, and they keep acting on the next neuron.', wait: true, pause: 300 },
+      { t: 'This drug leaves the receptor sites alone. It blocks most of the channels that the sending neuron uses for reuptake.', wait: true, pause: 300 },
+      { t: 'Most of the neurotransmitters stay in the synapse, and they keep acting on the next neuron.', wait: true, pause: 300 },
       'A drug like this is called a reuptake inhibitor.',
       'Cocaine blocks the reuptake of dopamine. Some antidepressants block the reuptake of serotonin.'],
       note: '<b>Reuptake inhibitor:</b> a drug that blocks reuptake, leaving more neurotransmitter in the synapse' },
