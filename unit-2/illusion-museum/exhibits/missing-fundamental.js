@@ -2,12 +2,12 @@
    lose their lowest tone, the one that matches the pitch you hear, and the tune stays exactly where it was.
    - The sound (mixer() and sound()): every note is seven pure tones, the fundamental and those two to seven times as fast (LOUD). The
      fundamental and the other six go out by two gains of their own, so All tones, Lowest removed and Lowest alone only move those two,
-     at any moment, and nothing else in the sound changes. Lowest alone is played louder (ALONE). The fundamentals lie from 220 to
+     at any moment, and nothing else in the sound changes. Lowest alone is played louder (ALONE). The fundamentals lie from 196 to
      392 Hz, which a laptop's speaker can play.
    - Where each tone is in its swing as a note begins (TURN) decides what a small speaker's own distortion adds: with these, what the
      six tones make at the fundamental's pitch cancels out, both from pairs of them and from threes. With other LOUD the numbers
      change too.
-   - The first time: its card, then Play. The tune goes round RUN.all times as it is and RUN.without times without its lowest tone, and then it asks
+   - The first time: its card, then Play. The tune goes round RUN.all times as it is and RUN.without times without its lowest tone, and stops. Then it asks
      whether the tune got higher or lower (STEP; guide.js). Until that's answered every note lies at one height (rise), since
      their heights would answer it. Then, by itself (stepShow()), the notes go to their heights, and the tune goes round once with the lowest tone and once without. Then the
      explanation, and its controls. With sound off there is nothing to ask: it goes straight to its controls, and asks on another visit.
@@ -25,8 +25,9 @@
   'use strict';
   var M = window.APPSYCH_MUSEUM;
   if (!M || !M.player) return;
-  var LOW = 220, BEAT = 0.42;                                     // the tune's lowest fundamental (Hz), and seconds in a beat
-  var TUNE = [[0, 1], [5, 1], [3, 1], [7, 1], [10, 1.5], [7, 0.5], [5, 2]];   // the notes: semitones above LOW, and beats
+  var LOW = 220, BEAT = 0.42;                                     // A3 (Hz), which the notes are counted from, and seconds in a beat
+  var TUNE = [[0, 1], [5, 1], [3, 1], [7, 1], [10, 1.5], [7, 0.5], [5, 2],   // the notes, semitones above LOW and beats: A3 D4 C4 E4 G4 E4 D4,
+    [0, 1], [5, 1], [3, 1], [-2, 1], [0, 4]];                       // then A3 D4 C4 G3 A3
   var LOUD = [1.2, 0.8, 1, 0.9, 0.7, 0.5, 0.35], TURN = [0.873, 0, 0.049, 0.518, 0.306, 0.541, 0.221];   // each tone's loudness, and its place in its swing (turns), the fundamental first
   var ALL = 0.09, ALONE = 2;                                      // how loud it all is, and how much louder the lowest tone is by itself
   var UP = 0.02, DOWN = 0.07, REST = 0.03, TURNOVER = 0.03;       // seconds: a note's start, its end, the silence after it, and how fast a tone is taken out or put back
@@ -35,7 +36,7 @@
   var BARS = { x: 40, at: -3.1, top: 5.1, foot: -2.55, thick: 0.2, wide: 2.3, line: 0.035 };   // where the view is; the bars' middle; how high the highest tone of the highest note stands; where 0 is; a bar's thickness, the widest, an outline's
   var LOWER = { hear: 0.8, inside: 1.5 };                         // how much lower each view stands on an upright screen, clear of the line at the top
   var WAVE = { x: -0.75, w: 5.6, y: 0.35, high: 0.55, secs: 0.0137, thick: 0.028, n: 480, mark: 3.7 };   // its left end, its length, its middle, how high it swings, how much time it shows, half its line, its points, how tall the marks are
-  var RUN = { all: 2, without: 2, said: 1.5, early: 0.08, rise: 1.1 };   // how many times the tune goes round with its lowest tone before the question, and without; seconds: how long the answer stands at least, how long before a round its tones change, the notes going to their heights
+  var RUN = { all: 1, without: 1, said: 1.8, early: 0.08, rise: 1.1 };   // how many times the tune goes round with its lowest tone before the question, and without; seconds: how long the answer stands, how long before a round its tones change or it stops, the notes going to their heights
   // what starts it, the question (guide.js), and what it's answered with at the top of the picture
   var FIRST = { name: 'Listen first', ask: 'Press Play to hear a short tune.', button: 'Play' };
   var STEP = { name: 'Quick question', ask: 'Did the tune get higher or lower?', choices: ['Higher', 'Lower', 'Neither'] };
@@ -112,7 +113,7 @@
 
       /* ---------- What is played ---------- */
       var which = 'all', from = 0, view = 'hear', last = '', ui = {}, mix = null, mixOf = null;   // last: the line at the top
-      var stage = '', back = 0, rise = 1, round = LEN * BEAT;   // stage: where the first time is: ready, listen, ask, said, with, without ('': over, or done before); back: when the round with all the tones begins (P.t); rise: how far the notes are to their heights
+      var stage = '', held = 0, rise = 1, round = LEN * BEAT;   // stage: where the first time is: ready, listen, ask, said, with, without ('': over, or done before); held: seconds since the answer; rise: how far the notes are to their heights
       function beat(t) { return from + t / BEAT; }
       var P = M.player(sctx.sound, {
         play: function (way, t0, t1, when) {
@@ -136,7 +137,7 @@
       var guide = M.guide({
         first: { name: FIRST.name, ask: FIRST.ask, button: FIRST.button, go: go },
         steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
-        done: function (answers) { stage = 'said'; back = Math.ceil((P.t + RUN.said) / round) * round; sctx.rest(true); say(SAID[answers[0]]); },
+        done: function (answers) { stage = 'said'; held = 0; sctx.rest(true); say(SAID[answers[0]]); },
         say: sctx.announce
       });
       function go() {
@@ -149,17 +150,19 @@
       }
       // on to its controls; again: nothing was asked, so it asks on the next visit
       function free(again) { stage = ''; ui.guide.hidden = true; ui.free.hidden = false; sctx.rest(false); sctx.guide(false, again); read(); }
+      // the tune has come to its end: it stops, just before its first note comes round again
+      function home() { P.stop(); from = 0; at -= Math.round(at / LEN) * LEN; }
       function ask() {
-        stage = 'ask'; read(); sctx.rest(false); guide.next();
+        stage = 'ask'; home(); read(); sctx.rest(false); guide.next();
       }
-      function stepShow() {
+      function stepShow(dt) {
         if (stage === 'listen') {
           if (!sctx.sound.on()) { free(true); return; }
           if (P.t >= RUN.all * round - RUN.early) pick('without');
-          if (P.t >= (RUN.all + RUN.without) * round) ask();
-        } else if (stage === 'said' && P.t >= back - RUN.early) { stage = 'with'; pick('all'); read(); }
-        else if (stage === 'with' && P.t >= back + round - RUN.early) { stage = 'without'; pick('without'); read(); }
-        else if (stage === 'without' && P.t >= back + 2 * round) { P.stop(); from = 0; pick('all'); free(false); sctx.finish(); }
+          if (P.t >= (RUN.all + RUN.without) * round - RUN.early) ask();
+        } else if (stage === 'said') { if ((held += dt) >= RUN.said) { stage = 'with'; pick('all'); P.start(); read(); } }
+        else if (stage === 'with' && P.t >= round - RUN.early) { stage = 'without'; pick('without'); read(); }
+        else if (stage === 'without' && P.t >= 2 * round - RUN.early) { home(); pick('all'); free(false); sctx.finish(); }
       }
 
       /* ---------- The notes of the tune ---------- */
@@ -257,7 +260,7 @@
       return {
         update: function (dt) {
           P.step(dt);
-          if (stage) stepShow();
+          if (stage) stepShow(dt);
           var to = stage && stage !== 'said' && stage !== 'with' && stage !== 'without' ? 0 : 1;
           if (rise !== to) rise = sctx.reduced() ? to : rise < to ? Math.min(1, rise + dt / RUN.rise) : to;
           draw(dt);
@@ -280,10 +283,10 @@
           read();
         },
         key: function (code) { if (code === 'Space') { if (stage) go(); else play(); return true; } return false; },
-        leave: function () { P.gone(); ui = {}; mix = mixOf = null; which = 'all'; from = at = 0; view = 'hear'; last = stage = ''; back = 0; lo = hi = rise = 1; draw(1); },
+        leave: function () { P.gone(); ui = {}; mix = mixOf = null; which = 'all'; from = at = 0; view = 'hear'; last = stage = ''; held = 0; lo = hi = rise = 1; draw(1); },
         // for scripted checks: its state, and the sound itself on any audio context
         mixer: mixer, sound: sound,
-        debug: function () { return { on: P.on, t: P.t, ahead: P.ahead, which: which, beat: at, note: noteAt(at + 1e-3).i, f: shown.f, y: shown.y, hop: shown.hop, lo: lo, hi: hi, stage: stage, back: back, rise: rise, RUN: RUN, notes: TUNE.map(function (n, i) { return { f: hz(n[0]), start: STARTS[i], beats: n[1] }; }), LOUD: LOUD, BEAT: BEAT, LEN: LEN, x0: BARS.x, mark: mark.position.toArray(), bar: high(shown.f) }; }
+        debug: function () { return { on: P.on, t: P.t, ahead: P.ahead, which: which, beat: at, note: noteAt(at + 1e-3).i, f: shown.f, y: shown.y, hop: shown.hop, lo: lo, hi: hi, stage: stage, rise: rise, RUN: RUN, notes: TUNE.map(function (n, i) { return { f: hz(n[0]), start: STARTS[i], beats: n[1] }; }), LOUD: LOUD, BEAT: BEAT, LEN: LEN, x0: BARS.x, mark: mark.position.toArray(), bar: high(shown.f) }; }
       };
     }
   });
