@@ -24,9 +24,9 @@
  *     Hyphens, slashes and apostrophes don't matter there ("fight or flight").
  *   - Words are compared one by one, in order, with the words of each name. The last one typed may be
  *     only the start of a word.
- *   - A slip is one letter added, left out, changed or swapped with the next. A word may have none
- *     under 5 letters, one from 5 to 8, and two from 9 up. The start of a word may have slips only from
- *     6 letters up, and its first letter must be right.
+ *   - A slip is one letter added, left out, changed or swapped with the next. What was typed may have
+ *     one for every 5 letters in all its words together (so none under 5), with at most two in a word.
+ *     The start of a word may have slips only from 6 letters up, and its first letter must be right.
  *   - The spelling with the fewest slips wins, a whole word before the start of one; more than one can
  *     tie. The hits are the terms a search for that spelling finds.
  *   - spelled: true when there are no slips, only different punctuation ("long term memory").
@@ -67,7 +67,8 @@ window.APPSYCH_TERM_SEARCH = (function () {
     while ((m = re.exec(low))) { var w = m[0].replace(/'/g, ""); if (w) out.push({ w: w, at: m.index, end: re.lastIndex }); }
     return out;
   }
-  function allowed(w) { return w.length < 5 ? 0 : w.length < 9 ? 1 : 2; }
+  // How many slips the typed words may have between them
+  function allowed(typed) { return Math.floor(typed.join("").length / 5); }
 
   // The slips between what was typed and a word, or Infinity when there are more than max.
   // start: what was typed may be only the word's beginning (half a slip more, unless it's exact).
@@ -91,9 +92,9 @@ window.APPSYCH_TERM_SEARCH = (function () {
     }
     return n <= max + 0.5 ? n : Infinity;
   }
-  function wordSlips(typed, word, start) {
-    var max = allowed(typed), stem = singular(typed);
-    return Math.min(slips(typed, word, max, start), stem === typed ? Infinity : slips(stem, word, allowed(stem), start));
+  function wordSlips(typed, word, max, start) {
+    var stem = singular(typed);
+    return Math.min(slips(typed, word, max, start), stem === typed ? Infinity : slips(stem, word, max, start));
   }
 
   function close(terms, text) {
@@ -102,16 +103,17 @@ window.APPSYCH_TERM_SEARCH = (function () {
     if (Object.keys(listed).length) return { spelled: true, hits: listed };
 
     var clean = function (x) { return norm(x).replace(/\./g, ""); };
-    var typed = words(clean(text)).map(function (x) { return x.w; }), best = Infinity, spellings = [];
+    var typed = words(clean(text)).map(function (x) { return x.w; }), spellings = [];
     if (!typed.length) return null;
     if (typed.length === 1 && terms.some(function (t) {
       return words(clean(t.definition || "")).some(function (x) { return x.w === typed[0]; });
     })) return null;
 
+    var max = allowed(typed), best = max + 0.5;   // the fewest slips so far; the half is slips()'s
     var counted = {};   // "<which typed word> <word>": its slips
     function count(i, word) {
       var key = i + " " + word;
-      return key in counted ? counted[key] : (counted[key] = wordSlips(typed[i], word, i === typed.length - 1));
+      return key in counted ? counted[key] : (counted[key] = wordSlips(typed[i], word, Math.min(max, 2), i === typed.length - 1));
     }
     terms.forEach(function (t) {
       names(t).forEach(function (name) {
@@ -119,14 +121,14 @@ window.APPSYCH_TERM_SEARCH = (function () {
         for (var p = 0; p + typed.length <= parts.length; p++) {
           var total = 0;
           for (var i = 0; i < typed.length && total <= best; i++) total += count(i, parts[p + i].w);
-          if (total > best || total === Infinity) continue;
+          if (total > best) continue;
           if (total < best) { best = total; spellings = []; }
           var found = low.slice(parts[p].at, parts[p + typed.length - 1].end);
           if (spellings.indexOf(found) === -1) spellings.push(found);
         }
       });
     });
-    if (best === Infinity) return null;
+    if (!spellings.length) return null;
     var hits = {};
     terms.forEach(function (t) {
       var q = spellings.filter(function (x) { return inName(t, x); })[0];
