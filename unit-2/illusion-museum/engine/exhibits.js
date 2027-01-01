@@ -373,10 +373,10 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     $('viewBar').hidden = false;
     resetBar();
   }
-  // a puzzle's views marked later have no button until it's solved
+  // a puzzle's views marked later have no button until it's solved, and a view that's only half of a split never has one
   function laterViews(s) {
     var btns = $('viewBtns'), wait = !!s.def.puzzle && !solvedHere(s), n = 0;
-    s.def.views.forEach(function (v, i) { var b = btns.children[i]; b.hidden = wait && !!v.later; if (!b.hidden) n++; });
+    s.def.views.forEach(function (v, i) { var b = btns.children[i]; b.hidden = !!v.half || (wait && !!v.later); if (!b.hidden) n++; });
     btns.hidden = n < 2;
   }
   E.laterViews = laterViews;

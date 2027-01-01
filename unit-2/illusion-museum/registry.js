@@ -263,6 +263,7 @@
  *                          turns the camera round look (drag, ← → ↑ ↓) and the wheel moves it in
  *                          and out; it opens at eye
  *               later      puzzles, optional: true keeps its button away until the puzzle is solved (never on See it)
+ *               half       optional, true: it's only one half of a split, with no button of its own (never on See it)
  *               split      optional, [idA, idB]: two other views (neither a split) drawn side by
  *                          side, or stacked on a tall stage, each with its own camera; no eye or look
  *               alone      full size, optional: true draws only the exhibit's own pieces (its
@@ -751,7 +752,8 @@ window.APPSYCH_MUSEUM = (function () {
         if (!isPoint(v.eye, 3) || !isPoint(v.look, 3)) p('error', vw, 'eye and look must be [x, y, z]', e);
         if (v.up != null && !(isPoint(v.up, 3) && (v.up[0] || v.up[1] || v.up[2]))) p('error', vw, 'up must be [x, y, z], not all zero', e);
       });
-      if (vs[0] && vs[0].split) p('error', w, 'the first view (See it) can\'t be a split', e);
+      if (vs[0] && (vs[0].split || vs[0].half)) p('error', w, 'the first view (See it) can\'t be a split, or half of one alone', e);
+      vs.forEach(function (v) { if (v && v.half && !vs.some(function (o) { return o && o.split && o.split.indexOf(v.id) >= 0; })) p('error', w + ', view ' + v.id, 'half, but no split names it', e); });
       vs.forEach(function (v) {
         if (!v || !v.split) return;
         if (!Array.isArray(v.split) || v.split.length !== 2 || !v.split.every(function (id) { return ids[id] && !ids[id].split; }))

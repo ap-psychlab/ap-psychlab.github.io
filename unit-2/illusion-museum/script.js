@@ -257,6 +257,7 @@
     sun.intensity = E.sunless ? 0 : E.sunPower * Math.max(0, ctl.upS.y);   // (and is off in a room that says so: ROOM sunless)
     // the rings pulse gently (still under reduced motion); E's prompt; the rooms you've been in
     kit.mat.ring.opacity = E.viewing && E.card.has(E.open) ? 0 : reduced ? 0.8 : 0.68 + 0.2 * Math.sin(E.clock * 2.4);
+    kit.mat.warp.visible = kit.mat.warpGlow.visible = !(E.viewing && E.card.has(E.open));   // (behind floating controls, one could be in the picture)
     E.showSkips(reduced);
     E.showRings();
     setPrompt(findTarget());
@@ -288,7 +289,7 @@
     var t0 = performance.now();
     if (v && v.split) {
       if (museum) shadowPass(camera);
-      drawSplit(sc, w, h - barH, barH, viewOf(v.split[0]), viewOf(v.split[1])); sampleFrame(null, w, h, barH);
+      drawSplit(sc, w, h - barH, barH, viewOf(v.split[0]), viewOf(v.split[1]), E.card.has(E.open) ? barH : 0); sampleFrame(null, w, h, barH);
     }
     else {
       if (Math.abs(camera.aspect - w / h) > 1e-4) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
@@ -340,10 +341,17 @@
     var need = 2 * Math.atan(Math.tan(v.hfov * D2R / 2) / c.aspect) / D2R;
     if (need > c.fov + Math.min(0.01, c.fov * 0.002)) { c.fov = need; c.updateProjectionMatrix(); }   // (a far lens's whole fov is a fraction of a degree)
   }
-  function drawSplit(sc, w, h, barH, va, vb) {
-    var wide = w >= h, gap = 2;
+  // under: how far the picture runs on behind the controls, when they float over it. Each half then keeps its subject in the middle
+  // of what shows of it: above the controls and, stacked, below the buttons along the top
+  var TOP_ROW = 56;
+  function drawSplit(sc, w, h, barH, va, vb, under) {
+    var wide = w >= h, gap = 2, top = under && !wide ? TOP_ROW : 0;
     var a = wide ? [0, barH, Math.floor(w / 2) - gap, h] : [0, barH + Math.ceil(h / 2) + gap, w, Math.floor(h / 2) - gap];
     var b = wide ? [Math.ceil(w / 2) + gap, barH, Math.floor(w / 2) - gap, h] : [0, barH, w, Math.floor(h / 2) - gap];
+    // what each half has covered: [at its top, at its foot]
+    var hid = [[top, wide ? under : 0], [0, under]];
+    if (under && wide) { a[1] = b[1] = 0; a[3] = b[3] = h + barH; }
+    else if (under) { var half = (h - top) / 2; a = [0, barH + Math.ceil(half) + gap, w, top + Math.floor(half) - gap]; b = [0, 0, w, barH + Math.floor(half) - gap]; }
     camera.clearViewOffset();
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, w, stage.clientHeight);
@@ -353,15 +361,18 @@
     else if (sc.background && sc.background.isColor) renderer.setClearColor(sc.background, 1);
     renderer.clear();
     renderer.setScissorTest(true);
-    [[camera, a, va], [camera2, b, vb]].forEach(function (cv) {
-      var c = cv[0], r = cv[1];
-      c.aspect = r[2] / r[3]; c.updateProjectionMatrix();
+    [[camera, a, va], [camera2, b, vb]].forEach(function (cv, i) {
+      var c = cv[0], r = cv[1], clear = r[3] - hid[i][0] - hid[i][1];
+      if (under) c.setViewOffset(r[2], clear, 0, -hid[i][0], r[2], r[3]);   // (sets the aspect of the clear part)
+      else { c.aspect = r[2] / r[3]; c.updateProjectionMatrix(); }
       renderer.setViewport(r[0], r[1], r[2], r[3]); renderer.setScissor(r[0], r[1], r[2], r[3]);
       alone(c, cv[2]);
       fitWidth(c, cv[2]);
       if (sc === scene && !cv[2].alone) E.place.picture(c, r, true);
       else { if (sc === scene) see(c); renderer.render(sc, c); }
       alone(c, null);
+      if (DEV) c.userData.drawn = { rect: r, hid: hid[i], m: c.projectionMatrix.clone().multiply(c.matrixWorldInverse) };   // (for scripted checks)
+      if (under) c.clearViewOffset();
     });
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, w, stage.clientHeight);

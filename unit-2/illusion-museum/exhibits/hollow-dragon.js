@@ -4,11 +4,12 @@
    - It's 2.6 m tall (BIG), and you can walk up to it and all the way round, its head following you across the dome.
    - See it: your own place, swaying gently to either side (SWAY), from the front of the dome, 13.4 m away at eye
      level, behind its circle. Close up the illusion is weaker. The dragon never moves: the view's camera does
-     (the camera hook), so the floor and the body both show that it's you. From above has you on an arc
-     (the Traveler in stone, labelled, with your line of sight) while the head stays put; Move the camera turns
-     freely, and past about 45° the head suddenly shows as hollow; Side by side is See it and From above. From
+     (the camera hook), so the floor and the body both show that it's you. Side by side is See it and the view from above,
+     which has you on an arc (the Traveler in stone, labelled, with your line of sight) while the head stays put, and no
+     button of its own; Move the camera turns freely, and past about 45° the head suddenly shows as hollow. The view from
      above and Move the camera leave the dome out (its hanging lamp and wall would be in the way) and keep its floor.
-   - Controls: Pause / Sway, and Head: Hollow / Solid, which folds the nose out through the frill (at
+   - A card (engine/card.js) says what to watch the first time, and nothing sways until it's read; the line at the top says that you can drag, until you do or open another view.
+   - Controls: Pause / Sway (off in Move the camera, where the sway doesn't show), and Head: Hollow / Solid, which folds the nose out through the frill (at
      once under reduced motion): the same picture from straight ahead, but it no longer follows. That's
      the comparison that shows the hollow is the cause. Drag, or the arrow keys, to move by hand (35°
      either side, 0 to 30° up); Space starts and stops the sway. Under reduced motion it sways only when
@@ -279,11 +280,11 @@
   // its size and place: metres to a unit, its place (metres from the rotunda's centre, north), its ring's, and from: where See
   // it is seen from, behind the ring (near the dome's front wall: the farther back, the better the head follows)
   var BIG = { S: 0.68, u: 50.3, ring: 41, from: 36.6, floor: { u: 44, r: 10 } };
-  /* In the dragon's units. STAND: where you stand: how far, how high (degrees) and the limits of a drag. YOU: the figure From
-     above: its distance, its size (the Traveler is about 1.7 m tall), its label's size and how far out past it that stands,
+  /* In the dragon's units. STAND: where you stand: how far, how high (degrees) and the limits of a drag. YOU: the figure in the view from
+     above: its distance, its size (the Traveler is about 1.7 m tall), its label's size and how far out past it that stands (times small on a narrow screen),
      and the line of sight's and the arc's thickness (metres, divided by BIG.S) */
   var STAND = { dist: (BIG.u - LOOK[2] * BIG.S - BIG.from) / BIG.S, el: 2, elMin: 0, elMax: 30, side: 35 };
-  var YOU = { r: STAND.dist, size: 1 / BIG.S, tag: 2 / BIG.S, tagR: 1.25 / BIG.S, line: 0.022 / BIG.S, arc: 0.08 / BIG.S };
+  var YOU = { r: STAND.dist, size: 1 / BIG.S, tag: 2 / BIG.S, tagR: 1.25 / BIG.S, small: 2, line: 0.022 / BIG.S, arc: 0.08 / BIG.S };
   function hall(x, y, z) { return [x * BIG.S, y * BIG.S, z * BIG.S - BIG.u]; }   // a point of the dragon's, in the hall
 
   function material(THREE, pal) {   // the printed sheet
@@ -308,14 +309,14 @@
 
   /* The dragon and what you can do with it: builds the paper (its body, and its head in the head's own frame, so it can
      fold) and the figure of you in root, a group in the dragon's units, and returns the exhibit's hooks, with parts: what
-     only From above shows. o: THREE, pal, root, reduced() */
+     only the view from above shows. o: THREE, pal, root, reduced(), moved() (you've moved by hand) */
   function perform(o) {
     var THREE = o.THREE, pal = o.pal, root = o.root;
     var paper = material(THREE, pal), head = new THREE.Mesh(DRAGON.headSheet(THREE, pal).geometry(), paper), body = new THREE.Mesh(DRAGON.bodySheet(THREE, pal).geometry(), paper);
     head.name = 'dragon-head'; body.name = 'dragon-body';
     head.position.set(0, DRAGON.HEAD.y, DRAGON.HEAD.z); head.rotation.x = -DRAGON.HEAD.tilt;
     root.add(body, head);
-    // you, From above and in its half of Side by side: the Traveler in stone on the arc you move along, and your line of sight to the nose
+    // you, in the view from above: the Traveler in stone on the arc you move along, and your line of sight to the nose
     var you = new THREE.Group(), fig = M.traveler.statue(THREE, pal), N = fig.attributes.normal, Sh = fig.attributes.shade, col = [], lit = new THREE.Vector3(-0.45, 0.8, 0.5).normalize(), n = new THREE.Vector3();
     for (var i = 0; i < N.count; i++) { var f = (0.45 + 0.55 * Math.max(0, n.fromBufferAttribute(N, i).dot(lit))) * Sh.getX(i); col.push(pal.amesStatue.r * f, pal.amesStatue.g * f, pal.amesStatue.b * f); }
     fig.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -325,7 +326,10 @@
     var arc = new THREE.Mesh(new THREE.RingGeometry(YOU.r - YOU.arc, YOU.r + YOU.arc, 64, 1, (-90 - STAND.side) * D2R, 2 * STAND.side * D2R), glow(0.45));
     arc.rotation.x = -Math.PI / 2; arc.position.y = 0.02;
     var line = new THREE.Mesh(new THREE.CylinderGeometry(YOU.line, YOU.line, 1, 8, 1, true).rotateX(Math.PI / 2), glow(0.75));
-    var tag = label(THREE, 'You', pal.ring); tag.scale.multiplyScalar(YOU.tag); tag.position.set(0, 1.9, YOU.r + YOU.tagR); carrier.add(tag);
+    var tag = label(THREE, 'You', pal.ring); carrier.add(tag);
+    var narrow = window.matchMedia('(max-width: 759px)');
+    function sizeTag() { var k = narrow.matches ? YOU.small : 1; tag.scale.set(1.3, 0.65, 1).multiplyScalar(YOU.tag * k); tag.position.set(0, 1.9, YOU.r + YOU.tagR * (k + 1) / 2); }
+    sizeTag();
     figure.name = 'dragon-you';
     you.position.set(LOOK[0], 0, LOOK[2]); you.add(carrier, arc); you.visible = line.visible = false; root.add(you, line);
 
@@ -338,7 +342,7 @@
       M.controls.playing(ui.sway, on);
     }
     function move(dYaw, dEl) {
-      setSwaying(false); rate = 0;
+      setSwaying(false); rate = 0; o.moved();
       yaw = Math.max(-STAND.side, Math.min(STAND.side, yaw + dYaw));
       el = Math.max(STAND.elMin, Math.min(STAND.elMax, el + dEl));
       place();
@@ -384,7 +388,7 @@
           if (p >= 1) pop = null;
           foldHead();
         }
-        var want = viewId === 'above' || viewId === 'both' ? 1 : 0;
+        var want = viewId === 'both' ? 1 : 0;
         if (shown !== want) shown = o.reduced() ? want : Math.max(0, Math.min(1, shown + (want ? dt / 0.5 : -dt / 0.25)));
         var e = 1 - Math.pow(1 - shown, 3);   // the figure grows in, the rest fades in
         you.visible = line.visible = shown > 0;
@@ -399,8 +403,9 @@
         out.eye.fromArray(world([LOOK[0] + Math.sin(yaw * D2R) * c, LOOK[1] + Math.sin(el * D2R) * STAND.dist, LOOK[2] + Math.cos(yaw * D2R) * c]));
       },
       view: function (id) {
-        viewId = id;
-        if (ui.sway) ui.sway.hidden = id === 'round';   // the sway doesn't show there
+        viewId = id; sizeTag();
+        if (ui.sway) ui.sway.disabled = id === 'round';   // the sway doesn't show there
+        if (id !== 'see') o.moved();
       },
       controls: function (host) {
         ui.sway = M.controls.play(swaying, 'Sway', function () { setSwaying(!swaying); });
@@ -455,18 +460,15 @@
     without: ['ames-window'],   // it stands between you and the dragon when you move far to the left
     terms: ['top-down-processing', 'monocular-depth-cues', 'retinal-disparity'],
     ced: ['2.1.A.1', '2.1.B.1', '2.1.B.2'],
-    hint: {
-      keys: 'Dragon: drag, or the arrow keys, to move round it; Space starts or stops the swaying.',
-      touch: 'Dragon: drag to move round it.'
-    },
-    placard: {
-      saw: 'The paper dragon sat still while you moved from side to side. Its body showed you one side and then the other, as any solid thing would, but its head probably seemed to turn and keep watching you.',
-      why: 'The head is hollow. The tip of its nose is the part farthest from you, and its cheeks and brow come forward from it, like the inside corner of a box.\n\nEvery head you’ve ever seen bulges outward, so that’s what you expect to see, and you see it (top-down processing). The paint helps: it’s shaded like a solid head lit from above. Shading is one of the monocular depth cues, and here it points the wrong way.\n\nWhen you step to your right, you see more of the right-hand cheek of a solid head, but more of the left-hand cheek of a hollow one. A solid head could look like that only if it had turned to follow you, so that’s what you see it do.\n\nWith a real paper dragon, each of your eyes sees it from a slightly different angle (retinal disparity), and up close that shows the head is hollow. A screen gives both eyes the same picture, so that clue is missing.',
-      tryThis: 'Set the head to Solid. From straight ahead the picture is the same, but now the head stays pointed the same way as the body. Set it back to Hollow and it follows you again.\n\nLook From above to see what’s really there: the point of the nose is at the back of the head, and you’re looking at the plain outside of the paper. Then Move the camera to one side, and keep going until the head suddenly looks hollow.\n\nThen go Back and walk across the dome. The dragon’s head follows you, until you’re so far round it that you can see it’s hollow.'
+    card: {
+      start: { text: 'Watch the dragon’s head while you sway from side to side.' },
+      tip: 'Drag to move from side to side',
+      why: 'The head is hollow, with its nose pushed in. Your brain expects every head to bulge outward, so it sees this one that way too, and that only fits if the head turns to follow you. This is **top-down processing**: what you expect shapes what you see.',
+      more: 'The paint helps. It’s shaded like a solid head lit from above, and shading is one of the **monocular depth cues**. Here it points the wrong way.\n\nWith a real paper dragon, each of your eyes sees it from a slightly different angle. That’s **retinal disparity**, and up close it shows that the head is hollow. A screen gives both eyes the same picture, so that clue is missing.\n\nSet the head to Solid. From straight ahead it looks the same, but it no longer follows you. Side by side adds the view from above, where you can see that the head never turns. In Move the camera, go to one side until the head suddenly looks hollow. Then go Back and walk across the dome.'
     },
     views: [
       { id: 'see', label: 'See it', eye: EYE, look: hall.apply(null, LOOK), fov: 27, hfov: 27 },
-      { id: 'above', label: 'From above', eye: [0, 23, -43.3], look: [0, 0, -43.9], fov: 53, hfov: 42, alone: true },
+      { id: 'above', label: 'From above', eye: [0, 23, -43.3], look: [0, 0, -43.9], fov: 53, hfov: 42, alone: true, half: true },
       { id: 'round', label: 'Move the camera', eye: [4, 3.2, -45.4], look: hall.apply(null, LOOK), fov: 42, hfov: 34, orbit: { pitch: [2, 80] }, alone: true },
       { id: 'both', label: 'Side by side', split: ['see', 'above'] }
     ],
@@ -476,14 +478,14 @@
       var THREE = ctx.THREE, root = new THREE.Group();
       root.position.set(0, 0, -BIG.u); root.scale.setScalar(BIG.S); root.name = 'hollow-dragon-big';
       ctx.group.add(root);
-      var hooks = perform({ THREE: THREE, pal: ctx.pal, root: root, reduced: ctx.reduced });
+      var hooks = perform({ THREE: THREE, pal: ctx.pal, root: root, reduced: ctx.reduced, moved: function () { ctx.line(''); } });
       // its soft shadow on the slabs (painted: the lamps cast none)
       var cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = cv.height = 128;
       var f = g.createRadialGradient(64, 64, 26, 64, 64, 64); f.addColorStop(0, 'rgba(0,0,0,0.5)'); f.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = f; g.fillRect(0, 0, 128, 128);
       var shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 4.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
       shadow.rotation.x = -Math.PI / 2; shadow.position.set(0.12, 0.012, 0.1); root.add(shadow);
-      // From above and Move the camera leave the dome out (alone), so they have its floor of their own; it, and the figure of
+      // the view from above and Move the camera leave the dome out (alone), so they have its floor of their own; it, and the figure of
       // you, are on the layer only such a view draws, so See it's half of Side by side never has them
       var floor = new THREE.Mesh(ctx.kit.metreUVs(new THREE.CircleGeometry(BIG.floor.r, 72).rotateX(-Math.PI / 2).translate(0, 0, -BIG.floor.u)),
         new THREE.MeshBasicMaterial({ map: ctx.kit.mat.floor.map, color: ctx.pal.dragonTable.clone().multiplyScalar(0.8), fog: false }));   // dark and unlit, so the gold line and arc show on it

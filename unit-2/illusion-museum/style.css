@@ -717,6 +717,8 @@ main > .hint { margin-bottom: 0; }
 .floats .view-main { justify-content: center; gap: 8px; }
 .floats .view-controls { flex: 0 1 auto; }
 .floats .view-acts { margin: 0; }
+.floats .view-controls .icon-btn:disabled { opacity: .5; }
+@media (min-width: 900px) { .floats .view-btns .has-icon .word { display: inline; } }   /* (every view's word, so the controls stay one size) */
 .floats #explainBtn { width: 40px; padding: 0; justify-content: center; }
 .floats #explainBtn > span:not(.ripple) { display: none; }
 /* Its line at the top (engine/puzzles.js, note()): between the title and the game's buttons where there's room */
@@ -887,6 +889,7 @@ main > .hint { margin-bottom: 0; }
   .floats .bar-btns { width: auto; }
   .view-top .view-head { display: none; }
   .floats .view-btns button { padding: 0 8px; min-width: 40px; }
+  .floats .view-btns .has-icon .word, .floats .view-btns .has-icon[aria-pressed="true"] .word { display: none; }
 }
 @media (max-width: 599px) {
   .floats .shard-count { display: none; }   /* (no room beside the title) */
