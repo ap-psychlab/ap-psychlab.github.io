@@ -14,8 +14,8 @@
    - Gray out the rest: a neutral gray (--art-fruit-gray) comes down over everything but the light's own fruit, whose pixels stay
      exactly as they were, and the same fruit in white light appears beside it. Sample colors: the color sampler (engine/sampler.js), with a
      button for each of the three fruits and a line that keeps the reading.
-   - The first time, it asks four questions, one for each light (STEPS; guide.js), and shows what it says: the gray comes down, or the
-     sampler goes to the bananas. Then its controls come, with a button that asks them again.
+   - The first time, it asks what color the fruit appears in each of the three lights (STEPS; guide.js), and grays out the rest at every answer.
+     Then the light is white and its controls come, with a button that asks again.
    - Nobody walks in: the table stands right behind the doorway. See it's camera is in the doorway, so that nothing in the
      picture is outside the colored light.
    - In the hall the room is one mesh, with a second for the light that falls out on the wing's floor, and each is drawn only where it can be
@@ -54,20 +54,17 @@
     }).map(function (l) { return l.id; });
   }
   var STARS = { tomato: { name: 'Tomato', many: 'tomatoes', look: 'red' }, banana: { name: 'Banana', many: 'bananas', look: 'yellow' }, pear: { name: 'Pear', many: 'pears', look: 'green' } };
-  // the questions (guide.js): one for each light. Each answer's words say what the picture then shows (show() in build())
-  var BESIDE_IT = ' The ones beside them are the same tomatoes in white light.';
+  // the questions (guide.js), one for each light that isn't white: what color its own fruit appears. Any answer grays out the rest
+  function step(light, name, many, choices, side) {
+    return { light: light, name: name, ask: 'What color do the ' + many + ' appear?', choices: choices, told: 'On your screen, they’re close to gray. On the ' + side + ' are the same ' + many + ' in white light.' };
+  }
   var STEPS = [
-    { light: 'cyan', name: 'Blue-green light', ask: 'What color do the tomatoes look to you?', choices: ['Red', 'Gray', 'Blue-green'], right: null, show: 'gray',
-      told: ['Many people see red. Now the room is gone, and the very same tomatoes are gray.' + BESIDE_IT, 'Sharp eyes: many people see red. With the room gone, the gray is plain.' + BESIDE_IT, 'Close: they’re gray, with a little blue-green. Many people see red.' + BESIDE_IT] },
-    { light: 'blue', name: 'Blue light', ask: 'Now the light is blue. What color are the bananas really, on your screen?', choices: ['Yellow', 'Bluish gray', 'Green'], right: 1, show: 'sample',
-      told: ['They may look yellow, but red, green and blue (R, G and B) are close to equal there, with a little more blue. That makes a bluish gray.', 'Red, green and blue (R, G and B) are close to equal there, with a little more blue.', 'Red, green and blue (R, G and B) are close to equal there, with a little more blue. That makes a bluish gray.'] },
-    { light: 'purple', name: 'Purple light', ask: 'The pears are gray on your screen too. So why do they look green?', choices: ['Your brain allows for the light', 'Purple light brings out green', 'The pears glow a little'], right: 0, show: 'gray',
-      told: 'Your brain works out the color of the light from the whole room, then allows for it. Take the room away, and the green goes too.' },
-    { light: 'white', name: 'White light', ask: 'A white shirt looks white at noon and at sunset, though the light has changed. What is this called?', choices: ['Color blindness', 'An afterimage', 'Color constancy'], right: 2, show: null,
-      told: 'In color constancy, things seem to keep their color even when the light on them changes.' }
+    step('cyan', 'Blue-green light', 'tomatoes', ['Red', 'Gray', 'Blue-green'], 'right'),
+    step('blue', 'Blue light', 'bananas', ['Yellow', 'Gray', 'Blue'], 'left'),
+    step('purple', 'Purple light', 'pears', ['Green', 'Gray', 'Purple'], 'left')
   ];
   function lightAt(id) { return LIGHTS.map(function (l) { return l.id; }).indexOf(id); }
-  function says(l) { return l.star ? 'The ' + STARS[l.star].many + ' look ' + STARS[l.star].look + '. None of their pixels are.' : 'White light: every color is as it seems.'; }
+  function says(l) { return l.star ? 'The ' + STARS[l.star].many + ' may look ' + STARS[l.star].look + '. On your screen, they’re close to gray.' : 'White light: every color is as it seems.'; }
 
   /* ---------- Shapes: triangles with a color and a brightness at every corner ---------- */
   var SUN = (function () { var v = [-0.5, 0.95, 0.62], l = Math.hypot(v[0], v[1], v[2]); return v.map(function (c) { return c / l; }); })();   // toward the lamp
@@ -241,9 +238,10 @@
     lights: LIGHTS, stars: STARS,   // for scripted checks
     hint: { keys: 'Light: 1 to 4 change it. Color sampler: point at any spot, or move it with the arrow keys.', touch: 'Color sampler: touch any spot.' },
     card: {
-      start: { text: 'One table of fruit, four different lights. Look at the fruit in each light, then answer a quick question.' },
-      why: 'The fruit seems to keep its color, even in a light that leaves none of that color on your screen. Your brain works out the color of the light from the whole room, then allows for it. That’s called color constancy.',
-      more: 'It’s one of the perceptual constancies: things also seem to keep their size and their shape as you move around them. Knowing what color tomatoes usually are helps a little, which is top-down processing, but the room does most of the work.'
+      start: { text: 'Look at the fruit in each light, then answer a quick question.' },
+      why: 'Your brain noticed the colored light and corrected for it, using everything else in the room as a guide. So the fruit can still look red, yellow or green. This is **color constancy**: things seem to keep their color even when the light changes.',
+      more: 'It’s one of the **perceptual constancies**: things also seem to keep their size and their shape as you move around them. Knowing what color tomatoes usually are helps a little, which is **top-down processing**, but the room does most of the work.',
+      then: { title: 'Now you try', text: 'Change the light, gray out the rest of the room, or sample any color.' }
     },
     views: [{ id: 'see', label: 'See it', eye: SEE.eye, look: SEE.look, fov: SEE.fov, hfov: SEE.hfov }],
 
@@ -312,6 +310,7 @@
       }
       function setLight(i) {
         if (i === target) return;
+        if (grayed && !LIGHTS[i].star) setGray(false);   // (in white light there's nothing for the gray to show)
         if (LIGHTS[target].star) last = LIGHTS[target].star;
         from = light.slice(); target = i; ease = ctx.reduced() ? 1 : 0;
         if (LIGHTS[i].star) last = LIGHTS[i].star;
@@ -329,21 +328,18 @@
       function toLight(i) { if (g > 0) { setGray(false); later = i; if (g > 0) return; } later = null; setLight(i); }
       var guide = M.guide({
         steps: STEPS.map(function (s) {
-          return { name: s.name, ask: s.ask, choices: s.choices, right: s.right, told: s.told,
-            enter: function () { if (sampling) setSampling(false); toLight(lightAt(s.light)); },
-            show: function () { if (s.show === 'gray') setGray(true); else if (s.show === 'sample') { setSampling(true); ctx.sampler.aim(aim(LIGHTS[target].star)); } } };
+          return { name: s.name, ask: s.ask, choices: s.choices, told: s.told, enter: function () { if (sampling) setSampling(false); toLight(lightAt(s.light)); }, show: function () { setGray(true); } };
         }),
-        done: function (right, of) { free(); ctx.finish({ title: 'You got ' + right + ' / ' + of, ok: 'Explore the room' }); },
-        skip: free, say: ctx.announce
+        done: function () { toLight(lightAt('white')); mode(false); ctx.finish(); },
+        say: ctx.announce
       });
-      function free() { if (sampling) setSampling(false); toLight(lightAt('cyan')); mode(false); }
       function mode(asking) { ui.guide.hidden = !asking; ui.free.hidden = asking; ctx.guide(asking); if (asking) guide.start(); }
       function button(label, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.addEventListener('click', fn); return b; }
       function read() {
         if (!ui.line) return;
         ui.lights.forEach(function (b) { b.el.setAttribute('aria-pressed', b.i === target ? 'true' : 'false'); });
         M.controls.say(ui.opener, 'Light: ' + LIGHTS[target].name.toLowerCase());
-        ui.gray.textContent = grayed ? 'Show the rest' : 'Gray out the rest'; ui.sample.textContent = sampling ? 'Stop sampling' : 'Sample colors';
+        ui.gray.disabled = !LIGHTS[target].star; ui.gray.textContent = grayed ? 'Show the rest' : 'Gray out the rest'; ui.sample.textContent = sampling ? 'Stop sampling' : 'Sample colors';
         ui.fruit.forEach(function (b) { b.hidden = !sampling; });
         var s = reading ? STARS[reading.n].name + ': R ' + reading.rgb[0] + ', G ' + reading.rgb[1] + ', B ' + reading.rgb[2]
           : grayed ? 'Unchanged, and beside them, in white light.' : says(LIGHTS[target]);
@@ -378,7 +374,7 @@
           ui.sample = button('', 'btn alt', function () { setSampling(!sampling); });
           ui.fruit = Object.keys(STARS).map(function (n) { return button(STARS[n].name, 'btn ghost', function () { ctx.sampler.aim(aim(n)); }); });
           ui.line = document.createElement('span'); ui.line.className = 'view-read steady'; ui.line.setAttribute('role', 'status');
-          var again = M.controls.button('again', 'Ask me the questions again', function () { mode(true); });
+          var again = M.controls.button('again', 'Ask me again', function () { mode(true); });
           function group(cls, list) { var d = document.createElement('div'); d.className = cls; list.forEach(function (n) { d.appendChild(n); }); return d; }
           ui.free = group('fruit-free', [group('fruit-row', [wide, ui.opener, ui.gray, ui.sample, again]), group('fruit-row fruit-said', ui.fruit.concat([ui.line]))]);
           ui.guide = guide.el;

@@ -13,6 +13,7 @@
      for REST within TOL of the one pose that works it settles into it (a short ease: its key moment; at once
      under reduced motion) and is solved; turning past the pose does nothing. It starts 140° round and tipped 30°, both multiples of the keys' 5°,
      so the keys can reach the pose exactly. Leaving keeps it where you left it.
+   - Until it's solved there is only See it, and a line that says to drag until it's first turned; then the other views come.
    - Once solved (and on later visits), a button mixes it up and lines it up again, and a line says
      which (nothing offers the answer before). It can still be turned by hand, and settles again
      when it comes to the pose from outside TOL (armed: inside TOL it stays where it's put, or a
@@ -226,18 +227,19 @@
     terms: ['top-down-processing', 'closure', 'figure-and-ground'],
     ced: ['2.1.A.1', '2.1.A.4'],
     hint: {
-      keys: 'Sculpture: in See it or From the lamp, drag it, or use the arrow keys, to turn it.',
-      touch: 'Sculpture: in See it or From the lamp, drag to turn it.'
+      keys: 'Sculpture: drag it, or use the arrow keys, to turn it.',
+      touch: 'Sculpture: drag to turn it.'
     },
     card: {
       start: { text: 'Turn the sculpture until its shadow becomes something you recognize.', keys: 'Drag it, or use the arrow keys.', touch: 'Drag to turn it.' },
-      why: 'A shadow is flat: it loses how far away each piece is. Only as the lamp sees them do the pieces line up into an owl. Maybe you saw it early, with gaps still in it. Your brain fills gaps to see one whole shape. That’s called closure.',
-      more: 'Your brain also picks out a dark figure from the light ground behind it. And because you know what an owl looks like, a few scattered pieces are enough, which is top-down processing.\n\nLook From the lamp: the sculpture exactly covers its own shadow. Then Move the camera: there’s no owl anywhere in it.'
+      why: 'A shadow is flat: it loses how far away each piece is. Only as the lamp sees them do the pieces line up into an owl. Maybe you saw it early, with gaps still in it. Your brain fills gaps to see one whole shape, which is called **closure**.',
+      more: 'Your brain also picks out a dark **figure** from the light **ground** behind it. And because you know what an owl looks like, a few scattered pieces are enough, which is **top-down processing**.',
+      then: { title: 'See how it works', text: 'Look From the lamp: the sculpture exactly covers its own shadow. Then Move the camera: there’s no owl anywhere in it.' }
     },
     views: [
       { id: 'see', label: 'See it', eye: [SEE_X, SCREEN.y, 24], look: [SEE_X, SCREEN.y, 0], fov: 18.5, hfov: 24.5 },   // fov: the whole screen above the view bar when the bar is three rows high
-      { id: 'lamp', label: 'From the lamp', eye: PLACE.lamp, look: [0, 0, 0], fov: 54, hfov: 38 },
-      { id: 'around', label: 'Move the camera', eye: [PLACE.pivot[0] + 10.5, PLACE.pivot[1] + 2.2, PLACE.pivot[2] + 1.5], look: [PLACE.pivot[0] + 0.6, PLACE.pivot[1] - 0.3, PLACE.pivot[2] - 1.2], fov: 36, orbit: { pitch: [5, 70] } }
+      { id: 'lamp', label: 'From the lamp', later: true, eye: PLACE.lamp, look: [0, 0, 0], fov: 54, hfov: 38 },
+      { id: 'around', label: 'Move the camera', later: true, eye: [PLACE.pivot[0] + 10.5, PLACE.pivot[1] + 2.2, PLACE.pivot[2] + 1.5], look: [PLACE.pivot[0] + 0.6, PLACE.pivot[1] - 0.3, PLACE.pivot[2] - 1.2], fov: 36, orbit: { pitch: [5, 70] } }
     ],
 
     // the small model: the sculpture about 50 cm across on its post, mixed up and turning slowly; one mesh
@@ -355,6 +357,7 @@
         if (move) return;
         yaw = wrap(yaw + dy); pitch = Math.max(-TILT, Math.min(TILT, pitch + dp));
         still = 0; place(); refresh(); check();
+        if (ui.tip) { ui.tip.remove(); ui.tip = null; ui.el.hidden = !ui.el.children.length; }
       }
       // from v to the next multiple of STEP that way, so that the keys can reach the pose after a drag too
       function grid(v, d) { return !d ? 0 : (d > 0 ? Math.floor(v / STEP + 1e-6) + 1 : Math.ceil(v / STEP - 1e-6) - 1) * STEP - v; }
@@ -391,7 +394,10 @@
           place();
           if (done) { move = null; place(); if (then) then(); refresh(); }
         },
-        controls: function (el) { ui = { el: el }; showControls(); },
+        controls: function (el) {
+          ui = { el: el }; showControls();
+          if (!ui.btn) { ui.tip = document.createElement('span'); ui.tip.className = 'view-read'; ui.tip.textContent = 'Drag to turn the sculpture'; el.appendChild(ui.tip); }   // until it's first turned
+        },
         drag: function (dx, dy) { turn(dx * TURN, dy * TURN); },
         key: function (code) {
           var k = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] }[code];

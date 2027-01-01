@@ -238,7 +238,7 @@
         !(E.viewing && E.open.kind === 'full' && E.open.def.away);   // (seen from behind her: registry.js, EXHIBIT away)
     }
     E.card.step(dt);
-    if (E.viewing && !E.seq && !E.card.holds()) callHook(E.open, 'update', dt, curView().id);
+    if (E.viewing && !E.seq && !E.card.waits()) callHook(E.open, 'update', dt, curView().id);
     E.place.step(dt);
     if (E.mode === 'walk' && !E.seq && !E.free && E.ready && E.place.here == null) checkSpots();
     stepShards(dt);
@@ -484,7 +484,7 @@
       takeShard: function (to) { return E.giveShard(byId(job.def.id), to); },
       guided: function () { return E.told.has(job.def.id + ':guide'); },
       guide: function (on) { E.card.guide(job.def.id, on); },
-      finish: function (o) { if (E.open && E.open.def === job.def) E.card.open('end', o); },
+      finish: function () { if (E.open && E.open.def === job.def) E.card.open('end'); },
       holdBar: function (on) { if (E.open && E.open.def === job.def) E.holdBar(on); },
       cut: function (fn) { return E.cut(fn); },
       sfx: function (name, n) { E.sfx(name, n); },

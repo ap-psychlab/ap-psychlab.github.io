@@ -204,7 +204,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     openView(0, true);
     // a puzzle with pieces starts on the 3D view (Tab steps through the pieces), as does an exhibit with one view (no view buttons); others on See it
     var first = $('viewBtns').querySelector('button');
-    if (E.piecesOf(E.open).length || E.open.def.views.length < 2) canvas.focus({ preventScroll: true });
+    if (E.piecesOf(E.open).length || $('viewBtns').hidden) canvas.focus({ preventScroll: true });
     else if (first) first.focus({ preventScroll: true });
     E.standFocus();
     E.card.begin(E.open);
@@ -343,7 +343,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       b.addEventListener('click', function () { if (E.viewing && !E.seq && i !== viewI) openView(i); });
       btns.appendChild(b);
     });
-    btns.hidden = s.def.views.length < 2;
+    laterViews(s);
     $('viewNote').hidden = true;
     explainLabel();
     var ctrl = $('viewControls');
@@ -354,6 +354,13 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     $('viewBar').hidden = false;
     resetBar();
   }
+  // a puzzle's views marked later have no button until it's solved
+  function laterViews(s) {
+    var btns = $('viewBtns'), wait = !!s.def.puzzle && !E.solved.has(s.def.id), n = 0;
+    s.def.views.forEach(function (v, i) { var b = btns.children[i]; b.hidden = wait && !!v.later; if (!b.hidden) n++; });
+    btns.hidden = n < 2;
+  }
+  E.laterViews = laterViews;
   function hideViewBar() { M.controls.close(false); holdBar(false); E.card.gone(); $('viewBar').hidden = true; }
   // the views' buttons and the placard's, off while an exhibit shows something from beginning to end (ctx.holdBar)
   function holdBar(on) { [].concat(Array.prototype.slice.call($('viewBtns').children), $('explainBtn')).forEach(function (b) { b.disabled = !!on; }); }
@@ -441,7 +448,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     if (ga) art.setAttribute('aria-label', ga.alt); else art.removeAttribute('aria-label');
     $('placardMain').hidden = lock;
     $('placardSawHead').textContent = pl.brief ? 'What’s going on' : 'What you saw'; $('placardWhyHead').hidden = !!pl.brief;
-    paras($('placardSaw'), pl.saw); paras($('placardWhy'), typeof pl.why === 'function' ? pl.why() : pl.why, pl.brief);
+    paras($('placardSaw'), pl.saw, pl.brief); paras($('placardWhy'), typeof pl.why === 'function' ? pl.why() : pl.why, pl.brief);
     $('placardTryWrap').hidden = !pl.tryThis;
     paras($('placardTry'), pl.tryThis, true);
     var th = $('placardTerms'), T = window.APPSYCH_TOPICS, TH = window.APPSYCH_TERM_HELP;
@@ -727,7 +734,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     return s;
   }
 
-  E.cardLocked = function () { return locked(E.open); }; E.cardPuzzle = function () { return !!E.open && !!E.open.def.puzzle; };
+  E.cardLocked = function () { return locked(E.open); };
   E.TIME = TIME; E.camera2 = camera2; E.orbit = orbit; E.seen = seen; E.shows = shows;
   E.visited = visited;
 });

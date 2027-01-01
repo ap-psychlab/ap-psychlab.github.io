@@ -108,7 +108,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
       var said = E.card.solved(s, 'A moon shard is waiting for you by the pedestal.');   // (its card says so: engine/card.js)
       $('viewNote').textContent = s.def.shard && s.def.shard.given ? 'Solved!' : s.kind === 'pedestal' ? 'Solved! ' + (goal ? 'Another' : 'A') + ' moon shard is waiting for you by the pedestal.' : 'Solved! A moon shard is waiting for you.';
       $('viewNote').hidden = said;
-      explainLabel();
+      explainLabel(); E.laterViews(s);
     }
     return true;
   }
@@ -181,9 +181,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
 
   /* A line over the picture for a few seconds of the game's clock, read aloud too */
   var NOTE = 7, noteLeft = 0;
-  function note(text) { $('stageNote').textContent = text; $('stageNote').classList.add('on'); noteLeft = NOTE; if (E.UI && E.UI.announce) E.UI.announce(text); }
+  var noteStays = false;   // it's about the open exhibit, so a view doesn't put it away
+  function note(text, inView) { noteStays = !!inView; $('stageNote').textContent = text; $('stageNote').classList.add('on'); noteLeft = NOTE; if (E.UI && E.UI.announce) E.UI.announce(text); }
+  E.noteOff = function () { noteLeft = 0; $('stageNote').classList.remove('on'); };
   function stepNote(dt) {   // (looking at an exhibit puts it away: it would lie over the view)
-    if (noteLeft > 0 && (E.mode === 'view' || (noteLeft -= dt) <= 0)) { noteLeft = 0; $('stageNote').classList.remove('on'); }
+    if (noteLeft > 0 && ((E.mode === 'view' && !noteStays) || (noteLeft -= dt) <= 0)) { noteLeft = 0; $('stageNote').classList.remove('on'); }
   }
 
   /* ---------- Moon shards and the moon circle (moon.js) ---------- */

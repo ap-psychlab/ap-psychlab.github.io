@@ -15,7 +15,7 @@
    say(opener, words)      the words on a button from opens()
    speed(label)            opens() for a <label> holding a slider
    close(focus)            closes what's open (focus: and puts the keyboard back on its button); true if something was
-   mark(text)              text as a fragment, with the icon beside each button's name in it (for placards)
+   mark(text)              text as a fragment, with the icon beside each button's name in it, and **a term** in bold (for placards and cards)
 
    What opens() opens isn't one of the site's popovers: those stop the activity while they're open, and this one is
    for changing what you're watching. Escape (engine/input.js), a press anywhere else, another view and leaving the
@@ -105,6 +105,14 @@
   window.addEventListener('resize', function () { if (open) place(); });
 
   function mark(text) {
+    var all = document.createDocumentFragment();
+    String(text).split(/\*\*(.+?)\*\*/).forEach(function (t, i) {   // the odd parts are the terms
+      if (!(i % 2)) { all.appendChild(named(t)); return; }
+      var b = document.createElement('strong'); b.className = 'psych-term'; b.textContent = t; all.appendChild(b);
+    });
+    return all;
+  }
+  function named(text) {
     var out = document.createDocumentFragment();
     String(text).split(MARKED).forEach(function (t, i) {   // the odd parts are the names
       if (!(i % 2)) { out.appendChild(document.createTextNode(t)); return; }

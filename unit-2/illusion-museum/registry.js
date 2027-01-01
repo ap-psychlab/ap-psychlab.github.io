@@ -257,6 +257,7 @@
  *               orbit      optional, { pitch: [min, max] } in degrees (default [5, 80]): the player
  *                          turns the camera round look (drag, ← → ↑ ↓) and the wheel moves it in
  *                          and out; it opens at eye
+ *               later      puzzles, optional: true keeps its button away until the puzzle is solved (never on See it)
  *               split      optional, [idA, idB]: two other views (neither a split) drawn side by
  *                          side, or stacked on a tall stage, each with its own camera; no eye or look
  *               alone      full size, optional: true draws only the exhibit's own pieces (its
@@ -281,9 +282,10 @@
  *             a viewBox and a width and height; alt says what it shows. why can be a function that returns it, for one that
  *             has more to say later (the impossible track's)
  *   card      optional, in place of placard: the exhibit has a card and controls that float over the picture (engine/card.js):
- *             { start: { text, keys, touch }, why, more }, plain text. start: what to do, in a sentence or two, never what will be found;
+ *             { start: { text, keys, touch }, why, more, then: { title, text } }, plain text, with **a term** in bold. start: what to do, in a sentence or two, never what will be found;
  *             keys and touch (optional): how, for a keyboard and mouse, and for a touch screen; it holds the exhibit the first time, until
- *             it's read. why: what's going on, in about 40 words (a puzzle's only once it's solved); more: a little more, shown with the terms
+ *             it's read. why: what's going on, in about 40 words (a puzzle's only once it's solved); more: a little more, shown with the terms;
+ *             then (optional): what to try next with its controls, once why has been read for the first time
  *   terms     term ids from terms.js (the placard's terms); ced: CED codes
  *   fox       what the fox says to point it out to someone in its room who hasn't seen it: a sentence or two that say
  *             what to look for, never what it shows or how it's solved. Without one the fox never mentions it
@@ -528,8 +530,8 @@
  *   ctx.isSolved()   puzzles: whether it's solved (for a piece of the hall that shows it)
  *   ctx.takeShard([x, y, z])   puzzles whose shard is given: she takes it now, at that place (her feet; without it, where she
  *               stands). A second call does nothing
- *   ctx.guide(on), ctx.guided(), ctx.finish({ title, text, ok })   an exhibit with a card that asks questions (guide.js): they have begun, or are over;
- *               whether they have been done or skipped before; and the card that says what's going on, with a title and a button of its own
+ *   ctx.guide(on), ctx.guided(), ctx.finish()   an exhibit with a card that asks questions (guide.js): they have begun, or are over;
+ *               whether they have been done before; and the card that says what's going on
  *   ctx.holdBar(on)  while the exhibit is open: the views' and the placard's buttons are off while on, for something it shows
  *               from beginning to end. Back still leaves
  *   ctx.cut(fn)      while the exhibit is open: a short fade to dark, fn(), and back, for a change of view under reduced motion
