@@ -38,6 +38,7 @@
      engine/exhibits.js    rings, the prompt and E, viewing an exhibit, the view bar and placard,
                            the hint, skips, levers and a move of the building's that you wait
                            through (mode, open, seq live here)
+     engine/card.js        an exhibit's card, the controls that float over the picture, and what has been read
      engine/puzzles.js     pieces, solving, find-the-spot, moon shards, the moon circle, the counter
      engine/time.js        day and night: the switch (saved), the change-over, the dial in the
                            rotunda, the button's words, the moonlight on the Traveler's cape
@@ -78,7 +79,8 @@
             .state(), .problems(), .quality("low"), .shapes(on), .probe(x, y, z),
             .map(x0, z0, x1, z1, step, y); exhibits and the fox: .act() (what E does now),
             .enter(exhibitId) (from its ring), .leave(), .show(viewId), .placard(), .fox() (the
-            speech bubble), .directory(), .go(warpId) (warp with the fade); puzzles and shards:
+            speech bubble), .directory(), .go(warpId) (warp with the fade), .told(only) (every card read and every exhibit's questions done, or the
+            cards alone; state().card); puzzles and shards:
             .solve(exhibitId) (as if the player solved it), .piece(i) (the keyboard on piece i of
             the open exhibit, -1 none), state().puzzles (.reached: for a puzzle of several places to
             reach, the ones reached so far; .tokens: the ones found, 1, or in place, 2) and state().shards; state().sampler (the
@@ -138,7 +140,7 @@
   $('reloadBtn').addEventListener('click', function () { location.reload(); });
 
   /* ---------- Can this device draw it? ---------- */
-  var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'puzzles', 'time', 'save', 'sound', 'listen', 'bar', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
+  var PARTS = ['scene', 'sight', 'controller', 'companion', 'place', 'exhibits', 'card', 'puzzles', 'time', 'save', 'sound', 'listen', 'bar', 'sampler', 'input', 'dev'];   // engine/<part>.js, run in this order
   if (!window.THREE || !M || !M.collision || !M.kit || !M.traveler || !M.fox || !M.moon || !M.directory || !M.dial || !M.paths || !M.player || !M.engine ||
     PARTS.some(function (p) { return !M.engine.parts[p]; })) {
     fail('The museum didn’t load', 'Part of this activity didn’t download. Check your connection and reload the page.');
@@ -235,7 +237,8 @@
       traveler.root.visible = her || camera.position.distanceTo(_t) > (E.seq ? 1.4 : 0.9) &&
         !(E.viewing && E.open.kind === 'full' && E.open.def.away);   // (seen from behind her: registry.js, EXHIBIT away)
     }
-    if (E.viewing && !E.seq) callHook(E.open, 'update', dt, curView().id);
+    E.card.step(dt);
+    if (E.viewing && !E.seq && !E.card.holds()) callHook(E.open, 'update', dt, curView().id);
     E.place.step(dt);
     if (E.mode === 'walk' && !E.seq && !E.free && E.ready && E.place.here == null) checkSpots();
     stepShards(dt);
@@ -248,7 +251,7 @@
     hemi.position.copy(ctl.upS);
     sun.intensity = E.sunless ? 0 : E.sunPower * Math.max(0, ctl.upS.y);   // (and is off in a room that says so: ROOM sunless)
     // the rings pulse gently (still under reduced motion); E's prompt; the rooms you've been in
-    kit.mat.ring.opacity = reduced ? 0.8 : 0.68 + 0.2 * Math.sin(E.clock * 2.4);
+    kit.mat.ring.opacity = E.viewing && E.card.has(E.open) ? 0 : reduced ? 0.8 : 0.68 + 0.2 * Math.sin(E.clock * 2.4);
     E.showSkips(reduced);
     E.showRings();
     setPrompt(findTarget());
@@ -276,7 +279,7 @@
     renderer.shadowMap.autoUpdate = !museum;   // the museum's shadow map is drawn by shadowPass(), before the rooms out of sight are hidden (for the walking camera, by E.place.picture())
     var w = stage.clientWidth, h = stage.clientHeight;
     // in a view, the picture is centred in the part of the stage above the view bar
-    var barH = E.mode === 'view' && !$('viewBar').hidden ? $('viewBar').offsetHeight : 0;
+    var barH = E.card.barNow();
     var t0 = performance.now();
     if (v && v.split) {
       if (museum) shadowPass(camera);
@@ -479,6 +482,9 @@
       solve: function () { solvePuzzle(byId(job.def.id)); },
       isSolved: function () { return solved.has(job.def.id); },
       takeShard: function (to) { return E.giveShard(byId(job.def.id), to); },
+      guided: function () { return E.told.has(job.def.id + ':guide'); },
+      guide: function (on) { E.card.guide(job.def.id, on); },
+      finish: function (o) { if (E.open && E.open.def === job.def) E.card.open('end', o); },
       holdBar: function (on) { if (E.open && E.open.def === job.def) E.holdBar(on); },
       cut: function (fn) { return E.cut(fn); },
       sfx: function (name, n) { E.sfx(name, n); },

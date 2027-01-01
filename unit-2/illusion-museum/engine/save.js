@@ -1,7 +1,7 @@
 /* Hall of Illusions — engine part "save": what is kept on this device from one visit to the next, links to an
    exhibit, and starting over.
    Saved (illusion-museum.progress, through APPSYCH_UI.store): where the Traveler stands and faces, the exhibits
-   seen, the rooms visited, the puzzles solved, the moon shards found and placed, the shards risen but not taken
+   seen, the cards read (engine/card.js, told), the rooms visited, the puzzles solved, the moon shards found and placed, the shards risen but not taken
    (they come back hovering), the tokens found for a puzzle not solved yet (engine/puzzles.js), what an exhibit keeps of its own (registry.js, EXHIBIT keeps), and whether the garden's gate has opened. In the second place (engine/place.js) the
    place kept is in front of its opening. Not saved: an open view, or a puzzle part way (but for its tokens and what it keeps). The quality and the time of
    day are settings of their own (engine/scene.js, engine/time.js).
@@ -44,7 +44,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('save', function (E, 
       found: E.shardsFound, placed: E.shardsPlaced,
       out: E.shardList.filter(function (s) { return s.state !== 'take'; }).map(function (s) { return s.id; }),
       gates: gates().filter(function (r) { return r.gate.isOpen(); }).map(function (r) { return r.id; }),
-      tokens: Object.assign({}, E.tokens), kept: Object.assign({}, E.kept)
+      told: Array.from(E.told), tokens: Object.assign({}, E.tokens), kept: Object.assign({}, E.kept)
     };
   }
   function save() {
@@ -75,6 +75,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('save', function (E, 
     M.exhibits().forEach(function (x) { known[x.id] = x; if (x.puzzle) (x.more || []).forEach(function (g) { goals[g] = true; }); });
     M.rooms().forEach(function (r) { rooms[r.id] = true; });
     ids(d.seen).forEach(function (id) { if (known[id]) E.seen.add(id); });
+    ids(d.told).forEach(function (t) { if (known[t.replace(/:guide$/, '')]) E.told.add(t); });
     ids(d.visited).forEach(function (id) { if (rooms[id]) E.visited.add(id); });
     ids(d.solved).forEach(function (id) { if (goals[id] || (known[id] && known[id].puzzle)) E.solved.add(id); });
     M.exhibits().forEach(function (x) { var v = x.keeps && d.kept && d.kept[x.id]; if (v && typeof v === 'object') E.kept[x.id] = v; });

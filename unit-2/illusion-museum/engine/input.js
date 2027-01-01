@@ -35,12 +35,13 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
     if (typing(e.target) && !(e.code === 'Escape' && e.target.type === 'range')) return;   // Esc still leaves from a slider
     if (e.code === 'Escape') {   // closes what's open in the view bar or the bubble, or leaves an exhibit
       if (M.controls.close(true)) e.preventDefault();   // the slider or the choices a button in the view bar opened
+      else if (E.card.close(true)) e.preventDefault();   // an exhibit's card
       else if (E.bubbleOpen) { closeBubble(true); e.preventDefault(); }
       else if (E.mode === 'view') { leaveExhibit(); e.preventDefault(); }
       return;
     }
     if (E.mode === 'view') {   // an exhibit: Tab through its pieces, an orbit view's camera keys, else the exhibit's own keys
-      if (!E.viewing || E.seq) return;
+      if (!E.viewing || E.seq || E.card.holds()) return;
       if (e.code === 'Tab' && e.target === canvas) { if (tabPiece(e.shiftKey)) e.preventDefault(); return; }
       if (onButton(e)) return;
       var v = curView(), piece = E.pieceI >= 0 ? piecesOf(E.open)[E.pieceI] || null : null;
@@ -86,6 +87,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('input', function (E,
   canvas.addEventListener('pointerdown', function (e) {
     if (!E.ready) return;
     canvas.focus({ preventScroll: true });
+    if (E.card.holds()) return;
     if (E.bubbleOpen) E.nextLine(false);
     var r = canvas.getBoundingClientRect();
     if (E.mode === 'view' && !E.pieceDrag) {   // a puzzle's piece under the pointer: drag it

@@ -11,7 +11,7 @@
    (buildSkips(), skipThrough(), showSkips(): a skip can be there only some of the time, ROOM skips on),
    levers (addLever(), ctx.lever: a thing E pulls where it stands, with no ring and no view) and a move
    of the building's that the player waits through (hold(), ctx.hold), and a built exhibit's record (showFor()).
-   Also seen and visited.
+   Also seen and visited. An exhibit with a card of its own has its controls, its button and its words from engine/card.js.
    RING (in a ring: distance) and TIME (the jump in, fades, glides).
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine).
@@ -115,7 +115,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       out.eye.add(out.look);
     } else out.eye.fromArray(v.eye);
     out.fov = v.fov || 50;
-    out.deep = v.deep || 0; out.aspect = camera.aspect; out.share = $('viewBar').hidden ? 1 : 1 - $('viewBar').offsetHeight / Math.max(1, E.canvas.clientHeight);
+    out.deep = v.deep || 0; out.aspect = camera.aspect; out.share = $('viewBar').hidden ? 1 : 1 - E.card.barNow() / Math.max(1, E.canvas.clientHeight);
     if (!v.orbit) callHook(E.open, 'camera', v.id, out);   // an exhibit that moves its own view's camera
     // a view's own "up" (a room whose walls are floors), then an inverted room's, then the place's
     if (E.open && E.open.kind === 'full') { if (v.up) out.up.fromArray(v.up).normalize(); else if (E.open.roomUp) out.up.copy(E.open.roomUp); else upAt(out.eye, out.up); }
@@ -207,6 +207,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     if (E.piecesOf(E.open).length || E.open.def.views.length < 2) canvas.focus({ preventScroll: true });
     else if (first) first.focus({ preventScroll: true });
     E.standFocus();
+    E.card.begin(E.open);
   }
   function openView(i, instant) {
     var vs = E.open.def.views;
@@ -328,6 +329,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   /* The view bar: title, view buttons, the exhibit's own controls, the placard, Back. A view has an icon if its label
      does (controls.js), with its word beside it while it's open (style.css); any other shows its words. */
   function fillViewBar(s) {
+    E.card.float(E.card.has(s));
     $('viewTitle').textContent = s.def.title;
     var btns = $('viewBtns');
     btns.textContent = '';
@@ -352,7 +354,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     $('viewBar').hidden = false;
     resetBar();
   }
-  function hideViewBar() { M.controls.close(false); holdBar(false); $('viewBar').hidden = true; }
+  function hideViewBar() { M.controls.close(false); holdBar(false); E.card.gone(); $('viewBar').hidden = true; }
   // the views' buttons and the placard's, off while an exhibit shows something from beginning to end (ctx.holdBar)
   function holdBar(on) { [].concat(Array.prototype.slice.call($('viewBtns').children), $('explainBtn')).forEach(function (b) { b.disabled = !!on; }); }
   // a change of an open exhibit's picture in the dark, for reduced motion (ctx.cut); false if something else is going on
@@ -370,6 +372,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   function layoutBar() {
     var main = $('viewMain'), btns = $('viewBtns'), ctrl = $('viewControls'), acts = $('viewActs');
     if ($('viewBar').hidden || !main.clientWidth) return;
+    if (E.card.has(E.open)) { main.className = 'view-main'; ctrl.style.paddingLeft = ''; return; }   // (floating: style.css lays it out)
     main.className = 'view-main measure'; ctrl.style.paddingLeft = '';
     var free = main.clientWidth - $('viewHead').offsetWidth - acts.offsetWidth - GAP - (btns.hidden ? 0 : btns.offsetWidth + GAP);
     // the widths of the words before the first button and of everything from it on: as they are, and with every line of words on two lines
@@ -396,9 +399,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   var barWidth = 0;
   new ResizeObserver(function () { var w = $('viewMain').clientWidth; if (w && w !== barWidth) { barWidth = w; resetBar(); } }).observe($('viewBar'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(resetBar);
-  $('backBtn').innerHTML = M.controls.icon('back');
+  $('backBtn').innerHTML = M.controls.icon('back') + '<span class="word">Back</span>';
   $('backBtn').addEventListener('click', function () { leaveExhibit(); });
-  $('explainBtn').addEventListener('click', function () { openPlacard(); });
+  $('explainBtn').addEventListener('click', function () { if (E.card.has(E.open)) E.card.press(); else openPlacard(); });
 
   /* The placard: what you saw, why, try this, and the terms with their definitions (term help) */
   function paras(el, text, marked) {   // marked: with the icons of the buttons it names
@@ -408,20 +411,25 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       var p = document.createElement('p'); p.appendChild(marked ? M.controls.mark(t.trim()) : document.createTextNode(t.trim())); el.appendChild(p);
     });
   }
+  // an exhibit's words for the placard: with a card, the card's own
+  function words(d) { var c = d.card; return !c ? d.placard || {} : { goal: d.puzzle ? c.start.text : '', goalOnly: !!d.puzzle, saw: c.why, why: c.more, brief: true }; }
   // a puzzle whose explanation waits until it's solved (placard.goalOnly) shows only its goal
   // (unless a link has opened its explanation: engine/save.js)
-  function locked(s) { return !!(s && s.def.puzzle && s.def.placard && s.def.placard.goalOnly && !E.solved.has(s.def.id) && E.explained !== s.def.id); }
+  function locked(s) { return !!(s && s.def.puzzle && words(s.def).goalOnly && !E.solved.has(s.def.id) && E.explained !== s.def.id); }
   function explainLabel() {
     var lock = !!E.open && locked(E.open), word = document.createElement('span');
     word.textContent = lock ? 'What’s the goal?' : 'What’s going on?';
+    if (E.card.has(E.open) && E.guiding) word.textContent = 'What do I do?';
     $('explainBtn').innerHTML = M.controls.icon(lock ? 'goal' : 'why'); $('explainBtn').appendChild(word);
+    if (E.card.has(E.open)) { $('explainBtn').setAttribute('aria-label', word.textContent); $('explainBtn').title = word.textContent; }   // (only its icon shows)
+    else { $('explainBtn').removeAttribute('aria-label'); $('explainBtn').removeAttribute('title'); }
   }
   // the open exhibit's, or s's, read from the hall
   function openPlacard(s) {
     s = E.open || s;
     if (!s || !UI || !UI.openModal) return;
     closeBubble(false);
-    var d = s.def, pl = d.placard || {}, lock = locked(s);
+    var d = s.def, pl = words(d), lock = locked(s);
     $('placardBack').textContent = E.open ? 'Back to the exhibit' : 'Keep playing';
     $('placardTitle').textContent = d.title;
     var goal = !!(d.puzzle && pl.goal && !E.solved.has(d.id));
@@ -432,7 +440,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     art.hidden = !ga; art.innerHTML = ga ? ga.svg : '';
     if (ga) art.setAttribute('aria-label', ga.alt); else art.removeAttribute('aria-label');
     $('placardMain').hidden = lock;
-    paras($('placardSaw'), pl.saw); paras($('placardWhy'), typeof pl.why === 'function' ? pl.why() : pl.why);
+    $('placardSawHead').textContent = pl.brief ? 'What’s going on' : 'What you saw'; $('placardWhyHead').hidden = !!pl.brief;
+    paras($('placardSaw'), pl.saw); paras($('placardWhy'), typeof pl.why === 'function' ? pl.why() : pl.why, pl.brief);
     $('placardTryWrap').hidden = !pl.tryThis;
     paras($('placardTry'), pl.tryThis, true);
     var th = $('placardTerms'), T = window.APPSYCH_TOPICS, TH = window.APPSYCH_TERM_HELP;
@@ -594,8 +603,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     var own = (E.open && E.open.def.hint) || {};   // the exhibit's own line (EXHIBIT, hint), as plain text
     var v = E.mode === 'view' ? curView() : null, orb = !!(v && v.orbit), pcs = !!(v && !v.split && own.pieces !== false && E.piecesOf(E.open).length);
     $('stageHint').innerHTML = E.mode !== 'view' ? E.walkHint :
-      '<span class="keys-hint"><b>Leave:</b> Esc or <span class="named">' + M.controls.icon('back') + 'Back</span>.' + (pcs ? ' <b>Pieces:</b> drag one, or Tab to one and use the arrow keys.' : '') + (orb ? ' <b>Camera:</b> drag, or the arrow keys; scroll to zoom.' : '') + plainHint(own.keys) + '</span>' +
-      '<span class="touch-hint"><b>Leave:</b> <span class="named">' + M.controls.icon('back') + 'Back</span>.' + (pcs ? ' <b>Pieces:</b> drag one.' : '') + (orb ? ' <b>Camera:</b> drag.' : '') + plainHint(own.touch) + '</span>';
+      '<span class="keys-hint"><b>Leave:</b> Esc or <span class="named">' + M.controls.icon('back') + 'Back</span>.' + (pcs ? ' <b>Pieces:</b> drag one, or Tab to one and use the arrow keys.' : '') + (orb ? ' <b>Camera:</b> drag, or the arrow keys; scroll to zoom.' : '') + (E.guiding ? '' : plainHint(own.keys)) + '</span>' +
+      '<span class="touch-hint"><b>Leave:</b> <span class="named">' + M.controls.icon('back') + 'Back</span>.' + (pcs ? ' <b>Pieces:</b> drag one.' : '') + (orb ? ' <b>Camera:</b> drag.' : '') + (E.guiding ? '' : plainHint(own.touch)) + '</span>';
   }
   function plainHint(t) {
     if (typeof t !== 'string' || !t) return '';
@@ -718,6 +727,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     return s;
   }
 
+  E.cardLocked = function () { return locked(E.open); }; E.cardPuzzle = function () { return !!E.open && !!E.open.def.puzzle; };
   E.TIME = TIME; E.camera2 = camera2; E.orbit = orbit; E.seen = seen; E.shows = shows;
   E.visited = visited;
 });

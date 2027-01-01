@@ -14,11 +14,13 @@
    - Gray out the rest: a neutral gray (--art-fruit-gray) comes down over everything but the light's own fruit, whose pixels stay
      exactly as they were, and the same fruit in white light appears beside it. Sample colors: the color sampler (engine/sampler.js), with a
      button for each of the three fruits and a line that keeps the reading.
+   - The first time, it asks four questions, one for each light (STEPS; guide.js), and shows what it says: the gray comes down, or the
+     sampler goes to the bananas. Then its controls come, with a button that asks them again.
    - Nobody walks in: the table stands right behind the doorway. See it's camera is in the doorway, so that nothing in the
      picture is outside the colored light.
    - In the hall the room is one mesh, with a second for the light that falls out on the wing's floor, and each is drawn only where it can be
      seen (ctx.watch); the three fruits are drawn again by themselves only over the gray.
-   Colours: --art-fruit-* (style.css). Where to change what: the fruit's colors and the lights, PAINT, LIGHTS; where things stand, the calls at the end of
+   Colours: --art-fruit-* (style.css). Where to change what: the fruit's colors and the lights, PAINT, LIGHTS; the questions, STEPS; where things stand, the calls at the end of
    furnish(); the room's size, SPACE. */
 (function () {
   'use strict';
@@ -52,6 +54,19 @@
     }).map(function (l) { return l.id; });
   }
   var STARS = { tomato: { name: 'Tomato', many: 'tomatoes', look: 'red' }, banana: { name: 'Banana', many: 'bananas', look: 'yellow' }, pear: { name: 'Pear', many: 'pears', look: 'green' } };
+  // the questions (guide.js): one for each light. Each answer's words say what the picture then shows (show() in build())
+  var BESIDE_IT = ' The ones beside them are the same tomatoes in white light.';
+  var STEPS = [
+    { light: 'cyan', name: 'Blue-green light', ask: 'What color do the tomatoes look to you?', choices: ['Red', 'Gray', 'Blue-green'], right: null, show: 'gray',
+      told: ['Many people see red. Now the room is gone, and the very same tomatoes are gray.' + BESIDE_IT, 'Sharp eyes: many people see red. With the room gone, the gray is plain.' + BESIDE_IT, 'Close: they’re gray, with a little blue-green. Many people see red.' + BESIDE_IT] },
+    { light: 'blue', name: 'Blue light', ask: 'Now the light is blue. What color are the bananas really, on your screen?', choices: ['Yellow', 'Bluish gray', 'Green'], right: 1, show: 'sample',
+      told: ['They may look yellow, but red, green and blue (R, G and B) are close to equal there, with a little more blue. That makes a bluish gray.', 'Red, green and blue (R, G and B) are close to equal there, with a little more blue.', 'Red, green and blue (R, G and B) are close to equal there, with a little more blue. That makes a bluish gray.'] },
+    { light: 'purple', name: 'Purple light', ask: 'The pears are gray on your screen too. So why do they look green?', choices: ['Your brain allows for the light', 'Purple light brings out green', 'The pears glow a little'], right: 0, show: 'gray',
+      told: 'Your brain works out the color of the light from the whole room, then allows for it. Take the room away, and the green goes too.' },
+    { light: 'white', name: 'White light', ask: 'A white shirt looks white at noon and at sunset, though the light has changed. What is this called?', choices: ['Color blindness', 'An afterimage', 'Color constancy'], right: 2, show: null,
+      told: 'In color constancy, things seem to keep their color even when the light on them changes.' }
+  ];
+  function lightAt(id) { return LIGHTS.map(function (l) { return l.id; }).indexOf(id); }
   function says(l) { return l.star ? 'The ' + STARS[l.star].many + ' look ' + STARS[l.star].look + '. None of their pixels are.' : 'White light: every color is as it seems.'; }
 
   /* ---------- Shapes: triangles with a color and a brightness at every corner ---------- */
@@ -225,10 +240,10 @@
     ced: ['2.1.B.3', '2.1.A.1'],
     lights: LIGHTS, stars: STARS,   // for scripted checks
     hint: { keys: 'Light: 1 to 4 change it. Color sampler: point at any spot, or move it with the arrow keys.', touch: 'Color sampler: touch any spot.' },
-    placard: {
-      saw: 'A table of fruit in strong colored light. In blue-green light the tomatoes still look red, but nothing on your screen there is red: their pixels are gray, or a little blue-green. In blue light the same goes for the yellow of the bananas, and in purple light for the green of the pears.',
-      why: 'The light that reaches your eye from a tomato depends on the tomato and on the lamp. When the lamp changes, that light changes too, but the tomato is still the same tomato, and the tomato is what your brain wants to know about. So it looks at the whole room, works out what color the light is, and allows for it. The cloth, the walls and everything on the shelf lean blue-green, so blue-green must be the lamp’s doing. Something that comes out gray in light like that has to be a red thing, and red is what you see.\n\nThis is color constancy, one of the perceptual constancies: things seem to keep their color even when the light on them changes. It’s why a white shirt looks white at noon, at sunset and under a kitchen lamp.\n\nKnowing what color tomatoes usually are helps a little, which is top-down processing. The room does most of the work, though. Take the room away and the same tomatoes look gray.',
-      tryThis: 'Choose Blue-green and press Gray out the rest. The tomatoes don’t change at all, but without the room around them their red is gone. The ones beside them are the same tomatoes in white light. Try it with Blue and Purple too.\n\nThen press Sample colors and point anywhere. R, G and B say how much red, green and blue light each spot sends you. In a gray, the three are about the same.'
+    card: {
+      start: { text: 'One table of fruit, four different lights. Look at the fruit in each light, then answer a quick question.' },
+      why: 'The fruit seems to keep its color, even in a light that leaves none of that color on your screen. Your brain works out the color of the light from the whole room, then allows for it. That’s called color constancy.',
+      more: 'It’s one of the perceptual constancies: things also seem to keep their size and their shape as you move around them. Knowing what color tomatoes usually are helps a little, which is top-down processing, but the room does most of the work.'
     },
     views: [{ id: 'see', label: 'See it', eye: SEE.eye, look: SEE.look, fov: SEE.fov, hfov: SEE.hfov }],
 
@@ -288,7 +303,7 @@
       k.wbox(S.u - S.hw, S.u + S.hw, 3, S.v + S.d, -0.3, 0, null);
       k.wbox(S.u - S.hw, S.u + S.hw, S.v - 0.12, S.v + S.d, 0, S.h, null);
       /* ---------- State ---------- */
-      var nearby = 1, grayed = false, g = 0, last = LIGHTS[1].star, sampling = false, reading = null, ui = {}, open = false;
+      var nearby = 1, grayed = false, g = 0, last = LIGHTS[1].star, sampling = false, reading = null, ui = {}, open = false, later = null;   // later: the light to change to once the gray has gone
       function paint() { mat.color.setRGB(light[0], light[1], light[2]); starMat.color.copy(mat.color); veil.value.set(light[3], light[4], light[5]); var c = [0, 1, 2].map(function (i) { return light[i] + light[i + 3]; }), low = Math.min(c[0], c[1], c[2]) * 0.8; spillMat.color.setRGB(c[0] - low, c[1] - low, c[2] - low).multiplyScalar(0.8 * nearby); }
       function star() { return LIGHTS[target].star || last; }
       function showGray() {
@@ -310,6 +325,19 @@
       }
       function aim(n) { var a = F.aims[n]; return [E[0] + a[0], a[1], E[2] + a[2]]; }
       function setSampling(on) { sampling = on; reading = null; ctx.sampler.show(on, onRead); read(); }
+      /* The questions, then the room to play with */
+      function toLight(i) { if (g > 0) { setGray(false); later = i; if (g > 0) return; } later = null; setLight(i); }
+      var guide = M.guide({
+        steps: STEPS.map(function (s) {
+          return { name: s.name, ask: s.ask, choices: s.choices, right: s.right, told: s.told,
+            enter: function () { if (sampling) setSampling(false); toLight(lightAt(s.light)); },
+            show: function () { if (s.show === 'gray') setGray(true); else if (s.show === 'sample') { setSampling(true); ctx.sampler.aim(aim(LIGHTS[target].star)); } } };
+        }),
+        done: function (right, of) { free(); ctx.finish({ title: 'You got ' + right + ' / ' + of, ok: 'Explore the room' }); },
+        skip: free, say: ctx.announce
+      });
+      function free() { if (sampling) setSampling(false); toLight(lightAt('cyan')); mode(false); }
+      function mode(asking) { ui.guide.hidden = !asking; ui.free.hidden = asking; ctx.guide(asking); if (asking) guide.start(); }
       function button(label, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.addEventListener('click', fn); return b; }
       function read() {
         if (!ui.line) return;
@@ -338,6 +366,7 @@
             light = from.map(function (c, i) { return c + (to[i] - c) * e; }); if (ease === 1) light = to.slice(); paint();
           }
           var want = grayed ? 1 : 0;
+          if (later != null && g === 0) toLight(later);
           if (g !== want) { g = want > g ? Math.min(1, g + dt / GRAY) : Math.max(0, g - dt / (GRAY * 0.6)); showGray(); }
         },
         controls: function (el) {
@@ -349,13 +378,17 @@
           ui.sample = button('', 'btn alt', function () { setSampling(!sampling); });
           ui.fruit = Object.keys(STARS).map(function (n) { return button(STARS[n].name, 'btn ghost', function () { ctx.sampler.aim(aim(n)); }); });
           ui.line = document.createElement('span'); ui.line.className = 'view-read steady'; ui.line.setAttribute('role', 'status');
-          [wide, ui.opener, ui.gray, ui.sample].concat(ui.fruit, [ui.line]).forEach(function (n) { el.appendChild(n); });
-          open = true; read();
+          var again = M.controls.button('again', 'Ask me the questions again', function () { mode(true); });
+          function group(cls, list) { var d = document.createElement('div'); d.className = cls; list.forEach(function (n) { d.appendChild(n); }); return d; }
+          ui.free = group('fruit-free', [group('fruit-row', [wide, ui.opener, ui.gray, ui.sample, again]), group('fruit-row fruit-said', ui.fruit.concat([ui.line]))]);
+          ui.guide = guide.el;
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          open = true; read(); mode(!ctx.guided());
         },
-        key: function (code) { var m = /^(?:Digit|Numpad)([1-4])$/.exec(code); if (!m) return false; setLight(m[1] - 1); return true; },
-        leave: function () { ui = {}; open = false; grayed = false; g = 0; showGray(); sampling = false; reading = null; target = 1; ease = 1; last = LIGHTS[1].star; light = both(LIGHTS[1]); paint(); },
+        key: function (code) { var m = /^(?:Digit|Numpad)([1-4])$/.exec(code); if (!m || !ui.free || ui.free.hidden) return false; setLight(m[1] - 1); return true; },
+        leave: function () { ui = {}; open = false; later = null; grayed = false; g = 0; showGray(); sampling = false; reading = null; target = 1; ease = 1; last = LIGHTS[1].star; light = both(LIGHTS[1]); paint(); },
         // for scripted checks: the light, the gray, and where to read each fruit
-        debug: function () { return { light: LIGHTS[target].id, color: light.slice(), lights: LIGHTS.map(function (l) { return { id: l.id, star: l.star || null, own: l.own || [], color: both(l) }; }), easing: ease < 1, grayed: grayed, gray: +g.toFixed(3), star: star(), sampling: sampling, reading: reading, aims: { tomato: aim('tomato'), banana: aim('banana'), pear: aim('pear') }, beside: BESIDE, table: world(0, TABLE.y, TABLE.z0), said: ui.line ? ui.line.textContent : null }; }
+        debug: function () { return { light: LIGHTS[target].id, color: light.slice(), lights: LIGHTS.map(function (l) { return { id: l.id, star: l.star || null, own: l.own || [], color: both(l) }; }), easing: ease < 1, grayed: grayed, gray: +g.toFixed(3), star: star(), sampling: sampling, reading: reading, aims: { tomato: aim('tomato'), banana: aim('banana'), pear: aim('pear') }, beside: BESIDE, table: world(0, TABLE.y, TABLE.z0), said: ui.line ? ui.line.textContent : null, asking: !!ui.guide && !ui.guide.hidden, guide: guide.at(), steps: STEPS }; }
       };
     }
   });

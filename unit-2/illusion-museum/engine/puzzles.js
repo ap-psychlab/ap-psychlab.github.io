@@ -105,8 +105,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     spawnShard(s, goal);
     callHook(s, 'solved', goal);
     if (E.open === s) {
+      var said = E.card.solved(s, 'A moon shard is waiting for you by the pedestal.');   // (its card says so: engine/card.js)
       $('viewNote').textContent = s.def.shard && s.def.shard.given ? 'Solved!' : s.kind === 'pedestal' ? 'Solved! ' + (goal ? 'Another' : 'A') + ' moon shard is waiting for you by the pedestal.' : 'Solved! A moon shard is waiting for you.';
-      $('viewNote').hidden = false;
+      $('viewNote').hidden = said;
       explainLabel();
     }
     return true;

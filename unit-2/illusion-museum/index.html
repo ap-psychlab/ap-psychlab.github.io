@@ -30,6 +30,7 @@
 <script src="dial.js" defer></script>
 <script src="paths.js" defer></script>
 <script src="player.js" defer></script>
+<script src="guide.js" defer></script>
 <script src="track-stone.js" defer></script>
 <script src="rooms/hub.js" defer></script>
 <script src="rooms/depth.js" defer></script>
@@ -103,6 +104,7 @@
 <script src="engine/companion.js" defer></script>
 <script src="engine/place.js" defer></script>
 <script src="engine/exhibits.js" defer></script>
+<script src="engine/card.js" defer></script>
 <script src="engine/puzzles.js" defer></script>
 <script src="engine/time.js" defer></script>
 <script src="engine/save.js" defer></script>
@@ -157,6 +159,7 @@
     <div class="fade" id="fade" aria-hidden="true"></div>
 
     <div class="stage-top" id="stageTop" hidden>
+      <div class="view-top" id="viewTop" hidden></div>
       <div class="shard-count" id="shardCount" role="status" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 3.6a8.6 8.6 0 1 0 5 14.6 7 7 0 1 1-5-14.6z"/></svg>
         <span id="shardNum" aria-hidden="true"></span><span class="sr-only" id="shardSr"></span>
@@ -194,6 +197,15 @@
         </div>
       </div>
       <p class="view-note" id="viewNote" role="status" hidden></p>
+    </div>
+
+    <div class="view-card" id="viewCard" role="dialog" aria-labelledby="viewCardTitle" aria-describedby="viewCardText" hidden>
+      <h2 id="viewCardTitle"></h2>
+      <div id="viewCardText"></div>
+      <div class="row">
+        <button class="btn" type="button" id="viewCardOk">Got it</button>
+        <button class="btn ghost" type="button" id="viewCardMore" hidden>More</button>
+      </div>
     </div>
 
     <div class="dev-readout" id="readout" aria-hidden="true" hidden></div>
@@ -279,9 +291,9 @@
       <p class="hint" id="placardLocked" hidden>Solve the puzzle to find out what’s going on.</p>
     </div>
     <div class="placard-sec" id="placardMain">
-      <h3>What you saw</h3>
+      <h3 id="placardSawHead">What you saw</h3>
       <div id="placardSaw"></div>
-      <h3>Why it happens</h3>
+      <h3 id="placardWhyHead">Why it happens</h3>
       <div id="placardWhy"></div>
       <div id="placardTryWrap">
         <h3>Try this</h3>

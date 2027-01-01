@@ -2,16 +2,16 @@
    registry.js, EXHIBIT and PUZZLES.
    A tangle of rounded pieces on thin rods stands between a fixed lamp and a screen. Its shadow is a scatter
    of blobs and sticks until the sculpture is turned just the right way; then they close up into the shadow of
-   an owl on a branch. Turning it is the puzzle (one moon shard); the placard keeps its explanation until then.
+   an owl on a branch. Turning it is the puzzle (one moon shard); its card keeps the explanation until then.
    - See it: straight at the screen from far off (a narrow lens, so the screen is seen flat): the lamp at
      the left, the sculpture in front of the screen's left edge, its shadow in the middle of the screen.
      From the lamp: the camera where the lamp's light comes from, where the sculpture covers its own
      shadow exactly (a shadow is what the lamp can't see). Move the camera opens from the side, where there
      is no owl anywhere in the sculpture.
-   - Turning: a drag anywhere (0.45° a pixel) or the arrow keys (5° a press): left and right turn it
-     about its upright axis (all the way round), up and down tip it toward you or away (to ±TILT). Within
-     TOL of the one pose that works it settles into it (a short ease: its key moment; at once under
-     reduced motion) and is solved. It starts 140° round and tipped 30°, both multiples of the keys' 5°,
+   - Turning: a drag anywhere (0.45° a pixel) or the arrow keys (to the next 5° that way): left and right turn it
+     about its upright axis (all the way round), up and down tip it toward you or away (to ±TILT). Left still
+     for REST within TOL of the one pose that works it settles into it (a short ease: its key moment; at once
+     under reduced motion) and is solved; turning past the pose does nothing. It starts 140° round and tipped 30°, both multiples of the keys' 5°,
      so the keys can reach the pose exactly. Leaving keeps it where you left it.
    - Once solved (and on later visits), a button mixes it up and lines it up again, and a line says
      which (nothing offers the answer before). It can still be turned by hand, and settles again
@@ -137,7 +137,8 @@
   var LAMP = { az: 38, el: 8, far: 9, mag: 2.4 };       // the lamp: this far round to the left of the screen's normal and above it (degrees), this far from the pivot's shadow; the screen is mag times as far from it as the sculpture's pivot
   var ROD = 0.006, JOINT = 0.035;                       // the rods' radius and the pivot's ball
   var SCREEN = { x: 0.55, y: -0.13, hw: 3.2, hh: 2.55, frame: 0.16, depth: 0.12 };   // its middle, half its width and height (the shadow's whole reach at any pose, which the slanting light stretches to the right, and a margin)
-  var START = { yaw: 140, pitch: -30 }, TILT = 60, TOL = 6, STEP = 5;   // degrees
+  var START = { yaw: 140, pitch: -30 }, TILT = 60, TOL = 3, STEP = 5;   // degrees
+  var REST = 0.4;                                       // seconds it must be left still within TOL before it settles
   var TURN = 0.45;                                      // degrees a pixel of drag
   var SETTLE = 0.45, MIX = 0.7;                         // seconds: settling into the pose, and the button's moves
   var LIGHT = { sky: 0.55, lamp: 2.6, angle: 34, soft: 0.3 };
@@ -228,12 +229,10 @@
       keys: 'Sculpture: in See it or From the lamp, drag it, or use the arrow keys, to turn it.',
       touch: 'Sculpture: in See it or From the lamp, drag to turn it.'
     },
-    placard: {
-      goal: 'Turn the sculpture until its shadow becomes something you recognize.\n\nDrag it, or use the arrow keys: left and right turn it, up and down tip it.',
-      goalOnly: true,
-      saw: 'A tangle of pebbles, sticks and rods, with a shadow that was only scattered shapes. Turned just the right way, the shapes closed up into the shadow of an owl on a branch.',
-      why: 'A shadow is flat. It keeps the direction of each piece from the lamp and throws away how far along that line the piece is. The pieces are spread out at different distances, so from anywhere but the lamp they look like a jumble. Only along the lamp’s line of sight do they fall into place.\n\nYou may have seen the owl just before it lined up, while its shadow was still in pieces with gaps between them. Your brain fills in the gaps and sees one whole shape (closure), a dark figure standing out from the lit screen behind it (figure and ground).\n\nAnd it isn’t just any shape. As soon as there are two eyes, a beak and a pair of ear tufts, what you already know about owls takes over and you see an owl (top-down processing). Once you’ve seen it, it’s hard to go back to seeing only scattered shapes.',
-      tryThis: 'Look From the lamp: the sculpture exactly covers its own shadow, because a shadow is whatever the lamp can’t see past. Then Move the camera: there’s no owl anywhere in the sculpture.\n\nTurn the sculpture a little way off and back again. How far can you turn it before the owl falls apart? And when it has, can you still see an owl?'
+    card: {
+      start: { text: 'Turn the sculpture until its shadow becomes something you recognize.', keys: 'Drag it, or use the arrow keys.', touch: 'Drag to turn it.' },
+      why: 'A shadow is flat: it loses how far away each piece is. Only as the lamp sees them do the pieces line up into an owl. Maybe you saw it early, with gaps still in it. Your brain fills gaps to see one whole shape. That’s called closure.',
+      more: 'Your brain also picks out a dark figure from the light ground behind it. And because you know what an owl looks like, a few scattered pieces are enough, which is top-down processing.\n\nLook From the lamp: the sculpture exactly covers its own shadow. Then Move the camera: there’s no owl anywhere in it.'
     },
     views: [
       { id: 'see', label: 'See it', eye: [SEE_X, SCREEN.y, 24], look: [SEE_X, SCREEN.y, 0], fov: 18.5, hfov: 24.5 },   // fov: the whole screen above the view bar when the bar is three rows high
@@ -325,6 +324,7 @@
       /* state: where it's turned, the move it's making by itself (settling into the pose, or the button's), the controls */
       var solvedHere = sctx.isSolved();
       var yaw = solvedHere ? 0 : START.yaw, pitch = solvedHere ? 0 : START.pitch, move = null, ui = {};
+      var still = 0;             // seconds since it was last turned
       var armed = !solvedHere;   // it settles into the pose only on coming to it from outside TOL, or a drag could never leave it
       var qNow = new THREE.Quaternion(), qA = new THREE.Quaternion();
       function off() { return 2 * Math.acos(Math.min(1, Math.abs(pose(THREE, qA, yaw, pitch).w))) / D2R; }   // degrees from the pose that works
@@ -347,15 +347,17 @@
       function lined() { return !move && off() < 0.01; }
       function check() {
         if (off() >= TOL) armed = true;
-        if (move || !armed || off() >= TOL) return;
+        if (move || !armed || off() >= TOL || still < REST) return;
         armed = false;
         glideTo(0, 0, SETTLE, function () { if (!sctx.isSolved()) { sctx.solve(); showControls(); } refresh(); });
       }
       function turn(dy, dp) {
         if (move) return;
         yaw = wrap(yaw + dy); pitch = Math.max(-TILT, Math.min(TILT, pitch + dp));
-        place(); refresh(); check();
+        still = 0; place(); refresh(); check();
       }
+      // from v to the next multiple of STEP that way, so that the keys can reach the pose after a drag too
+      function grid(v, d) { return !d ? 0 : (d > 0 ? Math.floor(v / STEP + 1e-6) + 1 : Math.ceil(v / STEP - 1e-6) - 1) * STEP - v; }
       function refresh() {
         if (!ui.btn) return;
         var on = lined() || (move && yaw === 0 && pitch === 0);
@@ -382,6 +384,7 @@
 
       return {
         update: function (dt) {
+          still += dt; check();
           if (!move) return;
           move.k = Math.min(1, move.k + dt / move.secs);
           var done = move.k >= 1, then = move.then;
@@ -393,7 +396,7 @@
         key: function (code) {
           var k = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] }[code];
           if (!k) return false;
-          turn(k[0], k[1]);
+          turn(grid(yaw, k[0]), grid(pitch, k[1]));
           return true;
         },
         leave: function () { if (move) { var then = move.then; move = null; place(); if (then) then(); } ui = {}; },

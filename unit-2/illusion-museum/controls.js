@@ -41,6 +41,7 @@
     speed: '<path d="M4.013 18.592A9.75 9.75 0 0 1 15.013 3.727" stroke-width="1.75"/><path d="M20.763 8.726A9.75 9.75 0 0 1 19.987 18.592" stroke-width="1.75"/><path d="M18.141 5.524A0.6 0.6 0 0 1 19.043 6.309L13.127 14.331A1.4 1.4 0 1 1 11.02 12.5z" fill="currentColor" stroke="none"/>',
     back: '<path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/><path d="M15 12H3.5"/><path d="m7.5 8-4 4 4 4"/>',
     why: '<path d="M9 17v-.7c0-.8-.4-1.4-1-1.9a6.5 6.5 0 1 1 8 0c-.6.5-1 1.1-1 1.9v.7z"/><path d="M10 21h4"/>',
+    again: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
     goal: '<path d="M5 21.5V3.5"/><path d="M5 4h14l-3.5 4.5L19 13H5"/>'
   };
   var LABELS = {

@@ -685,6 +685,87 @@ main > .hint { margin-bottom: 0; }
 .named { white-space: nowrap; }
 .named .vi { width: 1.1em; height: 1.1em; margin-right: .25em; vertical-align: -.2em; }
 
+/* An exhibit with a card (engine/card.js): its controls float over the picture, with Back and its title at the top left */
+.view-top { display: flex; gap: 4px; min-width: 0; }
+.view-top[hidden] { display: none; }
+.view-top .view-head { display: flex; align-items: center; min-width: 0; min-height: 40px; padding: 0 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn); box-shadow: var(--shadow-pop); }
+.view-top .view-head h2 { overflow: hidden; text-overflow: ellipsis; font-size: 1.1rem; }
+.view-top #backBtn { width: auto; min-width: 40px; gap: 8px; background-color: var(--bg); border-color: var(--border); box-shadow: var(--shadow-pop); font: 700 1rem/1 var(--font-body); }
+#backBtn .word { display: none; }
+@container (min-width: 920px) {
+  .view-top { gap: 8px; }
+  .view-top #backBtn { padding: 0 12px; }
+  .view-top #backBtn .word { display: inline; }
+}
+.floats .view-bar {
+  left: 50%;
+  right: auto;
+  bottom: 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  translate: -50% 0;
+  transition: opacity var(--t-medium) var(--ease-arrive), translate var(--t-medium) var(--ease-arrive);
+}
+.floats.holds .view-bar { visibility: hidden; opacity: 0; translate: -50% 16px; }
+.floats .view-main { justify-content: center; gap: 8px; }
+.floats .view-controls { flex: 0 1 auto; }
+.floats .view-acts { margin: 0; }
+.floats #explainBtn { width: 40px; padding: 0; justify-content: center; }
+.floats #explainBtn > span:not(.ripple) { display: none; }
+/* The card */
+.view-card {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--bar-room, 0px) + 8px);
+  width: min(400px, calc(100% - 24px));
+  max-height: calc(100% - var(--bar-room, 0px) - 64px);
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  z-index: 1;   /* over the color sampler's loupe */
+}
+.view-card[hidden] { display: none; }
+.view-card.middle { right: auto; bottom: auto; left: 50%; top: 50%; max-height: calc(100% - 16px); translate: -50% -50%; }
+.view-card.going { pointer-events: none; }
+.view-card h2 { margin: 0 0 8px; font-size: 1.3rem; }
+.view-card p { margin: 0 0 8px; }
+.view-card .strong { font-weight: 700; color: var(--heading); }
+.view-card .row { justify-content: flex-start; margin: 16px 0 0; gap: 8px; }
+/* Questions (guide.js): every question and answer lies in one cell, so the tallest sets the height and nothing moves */
+.guide { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 16px; width: min(840px, calc(100vw - 136px)); padding-left: 8px; }
+.guide[hidden] { display: none; }
+.guide-name { grid-column: 1; margin: 0; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.guide-body { grid-column: 1; display: grid; }
+.guide-skip { grid-column: 2; grid-row: 1 / 3; }
+.guide-pane { grid-area: 1 / 1; display: flex; visibility: hidden; opacity: 0; transition: opacity var(--t-quick) var(--ease-leave), visibility 0s var(--t-quick); }
+.guide-pane.on { visibility: visible; opacity: 1; transition: opacity var(--t-medium) var(--ease-arrive) var(--t-quick); }
+.guide-ask { flex-direction: column; justify-content: space-between; gap: 8px; }
+.guide-q, .guide-fb { margin: 0; color: var(--heading); line-height: 1.4; }
+.guide-q { font-weight: 700; }
+.guide-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide-told { align-items: center; gap: 16px; }
+.guide-fb { flex: 1 1 0; }
+.guide-told .btn { flex: none; min-width: 96px; }
+.guide-mark { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border: 1.5px solid var(--error); border-radius: 50%; color: var(--error); vertical-align: -5px; }
+.guide-mark.ok { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
+.guide-mark svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* The colored-light room's own controls: the line and the sampler's buttons have a row, so the buttons above never move */
+.view-controls > .fruit-free { flex: 0 1 auto; min-width: 0; }
+.fruit-free[hidden] { display: none; }
+.fruit-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.fruit-row .segmented { margin-bottom: 0; }
+.fruit-row .segmented button { flex: 0 0 auto; padding: 0 12px; white-space: nowrap; }
+.fruit-row .btn { white-space: nowrap; }
+.fruit-said { min-height: 40px; margin-top: 8px; }
+
 /* The fox's directory */
 .dir-intro { margin-top: 0; }
 .dir-cols {
@@ -786,7 +867,33 @@ main > .hint { margin-bottom: 0; }
   .view-controls > .view-read.steady { flex: 1 0 100%; min-height: 1.3em; margin-right: 0; }   /* a line that comes and goes keeps its row, so that the picture above doesn't move */
   .view-controls .when-narrow { display: inline-flex; align-items: center; justify-content: center; }
 }
+@media (max-width: 759px) {
+  /* the button at the end stands beside the views, or in the corner beside Skip or the line, never on a row of its own */
+  .floats .view-main { flex-wrap: wrap; }
+  .floats .view-controls { order: 3; flex: 1 0 100%; max-width: 100%; justify-content: center; }
+  .floats .view-main:has(.view-btns[hidden]) .view-acts { position: absolute; right: 8px; bottom: 8px; }
+  .floats .view-main:has(.guide:not([hidden])) .view-acts { top: 8px; bottom: auto; }
+  .guide { grid-template-columns: minmax(0, 1fr) auto; width: calc(100vw - 42px); padding: 0 4px; }
+  .guide-name { grid-row: 1; }
+  .guide-skip { grid-row: 1; margin-right: 44px; padding: 0 12px; }
+  .guide-body { grid-column: 1 / 3; margin-top: 4px; }
+  .guide-told { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 8px; }
+  .guide-fb { flex: none; }
+  .guide-choices .btn { padding: 0 12px; }
+  .fruit-row > .icon-btn { order: 1; }
+  .fruit-row > .btn { order: 2; }   /* (the light and the questions' button first, then the two long ones) */
+  .fruit-said { padding-right: 48px; gap: 8px 4px; }
+  .fruit-said > .btn { order: 0; padding: 0 12px; }
+  .fruit-said .view-read { display: grid; place-content: center; flex: 1 0 100%; min-height: 2.6em; line-height: 1.3; text-align: center; }   /* (two lines' room, or the picture would move with its words) */
+}
+@media (max-width: 351px) {   /* (the smallest phones: the title is on the card) */
+  .floats .stage-top { flex-wrap: nowrap; }
+  .floats .bar-btns { width: auto; }
+  .view-top .view-head { display: none; }
+  .floats .view-btns button { padding: 0 8px; min-width: 40px; }
+}
 @media (max-width: 599px) {
+  .floats .shard-count { display: none; }   /* (no room beside the title) */
   /* a phone: the picture runs from edge to edge, so the buttons along the top fit */
   body > main { padding: 0 0 16px; }
   body > main > .hint { padding: 0 20px; }

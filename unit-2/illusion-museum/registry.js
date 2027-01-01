@@ -280,6 +280,10 @@
  *             (never text from outside), coloured with theme.css's tokens so it follows light and dark, with
  *             a viewBox and a width and height; alt says what it shows. why can be a function that returns it, for one that
  *             has more to say later (the impossible track's)
+ *   card      optional, in place of placard: the exhibit has a card and controls that float over the picture (engine/card.js):
+ *             { start: { text, keys, touch }, why, more }, plain text. start: what to do, in a sentence or two, never what will be found;
+ *             keys and touch (optional): how, for a keyboard and mouse, and for a touch screen; it holds the exhibit the first time, until
+ *             it's read. why: what's going on, in about 40 words (a puzzle's only once it's solved); more: a little more, shown with the terms
  *   terms     term ids from terms.js (the placard's terms); ced: CED codes
  *   fox       what the fox says to point it out to someone in its room who hasn't seen it: a sentence or two that say
  *             what to look for, never what it shows or how it's solved. Without one the fox never mentions it
@@ -524,6 +528,8 @@
  *   ctx.isSolved()   puzzles: whether it's solved (for a piece of the hall that shows it)
  *   ctx.takeShard([x, y, z])   puzzles whose shard is given: she takes it now, at that place (her feet; without it, where she
  *               stands). A second call does nothing
+ *   ctx.guide(on), ctx.guided(), ctx.finish({ title, text, ok })   an exhibit with a card that asks questions (guide.js): they have begun, or are over;
+ *               whether they have been done or skipped before; and the card that says what's going on, with a title and a button of its own
  *   ctx.holdBar(on)  while the exhibit is open: the views' and the placard's buttons are off while on, for something it shows
  *               from beginning to end. Back still leaves
  *   ctx.cut(fn)      while the exhibit is open: a short fade to dark, fn(), and back, for a change of view under reduced motion
@@ -774,7 +780,9 @@ window.APPSYCH_MUSEUM = (function () {
       if (e.without != null && !(Array.isArray(e.without) && e.away && e.kind === 'full' && e.without.every(function (id) { return id !== e.id && getExhibit(id); })))
         p('warn', w, 'without must list other exhibits\' ids, on a full-size exhibit with away');
       var pl = e.placard || {};
-      if (typeof pl.saw !== 'string' || (typeof pl.why !== 'string' && typeof pl.why !== 'function')) p('warn', w, 'placard needs saw and why (text)');
+      var cd = e.card;
+      if (cd != null) { if (!cd.start || [cd.start.text, cd.why, cd.more].some(function (t) { return typeof t !== 'string' || !t; })) p('error', w, 'card must be { start: { text }, why, more } (text)', e); }
+      else if (typeof pl.saw !== 'string' || (typeof pl.why !== 'string' && typeof pl.why !== 'function')) p('warn', w, 'placard needs saw and why (text)');
       if (!Array.isArray(e.terms)) p('warn', w, 'missing terms');
       else if (T) e.terms.forEach(function (t) { if (!T.getTerm(t)) p('warn', w, 'unknown term ' + t); });
       if (!Array.isArray(e.ced) || !e.ced.length) p('warn', w, 'missing ced codes');
@@ -792,7 +800,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (e.keeps != null && (typeof e.keeps !== 'string' || !e.keeps || e.kind !== 'pedestal')) p('error', w, 'keeps must be text (a pedestal\'s)', e);
       if (e.more != null && !(e.puzzle && e.kind === 'pedestal' && Array.isArray(e.more) && e.more.every(function (g) { return ID.test(g) && !getExhibit(g); }))) p('error', w, 'more must list ids of its own, no exhibit\'s (a pedestal puzzle\'s)', e);
       if (e.puzzle) {
-        if (typeof pl.goal !== 'string' || !pl.goal) {
+        if (!cd && (typeof pl.goal !== 'string' || !pl.goal)) {
           if (pl.goalOnly) p('error', w, 'goalOnly needs placard.goal', e);
           else if (!e.spot) p('warn', w, 'a puzzle\'s placard should have a goal');
         }

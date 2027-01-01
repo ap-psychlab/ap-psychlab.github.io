@@ -262,7 +262,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
           shards: { found: E.shardsFound, carried: E.shardsCarried, placed: E.shardsPlaced, filling: !!E.filling,
             out: shardList.map(function (sh) { return { id: sh.id, state: sh.state, pos: r3(sh.pos), alpha: +sh.model.root.children[0].material.opacity.toFixed(2) }; }) },
           counter: $('shardCount').hidden ? null : $('shardNum').textContent,
-          sampler: E.sampler.value(), drawn: E.sightDrawn.slice(), idle: E.idle,
+          card: { kind: E.card.kind(), holds: E.card.holds(), guiding: E.guiding, told: Array.from(E.told) }, sampler: E.sampler.value(), drawn: E.sightDrawn.slice(), idle: E.idle,
           place: { here: E.place.here, view: E.place.view, through: E.place.on, ready: E.place.ready },
           sound: E.soundState(), time: E.time, night: +E.night.toFixed(3), timeMoving: E.timeMoving, moonlight: { glow: +E.moonGlow.toFixed(3), ray: E.moonRay }
         };
@@ -299,6 +299,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
         openView(i); return true;
       },
       placard: function () { openPlacard(); return !!E.open; },
+      // every exhibit's card read and its questions done (only: the cards alone), as on a later visit
+      told: function (only) { shows.forEach(function (s) { if (!s.def.card) return; E.told.add(s.def.id); if (!only) E.told.add(s.def.id + ':guide'); }); return Array.from(E.told); },
       fox: function () { return openBubble(); },
       directory: function () { return openDirectory(); },
       go: function (id) { return warpTo(id); },
