@@ -438,7 +438,7 @@
  *   sctx.solve(goal), sctx.isSolved(goal)   puzzles: as in BUILD CONTEXT; goal: one of its other goals' id (PUZZLES more)
  *   sctx.kept(), sctx.keep(value)   with keeps: what it saved on an earlier visit, or null; and save value (a plain object) in its place
  *   sctx.sampler   the colour sampler, as in BUILD CONTEXT
- *   sctx.line(text), sctx.rest(on), sctx.guide(on), sctx.guided(), sctx.finish(), sctx.announce(text)   as in BUILD CONTEXT
+ *   sctx.line(text, quiet), sctx.rest(on), sctx.guide(on), sctx.guided(), sctx.finish(), sctx.announce(text)   as in BUILD CONTEXT
  *   sctx.sound     what an exhibit plays its own sounds with (engine/sound.js, FOR EXHIBITS); player.js does the usual things with it
  *
  * BUILD CONTEXT — what build(ctx) gets:
@@ -539,7 +539,8 @@
  *   ctx.isSolved()   puzzles: whether it's solved (for a piece of the hall that shows it)
  *   ctx.takeShard([x, y, z])   puzzles whose shard is given: she takes it now, at that place (her feet; without it, where she
  *               stands). A second call does nothing
- *   ctx.line(text)   an exhibit with a card: a line at the top of the picture, said to a screen reader too, until line('') or its card comes
+ *   ctx.line(text, quiet)   an exhibit with a card: a line at the top of the picture, said to a screen reader too (not with quiet: seconds counting
+ *               down), until line('') or its card comes
  *   ctx.rest(on)     an exhibit with a card: it shows something by itself: its controls are away and its keys and drags wait
  *   ctx.guide(on), ctx.guided(), ctx.finish()   an exhibit with a card that asks questions (guide.js): they have begun, or are over;
  *               whether they have been done before; and the card that says what's going on

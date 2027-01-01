@@ -319,7 +319,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       rng: M.rng(SCENERY_SEED + 1000 + M.seedFor(s.def.id)), frame: M.frame(0), collide: function () {},
       solve: function (goal) { E.solvePuzzle(s, goal); }, isSolved: function (goal) { return goal ? E.solved.has(goal) : solvedHere(s); },
       kept: function () { return E.kept[s.def.id] || null; }, keep: function (v) { E.kept[s.def.id] = v; },
-      sampler: E.sampler, sound: E.ear, line: function (text) { E.card.line(text); }, rest: function (on) { E.card.rest(s, on); },
+      sampler: E.sampler, sound: E.ear, line: function (text, quiet) { E.card.line(text, quiet); }, rest: function (on) { E.card.rest(s, on); },
       announce: function (text) { if (UI && UI.announce) UI.announce(text); },
       guided: function () { return E.told.has(s.def.id + ':guide'); }, guide: function (on) { E.card.guide(s.def.id, on); }, finish: function () { if (E.open === s) E.card.open('end'); }
     };

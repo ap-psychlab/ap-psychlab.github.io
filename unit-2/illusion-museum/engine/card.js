@@ -126,8 +126,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
 
   /* ---------- From the rest of the engine ---------- */
   function begin(s) { room = null; if (!has(s)) return; if (unread(s)) open('start'); else tip(s); }
-  // the line at the top ('' takes it away)
-  function line(text) { if (text) E.note(text, true); else E.noteOff(); }
+  // the line at the top ('' takes it away); quiet: not said to a screen reader
+  function line(text, quiet) { if (text) E.note(text, true, quiet); else E.noteOff(); }
   function tip(s) { if (s.def.card.tip && !E.solvedHere(s)) line(s.def.card.tip); }
   function rest(s, on) { if (has(s) && E.open === s) { if (on) close(null); stage.classList.toggle('rests', !!on); } }
   function gone() {

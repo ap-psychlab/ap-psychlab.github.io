@@ -500,7 +500,7 @@
       solve: function () { solvePuzzle(byId(job.def.id)); },
       isSolved: function () { return solved.has(job.def.id); },
       takeShard: function (to) { return E.giveShard(byId(job.def.id), to); },
-      line: function (text) { E.card.line(text); },
+      line: function (text, quiet) { E.card.line(text, quiet); },
       rest: function (on) { E.card.rest(byId(job.def.id), on); },
       guided: function () { return E.told.has(job.def.id + ':guide'); },
       guide: function (on) { E.card.guide(job.def.id, on); },

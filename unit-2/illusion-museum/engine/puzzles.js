@@ -184,7 +184,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   /* A line over the picture for a few seconds of the game's clock, read aloud too */
   var NOTE = 7, noteLeft = 0;
   var noteStays = false;   // it's about the open exhibit, so a view doesn't put it away
-  function note(text, inView) { noteStays = !!inView; $('stageNote').textContent = text; $('stageNote').classList.add('on'); noteLeft = inView ? Infinity : NOTE; if (E.UI && E.UI.announce) E.UI.announce(text); }
+  function note(text, inView, quiet) { noteStays = !!inView; $('stageNote').textContent = text; $('stageNote').classList.add('on'); noteLeft = inView ? Infinity : NOTE; if (!quiet && E.UI && E.UI.announce) E.UI.announce(text); }
   E.noteOff = function () { noteLeft = 0; $('stageNote').classList.remove('on'); };
   function stepNote(dt) {   // (looking at an exhibit puts it away: it would lie over the view)
     if (noteLeft > 0 && ((E.mode === 'view' && !noteStays) || (noteLeft -= dt) <= 0)) { noteLeft = 0; $('stageNote').classList.remove('on'); }

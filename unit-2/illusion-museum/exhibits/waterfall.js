@@ -1,10 +1,13 @@
 /* Exhibit: the waterfall (full size, against the east wall of the Motion wing's open hall, north of the projector). Registers with APPSYCH_MUSEUM
    (format: registry.js, EXHIBIT). Water falls from a stone spout under the ceiling into a pool, beside a tall face of still rock. Watch the water for half
    a minute, then look at the rocks: they seem to drift upward. The motion aftereffect: it's in the player's own eyes and brain, so it works on any screen.
-   - How it runs: Start counts STARE seconds down in the line while you look at a dot on the water; then the view turns to the
-     rocks by itself (TURN) with the dot always in the middle of the picture, and the water comes to a stop as it turns, so that
-     nothing in the picture moves at all while the rocks seem to. Look at the rocks now ends the wait early; Again goes back to the water.
-   - Show lines lays a still grid over the rocks, to check them against.
+   - One view, See it: a dot on the water, in the middle of the picture, or the same dot on the rocks.
+   - The first time (run()): once its card is read, STARE seconds are counted down in the line at the top while you look at the dot on the water. In one frame the
+     view is then on the rocks, the dot in the middle as before and the water still, so nothing in the picture moves at all while the rocks
+     seem to. LOOKING seconds later it asks what they seemed to do (STEP; guide.js), and says what was answered and that nothing moved (TOLD).
+     Its controls are away until the question, and the picture is never moved for them (engine/card.js). Then the explanation, and its controls.
+   - Controls: Start counts down again, See the rocks ends the wait early, and Again goes back to the water. Show lines lays a still grid over the
+     rocks, to check them against; it's off anywhere else. The buttons keep their size.
    - The water (flow(), the shader): every part of it goes straight down at one steady speed (SPEED), long pale tongues of foam on dark water,
      long enough (FOAM) that no place in the picture goes from dark to light more than three times a second. The finer streaks between them are faint. In
      the hall it falls all the time; under reduced motion it stands still until Start.
@@ -12,15 +15,19 @@
      (the kit's dark stone), and the water (the fall, the pool and the white at its foot: one mesh, told apart by the attribute kind). The dot and the lines are only drawn while it's open. The rock stands
      thick enough to cover the wall's sconce behind it.
    - It's heard in the hall, softly (water: registry.js, EXHIBIT).
-   Colours: --art-fall-* (style.css). Where to change what: the times, STARE and TURN; how fast it falls, SPEED; the foam, FOAM and paintWater();
-   the rock's shape, deep(), and its look, paintRock(); where all of it stands, AT; the views, EYE and the two places looked at, LOOK; the words, words(). */
+   Colours: --art-fall-* (style.css). Where to change what: the times, STARE, LOOKING and TOLD; the question, STEP; how fast it falls, SPEED; the foam, FOAM and paintWater();
+   the rock's shape, deep(), and its look, paintRock(); where all of it stands, AT; the views, EYE and the two places looked at, LOOK; the line at the top, words(). */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
   if (!M || !M.getRoom('motion')) return;
   var F = M.frame(180), WALL = -6;                       // the hall's east wall (v)
   function P(u, v, y) { var a = F.at(u, v); return [a[0], y || 0, a[1]]; }
-  var STARE = 30, TURN = 0.8, FADES = 9;                 // seconds: how long to look; the turn to the rocks; after how long at the rocks the line says more
+  var STARE = 30, LOOKING = 6;                           // seconds: how long to look at the water; then at the rocks, before the question (or before the line at the top goes)
+  // the question (guide.js), what it's answered with at the top of the picture, and for how many seconds: that, then that nothing moved
+  var STEP = { name: 'Quick question', ask: 'What did the rocks seem to do?', choices: ['Drift up', 'Drift down', 'Stay still'] };
+  var SAID = { 'Drift up': 'You said the rocks drifted up.', 'Drift down': 'You said the rocks drifted down.', 'Stay still': 'You said the rocks stayed still.' };
+  var TOLD = { said: 1.8, still: 3.2 };
   var SPEED = 0.95;                                      // m/s, everywhere
   var FOAM = { tile: 2.8, cols: 26, rows: 11 };          // metres the painted water covers before it repeats; how many random numbers across it, and down it (fewer: longer tongues)
   var AT = { u0: 23.62, u1: 29.9, top: 8.95, fall: [24.0, 26.4], lip: 7.75, out: 0.95, pool: 0.34 };   // the rock's two ends and height; the fall's two sides, where it leaves the spout and how far out from the wall; the pool's level
@@ -56,15 +63,15 @@
     ring: { at: P(EYE[0], EYE[1]), facing: 90 },
     terms: ['sensory-adaptation'],
     ced: ['1.6.A.2'],
-    placard: {
-      saw: 'You watched the water fall for half a minute. Then the rocks beside it seemed to drift slowly upward, without ever getting anywhere. Nothing on the screen was moving, not even the water.',
-      why: 'Some cells in your brain answer best to things that move down, others to things that move up. When you look at something still, the two sides balance.\n\nWhile you stared at the water, the cells for “down” answered less and less. That’s sensory adaptation: you become less sensitive to something that doesn’t change, here a steady motion. When you looked at the rocks, the cells for “up” were still fresh. They won for a few seconds, so the rocks seemed to rise.\n\nIt’s called the motion aftereffect, or the waterfall illusion. Robert Addams described it in 1834, after watching the Falls of Foyers in Scotland. It isn’t the same as apparent movement, where still pictures shown one after another seem to move. Here nothing changes at all.',
-      tryThis: 'Keep your eyes on the dot the whole time: if they follow the water down, the effect is weaker. Once the rocks seem to rise, press Show lines and pick a stone near one. It seems to move, yet it never gets any closer to the line. Then press Again, but turn to the rocks after only a few seconds. Do they still drift?'
+    card: {
+      start: { text: 'Keep your eyes on the dot for 30 seconds, then answer a quick question.' },
+      why: 'While you watched the water, the brain cells that respond to downward motion began to answer less. That’s **sensory adaptation**: you become less sensitive to something that doesn’t change. The cells for upward motion were still fresh, so still rocks can seem to drift up.',
+      more: 'It’s called the motion aftereffect, or the waterfall illusion. Robert Addams described it in 1834, after watching the Falls of Foyers in Scotland. When you look at something still, the cells for up and the cells for down usually balance. After the water they don’t, for a few seconds.\n\nIt isn’t the same as apparent movement, where still pictures shown one after another seem to move. Here nothing changes at all.\n\nIf the rocks stayed still for you, your eyes may have followed the water down. Try again, and keep them on the dot.',
+      then: { title: 'Now you try', text: 'Go again, then show the lines: do the rocks ever reach one? Or see the rocks after only a few seconds.' }
     },
     water: { at: P((AT.fall[0] + AT.fall[1]) / 2, WALL + 1, 1), on: function () { return pouring; } },
     views: [
-      { id: 'see', label: 'See it', eye: P(EYE[0], EYE[1], EYE[2]), look: P(LOOK.water[0], LOOK.water[1], LOOK.water[2]), fov: 40, hfov: 40 },
-      { id: 'whole', label: 'Step back', eye: P(24.5, 3.6, 2.1), look: P(26.7, -5.6, 4.1), fov: 60, hfov: 46 }
+      { id: 'see', label: 'See it', eye: P(EYE[0], EYE[1], EYE[2]), look: P(LOOK.water[0], LOOK.water[1], LOOK.water[2]), fov: 40, hfov: 40 }
     ],
 
     build: function (ctx) {
@@ -198,63 +205,82 @@
 
       /* ---------- The dot and the lines ---------- */
       function at(q) { return new V3().fromArray(P(q[0], q[1], q[2])); }
-      var A = at(LOOK.water), B = at(LOOK.rocks), from = at(EYE), aimed = A.clone();
+      var A = at(LOOK.water), B = at(LOOK.rocks), from = at(EYE);
       function over(g, c, order) { var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, depthTest: false, depthWrite: false, transparent: true, fog: false, toneMapped: false })); m.renderOrder = order; m.visible = false; return m; }
       var dot = new THREE.Group(), rim = over(new THREE.CircleGeometry(0.05, 32), pal.fallFoam, 21), mid = over(new THREE.CircleGeometry(0.032, 32), pal.fallDot, 22); dot.name = 'waterfall-dot'; dot.add(rim, mid); dot.position.copy(A); dot.lookAt(from); ctx.group.add(dot);
       var bars = [], u; for (u = 26.75; u < 29.4; u += 0.5) bars.push(new THREE.PlaneGeometry(0.014, 3.5).translate(u - 28, 0, 0)); for (var y = -1.75; y <= 1.76; y += 0.5) bars.push(new THREE.PlaneGeometry(2.514, 0.014).translate(0, y, 0));
       var lines = over(THREE.mergeGeometries(bars, false), pal.fallFoam, 20); lines.name = 'waterfall-lines'; lines.rotation.y = -Math.PI / 2; lines.position.copy(at([28, -5.02, 2.55])); ctx.group.add(lines);
 
-      /* ---------- Falling, and the turn to the rocks ---------- */
-      var phase = 'ready', left = STARE, view = '', turnK = 0, pace = 1, since = 0, grid = false, ui = {};   // pace: how fast it falls now, as a share of SPEED
+      /* ---------- The wait, the cut to the rocks and the question ---------- */
+      var phase = 'ready', left = STARE, since = 0, there = false, pace = 1, grid = false, ui = {};   // phase: ready, stare or rocks; there: the view is on the rocks (camera() moves it, the frame after phase changes, and the water falls until then); since: seconds at the rocks; pace: how fast it falls now, as a share of SPEED
+      var asking = false, begun = false, asked = false, told = null, last = '';        // asking: the first time's run is on; begun: its card has been read; told: seconds since the answer; last: the line at the top
       function flow(dt) { uni.drop.value = (uni.drop.value + SPEED * pace * dt) % FOAM.tile; uni.rip.value = (uni.rip.value + 0.35 * pace * dt) % (2 * Math.PI / 15); }
+      function pour() { pace = there || (ctx.reduced() && (phase === 'ready' || (asking && !begun))) ? 0 : 1; pouring = pace > 0; }
       function set(p) {
         phase = p; since = 0;
-        if (p === 'ready') { left = STARE; turnK = 0; grid = false; }
-        if (p === 'rocks' && ctx.reduced()) ctx.cut(function () { turnK = 1; });
-        read();
+        if (p !== 'rocks') { left = STARE; grid = false; }
+        pour(); read();
       }
       function press() { set(phase === 'ready' ? 'stare' : phase === 'stare' ? 'rocks' : 'ready'); }
       function words() {
-        if (view === 'whole') return 'The fall and the rocks, from across the hall.';
-        return phase === 'ready' ? 'Press Start, then keep your eyes on the dot for ' + STARE + ' seconds.' : phase === 'stare' ? 'Keep your eyes on the dot: ' + Math.ceil(left - 1e-6)
-          : since < FADES ? 'Keep looking at the dot. Do the rocks seem to drift up?' : 'It fades after a while. Nothing on the screen is moving.';
+        if (phase === 'ready') return 'Press Start, then keep your eyes on the dot.';
+        if (phase === 'stare') return 'Keep your eyes on the dot: ' + Math.ceil(left - 1e-6);
+        return since < LOOKING ? 'Keep looking at the dot.' : '';
       }
+      // the line at the top: the seconds aren't said to a screen reader one by one
+      function say(t, quiet) { if (t !== last) { last = t; ctx.line(t, quiet); } }
       function read() {
-        if (!ui.read) return;
-        var t = words(), b = phase === 'ready' ? 'Start' : phase === 'stare' ? 'Look at the rocks now' : 'Again', see = view !== 'whole';
-        if (ui.read.textContent !== t) ui.read.textContent = t;
-        if (ui.go.textContent !== b) ui.go.textContent = b;
-        ui.go.hidden = !see; ui.grid.hidden = !see || phase !== 'rocks'; ui.grid.textContent = grid ? 'Hide lines' : 'Show lines';
-        rim.visible = mid.visible = see; lines.visible = see && grid && turnK === 1;
+        if (!ui.go) return;
+        if (told == null && (!asking || begun)) say(words(), phase === 'stare' && left < STARE);
+        ui.go.textContent = phase === 'ready' ? 'Start' : phase === 'stare' ? 'See the rocks' : 'Again';
+        ui.grid.disabled = phase !== 'rocks'; ui.grid.textContent = grid ? 'Hide lines' : 'Show lines';
+        rim.visible = mid.visible = true; lines.visible = grid;
+      }
+      var guide = M.guide({
+        steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
+        done: function (answers) { told = 0; ctx.rest(true); say(SAID[answers[0]]); },
+        say: ctx.announce
+      });
+      function mode(on) { asking = on; ui.guide.hidden = !on; ui.free.hidden = on; ctx.guide(on); if (on) guide.start(); }
+      function ask() {
+        asked = true;
+        ctx.rest(false); guide.start(); ctx.announce(STEP.ask);
+        if (document.activeElement === document.body) ui.guide.querySelector('button').focus({ preventScroll: true });   // (the keyboard was on a button that went away for the wait)
+      }
+      function run(dt) {
+        if (!begun) { begun = true; ctx.rest(true); pour(); read(); }
+        if (phase === 'rocks' && !asked && since >= LOOKING) ask();
+        if (told == null) return;
+        var was = told; told += dt;
+        if (was < TOLD.said && told >= TOLD.said) say('On your screen, nothing moved.');
+        if (told >= TOLD.said + TOLD.still) { told = null; last = ''; mode(false); read(); ctx.finish(); }
       }
       ctx.animate(function (t, dt) { flow(dt); });   // in the hall and while it's open; not under reduced motion (update() runs it then)
 
       return {
         update: function (dt) {
-          if (ctx.reduced() && phase === 'stare') { pace = 1; flow(dt); }
+          if (asking) run(dt);
+          if (ctx.reduced()) flow(dt);
           if (phase === 'stare') { left -= dt; if (left <= 0) { left = 0; set('rocks'); } else read(); }
-          if (phase === 'rocks') {
-            var was = since; since += dt;
-            if (turnK < 1 && !ctx.reduced()) { turnK = Math.min(1, turnK + dt / TURN); if (turnK === 1) read(); }
-            if (was < FADES && since >= FADES || lines.visible !== (grid && turnK === 1)) read();
-          }
-          pace = ctx.reduced() ? (phase === 'stare' ? 1 : 0) : phase === 'rocks' ? 1 - ease(turnK) : 1;
-          pouring = pace > 0;
-          aimed.lerpVectors(A, B, ease(turnK));
+          else if (phase === 'rocks') { var was = since; since += dt; if (was < LOOKING && since >= LOOKING) read(); }
+          pour();
         },
-        view: function (id) { view = id; set('ready'); },
-        camera: function (id, out) { if (id !== 'see') return; out.look.copy(aimed); dot.position.copy(aimed); dot.lookAt(from); },   // (moved together, so the dot never leaves the middle)
+        view: function () { set(asking ? 'stare' : 'ready'); },
+        camera: function (id, out) { there = phase === 'rocks'; var q = there ? B : A; out.look.copy(q); dot.position.copy(q); dot.lookAt(from); },   // (moved together, so the dot never leaves the middle)
         controls: function (el) {
-          function button(cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.addEventListener('click', fn); el.appendChild(b); return b; }
+          function button(cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.addEventListener('click', fn); return b; }
           ui.go = button('btn', press); ui.grid = button('btn alt', function () { grid = !grid; read(); });
-          ui.read = document.createElement('span'); ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status'); el.appendChild(ui.read);
-          read();
+          ui.free = document.createElement('div'); ui.free.className = 'view-free few'; ui.free.appendChild(ui.go); ui.free.appendChild(ui.grid);
+          ui.guide = guide.el;
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          begun = asked = false; told = null; last = '';
+          mode(!ctx.guided());
         },
-        key: function (code) { if (code === 'Space' && view !== 'whole') { press(); return true; } return false; },
-        leave: function () { ui = {}; view = ''; set('ready'); rim.visible = mid.visible = lines.visible = false; aimed.copy(A); dot.position.copy(A); pace = ctx.reduced() ? 0 : 1; pouring = pace > 0; },
+        key: function (code) { if (code === 'Space' && !asking) { press(); return true; } return false; },
+        leave: function () { ui = {}; asking = begun = asked = false; told = null; last = ''; there = false; set('ready'); rim.visible = mid.visible = lines.visible = false; dot.position.copy(A); },
         // for scripted checks: its state; wait(s) sets how many seconds are left
         wait: function (s) { if (phase === 'stare') { left = s; read(); } },
-        debug: function () { return { phase: phase, left: left, view: view, turn: turnK, pace: pace, drop: uni.drop.value, since: since, grid: grid, lines: lines.visible, dot: rim.visible, at: dot.position.toArray(), stare: STARE, SPEED: SPEED, TURN: TURN, FADES: FADES, tile: FOAM.tile, AT: AT, LOOK: LOOK }; }
+        debug: function () { return { phase: phase, left: left, pace: pace, drop: uni.drop.value, since: since, grid: grid, lines: lines.visible, dot: rim.visible, asking: asking, asked: asked, told: told, at: dot.position.toArray(), stare: STARE, SPEED: SPEED, LOOKING: LOOKING, TOLD: TOLD, tile: FOAM.tile, AT: AT, LOOK: LOOK }; }
       };
     }
   });
