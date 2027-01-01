@@ -108,19 +108,24 @@
     }
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); if (alpha != null) c.globalAlpha *= alpha; c.drawImage(lay.cv, 0, 0); c.restore();
   }
-  // Stain's other cells, out of focus behind the slide. Blurred with the canvas filter where the
-  // browser has one; where it doesn't (Safari), drawn small and stretched back up, which blurs too.
+  // Stain's other cells, out of focus behind the slide. Drawn sharp on a canvas of their own, then
+  // blurred once with the canvas filter where the browser has one (a blur per stroke takes seconds
+  // without a graphics chip); where it doesn't (Safari), drawn small and stretched back up, which
+  // blurs too.
   function back(c, L, G) {
-    [[640, 90, .62, 2.6, .2], [90, 470, .5, -.5, .15], [820, 560, .7, 3.4, .16]].forEach(function (b) {
-      const x = b[0] * G.W / 1000, y = b[1] * G.H / 620;
-      const put = function (t) { t.translate(x, y); t.rotate(b[3]); t.scale(b[2], b[2]); t.translate(-SOMA.x, -SOMA.y); parts(t, FULL, () => L.back, L, true); };
+    const CELLS = [[640, 90, .62, 2.6, .2], [90, 470, .5, -.5, .15], [820, 560, .7, 3.4, .16]];
+    const put = function (t, b) { t.translate(b[0] * G.W / 1000, b[1] * G.H / 620); t.rotate(b[3]); t.scale(b[2], b[2]); t.translate(-SOMA.x, -SOMA.y); parts(t, FULL, () => L.back, L, true); };
+    if ('filter' in c) {
+      const flat = document.createElement('canvas'), t = flat.getContext('2d'); flat.width = c.canvas.width; flat.height = c.canvas.height;
+      CELLS.forEach(function (b) { t.save(); t.setTransform(c.getTransform()); t.globalAlpha = b[4]; put(t, b); t.restore(); });
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.filter = 'blur(7px)'; c.drawImage(flat, 0, 0); c.restore();
+      return;
+    }
+    CELLS.forEach(function (b) {
       c.save(); c.globalAlpha = b[4];
-      if ('filter' in c) { c.filter = 'blur(7px)'; put(c); }
-      else {
-        const s = 1 / 6, small = document.createElement('canvas'); small.width = Math.ceil(G.W * s); small.height = Math.ceil(G.H * s);
-        const t = small.getContext('2d'); t.scale(s, s); put(t);
-        c.imageSmoothingEnabled = true; c.drawImage(small, 0, 0, G.W, G.H);
-      }
+      const s = 1 / 6, small = document.createElement('canvas'); small.width = Math.ceil(G.W * s); small.height = Math.ceil(G.H * s);
+      const t = small.getContext('2d'); t.scale(s, s); put(t, b);
+      c.imageSmoothingEnabled = true; c.drawImage(small, 0, 0, G.W, G.H);
       c.restore();
     });
   }
