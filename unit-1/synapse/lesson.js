@@ -52,12 +52,12 @@
   // 3-4: which drug is it? Each question's picture is its drug at work.
   const DRUGS = [
     { q: 'What is the most specific name for the drug in this synapse?', add: 'antagonist', choices: [
-      { t: 'An agonist', fb: 'An agonist would act like the neurotransmitter. Here, the charge stays at rest.' },
-      { t: 'An antagonist', ok: true, fb: 'Correct. The drug blocks the receptor sites, so the message has no effect.' },
+      { t: 'An agonist', fb: 'An agonist would act like the neurotransmitter. Here, the charge moves only a little.' },
+      { t: 'An antagonist', ok: true, fb: 'Correct. The drug blocks most of the receptor sites, so the message has little effect.' },
       { t: 'A reuptake inhibitor', fb: 'Look at where the drug sits. The channels for reuptake are open.' }] },
     { q: 'What about this one?', add: 'inhibitor', choices: [
       { t: 'An agonist', fb: 'This drug does make the neurotransmitter’s effect stronger, but a more specific name says how. Look at where the drug sits.' },
-      { t: 'An antagonist', fb: 'An antagonist blocks the receptor sites. Here, neurotransmitters can still bind to them.' },
+      { t: 'An antagonist', fb: 'An antagonist blocks receptor sites. Here, they are all open.' },
       { t: 'A reuptake inhibitor', ok: true, fb: 'Correct. The drug blocks the channels, so the neurotransmitters stay in the synapse.' }] },
     { q: 'And this last one?', add: 'agonist', choices: [
       { t: 'An agonist', ok: true, fb: 'Correct. The drug acts like the neurotransmitter at the receptor sites.' },
@@ -91,8 +91,8 @@
       { t: 'An agonist', fb: 'It does increase serotonin’s effect, but a more specific name says how. This medicine affects reuptake.' },
       { t: 'An antagonist', fb: 'An antagonist blocks the receptor sites. This medicine affects reuptake.' },
       { t: 'A reuptake inhibitor', ok: true, fb: 'Correct. It blocks reuptake, so more serotonin stays in the synapse.' }] },
-    { q: 'A drug attaches to the receptor sites and keeps an excitatory neurotransmitter from binding. What is the result?', pic: 'ant', review: '3-2', choices: [
-      { t: 'The next neuron is more likely to fire', fb: 'The neurotransmitter can’t deliver its message, so it can’t encourage firing.' },
+    { q: 'A drug attaches to most of the receptor sites, so an excitatory neurotransmitter can’t bind there. What is the result?', pic: 'ant', review: '3-2', choices: [
+      { t: 'The next neuron is more likely to fire', fb: 'With most of the sites blocked, little of the message gets through.' },
       { t: 'The message has little or no effect', ok: true, fb: 'Correct. The drug is an antagonist. It blocks the message.' },
       { t: 'Reuptake stops', fb: 'Reuptake happens at the sending neuron. This drug is at the receptor sites.' }] },
     { q: 'Marcus steps on a sharp shell, and his foot jerks up before he feels any pain. Why does he move first?', pic: 'arc', review: '4-2', choices: [
@@ -160,7 +160,7 @@
       note: '<b>Agonist:</b> a drug that acts like a neurotransmitter or increases its effect' },
     { id: '3-2', chapter: 3, title: 'Antagonists', scene: 'antagonist', lines: [
       { t: 'This drug fits the receptor sites too, but it does not act like the neurotransmitter. It only blocks the way.', wait: true, pause: 300 },
-      { t: 'The neurotransmitters can’t bind, so the charge does not change.', wait: true, pause: 300 },
+      { t: 'Most of the neurotransmitters can’t bind, so the charge moves only a little. It stays far below the threshold.', wait: true, pause: 300 },
       'A drug like this is called an antagonist. Antagonists discourage neural firing.',
       'Naloxone, also called Narcan, is an antagonist. It blocks the receptor sites that opioids act on, so it can reverse an opioid overdose.'],
       note: '<b>Antagonist:</b> a drug that blocks a neurotransmitter or reduces its effect' },
@@ -377,7 +377,7 @@
       if (v.pairA > 0) SY.drawPair(c, K, { a: v.pairA, msg: v.msg == null ? -1 : v.msg, box: v.box || 0, z: v.z || 0, names: v.names || 0 });
       const still = instant(), tau = v.tau || 0;
       SY.drawSyn(c, K, { a: v.synA == null ? 1 : v.synA, type: pic.type, add: pic.add, site: pic.site, tau: still ? SY.stepped(tau, setup()) : tau, still: still,
-        drug: v.drug, track: v.track || 0, cap: v.cap == null ? 1 : v.cap, peak: { lv: .6, a: v.peak || 0 }, broken: v.broken || 0, drugName: pic.drugName,
+        drug: v.drug, track: v.track || 0, cap: v.cap == null ? 1 : v.cap, look: v.look || 0, peak: { lv: .6, a: v.peak || 0 }, broken: v.broken || 0, drugName: pic.drugName,
         lab: { syn: v.lSyn || 0, ves: v.lVes || 0, nt: v.lNt || 0, rec: v.lRec || 0, re: v.lRe || 0, drug: v.lDrug || 0, off: v.lOff || 0 } });
     }
     // The run goes on from where it is to tau = to, at speed (1: a second of the run each second)
@@ -586,14 +586,15 @@
         legend: LG.plain,
         enter: function () { this.set(QUIZ[0]); },
         set: function (Q) {
+          const me = this;
           this.kind = Q.pic; pic.type = Q.pic === 'inh' ? 'inh' : 'exc';
-          if (Q.pic === 'inh') Object.assign(v, { track: 1, tau: HOLD[''], cap: 0 });
+          if (Q.pic === 'inh') { Object.assign(v, { track: 1, tau: HOLD[''], cap: 0 }); after(500, function () { if (me.kind === 'inh') tw('look', 1, 800); }); }     // a box draws around the charge the question is about
           if (Q.pic === 'reup') v.tau = 7.2;
           if (Q.pic === 'rei') { pic.add = 'inhibitor'; Object.assign(v, { drug: 1, tau: HOLD.inhibitor }); }
           if (Q.pic === 'ant') { pic.add = 'antagonist'; Object.assign(v, { drug: 1, tau: 3.6 }); }
           if (Q.pic === 'arc') Object.assign(v, { lift: 1, flex: 1 });
-          // Where the legend would name the answer, it doesn't: the squares are just neurotransmitters, and the channels aren't in it
-          legend({ gap: LG.plain, inh: ['msg', 'any2', 'rec', 'thr'], reup: ['msg', 'any', 'rec'], rei: drugLG('inhibitor', false), ant: drugLG('antagonist', false), arc: [] }[Q.pic]);
+          // Where the legend would name the answer, it doesn't: the squares are just neurotransmitters, and the channels just channels
+          legend({ gap: LG.plain, inh: ['msg', 'any2', 'rec', 'thr'], reup: ['msg', 'any', 'rec', 'chan2'], rei: ['any', 'rec', 'chan2', 'drug-inhibitor'], ant: drugLG('antagonist', false), arc: [] }[Q.pic]);
         },
         draw: function (c, K) { (this.kind === 'arc' ? drawReflex : drawClose)(c, K); },
         cue: function () {},
