@@ -1,40 +1,37 @@
 /* Exhibit: Spot the change (change blindness), a pedestal exhibit in the Attention gallery's right
    (north-east) nook. Registers with APPSYCH_MUSEUM (format: registry.js, EXHIBIT).
    In its own space: a cabinet of curiosities, COLS × ROWS shelves of books, jars, a globe and so
-   on, in front of a plain wall. Press Start and the cabinet goes gray for a moment about once a
-   second; each time it comes back, one thing in it has changed, then changed back (the flicker
+   on, in front of a plain wall. Once its card has been read the cabinet goes gray for a moment, over and over;
+   each time it comes back, one thing in it has changed, then changed back (the flicker
    task, Rensink and others, 1997). Tap the thing that changes. There are five changes, one at
-   a time (ROUNDS: something comes and goes, a colour, a place, a size, and a large piece of the
-   background), each counted in swaps. Show me, or a right tap, draws a box round it; Remove the
-   gap then swaps the two pictures with nothing between them, and the change is plain at once.
-   Side by side shows the two pictures at rest, the change boxed in both.
+   a time (ROUNDS: a large piece of the background, something comes and goes, a place, a size, and a colour),
+   each counted in swaps. Show me, or a right tap, draws a box round it, and the line says how many swaps it took. The first one
+   found is left alone for SEEN seconds, with no controls, and then its card says why. From then on Remove the
+   gap swaps the two pictures with nothing between them, and the change is plain at once; and there are the next changes and Speed.
    How it works:
    - The gap is the point. A change makes a small flicker where it happens, and that flicker
      calls your attention to it; the gray gap makes everything flicker at once, so the change
      has to be found by looking at one thing after another. Remove the gap is the proof.
-   - It is slow (well under three flashes a second): a picture stays SHOW seconds and the gap is a quick fade to gray and
-     back (GAP), about three swaps in four seconds. The gray is close to the cabinet's own average brightness
+   - It is slow (well under three flashes a second): at the speed it opens with there are about three swaps in four seconds, each a quick
+     fade to gray and back (GAP). Speed changes how long a picture stays, never the gap; at its fastest (SPEED.max) a point goes
+     gray or comes back fewer than three times a second. The gray is close to the cabinet's own average brightness
      (--art-change-gap), so the gap is a soft blink, not a flash.
    - Only the cabinet goes gray (a shutter in front of it): the wall and the floor stay.
-   - It always waits for Start. Under reduced motion nothing swaps by itself: a Swap button
-     does one swap, through the gap as a cut (and the box and the marks appear at once).
+   - Nothing swaps until the card has been read. Under reduced motion nothing swaps by itself: a Swap button
+     does one swap, through the gap as a cut (and the box and the marks appear at once), and there is no Speed.
    - Everything is one mesh in vertex colours (cabinet()), but each change's two versions,
      which are small meshes of their own switched on and off, so both pictures are exactly the same everywhere else.
    - What can be tapped is one unseen sheet over the cabinet (pieces): a tap within PAD of the
-     change's box is right. By keyboard: Tab to the cabinet, the arrow keys move a frame from
+     change's box is right; any other gets an ×. By keyboard: Tab to the cabinet, the arrow keys move a frame from
      shelf to shelf, Enter chooses it (right if the change is on that shelf).
-   - Both views frame the cabinet from the stage's own size (the camera hook: frame()), so it
-     is as large as fits above the view bar on any screen; Side by side stacks the two on a
-     tall stage. The lens is long and far off (FOV, about 60 m), so there's next to no
-     perspective: with an ordinary lens the two cabinets side by side would each be seen from an angle, and every shelf would
-     differ between them. What's left of that angle (3°, a few pixels of each upright's side) is taken out by leaning each
-     cabinet's depth toward the camera (place(): a shear), so both are the picture See it shows. The floor is a band of the
-     wall's own plane (seen from so far and so low, a real floor is a hairline).
-   States: phase ready → look (searching) → found (by a tap or shown), then the next change;
-   after the last, Start over. Leaving stops the swapping and keeps where you were.
+   - The view is framed from the stage's own size (the camera hook: frame()), so the cabinet
+     is as large as fits between the line at the top and the controls on any screen. The lens is long and far off (FOV, about 60 m), so there's next to no
+     perspective. The floor is a band of the wall's own plane (seen from so far and so low, a real floor is a hairline).
+   States: phase look (searching) → found (by a tap or shown), then the next change;
+   after the last, Start over. Leaving keeps which change is next; left before the first has been explained, it begins with that one again.
    Colours: --art-change-* (style.css). Where to change what: the shelves' contents and the
-   five changes, cabinet(); how fast, SHOW and GAP; how near a tap must be, PAD; the wording of
-   each change, the `what` of its round. */
+   five changes, cabinet(); how fast, PERIOD, GAP and SPEED; how near a tap must be, PAD; the wording of
+   each change, for a screen reader, the `what` of its round. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -46,10 +43,12 @@
   CAB.w = COLS * CAB.cw + (COLS + 1) * CAB.t;
   CAB.h = CAB.base + ROWS * CAB.ch + (ROWS + 1) * CAB.t;
   CAB.top = CAB.h + CAB.crown;
-  var SHOW = 1.1, GAP = { fade: 0.08, hold: 0.16 };   // seconds a picture stays; the gap: its fade each way, and how long it is fully gray
+  var PERIOD = 1.42, GAP = { fade: 0.08, hold: 0.16 };   // seconds from one swap to the next, at speed 1; the gap in it: its fade each way, and how long it is fully gray
+  var SPEED = { min: 0.5, max: 2, step: 0.25 };          // how many times as fast: at most one swap in 0.71 s, which is two changes at any point (to gray, and back)
+  var SEEN = 3;                                          // seconds the first change found is left alone in its box
   var PAD = 0.3;                                      // a tap this far outside the change's box still counts
-  var FOV = 5, DEEP = 10;                             // the views' lens: long, from far off (below), with its planes kept near the cabinet (EXHIBIT views, deep)
-  var MARGIN = 0.3, BETWEEN = 0.8;                    // the room left round the cabinet, and between the two side by side
+  var FOV = 5, DEEP = 10;                             // the view's lens: long, from far off (below), with its planes kept near the cabinet (EXHIBIT views, deep)
+  var MARGIN = { side: 0.3, end: 0.1 }, TOP = { wide: 56, tall: 112 };   // the room left beside the cabinet, and over and under it; px at the top of the stage for Back and the line (two rows under 1100 px)
   var MISS = 0.7, GROW = 0.3;                         // seconds a wrong tap's mark stays, and the box takes to draw in
 
   function cellX(c) { return -CAB.w / 2 + CAB.t + c * (CAB.cw + CAB.t); }       // a shelf's left inside edge
@@ -175,16 +174,16 @@
     function made(fn) { var l = []; fn(l); return merged(l); }
     var JX = cellX(2) + 0.92, GX = [cellX(1) + 0.29, cellX(1) + 0.53], BX = cellX(2) + 0.62, BH = [0.62, 0.4];
     var rounds = [
+      { what: 'the whole back of the middle shelf turns lighter and darker', cells: [[0, 1], [1, 1], [2, 1], [3, 1]], box: [-CAB.w / 2 + CAB.t, y1, CAB.w / 2 - CAB.t, y1 + CAB.ch],
+        a: made(function (l) { back(l, 1, P.changeBack); }), b: made(function (l) { back(l, 1, P.changeBackB); }) },
       { what: 'the blue jar on the bottom shelf comes and goes', cells: [[2, 0]], box: [JX - 0.19, y0, JX + 0.19, y0 + 0.46],
         a: made(function (l) { jar(l, JX, y0, P.changeBlue, 1); }), b: null },
-      { what: 'a book on the middle shelf turns from red to green', cells: [[1, 1]], box: [BOOK.x, y1, BOOK.x + BOOK.w, y1 + BOOK.h],
-        a: made(function (l) { book(l, BOOK.x, y1, BOOK.w, BOOK.h, P.changeRed); }), b: made(function (l) { book(l, BOOK.x, y1, BOOK.w, BOOK.h, P.changeGreen); }) },
       { what: 'the globe on the top shelf slides from side to side', cells: [[1, 2]], box: [GX[0] - 0.23, y2, GX[1] + 0.23, y2 + 0.6],
         a: made(function (l) { globe(l, GX[0], y2); }), b: made(function (l) { globe(l, GX[1], y2); }) },
       { what: 'the purple bottle on the middle shelf grows and shrinks', cells: [[2, 1]], box: [BX - 0.1, y1, BX + 0.1, y1 + BH[0]],
         a: made(function (l) { bottle(l, BX, y1, P.changePlum, BH[0]); }), b: made(function (l) { bottle(l, BX, y1, P.changePlum, BH[1]); }) },
-      { what: 'the whole back of the middle shelf turns lighter and darker', cells: [[0, 1], [1, 1], [2, 1], [3, 1]], box: [-CAB.w / 2 + CAB.t, y1, CAB.w / 2 - CAB.t, y1 + CAB.ch],
-        a: made(function (l) { back(l, 1, P.changeBack); }), b: made(function (l) { back(l, 1, P.changeBackB); }) }
+      { what: 'a book on the middle shelf turns from red to green', cells: [[1, 1]], box: [BOOK.x, y1, BOOK.x + BOOK.w, y1 + BOOK.h],
+        a: made(function (l) { book(l, BOOK.x, y1, BOOK.w, BOOK.h, P.changeRed); }), b: made(function (l) { book(l, BOOK.x, y1, BOOK.w, BOOK.h, P.changeGreen); }) }
     ];
     return { base: merged(base), rounds: rounds };
   }
@@ -208,16 +207,16 @@
     slot: { bay: 1, side: 'right' },
     terms: ['change-blindness', 'selective-attention'],
     ced: ['2.1.A.5.ii'],
-    hint: { pieces: false, keys: 'Click the thing that changes, or Tab to the cabinet, move the frame with the arrow keys and press Enter. Space starts and pauses.', touch: 'Tap the thing that changes.' },
-    placard: {
-      saw: 'A cabinet of books, jars and curiosities that went gray for a moment about once a second. Each time it came back, one thing was different, then the same again, over and over. Finding it probably took many swaps, even when the change was as big as the whole back of a shelf. With the gap taken out, each change was plain at once.',
-      why: 'This is change blindness: failing to notice that something in front of you has changed. You feel as if you see the whole cabinet in detail, but you take in only the few things you are attending to at any moment. The rest is a rough sketch, and a rough sketch can’t tell you that a jar is missing.\n\nUsually a change gives itself away. It makes a small flicker in one place, and that flicker pulls your attention straight to it. The gray gap makes everything flicker at once, so nothing points to the change. All that is left is selective attention: checking one thing at a time, and remembering what it looked like a second ago.\n\nReal life has gaps of its own. A blink, a glance away, a cut in a film or a car passing in front of you can each hide a change in the same way.',
-      tryThis: 'Find a change, then press Remove the gap and watch the same swap with nothing in between. Then open Side by side: with both pictures at rest, how long would you need to find the change without the box? Try it on someone else and count the swaps they need.'
+    card: {
+      start: { text: 'One thing in this cabinet keeps changing. Pick it when you find it.', keys: 'Click it, or Tab to the cabinet, move the frame with the arrow keys and press Enter.', touch: 'Tap it.' },
+      why: 'The gray gap hides the flicker that usually gives a change away. Without it, you have to check one thing at a time and remember how it looked. Failing to notice a change right in front of you is **change blindness**.',
+      more: 'You feel as if you see the whole cabinet in detail, but you take in only what you attend to (**selective attention**). Real life has gaps too: a blink, a glance away or a cut in a film can each hide a change.',
+      tip: 'Find what keeps changing',
+      then: { title: 'Remove the gap', text: 'Watch the same change with nothing in between, and it’s plain at once. Then try the next one. Speed sets how fast it swaps.' }
     },
     views: [
-      // (frame() sets each view's eye and look from the stage's size; these are its answers on a laptop)
-      { id: 'see', label: 'See it', eye: [0, CAB.top / 2, 59], look: [0, CAB.top / 2, 0], fov: FOV, deep: DEEP },
-      { id: 'both', label: 'Side by side', eye: [(CAB.w + BETWEEN) / 2, CAB.top / 2, 62], look: [(CAB.w + BETWEEN) / 2, CAB.top / 2, 0], fov: FOV, deep: DEEP }
+      // (frame() sets its eye and look from the stage's size; these are its answers on a laptop)
+      { id: 'see', label: 'See it', eye: [0, CAB.top / 2, 59], look: [0, CAB.top / 2, 0], fov: FOV, deep: DEEP }
     ],
 
     // the small model: the cabinet itself, an eighth of its size, one mesh lit by the hall
@@ -241,22 +240,17 @@
       floor.position.set(0, -15, 0);
       sc.add(wall, floor);
 
-      /* ---------- Two cabinets: the one you watch, and a second for Side by side ---------- */
+      /* ---------- The cabinet ---------- */
       var C = cabinet(THREE, pal), N = C.rounds.length, wood = new THREE.MeshLambertMaterial({ vertexColors: true });
-      function stand(name) {
-        var g = new THREE.Group(), items = C.rounds.map(function (r) {
-          var a = r.a ? new THREE.Mesh(r.a, wood) : null, b = r.b ? new THREE.Mesh(r.b, wood) : null;
-          if (a) g.add(a); if (b) g.add(b);
-          return { a: a, b: b };
-        });
-        g.add(new THREE.Mesh(C.base, wood));
-        g.name = name; g.matrixAutoUpdate = false; sc.add(g);
-        return { g: g, items: items };
-      }
-      var main = stand('change-cabinet'), copy = stand('change-cabinet-after');
-      function dress(s, version) {   // version of the round's change: 0 as it is, 1 changed; the other rounds' as they are
-        s.items.forEach(function (it, i) { var ch = i === round && version === 1; if (it.a) it.a.visible = !ch; if (it.b) it.b.visible = ch; });
-      }
+      var main = new THREE.Group(), items = C.rounds.map(function (r) {
+        var a = r.a ? new THREE.Mesh(r.a, wood) : null, b = r.b ? new THREE.Mesh(r.b, wood) : null;
+        if (a) main.add(a); if (b) main.add(b);
+        return { a: a, b: b };
+      });
+      main.add(new THREE.Mesh(C.base, wood));
+      main.name = 'change-cabinet'; sc.add(main);
+      // the change that's on: its version ver; the other rounds' as they are
+      function dress() { items.forEach(function (it, i) { var ch = i === round && ver === 1; if (it.a) it.a.visible = !ch; if (it.b) it.b.visible = ch; }); }
       // the shutter (the gray gap), the box round a change, the keyboard's frame and a wrong tap's mark: flat, over everything
       var ZF = CAB.depth + 0.1;
       var SHUT = [-CAB.w / 2 - 0.15, -0.02, CAB.w / 2 + 0.15, CAB.top + 0.04];   // what the gap covers: the cabinet and a finger's width round it
@@ -264,7 +258,7 @@
       shutter.position.set(0, (SHUT[1] + SHUT[3]) / 2, ZF); shutter.renderOrder = 5; shutter.visible = false; shutter.name = 'change-shutter';
       var lineMat = flat({ color: pal.ring }), markMat = flat({ color: pal.changeMiss });
       function lineMesh(order) { var m = new THREE.Mesh(new THREE.BufferGeometry(), lineMat); m.position.z = ZF + 0.01; m.renderOrder = order; m.visible = false; return m; }
-      var boxA = lineMesh(6), boxB = lineMesh(6), cursor = lineMesh(7);
+      var boxed = lineMesh(6), cursor = lineMesh(7);
       var mark = new THREE.Mesh((function () {   // an ×
         var a = new THREE.PlaneGeometry(0.34, 0.05), b = new THREE.PlaneGeometry(0.34, 0.05); a.rotateZ(Math.PI / 4); b.rotateZ(-Math.PI / 4);
         return THREE.mergeGeometries([a, b], false);
@@ -272,55 +266,50 @@
       mark.position.z = ZF + 0.02; mark.renderOrder = 8; mark.visible = false; mark.name = 'change-miss';
       var sheet = new THREE.Mesh(new THREE.PlaneGeometry(CAB.w, CAB.top), new THREE.MeshBasicMaterial({ visible: false }));
       sheet.position.set(0, CAB.top / 2, CAB.depth); sheet.name = 'change-sheet';
-      sc.add(shutter, cursor, mark, sheet); main.g.add(boxA); copy.g.add(boxB);
+      sc.add(shutter, cursor, mark, sheet, boxed);
 
       /* ---------- The state ---------- */
-      var round = 0, phase = 'ready', how = null, running = false, gap = true, ver = 0, stage = 'show', clock = 0, shut = 0;
-      var swaps = 0, found = 0, view = 'see', layout = 'wide', cell = null, missT = 0, grow = 1, note = '', hand = false, ui = {};
-      function setShut(k) { shut = k; shutter.material.opacity = k; shutter.visible = k > 0 && view === 'see'; }
-      function boxes() {
-        var r = C.rounds[round], g = outline(THREE, r.box, 0.045);
-        boxA.geometry.dispose(); boxA.geometry = g; boxB.geometry = g;
-      }
+      var round = 0, phase = 'look', how = null, running = false, gap = true, ver = 0, stage = 'show', clock = 0, shut = 0, speed = 1;
+      var swaps = 0, cell = null, missT = 0, grow = 1, hand = false, seen = null, ui = {};   // seen: seconds the first change found has been left alone
+      function stay() { return PERIOD / speed - 2 * GAP.fade - GAP.hold; }   // seconds a picture stays
+      function setShut(k) { shut = k; shutter.material.opacity = k; shutter.visible = k > 0; }
       function show() {   // what's drawn, from the state
-        var both = view === 'both';
-        copy.g.visible = both;
-        dress(main, both ? 0 : ver); dress(copy, 1);
-        boxA.visible = phase === 'found' || both; boxB.visible = both;
-        var k = both ? 1 : grow, r = C.rounds[round].box, cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, s = 1 + 0.25 * (1 - k);
-        boxA.scale.set(s, s, 1); boxA.position.x = cx * (1 - s); boxA.position.y = cy * (1 - s); lineMat.opacity = 1;
-        shutter.visible = shut > 0 && !both;
-        floor.visible = !(both && layout === 'tall');   // stacked, the second cabinet hangs below the first, where the floor would be
-        cursor.visible = !!cell && !both && phase === 'look';
-        mark.visible = missT > 0 && !both;
+        var r = C.rounds[round].box, cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, s = 1 + 0.25 * (1 - grow);
+        dress();
+        boxed.visible = phase === 'found'; boxed.scale.set(s, s, 1); boxed.position.x = cx * (1 - s); boxed.position.y = cy * (1 - s);
+        cursor.visible = !!cell && phase === 'look';
+        mark.visible = missT > 0;
       }
       function flip() { ver = 1 - ver; }
       function rest() { stage = 'show'; clock = 0; hand = false; setShut(0); }
       function begin(r) {   // start looking for change r
-        round = r; phase = 'look'; how = null; swaps = 0; ver = 0; gap = true; note = ''; missT = 0; grow = 1;
-        rest(); running = !sctx.reduced(); boxes(); show(); draw();
+        round = r; phase = 'look'; how = null; swaps = 0; ver = 0; gap = true; missT = 0; grow = 1; seen = null;
+        boxed.geometry.dispose(); boxed.geometry = outline(THREE, C.rounds[r].box, 0.045);
+        rest(); running = !sctx.reduced(); show(); sync();
       }
       function reveal(by) {
         if (phase !== 'look') return;
-        phase = 'found'; how = by; note = ''; missT = 0; grow = sctx.reduced() ? 1 : 0;
-        if (by === 'tap') found++;
-        running = !sctx.reduced() && view === 'see';
-        show(); draw();
+        phase = 'found'; how = by; missT = 0; grow = sctx.reduced() ? 1 : 0;
+        running = !sctx.reduced();
+        if (!sctx.guided()) { sctx.rest(true); seen = 0; }   // the first one: left alone, then explained
+        sctx.line(by === 'tap' ? 'You found it after ' + swaps + (swaps === 1 ? ' swap.' : ' swaps.') : 'Here it is.');
+        sctx.announce(C.rounds[round].what.charAt(0).toUpperCase() + C.rounds[round].what.slice(1) + '.');
+        show(); sync();
       }
       function swapOnce() {   // by hand (reduced motion): one swap, the gap a cut
         if (stage !== 'show') return;
         if (gap) { stage = 'hold'; clock = 0; hand = true; setShut(1); flip(); } else { flip(); swaps++; }
-        show(); draw();
+        show();
       }
       // a tap at (x, y) on the cabinet's face, or a shelf chosen by keyboard
       function choose(x, y, byCell) {
-        if (phase !== 'look' || view !== 'see') return;
+        if (phase !== 'look') return;
         var r = C.rounds[round], b = r.box, ok;
         if (byCell) ok = r.cells.some(function (c) { return c[0] === byCell[0] && c[1] === byCell[1]; });
         else ok = x >= b[0] - PAD && x <= b[2] + PAD && y >= b[1] - PAD && y <= b[3] + PAD;
         if (ok) { reveal('tap'); return; }
-        note = 'Not there. '; missT = MISS; mark.position.x = x; mark.position.y = y; markMat.opacity = 1;
-        show(); draw();
+        sctx.announce('Not there.'); missT = MISS; mark.position.x = x; mark.position.y = y; markMat.opacity = 1;
+        show();
       }
       function setCell(c) {
         cell = c;
@@ -328,124 +317,98 @@
         show();
       }
 
-      /* ---------- Its controls: a line of words and the buttons for the state it's in ---------- */
+      /* ---------- Its controls ---------- */
       function button(text, cls, fn) {
         var b = document.createElement('button');
         b.type = 'button'; b.textContent = text; b.className = cls;
         b.addEventListener('click', fn);
         return b;
       }
-      function lineText() {
-        var n = 'Change ' + (round + 1) + ' of ' + N + '. ';
-        if (view === 'both') return (layout === 'tall' ? 'Top: before. Bottom: after.' : 'Left: before. Right: after.') + ' The box marks what changes.';
-        if (phase === 'ready') return 'One thing in this cabinet changes each time it comes back. Tap it when you find it.';
-        if (phase === 'look') return n + note + 'Swaps: ' + swaps + '.' + (running || sctx.reduced() ? '' : ' Paused.');
-        var s = (how === 'tap' ? 'Found after ' + swaps + (swaps === 1 ? ' swap: ' : ' swaps: ') : 'Here it is: ') + C.rounds[round].what + '.';
-        return n + s + (round === N - 1 ? ' You found ' + found + ' of ' + N + ' yourself.' : '');
+      function toggle() { running = !running; if (!running) rest(); show(); sync(); }
+      function onward() { if (phase === 'look') reveal('shown'); else { begin((round + 1) % N); sctx.line('Change ' + (round + 1) + ' of ' + N + ': find it'); } }
+      function sync() {   // a button's words and whether it can be used; the gap's and Speed come once the first change has been explained
+        if (!ui.on) return;
+        var all = sctx.guided();
+        if (ui.play) M.controls.playing(ui.play, running);
+        ui.on.textContent = phase === 'look' ? 'Show me' : round < N - 1 || !all ? 'Next change' : 'Start over';
+        ui.gap.textContent = gap ? 'Remove the gap' : 'Add the gap'; ui.gap.disabled = phase === 'look'; ui.gap.hidden = !all;
+        if (ui.speed) ui.speed.hidden = !all;
       }
-      function draw() {   // the whole row again (when the state changes); a count alone goes through read()
-        var el = ui.el;
-        if (!el) return;
-        el.textContent = '';
-        ui.line = document.createElement('span');
-        ui.line.className = 'view-read'; ui.line.setAttribute('role', 'status'); ui.line.textContent = ui.said = lineText();
-        var kids = [ui.line], still = sctx.reduced();
-        if (view === 'both') { /* the line is all */ }
-        else if (phase === 'ready') kids.push(button('Start', 'btn', function () { begin(0); }));
-        else if (phase === 'look') {
-          kids.push(still ? button('Swap', 'btn', swapOnce) : M.controls.play(running, 'Go', toggle), button('Show me', 'btn alt', function () { reveal('shown'); }));
-        } else {
-          kids.push(round < N - 1 ? button('Next change', 'btn', function () { begin(round + 1); }) : button('Start over', 'btn', function () { found = 0; begin(0); }));
-          kids.push(button(gap ? 'Remove the gap' : 'Add the gap', 'btn alt', function () { gap = !gap; if (stage !== 'show') rest(); show(); draw(); }));
-          if (still) kids.push(button('Swap', 'btn alt', swapOnce));
-        }
-        kids.forEach(function (k) { el.appendChild(k); });
-      }
-      function read() { var t = lineText(); if (ui.line && t !== ui.said) { ui.said = t; ui.line.textContent = t; } }
-      function toggle() { if (phase === 'ready') { begin(0); return; } running = !running; if (!running) rest(); show(); draw(); }
 
-      /* ---------- Framing: the cabinet (or both) as large as fits above the view bar ---------- */
-      var copyAt = [0, 0];
-      // a cabinet at (x, y), its depth leaning toward a camera at (cx, cy) d away (header: both then look straight on)
-      function place(s, x, y, cx, cy, d) {
-        var m = s.g.matrix.identity();
-        m.elements[8] = (cx - x) / d; m.elements[9] = (cy - (y + CAB.top / 2)) / d; m.elements[12] = x; m.elements[13] = y;
-        s.g.matrixWorldNeedsUpdate = true;
-      }
+      /* ---------- Framing: the cabinet as large as fits between the line at the top and the controls ---------- */
       function frame(id, out) {
-        var st = document.getElementById('stage'), bar = document.getElementById('viewBar');
-        var w = Math.max(1, st ? st.clientWidth : 1200), h = Math.max(1, st ? st.clientHeight : 600), above = Math.max(1, h - (bar && !bar.hidden ? bar.offsetHeight : 0));
-        var needW = CAB.w + 0.24 + 2 * MARGIN, needH = CAB.top + 2 * MARGIN, cx = 0, cy = CAB.top / 2;
-        if (id === 'both') {
-          var tall = w / above < 1.5;
-          if ((tall ? 'tall' : 'wide') !== layout) { layout = tall ? 'tall' : 'wide'; show(); read(); }
-          if (tall) { copyAt = [0, -(CAB.top + BETWEEN)]; cy = -BETWEEN / 2; needH = 2 * CAB.top + BETWEEN + 2 * MARGIN; }
-          else { copyAt = [CAB.w + 0.24 + BETWEEN, 0]; cx = (CAB.w + 0.24 + BETWEEN) / 2; needW = 2 * (CAB.w + 0.24) + BETWEEN + 2 * MARGIN; }
-        }
-        var k = 2 * Math.tan(FOV * Math.PI / 360), d = Math.max(needH / (k * above / h), needW / (k * w / h));
-        if (id === 'both') {
-          // the second cabinet a whole number of pixels from the first (4 of the page's, whole on any screen's own), so
-          // the two are the same picture pixel for pixel, edges and all
-          var step = 4 * k * (d + CAB.depth / 2) / h;
-          copyAt[0] = Math.round(copyAt[0] / step) * step; copyAt[1] = Math.round(copyAt[1] / step) * step;
-          place(main, 0, 0, cx, cy, d); place(copy, copyAt[0], copyAt[1], cx, cy, d);
-        } else place(main, 0, 0, 0, CAB.top / 2, d);
-        out.look.set(cx, cy, CAB.depth / 2); out.eye.set(cx, cy, CAB.depth / 2 + d);
+        var c = document.getElementById('view'), w = Math.max(1, c ? c.clientWidth : 1200), h = Math.max(1, c ? c.clientHeight : 600);
+        var over = window.innerWidth < 1100 ? TOP.tall : TOP.wide, free = Math.max(1, h * out.share - over), k = 2 * Math.tan(FOV * Math.PI / 360) / h;   // k: a pixel's size, for each metre off
+        var d = Math.max((CAB.top + 2 * MARGIN.end) / (k * free), (CAB.w + 0.24 + 2 * MARGIN.side) / (k * w)), cy = CAB.top / 2 + over / 2 * k * d;
+        out.look.set(0, cy, CAB.depth / 2); out.eye.set(0, cy, CAB.depth / 2 + d);
       }
 
-      boxes(); show();
+      begin(0); running = false;
       return {
         pieces: [sheet],
-        update: function (dt, v) {
-          if (v !== 'see') return;
-          if (missT > 0) { missT = Math.max(0, missT - dt); markMat.opacity = sctx.reduced() ? 1 : Math.min(1, missT / 0.25); if (!missT) { note = ''; read(); } show(); }
+        update: function (dt) {
+          if (seen != null && (seen += dt) >= SEEN) { seen = null; sctx.guide(false); sync(); sctx.finish(); }
+          if (missT > 0) { missT = Math.max(0, missT - dt); markMat.opacity = sctx.reduced() ? 1 : Math.min(1, missT / 0.25); show(); }
           if (phase === 'found' && grow < 1) { grow = Math.min(1, grow + dt / GROW); show(); }
           if (stage === 'show' && !running) return;
           clock += dt;
           if (stage === 'show') {
-            if (clock < SHOW) return;
+            if (clock < stay()) return;
             clock = 0;
-            if (gap) stage = 'in'; else { flip(); swaps++; show(); read(); }
+            if (gap) stage = 'in'; else { flip(); swaps++; show(); }
           } else if (stage === 'in') {
             setShut(Math.min(1, clock / GAP.fade));
             if (shut >= 1) { stage = 'hold'; clock = 0; flip(); show(); }
           } else if (stage === 'hold') {
-            if (clock >= (hand ? GAP.hold + 2 * GAP.fade : GAP.hold)) { stage = hand ? 'show' : 'out'; clock = 0; if (hand) { hand = false; setShut(0); swaps++; show(); read(); } }
+            if (clock >= (hand ? GAP.hold + 2 * GAP.fade : GAP.hold)) { stage = hand ? 'show' : 'out'; clock = 0; if (hand) { hand = false; setShut(0); swaps++; show(); } }
           } else {
             setShut(Math.max(0, 1 - clock / GAP.fade));
-            if (shut <= 0) { stage = 'show'; clock = 0; swaps++; show(); read(); }
+            if (shut <= 0) { stage = 'show'; clock = 0; swaps++; show(); }
           }
         },
-        view: function (id) {
-          view = id;
-          if (id === 'both') { if (phase === 'ready') begin(0); reveal('shown'); running = false; ver = 0; rest(); }   // it shows the answer, so the change counts as shown
-          else if (phase === 'found') running = !sctx.reduced();
-          show(); draw();
-        },
         camera: frame,
-        controls: function (el) { ui.el = el; draw(); },
+        controls: function (el) {
+          function button(text, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt'; b.textContent = text; b.addEventListener('click', fn); return b; }
+          var free = document.createElement('div'); free.className = 'view-free few four';
+          if (sctx.reduced()) free.appendChild(button('Swap', swapOnce));
+          else {
+            ui.play = M.controls.play(false, 'Go', toggle); free.appendChild(ui.play);
+            var lab = document.createElement('label'), r = document.createElement('input');
+            lab.className = 'view-range'; lab.textContent = 'Speed ';
+            r.type = 'range'; r.min = SPEED.min; r.max = SPEED.max; r.step = SPEED.step; r.value = speed = 1;
+            r.addEventListener('input', function () { speed = +r.value; });
+            lab.appendChild(r); ui.speed = M.controls.speed(lab); free.appendChild(ui.speed);
+          }
+          ui.on = button('', onward); ui.gap = button('', function () { gap = !gap; if (stage !== 'show') rest(); show(); sync(); });
+          free.appendChild(ui.on); free.appendChild(ui.gap); el.appendChild(free);
+          if (!sctx.guided()) sctx.guide(true);
+          begin(round);
+        },
         grab: function (piece, point) { ui.down = point ? [point.x, point.y] : null; return true; },
         drop: function () { if (ui.down) choose(ui.down[0], ui.down[1]); ui.down = null; },
         focus: function (piece) { setCell(piece ? cell || [0, ROWS - 1] : null); },
         key: function (code, v, piece) {
-          if (v !== 'see') return false;
           if (piece && cell) {
             var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[code];
             if (d) { setCell([Math.max(0, Math.min(COLS - 1, cell[0] + d[0])), Math.max(0, Math.min(ROWS - 1, cell[1] + d[1]))]); return true; }
             if (code === 'Enter' || code === 'NumpadEnter') { choose(cellX(cell[0]) + CAB.cw / 2, shelfY(cell[1]) + CAB.ch / 2, cell); return true; }
           }
-          if (code === 'Space') { if (sctx.reduced() && phase !== 'ready') swapOnce(); else toggle(); return true; }
+          if (code === 'Space') { if (sctx.reduced()) swapOnce(); else toggle(); return true; }
           return false;
         },
-        leave: function () { ui = {}; view = 'see'; running = false; ver = 0; missT = 0; note = ''; cell = null; rest(); show(); },
+        leave: function () {   // (the next visit looks for the next change, or for the first again if it hasn't been explained)
+          var next = !sctx.guided() ? 0 : phase === 'found' ? (round + 1) % N : round;
+          ui = {}; cell = null; begin(next); running = false;
+        },
+        again: function () { begin(0); running = false; },
         // for scripted checks: the state, and where things are (the space's coordinates)
         debug: function () {
           var r = C.rounds[round];
-          return { phase: phase, round: round, rounds: N, how: how, running: running, gap: gap, ver: ver, stage: stage, shut: +shut.toFixed(3), swaps: swaps, found: found, view: view, layout: layout,
-            cell: cell, miss: missT > 0, box: r.box, cells: r.cells, what: r.what, z: CAB.depth, show: SHOW, gapT: [GAP.fade, GAP.hold], pad: PAD,
-            size: [CAB.w + 0.24, CAB.top], copy: copy.g.visible ? copyAt.slice() : null, cols: COLS, rows: ROWS,
+          return { phase: phase, round: round, rounds: N, how: how, running: running, gap: gap, ver: ver, stage: stage, shut: +shut.toFixed(3), swaps: swaps, seen: seen, speed: speed, speeds: [SPEED.min, SPEED.max],
+            cell: cell, miss: missT > 0, box: r.box, cells: r.cells, what: r.what, z: CAB.depth, show: stay(), gapT: [GAP.fade, GAP.hold], pad: PAD,
+            size: [CAB.w + 0.24, CAB.top], cols: COLS, rows: ROWS,
             cellAt: [0, 1, 2, 3].map(function (c) { return [0, 1, 2].map(function (rr) { return [cellX(c) + CAB.cw / 2, shelfY(rr) + CAB.ch / 2]; }); }),
-            gapColor: '#' + pal.changeGap.getHexString(), gapBox: SHUT, meshes: main.g.children.length };
+            gapColor: '#' + pal.changeGap.getHexString(), gapBox: SHUT, meshes: main.children.length };
         }
       };
     }

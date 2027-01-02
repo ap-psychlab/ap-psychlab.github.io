@@ -10,7 +10,8 @@
    - stepping-stones (proximity): eight identical pads on fifteen places along a pool by the
      south-east wall. Slide them (they can't pass each other) until the row reads 3, 1, 4: the
      only thing that changes is the gaps. A tablet behind the pool shows the goal as dots.
-   All three stay playable once solved (the placards ask players to undo a step and look again).
+   The two with stones have a card (registry.js, EXHIBIT card) and one view; the moonflower bed has a placard and three. All three stay
+   playable once solved (each asks players to undo a step and look again).
    How they're played: stones and flowers swap by picking one, then another (tap or click; drag
    one onto another; Space with the keyboard on one); pads drag along the pool, or ← → with the
    keyboard on one. A tap is a press that moves less than TAP pixels.
@@ -19,7 +20,7 @@
    still hit by a ray): one per stone place, one per pad (it moves with its pad), and one sheet
    over the whole flower bank (99 Tab stops would be no use: there the arrow keys move a marker).
    See it for each is a raised view from just in front of the Traveler, so she's out of the
-   picture; Eye level shows it from where she stands.
+   picture; the bed's Eye level shows it from where she stands.
    Pitfalls: an instanced mesh keeps the bounding sphere it had when first drawn or picked, so the
    ones whose instances move have frustumCulled off; world points become (u, v) through DU and DV
    (the frame's unit vectors), not by undoing the frame by hand. */
@@ -63,17 +64,15 @@
       keep: keepOf([[MID[0], MID[1], 2.65], [RING[0], RING[1], 0.95]]),
       terms: ['similarity', 'proximity', 'gestalt-psychology'],
       ced: ['2.1.A.4'],
-      hint: { keys: 'Stones: click one, then another, to swap them (or Tab to one and press Space).', touch: 'Stones: tap one, then another, to swap them.' },
-      placard: {
-        goal: 'Swap stones between the circles until every circle is made of stones of one size. Tap one stone, then another, to swap them.',
-        saw: 'Fifteen stones in three circles. Mixed up, each circle was a jumble of rocks. Sorted, each one became a single thing: the big circle, the middle one and the small one.',
-        why: 'Two Gestalt grouping rules are at work here. Proximity: things that are close together look like they belong together. That’s why you saw three circles from the start, and never fifteen separate stones.\n\nSimilarity: things that look alike group together too. While the sizes were mixed, similarity pulled against the circles, and the big stones seemed to belong with each other across the gaps. Once each circle held one size, both rules agreed and the three groups snapped into place.\n\nYou didn’t decide to see groups. Your brain organizes what you see into wholes before you’ve had time to think about it.',
-        tryThis: 'Swap one stone back into the wrong circle. How much does a single odd stone stand out? Then look From above.'
+      card: {
+        start: { text: 'Swap the stones until each circle has stones of only one size.', keys: 'Click one stone, then another. With the keyboard, Tab to one and press Space.', touch: 'Tap one stone, then another.' },
+        why: 'Things that look alike seem to belong together. That’s **similarity**. While the sizes were mixed, the big stones seemed to go with one another across the circles. Once each circle held one size, three groups snapped into place.',
+        more: 'You saw three circles from the start, never fifteen separate stones, because things that are close together group too (**proximity**). Now both rules agree. They’re two of the **Gestalt** principles: your brain organizes what you see into wholes before you’ve had time to think about it.',
+        tip: 'Give each circle stones of one size',
+        then: { title: 'Put one back', text: 'Swap one stone into the wrong circle. How much does a single odd one stand out?' }
       },
       views: [
-        { id: 'see', label: 'See it', eye: P(RING[0], RING[1] - 0.4, 4.4), look: P(RING[0], 0, 0.15), fov: 50, hfov: 64 },
-        { id: 'above', label: 'From above', eye: P(RING[0], 0.45, 8.5), look: P(RING[0], 0, 0), fov: 36, hfov: 38 },
-        { id: 'level', label: 'Eye level', eye: P(RING[0], RING[1], 1.55), look: P(RING[0], 0, 0.2), fov: 55, hfov: 70 }
+        { id: 'see', label: 'See it', eye: P(RING[0], RING[1] - 0.4, 4.4), look: P(RING[0], 0, 0.15), fov: 53, hfov: 64 }
       ],
 
       build: function (ctx) {
@@ -138,12 +137,13 @@
           sorted = now;
         }
         sorted = glow.visible = ctx.isSolved();
+        function touched() { if (!ctx.isSolved()) ctx.line(''); }   // (the line that says what to do has done its work)
         function home(slot) { var st = at[slot]; st.pos.copy(slots[slot]); st.lift = slot === picked ? 0.2 : 0; draw(st); }
         function setPicked(slot) {
           var old = picked;
           picked = slot;
           if (old >= 0) home(old);
-          if (slot >= 0) { home(slot); pickRing.position.copy(slots[slot]).setY(LIFT + 0.01); }
+          if (slot >= 0) { touched(); home(slot); pickRing.position.copy(slots[slot]).setY(LIFT + 0.01); }
           pickRing.visible = slot >= 0;
         }
         function finish() {
@@ -183,6 +183,7 @@
             drag.moved += Math.abs(dx) + Math.abs(dy);
             if (drag.moved < TAP || !onLevel(ray, 0.3, _pt)) return;
             if (picked >= 0 && picked !== drag.slot) setPicked(-1);
+            touched();
             var st = at[drag.slot];
             st.pos.set(_pt.x, LIFT, _pt.z); st.lift = 0.22; draw(st);
             drag.pt = _pt.clone();
@@ -219,6 +220,10 @@
             finish();
             if (drag) { var s = drag.slot; drag = null; home(s); }
             setPicked(-1);
+          },
+          again: function () {
+            slots.forEach(function (p, i) { var st = stones[i]; st.size = START[Math.floor(i / PER)][i % PER]; st.pos.copy(p); st.lift = 0; at[i] = st; draw(st); });
+            sorted = glow.visible = false;
           },
           debug: function () { return { sizes: at.map(function (st) { return st.size; }), per: PER, picked: picked, sorted: sorted, moving: !!anim }; }
         };
@@ -476,16 +481,15 @@
       keep: keepOf([[MIDU - 1.8, V0, 1.5], [MIDU, V0, 1.5], [MIDU + 1.8, V0, 1.5], [RING[0], RING[1], 0.95], [22.6, -3.6, 0.5]]),
       terms: ['proximity', 'gestalt-psychology'],
       ced: ['2.1.A.4'],
-      placard: {
-        goal: 'Slide the stones along the pool until the row reads 3, 1, 4: a group of three, one on its own, then a group of four. Drag a stone, or Tab to one and press the left or right arrow key. The tablet behind the pool shows the goal.',
-        saw: 'Eight identical stones in a row. Evenly spaced, they were just a row of eight. Slide a few together and the same eight stones turn into groups: three, one and four.',
-        why: 'Proximity: things that are close together look like they belong together. The stones never changed, only the gaps between them, and the gaps alone were enough to make you see three groups and even read them as a number.\n\nYou use proximity all the time. It’s how the spaces in this sentence turn a stream of letters into words, and how the dots on a domino become a five.',
-        tryThis: 'Make the row read 2, 2, 2, 2, then 4, 4. Then pull one stone slowly away from its group: how wide does the gap have to be before it stops belonging?'
+      card: {
+        start: { text: 'Slide the stones until they match the groups of dots on the tablet behind the pool.', keys: 'Drag a stone. With the keyboard, Tab to one and press the left or right arrow key.', touch: 'Drag a stone.' },
+        why: 'Things that are close together look like they belong together. That’s **proximity**. The eight stones never changed, only the gaps between them, and that was enough for you to see three groups: three, one and four.',
+        more: 'Proximity is one of the **Gestalt** principles, and you use it all the time. The spaces in this sentence turn a stream of letters into words.',
+        tip: 'Match the dots on the tablet',
+        then: { title: 'How wide a gap?', text: 'Pull one stone slowly away from its group. When does it stop belonging?' }
       },
       views: [
-        { id: 'see', label: 'See it', eye: P(MIDU, RING[1] - 0.5, 3.7), look: P(MIDU, V0, 0.4), fov: 46, hfov: 70 },
-        { id: 'above', label: 'From above', eye: P(MIDU, V0 + 0.35, 7.6), look: P(MIDU, V0, 0.3), fov: 42, hfov: 46 },
-        { id: 'level', label: 'Eye level', eye: P(RING[0], RING[1], 1.55), look: P(MIDU, V0, 0.4), fov: 55, hfov: 78 }
+        { id: 'see', label: 'See it', eye: P(MIDU, RING[1] - 0.5, 3.7), look: P(MIDU, V0, 0.4), fov: 46, hfov: 70 }
       ],
 
       build: function (ctx) {
@@ -546,7 +550,7 @@
         focusRing.rotation.x = -Math.PI / 2; focusRing.visible = false; focusRing.renderOrder = 2; focusRing.position.fromArray(P(U_FIRST, V0, PAD_Y));   // (hidden, it waits at the first stone's row)
         k.object(focusRing);
 
-        var drag = null, focused = null, done = ctx.isSolved(), ui = {}, _pt = new V3();
+        var drag = null, focused = null, done = ctx.isSolved(), _pt = new V3();
         function byHit(h) { return stones.filter(function (s) { return s.hit === h; })[0] || null; }
         function reads() {   // the row as groups of touching pads, left to right
           var out = [], prev = -9;
@@ -557,12 +561,13 @@
           var a = stones[st.i - 1], b = stones[st.i + 1];
           return [a ? a.place + 1 : 0, b ? b.place - 1 : PLACES - 1];
         }
-        function evaluate() {
+        function evaluate() {   // a stone has been let go: solved? (a screen reader hears the groups)
           var r = reads(), now = r.length === GOAL.length && r.every(function (n, j) { return n === GOAL[j]; });
-          if (ui.reads) ui.reads.textContent = r.join(' · ');
+          if (!(now && !done)) ctx.announce('The row reads ' + r.join(', ') + '.');
           if (now && !done) ctx.solve();
           done = now;
         }
+        function touched() { if (!ctx.isSolved()) ctx.line(''); }   // (the line that says what to do has done its work)
         function ringTo(st) { focusRing.visible = !!st; if (st) focusRing.position.fromArray(P(U_FIRST + st.x * PITCH, V0, PAD_Y + 0.006)); }
 
         return {
@@ -577,7 +582,7 @@
             if (!piece || !drag || !ray || !onLevel(ray, PAD_Y, _pt)) return;
             var st = drag.st, x = (uOf(_pt.x, _pt.z) - U_FIRST) / PITCH - drag.off;
             st.x = Math.max(drag.lim[0], Math.min(drag.lim[1], x));
-            draw(st);
+            draw(st); touched();
             if (focused === st) ringTo(st);
           },
           drop: function () {
@@ -594,23 +599,14 @@
             var st = byHit(piece), step = code === 'ArrowLeft' ? -1 : code === 'ArrowRight' ? 1 : 0;
             if (!st || !step) return false;
             var lim = range(st), to = st.place + step;
-            if (to >= lim[0] && to <= lim[1]) { st.place = st.x = to; draw(st); ringTo(st); evaluate(); }
+            if (to >= lim[0] && to <= lim[1]) { st.place = st.x = to; draw(st); touched(); ringTo(st); evaluate(); }
             return true;
-          },
-          controls: function (el) {
-            var box = document.createElement('span'), b = document.createElement('b');
-            box.className = 'view-range';
-            box.setAttribute('role', 'status');
-            box.appendChild(document.createTextNode('Your row reads: '));
-            box.appendChild(b);
-            el.appendChild(box);
-            ui.reads = b;
-            evaluate();
           },
           leave: function () {
             if (drag) { drag.st.x = drag.st.place; draw(drag.st); drag = null; }
-            focused = null; ringTo(null); ui = {};
+            focused = null; ringTo(null);
           },
+          again: function () { stones.forEach(function (s, i) { s.place = s.x = START[i]; draw(s); }); done = false; },
           debug: function () { return { places: stones.map(function (s) { return s.place; }), reads: reads(), goal: GOAL.slice(), solved: done }; }
         };
       }

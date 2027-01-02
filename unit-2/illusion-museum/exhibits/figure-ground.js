@@ -2,11 +2,11 @@
    the north-west wall's plain stretch. Registers with APPSYCH_MUSEUM (format: registry.js, EXHIBIT).
    Two dark stone piers carved as face profiles stand nose to nose on one plinth under one lintel,
    in front of a pale plastered panel, so the pale gap between them is closed on every side: a
-   vase. See it looks straight at them from the ring; From the side shows two slabs a metre off
-   the wall with nothing between them.
-   Its own controls: Gap (the piers slide apart or together), Trace (None, Vase, Faces: bright
-   lines drawn just in front of the stone; the reveal views switch Vase on until you choose) and
-   Swap tones (pale piers on a dark panel).
+   vase. See it, its only view, looks straight at them from the ring.
+   It asks what the player sees, then traces it, and after that the other one, each with its line (SAID, SHOW): the same two
+   profiles are the edge of both, with an eye each for the faces and a rim and a foot for the vase. Then its card says why, and its controls
+   come: Gap (the piers slide apart or together), Swap tones (pale piers on a dark panel) and Trace (None, Vase, Faces: bright
+   lines drawn just in front of the stone).
    Unlit on purpose: the piers, plinth, lintel and panel are MeshBasicMaterial with their shading
    painted into vertex colours (shade(): fronts one tone, sides a little darker, tops lighter), so
    they look the same at High and Low and whatever the sun does. At High the dome's shadow ends
@@ -28,6 +28,9 @@
   var GAP = { min: -0.1, max: 0.45, start: 0 };    // how far each pier slides from there (m)
   var PROF = [[0, 0.17], [0.22, 0.11], [0.45, 0.13], [0.58, 0.3], [0.7, 0.43], [0.82, 0.46], [0.93, 0.37], [1.02, 0.42], [1.1, 0.47], [1.17, 0.4],
     [1.25, 0.47], [1.34, 0.4], [1.44, 0.37], [1.5, 0.47], [1.58, 0.6], [1.72, 0.5], [1.95, 0.36], [2.12, 0.26], [2.28, 0.35], [2.5, 0.33], [2.78, 0.25], [3, 0.12]];
+  var ASK = { ask: 'What do you see?', choices: ['Two faces', 'A vase', 'Both, in turns'] };   // the question, and what is said as each is traced: first, then second
+  var SAID = { faces: ['Here are the faces.', 'And here are the faces.'], vase: ['Here’s the vase.', 'And here’s the vase.'] };
+  var SHOW = { fade: 2, stay: 3.5, away: 0.8, rest: 0.5, cut: 0.3 };   // seconds: a trace coming up, standing there, going; then before the card. cut: both fades under reduced motion
   var RING = [U0, -3.1], EYE_H = 1.55;       // across the stone circles: far enough that the piers nearly lose their perspective
 
   M.exhibit({
@@ -40,15 +43,14 @@
     keep: [P(U0, V_FRONT + 0.3), P(RING[0], RING[1])].map(function (p, i) { return [p[0], p[2], i ? 0.95 : 2.3]; }),
     terms: ['figure-and-ground', 'gestalt-psychology', 'perception'],
     ced: ['2.1.A.4', '2.1.A.1'],
-    placard: {
-      saw: 'Two dark stone faces, nose to nose. Or one pale vase standing between two dark shapes? You can see either one, and it can flip while you watch, but you can’t see both at the same moment.',
-      why: 'Before you can recognize anything, your brain has to decide which part of a scene is the object (the figure) and which part is just what’s behind it (the ground). The edge between the dark stone and the pale wall can only belong to one of them at a time. When it belongs to the stone, you see faces and the pale part is wall. When it belongs to the pale part, you see a vase and the stone drops back.\n\nNothing in the garden changes when it flips. Gestalt psychologists used pictures like this to show that perception isn’t a copy of what reaches your eyes: you organize it into whole objects, and sometimes there’s more than one way to do it.',
-      tryThis: 'Trace the vase, then the faces, and feel it flip. Slide Gap: as the faces move apart, which one is easier to see? Swap tones: is the dark shape or the pale one easier to see as the object? Then look From the side. The vase is only a gap.'
+    card: {
+      start: { text: 'Look at the stones against the wall.' },
+      why: 'Both are there. The edge between the dark stone and the pale wall can belong to only one of them at a time. Your brain decides which part is the object (the **figure**) and which part is behind it (the **ground**), so you never see both at once.',
+      more: 'Nothing in the garden changes when it flips. **Gestalt** psychologists used pictures like this to show that **perception** isn’t a copy of what reaches your eyes. You organize it into whole objects, and sometimes there’s more than one way to do it.',
+      then: { title: 'Make it flip', text: 'Slide Gap to move the faces apart, or press Swap tones. Which one is easier to see now?' }
     },
     views: [
-      { id: 'see', label: 'See it', eye: P(RING[0], RING[1], EYE_H), look: P(U0, V_FRONT, 2.0), fov: 42, hfov: 44 },   // a phone's tall view bar leaves half the height: the width asked for keeps the lintel in
-      { id: 'side', label: 'From the side', eye: P(U0 + 4.6, 1.0, 2.3), look: P(U0 - 0.1, V_FRONT + 0.5, 1.9), fov: 50, hfov: 50 },
-      { id: 'both', label: 'Side by side', split: ['see', 'side'] }
+      { id: 'see', label: 'See it', eye: P(RING[0], RING[1], EYE_H), look: P(U0, V_FRONT, 2.0), fov: 42, hfov: 44 }   // a phone's tall view bar leaves half the height: the width asked for keeps the lintel in
     ],
 
     build: function (ctx) {
@@ -68,7 +70,7 @@
         g.setAttribute('color', new THREE.BufferAttribute(c, 3));
         return g;
       }
-      var lineMat = new THREE.MeshBasicMaterial({ color: pal.ring.clone(), side: THREE.DoubleSide, toneMapped: false });
+      var lineMat = new THREE.MeshBasicMaterial({ color: pal.ring.clone(), side: THREE.DoubleSide, toneMapped: false, transparent: true });
       lineMat.name = 'figure-ground-trace';
 
       /* ---------- What doesn't move: the plinth, the lintel, the plastered panel ---------- */
@@ -120,7 +122,7 @@
       var barGeo = new THREE.BoxGeometry(0.02, 0.06, 1);
       var bars = [0, FACE_H].map(function (y) { var b = new THREE.Mesh(barGeo, lineMat); b.visible = false; b.userData.y = y; k.place(b); return b; });
 
-      var gap = GAP.start, trace = 'none', chosen = false, swapped = false, ui = {};
+      var gap = GAP.start, trace = 'none', swapped = false, ui = {}, show = null;   // show: { order, t }, seconds into what it traces by itself
       function layout() {
         left.position.set(V_FRONT, PLINTH, -(U0 - GC - BODY - gap));
         right.position.set(V_FRONT, PLINTH, -(U0 + GC + BODY + gap));
@@ -135,6 +137,7 @@
         lineMat.color.copy(t === 'faces' ? pal.moonGlow : pal.ring);
         [left, right].forEach(function (m) { m.userData.ribbon.visible = t !== 'none'; m.userData.eye.visible = t === 'faces'; });
         bars.forEach(function (b) { b.visible = t === 'vase'; });
+        lineMat.opacity = 1;
         (ui.trace || []).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-trace') === t ? 'true' : 'false'); });
       }
       var tint = new THREE.Color(1, 1, 1);   // what the night's sky light is of the day's (ctx.time): white by day
@@ -148,6 +151,25 @@
       ctx.time(function (night, t) { tint.copy(t); setTones(swapped); });
       layout();
 
+      // what the question comes to: one is traced, then the other
+      function stepShow(dt) {
+        var red = ctx.reduced(), up = red ? SHOW.cut : SHOW.fade, away = red ? SHOW.cut : SHOW.away, one = up + SHOW.stay + away, was = show.t;
+        show.t += dt;
+        show.order.forEach(function (w, i) {
+          var t = show.t - i * one;
+          if (t < 0 || t >= one + dt) return;
+          if (was <= i * one) { setTrace(w); ctx.line(SAID[w][i]); }
+          if (t >= one) { setTrace('none'); ctx.line(''); } else { var k = Math.max(0, Math.min(1, t / up, (one - t) / away)); lineMat.opacity = k * k * (3 - 2 * k); }
+        });
+        if (show.t >= 2 * one + SHOW.rest) { show = null; setTrace('none'); mode(false); ctx.finish(); }
+      }
+      var guide = M.guide({
+        steps: [{ name: 'Quick question', ask: ASK.ask, choices: ASK.choices, enter: function () {} }],
+        done: function (answers) { ctx.rest(true); show = { order: answers[0] === ASK.choices[1] ? ['vase', 'faces'] : ['faces', 'vase'], t: 0 }; },
+        say: ctx.announce
+      });
+      function mode(asking) { ui.guide.hidden = !asking; ui.free.hidden = asking; ctx.guide(asking); if (asking) guide.start(); }
+
       function button(text, cls, fn) {
         var b = document.createElement('button');
         b.type = 'button'; b.textContent = text; if (cls) b.className = cls;
@@ -155,11 +177,7 @@
         return b;
       }
       return {
-        view: function (id) {
-          // the reveal views draw the vase's outline until the player picks a trace of their own
-          if (chosen) return;
-          setTrace(id === 'see' ? 'none' : 'vase');
-        },
+        update: function (dt) { if (show) stepShow(dt); },
         controls: function (el) {
           var lab = document.createElement('label');
           lab.className = 'view-range';
@@ -175,18 +193,21 @@
           var seg = document.createElement('div');
           seg.className = 'segmented'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-labelledby', 'fgTraceLabel');
           ui.trace = [['none', 'None'], ['vase', 'Vase'], ['faces', 'Faces']].map(function (t) {
-            var b = button(t[1], '', function () { chosen = true; setTrace(t[0]); });
+            var b = button(t[1], '', function () { setTrace(t[0]); });
             b.setAttribute('data-trace', t[0]);
             seg.appendChild(b);
             return b;
           });
           tr.appendChild(seg);
           ui.tones = button('Swap tones', 'btn alt', function () { setTones(!swapped); });
-          [lab, ui.tones, tr].forEach(function (n) { el.appendChild(n); });   // the slider and the button share a line on a phone
-          setTrace(trace); setTones(swapped);
+          ui.free = document.createElement('div'); ui.free.className = 'view-free few'; ui.guide = guide.el;
+          [lab, ui.tones, tr].forEach(function (n) { ui.free.appendChild(n); });   // the slider and the button share a line on a phone
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          setTrace(trace); setTones(swapped); mode(!ctx.guided());
         },
-        leave: function () { ui = {}; chosen = false; setTrace('none'); },
-        debug: function () { return { gap: gap, trace: trace, swapped: swapped }; }
+        leave: function () { ui = {}; show = null; setTrace('none'); },
+        again: function () { gap = GAP.start; layout(); setTones(false); },
+        debug: function () { return { gap: gap, trace: trace, line: +lineMat.opacity.toFixed(3), swapped: swapped, showing: show ? +show.t.toFixed(3) : null }; }
       };
     }
   });

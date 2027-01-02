@@ -3,7 +3,7 @@
    A moon shard under one of the cups on a table. Shuffle, and the cups trade places; then you pick one (a click or a tap;
    by keyboard its number, counted from the front left, or Tab to it and Enter). Five rounds (ROUNDS), with one, two and
    then three rows of cups, one trade at a time and then two or three at once. A wrong pick starts its own round again
-   with a new shuffle. The fifth right pick solves it.
+   with a new shuffle. The fifth right pick solves it. The line at the top says what to do now; the round is beside the button.
    While the cups move, things happen round them (SHOW): a bird lands on a perch and flies off, the lantern swings, a bell
    rings off to one side (with sound on), and in round 1 an extra cup slides in from the end of the table and back.
    What makes it fair:
@@ -11,7 +11,7 @@
      middle, one in front and one behind. Neighbours trade, along a row or slantwise between two (and in round 1 the two
      end cups, round the middle one), so no cup passes through another.
    - Trades at once share no cup, and deal() takes only those that stay CLEAR of one another all the way (meets()).
-   - Nothing that happens covers a cup on screen, from either view: the bird and the lantern stay behind the cups and
+   - Nothing that happens covers a cup on screen: the bird and the lantern stay behind the cups and
      above them, and the extra cup stops clear of the end of the row. See it looks down at 37°, so that cups passing
      in front of another hide less than half of it.
    - Nothing flashes: the lantern's glow keeps its strength as it swings.
@@ -25,7 +25,7 @@
    - Reduced motion: the trades are slower (SLOW), a cup is up or down at once, a new row is there at once, the bird only
      fades in and out on its perch, and the lantern and the extra cup stay still.
    - Leaving, or shuffling again, puts everything back; the round is kept.
-   - Once it's solved the shard is yours, and a stone crescent takes its place for playing again.
+   - Once it's solved the shard is yours, and a stone crescent takes its place for playing again (Start again puts the shard back).
    - You can't walk round the table: an unseen block fills the nook behind its front edge.
    How it's drawn: the table, its cloth, the frame, the perch and the curtain's two ends are one mesh coloured by vertex, the
    part of the curtain that lifts another; the nine cups one instanced mesh; the lantern hangs from the frame's beam as a
@@ -112,6 +112,7 @@
     }
   }
 
+  var TIP = 'Press Shuffle and follow that cup';
   M.exhibit({
     id: 'shell-game',
     title: 'Shell game',
@@ -124,17 +125,15 @@
     shard: { at: P(1.0, -1.9), from: P(0, FRONT, TABLE.y + 0.15) },   // out in the hall, behind See it's camera
     terms: ['selective-attention'],
     ced: ['2.1.A.5.ii'],
-    hint: { keys: 'Cups: Space shuffles. Click a cup, or press its number, to pick it (1 is at the front left).', touch: 'Cups: tap one to pick it.', pieces: false },
-    placard: {
-      goal: 'There’s a moon shard under one of the cups. Press Shuffle, follow its cup as the cups change places, then pick the cup you think it’s under.\n\nFind it in five rounds. More cups come in along the way, and more of them move at once. A wrong pick only starts that round again.',
-      goalOnly: true,
-      saw: 'Cups changing places, one pair at a time and then two or three pairs at once. While you followed one of them, a bird landed and flew off, a lantern swung, an extra cup slid along the table and, if your sound was on, a bell rang off to one side. None of it ever touched or hid the cups you were choosing from. How much of it did you notice?',
-      why: 'Following one cup takes selective attention: focusing on one thing and tuning out the rest. Attention is limited, so what goes to the cup can’t also go to the bird. As long as yours stays on the right cup, nothing that happens around it can beat you.\n\nBut new and sudden things pull at attention, whether you want them to or not. If yours leaves for a moment, the cups go on without it. Cups that all look the same give you no way to find your place again.\n\nMagicians count on this. They call it misdirection: a joke, a glance or a wave of one hand draws your attention there, while the other hand does the trick. Often nothing is hidden at all. You miss it because your attention is somewhere else.',
-      tryThis: 'Press Play again and this time watch the bird, the lantern and the extra cup at the end of the table. Can you say everything they did and still find the cup?'
+    card: {
+      start: { text: 'Follow the cup with the moon shard under it. When the cups stop, pick it.', keys: 'Click a cup or press its number. Space shuffles.', touch: 'Tap a cup to pick it.' },
+      why: 'Following one cup takes **selective attention**: focusing on one thing and tuning out the rest. While you did, a bird came and went and a lantern swung. As long as your attention stayed on the cup, none of it mattered.',
+      more: 'New and sudden things pull at your attention, whether you want them to or not. If it slips for a moment, the cups go on without you, and they all look the same. Magicians count on this. A joke or a wave of one hand draws your attention there, while the other hand does the trick.',
+      tip: TIP,
+      then: { title: 'Watch the rest', text: 'Press Play again and watch the bird, the lantern and the extra cup this time. Can you still find the shard?' }
     },
     views: [
-      { id: 'see', label: 'See it', eye: P(0, -0.9, 2.9), look: P(0, 1.5, 1.1), fov: 41, hfov: 39 },
-      { id: 'above', label: 'From above', eye: P(0, 1.2, 3.85), look: P(0, 1.5, 0.92), fov: 44, hfov: 40 }
+      { id: 'see', label: 'See it', eye: P(0, -0.9, 2.9), look: P(0, 1.5, 1.1), fov: 41, hfov: 39 }
     ],
 
     build: function (ctx) {
@@ -205,7 +204,8 @@
       var prize = M.moon.create(THREE, pal, k.tex.glow).shard().root;
       prize.name = 'shell-game-shard'; prize.children[1].visible = false; prize.scale.setScalar(0.48);
       stage.add(prize);
-      function stone() { prize.children[0].material.color.copy(pal.stoneDark); }
+      var SHARD = prize.children[0].material.color.clone();
+      function stone(on) { prize.children[0].material.color.copy(on ? pal.stoneDark : SHARD); }
 
       /* ---------- The lantern, on a group that swings about the beam ---------- */
       var swing = new THREE.Group(), lampParts = [];
@@ -246,7 +246,7 @@
       var change = null;      // the table being set for a round: { t (0 as the last cup is down), at (the shard's place from then on), line, was (each cup's out before) }
       var look = null;        // a wrong pick: { cup, t }
       var acts = [];          // what's happening round the table: { kind, t }
-      var msg = '', ui = {}, focused = null, over = false;   // over: every round done, for the line and the button
+      var msg = '', ui = {}, focused = null, over = false;   // msg: the line at the top; over: every round done, for the button
       function red() { return ctx.reduced(); }
       function smooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
       var _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new V3(1, 1, 1), _v = new V3(), _tip = new V3(1, 0, 0);
@@ -268,12 +268,12 @@
       function part(k) { drape.scale.y = 1 - k * CURTAIN.lift / (CURTAIN.top - T.y); }   // the curtain, 0 down to 1 lifted
       function raise(i, on) { list[i].to = on ? 1 : 0; if (red()) list[i].up = list[i].to; }
 
-      function read() {
-        if (!ui.read) return;
-        ui.read.textContent = msg; ui.btn.textContent = over && st.phase === 'idle' ? 'Play again' : 'Shuffle';
+      function sync() {
+        if (!ui.btn) return;
+        ui.read.textContent = nth(); ui.btn.textContent = over && st.phase === 'idle' ? 'Play again' : 'Shuffle';
         ui.btn.disabled = st.phase !== 'idle';
       }
-      function say(t) { msg = t; read(); }
+      function say(t) { msg = t; if (ui.btn) ctx.line(t); sync(); }   // (nothing is said while the exhibit is being built or left)
       function nth() { return 'Round ' + (st.round + 1) + ' / ' + ROUNDS.length; }
       function rest(line) {   // ready for a shuffle: every cup in its place, and the shard's up
         st.phase = 'idle'; plan = look = change = null; part(0); edge.r = EDGE.rest; stand(edge, wanted(edge));
@@ -307,10 +307,10 @@
         if (ui.btn && document.activeElement === ui.btn) document.getElementById('view').focus({ preventScroll: true });   // the button is off meanwhile, and the cups are on the 3D view
         if (over) {
           over = false;
-          if (st.round) { st.round = 0; lay(nth() + ' · It’s under the raised cup.', 1, 0); say(nth()); return; }
+          if (st.round) { st.round = 0; lay('It’s under the raised cup.', 1, 0); return; }
         }
         st.phase = 'down'; raise(st.at, false);
-        say(nth() + ' · Follow the cup.');
+        say('Follow the cup.');
       }
       function begin() {
         var R = ROUNDS[st.round];
@@ -340,12 +340,12 @@
         if (i !== st.at) { st.phase = 'look'; look = { cup: i, t: 0 }; say('Not that one.'); return true; }
         if (st.round + 1 < ROUNDS.length) {
           var before = count(); st.round++;
-          var line = 'That’s it! ' + nth() + ': ' + ROUNDS[st.round].says + '.';
+          var line = 'That’s it! Next: ' + ROUNDS[st.round].says + '.';
           if (count() === before) rest(line); else lay(line, st.at, LIFT.t + CHANGE.hold);
           return true;
         }
-        over = true; rest('That’s it! All five rounds.');
-        ctx.solve();
+        over = true;
+        if (ctx.isSolved()) rest('That’s it! All five rounds.'); else { rest(''); ctx.solve(); }
         return true;
       }
 
@@ -388,9 +388,9 @@
       };
       function quiet() { acts = []; bird.visible = false; swing.rotation.z = 0; edge.r = EDGE.rest; part(0); }
 
-      if (ctx.isSolved()) { stone(); over = true; }
+      if (ctx.isSolved()) { stone(true); over = true; }
       list[st.at].up = 1;
-      rest(over ? 'Play it again any time.' : nth() + ' · It’s under the raised cup.');
+      rest('');
       placeAll();
 
       return {
@@ -416,25 +416,28 @@
           if (st.phase === 'down' && !list[st.at].up) begin();
           else if (st.phase === 'shuffle') trade(dt);
           else if (st.phase === 'set') setting(dt);
-          else if (st.phase === 'look') { look.t += dt; if (look.t > LIFT.t + LIFT.hold) rest('It was this one. ' + nth() + ' again.'); }
+          else if (st.phase === 'look') { look.t += dt; if (look.t > LIFT.t + LIFT.hold) rest('It was this one. Try that round again.'); }
           acts = acts.filter(function (a) { a.t += dt; return DO[a.kind](a.t); });
           placeAll();
         },
         controls: function (el) {
           ui = { btn: document.createElement('button'), read: document.createElement('span') };
           ui.btn.type = 'button'; ui.btn.className = 'btn alt'; ui.btn.addEventListener('click', shuffle);
-          ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
-          el.appendChild(ui.btn); el.appendChild(ui.read);
-          read();
+          ui.read.className = 'view-read'; ui.read.style.minWidth = '5.5em';   // (the widest round fits, so the bar keeps its size)
+          var free = document.createElement('div'); free.className = 'view-free few four';
+          free.appendChild(ui.btn); free.appendChild(ui.read); el.appendChild(free);
+          sync(); stone(ctx.isSolved());
+          if (ctx.isSolved() && !over) ctx.line(TIP);   // (played again and left part way: the card's own tip comes only until it's solved)
         },
-        solved: function () { stone(); },
+        solved: function () { stone(true); },
         leave: function () {
           var mid = st.phase !== 'idle';
-          quiet(); focused = null; ring.visible = false;
-          if (mid) rest(nth() + ' · It’s under the raised cup.');
+          ui = {}; quiet(); focused = null; ring.visible = false;
+          if (mid) rest('');
           list.forEach(function (c) { c.up = c.to; });
-          placeAll(); ui = {};
+          placeAll();
         },
+        again: function () { st.round = 0; st.at = 1; over = false; stone(false); rest(''); list.forEach(function (c) { c.up = c.to; }); placeAll(); },
         // for scripted checks: a round's shuffle from a place with random numbers of the check's own, and where a trade's cup is
         shuffles: function (round, from, rng) { return deal(ROUNDS[round], from, rng); }, path: path,
         // the state, and where things are in the hall

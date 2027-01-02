@@ -4,15 +4,17 @@
    you look up at the south-west sky, where three round dials each hold some of the stars. A dial turns its stars a
    quarter turn at a time about its own middle (tap or click it; drag it round; ← → with the keyboard on it): 64 ways
    to set the three, one right. Set right, the brighter stars inside the dials meet the ones outside them along one
-   dotted outline, a sea turtle seen from above, though nothing joins the dots (closure). Solving it is the discovery,
-   so the placard shows only the goal until then.
+   dotted outline, a sea turtle seen from above, though nothing joins the dots (closure). Solving it is the discovery:
+   its card says what's going on only then.
    How it behaves:
    - The stars are in the sky from the garden and the deck too, at night, as you left them. The dials' gold rims show
      only from the view circle.
-   - When it's solved a faint line runs round the outline once and fades (not under reduced motion); Trace the figure
-     shows it on request, and Hide the dials takes the rims away (the dial the keyboard is on keeps its rim). The
-     dials can still be turned, rims or not, to watch the turtle fall apart and come back.
-   - Under reduced motion a dial is at its new place at once.
+   - When it's solved the dials' rims go, and a faint line comes up round the outline, stands there for 3 seconds and fades (END, stepEnd());
+     its card follows. The puzzle counts as solved part way through that, so that the card comes as the line has gone.
+   - From then on Trace the figure shows the line on request, and Show the dials brings the rims back (with them hidden, the dial the keyboard is
+     on keeps its own). The dials can still be turned, rims or not, to watch the turtle fall apart and come back; each time it does, the line
+     runs round it once (not under reduced motion).
+   - Under reduced motion a dial is at its new place at once, and the line at the end comes and goes in short fades.
    How it works:
    - The figure (STARS) is 50 points along the turtle's outline, about evenly spaced, in the figure's own units (x right,
      y up). DISCS are the three dials ([x, y, radius]: over its head, its left side and its right side, down to the rear
@@ -48,6 +50,9 @@
   var DISCS = [[2.72, 3.28, 1.15], [1.44, 1.04, 1.1], [3.76, 1.04, 1.15]];   // head, left side, right side
   var START = [2, 3, 2];                          // quarter turns clockwise from right, each dial
   var RATE = 3.4;                                 // radians a second while a dial turns to its place
+  // once it's solved (s): when the line has come up and when it has gone again, and how long each takes; the rims' going; when it counts as solved
+  // (its card comes 3 seconds later: engine/card.js). cut: each fade under reduced motion
+  var END = { rims: 0.8, line: 1.8, rise: 1.2, gone: 5.8, fall: 1, solve: 3, cut: 0.3 };
   var SIZE = { star: 0.125, faint: 0.05, rim: 0.011, line: 0.009 };   // half-sizes in the figure's units: a bright star's dot with its halo, a faint star's, the rim's and the line's half-widths
   // how much one star differs from the next: size as a share of SIZE's, brightness (1 is full), and how far its color leans warm or cool
   var LOOKS = { star: { size: [0.7, 1.26], bright: [0.66, 1] }, faint: { size: [0.65, 1.3], bright: [0.14, 0.5] }, tint: 0.1 };
@@ -96,15 +101,14 @@
     dial: { stars: STARS, discs: DISCS, start: START, prove: prove },
     terms: ['closure', 'gestalt-psychology'],
     ced: ['2.1.A.4'],
-    hint: { keys: 'Dials: click one to turn its stars a quarter turn, or drag it round.', touch: 'Dials: tap one to turn its stars a quarter turn.' },
-    placard: {
-      goal: 'Three dials each hold part of the sky. Tap a dial to turn its stars a quarter turn, or drag it round. Set all three so that the brighter stars join up into one figure.',
-      goalOnly: true,
-      saw: 'Scattered stars, some brighter than the rest. With the three dials set right, the brighter stars line up along the outline of a sea turtle seen from above, and you see the whole turtle at once.',
-      why: 'There is no turtle in the sky. Nothing joins the stars: there are only dots, with gaps between them. (Trace the figure draws the line you’ve been filling in.)\n\nYour brain groups dots that lie close together along a smooth path, then fills the gaps to make one whole shape. That’s closure: seeing a complete figure where parts are missing. It’s one of the principles of Gestalt psychology, which describe how we organize pieces into wholes. It’s also why people everywhere have seen hunters, bears and scorpions in a sky of scattered stars.\n\nWith a dial out of place, the very same stars are all still there. But the dots no longer line up along one path, and the turtle is gone.',
-      tryThis: 'Turn one dial a quarter turn and watch the turtle fall apart, then bring it back. Press Trace the figure, then take the line away: can you still see the turtle? Press Hide the dials: is it still there in a plain sky?'
+    card: {
+      start: { text: 'Turn the three dials until the brighter stars join up into one figure.', keys: 'Click a dial to turn it a quarter turn, or drag it round.', touch: 'Tap a dial to turn it a quarter turn.' },
+      why: 'There’s no turtle in the sky, only dots with gaps between them. Your brain joined the dots that lie along a smooth path and filled in the rest. Seeing a whole figure where parts are missing is **closure**.',
+      more: 'Closure is one of the **Gestalt** principles, which describe how you organize pieces into wholes. It’s also why people everywhere have seen hunters, bears and scorpions in scattered stars. With one dial out of place, the same stars are all still there, but the turtle is gone.',
+      tip: 'Turn the dials until the stars join up',
+      then: { title: 'Take it apart', text: 'Press Show the dials and turn one a quarter turn. Then bring the turtle back. Trace the figure draws its outline again.' }
     },
-    // (the field of view leaves room for the view bar at its tallest, with the button and the solved line in it)
+    // (the field of view leaves room for the line at the top, and for the controls at their tallest)
     views: [{ id: 'see', label: 'See it', eye: eye, look: centre, fov: 57, hfov: 46 }],
 
     build: function (ctx) {
@@ -227,12 +231,22 @@
         return { i: n, d: d, q: q, a: q * Math.PI / 2, to: null, hit: hit };
       });
       function byHit(h) { return list.filter(function (s) { return s.hit === h; })[0] || null; }
-      var viewing = false, focused = null, traced = false, bare = false, pulse = -1, ui = {}, drag = null, aligned = false;
+      var viewing = false, focused = null, traced = false, bare = false, pulse = -1, end = -1, ui = {}, drag = null, aligned = false;   // end: seconds since it was solved, while it shows the figure
       function mod4(q) { return ((q % 4) + 4) % 4; }
       function allRight() { return list.every(function (s) { return s.to == null && mod4(s.q) === 0; }); }
+      function ramp(t, secs) { var k = Math.max(0, Math.min(1, t / secs)); return k * k * (3 - 2 * k); }
       function paint() {
-        list.forEach(function (s) { U.turn.value[s.i] = s.a; U.rim.value[s.i] = !viewing ? 0 : s === focused ? 1 : bare ? 0 : 0.5; });
-        U.trace.value = !aligned ? 0 : traced ? 0.85 : pulse >= 0 ? 0.85 * Math.sin(Math.min(1, pulse / 2.8) * Math.PI) : 0;
+        var ending = end >= 0, red = ctx.reduced(), rims = ending ? 0.5 * (1 - ramp(end, red ? END.cut : END.rims)) : 0;
+        list.forEach(function (s) { U.turn.value[s.i] = s.a; U.rim.value[s.i] = !viewing ? 0 : ending ? rims : s === focused ? 1 : bare ? 0 : 0.5; });
+        var line = ending ? Math.min(ramp(end - END.line + END.rise, red ? END.cut : END.rise), ramp(END.gone - end, red ? END.cut : END.fall)) : traced ? 1 : pulse >= 0 ? Math.sin(Math.min(1, pulse / 2.8) * Math.PI) : 0;
+        U.trace.value = aligned ? 0.85 * line : 0;
+      }
+      // the turtle has come together for the first time: nothing can be turned while it's shown
+      function stepEnd(dt) {
+        var was = end; end += dt;
+        if (was < END.solve && end >= END.solve) ctx.solve();
+        if (end >= END.gone) end = -1;
+        paint();
       }
       function setTraced(on) {
         traced = on;
@@ -247,19 +261,20 @@
       function settle(s) {   // a dial has stopped on a quarter
         s.to = null; s.a = mod4(s.q) * Math.PI / 2; s.q = mod4(s.q);
         var now = allRight();
-        if (now && !aligned) {   // the turtle has just come together: the line runs round it once
-          ctx.solve();
-          if (!ctx.reduced() && !traced) pulse = 0;
+        if (now && !aligned) {
+          if (!ctx.isSolved() && viewing) { end = 0; setBare(true); ctx.rest(true); ctx.line('Solved!', true); }
+          else if (!ctx.reduced() && !traced) pulse = 0;   // (come together again: the line runs round it once)
         }
         aligned = now;
         paint();
       }
       function step(s, n) {
         if (s.to == null) s.a = s.q * Math.PI / 2;
-        s.q += n; aligned = false;
+        s.q += n; aligned = false; turned();
         if (ctx.reduced()) settle(s); else { s.to = s.q * Math.PI / 2; paint(); }
       }
-      function sync() { if (ui.trace) ui.trace.hidden = ui.bare.hidden = !ctx.isSolved(); }
+      function turned() { if (!ctx.isSolved()) ctx.line(''); }   // (the line that says what to do has done its work)
+      function sync() { if (ui.free) ui.free.hidden = !ctx.isSolved(); }
       // the pointer's place on the sheet, as an angle round a dial's middle (clockwise, like the dials' own)
       var _p = new V3(), _n = new V3().fromArray(dir).negate();
       function angleAt(s, point) {
@@ -268,7 +283,7 @@
         var dx = _p.x - s.d[0], dy = _p.y - s.d[1];
         return Math.hypot(dx, dy) < 0.08 ? null : -Math.atan2(dy, dx);
       }
-      aligned = allRight();
+      aligned = bare = allRight();
       paint();
 
       return {
@@ -290,7 +305,7 @@
           if (a == null) return;        // too near the middle to say which way
           if (drag.last != null) {
             var d = a - drag.last;
-            drag.s.a += Math.atan2(Math.sin(d), Math.cos(d)); aligned = false; paint();
+            drag.s.a += Math.atan2(Math.sin(d), Math.cos(d)); aligned = false; paint(); turned();
           }
           drag.last = a;
         },
@@ -317,6 +332,7 @@
             var d = s.to - s.a, m = dt * RATE;
             if (Math.abs(d) <= m) settle(s); else { s.a += Math.sign(d) * m; paint(); }
           });
+          if (end >= 0) stepEnd(dt);
           if (pulse >= 0) { pulse += dt; if (pulse > 2.8) pulse = -1; paint(); }
         },
         controls: function (el) {
@@ -326,7 +342,8 @@
           ui.bare = document.createElement('button');
           ui.bare.type = 'button'; ui.bare.className = 'btn alt';
           ui.bare.addEventListener('click', function () { setBare(!bare); });
-          el.appendChild(ui.trace); el.appendChild(ui.bare);
+          ui.free = document.createElement('div'); ui.free.className = 'view-free few four';
+          ui.free.appendChild(ui.trace); ui.free.appendChild(ui.bare); el.appendChild(ui.free);
           setTraced(traced); setBare(bare); sync();
         },
         solved: function () { sync(); },
@@ -336,7 +353,7 @@
           var turns = list.map(function (s) { return mod4(s.q); });
           return {
             turns: turns, turning: list.some(function (s) { return s.to != null; }), aligned: aligned, traced: traced, trace: U.trace.value, rims: U.rim.value.slice(),
-            night: night, shown: mesh.visible, faint: faint, bare: bare,
+            night: night, shown: mesh.visible, faint: faint, bare: bare, end: end,
             // each kind's range of sizes and of brightness, and of brightness times its color's own (the most of r, g, b)
             looks: { star: looks.star, faint: looks.faint, peak: { star: looks.star.bright.map(function (b) { return b * Math.max(brightCol.r, brightCol.g, brightCol.b); }), faint: looks.faint.bright.map(function (b) { return b * Math.max(faintCol.r, faintCol.g, faintCol.b); }) } },
             dials: list.map(function (s) { return { at: world(s.d[0], s.d[1]), edge: world(s.d[0] + s.d[2], s.d[1]), inside: world(s.d[0] + s.d[2] * 0.55, s.d[1] + s.d[2] * 0.55), angle: s.a }; }),
@@ -356,12 +373,14 @@
           };
         },
         leave: function () {
+          viewing = false; end = -1;
           list.forEach(function (s) { if (s.to != null) settle(s); });
-          drag = null; pulse = -1; ui = {}; viewing = false; focused = null; bare = false; setTraced(false);
-          aligned = allRight();
+          drag = null; pulse = -1; ui = {}; focused = null; setTraced(false);
+          aligned = bare = allRight();
           if (aligned) ctx.solve();
           paint();
-        }
+        },
+        again: function () { list.forEach(function (s, n) { s.to = null; s.q = START[n]; s.a = s.q * Math.PI / 2; }); aligned = bare = false; paint(); }
       };
     }
   });

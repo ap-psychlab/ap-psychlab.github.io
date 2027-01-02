@@ -9,7 +9,10 @@
    - A half fills from the foot up once she is back in the garden within NEAR metres with the portrait in the picture for LOOK
      seconds, or in See it (watching(), ctx.inPicture); one half at a time. Under reduced motion it fades in where it is.
    - In See it the portrait says its riddle, then the fox, which sits beside it (EXHIBIT company), says a line that goes by
-     which tokens she has found (FOX); Read the riddle says both again (ctx.say).
+     which tokens she has found (FOX); Read the riddle says both again (ctx.say). Neither speaks, and no half fills, while a card is up or the solved
+     picture is left alone (shut()); and it isn't solved in See it until their bubble has been closed.
+   - Its card says why once it's solved, the next time she looks at it (engine/card.js). Start again empties the portrait, and it fills again as she watches: what she
+     found stays found.
    - The tokens are saved (engine/save.js), so a half that is in stays in.
    How it's drawn: one mesh, one material, lit as the stone round it is, for both faces. What each point of the picture is comes from a mask
    drawn once from the Traveler's own model (traveler.js, statue()), seen from the front: red where the figure is, green where
@@ -61,12 +64,11 @@
     },
     terms: ['figure-and-ground', 'monocular-depth-cues', 'interposition', 'relative-size'],
     ced: ['2.1.A.4', '2.1.B.2'],
-    placard: {
-      goal: 'The portrait has an outline with nothing inside. Work out its riddle to fill it in:\n\n“Light and Dark, Night and Day, Enter both and find your way.”',
-      goalOnly: true,
-      saw: 'A portrait that was only an outline. Through the arch were two woods: by day a white one with black trees, by night a black one with white trees. In the open you couldn’t see yourself at all, only when something was behind you. What you found in each wood filled half of the portrait with the color you were in there, and now the whole figure shows.',
-      why: 'You see a shape only where it’s different from what’s behind it. To see an object (the figure), your brain has to find where it ends and the background (the ground) begins. In the open you were exactly the same color as the ground, so there was no edge to find. In front of a tree the edge came back, and so did you. The portrait’s ground is gray, different from both white and black, so both halves of you show.\n\nThe woods had no shading and no shadows, but you could still tell near trees from far ones. Some monocular depth cues were left: a near tree covers part of a tree behind it (interposition), near trees look bigger than far ones (relative size), and their feet stand lower in the picture.',
-      tryThis: 'Go back through the arch and stand in the open. Then walk past a tree and watch which parts of you appear. Find two trees that don’t overlap: how can you tell which one is closer?'
+    card: {
+      start: { text: 'The portrait is only an outline. Work out its riddle to fill it in.' },
+      why: 'You see a shape only where it’s different from what’s behind it. In the open woods you were the same color as the ground, so you vanished. In front of a tree your edges came back. Telling an object from its background is **figure and ground**.',
+      more: 'The portrait’s ground is gray, so its black half and its white half both show. The woods had no shading and no shadows, but other **monocular depth cues** still told you which trees were near: they cover the far ones (**interposition**) and look bigger (**relative size**).',
+      then: { title: 'Go back in', text: 'Walk past a tree in the woods and watch which parts of you appear.' }
     },
     views: [{ id: 'see', label: 'See it', eye: P(0, RING, 1.45), look: P(0, 0, 1.24), fov: 71, hfov: 42 }],
 
@@ -170,18 +172,23 @@
       function set(v, i, k) { if (i) v.y = k; else v.x = k; }
       IDS.forEach(function (id, i) { if (ctx.token(id) === 2) set(fill, i, 1); });
       function watching(at) { return Math.hypot(at.x - A[0], at.z - A[1]) < NEAR && ctx.inPicture(here(0, 0.05, MID), 0.12); }
+      function shut() { return open && (!document.getElementById('viewCard').hidden || /\b(holds|rests)\b/.test(document.getElementById('stage').className)); }   // a card is up, or the picture is left alone
+      function whole() {   // both halves are in: solved, once nobody is speaking over it
+        if (fill.x === 1 && fill.y === 1 && !ctx.isSolved() && !(open && !document.getElementById('bubble').hidden)) ctx.solve();
+      }
       ctx.watch(function (dt, at) {
+        if (shut()) return;
         if (going) {
           going.t += dt;
           var k = Math.min(1, going.t / (going.still ? FADE : FILL));
           if (going.still) set(seen, going.i, k); else set(fill, going.i, k);
           if (k < 1) return;
           set(fill, going.i, 1); set(seen, going.i, 1); going = null; rest = REST;
-          if (fill.x === 1 && fill.y === 1) ctx.solve();
+          whole();
           return;
         }
         if (rest > 0) { rest -= dt; return; }
-        if (fill.x === 1 && fill.y === 1) { if (!ctx.isSolved()) ctx.solve(); return; }
+        if (fill.x === 1 && fill.y === 1) { whole(); return; }
         var i = ctx.token('sun') && !fill.x ? 0 : ctx.token('moon') && !fill.y ? 1 : -1;
         if (i < 0) { looked = 0; return; }
         if (ctx.isSolved()) looked = LOOK;   // (solved some other way: both at once)
@@ -200,14 +207,15 @@
       return {
         side: function (b) { back = b; },
         view: function () { if (!open) { open = true; spoke = false; inView = 0; } },
-        update: function (dt) { inView += dt; if (!spoke && inView > WAIT) speak(); },
+        update: function (dt) { inView = shut() ? 0 : inView + dt; if (!spoke && inView > WAIT) speak(); },
         controls: function (el) {
           var b = document.createElement('button');
           b.type = 'button'; b.className = 'btn alt'; b.textContent = 'Read the riddle';
           b.addEventListener('click', speak);
-          el.appendChild(b);
+          var free = document.createElement('div'); free.className = 'view-free few four'; free.appendChild(b); el.appendChild(free);
         },
         leave: function () { open = false; },
+        again: function () { fill.set(0, 0); seen.set(1, 1); going = null; looked = rest = 0; },
         debug: function () { return { fill: [fill.x, fill.y], seen: [seen.x, seen.y], going: going ? IDS[going.i] : null, back: back, centre: here(0, 0.05, MID), width: W, height: H, y0: Y0, bar: BAR, corners: [here(-hw - BAR, 0.1, Y0 - BAR), here(hw + BAR, 0.1, Y0 + H + BAR)], halves: [here(0.09, 0.05, Y0 + 0.75), here(-0.09, 0.05, Y0 + 0.75)], emblem: [here(0.03, 0.05, Y0 + FOOT + EMBLEM.y), here(-0.1, 0.05, Y0 + FOOT + EMBLEM.y)], ground: here(-0.5, 0.05, Y0 + 1.7), ring: here(0, RING), facing: (PL.facing + (back ? 180 : 0)) % 360 }; }
       };
     }
