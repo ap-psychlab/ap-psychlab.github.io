@@ -517,7 +517,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     });
   }
   // an exhibit's words for the placard: with a card, the card's own
-  function words(d) { var c = d.card; return !c ? d.placard || {} : { goal: d.puzzle ? c.start.text : '', goalOnly: !!d.puzzle, saw: c.why, why: c.more, brief: true }; }
+  function words(d) { var c = d.card; return !c ? d.placard || {} : { goal: d.puzzle ? c.start.text : '', goalOnly: !!d.puzzle, saw: c.meant || c.why, why: c.meant ? c.why + '\n\n' + c.more : c.more, brief: !c.meant, meant: !!c.meant }; }
   // a puzzle whose explanation waits until it's solved (placard.goalOnly) shows only its goal
   // (unless a link has opened its explanation: engine/save.js)
   function locked(s) { return !!(s && s.def.puzzle && words(s.def).goalOnly && !solvedHere(s) && E.explained !== s.def.id); }
@@ -545,8 +545,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     art.hidden = !ga; art.innerHTML = ga ? ga.svg : '';
     if (ga) art.setAttribute('aria-label', ga.alt); else art.removeAttribute('aria-label');
     $('placardMain').hidden = lock;
-    $('placardSawHead').textContent = pl.brief ? 'What’s going on' : 'What you saw'; $('placardWhyHead').hidden = !!pl.brief;
-    paras($('placardSaw'), pl.saw, pl.brief); paras($('placardWhy'), typeof pl.why === 'function' ? pl.why() : pl.why, pl.brief);
+    $('placardSawHead').textContent = pl.brief ? 'What’s going on' : pl.meant ? 'What it was meant to show' : 'What you saw'; $('placardWhyHead').hidden = !!pl.brief; $('placardWhyHead').textContent = pl.meant ? 'Why it didn’t work' : 'Why it happens';
+    paras($('placardSaw'), pl.saw, pl.brief || pl.meant); paras($('placardWhy'), typeof pl.why === 'function' ? pl.why() : pl.why, pl.brief || pl.meant);
     $('placardTryWrap').hidden = !pl.tryThis;
     paras($('placardTry'), pl.tryThis, true);
     var th = $('placardTerms'), T = window.APPSYCH_TOPICS, TH = window.APPSYCH_TERM_HELP;

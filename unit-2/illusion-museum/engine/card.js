@@ -7,6 +7,7 @@
    - Once a puzzle is solved, or the exhibit's questions are done (guide.js), the same card says what's going on, in
      a few words, and holds the exhibit again: END seconds after a puzzle is solved, with Solved! over the picture at once. While an exhibit
      shows something by itself (rest()), as a puzzle does from the moment its pieces settle, its controls are away and nothing in it can be moved. From then on the button opens it. More opens the placard, with the rest and the terms.
+   - An illusion that didn't work out (its card has meant) says two things there, each under a heading: what it was meant to show, and why it didn't work.
    - Then, if the exhibit has one (then), a last card, just above the controls, says what to try with them. It holds nothing, and goes
      at Got it or as soon as one of them is used.
    - A puzzle's shard waits until the player has left the picture (engine/puzzles.js).
@@ -27,7 +28,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
   var IN = 260, OUT = 170;              // ms: the card growing from its button, and shrinking back into it
   var EASE = 9;                      // how fast the picture settles when the controls' height changes (per second)
   var stage = $('stage'), box = $('viewCard'), ok = $('viewCardOk'), more = $('viewCardMore'), anew = $('viewCardAnew');
-  var kind = null, brief = false, shard = '', wait = null, room = null, anim = null;   // kind: "start", "end" (what's going on, by itself), "then" or "why" (from the button); shard: where a puzzle's shard is; wait: { t, kind }, the card to come; brief: it only says that another goal is solved, and where its shard is; room: the controls' height as the picture has it
+  var kind = null, brief = false, shard = '', wait = null, room = null, anim = null, shown = false;   // shown: the exhibit has shown a puzzle's solution itself; kind: "start", "end" (what's going on, by itself), "then" or "why" (from the button); shard: where a puzzle's shard is; wait: { t, kind }, the card to come; brief: it only says that another goal is solved, and where its shard is; room: the controls' height as the picture has it
   E.told = new Set();
   E.guiding = false;                 // the open exhibit's questions are being asked
 
@@ -52,7 +53,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
 
   /* ---------- The card ---------- */
   // a paragraph; a term between two pairs of asterisks is bold (controls.js, mark())
-  function para(text, cls) { var p = document.createElement('p'); if (cls) p.className = cls; p.appendChild(M.controls.mark(text)); $('viewCardText').appendChild(p); }
+  function para(text, cls, tag) { var p = document.createElement(tag || 'p'); if (cls) p.className = cls; p.appendChild(M.controls.mark(text)); $('viewCardText').appendChild(p); }
   function fill(s) {
     var c = s.def.card, title = s.def.title;
     $('viewCardText').textContent = '';
@@ -62,8 +63,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
       if (c.start.touch) para(c.start.touch, 'touch-hint');
     } else if (kind === 'then') { title = c.then.title; para(c.then.text); }
     else {
-      title = kind === 'end' && s.def.puzzle ? 'Solved!' : 'What’s going on?';
-      if (!(kind === 'end' && brief)) para(c.why);
+      title = kind === 'end' && s.def.puzzle && !shown ? 'Solved!' : 'What’s going on?';
+      if (!(kind === 'end' && brief)) {
+        if (c.meant) { para('What it was meant to show', null, 'h3'); para(c.meant); para('Why it didn’t work', null, 'h3'); }
+        para(c.why);
+      }
       if (kind === 'end' && shard) para(shard, 'strong');
     }
     $('viewCardTitle').textContent = title;
@@ -144,20 +148,20 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
   // only Skip is left of the controls (engine/exhibits.js, setSkip())
   function skip(on) { if (on) close(null); stage.classList.toggle('tours', on); }
   function gone() {
-    kind = null; brief = false; shard = ''; wait = null; E.guiding = false;
+    kind = null; brief = shown = false; shard = ''; wait = null; E.guiding = false;
     if (anim) { anim.cancel(); anim = null; }
     box.hidden = true; box.classList.remove('going'); stage.classList.remove('holds', 'rests', 'tours');
     E.noteOff();
     $('explainBtn').removeAttribute('aria-expanded');
     float(false);
   }
-  function solved(s, text, goal) {
+  function solved(s, text, goal, said) {
     if (!has(s) || E.open !== s) return false;
     wait = s.def.shard && s.def.shard.given ? null : { t: END, kind: 'end' };   // (one that shows something first, and gives its shard there, asks for the card itself: finish())
-    shard = text; brief = !!goal;
+    shard = text; brief = !!goal; shown = !!said;
     if (E.pieceI >= 0) E.setPieceFocus(-1);
     rest(s, true);
-    line('Solved!');
+    line(said || 'Solved!');
     return true;
   }
   // an exhibit's questions have begun (true), or are over (false); again: only for this visit

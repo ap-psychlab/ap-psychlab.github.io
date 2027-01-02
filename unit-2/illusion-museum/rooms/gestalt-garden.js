@@ -23,7 +23,6 @@
    What stands where in the court (each exhibit's own file holds its numbers; this file only keeps its
    planting out of their way, through each exhibit's keep circles: registry.js, EXHIBIT keep):
      the figure-ground columns against the north-west wall (its plain stretch, PLAIN, is theirs),
-     the moonflower bank in the north corner, against the entry wall,
      the stone circles on the lawn inside the ring path,
      the stepping stones' pool along the south-east wall,
      the Kanizsa stones in the south corner.
@@ -31,7 +30,7 @@
    (the sun comes over it from the north-east, about 48° up; the shadow's edge crosses the lawn
    about u 30 to 31, a little nearer by the south-east wall) and the far part is sunlit. Every
    puzzle is placed wholly on one side of that edge, so its pieces are never lit two ways (a
-   second grouping the player didn't ask for): the stone circles, the pool and the flower bank in
+   second grouping the player didn't ask for): the stone circles and the pool in
    the shade, the Kanizsa stones in the sun. On a wall the shadow ends in a slanting line (higher
    up it ends sooner), which is why the figure-ground piers are unlit (exhibits/figure-ground.js).
    At Low there is no sun and the whole garden is evenly lit. If the ring path or an exhibit
@@ -51,7 +50,7 @@
    The stone foxes are the spirit fox's own model (fox.js), set sitting, with far fewer triangles.
    Random numbers: the court's planting draws from the room's own sequence in a fixed order (walls, loose
    blocks, rubble, bushes, grass, flowers, ivy, butterflies), so a piece that is left out still draws its
-   numbers; the outer garden draws from a sequence of its own.
+   numbers; the outer garden and the court's north corner (CORNER) draw from sequences of their own.
    Pitfalls: paths and terraces are thin planes 1.2 cm over the lawn (anything lower z-fights from
    the rotunda), and flat layers over them keep 1.2 cm apart; the cypresses stand within 2.5 m of the court's
    walls; nothing stands in a future-hallway strip. If the far wall's heights change, the observation deck's
@@ -68,6 +67,7 @@
   var BREACH = { se: [28.5, 30.5], nw: [32.5, 34.5] };  // the openings in the court's side walls (u)
   var RING = { u: 27.3, v: 0, r0: 2.7, r1: 3.8 };   // the ring path round the middle of the lawn
   var PATH_HW = 1.1, LIFT = 0.012;
+  var CORNER = [[22.1, 4.2, 2.3], [25, 4.2, 0.95], [24, 2.1, 0.5]], TUFTS = 190;   // the court's north corner, as circles (u, v, r): planted by itself, with this many blades
   var GATE = { w: 3, spring: 2.5 };
   var PLAIN = [24.5, 30.5];                             // the north-west wall's intact, plain stretch (u), behind the columns
   // wall tops, one height per metre (0.5 m steps are added by chance, except on PLAIN)
@@ -76,7 +76,7 @@
     se: [4.5, 3.5, 3, 2, 1.5, 1.5, 2.5, 3.5, 3, 2, 2.5, 3.5, 4, 4, 4.5],                // v −7, u 20.5 → 35.5
     sw: [4.5, 3.5, 2.5, 3.5, 5.4, 5.4, 5.4, 5.4, 5.4, 5.4, 3.5, 2.5, 3, 4.5],           // u 35, v −7 → 7 (the court's far wall; GAP is gone)
     neA: [4.5, 3.5, 2.5, 3, 4.5],                                                        // u 21, v −7 → −2
-    neB: [4.8, 4.8, 4.8, 4.8, 4.8],                                                      // u 21, v 2 → 7 (behind the moonflower bank)
+    neB: [4.8, 4.8, 4.8, 4.8, 4.8],                                                      // u 21, v 2 → 7
     pA: [4.5, 4, 3, 3.5, 4.5],                                                           // the passage, v −2.5, u 16.2 → 20.5
     pB: [4.5, 4.5, 3.5, 2.5, 4],                                                         // the passage, v +2, u 16.2 → 20.5
     // the outer garden (never under 4 m, so 3.5 m with a step down)
@@ -195,7 +195,7 @@
       function W(u, v, y) { return k.toWorld(v, y || 0, -u); }
 
       /* ---------- Where the planting must stay clear: the paths and the exhibits' keep circles ---------- */
-      var keep = [];
+      var keep = CORNER.map(function (c) { var p = F.at(c[0], c[1]); return [p[0], p[1], c[2]]; });   // (the corner is planted by itself, below)
       M.exhibits().forEach(function (x) { if (x.room === ID && Array.isArray(x.keep)) x.keep.forEach(function (c) { keep.push(c); }); });
       function clear(u, v, margin) {
         margin = margin || 0;
@@ -427,7 +427,7 @@
       blade.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0.5, 1], 2));
       blade.computeVertexNormals();
       // the court's blades are drawn as a set of BLADES (a blade on one of the outer garden's paths is left out); the outer garden's follow
-      var BLADES = 3600, MORE = 4600, count = 0, drawn = 0, gc = new THREE.Color();
+      var BLADES = 3600, MORE = 4600 + TUFTS, count = 0, drawn = 0, gc = new THREE.Color();
       var grass = new THREE.InstancedMesh(blade, mat.grass, BLADES + MORE);
       function tuft(u, v, n, spread, hmax) {
         for (var q = 0; q < n && drawn < BLADES; q++) {
@@ -469,6 +469,28 @@
           var st = new THREE.CylinderGeometry(0.008, 0.008, fh, 3); st.translate(fv, fh / 2, -fu); stems.push(st);
         }
       }
+
+      // the north corner, by numbers of its own: tufts along the two walls and over the grass, a drift of flowers
+      (function () {
+        var own = M.rng(M.seedFor(ID + '-corner')), were = fi;
+        function r(a, b) { return a + (b - a) * own(); }
+        function free(u, v) { return CORNER.some(function (c) { return Math.hypot(u - c[0], v - c[1]) < c[2]; }) && u > P_END + 0.15 && v < C_HW - 0.15 && !onPath(u, v, -0.05) && v > PATH_HW + 0.1 && !(Math.abs(Math.hypot(u - RING.u, v - RING.v) - (RING.r0 + RING.r1) / 2) < (RING.r1 - RING.r0) / 2 + 0.05); }
+        for (var n = 0, tries = 0; n < TUFTS && tries < 4000; tries++) {
+          var u = r(P_END + 0.2, 25.9), v = r(1.7, C_HW - 0.2), edge = Math.min(u - P_END, C_HW - v);
+          if (!free(u, v)) continue;
+          o3.position.copy(W(u, v, 0)); o3.rotation.set(r(-0.35, 0.35), r(0, Math.PI * 2), r(-0.35, 0.35)); o3.scale.set(1, r(0.2, edge < 1 ? 0.62 : 0.38), 1);
+          o3.updateMatrix(); gc.copy(pal.grass).lerp(pal.grassDeep, own()); grass.setMatrixAt(count, o3.matrix); grass.setColorAt(count, gc); count++; n++;
+        }
+        [[22.3, 5.1, 2], [23.2, 3.4, 3]].forEach(function (d) {
+          for (var i = 0; i < 9; i++) {
+            var fu = d[0] + r(-0.8, 0.8), fv = d[1] + r(-0.8, 0.8), h = r(0.16, 0.36);
+            if (!free(fu, fv)) continue;
+            o3.position.copy(W(fu, fv, h)); o3.rotation.set(r(0, 3), r(0, 3), 0); o3.scale.set(1, 0.6, 1); o3.updateMatrix(); flower(PETALS[d[2]]);
+            var st = new THREE.CylinderGeometry(0.008, 0.008, h, 3); st.translate(fv, h / 2, -fu); stems.push(st);
+          }
+        });
+        fi = were;   // (they aren't counted among the others)
+      })();
 
       // ivy hangs from a wall's top down its inner face: [wall (built), where along it]. A run's leaves reach 0.85 m either side of
       // that; the stepping stones' tablet on 'se' takes 23.25 to 25.15

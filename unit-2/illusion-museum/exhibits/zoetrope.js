@@ -1,14 +1,15 @@
-/* Exhibit: Zoetrope, full size, in the middle of the Motion wing's open hall, under its lamp.
-   Registers with APPSYCH_MUSEUM (format: registry.js, EXHIBIT).
+/* Exhibit: Zoetrope (an illusion that didn't work out), full size, in the basement, between two of its columns: what you face as you step out of the
+   elevator. Registers with APPSYCH_MUSEUM (format: registry.js, EXHIBIT); its card says what it was meant to show and why it didn't work (card.meant).
    A drum 3.5 m across turning on a stone plinth: twelve slits round it at eye height and, inside,
-   a strip of twelve pictures of a galloping horse (drawn in code: paintHorse()). See it looks from the ring on the north
+   a strip of twelve pictures of a galloping horse (drawn in code: paintHorse()). See it looks from the ring on the elevator's
    side through the slits at the far side of the strip, where the horse gallops on the spot once the drum turns fast enough.
    From above looks over the rim, where no slit comes between you and the strip: the pictures only streak round. The strip
-   shows the same twelve pictures laid out on a stone table by the west wall, in order, top row then bottom row. Side by side
-   is See it beside From above.
+   shows the same twelve pictures laid out on a stone table by the wall behind it, in order, top row then bottom row. Side by side
+   is See it beside From above, which has no button of its own.
+   The first time (stepRun()): a while at the slits, then Side by side, then the explanation (SHOW).
    Its own controls: Pause / Turn, Speed (pictures a second, 0 to RATE.max; a line says how many),
    Next picture (turns it one picture on by hand); drag it, or ← →, to turn it by hand; Space
-   starts and stops it. It turns by itself in the hall too (ctx.animate), so you meet it working;
+   starts and stops it. It turns by itself in the room too (ctx.animate), from the moment the lamps are on;
    under reduced motion it stands still until you press Turn, and stops again when you leave.
 
    HOW IT'S DRAWN. A real zoetrope shows each picture for an instant through a passing slit and the dark wall in between: a
@@ -41,21 +42,24 @@
    is picture i's place on it; the drum's strip and the table's tiles take their UVs from ORDER
    (which picture each place shows: 0 to 11 in order). Pictures run in time order to the right as you face the strip, the
    horse faces left, and the drum turns so the strip moves left: each place then shows the next picture.
-   The pieces are built in the room's frame (ctx.kit: x = v, + is west; z = −u). */
+   Places are in the frame of bearing AT (u out from the room's middle, v to the right) and heights over the room's floor (P() adds it). The
+   pieces are built in the same frame (x = v, z = −u); the table in one turned to face the drum. */
 (function () {
   'use strict';
-  var M = window.APPSYCH_MUSEUM;
-  if (!M) return;
-  var F = M.frame(180);
-  function P(u, v, y) { var a = F.at(u, v); return [a[0], y || 0, a[1]]; }
-  var U0 = 29.25, R = 1.75, N = 12, STEP = Math.PI * 2 / N;     // the drum's centre (u; v is 0), radius and pictures
+  var M = window.APPSYCH_MUSEUM, ROOM = M && M.getRoom('basement');
+  if (!ROOM) return;
+  var AT = 45, F = M.frame(AT), FLOOR = ROOM.floor;
+  function P(u, v, y) { var a = F.at(u, v); return [a[0], FLOOR + (y || 0), a[1]]; }
+  function lit() { return !!(M.engine.basement && M.engine.basement.lit); }
+  var U0 = 8, R = 1.75, N = 12, STEP = Math.PI * 2 / N;     // the drum's centre (u; v is 0), radius and pictures
   var Y0 = 0.45, Y1 = 1.95, SLIT = [1.27, 1.8], SLIT_W = 0.07;  // the wall's foot and rim; the slits' foot and top, and width
   var STRIP = [0.62, 1.22];                                     // the pictures' foot and top on the inside wall
   var PLINTH = { r: 2.1, h: 0.3 };
   var RATE = { max: 20, start: 12, solid: 1.2, veil: 3 };       // pictures (slits) a second; see the header
   var VEIL = 0.3, EASE = 0.4;                                   // the blurred band's strength; seconds for the speed to follow
   var RING_U = U0 - 3.05, EYE_H = 1.55;
-  var TABLE = { v: 4.4, w: 3.6, d: 0.96, y: 0.9, tilt: 0.34, tile: 0.52, gap: 0.04 };
+  var TABLE = { u: 14.7, w: 3.6, d: 0.96, y: 0.9, tilt: 0.34, tile: 0.52, gap: 0.04 };
+  var SHOW = { look: 7, both: 6, still: 2.5 };                  // the first time: seconds at the slits, then side by side (under reduced motion, only at the slits)
   var CELL = { w: 340, h: 221, cols: 6, rows: 2, pad: 14 };     // the atlas, in pixels
   var ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
@@ -167,30 +171,29 @@
     id: 'zoetrope',
     title: 'Zoetrope',
     fox: 'The big drum has pictures inside. Have you looked through its slits?',
-    room: 'motion',
+    room: 'basement',
     kind: 'full',
-    indoors: true,   // under the hall's roof: nothing of it shows from outside
-    ring: { at: P(RING_U, 0), facing: 180 },
+    indoors: true,
+    on: lit,   // (nothing to see in the dark)
+    ring: { at: P(RING_U, 0), facing: AT },
     terms: ['apparent-movement'],
     ced: ['2.1.B.4'],
-    hint: {
-      keys: 'Zoetrope: Space stops and starts it. Stopped, drag it or press the left and right arrow keys to turn it by hand.',
-      touch: 'Zoetrope: stop it, then drag it to turn it by hand.'
-    },
-    placard: {
-      saw: 'Through the slits of the turning drum, a horse gallops on the spot. Stop the drum, or look in over the rim, and there’s no galloping horse anywhere: only twelve still pictures on a strip, each a little different from the one before.',
-      why: 'Each slit lets you glimpse one picture for an instant. The wall hides it again, and by the next slit the next picture has moved into the same place. Your eyes get a quick series of stills, and your brain doesn’t leave them as separate pictures. It joins them into one horse that moves. This is apparent movement: seeing motion when nothing is really moving that way.\n\nThe slits matter. Over the rim, nothing separates one picture from the next, so they only streak past. Movies, cartoons and the screen you’re looking at all work the way the slits do: one still picture after another, fast enough for your brain to join them.',
-      tryThis: 'Slide Speed down slowly. At how many pictures a second does the gallop break into separate pictures? Pause it, look From above, and press Next picture to step the strip round by hand. Then look at The strip: twelve horses, and none of them moves.'
+    card: {
+      start: { text: 'Look through the slits at the strip of pictures inside.' },
+      meant: 'Twelve still pictures, seen one after another through the slits, join up in your brain as one galloping horse. Seeing motion in a row of still pictures is **apparent movement**.',
+      why: 'In a real drum the slits flash past about 12 times a second, with darkness in between. A screen can’t show flashes that short, and flashing that fast can cause seizures in some people. So the flicker was left out, and what’s left is a cartoon behind a faded wall.',
+      more: 'Your screen already works like a zoetrope: it shows you one still picture after another, too fast for you to notice. So this is one zoetrope inside another, and the outer one does the work. The slits do matter, though. Each one lets you glimpse a single picture, and the dark wall hides it until the next has moved into its place. Over the rim nothing separates the pictures, so they smear.',
+      then: { title: 'Slow it down', text: 'Slide Speed down. At how many pictures a second does the gallop fall apart? Then look at The strip: twelve horses, and none of them moves.' }
     },
     views: [
       { id: 'see', label: 'See it', eye: P(RING_U, 0, EYE_H), look: P(U0 + R, 0, 1.22), fov: 28, hfov: 36 },
-      { id: 'above', label: 'From above', eye: P(U0 - 1.5, 0, 4.4), look: P(U0 + 0.9, 0, 0.75), fov: 50, hfov: 46 },
-      { id: 'strip', label: 'The strip', eye: P(U0, 1.2, 3.2), look: P(U0, TABLE.v - 0.05, TABLE.y), fov: 34, hfov: 54 },
-      { id: 'both', label: 'Side by side', split: ['see', 'above'] }
+      { id: 'above', label: 'From above', eye: P(U0 - 1.5, 0, 4.4), look: P(U0 + 0.9, 0, 0.75), fov: 50, hfov: 46, half: true },
+      { id: 'strip', label: 'The strip', eye: P(TABLE.u - 3.2, 0, 3.2), look: P(TABLE.u - 0.05, 0, TABLE.y), fov: 34, hfov: 54, later: true },
+      { id: 'both', label: 'Side by side', split: ['see', 'above'], later: true }
     ],
 
     build: function (ctx) {
-      var THREE = ctx.THREE, pal = ctx.pal, k = ctx.kit, mat = k.mat;
+      var THREE = ctx.THREE, pal = ctx.pal, k = ctx.kit.sub(new THREE.Matrix4().makeTranslation(0, FLOOR, 0)).frame(AT), mat = k.mat;
       function css(c) { return '#' + c.getHexString(); }
 
       /* ---------- The pictures (the atlas) ---------- */
@@ -214,7 +217,7 @@
       atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 8;
 
       /* ---------- Materials ---------- */
-      // the paper is lit, and partly lit by itself too, so the pictures read alike wherever the wing's four real lights are just now
+      // the paper is lit, and partly lit by itself too, so the pictures read alike wherever the room's four real lights are just now
       var paper = { map: atlas, emissiveMap: atlas, emissive: new THREE.Color(0.42, 0.42, 0.42) };
       var insideMat = new THREE.MeshLambertMaterial(Object.assign({ side: THREE.BackSide }, paper));
       var tileMat = new THREE.MeshLambertMaterial(paper);
@@ -236,10 +239,10 @@
       k.add(ring(R, Y0, SLIT[0]), drumMat, { shadow: false });
       k.add(ring(R, SLIT[1], Y1), drumMat, { shadow: false });
       [Y0 + 0.02, SLIT[0] - 0.02, SLIT[1] + 0.02, Y1 - 0.02].forEach(function (y) { k.add(ring(R + 0.012, y - 0.02, y + 0.02), trimMat, { shadow: false }); });
-      ctx.collide(new M.collision.Cyl(P(U0, 0)[0], P(U0, 0)[2], PLINTH.r, 0, Y1 + 0.2));
+      ctx.collide(new M.collision.Cyl(P(U0, 0)[0], P(U0, 0)[2], PLINTH.r, FLOOR, FLOOR + Y1 + 0.2));
 
       /* ---------- What turns: the slitted band outside, and the whole inside ----------
-         An arc of the wall at radius r between two angles (b: 0 faces north, toward the ring, and grows to the right
+         An arc of the wall at radius r between two angles (b: 0 faces the ring, and grows to the right
          as you face the wall from inside) and two heights; uv(t, s) gives each corner's place on the atlas, or null
          for the plain paper. Triangles are wound to face outward. */
       function arc(pos, uvs, r, b0, b1, y0, y1, uv) {
@@ -277,30 +280,31 @@
       band.renderOrder = 1; veil.renderOrder = 2; veil.visible = false;
       [inside, band, veil].forEach(function (m) { m.name = 'zoetrope-' + (m === inside ? 'inside' : m === band ? 'band' : 'veil'); k.place(m); });
 
-      /* ---------- The table of pictures by the west wall: six and six, in order ---------- */
+      /* ---------- The table of pictures by the wall behind: six and six, in order ---------- */
       (function () {
-        var T = TABLE, th = T.tile * CELL.h / CELL.w, c = Math.cos(T.tilt), s = Math.sin(T.tilt);
-        var top = new THREE.BoxGeometry(T.d, 0.09, T.w); top.translate(0, -0.05, 0); top.rotateZ(T.tilt); top.translate(T.v, T.y, -U0);
-        k.add(k.metreUVs(top), mat.stoneDark, { shadow: false });
-        [-1, 1].forEach(function (e) { k.wbox(U0 + e * (T.w / 2 - 0.45) - 0.16, U0 + e * (T.w / 2 - 0.45) + 0.16, T.v - 0.3, T.v + 0.3, 0, T.y - 0.1, mat.stoneDark, { collide: false, shadow: false }); });
-        k.wbox(U0 - T.w / 2, U0 + T.w / 2, T.v - T.d / 2, T.v + T.d / 2 + 0.1, 0, T.y + 0.3, null);
+        // its own frame: x out from the room's middle, z to the right as you face the wall
+        var d = k.sub(new THREE.Matrix4().makeRotationY(Math.PI / 2)), T = TABLE, th = T.tile * CELL.h / CELL.w, c = Math.cos(T.tilt), s = Math.sin(T.tilt);
+        var top = new THREE.BoxGeometry(T.d, 0.09, T.w); top.translate(0, -0.05, 0); top.rotateZ(T.tilt); top.translate(T.u, T.y, 0);
+        d.add(d.metreUVs(top), mat.stoneDark, { shadow: false });
+        [-1, 1].forEach(function (e) { d.wbox(e * (T.w / 2 - 0.45) - 0.16, e * (T.w / 2 - 0.45) + 0.16, T.u - 0.3, T.u + 0.3, 0, T.y - 0.1, mat.stoneDark, { collide: false, shadow: false }); });
+        d.wbox(-T.w / 2, T.w / 2, T.u - T.d / 2, T.u + T.d / 2 + 0.1, 0, T.y + 0.3, null);
         var pos = [], uvs = [];
         ORDER.forEach(function (pic, slot) {
           var col = slot % 6, row = Math.floor(slot / 6), f = frameUV(pic);
-          var z0 = -U0 + (col - 2.5) * (T.tile + T.gap) - T.tile / 2, z1 = z0 + T.tile;       // left to right as you face the wall is north: +z
+          var z0 = (col - 2.5) * (T.tile + T.gap) - T.tile / 2, z1 = z0 + T.tile;       // left to right as you face the wall: +z
           var t0 = (row ? -th - T.gap / 2 : T.gap / 2), t1 = t0 + th;                         // up the slope, toward the wall
-          function pt(z, t) { return [T.v + t * c - 0.006 * s, T.y + t * s + 0.006 * c, z]; }
+          function pt(z, t) { return [T.u + t * c - 0.006 * s, T.y + t * s + 0.006 * c, z]; }
           var q = [[pt(z0, t0), f[0], f[1]], [pt(z1, t0), f[2], f[1]], [pt(z1, t1), f[2], f[3]], [pt(z0, t1), f[0], f[3]]];
           [0, 1, 2, 0, 2, 3].forEach(function (i) { pos.push(q[i][0][0], q[i][0][1], q[i][0][2]); uvs.push(q[i][1], q[i][2]); });
         });
         var g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
         g.computeVertexNormals();
-        k.add(g, tileMat, { shadow: false });
+        d.add(g, tileMat, { shadow: false });
       })();
 
       /* ---------- Turning ---------- */
-      var theta = 0, rate = RATE.start, now = 0, turning = !ctx.reduced(), blend = 0, ui = {};
+      var theta = 0, rate = RATE.start, now = 0, turning = !ctx.reduced(), blend = 0, ui = {}, run = null;   // run: the first time: { both, t }
       var _r = new THREE.Matrix4(), _c = new THREE.Vector3(), _w = new THREE.Vector3(), delta = 0;
       // 1 when a camera sees the far side of the strip over the near rim (or is over the drum), 0 when it looks through the slits
       function inside01(camera) {
@@ -321,7 +325,7 @@
         veil.visible = blend > 0.005; veilMat.opacity = VEIL * blend;
       }
       function spin(dt) {
-        var to = turning ? rate : 0;
+        var to = turning && lit() ? rate : 0;
         if (now !== to) { now += (to - now) * (1 - Math.exp(-dt / EASE)); if (Math.abs(to - now) < 0.02) now = to; }
         theta += now * STEP * dt;
         if (theta > 1e4) theta -= Math.PI * 2 * Math.floor(theta / (Math.PI * 2));
@@ -339,16 +343,21 @@
       }
       function byHand(by) { setTurning(false); now = 0; theta += by; apply(); }
       apply();
-      ctx.animate(function (t, dt) { spin(dt); });   // in the hall and while it's open; not under reduced motion (update() turns it then)
+      ctx.animate(function (t, dt) { spin(dt); });   // in the room and while it's open; not under reduced motion (update() turns it then)
 
-      function button(text, cls, fn) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.textContent = text; b.className = cls;
-        b.addEventListener('click', fn);
-        return b;
+      function stepRun(dt) {
+        run.t += dt;
+        if (!run.both && run.t >= (ctx.reduced() ? SHOW.still : SHOW.look)) {
+          if (ctx.reduced()) done(); else { run.both = true; run.t = 0; ctx.show('both'); ctx.line('Over the rim, the same pictures only streak past.'); }
+        } else if (run.both && run.t >= SHOW.both) done();
       }
+      function done() { run = null; ctx.guide(false); ctx.finish(); }
       return {
-        update: function (dt) { if (ctx.reduced()) spin(dt); },
+        update: function (dt) {
+          if (ui.ask) { ui.ask = false; run = { both: false, t: 0 }; ctx.rest(true); }   // (once the card has been read)
+          if (run) stepRun(dt);
+          if (ctx.reduced()) spin(dt);
+        },
         controls: function (el) {
           if (ctx.reduced()) { turning = false; now = 0; apply(); }   // on opening: it stands still until asked
           ui.turn = M.controls.play(turning, 'Turn', function () { setTurning(!turning); });
@@ -360,9 +369,13 @@
           r.addEventListener('input', function () { rate = +r.value; read(); });
           lab.appendChild(r);
           var next = M.controls.next('Next picture', function () { byHand(STEP); });
+          r.style.width = 'min(120px, 24vw)';
           ui.read = document.createElement('span');
-          ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
-          [ui.turn, lab, next, ui.read].forEach(function (n) { el.appendChild(n); });
+          ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status'); ui.read.style.minWidth = '10.5em'; ui.read.style.whiteSpace = 'nowrap';   // (so the bar keeps its size)
+          var row = document.createElement('div'); row.className = 'view-free';
+          [ui.turn, lab, next, ui.read].forEach(function (n) { row.appendChild(n); });
+          el.appendChild(row);
+          ui.ask = !ctx.guided(); if (ui.ask) ctx.guide(true);
           read();
         },
         drag: function (dx) { byHand(dx * 0.005); },
@@ -371,9 +384,9 @@
           if (code === 'ArrowLeft' || code === 'ArrowRight') { byHand(code === 'ArrowRight' ? STEP : -STEP); return true; }
           return false;
         },
-        leave: function () { ui = {}; rate = RATE.start; setTurning(!ctx.reduced()); if (ctx.reduced()) { now = 0; apply(); } },
+        leave: function () { ui = {}; run = null; rate = RATE.start; setTurning(!ctx.reduced()); if (ctx.reduced()) { now = 0; apply(); } },
         debug: function () {
-          return { rate: rate, now: +now.toFixed(3), turning: turning, theta: +theta.toFixed(4), blend: +blend.toFixed(3), picture: ((Math.floor(theta / STEP + 1e-6) % N) + N) % N,
+          return { run: run ? (run.both ? 'both' : 'look') : null, rate: rate, now: +now.toFixed(3), turning: turning, theta: +theta.toFixed(4), blend: +blend.toFixed(3), picture: ((Math.floor(theta / STEP + 1e-6) % N) + N) % N,
             band: band.visible ? +bandMat.opacity.toFixed(3) : 0, veil: veil.visible ? +veilMat.opacity.toFixed(3) : 0, max: RATE.max, n: N };
         }
       };

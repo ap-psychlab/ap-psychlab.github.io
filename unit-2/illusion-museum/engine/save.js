@@ -15,7 +15,7 @@
    (link()), so copying it gives the link. With &explain its explanation opens too, a puzzle's as well, which
    stays unsolved and gives no shard; it can be read until the exhibit is closed. A link opens nothing that is shut:
    where a find-the-spot puzzle isn't solved, or the exhibit's ring isn't there now, it only takes you to the room,
-   for a side room with no warp point to its parent, and for a room still hidden (ROOM hidden) to the one it opens from.
+   for a side room with no warp point to its parent, and for a room still hidden (ROOM hidden) to the one it opens from (the rotunda for the basement).
    Whether night is unlocked follows from the shards placed (engine/time.js). startOver() clears the save and the time of day and loads the page afresh, so every room and puzzle is as new.
    ?dev neither loads nor saves progress, unless &save is there too.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
@@ -117,7 +117,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('save', function (E, 
     var shut = hidden(room), rests = false;
     try { rests = !!s.on && !s.on(); } catch (err) { rests = true; }
     var closed = shut || rests || (s.ringHidden && !E.solved.has(id));
-    if (shut) { room = M.getRoom((room.portals && room.portals[0] || {}).to); if (!room) return false; }
+    if (shut) { room = M.getRoom((room.portals && room.portals[0] || { to: 'hub' }).to); if (!room) return false; }
     if (closed) { if (!warpIn(room)) return false; } else E.placeAt(s.ring, s.facing);
     var explain = params.has('explain');
     if (explain) E.explained = id;

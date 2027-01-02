@@ -57,7 +57,7 @@
  *             flat-topped doorway w wide and h high in the middle of the nook's back wall, once that room is registered
  *             Pedestal exhibits take a "nook" by { bay, side }; bays count from 1.
  *   hall      wings and annexes, optional: { length, width, height, floors }: an open hall after the last
- *             bay (the zoetrope's, the impossible triangle's), length m from the last bay's end
+ *             bay (the waterfall's, the impossible triangle's), length m from the last bay's end
  *             (its entry wall included), width m across and height m high (9 if left out); the apse
  *             follows it. floors: true paves its side walls and ceiling like its floor and leaves the
  *             kit's lights out (the wall-walking room: kit.js, WING KIT); with it, gap: [a, b] leaves a
@@ -292,10 +292,11 @@
  *             a viewBox and a width and height; alt says what it shows. why can be a function that returns it, for one that
  *             has more to say later (the impossible track's)
  *   card      optional, in place of placard: the exhibit has a card and controls that float over the picture (engine/card.js):
- *             { start: { text, keys, touch }, why, more, then: { title, text }, tip }, plain text, with **a term** in bold. start: what to do, in a sentence or two, never what will be found;
+ *             { start: { text, keys, touch }, meant, why, more, then: { title, text }, tip }, plain text, with **a term** in bold. start: what to do, in a sentence or two, never what will be found;
  *             keys and touch (optional): how, for a keyboard and mouse, and for a touch screen; it holds the exhibit the first time, until
  *             it's read. why: what's going on, in about 40 words (a puzzle's only once it's solved); more: a little more, shown with the terms;
  *             (or a function that returns it). A puzzle solved while she walks (a spot, a reach, tokens) says why the first time it is opened after that.
+ *             meant (optional; an illusion that didn't work out): what it was meant to show. why is then why it didn't work, and each stands under its own heading;
  *             then (optional): what to try next with its controls, once why has been read for the first time;
  *             tip (optional): a few words at the top of the picture once start has been read, until the exhibit takes them away (ctx.line(''))
  *   terms     term ids from terms.js (the placard's terms); ced: CED codes
@@ -360,7 +361,7 @@
  *     reached(i, n)      a reach puzzle with several places: place i was just reached, the n-th of
  *                        them (the last one solves the puzzle, and solved() follows)
  *
- * PUZZLES — optional, each gives one moon shard when solved. Fields, beside an exhibit's:
+ * PUZZLES — optional, each gives one moon shard when solved (or none: noShard). Fields, beside an exhibit's:
  *   puzzle    true
  *   spot      full size, optional (a find-the-spot puzzle): { eye: [x, y, z], look: [x, y, z],
  *             within, angle, hold, settle }. Solved by the engine when the walking camera comes within `within`
@@ -381,6 +382,7 @@
  *             solved from its first goal, its own id
  *   set       optional: a name that several puzzles share: they give one moon shard together, once the last of them is solved (it
  *             rises where that one's would). Until then each says which others are left
+ *   noShard   optional: true for a puzzle that gives no moon shard (one in the basement). It has no shard, set or more
  *   shard     full size: { at: [x, y, z], from: [x, y, z] }: the floor point the shard hovers
  *             over (1.25 m up, along "up" there) and where it rises from (default: at, just above
  *             the floor). A reach puzzle with several places may leave it out: the shard then rises
@@ -538,7 +540,8 @@
  *               open (call it from its hooks); leaving turns it off. For the colours to mean
  *               anything, what it's pointed at must be unlit with toneMapped: false
  *               (exhibits/checker-shadow.js)
- *   ctx.solve()      puzzles: the player has solved it (a second call does nothing)
+ *   ctx.solve(shown)   puzzles: the player has solved it (a second call does nothing); shown: the exhibit has shown its solution itself, and this is
+ *                    what the line at the top says in place of Solved!
  *   ctx.isSolved()   puzzles: whether it's solved (for a piece of the hall that shows it)
  *   ctx.takeShard([x, y, z])   puzzles whose shard is given: she takes it now, at that place (her feet; without it, where she
  *               stands). A second call does nothing
@@ -808,7 +811,8 @@ window.APPSYCH_MUSEUM = (function () {
         p('warn', w, 'without must list other exhibits\' ids, on a full-size exhibit with away');
       var pl = e.placard || {};
       var cd = e.card;
-      if (cd != null) { if (!cd.start || [cd.start.text, cd.why, typeof cd.more === 'function' ? 'x' : cd.more].some(function (t) { return typeof t !== 'string' || !t; })) p('error', w, 'card must be { start: { text }, why, more } (text; more may be a function that returns it)', e); }
+      if (cd != null) { if (!cd.start || [cd.start.text, cd.why, typeof cd.more === 'function' ? 'x' : cd.more].some(function (t) { return typeof t !== 'string' || !t; })) p('error', w, 'card must be { start: { text }, why, more } (text; more may be a function that returns it)', e);
+        else if (cd.meant != null && (typeof cd.meant !== 'string' || !cd.meant || typeof cd.more === 'function')) p('error', w, 'card.meant must be text, with more as text', e); }
       else if (typeof pl.saw !== 'string' || (typeof pl.why !== 'string' && typeof pl.why !== 'function')) p('warn', w, 'placard needs saw and why (text)');
       if (!Array.isArray(e.terms)) p('warn', w, 'missing terms');
       else if (T) e.terms.forEach(function (t) { if (!T.getTerm(t)) p('warn', w, 'unknown term ' + t); });
@@ -836,7 +840,8 @@ window.APPSYCH_MUSEUM = (function () {
           p('error', w, 'placard.goalArt must be { svg: "<svg …>", alt: text }', e);
         var places = e.reach && Array.isArray(e.reach.places) ? e.reach.places : null;
         if (e.kind === 'full') {
-          if (places && e.shard == null) { /* the shard rises from the place reached last */ }
+          if (e.noShard != null) { if (e.noShard !== true || e.shard || e.set || e.more) p('error', w, 'noShard must be true, with no shard, set or more', e); }
+          else if (places && e.shard == null) { /* the shard rises from the place reached last */ }
           else if (!e.shard || !isPoint(e.shard.at, 3)) p('error', w, 'a full-size puzzle needs shard.at [x, y, z] (only a reach with several places may leave it out)', e);
           else if (e.shard.from != null && !isPoint(e.shard.from, 3)) p('error', w, 'shard.from must be [x, y, z]', e);
           if (e.shard && e.shard.given && (e.spot || e.reach)) p('warn', w, 'a given shard is for a puzzle solved in its views, not a spot or a reach');

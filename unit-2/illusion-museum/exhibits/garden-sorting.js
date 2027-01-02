@@ -1,26 +1,22 @@
-/* Exhibits: the Gestalt Garden's three sorting puzzles, full size. Register
-   with APPSYCH_MUSEUM (format: registry.js, EXHIBIT and PUZZLES). The two with stones give one moon shard together with the
-   Kanizsa stones (set); the moonflower bed gives its own. Each is about a Gestalt grouping
+/* Exhibits: the Gestalt Garden's two sorting puzzles, full size. Register
+   with APPSYCH_MUSEUM (format: registry.js, EXHIBIT and PUZZLES). They give one moon shard together with the
+   Kanizsa stones (set). Each is about a Gestalt grouping
    rule, and solving it is what shows the rule at work:
    - stone-circles (similarity, with proximity): fifteen stones of three sizes in three circles on
      the lawn inside the ring path. Swap two stones at a time until every circle is one size.
-   - moonflower-bed (similarity, with closure): a sloping bank of 99 flowers against the entry
-     wall, white ones making a crescent moon (MOON) on violet, with eight pairs planted in each
-     other's places. Swap them back.
    - stepping-stones (proximity): eight identical pads on fifteen places along a pool by the
      south-east wall. Slide them (they can't pass each other) until the row reads 3, 1, 4: the
      only thing that changes is the gaps. A tablet behind the pool shows the goal as dots.
-   The two with stones have a card (registry.js, EXHIBIT card) and one view; the moonflower bed has a placard and three. All three stay
+   Both have a card (registry.js, EXHIBIT card) and one view, and stay
    playable once solved (each asks players to undo a step and look again).
-   How they're played: stones and flowers swap by picking one, then another (tap or click; drag
+   How they're played: stones swap by picking one, then another (tap or click; drag
    one onto another; Space with the keyboard on one); pads drag along the pool, or ← → with the
    keyboard on one. A tap is a press that moves less than TAP pixels.
    Drawing and picking: every set is one instanced mesh, so a puzzle costs a draw call or two; the
    pieces the pointer and Tab pick are unseen shapes over them (a material with visible: false is
-   still hit by a ray): one per stone place, one per pad (it moves with its pad), and one sheet
-   over the whole flower bank (99 Tab stops would be no use: there the arrow keys move a marker).
+   still hit by a ray): one per stone place, one per pad (it moves with its pad).
    See it for each is a raised view from just in front of the Traveler, so she's out of the
-   picture; the bed's Eye level shows it from where she stands.
+   picture.
    Pitfalls: an instanced mesh keeps the bounding sphere it had when first drawn or picked, so the
    ones whose instances move have frustumCulled off; world points become (u, v) through DU and DV
    (the frame's unit vectors), not by undoing the frame by hand. */
@@ -226,235 +222,6 @@
             sorted = glow.visible = false;
           },
           debug: function () { return { sizes: at.map(function (st) { return st.size; }), per: PER, picked: picked, sorted: sorted, moving: !!anim }; }
-        };
-      }
-    });
-  })();
-
-  /* ================= Moonflower bed ================= */
-  (function () {
-    var COLS = 11, ROWS = 9, PITCH = 0.28, SLOPE = 32 * D2R;
-    var V0 = 4.2, FRONT = 23.2, Y0 = 0.16;                 // the bank's middle (v); its lower edge (u) and how high that is
-    var RING = [25.0, V0];
-    // the crescent the white flowers make, top row first
-    var MOON = ['......OOO..', '....OOOOO..', '...OOOOO...', '...OOOO....', '...OOOO....', '...OOOO....', '...OOOOO...', '....OOOOO..', '......OOO..'];
-    var MISPLACED = 8, POP = 0.32;                        // pairs planted in each other's places; seconds for a swap
-    var CA = Math.cos(SLOPE), SA = Math.sin(SLOPE), LEN = ROWS * PITCH, WIDTH = COLS * PITCH;
-    var MIDU = FRONT - LEN / 2 * CA, MIDY = Y0 + LEN / 2 * SA;
-
-    M.exhibit({
-      id: 'moonflower-bed',
-      title: 'Moonflower bed',
-      fox: 'Some of the flowers on the bank are planted in the wrong spots.',
-      room: ROOM,
-      kind: 'full',
-      puzzle: true,
-      ring: { at: P(RING[0], RING[1]), facing: 45 },
-      shard: { at: P(24.0, 2.1), from: P(MIDU, V0, MIDY + 0.2) },
-      keep: keepOf([[22.1, V0, 2.3], [RING[0], RING[1], 0.95], [24.0, 2.1, 0.5]]),
-      terms: ['similarity', 'closure', 'figure-and-ground', 'gestalt-psychology'],
-      ced: ['2.1.A.4'],
-      hint: {
-        keys: 'Flowers: click one, then another, to swap them. Keyboard: Tab to the bed, move with the arrow keys and pick with Space.',
-        touch: 'Flowers: tap one, then another, to swap them.'
-      },
-      placard: {
-        goal: 'Some of these flowers were planted in the wrong spots. Swap them, two at a time, until the white flowers make one clean shape. Tap one flower, then another, to swap them.',
-        saw: 'A bank of white and violet flowers. Even with flowers planted in the wrong spots, you could tell there was a white crescent moon in it, and you could tell at a glance which flowers didn’t belong.',
-        why: 'Similarity: things that look alike seem to belong together. You didn’t check the flowers one at a time. The white ones grouped themselves into one shape (the figure), the violet ones became what’s behind it (the ground), and the strays stood out because they matched the wrong group.\n\nClosure helped too. While the moon still had violet flowers sitting in it, you filled in the gaps and saw a whole crescent anyway.',
-        tryThis: 'Swap one white flower out into the violet, then go to Eye level. Can you still find it straight away? Try the same with a flower near the moon’s edge.'
-      },
-      views: [
-        { id: 'see', label: 'See it', eye: P(RING[0] - 0.4, V0, 3.05), look: P(MIDU, V0, MIDY - 0.05), fov: 54, hfov: 66 },
-        { id: 'front', label: 'Straight on', eye: P(MIDU + SA * 4.4, V0, MIDY + CA * 4.4), look: P(MIDU, V0, MIDY), fov: 42, hfov: 46 },
-        { id: 'level', label: 'Eye level', eye: P(RING[0], RING[1], 1.55), look: P(MIDU, V0, MIDY), fov: 55, hfov: 66 }
-      ],
-
-      build: function (ctx) {
-        var THREE = ctx.THREE, pal = ctx.pal, k = ctx.kit, V3 = THREE.Vector3, rnd = ctx.rng;
-        var N = COLS * ROWS;
-        var leafMat = new THREE.MeshLambertMaterial({ color: pal.gardenHedge.clone().lerp(pal.gardenLawnDeep, 0.35) }); leafMat.name = 'moonflower-leaves';
-
-        /* ---------- The bank: a wedge of leaves between stone cheeks, with a kerb along its foot ---------- */
-        var run = LEN * CA, rise = LEN * SA, HW = WIDTH / 2 + 0.12;
-        function wedge(v0, v1, matl, grow) {   // the bank's cross-section in (−u, y), pushed out along v
-          var uw = FRONT - run, uf = FRONT + grow, top = Y0 + rise + grow;
-          var sh = new THREE.Shape([[-uw, 0], [-uf, 0], [-uf, Y0 + grow * 0.4], [-uw, top]].map(function (p) { return new THREE.Vector2(p[0], p[1]); }));
-          var g = new THREE.ExtrudeGeometry(sh, { depth: Math.abs(v1 - v0), bevelEnabled: false });
-          g.rotateY(-Math.PI / 2);   // the section's x → z (frame-local −u), its thickness → −x (v)
-          g.translate(Math.max(v0, v1), 0, 0);
-          k.add(g, matl, { shadow: false });
-        }
-        wedge(V0 - WIDTH / 2 - 0.02, V0 + WIDTH / 2 + 0.02, leafMat, 0);
-        wedge(V0 - HW - 0.16, V0 - HW + 0.02, k.mat.stoneDark, 0.09);
-        wedge(V0 + HW - 0.02, V0 + HW + 0.16, k.mat.stoneDark, 0.09);
-        k.wbox(FRONT, FRONT + 0.14, V0 - HW - 0.16, V0 + HW + 0.16, 0, Y0 + 0.07, k.mat.stoneDark, { collide: false, shadow: false });
-        k.wbox(FRONT - run, FRONT + 0.14, V0 - HW - 0.16, V0 + HW + 0.16, 0, 1.2, null);
-
-        /* ---------- The flowers: a head and a gold middle each, lying on the slope ---------- */
-        function spot(c, r, out, off) {   // world point for column c (0 on your left), row r (0 at the foot), off above the slope
-          var s = (r + 0.5) * PITCH, u = FRONT - s * CA + SA * off, y = Y0 + s * SA + CA * off, v = V0 + ((COLS - 1) / 2 - c) * PITCH;
-          var a = F.at(u, v);
-          return out.set(a[0], y, a[1]);
-        }
-        var normal = new V3(DU[0] * SA, CA, DU[1] * SA), tilt = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), normal);
-        var headGeo = new THREE.IcosahedronGeometry(0.108, 1); headGeo.scale(1, 0.5, 1);
-        var heads = new THREE.InstancedMesh(headGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), N);
-        var mids = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.036, 0), new THREE.MeshLambertMaterial({ color: pal.gardenPetalSun }), N);
-        heads.material.name = 'moonflower-heads'; mids.material.name = 'moonflower-middles';
-        heads.receiveShadow = true; heads.frustumCulled = mids.frustumCulled = false;
-        k.object(heads); k.object(mids);
-        var target = [], white = [], scale = [], i;
-        for (i = 0; i < N; i++) { target.push(MOON[ROWS - 1 - Math.floor(i / COLS)].charAt(i % COLS) === 'O' ? 1 : 0); scale.push(1); }
-        white = target.slice();
-        // plant MISPLACED pairs in each other's places (the same pairs every visit)
-        (function () {
-          var ins = [], outs = [];
-          target.forEach(function (t, c) { (t ? ins : outs).push(c); });
-          for (var n = 0; n < MISPLACED; n++) {
-            var a = ins.splice(Math.floor(rnd() * ins.length), 1)[0], b = outs.splice(Math.floor(rnd() * outs.length), 1)[0];
-            white[a] = 0; white[b] = 1;
-          }
-        })();
-        if (ctx.isSolved()) white = target.slice();   // (solved on an earlier visit)
-        var _m = new THREE.Matrix4(), _p = new V3(), _s = new V3();
-        function draw(c) {
-          var sc = scale[c];
-          heads.setMatrixAt(c, _m.compose(spot(c % COLS, Math.floor(c / COLS), _p, 0.075 + (sc - 1) * 0.12), tilt, _s.set(sc, sc, sc)));
-          mids.setMatrixAt(c, _m.compose(spot(c % COLS, Math.floor(c / COLS), _p, 0.125 + (sc - 1) * 0.16), tilt, _s.set(sc, sc, sc)));
-          heads.setColorAt(c, white[c] ? pal.gardenPetalMoon : pal.gardenPetalDusk);
-          heads.instanceMatrix.needsUpdate = mids.instanceMatrix.needsUpdate = true;
-          heads.instanceColor.needsUpdate = true;
-        }
-        for (i = 0; i < N; i++) draw(i);
-
-        // what the pointer and Tab pick: one unseen sheet over the bank
-        var sheet = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH, LEN), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
-        // its x runs along −v (to your right), its y up the slope, its z out of the bank
-        sheet.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3(-DV[0], 0, -DV[1]), new V3(-DU[0] * CA, SA, -DU[1] * CA), normal));
-        sheet.position.fromArray(P(MIDU + SA * 0.08, V0, MIDY + CA * 0.08));
-        k.object(sheet);
-        function cellAt(p) {   // the flower under a world point on the bank, or −1
-          var u = uOf(p.x, p.z), v = vOf(p.x, p.z);
-          var c = Math.round((COLS - 1) / 2 - (v - V0) / PITCH), r = Math.floor(((FRONT - u) * CA + (p.y - Y0) * SA) / PITCH);   // how far up the slope
-          return c < 0 || c >= COLS || r < 0 || r >= ROWS ? -1 : r * COLS + c;
-        }
-        var plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, sheet.position), _hit = new V3();
-        function marker(r0, r1, color) {
-          var m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 28), new THREE.MeshBasicMaterial({ color: color, toneMapped: false, side: THREE.DoubleSide }));
-          m.quaternion.copy(sheet.quaternion); m.position.copy(sheet.position); m.visible = false; m.renderOrder = 2; k.object(m);   // (hidden, it waits on the bed)
-          return m;
-        }
-        var cursorRing = marker(0.125, 0.15, pal.ring), pickRing = marker(0.15, 0.185, pal.moonGlow);
-        function mark(m, c) { m.visible = c >= 0; if (c >= 0) spot(c % COLS, Math.floor(c / COLS), m.position, 0.085); }
-
-        var picked = -1, cursor = Math.floor(ROWS / 2) * COLS + Math.floor(COLS / 2), keyboard = false, drag = null, pops = [], wave = -1, sorted = ctx.isSolved();
-        function sortedNow() { for (var c = 0; c < N; c++) if (white[c] !== target[c]) return false; return true; }
-        function check() {
-          var now = sortedNow();
-          if (now && !sorted) { ctx.solve(); if (!ctx.reduced()) wave = 0; }
-          sorted = now;
-        }
-        function setPicked(c) {
-          var old = picked;
-          picked = c;
-          if (old >= 0) { scale[old] = 1; draw(old); }
-          if (c >= 0) { scale[c] = 1.3; draw(c); }
-          mark(pickRing, c);
-        }
-        function swap(a, b) {
-          if (white[a] === white[b]) return;   // two alike: nothing to change
-          settle();
-          if (ctx.reduced()) { var t = white[a]; white[a] = white[b]; white[b] = t; draw(a); draw(b); check(); return; }
-          pops.push({ a: a, b: b, t: 0, done: false });
-        }
-        function tap(c) {
-          if (c < 0) return;
-          if (picked < 0) setPicked(c);
-          else if (picked === c) setPicked(-1);
-          else { var a = picked; setPicked(-1); swap(a, c); }
-        }
-        function settle() {   // finish every swap in progress
-          pops.forEach(function (p) {
-            if (!p.done) { var t = white[p.a]; white[p.a] = white[p.b]; white[p.b] = t; }
-            scale[p.a] = scale[p.b] = 1; draw(p.a); draw(p.b);
-          });
-          if (pops.length) { pops = []; check(); }
-        }
-
-        return {
-          pieces: [sheet],
-          grab: function (piece, point) {
-            var c = cellAt(point);
-            if (c < 0) return false;
-            settle();
-            drag = { cell: c, moved: 0, last: c };
-            return true;
-          },
-          drag: function (dx, dy, view, piece, ray) {
-            if (!piece || !drag || !ray) return;
-            drag.moved += Math.abs(dx) + Math.abs(dy);
-            if (drag.moved < TAP || !ray.intersectPlane(plane, _hit)) return;
-            if (picked !== drag.cell) setPicked(drag.cell);
-            drag.last = cellAt(_hit);
-            mark(cursorRing, drag.last >= 0 && drag.last !== drag.cell ? drag.last : -1);
-          },
-          drop: function () {
-            var d = drag;
-            drag = null;
-            if (!d) return;
-            if (d.moved < TAP) { tap(d.cell); return; }
-            mark(cursorRing, keyboard ? cursor : -1);
-            setPicked(-1);
-            if (d.last >= 0 && d.last !== d.cell) swap(d.cell, d.last);
-          },
-          focus: function (piece) {
-            keyboard = !!piece;
-            mark(cursorRing, keyboard ? cursor : -1);
-          },
-          key: function (code, view, piece) {
-            if (!piece) return false;
-            var c = cursor % COLS, r = Math.floor(cursor / COLS);
-            if (code === 'ArrowLeft') c = Math.max(0, c - 1);
-            else if (code === 'ArrowRight') c = Math.min(COLS - 1, c + 1);
-            else if (code === 'ArrowUp') r = Math.min(ROWS - 1, r + 1);
-            else if (code === 'ArrowDown') r = Math.max(0, r - 1);
-            else if (code === 'Space' || code === 'Enter' || code === 'NumpadEnter') { tap(cursor); return true; }
-            else return false;
-            cursor = r * COLS + c;
-            mark(cursorRing, cursor);
-            return true;
-          },
-          update: function (dt) {
-            // a swap: both flowers close, change colour, and open again
-            for (var n = pops.length - 1; n >= 0; n--) {
-              var p = pops[n];
-              p.t += dt;
-              var kk = Math.min(1, p.t / POP);
-              if (kk >= 0.5 && !p.done) { p.done = true; var t = white[p.a]; white[p.a] = white[p.b]; white[p.b] = t; }
-              scale[p.a] = scale[p.b] = 0.25 + 0.75 * Math.abs(1 - 2 * kk);
-              draw(p.a); draw(p.b);
-              if (kk >= 1) { pops.splice(n, 1); if (!pops.length) check(); }
-            }
-            // sorted: a ripple runs up the moon once
-            if (wave >= 0) {
-              wave += dt;
-              for (var c = 0; c < N; c++) {
-                if (!target[c] || c === picked) continue;
-                var d = wave * 9 - Math.floor(c / COLS) - (c % COLS) * 0.35;
-                scale[c] = 1 + (d > 0 && d < 3 ? 0.4 * Math.sin(d / 3 * Math.PI) : 0);
-                draw(c);
-              }
-              if (wave > 2.2) wave = -1;
-            }
-          },
-          leave: function () {
-            settle();
-            drag = null; keyboard = false; wave = -1;
-            for (var c = 0; c < N; c++) if (scale[c] !== 1) { scale[c] = 1; draw(c); }
-            setPicked(-1); mark(cursorRing, -1);
-          },
-          debug: function () { return { white: white.slice(), target: target.slice(), cols: COLS, rows: ROWS, pitch: PITCH, picked: picked, cursor: cursor, sorted: sorted, moving: pops.length > 0 }; }
         };
       }
     });

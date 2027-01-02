@@ -5,11 +5,11 @@
    What stands where, by compass bearing and metres from the middle:
    - the middle: the elevator's cage (lift.js) under its shaft;
    - four columns, COL.r out on the compass axes, joined by beams;
-   - at 45, between two columns, open floor: what she faces as she steps out of the elevator;
+   - at 45, between two columns, the zoetrope (exhibits/zoetrope.js): what she faces as she steps out of the elevator;
    - the wall, with eight piers halfway between the eighths, and a blind doorway to the north and to the south (DOORS: nothing behind them);
-   - five places along the wall between the piers, at 45, 90, 225, 270 and 315, each about 10 m wide and 5 m deep. What is stored in them
-     (STORE) is scenery;
-   - at 135 a hall off the room, as wide as a wing's nook, HALL.depth m from its mouth to its back wall;
+   - five places along the wall between the piers, each about 10 m wide and 5 m deep: 45 the zoetrope's table of pictures, 315 the moonflower bed
+     (exhibits/moonflower-bed.js); at 90, 225 and 270 what is stored (STORE) is scenery, and the rest of STORE stands between the places;
+   - at 135 a hall off the room, as wide as a wing's nook, HALL.depth m from its mouth to its back wall: Line them up (exhibits/statue-track.js);
    - four hanging lamps, LAMP.r out at 45, 135, 225 and 315.
    All of it is below the ground and no room can be seen from it, nor it from any: nothing casts a shadow here, and the sun never comes in.
    The stored things are one mesh, colored by vertex; each lamp's flame and glow are meshes of their own.
@@ -27,11 +27,11 @@
   // what is stored: kind, bearing and metres out from the middle, its own turn (degrees from facing the middle), and its size
   var STORE = [
     ['crate', 268, 13.1, 8, 1.15], ['crate', 273.5, 13.0, -14, 0.95], ['crate', 269, 13.15, 20, 0.8, 1.15], ['crate', 262, 13.6, 30, 0.7], ['crate', 282, 14.6, 5, 0.9],
-    ['cloth', 36, 14.2, 0, 1.75], ['cloth', 43, 14.5, 0, 1.25], ['frame', 52, 15.35, 0, 1.5], ['frame', 56, 15.25, 6, 1.05],
+    ['cloth', 29.5, 14.2, 0, 1.75], ['frame', 59, 15.35, 0, 1.5], ['frame', 63.5, 15.0, 6, 1.05],
     ['table', 90, 13.9, 0, 2.6], ['cloth', 103, 14.3, 0, 1.5],
     ['drum', 209, 13.9, 25, 0.62], ['drum', 214, 14.7, 80, 0.62], ['drum', 211, 12.6, 130, 0.5], ['ladder', 240, 15.45, 0, 3.4],
     ['crate', 223, 14.3, 12, 1.0], ['crate', 228, 14.6, -20, 0.75], ['cloth', 234, 14.2, 0, 1.9],
-    ['cloth', 308, 14.1, 0, 1.4], ['cloth', 316, 14.4, 0, 2.0], ['frame', 325, 15.3, -4, 1.7], ['drum', 301, 14.4, 60, 0.55]
+    ['cloth', 297.5, 14.1, 0, 1.4], ['frame', 332.5, 15.0, -4, 1.7], ['drum', 301.5, 14.6, 60, 0.55]
   ];
   function on(b, r, v) { var a = b * D2R; return [Math.sin(a) * r + Math.cos(a) * (v || 0), -Math.cos(a) * r + Math.sin(a) * (v || 0)]; }
   function world(b, r, v, y) { var p = on(b, r, v); return [p[0], FLOOR + (y || 0), p[1]]; }
@@ -52,7 +52,7 @@
     id: 'basement',
     name: 'Basement',
     sub: 'under the rotunda',
-    fox: { here: 'Everything down here is waiting for something.', to: 'in the basement' },
+    fox: { here: 'Nothing down here turned out the way it was meant to.', to: 'in the basement' },
     order: 90,
     kind: 'space',
     roofed: true,

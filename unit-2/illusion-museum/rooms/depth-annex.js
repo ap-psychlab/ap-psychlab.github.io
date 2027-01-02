@@ -4,8 +4,7 @@
    (exhibits/ames-window.js). Places are degrees clockwise from north, metres from its middle:
    - 180 the way in, 0 its own sealed doorway, 55 m from the rotunda's centre (the strip beyond it is kept
      clear to 67 m);
-   - the nooks, on the diagonals: 45 (north-east) the statue track (Line them up: exhibits/statue-track.js), which is 10 m
-     deep so its rails can run away from you (DEEP), 225 (south-west) the Shepard tables (exhibits/shepard-tables.js), the others spare;
+   - the nooks, on the diagonals: 225 (south-west) the Shepard tables (exhibits/shepard-tables.js), the others spare;
    - 90 a blind doorway;
    - 270 plain wall, behind the window, which is watched from across the dome. The dragon stands on the centre line toward the back,
      facing the way in, its ring across the dome from it.
@@ -20,8 +19,7 @@
   var ID = 'depth-annex', PARENT = 'depth';
   var IN = M.kit.annexEntry({ parent: PARENT });   // Depth's doorway: start (the outer face of its back wall), w, spring, top
   var R = 10, U = IN.start + RK.LINK + R;            // its middle, 44 m out
-  var DEEP = 10;   // the north-east nook's depth (the others are the kit's 3 m)
-  var round = { u: U, r: R, rise: 6, nooks: [{ at: 45, depth: DEEP }, { at: 135 }, { at: 225 }, { at: 315 }], blind: [{ at: 90 }] };
+  var round = { u: U, r: R, rise: 6, nooks: [{ at: 45 }, { at: 135 }, { at: 225 }, { at: 315 }], blind: [{ at: 90 }] };
 
   // a point from its middle: at degrees clockwise from north, r out, s to the right facing out
   function from(at, r, s) { var a = at * D2R; return F.at(U + r * Math.cos(a) - (s || 0) * Math.sin(a), r * Math.sin(a) + (s || 0) * Math.cos(a)); }
