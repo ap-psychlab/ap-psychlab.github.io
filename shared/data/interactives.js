@@ -210,7 +210,7 @@ window.APPSYCH_INTERACTIVES = [
     image: "assets/card.webp", alt: "A hooded traveler in a green cloak and a glowing white fox face a ruined stone dome, with day on the left and night on the right.",
     howTo: [
       "Walk with W A S D or the arrow keys (on a touch screen, drag on the left half). Drag to turn the camera.",
-      "Step into a glowing ring and press E (or tap the prompt) to see an illusion from the spot where it works, then Reveal it to see what's really going on.",
+      "Step into a glowing ring and press E (or tap the prompt) to open an exhibit. A short card says what to do, and explains it afterward.",
       "Use the buttons along the top: Warp (T) takes you to any room, Night (N) turns day to night and back once you've unlocked it, and the fox (F) points out something you haven't seen yet. The menu has the graphics quality, these notes and Start over.",
       "Some spots hide puzzles. Solve one to earn a moon shard, then place your shards in the moon circle in the middle of the rotunda. Three of them unlock night.",
       "One room is for your ears. Warp to the auditory room and press E at the listening stand to open its sounds from a list.",
