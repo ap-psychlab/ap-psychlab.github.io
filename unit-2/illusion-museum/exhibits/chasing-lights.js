@@ -3,13 +3,15 @@
    N glass lamps are set in the wall along an arc over the arch. One after another, each
    brightens and dims; from the ring, 7 m in front of the arch, you see one light running over
    the arch, left to right, again and again. Nothing travels: the lamps never move, and each
-   only brightens and dims in its turn (Wertheimer's phi, with eleven lamps for his two). Up
-   close shows a few lamps from beside the arch's crown, where that is plain; Pause and Next
-   lamp step it by hand; Speed sets how many lamps light in a second (the line says how many,
-   and which lamp is lit while it's paused). Slowed right down, the movement falls apart into
-   lamps taking turns, which is the exhibit's Try this.
+   only brightens and dims in its turn (Wertheimer's phi, with eleven lamps for his two). Pause and Next
+   lamp step it by hand; Speed sets how many lamps light in a second, and the number stands beside it.
+   Slowed right down, the movement falls apart into lamps taking turns.
+   The first time (run()): it stands still behind its card; once that's read it runs, and after LOOK seconds it asks what
+   the player saw (STEP; guide.js). Then it slows down by itself to one lamp a second, over SLOW.secs, so that it gets there at lamp
+   SLOW.lamp with the rest of the arch still ahead; a line says what is there, for SLOW.say seconds of the slowing and SLOW.hold more. Then the explanation,
+   behind which it gathers speed again, and its controls.
    It runs in the hall too (ctx.animate), so you meet it working; under reduced motion it stands
-   still, one lamp lit, until you press Chase, and stops again when you leave.
+   still, one lamp lit, until you press Got it on the card or Chase, and stops again when you leave.
 
    HOW IT'S DRAWN (as the eye sums it, never as flashes).
    - Slow and soft: a lamp's light is a smooth pulse (pulse(): a raised cosine WIDTH lamps to
@@ -29,7 +31,7 @@
    same on the right, ARC.r from its centre. Nearer the springing, the rotunda's columns stand
    between a lamp and the ring.
    Colours: --art-chase-* (style.css). Where to change what: how many lamps and where, N and
-   ARC; how soft, WIDTH; how fast, RATE; the dark stretch between sweeps, REST. */
+   ARC; how soft, WIDTH; how fast, RATE; the dark stretch between sweeps, REST; the first time's question and times, STEP, LOOK and SLOW. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -43,6 +45,9 @@
   var GLOW = 1.7;                                    // a glow's width on the wall
   var WIDTH = 0.9, REST = 2;                         // a pulse's half-width, and the dark stretch between sweeps (both in lamps)
   var RATE = { min: 1, max: 16, start: 7 };          // lamps a second
+  var LOOK = 6, SLOW = { secs: 2.5, lamp: 2, say: 1, hold: 6.5, back: 2.5 };   // seconds: looking, before the question; then slowing down (reaching RATE.min at that lamp), the last part of it with the line, the line alone, and gathering speed again
+  var STEP = { name: 'Quick question', ask: 'What did you see?', choices: ['One light moving along', 'Lamps taking turns', 'Both'] };   // (guide.js)
+  var SAY = 'There are eleven lamps, and none of them moves.';
   var RING = [0, 0, WALL - 7], EYE_H = 1.6;
 
   // lamp i: across the arch (+ is west, the right as you face it from the hall), up, and its bearing round the arc
@@ -53,7 +58,6 @@
   function world(v, y, out) { return [-v, y, WALL - (out || 0)]; }   // the arch faces north: west is −x
   var LAMPS = [];
   for (var i = 0; i < N; i++) { var q = lampAt(i); LAMPS.push(world(q.v, q.y, OUT)); }
-  var CROWN = world(0, SPRING + ARC.r, OUT);
 
   // a lamp's light x lamps from its turn, and that light summed from −WIDTH up to x
   function pulse(x) { return Math.abs(x) >= WIDTH ? 0 : 0.5 * (1 + Math.cos(Math.PI * x / WIDTH)); }
@@ -81,15 +85,14 @@
     lamps: LAMPS,   // (its own field: where the lamps are, for scripted checks)
     terms: ['apparent-movement'],
     ced: ['2.1.B.4'],
-    hint: { keys: 'Lamps: Space pauses and starts them. Paused, the left and right arrow keys step them one lamp at a time.' },
-    placard: {
-      saw: 'A light runs over the arch from one side to the other, again and again. But nothing travels along the arch. There are eleven lamps set in the stone, and they never move. Each one only brightens and dims when its turn comes.',
-      why: 'When one lamp dims just as the lamp beside it brightens, your brain doesn’t report two separate events. It sees one light that went from here to there, and it fills in the trip between them, though nothing ever crossed the gap. This is apparent movement: seeing motion when nothing is really moving that way.\n\nThe timing has to be right. Too slow, and you see what is really there: lamps taking turns. Fast enough, and the lamps become one moving light. Max Wertheimer studied this in 1912 with just two lights, and that study began Gestalt psychology: what you perceive (a moving light) is not the sum of the parts (two lamps blinking).\n\nSigns with “running” lights use it, and so does every film and every screen: a row of still pictures, shown quickly enough for your brain to join them.',
-      tryThis: 'Slide Speed down toward 1 lamp a second. Where does the moving light break up into lamps taking turns? Pause it and press Next lamp to step it by hand. Then open Up close while it runs and keep your eyes on one lamp: it only brightens and dims.'
+    card: {
+      start: { text: 'Watch the lights over the arch.' },
+      why: 'Nothing travels along the arch. Eleven lamps brighten and dim in turn. When one dims just as the next brightens, your brain sees one light going from here to there. Seeing motion when nothing is moving is **apparent movement**.',
+      more: 'The timing has to be right: too slow, and you see lamps taking turns. Max Wertheimer studied this in 1912 with just two lights, and that study began Gestalt psychology. Films and screens work the same way.',
+      then: { title: 'Slow it down', text: 'Slide Speed down. Where does the moving light break up? Then Pause it and press Next lamp.' }
     },
     views: [
-      { id: 'see', label: 'See it', eye: [RING[0], EYE_H, RING[2]], look: world(0, SPRING + 1.75), fov: 26, hfov: 38 },
-      { id: 'close', label: 'Up close', eye: [0.5, SPRING + 1.9, WALL - 4.4], look: world(0, SPRING + ARC.r - 0.1), fov: 36, hfov: 40 }
+      { id: 'see', label: 'See it', eye: [RING[0], EYE_H, RING[2]], look: world(0, SPRING + 1.75), fov: 26, hfov: 38 }
     ],
 
     build: function (ctx) {
@@ -132,7 +135,8 @@
       k.object(lamps); k.object(glows);
 
       /* ---------- The sweep ---------- */
-      var p = Math.floor(N / 2), rate = RATE.start, running = !ctx.reduced(), goal = null, over = 0, ui = {};
+      var p = Math.floor(N / 2), rate = RATE.start, running = !ctx.reduced(), goal = null, over = 0, ui = {}, open = false;
+      var asking = false, begun = false, asked = false, seen = 0, slow = null, back = null;   // asking: the first time; begun: its card has been read; seen: seconds looked; slow: { left: lamps still to go before it slows down, t: seconds since then }; back: seconds of gathering speed again
       var tint = new THREE.Color(1, 1, 1), now = [], _c = new THREE.Color(), _off = new THREE.Color(), _hold = new THREE.Color();
       function paint() {
         _off.copy(pal.chaseGlass).multiply(tint); _hold.copy(pal.chaseHolder).multiply(tint);
@@ -160,20 +164,19 @@
           if (Math.abs(goal - p) <= step || ctx.reduced()) { p = ((goal % PERIOD) + PERIOD) % PERIOD; goal = null; } else p += Math.sign(goal - p) * step;
           over = 0;
         } else over = 0;
-        if (p !== was || running) { paint(); read(); }
+        if (p !== was || running) paint();
       }
       function read() {
         if (!ui.read) return;
-        var at = goal != null ? ((goal % PERIOD) + PERIOD) % PERIOD : turn();
-        var r = Math.round(rate), t = running ? r + (r === 1 ? ' lamp a second' : ' lamps a second') : 'Paused: lamp ' + (at + 1) + ' of ' + N + ' is lit';
-        if (ui.read.textContent !== t) ui.read.textContent = t;
+        var r = Math.round(rate), t = r + (r === 1 ? ' lamp a second' : ' lamps a second');
+        if (ui.read.textContent !== t) { ui.read.textContent = t; ui.range.setAttribute('aria-valuetext', t); }
       }
+      function setRate(r) { rate = r; if (ui.range) ui.range.value = r; read(); }
       function setRunning(on) {
         running = on;
         if (on) { goal = null; p = ((p % PERIOD) + PERIOD) % PERIOD; }
         else { goal = turn(); if (goal === 0 && p > N - 1) goal = PERIOD; if (ctx.reduced()) { p = goal % PERIOD; goal = null; } over = 0; paint(); }
         M.controls.playing(ui.go, on);
-        read();
       }
       function byHand(by) {   // on to the next lamp (or back), from whichever is lit
         if (running) setRunning(false);
@@ -184,11 +187,30 @@
         if (goal > N - 1) goal = PERIOD; else if (goal < 0) { goal = N - 1 - PERIOD; }
         if (goal === PERIOD && p < 1) { p = 0; goal = null; } else if (goal < 0 && p > N - 1.5) { goal = N - 1; }
         if (ctx.reduced() && goal != null) { p = ((goal % PERIOD) + PERIOD) % PERIOD; goal = null; }
-        over = 0; paint(); read();
+        over = 0; paint();
+      }
+
+      /* ---------- The first time: the question, and then it slows down ---------- */
+      var guide = M.guide({
+        steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
+        // it's to be down to RATE.min at SLOW.lamp, so it starts as many lamps before that as it covers meanwhile
+        done: function () { var q = SLOW.lamp - (RATE.start + RATE.min) / 2 * SLOW.secs - p; slow = { left: ((q % PERIOD) + PERIOD) % PERIOD, t: 0 }; ctx.rest(true); },
+        say: ctx.announce
+      });
+      function mode(on) { asking = on; ui.guide.hidden = !on; ui.free.hidden = on; ctx.guide(on); if (on) guide.start(); }
+      function run(dt) {
+        if (!begun) { begun = true; setRunning(true); ctx.rest(true); }
+        if (!slow) { seen += dt; if (!asked && seen >= LOOK) { asked = true; ctx.rest(false); guide.next(); } return; }
+        if (slow.left > 0) { slow.left -= rate * dt; return; }
+        var was = slow.t; slow.t += dt;
+        function at(s) { return was < s && slow.t >= s; }
+        setRate(RATE.start + (RATE.min - RATE.start) * Math.min(1, slow.t / SLOW.secs));
+        if (at(SLOW.secs - SLOW.say)) ctx.line(SAY);
+        if (at(SLOW.secs + SLOW.hold)) { slow = null; back = 0; mode(false); ctx.finish(); }
       }
       ctx.time(function (night, t) { tint.copy(t); paint(); });
       paint();
-      ctx.animate(function (t, dt) { spin(dt); });   // in the hall and while it's open; not under reduced motion (update() runs it then)
+      ctx.animate(function (t, dt) { if (!open) spin(dt); });   // in the hall, and not under reduced motion; while it's open, update()
 
       function button(text, cls, fn) {
         var b = document.createElement('button');
@@ -197,36 +219,45 @@
         return b;
       }
       return {
-        update: function (dt) { if (ctx.reduced()) spin(dt); },
+        update: function (dt) {
+          if (asking) run(dt);
+          else if (back != null) { back += dt; setRate(RATE.min + (RATE.start - RATE.min) * Math.min(1, back / SLOW.back)); if (back >= SLOW.back) back = null; }
+          spin(dt);
+        },
         controls: function (el) {
+          open = true;
           if (ctx.reduced() && running) setRunning(false);   // on opening: it stands still until asked
           ui.go = M.controls.play(running, 'Chase', function () { setRunning(!running); });
-          var lab = document.createElement('label');
+          var lab = document.createElement('label'), r = ui.range = document.createElement('input');
           lab.className = 'view-range';
           lab.appendChild(document.createTextNode('Speed'));
-          var r = document.createElement('input');
-          r.type = 'range'; r.min = RATE.min; r.max = RATE.max; r.step = 1; r.value = rate;
-          r.addEventListener('input', function () { rate = +r.value; read(); });
+          r.type = 'range'; r.min = RATE.min; r.max = RATE.max; r.step = 1; r.value = rate; r.style.width = '104px';   // (with the number beside it, clear of the button at the end on a phone)
+          r.addEventListener('input', function () { back = null; rate = +r.value; read(); });
           lab.appendChild(r);
-          var next = M.controls.next('Next lamp', function () { byHand(1); });
           ui.read = document.createElement('span');
-          ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
-          [ui.go, lab, next, ui.read].forEach(function (n) { el.appendChild(n); });
+          ui.read.className = 'view-read'; ui.read.style.minWidth = '8.5em'; lab.appendChild(ui.read);
+          ui.free = document.createElement('div'); ui.free.className = 'view-free'; ui.guide = guide.el;
+          [ui.go, M.controls.next('Next lamp', function () { byHand(1); }), lab].forEach(function (n) { ui.free.appendChild(n); });
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          begun = asked = false; slow = back = null; seen = 0;
+          mode(!ctx.guided());
           read();
         },
         key: function (code) {
+          if (asking) return false;
           if (code === 'Space') { setRunning(!running); return true; }
           if (code === 'ArrowLeft' || code === 'ArrowRight') { byHand(code === 'ArrowRight' ? 1 : -1); return true; }
           return false;
         },
-        leave: function () { ui = {}; rate = RATE.start; setRunning(!ctx.reduced()); },
+        leave: function () { ui = {}; open = asking = begun = asked = false; slow = back = null; seen = 0; rate = RATE.start; setRunning(!ctx.reduced()); },
         // for scripted checks: its state and each lamp's light as last drawn; set(p) puts the sweep at a lamp (paused);
         // sample(p, over) is the light each lamp would show with the sweep at p, averaged over the last `over` lamps
-        set: function (x) { setRunning(false); goal = null; p = x; over = 0; paint(); read(); },
+        set: function (x) { setRunning(false); goal = null; p = x; over = 0; paint(); },
         sample: function (a) { var out = []; for (var li = 0; li < N; li++) out.push(lit(li, a[0], a[1])); return out; },
         debug: function () {
           return { running: running, rate: rate, p: +p.toFixed(4), turn: turn(), lit: now.map(function (b) { return +b.toFixed(4); }), n: N, period: PERIOD, width: WIDTH,
-            max: RATE.max, start: RATE.start, lamps: LAMPS, crown: CROWN, glass: GLASS,
+            max: RATE.max, start: RATE.start, lamps: LAMPS, glass: GLASS,
+            asking: asking, asked: asked, slowing: slow && slow.t, LOOK: LOOK, SLOW: SLOW,
             colors: { lit: '#' + pal.chaseLit.getHexString(), glass: '#' + pal.chaseGlass.getHexString() } };
         }
       };

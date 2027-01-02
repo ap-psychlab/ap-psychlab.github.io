@@ -93,21 +93,17 @@
     shard: { at: world([ROUND.at[0], ROUND.at[1], FOOT]), given: true },
     terms: ['linear-perspective', 'relative-size', 'interposition', 'top-down-processing'],
     ced: ['2.1.B.2', '2.1.A.1'],
-    hint: {
-      keys: 'Two pieces turn and two slide. Once it’s solved, a drag or the left and right arrow keys step aside.',
-      touch: 'Two pieces turn and two slide. Once it’s solved, a drag steps aside.'
-    },
-    placard: {
-      goal: 'You’re looking from one spot, up in the air. Move the four loose pieces until, from here, you see one unbroken bridge running from the balcony to the round landing. Two of them turn and two of them slide.',
-      goalOnly: true,
-      saw: 'One bridge, and someone strolling across it. From the side there was no bridge: six pieces of stone hung far apart, some of them more than twice the size of others. She never walked from one to the next. At every joint she was suddenly on another piece, somewhere else, and as much bigger or smaller as that piece was.',
-      why: 'The picture in your eye is flat. A small thing near you and a big thing far away can make exactly the same picture, so size alone can’t tell you which it is. That is the trouble with relative size as a depth cue: it only works if you know how big things really are. You took all the pieces to be parts of one bridge, so you saw them at the sizes and distances one bridge would have.\n\nThe other cues agreed. The bridge’s sides drew together as they ran away from you (linear perspective). Nothing gave the joints away either: when one thing covers part of another, you know which is nearer (interposition), but these pieces only touched, edge to edge.\n\nEdges that line up nearly always belong to one thing, and you know what a bridge looks like, and how people walk. Your brain went with that (top-down processing). A small Traveler close to you and a big one far away looked like one person taking one step.',
-      tryThis: 'In See it, press Walk across and move the Step aside slider while she walks. A little to the side, the joints open and she starts to jump. Then look at Side by side: the same walk, from the spot and From above.'
+    card: {
+      start: { text: 'Move the four loose pieces until you see one unbroken bridge.', keys: 'Drag a piece. With the keyboard, Tab picks one and the left and right arrow keys move it.', touch: 'Drag a piece.' },
+      why: 'There’s no bridge, only six pieces hung far apart, some more than twice the size of others. From this one spot their edges line up, and edges that line up nearly always belong to one thing. So you saw one bridge. That’s **top-down processing**.',
+      more: 'A small thing nearby and a big thing far away can make exactly the same picture, so **relative size** alone can’t tell you which it is. The other cues agreed. The bridge’s sides drew together (**linear perspective**), and no piece covered another to show which was nearer (**interposition**).',
+      then: { title: 'Step aside', text: 'Press Walk across, then move Step aside while she walks. The joints open and she starts to jump.' },
+      tip: 'Make one bridge out of the pieces'
     },
     views: [
       { id: 'see', label: 'See it', eye: world(EYE), look: world(LOOK), fov: 51, hfov: 70 },
-      { id: 'above', label: 'From above', eye: world([7.6, -4.4, DECK + 14]), look: world([6, -4.3, DECK]), fov: 56, hfov: 56 },
-      { id: 'both', label: 'Side by side', split: ['see', 'above'] }
+      { id: 'above', label: 'From above', eye: world([7.6, -4.4, DECK + 14]), look: world([6, -4.3, DECK]), fov: 56, hfov: 56, half: true },
+      { id: 'both', label: 'Side by side', split: ['see', 'above'], later: true }
     ],
 
     build: function (ctx) {
@@ -115,10 +111,10 @@
         frame: FRAME, eye: EYE, aside: ASIDE, pieces: PIECES, joints: JOINTS, solids: solids(), walk: WALK,
         along: function (u, v) { return Math.max(0, u) + Math.max(0, -v); },
         way: function (open) { RAIL.slide(open); },
-        plan: ['above', 'both'],
+        plan: ['both'],
         words: {
           mix: 'Mix them up', line: 'Line them up',
-          shown: 'One bridge.', crossing: 'She walks across and takes the moon shard.', aside: 'Now from the side.', back: 'The same walk, back again.',
+          crossing: 'She walks across and takes the moon shard.', again: 'She walks across.', aside: 'Now from the side.', back: 'The same walk, back again.',
           done: 'The pieces never came together. You have the moon shard.'
         }
       });

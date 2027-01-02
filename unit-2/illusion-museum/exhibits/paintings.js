@@ -4,9 +4,11 @@
 
    How it's solved: look at the two that match, one right after the other, and press "This matches the last one". Looking isn't
    enough by itself, so going round them in order solves nothing, and the two that match (PAIR) never stand side by side in
-   the row of numbers. A wrong claim says only that something is different, never what or how much. Which two match is fixed.
+   the row of numbers. A wrong claim says only that something is different (the line over the picture), never what or how much. Which two match is fixed.
    Between two paintings the picture goes gray for a moment (GAP), or a change would show as a flicker.
-   After it's solved the placard explains, and Compare lays any two side by side with a ring round each thing that differs.
+   After it's solved its card explains, and its controls are then two rows of numbers and Compare, which lays any two side by side with a ring
+   round each thing that differs and names them in the line over the picture. One at a time, the second row is off.
+   Start again forgets what was looked at, and begins at the ring she stands in.
 
    Where they hang (AT): the free niches a Traveler can walk up to, numbered clockwise from the north. The one between Motion's
    arch and the garden's door stays bare, since the ruins lie in front of it. The niche of 5 is in the sun by day, so while a
@@ -30,7 +32,8 @@
   var W = 1.8, H = 2.34, BAR = 0.1, DEEP = 0.09;                      // a painting's size, its frame's width and depth (m)
   var CELL = [640, 832], COLS = 3, ROWS = 2, INSET = 3;               // the sheet's cells (px, as a painting's shape) and how much of a cell's edge is left out
   var GAP = { fade: 0.12, hold: 0.45 };                               // the gray between two paintings: its fade each way and how long it's fully gray (s)
-  var GAIN = 1.5, FOV = 36, TOOLS = 54;                               // how strongly the paint answers the light; the views' lens (degrees); the height of the buttons along the top (px)
+  var GAIN = 1.5, FOV = 36;                                           // how strongly the paint answers the light; the views' lens (degrees)
+  var TOP = { wide: 54, narrow: 110, two: 134 }, WIDE = window.matchMedia('(min-width: 1100px)');   // px at the top of the picture for the buttons and the line over it: on one row, or the line under the buttons (style.css, .stage-note), one row of words or Compare's two
   var EVEN = { day: [0.72, 0.7, 0.655], night: [0.6, 0.635, 0.715] };   // the even light while one is open
 
   /* What can differ: the words Compare uses, and where it is in the picture: [middle x, middle y, half width, half height], in the
@@ -169,6 +172,8 @@
   }
   function listed(l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (l.length > 2 ? ',' : '') + ' and ' + l[l.length - 1]; }
 
+  var HOW = 'Walk from ring to ring, or use the numbers. When one matches the painting you saw just before it, press This matches the last one.';
+
   M.exhibit({
     id: 'paintings',
     title: 'The paintings',
@@ -183,13 +188,11 @@
     shard: SHARD,
     terms: ['change-blindness', 'selective-attention'],
     ced: ['2.1.A.5.ii'],
-    hint: { pieces: false, keys: 'Go to a painting with its number, or with the left and right arrow keys.', touch: 'Tap a number to go to that painting.' },
-    placard: {
-      goal: 'Six paintings hang around the rotunda. Two of them are exactly the same, and in each of the others something is different. Find the two that match: look at one, go straight to the other, and press “This matches the last one.” Walk from ring to ring, or use the numbers.',
-      goalOnly: true,
-      saw: 'Six paintings of one harbor, seen one at a time. They probably looked alike at first, though a roof, a sail, a balloon, a tree, a lighthouse’s stripes or a whole pot of flowers was different in four of them. Only two, 3 and 6, are exactly the same.',
-      why: 'This is change blindness: failing to notice that something in front of you has changed. You feel as if you take in a whole painting, but you hold on to only the few things you attend to (selective attention). Compare the sails, and you know about the sails. A different roof goes by unnoticed.\n\nUsually a change gives itself away with a flicker that draws your eye. The walk between two paintings, or the moment of gray, hides the flicker, so the only way to find a change is to pick one thing, remember it and check it in the next painting.',
-      tryThis: 'Press Compare and lay any two side by side. Once they’re ringed, the differences look too big to miss. Then ask a friend which two match, and watch what they check first.'
+    card: {
+      start: { text: 'Two of these six paintings are exactly the same. Find them.', keys: HOW, touch: HOW },
+      why: 'You feel as if you take in a whole painting, but you keep only the few things you attend to. Going from one to the next hides the flicker that would give a change away. Failing to notice a difference like that is **change blindness**.',
+      more: 'This is **selective attention** at work. Compare the sails, and you know about the sails, while a different roof goes by. The only way to find a change is to pick one thing, remember it and check it in the next painting.',
+      then: { title: 'Compare them', text: 'Press Compare to lay any two side by side. Once they’re ringed, the differences look too big to miss.' }
     },
     views: [{ id: 'see', label: 'See it', eye: P(0, 10.5, 0, MID), look: P(0, BACK, 0, MID), fov: FOV }],   // (the camera hook puts it in front of the painting that's open)
 
@@ -260,20 +263,21 @@
 
       function goTo(i) {   // to painting i, through the gray
         if (going || comparing || i === cur) return;
-        going = { to: i, t: 0 }; line = ''; sync();
+        going = { to: i, t: 0 }; tell(''); sync();
       }
+      function tell(text) { line = text; ctx.line(text); }   // in the line over the picture
       function arrive(i) { last = cur; cur = i; }
       function claim() {
         if (last == null || going || comparing || ctx.isSolved()) return;
         if (PAIR.indexOf(cur) >= 0 && PAIR.indexOf(last) >= 0 && cur !== last) {
           P(near, RING + 1.35, 0, 0).forEach(function (x, i) { SHARD.at[i] = x; });   // the shard rises by the ring she came in by
-          line = 'Yes: ' + (PAIR[0] + 1) + ' and ' + (PAIR[1] + 1) + ' are exactly the same.'; ctx.solve(); sync(true);
-        } else { wrong++; line = 'Not a match. Something is different.'; sync(); }
+          ctx.solve();
+        } else { wrong++; tell('Not a match. Something is different.'); }
       }
 
       /* ---- Compare: two pictures side by side, what differs ringed in both ---- */
       function lay() {
-        // the room there is, a metre from the camera, above the bar and under the buttons along the top
+        // the room there is, a metre from the camera, above the bar and under the buttons and the line along the top
         var vh = 2 * Math.tan(FOV * Math.PI / 360), room = [vh * shape.aspect, vh * (shape.share - shape.top)], down = -vh * shape.top / 2, key = [pick, room.map(function (x) { return x.toFixed(3); })].join();
         if (key === laid) return;
         laid = key;
@@ -305,42 +309,44 @@
       }
 
       /* ---- its controls ---- */
-      function numbers(name, on, fn) {   // the six numbers, one of them pressed
-        var g = document.createElement('span'); g.className = 'segmented paint-pick'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', name);
+      function numbers(fn) {   // the six numbers
+        var g = document.createElement('span'); g.className = 'segmented paint-pick'; g.setAttribute('role', 'group');
         AT.forEach(function (b, i) {
-          var n = document.createElement('button'); n.type = 'button'; n.textContent = String(i + 1); n.setAttribute('aria-label', 'Painting ' + (i + 1));
+          var n = document.createElement('button'); n.type = 'button'; n.textContent = String(i + 1); n.style.minWidth = '40px'; n.setAttribute('aria-label', 'Painting ' + (i + 1));
           n.addEventListener('click', function () { fn(i); }); g.appendChild(n);
         });
-        g.set = function (k) { Array.prototype.forEach.call(g.children, function (n, i) { n.setAttribute('aria-pressed', i === k ? 'true' : 'false'); }); };
-        g.set(on); return g;
+        // its name, which is pressed (-1: none), and whether they're off
+        g.set = function (name, k, off) { g.setAttribute('aria-label', name); g.style.opacity = off ? 0.5 : ''; Array.prototype.forEach.call(g.children, function (n, i) { n.setAttribute('aria-pressed', i === k ? 'true' : 'false'); n.disabled = !!off; }); };
+        return g;
       }
       function button(text, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.addEventListener('click', fn); return b; }
-      function words() {
-        if (comparing) {
-          var d = differences(pick[0], pick[1]);
-          return pick[0] === pick[1] ? 'The same painting twice.' : d.length ? 'Different: ' + listed(d.map(function (x) { return x.words; })) + '.' : 'Exactly the same.';
-        }
-        return line || 'Painting ' + ((going ? going.to : cur) + 1) + '.' + (last != null || going ? ' The last one was ' + ((going ? cur : last) + 1) + '.' : '');
-      }
-      function sync(rebuild) {
+      function build() {   // before it's solved: the numbers and the claim; after: a row of numbers for each picture, and Compare
         var el = ui.el;
-        if (!el) return;
-        if (rebuild || !ui.line) {
-          var had = document.activeElement && el.contains(document.activeElement);
-          el.textContent = '';
-          ui.line = document.createElement('span'); ui.line.className = 'view-read steady'; ui.line.setAttribute('role', 'status'); el.appendChild(ui.line);
-          ui.claim = ui.compare = ui.go = null;
-          if (comparing) {
-            ui.a = numbers('On the left', pick[0], function (i) { pick[0] = i; ui.a.set(i); sync(); }); ui.b = numbers('On the right', pick[1], function (i) { pick[1] = i; ui.b.set(i); sync(); });
-            el.appendChild(ui.a); el.appendChild(ui.b);
-          } else { ui.go = numbers('Go to a painting', cur, goTo); el.appendChild(ui.go); }
-          if (ctx.isSolved()) {
-            ui.compare = button(comparing ? 'One at a time' : 'Compare', 'btn', function () { if (going) return; comparing = !comparing; if (comparing) pick = last != null && last !== cur ? [Math.min(cur, last), Math.max(cur, last)] : cur ? [0, cur] : [0, 1]; line = ''; laid = ''; show(); sync(true); });
-            el.appendChild(ui.compare); if (had) ui.compare.focus({ preventScroll: true });
-          } else { ui.claim = button('This matches the last one', 'btn', claim); el.appendChild(ui.claim); }
-        }
-        ui.line.textContent = words();
-        if (ui.go) ui.go.set(going ? going.to : cur);
+        el.textContent = ''; ui = { el: el };
+        el = el.appendChild(document.createElement('div')); el.className = 'view-free four';
+        ui.a = numbers(function (i) { if (!comparing) goTo(i); else { pick[0] = i; laidOut(); } }); el.appendChild(ui.a);
+        if (ctx.isSolved()) {
+          ui.b = numbers(function (i) { pick[1] = i; laidOut(); }); el.appendChild(ui.b);
+          ui.compare = button('Compare', 'btn', function () {
+            if (going) return;
+            comparing = !comparing; laid = '';
+            if (comparing) { pick = last != null && last !== cur ? [Math.min(cur, last), Math.max(cur, last)] : cur ? [0, cur] : [0, 1]; laidOut(); } else { tell(''); sync(); }
+            show();
+          });
+          el.appendChild(ui.compare);
+        } else { ui.claim = button('This matches the last one', 'btn', claim); el.appendChild(ui.claim); }
+        sync();
+      }
+      function laidOut() {   // Compare's two have changed: what differs, in words
+        var d = differences(pick[0], pick[1]);
+        tell(pick[0] === pick[1] ? 'The same painting twice.' : d.length ? 'Different: ' + listed(d.map(function (x) { return x.words; })) + '.' : 'Exactly the same.');
+        sync();
+      }
+      function sync() {
+        if (!ui.a) return;
+        ui.a.set(comparing ? 'On the left' : 'Go to a painting', comparing ? pick[0] : going ? going.to : cur);
+        if (ui.b) ui.b.set('On the right', comparing ? pick[1] : -1, !comparing);
+        if (ui.compare) ui.compare.textContent = comparing ? 'One at a time' : 'Compare';
         if (ui.claim) ui.claim.disabled = last == null && !going;
       }
 
@@ -350,9 +356,11 @@
         ring: function (i) { near = i; },
         controls: function (el) {   // opened: the painting whose ring she stands in; the one she looked at before, from this ring or another, is the last one
           if (!looked) cur = near; else if (near !== cur) arrive(near);
-          looked = open = true; comparing = false; going = null; shut = 0; line = ''; ui = { el: el }; setEven(); show(); sync(true);
+          looked = open = true; comparing = false; going = null; shut = 0; line = ''; ui = { el: el }; setEven(); show(); build();
         },
-        leave: function () { open = false; leaving = 1.6; if (going) { arrive(going.to); going = null; } comparing = false; shut = 0; show(); ui = {}; },
+        leave: function () { open = false; leaving = 1.6; if (going) { arrive(going.to); going = null; } comparing = false; shut = 0; line = ''; show(); ui = {}; },
+        solved: function () { line = ''; if (open) build(); },
+        again: function () { looked = false; last = null; wrong = 0; pick = [0, 1]; },
         update: function (dt) {
           if (going) {
             var red = ctx.reduced(), f = red ? 0 : GAP.fade; going.t += dt;
@@ -369,16 +377,16 @@
         },
         camera: function (id, out) {
           var f = frameAt(cur), k = 2 * Math.tan(FOV * Math.PI / 360); shape.aspect = out.aspect || shape.aspect; shape.share = out.share || shape.share;
-          shape.top = TOOLS / Math.max(1, document.getElementById('stage').clientHeight);
-          // as near as shows it whole, with its frame, its plate and a little stone round it (on a narrow stage, under the buttons along the top)
-          var top = shape.aspect < 1.2 ? shape.top : 0, up = H / 2 + BAR + 0.09, low = -H / 2 - BAR - 0.36;
+          shape.top = (WIDE.matches ? TOP.wide : comparing ? TOP.two : TOP.narrow) / Math.max(1, document.getElementById('stage').clientHeight);
+          // as near as shows it whole, with its frame, its plate and a little stone round it, under the buttons and the line along the top
+          var top = shape.top, up = H / 2 + BAR + 0.04, low = -H / 2 - BAR - 0.33;
           var d = Math.max((up - low) / (k * (shape.share - top)), (W + 2 * BAR + 0.16) / (k * shape.aspect)), e = f.at(BACK - d, 0), l = f.at(BACK, 0), y = MID + (up + low) / 2 + top * k * d / 2;
           out.eye.set(e[0], y, e[1]); out.look.set(l[0], y, l[1]);
           if (rig.visible) { rig.position.copy(out.eye).add(new V3(l[0] - e[0], 0, l[1] - e[1]).normalize()); rig.lookAt(out.eye); }
         },
         debug: function () {
           return { at: AT, rings: ALL.map(function (r) { return r.at; }), pair: PAIR, pictures: PICTURES, what: WHAT, cell: CELL, size: size, cells: CELLS.length, cur: cur, last: last, near: near, open: open, going: !!going, shut: shut, comparing: comparing, pick: pick.slice(), wrong: wrong,
-            even: even.w, line: ui.line ? ui.line.textContent : '', gap: GAP, mid: MID, w: W, h: H, back: BACK, shard: SHARD.at.slice(), solved: ctx.isSolved(), diff: differences(pick[0], pick[1]).map(function (x) { return x.id; }) };
+            even: even.w, line: line, gap: GAP, mid: MID, w: W, h: H, back: BACK, shard: SHARD.at.slice(), solved: ctx.isSolved(), diff: differences(pick[0], pick[1]).map(function (x) { return x.id; }) };
         }
       };
     }

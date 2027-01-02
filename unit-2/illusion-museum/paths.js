@@ -23,11 +23,13 @@
  *   Everything is one mesh; a piece that moves has its vertices written again.
  *
  * WHAT HAPPENS (the exhibit's See it; SHOW has the order and the times)
- *   It opens from the side (aside), and the camera glides to the spot. When the last piece falls into line: the
- *   light runs along the line; the way opens and she walks across and takes the moon shard; the camera swings aside; she walks
- *   back; the way shuts. Meanwhile the view bar has only Skip. Then its controls come: Step aside (a slider, a drag or ← →, between
- *   the spot and the side), Walk across (she sets off, or turns round), Mix them up. Leaving at any point ends it, with the shard
- *   taken. Under reduced motion the camera's moves are cuts, and she stands on each piece in turn.
+ *   It opens from the side (aside), and once its card has been read the camera glides to the spot; a line says what to do until a
+ *   piece is taken. When the last piece falls into line: Solved!, and the light runs along the line; the way opens and she walks across
+ *   and takes the moon shard; the camera swings aside; she walks back; the way shuts; the camera goes back to the spot, and the card says what's going
+ *   on. Meanwhile there is only Skip, and a line over the picture says what is shown. Then its controls are there: Walk across (she sets off, or turns
+ *   round), Mix them up (and Line them up, which puts the pieces back), Step aside (a slider, a drag or ← →, between the spot and the side). Leaving at any point
+ *   ends it, with the shard taken. Started again, the pieces are out of line as at first, and she crosses without a shard. Under reduced motion the camera's
+ *   moves are cuts, and she stands on each piece in turn.
  *
  * COORDINATES — the path's own: u ahead, v to the right, y up (world height). frame: { at: [x, z], bearing } puts u = v = 0
  *   and points u along a compass bearing.
@@ -50,8 +52,9 @@
  *   walk          [[u, v, y], …]: the way her feet go, from the exhibit's ring to the shard
  *   way(open)     called when she sets off (true) and when she's back (false): open and shut what is in her way
  *   plan          the ids of the views that show the lines of sight and the spot
- *   words         { mix, line: the buttons that put the pieces out of line and back; shown, crossing, aside, back: what the line beside
- *                 Skip says as the light runs, as she crosses, as the camera swings and as she comes back; done: said at the end }
+ *   words         { mix, line: the buttons that put the pieces out of line and back; crossing, aside, back: the line over the picture as she
+ *                 crosses, as the camera swings and as she comes back; again: as she crosses with no shard to take; done: said at the end, to a
+ *                 screen reader }
  *
  * Collision: every piece has a box that goes with it, for the camera that follows her through the hall. The box's reach (br) is given
  * with room to spare before the world is built, since the world's grid is made once. Nothing here can be walked on. */
@@ -61,9 +64,9 @@
   if (!M || !window.THREE || !M.collision) return;
   var THREE = window.THREE, V3 = THREE.Vector3, C = M.collision, D2R = Math.PI / 180;
   // seconds: the look from the side before the camera goes to the spot, and that glide; the light along the line and the rest after it;
-  // from the way opening to her setting off; the rest at the shard; the swing aside and the rest after it; and, under reduced
-  // motion, how long she stands on each piece
-  var SHOW = { look: 0.7, glide: 1.8, light: 1.1, lit: 0.7, set: 0.7, taken: 1.1, swing: 2.4, seen: 1.2, stand: 0.9 };
+  // from the way opening to her setting off; the rest at the shard; the swing aside (and back again) and the rest after it; the rest at the spot, at
+  // the end; and, under reduced motion, how long she stands on each piece
+  var SHOW = { look: 0.7, glide: 1.8, light: 1.1, lit: 1.9, set: 0.7, taken: 1.1, swing: 2.4, seen: 1.2, end: 0.8, stand: 0.9 };
   var WALK = 1.9, TURN = 5;                  // her speed along the whole path (m/s) and how fast she turns (radians/s)
   var OVER = 0.42, TAKE = 0.5;               // how far past a joint she changes piece, from the spot; how near the shard she takes it (m)
   var PUFF = 0.45;                           // how long the glow lasts where she leaves a piece and where she lands (s)
@@ -321,6 +324,7 @@
     var ui = {}, open = false, view = null, drag = null, mixed = false, gone = 9, here = 0;   // gone: seconds since it was left; here: seconds since it opened
     var show = null;   // { i, t }: which step of what happens once it's in line, and for how long
     var fresh = false; // the light is running down the line after Mix them up: no walk follows
+    var again = false, tip = false;   // started again; the line that says what to do is there
     function all() { list.forEach(function (p) { put(p); shade(p); }); }
     function inLine() { return movers.every(function (p) { return p.q === 0; }); }
     function limit(p, q) { return p.d.turn ? wrap(q) : Math.max(p.d.range[0], Math.min(p.d.range[1], q)); }
@@ -342,52 +346,50 @@
     /* What happens once it's in line: each step runs until it returns true */
     var STEPS = [
       function (t) { light(ctx.reduced() ? 1 : Math.min(1, t / SHOW.light)); return t >= SHOW.light + SHOW.lit; },
-      function (t) { if (!her.out) { o.way(true); say('crossing'); } return t >= SHOW.set; },
+      function (t) { if (!her.out) { o.way(true); say(again ? 'again' : 'crossing'); } return t >= SHOW.set; },
       function (t, dt) { if (!her.out) send(LONG); var there = walk(dt); if (her.d > LONG - TAKE) take(); return there; },
       function (t) { return t >= SHOW.taken; },
       function () { if (turnTo == null && turn < 1) { say('aside'); swing(1, SHOW.swing); } return turn === 1; },
       function (t) { return t >= SHOW.seen; },
-      function (t, dt) { if (her.to == null && her.out) { say('back'); send(0); } return walk(dt); }
+      function (t, dt) { if (her.to == null && her.out) { say('back'); send(0); } return walk(dt); },
+      function () { if (turnTo == null && turn > 0) { ctx.line(''); swing(0, SHOW.swing); } return turn === 0; },
+      function (t) { return t >= SHOW.end; }
     ];
     function take() { ctx.takeShard(her.out ? stand(her.d, her.i) : null); }
-    function start() { show = { i: 0, t: 0 }; ctx.holdBar(true); say('shown'); sync(); }
+    function start() { show = { i: 0, t: 0 }; ctx.rest(false); ctx.skip(end); }   // (its line is the puzzle's own, Solved!)
     function end() {   // over, or skipped
       if (!show) return;
-      var past = show.i > 3;
-      show = null; light(1); home(); take(); ctx.holdBar(false);
-      swing(past ? 1 : 0, 0.6);
-      sync(); ctx.announce(o.words.done);
+      show = null; light(1); home(); take(); ctx.skip(null); ctx.line('');
+      swing(0, 0.6);
+      sync(); ctx.announce(o.words.done); ctx.finish();
     }
-    function say(id) { if (ui.line) ui.line.textContent = o.words[id]; ctx.announce(o.words[id]); }
+    var said = null;   // the line said last (a step asks for its own on every frame until it's over)
+    function say(id) { if (said !== id) { said = id; ctx.line(o.words[id]); } }
+    function told() { if (tip) { tip = false; ctx.line(''); } }   // a piece has been taken
 
     function mix() { mixed = true; fresh = false; home(); light(0); swing(0, 0.9); movers.forEach(function (p) { glide(p, p.start); }); sync(); }
     function unmix() { movers.forEach(function (p) { glide(p, 0); }); if (ctx.reduced()) rest(); }
 
-    /* Its controls: they come with solving it (nothing offers the answer before) */
-    function button(words, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.className = cls || 'btn alt'; b.textContent = words; b.addEventListener('click', fn); ui.el.appendChild(b); return b; }
+    /* Its controls: they come with solving it (nothing offers the answer before). One that can't be used just now is off */
+    function button(words, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt'; b.textContent = words; b.addEventListener('click', fn); ui.box.appendChild(b); return b; }
     function build() {
-      var lab = document.createElement('label'), r = document.createElement('input');
+      ui.box = document.createElement('div'); ui.box.className = 'view-free few'; ui.el.appendChild(ui.box);
+      ui.walk = button('Walk across', function () { if (show || mixed) return; send(her.out && (her.to == null || her.to > 0) ? 0 : LONG); sync(); });
+      ui.mix = button(o.words.mix, function () { if (show) return; if (mixed) unmix(); else mix(); });
+      var lab = ui.lab = document.createElement('label'), r = ui.range = document.createElement('input');
       lab.className = 'view-range'; lab.appendChild(document.createTextNode('Step aside'));
       r.type = 'range'; r.min = 0; r.max = 100; r.step = 1; r.style.width = '150px';
       r.addEventListener('input', function () { aside(+r.value / 100); });
-      lab.appendChild(r); ui.lab = lab; ui.range = r; ui.el.appendChild(lab);
-      ui.read = document.createElement('span'); ui.read.className = 'view-read'; ui.el.appendChild(ui.read);
-      ui.line = document.createElement('span'); ui.line.className = 'view-read'; ui.el.appendChild(ui.line);
-      ui.skip = button('Skip', function () { end(); ui.walk.focus({ preventScroll: true }); });
-      ui.walk = button('Walk across', function () { if (show || mixed) return; send(her.out && (her.to == null || her.to > 0) ? 0 : LONG); sync(); });
-      ui.mix = button(o.words.mix, function () { if (show) return; if (mixed) unmix(); else mix(); });
+      lab.appendChild(r); ui.box.appendChild(lab);
       ui.el.hidden = false;
     }
     function aside(x) { if (show || mixed) return; turnTo = null; turn = Math.max(0, Math.min(1, x)); read(); }
     function degrees() { var d = Math.round(Math.abs(o.aside.turn) * turn); return d ? d + '° aside' : 'On the spot'; }
-    function read() { if (!ui.range) return; ui.range.value = Math.round(turn * 100); ui.range.setAttribute('aria-valuetext', degrees()); ui.read.textContent = degrees(); }
+    function read() { if (!ui.range) return; ui.range.value = Math.round(turn * 100); ui.range.setAttribute('aria-valuetext', degrees()); }
     function sync() {
       if (!ui.el || !ctx.isSolved()) return;
       if (!ui.range) build();
-      ui.skip.hidden = ui.line.hidden = !show;
-      ui.lab.hidden = ui.read.hidden = !!show || mixed || view === 'above';
-      ui.walk.hidden = !!show || mixed;
-      ui.mix.hidden = !!show;
+      ui.walk.disabled = ui.range.disabled = mixed; ui.lab.style.opacity = mixed ? 0.5 : '';
       ui.mix.textContent = mixed ? o.words.line : o.words.mix;
       ui.walk.textContent = her.out && (her.to == null || her.to > 0) ? 'Walk back' : 'Walk across';
       read();
@@ -413,11 +415,11 @@
         var p = movers.filter(function (x) { return x.hit === h; })[0];
         if (!p || !free() || turn) return false;   // (only from the spot)
         if (p.to != null) { set(p, p.to); p.to = null; }
-        drag = { p: p, q0: p.q, point: point.clone() };
+        told(); drag = { p: p, q0: p.q, point: point.clone() };
         return true;
       },
       drag: function (dx, dy, v, h, ray) {
-        if (!h) { if (ctx.isSolved() && v !== 'above') aside(turn + (o.aside.turn > 0 ? 1 : -1) * dx * 0.004); return; }   // the pieces go with the pointer
+        if (!h) { if (ctx.isSolved()) aside(turn + (o.aside.turn > 0 ? 1 : -1) * dx * 0.004); return; }   // the pieces go with the pointer
         if (!drag) return;
         var p = drag.p;
         set(p, limit(p, p.d.turn ? p.q - dx * 0.01 : slid(p, ray)));
@@ -432,7 +434,7 @@
         if (!s) return false;
         if (!p) { if (!ctx.isSolved() || show || mixed || (code !== 'ArrowLeft' && code !== 'ArrowRight')) return false; aside(turn + s * 0.05); return true; }
         if (!free() || turn) return false;
-        if (p.to != null) { set(p, p.to); p.to = null; }
+        told(); if (p.to != null) { set(p, p.to); p.to = null; }
         set(p, limit(p, p.q + (p.d.turn ? -s : s) * p.step));
         settle(p);
         return true;
@@ -471,16 +473,18 @@
         if (id === 'both' && !show) { turnTo = null; here = 9; turn = 0; }
         sync();
       },
-      controls: function (el) { open = true; here = 0; ui = { el: el }; sync(); },
+      controls: function (el) { open = true; here = 0; said = null; tip = !ctx.isSolved(); ui = { el: el }; sync(); },
       solved: function () { if (!open) { movers.forEach(function (p) { p.to = null; set(p, 0); }); light(1); take(); } },
       leave: function () {
         open = false; gone = 0; view = null; plan.visible = false; drag = null; fresh = false;
-        if (show) { show = null; take(); ctx.holdBar(false); }
+        if (show) { show = null; take(); }
         home();
-        if (ctx.isSolved()) { mixed = false; movers.forEach(function (p) { p.to = null; set(p, 0); }); light(1); }
-        else movers.forEach(function (p) { if (p.to != null) { set(p, p.to); p.to = null; } });
+        if (ctx.isSolved() || again) {   // (started again and left unsolved, it's as it was)
+          again = false; mixed = false; movers.forEach(function (p) { p.to = null; set(p, 0); }); light(1);
+        } else movers.forEach(function (p) { if (p.to != null) { set(p, p.to); p.to = null; } });
         ui = {};
       },
+      again: function () { again = true; gone = 9; turn = 1; turnTo = null; movers.forEach(function (p) { set(p, p.start); }); light(0); },
       /* for scripted checks only: a piece's move ({ piece, q }: degrees or metres), how far round the camera is ({ turn }), every piece at its
          true size and distance, as one bridge ({ whole }), her place ({ at, on }: metres along
          her way and the piece's number, or at: null for the ring) */

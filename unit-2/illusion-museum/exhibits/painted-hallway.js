@@ -17,7 +17,8 @@
    The wall behind the paint is the rotunda's, collision shape and all: it's no way through, and the map doesn't show one.
 
    In step with rooms/hub.js: R, NICHE (the opening's width, spring and sill) and the niche's depth.
-   Views: See it (the spot), From the side, Side by side. debug() gives what scripted checks need. */
+   Views: See it (the spot) and From the side. The first time From the side is opened, the picture is left alone for ALONE seconds and then
+   the card says what's going on; until then its button brings the first card again. debug() gives what scripted checks need. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -29,6 +30,7 @@
   var AREA = [-HALF / D, HALF / D, -CAM_UP / D, (TOP - CAM_UP) / D];
   var GAIN = 3.3, TINT = 1, PX = [608, 1952];                                         // the picture's size in pixels (as the window's shape)
   var BUMP_AT = R - 0.34, REARM = 13.9, FAST = 1.2;                                     // how far out she is when she touches the wall (its face less her radius), where it can happen again, and how fast she must come (m/s)
+  var ALONE = 3;                                                                        // seconds from the side before the explanation, the first time
   var LINE = 'Bonk. That’s paint: there’s no hallway here, only a wall.';
 
   function P(u, v, y) { var q = F.at(u, v); return [q[0], y, q[1]]; }
@@ -214,15 +216,15 @@
     ring: { at: P(RING_U, 0, 0), facing: BEARING },
     terms: ['linear-perspective', 'relative-size', 'monocular-depth-cues'],
     ced: ['2.1.B.2'],
-    placard: {
-      saw: 'From the ring, a long hallway runs away from you to a garden. From the side, or up close, there’s no hallway: it’s one picture, painted across a shallow niche and the wall under it.',
-      why: 'The picture is full of monocular depth cues, which work even on a flat surface. The edges of the floor, the walls and the vault run toward one point, as parallel lines seem to do in the distance (linear perspective). The trees and lanterns are drawn smaller and smaller, so they look farther and farther away (relative size). Each line was worked out from one spot, so the paint only fits together from there. Painters call a picture made to be taken for the real thing trompe l’oeil, French for “deceive the eye.”',
-      tryThis: 'Leave the ring and walk to the left or right, watching the foot of the hallway. Where does the picture first come apart? Then walk straight into it.'
+    card: {
+      start: { text: 'Look down the hallway. Then see it From the side.' },
+      why: 'There’s no hallway. It’s one picture, painted across a shallow niche. Its edges run together toward one point, as parallel lines seem to do in the distance. That’s **linear perspective**, and your brain reads it as depth.',
+      more: 'The trees and lanterns get smaller, so they look farther away (**relative size**). Both are **monocular depth cues**, which work even on a flat surface. Each line was worked out from this one spot, so the paint fits together only from here. Painters call this trompe l’oeil, French for “deceive the eye.”',
+      then: { title: 'Walk into it', text: 'Go Back and walk to one side, watching the foot of the hallway. Where does it first come apart?' }
     },
     views: [
       { id: 'see', label: 'See it', eye: EYE, look: P(R, 0, 3.75), fov: 47, hfov: 34 },
-      { id: 'side', label: 'From the side', eye: P(13.3, 1.55, 1.8), look: P(15.7, -0.75, 2.2), fov: 70, hfov: 46 },
-      { id: 'both', label: 'Side by side', split: ['see', 'side'] }
+      { id: 'side', label: 'From the side', eye: P(13.3, 1.55, 1.8), look: P(15.7, -0.75, 2.2), fov: 70, hfov: 46 }
     ],
     build: function (ctx) {
       var THREE = ctx.THREE, room = ctx.built('hub'), kit = ctx.kit;
@@ -267,7 +269,18 @@
         ctx.note(LINE);
       });
 
+      // the first time: seconds since From the side was opened (null before that)
+      var first = false, side = null;
       return {
+        controls: function () { first = !ctx.guided(); side = null; if (first) ctx.guide(true); },
+        view: function (id) { if (first && side == null && id === 'side') side = 0; },
+        update: function (dt) {
+          if (side == null) return;
+          if (!side) ctx.rest(true);
+          side += dt;
+          if (side >= ALONE) { first = false; side = null; ctx.guide(false); ctx.finish(); }
+        },
+        leave: function () { first = false; side = null; },
         debug: function () {
           return { eye: EYE, eye0: EYE_U, ring: P(RING_U, 0, 0), area: A, triangles: parts.position.length / 9, size: [picture.image.width, picture.image.height], freed: picture.image.data === null,
             bumps: bumps, armed: armed, line: LINE, wall: BUMP_AT, half: HALF, top: TOP, gain: mat.userData.gain.value };

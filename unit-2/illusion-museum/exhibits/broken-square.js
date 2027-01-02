@@ -6,7 +6,8 @@
    puzzle is solved when the walking camera has stayed within WITHIN of it for HOLD seconds
    (engine/puzzles.js, checkSpots). The Traveler then takes the last step, so that the square closes
    exactly (settle), the beams glow, a moon shard rises under the square and the ring appears where
-   she stands.
+   she stands. It's solved on foot, so its explanation comes the first time the ring is used (engine/card.js). Its first
+   card comes only after Start again.
 
    The spot is where the follow camera sits (5 m back, 16° down: engine/controller.js CAM) when the
    character stands on RING facing FACING with the camera's default pitch and zoom, so a player
@@ -47,15 +48,15 @@
     shard: { at: UNDER },
     terms: ['linear-perspective', 'relative-size', 'top-down-processing'],
     ced: ['2.1.B.2', '2.1.A.1'],
-    placard: {
-      saw: 'From one spot, four scattered beams close into a perfect square. Take a step and it falls apart: the beams are at different distances, they’re different sizes, and they stand on posts of different heights.',
-      why: 'Your eye only gets a flat picture, and a flat picture doesn’t say how far away anything is. Each beam here is farther away than the one before it, and bigger by just as much, so from this spot all four land in your view exactly where the four sides of one square would.\n\nYour brain goes with the simplest explanation of that picture (top-down processing): four lines whose ends meet are one square, all at one distance. Relative size and linear perspective usually tell you how far away things are, but here they were set up to agree with the wrong answer.',
-      tryThis: 'Look From the side to see where the beams really are, then drag the picture to turn it. From anywhere but the spot, the square stays broken.'
+    card: {
+      start: { text: 'Find the spot where the four beams close into a square.' },
+      why: 'The four beams stand at different distances, and each one is bigger than the one in front of it. From this one spot their ends meet. One square is the simplest explanation, so that’s what you see. Using what you expect to make sense of a picture is **top-down processing**.',
+      more: 'Usually the size of things (**relative size**) and lines that draw together (**linear perspective**) help you judge how far away something is. Here both were set up to agree with the wrong answer.',
+      then: { title: 'Look from the side', text: 'From the side shows where the beams really stand. Drag to turn it: the square stays broken from everywhere but here.' }
     },
     views: [
       { id: 'see', label: 'See it', eye: EYE, look: C0, fov: 55 },
-      { id: 'side', label: 'From the side', eye: add(add(C0, r, -8), [0, 1, 0], 1.2), look: C0, fov: 55, orbit: { pitch: [5, 70] } },
-      { id: 'both', label: 'Side by side', split: ['see', 'side'] }
+      { id: 'side', label: 'From the side', eye: add(add(C0, r, -8), [0, 1, 0], 1.2), look: C0, fov: 55, orbit: { pitch: [5, 70] }, later: true }
     ],
     build: function (ctx) {
       var THREE = ctx.THREE, k = ctx.kit, C = M.collision;
