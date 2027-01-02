@@ -9,31 +9,33 @@
      white), so the afterimage is close to the real flag.
    - Everything is unlit and not tone mapped, so the colours on screen are the ones written here, and the wall is neutral
      gray, not the museum's warm stone, so it doesn't tint what you see.
-   - It always waits for Start. Then STARE seconds count down in the line (words changing in
-     place); Show the wall now ends the wait early. The flag goes at once, one change a run, and
-     never comes back by itself: nothing flashes. The dot stays, so your eyes have somewhere to
-     rest. Again puts the flag back.
+   - The first time (run()): once its card is read, STARE seconds are counted down in the line at the top. The flag then goes at once and never
+     comes back by itself: nothing flashes. The dot stays, so your eyes have somewhere to rest. LOOKING seconds later it asks what was
+     on the wall (STEP; guide.js), and says that it's plain gray (TOLD). Its controls are away until the question, and the picture is never moved for
+     them (engine/card.js). Then the explanation, its controls and Both flags.
+   - After that it waits for Start. Show the wall ends the wait early, and Again puts the flag back.
    - Views: See it; Both flags (the camera steps back: the real flag hangs to the right, drawn in
      that view only, since a wide screen would show it beside the wall). Changing view puts the
-     flag back and stops the count.
+     flag back and stops the count; the button is off in Both flags.
    - The small model in the hall is the odd flag as a card standing on the pedestal, one mesh.
    Colours: FLAG below (they are the exhibit, not the palette), and --art-after-wall, --art-after-dot
-   (style.css). Where to change what: the flag's colours and shapes, FLAG and paint(); how long,
-   STARE; sizes and the views, SIZE and VIEW. */
+   (style.css). Where to change what: the flag's colours and shapes, FLAG and paint(); the times,
+   STARE, LOOKING and TOLD; the question, STEP; the line at the top, words(); sizes and the views, SIZE and VIEW. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
   if (!M) return;
   var D2R = Math.PI / 180;
-  var STARE = 30;                                   // seconds: how long to look
+  var STARE = 30, LOOKING = 6, TOLD = 2;            // seconds: how long to look at the flag; then at the bare wall, before the question (or before the line at the top goes); and how long the line after the answer stands
+  var STEP = { name: 'Quick question', ask: 'What did you see on the wall?', choices: ['The flag in new colors', 'The same flag', 'Nothing'] };   // (guide.js)
   var SIZE = { w: 3, h: 2, gap: 1.1 };              // the flag (the space's units), and the space between the two flags
   var FLAG = { real: { field: [208, 52, 44], stripe: [36, 84, 184], moon: [255, 255, 255], sun: [244, 196, 48] } };
   function odd(c) { return [255 - c[0], 255 - c[1], 255 - c[2]]; }
   FLAG.odd = { field: odd(FLAG.real.field), stripe: odd(FLAG.real.stripe), moon: odd(FLAG.real.moon), sun: odd(FLAG.real.sun) };
   var REAL_X = SIZE.w + SIZE.gap;                   // where the real flag hangs
-  // See it: the flag about half the height of what shows above the view bar, with bare wall all round it; a narrow
-  // stage keeps the flag's width and a margin (hfov). Both flags: from farther back, between the two
-  var VIEW = { z: 9, fov: 28, hfov: 23, bothZ: 12, bothFov: 26, bothHfov: 40 };
+  // See it: the flag about half the height of what shows above the controls, with bare wall all round it, and a little below the middle (up), clear of
+  // the line at the top; a narrow stage keeps the flag's width and a margin (hfov). Both flags: from farther back, between the two
+  var VIEW = { up: 0.25, z: 9, fov: 28, hfov: 23, bothZ: 12, bothFov: 26, bothHfov: 40 };
 
   function css(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
   // the flag on a canvas, in the colours given (flag units: 3 wide, 2 tall, its middle at 0, 0, y up)
@@ -71,14 +73,15 @@
     slot: { bay: 1, side: 'right' },
     terms: ['afterimage', 'opponent-process-theory'],
     ced: ['1.6.B.4.ii'],
-    placard: {
-      saw: 'A flag in odd colors: a blue-green field, a gold stripe with a black crescent, and a deep blue sun. After you stared at it and it disappeared, the same flag seemed to hang on the bare wall in other colors: a red field, a blue stripe with a white crescent, a gold sun. Nothing was there. The wall is plain gray from edge to edge.',
-      why: 'What you saw is an afterimage. Staring at one color for a while tires the cells in your eye that respond to it. When the color goes away, those cells answer weakly for a few seconds and their partners win.\n\nThe partners come in pairs, which is what opponent-process theory describes: red against green, blue against yellow, black against white. A cell in one of these pairs signals one color by firing more and the other by firing less, so it can never signal both at once. Tire the green side and plain gray looks reddish. Tire the yellow side and it looks blue. Tire black and it looks white. That is why every part of the flag turned into its opposite.\n\nThe afterimage moves when your eyes move, because it is in your eyes, not on the wall.',
-      tryThis: 'Press Again and stare for the full 30 seconds without letting your eyes wander: the longer and steadier you look, the stronger the afterimage. When the wall is bare, blink a few times to bring the flag back. Then open Both flags to see the flag in its real colors beside the one you stared at.'
+    card: {
+      start: { text: 'Keep your eyes on the dot in the middle of the flag for 30 seconds.' },
+      why: 'You saw an **afterimage**. Staring at a color tires the cells in your eyes that respond to it. When it’s gone, their partners win for a few seconds. The partners are opposites: red and green, blue and yellow, black and white. So the whole flag turned into its opposite colors.',
+      more: '**Opponent-process theory** says that we see color in these three pairs. A cell signals one color of its pair by firing more and the other by firing less, so it can’t signal both at once. The afterimage moves when your eyes do, because it’s in your eyes and not on the wall.',
+      then: { title: 'See it again', text: 'Both flags puts the one you stared at beside its real colors. Again starts over. The steadier you look, the stronger it gets.' }
     },
     views: [
-      { id: 'see', label: 'See it', eye: [0, 0, VIEW.z], look: [0, 0, 0], fov: VIEW.fov, hfov: VIEW.hfov },
-      { id: 'both', label: 'Both flags', eye: [REAL_X / 2, 0, VIEW.bothZ], look: [REAL_X / 2, 0, 0], fov: VIEW.bothFov, hfov: VIEW.bothHfov }
+      { id: 'see', label: 'See it', eye: [0, VIEW.up, VIEW.z], look: [0, VIEW.up, 0], fov: VIEW.fov, hfov: VIEW.hfov },
+      { id: 'both', label: 'Both flags', eye: [REAL_X / 2, VIEW.up, VIEW.bothZ], look: [REAL_X / 2, VIEW.up, 0], fov: VIEW.bothFov, hfov: VIEW.bothHfov, later: true }
     ],
 
     // the small model: the odd flag as a card standing on the pedestal (one mesh, lit by the hall)
@@ -106,50 +109,67 @@
       rim.position.z = 0.02; dot.position.z = 0.03; dot.name = 'afterimage-dot';
       sc.add(wall, flag, real, rim, dot);
 
-      var phase = 'ready', left = STARE, view = 'see', ui = {};
+      var phase = 'ready', left = STARE, since = 0, view = 'see', ui = {};   // phase: ready, stare or wall; since: seconds at the bare wall
+      var asking = false, begun = false, asked = false, told = null, last = '';   // asking: the first time's run is on; begun: its card has been read; told: seconds since the answer; last: the line at the top
       function set(p) {
-        phase = p;
-        if (p === 'ready') left = STARE;
+        phase = p; since = 0;
+        if (p !== 'wall') left = STARE;
         draw(); read();
       }
       function draw() { flag.visible = phase !== 'wall'; real.visible = view === 'both'; }
+      function words() {
+        if (view === 'both') return '';
+        if (phase === 'ready') return 'Press Start, then keep your eyes on the dot.';
+        if (phase === 'stare') return 'Keep your eyes on the dot: ' + Math.ceil(left - 1e-6);
+        return since < LOOKING ? 'Keep looking at the dot.' : '';
+      }
+      // the line at the top: the seconds aren't said to a screen reader one by one
+      function say(t, quiet) { if (t !== last) { last = t; sctx.line(t, quiet); } }
       function read() {
-        if (!ui.read) return;
-        var both = view === 'both';
-        var t = both ? 'Left: the flag you stare at. Right: the same flag in its real colors.'
-          : phase === 'ready' ? 'Press Start, then keep your eyes on the dot for ' + STARE + ' seconds.'
-          : phase === 'stare' ? 'Keep your eyes on the dot: ' + Math.ceil(left - 1e-6)
-          : 'Keep looking at the dot. The flag you see now isn’t on the screen.';
-        var b = phase === 'ready' ? 'Start' : phase === 'stare' ? 'Show the wall now' : 'Again';
-        if (t !== ui.said) { ui.said = t; ui.read.textContent = t; }
+        if (!ui.go) return;
+        if (told == null && (!asking || begun)) say(words(), phase === 'stare' && left < STARE);
+        var b = phase === 'ready' ? 'Start' : phase === 'stare' ? 'Show the wall' : 'Again';
         if (ui.go.textContent !== b) ui.go.textContent = b;
-        ui.go.hidden = both;
+        ui.go.disabled = view === 'both';
       }
       function press() { set(phase === 'ready' ? 'stare' : phase === 'stare' ? 'wall' : 'ready'); }
+      var guide = M.guide({
+        steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
+        done: function () { told = 0; sctx.rest(true); say('The wall is plain gray.'); },
+        say: sctx.announce
+      });
+      function mode(on) { asking = on; ui.guide.hidden = !on; ui.free.hidden = on; sctx.guide(on); if (on) guide.start(); }
+      function run(dt) {
+        if (!begun) { begun = true; sctx.rest(true); read(); }
+        if (phase === 'wall' && !asked && since >= LOOKING) { asked = true; sctx.rest(false); guide.next(); }
+        if (told == null) return;
+        told += dt;
+        if (told >= TOLD) { told = null; last = ''; mode(false); read(); sctx.finish(); }
+      }
       draw();
 
       return {
         update: function (dt) {
-          if (phase !== 'stare') return;
-          left -= dt;
-          if (left <= 0) { left = 0; set('wall'); } else read();
+          if (asking) run(dt);
+          if (phase === 'stare') { left -= dt; if (left <= 0) { left = 0; set('wall'); } else read(); }
+          else if (phase === 'wall') { var was = since; since += dt; if (was < LOOKING && since >= LOOKING) read(); }
         },
-        view: function (id) { view = id; set('ready'); },
+        view: function (id) { view = id; set(asking ? 'stare' : 'ready'); },
         controls: function (el) {
           ui.go = document.createElement('button');
           ui.go.type = 'button'; ui.go.className = 'btn';
           ui.go.addEventListener('click', press);
-          ui.read = document.createElement('span');
-          ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
-          ui.said = null;
-          el.appendChild(ui.go); el.appendChild(ui.read);
-          read();
+          ui.free = document.createElement('div'); ui.free.className = 'view-free few'; ui.free.appendChild(ui.go);
+          ui.guide = guide.el;
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          begun = asked = false; told = null; last = '';
+          mode(!sctx.guided()); set(asking ? 'stare' : 'ready');
         },
-        key: function (code) { if (code === 'Space' && view === 'see') { press(); return true; } return false; },
-        leave: function () { ui = {}; view = 'see'; set('ready'); },
+        key: function (code) { if (code === 'Space' && view === 'see' && !asking) { press(); return true; } return false; },
+        leave: function () { ui = {}; view = 'see'; asking = begun = asked = false; told = null; last = ''; set('ready'); },
         // for scripted checks: its state and its colours; wait(s) sets how many seconds are left
         wait: function (s) { if (phase === 'stare') { left = s; read(); } },
-        debug: function () { return { phase: phase, left: left, shown: flag.visible ? 1 : 0, view: view, real: real.visible, stare: STARE, flag: FLAG, wall: '#' + pal.afterWall.getHexString(), size: [SIZE.w, SIZE.h], realX: REAL_X }; }
+        debug: function () { return { phase: phase, left: left, since: since, asking: asking, asked: asked, told: told, shown: flag.visible ? 1 : 0, view: view, real: real.visible, stare: STARE, LOOKING: LOOKING, TOLD: TOLD, flag: FLAG, wall: '#' + pal.afterWall.getHexString(), size: [SIZE.w, SIZE.h], realX: REAL_X }; }
       };
     }
   });

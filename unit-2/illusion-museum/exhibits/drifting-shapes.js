@@ -18,6 +18,9 @@
      side is one phase from end to end.
    - Nothing strobes: the changes are sines, at most HZ.max (2.5) a second, under the limit of three flashes a second. A
      change of direction slides each edge's phase to its new value (TURN) instead of jumping.
+   - The first time (run()): once its card is read, it asks after LOOK seconds what the shape did (STEP; guide.js). Then the still box comes in round it, the
+     line says to watch the gap between them, and the colours stop (SHOW); then the explanation, its controls and Up close. The colours stay stopped until one of
+     Go, Remove edges or Up close is pressed (wake()).
    - In turn (the start) goes up, left, right, down, grow, shrink, HOLD seconds each. The arrow keys
      pick a direction; Space stops and starts the colours.
    - What shows it isn't moving: Add box draws a still, thin box round the shape (the gap between
@@ -25,14 +28,14 @@
      strip away, and the card still changes but the shape stays put (the strip is the cause).
      Up close puts the camera on the top of the shape, where the strip can be seen changing out of
      step with the card (the camera hook follows the shape chosen).
-   - Reduced motion: the colours wait for Go.
+   - Reduced motion: the colours wait for Got it on the card, and on later visits for Go.
    - Everything is unlit and not tone mapped: the grays on screen are the ones worked out here.
    - The shape and the direction are each a button that opens its choices over the picture, which goes on
      changing behind them.
    - The small model in the hall is a card with the bird on it, one mesh, still.
    Colours: grays worked out from MID and AMP; --art-drift-wall and --art-drift-box (style.css).
    Where to change what: a shape, SHAPES (points anticlockwise, any size: fit() scales it); how
-   strong, AMP and STRIP; how fast, HZ; the order and pace of In turn, TOUR and HOLD. */
+   strong, AMP and STRIP; how fast, HZ; the order and pace of In turn, TOUR and HOLD; the first time's question and times, STEP, LOOK and SHOW. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -47,6 +50,8 @@
   var MOVES = [['turn', 'In turn'], ['up', 'Up'], ['left', 'Left'], ['right', 'Right'], ['down', 'Down'], ['grow', 'Grow'], ['shrink', 'Shrink']];
   var TOUR = ['up', 'left', 'right', 'down', 'grow', 'shrink'];
   var DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
+  var LOOK = 8, SHOW = { box: 2, gap: 6.5, still: 3.5 };   // seconds: looking, before the question; then the box fading in, all the time for watching the gap, and the line after the colours stop
+  var STEP = { name: 'Quick question', ask: 'What did the shape do?', choices: ['It moved', 'It stayed still', 'I’m not sure'] };   // (guide.js)
   var SAYS = { up: 'drift up', down: 'drift down', left: 'drift left', right: 'drift right', grow: 'grow', shrink: 'shrink' };
 
   /* ---------- The shapes: outlines, anticlockwise ---------- */
@@ -121,16 +126,15 @@
     terms: ['apparent-movement'],
     ced: ['2.1.B.4'],
     drift: { shapes: SHAPES.map(function (s) { return { id: s.id, pts: s.pts, top: s.top }; }), mid: MID, amp: AMP, strip: STRIP, box: BOX, card: CARD, tour: TOUR, hold: HOLD, hz: HZ },   // for scripted checks
-    hint: { keys: 'Shape: the arrow keys choose which way it seems to move; Space stops or starts the colors.' },
-    placard: {
-      saw: 'A gray shape that seems to drift up, left, right and down, then to grow and shrink. It never moves and never changes size. Add the box and you can check: the gap between the shape and the box stays the same the whole time.',
-      why: 'Two things on the screen are changing, and neither of them is the shape. The card behind it gets lighter and darker, and so does a very thin strip around the shape’s edge, a moment ahead of the card or a moment behind it.\n\nYour eyes find movement by comparing brightness in neighboring spots from one moment to the next. When a spot brightens just before the spot beside it, that is exactly what something sliding from the first spot to the second would do, so the cells that detect motion respond as if the edge had moved. Along the top of the shape the strip is ahead and the edge seems to move up; along the bottom it is behind, and that edge seems to move up too. Your brain puts the edges together and you see the whole shape drift. This is apparent movement: motion you perceive when nothing is actually moving.\n\nFilms and animations rely on the same thing, with still pictures shown one after another.',
-      tryThis: 'Press Pause: the drift stops the instant the colors stop. Press Remove edges: the card still changes, but the shape stays put, so the thin strip is what does it. Then look Up close to see the strip and the card changing out of step. Try each shape. Does the bird drift as well as the diamond?'
+    card: {
+      start: { text: 'Keep your eyes on the shape for a few seconds.' },
+      why: 'The shape never moves. Only the brightness changes: the card’s, and a thin strip’s around the shape’s edge. Your eyes find movement by comparing brightness in neighboring spots, so the edges seem to slide. Seeing motion when nothing is moving is **apparent movement**.',
+      more: 'When a spot brightens just before the spot beside it, that’s just what a moving edge would do. Along the top of the shape the strip is ahead of the card, and along the bottom it’s behind, so both edges seem to go the same way and the whole shape drifts. Films rely on apparent movement too, with still pictures shown one after another.',
+      then: { title: 'Stop it', text: 'Remove edges stops the drift, though the card goes on changing. Up close shows the strip and the card out of step.' }
     },
     views: [
       { id: 'see', label: 'See it', eye: [0, 0, VIEW.z], look: [0, 0, 0], fov: VIEW.fov, hfov: VIEW.hfov },
-      { id: 'close', label: 'Up close', eye: [0, 1, VIEW.closeZ], look: [0, 1, 0], fov: VIEW.closeFov },
-      { id: 'both', label: 'Side by side', split: ['see', 'close'] }
+      { id: 'close', label: 'Up close', eye: [0, 1, VIEW.closeZ], look: [0, 1, 0], fov: VIEW.closeFov, later: true }
     ],
 
     // the small model: a card with the bird on it, standing on the pedestal (one mesh, lit by the hall, still)
@@ -158,7 +162,7 @@
       var bg = [], bars = [[0, BOX, BOX + LINE / 2, LINE / 2], [0, -BOX, BOX + LINE / 2, LINE / 2], [BOX, 0, LINE / 2, BOX + LINE / 2], [-BOX, 0, LINE / 2, BOX + LINE / 2]];
       bars.forEach(function (b) { bg.push(b[0] - b[2], b[1] - b[3], 0, b[0] + b[2], b[1] - b[3], 0, b[0] + b[2], b[1] + b[3], 0, b[0] - b[2], b[1] - b[3], 0, b[0] + b[2], b[1] + b[3], 0, b[0] - b[2], b[1] + b[3], 0); });
       var boxGeo = new THREE.BufferGeometry(); boxGeo.setAttribute('position', new THREE.Float32BufferAttribute(bg, 3));
-      var box = new THREE.Mesh(boxGeo, flat({ color: pal.driftBox }));
+      var box = new THREE.Mesh(boxGeo, flat({ color: pal.driftBox, transparent: true }));
       box.position.z = 0.02; box.visible = false; box.name = 'drifting-shapes-box';
       sc.add(wall, back, box);
       // each shape: its fill (mid gray, never changed) and its strip (a quad for each edge, coloured by vertex each frame)
@@ -182,6 +186,7 @@
       });
 
       var shape = 0, move = 'turn', now = TOUR[0], held = 0, t = 0, hz = HZ.start, running = !sctx.reduced(), boxOn = false, edges = true, view = 'see', ui = {};
+      var asking = false, begun = false, asked = false, told = null, seen = 0, rested = false;   // asking: the first time; begun: its card has been read; told: seconds since the answer; seen: seconds looked; rested: the colours were stopped by it, not by the player
       function target(b, i) { return edges ? phaseFor(b.S.normals[i], now) : 0; }
       function colours() {
         var b = built[shape], col = b.strip.geometry.attributes.color, a = col.array;
@@ -194,12 +199,30 @@
         box.visible = boxOn;
       }
       function snap() { var b = built[shape]; for (var i = 0; i < b.phase.length; i++) b.phase[i] = target(b, i); colours(); }
+      // what a change of the player's came to, for a screen reader
+      function tell() {
+        sctx.announce(!running ? 'Colors stopped.' : !edges ? 'No edges: the card still changes, and the shape stays put.' : 'It seems to ' + SAYS[now] + '.');
+      }
+      function go(on) { running = on; rested = false; if (!on) snap(); read(); tell(); }
+      function wake() { if (rested) { rested = false; running = true; read(); } }
+      var guide = M.guide({
+        steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
+        done: function () { told = 0; sctx.rest(true); },
+        say: sctx.announce
+      });
+      function mode(on) { asking = on; ui.guide.hidden = !on; ui.free.hidden = on; sctx.guide(on); if (on) guide.start(); }
+      function run(dt) {
+        if (!begun) { begun = true; running = true; sctx.rest(true); }
+        if (told == null) { seen += dt; if (!asked && seen >= LOOK) { asked = true; sctx.rest(false); guide.next(); } return; }
+        var was = told; told += dt;
+        function at(s) { return was < s && told >= s; }
+        boxOn = true; box.material.opacity = sctx.reduced() ? 1 : Math.min(1, told / SHOW.box); show();
+        if (at(SHOW.box / 2)) sctx.line('Watch the gap between the shape and the box.');
+        if (at(SHOW.gap)) { running = false; rested = true; sctx.line('It never moved.'); }
+        if (at(SHOW.gap + SHOW.still)) { told = null; mode(false); read(); sctx.finish(); }
+      }
       function read() {
-        if (!ui.read) return;
-        var txt = !running ? 'Colors stopped. The shape is where it was all along.'
-          : !edges ? 'No edges: the card still changes, and the shape stays put.'
-          : 'It seems to ' + SAYS[now] + '. Nothing on the screen is moving.';
-        if (txt !== ui.said) { ui.said = txt; ui.read.textContent = txt; }
+        if (!ui.go) return;
         M.controls.playing(ui.go, running);
         ui.box.textContent = boxOn ? 'Remove box' : 'Add box';
         ui.edges.textContent = edges ? 'Remove edges' : 'Add edges';
@@ -209,7 +232,7 @@
         ui.moves.forEach(function (el, i) { el.setAttribute('aria-pressed', MOVES[i][0] === move ? 'true' : 'false'); });
       }
       function setShape(i) { shape = (i + SHAPES.length) % SHAPES.length; show(); snap(); read(); }
-      function setMove(m) { move = m; held = 0; now = m === 'turn' ? TOUR[0] : m; if (sctx.reduced() || !running) snap(); read(); }
+      function setMove(m) { move = m; held = 0; now = m === 'turn' ? TOUR[0] : m; if (sctx.reduced() || !running) snap(); read(); tell(); }
       function button(label, cls, fn) {
         var el = document.createElement('button');
         el.type = 'button'; if (cls) el.className = cls; el.textContent = label;
@@ -226,6 +249,7 @@
 
       return {
         update: function (dt) {
+          if (asking) run(dt);
           if (!running) return;
           t += dt * hz * 2 * Math.PI;
           if (move === 'turn') { held += dt; if (held >= HOLD) { held = 0; now = TOUR[(TOUR.indexOf(now) + 1) % TOUR.length]; read(); } }
@@ -233,16 +257,16 @@
           for (var i = 0; i < b.phase.length; i++) { var d = target(b, i) - b.phase[i]; b.phase[i] += Math.max(-most, Math.min(most, d)); }
           colours();
         },
-        view: function (id) { view = id; },
-        // Up close follows the shape: the top of it, with the strip, the card and the box's line in the picture
+        view: function (id) { view = id; if (id === 'close') wake(); },
+        // See it: on a tall stage a little below the middle, clear of the line at the top. Up close follows the shape: the top of it, with the strip, the card and the box's line in the picture
         camera: function (id, out) {
-          if (id !== 'close') return;
+          if (id !== 'close') { out.eye.y = out.look.y = out.aspect < 1 ? 0.55 : 0; return; }
           var top = SHAPES[shape].top;
           out.look.set(top[0], top[1] + 0.06, 0); out.eye.set(top[0], top[1] + 0.06, VIEW.closeZ);
         },
         controls: function (el) {
           if (sctx.reduced()) running = false;
-          ui.go = M.controls.play(running, 'Go', function () { running = !running; if (!running) snap(); read(); });
+          ui.go = M.controls.play(running, 'Go', function () { go(!running); });
           var lab = document.createElement('label');
           lab.className = 'view-range';
           lab.appendChild(document.createTextNode('Speed'));
@@ -254,23 +278,27 @@
           var mg = pick('Moves', MOVES.map(function (m) { return m[1]; }), function (i) { setMove(MOVES[i][0]); });
           ui.shapes = sg.els; ui.moves = mg.els; ui.shapePick = sg.opener; ui.movePick = mg.opener;
           ui.box = button('', 'btn alt', function () { boxOn = !boxOn; show(); read(); });
-          ui.edges = button('', 'btn alt', function () { edges = !edges; if (sctx.reduced() || !running) snap(); read(); });
-          ui.read = document.createElement('span');
-          ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
-          ui.said = null;
-          [ui.go, M.controls.speed(lab), ui.shapePick, ui.movePick, ui.box, ui.edges, ui.read].forEach(function (x) { el.appendChild(x); });
+          ui.edges = button('', 'btn alt', function () { edges = !edges; wake(); if (sctx.reduced() || !running) snap(); read(); tell(); });
+          ui.box.style.minWidth = ui.edges.style.minWidth = '8.5em';
+          ui.free = document.createElement('div'); ui.free.className = 'view-free'; ui.guide = guide.el;
+          [ui.go, M.controls.speed(lab), ui.shapePick, ui.movePick, ui.box, ui.edges].forEach(function (x) { ui.free.appendChild(x); });
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          begun = asked = false; told = null; seen = 0;
+          mode(!sctx.guided());
           read();
         },
         key: function (code) {
-          if (code === 'Space') { running = !running; if (!running) snap(); read(); return true; }
+          if (asking) return false;
+          if (code === 'Space') { go(!running); return true; }
           var m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[code];
           if (m) { setMove(m); return true; }
           return false;
         },
-        leave: function () { ui = {}; boxOn = false; edges = true; move = 'turn'; now = TOUR[0]; held = 0; running = !sctx.reduced(); show(); snap(); },
+        leave: function () { ui = {}; asking = begun = asked = rested = false; told = null; seen = 0; box.material.opacity = 1; boxOn = false; edges = true; move = 'turn'; now = TOUR[0]; held = 0; running = !sctx.reduced(); show(); snap(); },
+        again: function () { shape = 0; hz = HZ.start; t = 0; show(); snap(); },
         // for scripted checks: its state; at(cycles) sets where in a cycle the colours are (and settles every edge's phase)
         at: function (cycles) { t = cycles * 2 * Math.PI; snap(); },
-        debug: function () { return { shape: SHAPES[shape].id, move: move, now: now, running: running, hz: hz, box: boxOn, edges: edges, view: view, cycles: t / (2 * Math.PI), wall: '#' + pal.driftWall.getHexString(), boxColor: '#' + pal.driftBox.getHexString() }; }
+        debug: function () { return { shape: SHAPES[shape].id, move: move, now: now, running: running, hz: hz, box: boxOn, boxOpacity: box.material.opacity, edges: edges, asking: asking, asked: asked, told: told, LOOK: LOOK, SHOW: SHOW, view: view, cycles: t / (2 * Math.PI), wall: '#' + pal.driftWall.getHexString(), boxColor: '#' + pal.driftBox.getHexString() }; }
       };
     }
   });

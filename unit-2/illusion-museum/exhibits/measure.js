@@ -7,10 +7,11 @@
    - What is measured is a ratio, r: the thing you change over the one you match it to (for the squares, of their lightness, CIE L*, from 0
      black to 100 white). 1 is equal. The difference shown is |r − 1| as a percentage.
    - Done fades the rest of the figure away (FADE), then a copy of the thing to match slides onto the other or beside it, with what's left over in red.
-     The line says what was set, in words. Try again starts the same figure once more.
+     The line at the top of the picture, which otherwise asks for the match, says what was set, in words (engine/card.js). Try again starts the same figure
+     once more; Next goes on, once a try was near enough. Both are off while they can't be used, so the controls never change size.
    - An illusion is done when a try is within WITHIN of equal; the puzzle is solved when all four are. The first try at each is
-     kept between visits (sctx.keep()), with which are done, and the placard lists them beside what people usually do (usual). A figure's typical
-     is a published value, a percentage with its source, or null for none: the placard then has the words alone.
+     kept between visits (sctx.keep()), with which are done, and More lists them beside what people usually do (usual). A figure's typical
+     is a published value, a percentage with its source, or null for none: it then has the words alone.
    - A try starts well off to one side, and the next to the other (startAt()), and the slider's range is shifted each time (RANGES).
    - Controls: drag anywhere on the picture (the handle follows), the slider, or the arrow keys; Enter is Done, Try again or Next; the numbers choose a figure.
    - Everything is one canvas (PIC) on one mesh, unlit and not tone mapped, painted again only when something changes; the picture's ground
@@ -25,6 +26,7 @@
   var D2R = Math.PI / 180;
   var PIC = { w: 12.4, h: 9, px: 130 };             // the picture in its own units (0, 0 its middle, y up), and pixels to a unit
   var WITHIN = 0.05, STEP = 0.005;                  // how near equal counts; what an arrow key changes
+  var LAST = 3;                                       // seconds the last picture's own result stands before the puzzle is solved
   var FADE = 0.7, SLIDE = 0.8, SWAP = [0.15, 0.35];   // seconds: the rest of the figure fading, the copy sliding, one figure going and the next coming
   var RANGES = [0, -0.12, 0.1, -0.05, 0.14];        // the slider's range is moved by one of these at each try
   var SPAN = [0.55, 1.6], START = [0.68, 1.42];     // the range (r), before it's moved, and where a try starts
@@ -172,12 +174,12 @@
   function canvas(px) { var cv = document.createElement('canvas'); cv.width = Math.round(PIC.w * px); cv.height = Math.round(PIC.h * px); return cv; }
   function texture(THREE, cv) { var t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 
-  // what the line says of a try, in few words, so that the bar never changes its height
+  // what the line says of a try, in few words
   function brief(f, r) { return pct(r) === 0 ? 'You set them exactly equal.' : 'You set ' + f.short[0] + ' ' + pct(r) + '% ' + f.short[r > 1 ? 1 : 2] + '.'; }
-  var first = {};   // each figure's first try, a ratio, once made: the placard's
+  var first = {};   // each figure's first try, a ratio, once made: for more()
   function usual(f) { return f.usual + (f.typical ? ' In one study the difference was about ' + f.typical.percent + '% on average (' + f.typical.source + ').' : ''); }
-  function placardWhy() {
-    var out = ['In each picture you matched two things by eye, and your eye and the screen didn’t agree. The difference you ended up with is the size of the illusion, for you, that time. It isn’t a mistake: it shows how much your brain had changed what you saw. Knowing about an illusion doesn’t switch it off, which is why the second try has to be made by measuring and not by looking.'];
+  function more() {
+    var out = [];
     FIGURES.forEach(function (f) { out.push(f.name + '. ' + f.why + '\n\n' + (first[f.id] ? 'Your first try: ' + f.set(first[f.id]) + ' ' : '') + usual(f)); });
     out.push('How strong an illusion is depends on how it’s drawn, and the pictures in that study weren’t drawn exactly like these.');
     return out.join('\n\n');
@@ -196,13 +198,12 @@
     ced: ['2.1.B.2', '2.1.B.3', '2.1.A.1', '2.1.A.3'],
     keeps: 'your first tries in Measure the illusion',
     figures: FIGURES, within: WITHIN,   // for scripted checks
-    hint: { keys: 'Match: drag, use the slider or ← →. Enter is Done; 1 to 4 choose an illusion.', touch: 'Match: drag anywhere on the picture.' },
-    placard: {
-      goal: 'In each of the four illusions, make the two things look equal, then press Done to see how far apart they really are.\n\nThe first time, go by what you see. That try is kept: it’s the size of the illusion for you. An illusion is finished when you get within 5%. You’ll probably need a second try for that, once you’ve seen the difference.',
-      goalOnly: true,
-      saw: 'Four pictures in which two equal things don’t look equal: two halves of a line, two bars, two circles and two gray squares. When they looked equal to you, they weren’t.',
-      why: placardWhy,
-      tryThis: 'Try one of them again without thinking about the last time. Does it look equal in the same place? Then ask someone else to try. The illusions work on nearly everyone, but not by the same amount.'
+    card: {
+      start: { text: 'In each picture, make the two things look equal, then press Done. Go by what you see.',
+        keys: 'Drag, use the slider, or press the left and right arrow keys.', touch: 'Drag anywhere on the picture.' },
+      why: 'The difference you ended up with is how big each illusion is for you. It isn’t a mistake. It shows how much your brain changed what your eyes sent, going by everything around the thing you were looking at. That’s **top-down processing**.',
+      more: more,
+      then: { title: 'Do one again', text: 'Match one again without thinking about last time. Do you stop in the same place?' }
     },
     views: [{ id: 'see', label: 'See it', eye: [0, 0, EYE], look: [0, 0, 0], fov: 18 }],
 
@@ -226,7 +227,7 @@
         var v = kept.first && kept.first[f.id]; if (typeof v === 'number' && v > 0.2 && v < 3) first[f.id] = v;
         done[f.id] = sctx.isSolved() || !!(kept.done && kept.done.indexOf(f.id) >= 0 && first[f.id]); tries[f.id] = first[f.id] ? 1 : 0;
       });
-      var cur = 0, r = 1, range = SPAN, phase = 'set', c = 1, shown = 1, next = -1, dirty = true, unit = 50, ui = null;   // phase: "set", then "fade", "slide" and "shown" after Done
+      var cur = 0, r = 1, range = SPAN, phase = 'set', c = 1, shown = 1, next = -1, dirty = true, unit = 50, ui = null, begun = false, last = '', wait = null;   // phase: "set", then "fade", "slide" and "shown" after Done; begun: its card has been read; last: the line at the top; wait: seconds until it's solved, all four being finished
       for (f0 = 0; f0 < FIGURES.length - 1 && done[FIGURES[f0].id]; f0++); if (done[FIGURES[f0].id]) f0 = 0;
       function fig() { return FIGURES[cur]; }
       function clamp(v) { return Math.max(range[0], Math.min(range[1], v)); }
@@ -244,7 +245,7 @@
         keep(); phase = 'fade'; dirty = true;
         if (sctx.reduced()) { c = 0; k = 1; phase = 'shown'; }
         read();
-        if (!sctx.isSolved() && FIGURES.every(function (q) { return done[q.id]; })) sctx.solve();
+        if (!sctx.isSolved() && FIGURES.every(function (q) { return done[q.id]; })) { wait = LAST; sctx.rest(true); }
       }
       function go(i) {
         if (i === cur && next < 0 && phase === 'set') return;
@@ -253,42 +254,48 @@
       }
       function again() { go(cur); }
       function following() { for (var n = 1; n <= FIGURES.length; n++) { var i = (cur + n) % FIGURES.length; if (!done[FIGURES[i].id]) return i; } return (cur + 1) % FIGURES.length; }
-      function act() { if (phase === 'set') finish(); else if (done[fig().id]) go(following()); else again(); }
+      function act() { if (phase === 'set') finish(); else if (done[fig().id]) go(following()); else again(); }   // (Enter)
       function read() {
         if (!ui) return;
         var i = next >= 0 ? next : cur, f = FIGURES[i], open = phase === 'set' || next >= 0, ok = done[f.id];
         ui.tabs.forEach(function (b, n) { b.setAttribute('aria-pressed', n === i ? 'true' : 'false'); b.setAttribute('aria-label', FIGURES[n].name + (done[FIGURES[n].id] ? ', finished' : '')); b.title = FIGURES[n].name; b.classList.toggle('is-done', done[FIGURES[n].id]); });
         ui.slider.min = range[0]; ui.slider.max = range[1]; ui.slider.value = r; ui.slider.disabled = !open; ui.slider.setAttribute('aria-label', f.control);
         ui.slider.setAttribute('aria-valuetext', Math.round((r - range[0]) / (range[1] - range[0]) * 100) + ' of 100');
-        ui.done.textContent = open ? 'Done' : ok ? 'Next' : 'Try again'; ui.again.hidden = open || !ok;
-        var s = open ? f.ask : brief(f, r) + (tries[f.id] > 1 && first[f.id] ? ' First try: ' + pct(first[f.id]) + '%.' : '');
-        if (ui.line.textContent !== s) ui.line.textContent = s;
+        ui.done.textContent = open ? 'Done' : 'Next'; ui.done.disabled = !open && !ok; ui.again.disabled = open;
+        if (!ok && !open && document.activeElement === document.body) ui.again.focus({ preventScroll: true });   // (the keyboard was on Done)
+        var s = open ? f.ask : brief(f, r) + (ok ? '' : ' Get within ' + Math.round(WITHIN * 100) + '% to finish this one.') + (tries[f.id] > 1 && first[f.id] ? ' First try: ' + pct(first[f.id]) + '%.' : '');
+        if (begun && s !== last) { last = s; sctx.line(s); }
       }
       function draw() { if (!dirty) return; dirty = false; paintPicture(cv, C, fig(), r, ease(c), k, shown); tex.needsUpdate = true; sc.background = fig().gray ? pal.measureGray : pal.measurePaper; }
       cur = f0; startAt(); draw();
 
       return {
         update: function (dt) {
+          if (!begun) { begun = true; read(); }
           if (next >= 0) { shown = Math.max(0, shown - dt / SWAP[0]); dirty = true; if (shown === 0) { cur = next; next = -1; startAt(); read(); } }
           else if (shown < 1) { shown = Math.min(1, shown + dt / SWAP[1]); dirty = true; }
           else if (phase === 'fade') { c = Math.max(0, c - dt / FADE); dirty = true; if (c === 0) phase = 'slide'; }
           else if (phase === 'slide') { k = Math.min(1, k + dt / SLIDE); dirty = true; if (k === 1) phase = 'shown'; }
           draw();
+          if (wait != null && (wait -= dt) <= 0) { wait = null; sctx.solve(); }
         },
-        // the whole picture above the view bar, on any stage
+        // the whole picture above the controls, on any stage, and a little below the middle, clear of the line at the top
         camera: function (id, out) {
           var h = Math.max(PIC.h / out.share, PIC.w / out.aspect) * 1.0; out.fov = 2 * Math.atan(h / 2 / EYE) / D2R; unit = document.getElementById('view') ? document.getElementById('view').clientHeight / h : 50;   // pixels to a unit
+          out.eye.y = out.look.y = out.aspect < 1 ? 1.5 : 0.4;
         },
         drag: function (dx, dy) { set(fig().follow(dx / unit, -dy / unit, r)); },
         controls: function (el) {
           ui = { tabs: [] };
           var seg = document.createElement('div'); seg.className = 'segmented measure-tabs'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Illusion');
           FIGURES.forEach(function (f, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = String(i + 1); b.addEventListener('click', function () { go(i); }); ui.tabs.push(b); seg.appendChild(b); });
-          var lab = document.createElement('label'); lab.className = 'view-range'; ui.slider = document.createElement('input'); ui.slider.type = 'range'; ui.slider.step = STEP; ui.slider.addEventListener('input', function () { set(+ui.slider.value); }); lab.appendChild(ui.slider);
-          ui.done = document.createElement('button'); ui.done.type = 'button'; ui.done.className = 'btn measure-done'; ui.done.addEventListener('click', act);
+          var lab = document.createElement('label'); lab.className = 'view-range'; ui.slider = document.createElement('input'); ui.slider.type = 'range'; ui.slider.step = STEP; ui.slider.style.width = 'min(120px, 24vw)'; ui.slider.addEventListener('input', function () { set(+ui.slider.value); }); lab.appendChild(ui.slider);
+          ui.done = document.createElement('button'); ui.done.type = 'button'; ui.done.className = 'btn measure-done'; ui.done.addEventListener('click', function () { if (phase === 'set') finish(); else go(following()); });
           ui.again = document.createElement('button'); ui.again.type = 'button'; ui.again.className = 'btn alt'; ui.again.textContent = 'Try again'; ui.again.addEventListener('click', again);
-          ui.line = document.createElement('span'); ui.line.className = 'view-read steady measure-line'; ui.line.setAttribute('role', 'status');
-          [seg, lab, ui.done, ui.again, ui.line].forEach(function (n) { el.appendChild(n); });
+          ui.done.style.minWidth = ui.again.style.minWidth = '8em';
+          var row = document.createElement('div'); row.className = 'view-free'; row.style.maxWidth = 'calc(100vw - 92px)';   // (on a phone: beside the light bulb)
+          [seg, lab, ui.done, ui.again].forEach(function (n) { row.appendChild(n); });
+          el.appendChild(row); begun = false; last = '';
           read();
         },
         key: function (code) {
@@ -299,11 +306,12 @@
           return false;
         },
         solved: function () { read(); },
-        leave: function () { ui = null; if (phase !== 'set' || next >= 0) { if (next >= 0) cur = next; else if (done[fig().id]) cur = following(); next = -1; shown = 1; startAt(); } draw(); },
+        leave: function () { if (wait != null) { wait = null; sctx.solve(); } ui = null; begun = false; last = ''; if (phase !== 'set' || next >= 0) { if (next >= 0) cur = next; else if (done[fig().id]) cur = following(); next = -1; shown = 1; startAt(); } draw(); },
+        again: function () { first = {}; FIGURES.forEach(function (f) { done[f.id] = false; tries[f.id] = 0; }); sctx.keep({ first: {}, done: [] }); cur = 0; startAt(); draw(); },
         // for scripted checks: the state; put(r) puts the setting there, and bare(r) paints it without the rest of the figure (null: as it was)
         bare: function (v) { if (v == null) { dirty = true; draw(); return; } paintPicture(cv, C, fig(), v, 0, 0, 1); tex.needsUpdate = true; },
         put: function (v) { r = v; dirty = true; read(); draw(); },
-        debug: function () { return { figure: fig().id, r: r, range: range.slice(), phase: next >= 0 ? 'going' : phase, context: c, slid: k, first: Object.assign({}, first), done: Object.keys(done).filter(function (id) { return done[id]; }), tries: Object.assign({}, tries), unit: unit, same: C.same, lightness: lightness(C.same), solved: sctx.isSolved(), said: ui ? ui.line.textContent : null, ml: ML, pz: PZ, eb: EB, board: BOARD, pic: PIC }; }
+        debug: function () { return { figure: fig().id, r: r, range: range.slice(), phase: next >= 0 ? 'going' : phase, context: c, slid: k, first: Object.assign({}, first), done: Object.keys(done).filter(function (id) { return done[id]; }), tries: Object.assign({}, tries), unit: unit, same: C.same, lightness: lightness(C.same), solved: sctx.isSolved(), said: last, ml: ML, pz: PZ, eb: EB, board: BOARD, pic: PIC }; }
       };
     }
   });

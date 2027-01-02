@@ -127,7 +127,7 @@
   --art-fall-rock: #A89D8C; --art-fall-rock-dark: #71685C; --art-fall-rock-pale: #DDD3C0; --art-fall-moss: #93AC74;
   --art-fall-deep: #1F5568; --art-fall-water: #4E93A6; --art-fall-foam: #F3FAF6; --art-fall-pool: #28657A; --art-fall-dot: #1E1B19;
   /* The point-light walker (exhibits/point-light-walker.js): the dark stage, a light, and the way it goes */
-  --art-walk-stage: #0D0C0E; --art-walk-light: #FFF4D8; --art-walk-path: #E0A95A;
+  --art-walk-stage: #0D0C0E; --art-walk-light: #FFF4D8;
   /* The colored-light room (exhibits/colored-light.js), each thing as it is in white light: the three fruits its lights are worked out from (tomato, banana,
      pear), the other fruit, leaves and stems, the china and the cloth, the wood, the floor, the walls, the pots; and the neutral gray that comes down over the room */
   --art-fruit-tomato: #D66258; --art-fruit-banana: #F0D068; --art-fruit-pear: #96C462; --art-fruit-orange: #E8964A; --art-fruit-plum: #6B4A7E; --art-fruit-grape: #7F5C93;
@@ -663,12 +663,6 @@ main > .hint { margin-bottom: 0; }
 .measure-tabs button { position: relative; min-width: 44px; }
 .measure-tabs .is-done::after { content: ""; position: absolute; top: 7px; right: 7px; width: 9px; height: 5px; border: solid currentColor; border-width: 0 0 2px 2px; rotate: -45deg; }
 .measure-done { min-width: 116px; }
-.stack .view-controls > .view-read.measure-line { min-height: 2.6em; }
-.two .view-controls > .measure-line { flex: 1 1 220px; text-wrap: balance; }
-/* The train ride (exhibits/train-ride.js): a Start button as wide as Stop, the three choices in one row on a phone, and a line that keeps its height */
-.ride-go { min-width: 76px; }
-.stack .view-controls > .ride-cover button { padding-left: 9px; padding-right: 9px; }
-.stack .view-controls > .view-read.ride-line { min-height: 2.6em; }
 .view-key { font-size: .85rem; color: var(--text); }   /* a legend among an exhibit's controls (the blind spot's rays) */
 .view-read { font-size: .9rem; font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; }   /* an exhibit's own readout among its controls */
 .attn-num { min-width: 1.8em; text-align: center; font-size: 1.1rem; }   /* Count the doves: the number between its − and + */

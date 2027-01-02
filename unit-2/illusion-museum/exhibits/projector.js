@@ -21,11 +21,12 @@
    - It runs in the hall by itself (ctx.animate), jumbled until it's solved, so you meet a film that jumps.
      Under reduced motion it holds one picture until you press Run, and stops again when you leave.
    - Three pictures a strip and six strips. The start (START) has no strip in its own slot.
-   - Only a whole pass in order solves it, counted picture by picture (seen), so Next picture can solve it
-     too, and a strip moved mid-pass starts the count again.
-   - The placard's explanation isn't kept back until it's solved.
+   - Only a whole pass in order solves it, counted picture by picture (seen), and it's solved as the last one's time ends; so the film has been
+     seen from start to end before the explanation (engine/card.js). A strip moved mid-pass starts the count again. If it's paused with the strips
+     in order, the line at the top says to run it.
+   - Until it's solved its one control is Run; Speed, its number and Next picture come after the explanation. The number keeps its width.
    - The projector itself (a stand beside the ring, aimed at the screen, and a faint beam) is furniture:
-     its reels don't turn (a draw call each for a detail behind you). It stands out of See it's picture.
+     its reels don't turn (a draw call each for a detail behind you). No view shows it.
    - Unlit and not tone mapped, like every picture that is the exhibit's point; it doesn't follow the night
      (a lit screen in a dim hall is what a projector does). indoors: nothing of it shows from outside.
    - bounds: it stands off to one side of the hall, so from most of the rotunda the arch doesn't show it, and
@@ -115,17 +116,16 @@
     shard: { at: P(RING_U - 1.3, VC - 0.5), from: P(STAND.u, STAND.v, 1.4) },
     terms: ['apparent-movement'],
     ced: ['2.1.B.4'],
-    hint: { keys: 'Strips: drop one on another’s slot to swap them. Space runs or pauses the film.', touch: 'Strips: drop one on another’s slot to swap them.' },
-    placard: {
-      goal: 'The film has been cut into six strips, and they’re out of order. Drag the strips into order in the rack, slots 1 to 6, and let the film run through.',
-      saw: 'A fox trots to the edge of a cliff, stops, crouches, leaps the gap and lands. On the screen it moved. But look at the strips in the rack: the whole film is eighteen still pictures, each a little different from the one before.',
-      why: 'Nothing on the screen ever moves. When still pictures follow one another quickly, each a little different from the last, your brain joins them up and fills in the movement between them. That is apparent movement: seeing motion when nothing is really moving. The motion is made by your visual system, not by the film.\n\nEvery film, cartoon and video works this way, and so does the screen you’re looking at now. This whole museum is still pictures, shown one after another.\n\nIt’s also why the order mattered. With the strips mixed up, the fox still moved inside each strip, then jumped at every cut: the pictures on either side of a cut were too different for your brain to join.',
-      tryThis: 'Slide Speed down to 1 or 2 pictures a second and the leap falls apart into stills. Bring it back up: what’s the slowest speed at which the fox seems to move? Then press Pause and step through the film with Next picture.'
+    card: {
+      start: { text: 'The film was cut into six strips, and they’re out of order. Put them back in the right order.',
+        keys: 'Drop a strip on another one’s slot to swap them.', touch: 'Drop a strip on another one’s slot to swap them.' },
+      why: 'Nothing on the screen ever moved. You saw eighteen still pictures. Shown quickly, each a little different from the last, they join up in your brain as one leap. Seeing motion when nothing is moving is **apparent movement**.',
+      more: 'Every film and cartoon works this way, and so does the screen you’re looking at. It’s also why the order mattered: at each wrong cut the two pictures were too different for your brain to join, so the fox jumped.',
+      then: { title: 'Slow it down', text: 'Slide Speed down to 1 or 2 pictures a second and the leap falls apart into stills. What’s the slowest speed at which the fox still moves?' }
     },
     views: [
       { id: 'see', label: 'See it', eye: P(RING_U, VC, EYE_H), look: P(WALL, VC, 1.88), fov: 50, hfov: 46 },
-      { id: 'strips', label: 'The strips', eye: P(WALL - 2.35, VC, 1.25), look: P(WALL, VC, 1.19), fov: 52, hfov: 76 },
-      { id: 'room', label: 'The projector', eye: P(WALL - 7.2, VC + 2.2, 2.6), look: P(WALL - 1.6, VC - 0.2, 1.75), fov: 50, hfov: 58 }
+      { id: 'strips', label: 'The strips', eye: P(WALL - 2.35, VC, 1.25), look: P(WALL, VC, 1.19), fov: 52, hfov: 76 }
     ],
 
     build: function (ctx) {
@@ -200,7 +200,8 @@
       order.forEach(function (id, s) { var p = slotAt(s); strips[id].x = p[0]; strips[id].y = p[1]; });
       function slotOf(id) { return order.indexOf(id); }
       var byHit = function (h) { return strips.filter(function (s) { return s.hit === h; })[0] || null; };
-      var pic = 0, clock = 0, rate = RATE.start, running = !ctx.reduced(), seen = 0, focused = null, ui = {}, drag = null;
+      var pic = 0, clock = 0, rate = RATE.start, running = !ctx.reduced(), seen = 0, focused = null, ui = {}, drag = null, said = '';   // said: the line at the top
+
       function inOrder() { return order.every(function (id, s) { return id === s; }); }
       function placeStrip(s) {
         quad(1 + s.id, s.x, s.y, STRIP.w, STRIP.h, s.held ? OFF.held : OFF.strip);
@@ -239,7 +240,7 @@
       function swap(a, b) {   // the strips in slots a and b change places
         if (a === b || a < 0 || b < 0 || a >= STRIPS || b >= STRIPS) return false;
         var t = order[a]; order[a] = order[b]; order[b] = t;
-        seen = 0; count(); show();
+        seen = 0; count(); show(); read();
         return true;
       }
       function home(s) {   // a strip to its slot: a glide, or at once under reduced motion
@@ -248,9 +249,12 @@
       }
       function read() {
         if (!ui.read) return;
-        var r = Math.round(rate), t = running ? r + (r === 1 ? ' picture a second' : ' pictures a second') : 'Paused: picture ' + (pic + 1) + ' of ' + PICS;
+        var l = !running && inOrder() && !ctx.isSolved() ? 'Press Run to watch the film.' : '';
+        if (l !== said) { said = l; ctx.line(l); }
+        var r = Math.round(rate), t = running ? r + (r === 1 ? ' picture a second' : ' pictures a second') : 'Picture ' + (pic + 1) + ' of ' + PICS;
         if (ui.read.textContent !== t) ui.read.textContent = t;
       }
+      function sync() { if (ui.later) ui.later.forEach(function (n) { n.hidden = !ctx.isSolved(); n.style.display = n.hidden ? 'none' : ''; }); }
       function setRunning(on) { running = on; clock = 0; M.controls.playing(ui.run, on); read(); }
       strips.forEach(placeStrip); frame(null); count(); show();
       ctx.animate(function (t, dt) { advance(dt); glide(dt); });   // in the hall and while it's open; not under reduced motion (update() runs it then)
@@ -347,6 +351,8 @@
           swap(from, to); home(other); home(s);
           return true;
         },
+        // See it on a tall stage: looked at from a little higher, so that the screen is clear of the line at the top
+        camera: function (id, out) { if (id === 'see' && out.aspect < 1) { out.eye.y = EYE_H + 0.25; out.look.y = 1.88 + 0.25; } },
         update: function (dt) { if (ctx.reduced()) { advance(dt); glide(dt); } },
         controls: function (el) {
           if (ctx.reduced()) setRunning(false);   // on opening: it holds a picture until asked
@@ -354,12 +360,17 @@
           var lab = document.createElement('label'); lab.className = 'view-range'; lab.appendChild(document.createTextNode('Speed'));
           var r = document.createElement('input'); r.type = 'range'; r.min = RATE.min; r.max = RATE.max; r.step = 1; r.value = rate;
           r.addEventListener('input', function () { rate = +r.value; read(); });
-          lab.appendChild(r);
+          r.style.width = 'min(120px, 24vw)'; lab.appendChild(r);
           var next = M.controls.next('Next picture', function () { setRunning(false); step(1); });
-          ui.read = document.createElement('span'); ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
-          [ui.run, lab, next, ui.read].forEach(function (n) { el.appendChild(n); });
+          ui.read = document.createElement('span'); ui.read.className = 'view-read'; ui.read.style.minWidth = '10.5em'; ui.read.style.whiteSpace = 'nowrap';
+          ui.later = [lab, next, ui.read];
+          var row = document.createElement('div'); row.className = 'view-free';
+          [ui.run, lab, next, ui.read].forEach(function (n) { row.appendChild(n); });
+          el.appendChild(row); said = ''; sync();
           read();
         },
+        solved: function () { sync(); },
+        again: function () { order = START.slice(); strips.forEach(function (s) { var p = slotAt(slotOf(s.id)); s.x = p[0]; s.y = p[1]; s.to = null; placeStrip(s); }); pic = 0; clock = 0; seen = 0; count(); show(); },
         leave: function () {
           strips.forEach(function (s) { s.held = false; if (s.to) { s.x = s.to[0]; s.y = s.to[1]; s.to = null; } placeStrip(s); });
           drag = null; ui = {}; rate = RATE.start; setRunning(!ctx.reduced());

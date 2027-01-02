@@ -3,20 +3,23 @@
    hardly moves, and what is beside the track sweeps past. After Akiyoshi Kitaoka's train film (2020).
    - The country is ours, drawn in code: LAP metres of it (plan()), laid end to end. The camera stands still at the start of the
      space's −z axis and the country comes toward it: `gone` is how far the train has come, and everything is placed by it.
-   - The speed is SPEED whenever it rides, from the first frame to the last: Start goes through a moment of dark (DARK), so there is no pulling
+   - The first time (run()): once its card is read it rides PART seconds with the sides covered and PART with the middle covered, the gauge under a lid. Then it asks
+     when the train went faster (STEP; guide.js), and rides on. Then everything is uncovered, the gauge last, and the line says what it read (TOLD); then the
+     explanation, and its controls. Should something stop it meanwhile, the run begins again, or after the question it just rides on.
+   - The speed is SPEED whenever it rides, from the first frame to the last: a start goes through a moment of dark (DARK), so there is no pulling
      away to see, and Stop holds the picture at once. The gauge reads the speed: MPH while it rides, 0 while it stands.
-   - It rides only after Start, and stops when the exhibit is left, when a dialog or a popover opens and when the tab is hidden; it never
-     starts again by itself. A line says beforehand that a ride can make some people queasy.
+   - After that it rides only after Start, and stops when the exhibit is left, when a dialog or a popover opens and when the tab is hidden; it never
+     starts again by itself. The card, and the line at the top while it stands, say that a ride can make some people queasy.
    - Show all, Cover the sides, Cover the middle: one plain cover with a window in it (WINDOW, the same part of the view on any screen), or
      only the window's own place covered.
    - Nothing flashes or strobes: whatever comes past again and again stands well apart (the poles and fence posts, plan()), and the sleepers, which would pass 25
      times a second, are drawn as an eye sums them over about a tenth of a second (TIES.sum): distinct while the train stands, a soft streak while it rides.
-   - Under reduced motion it never rides. The picture is still, and arrows show how far each part of it would move in a second (arrows()).
-   - Drawn in seven meshes, unlit and not tone mapped: the sky with the hills (they are too far off to move), the ground, everything that stands on it
-     (its light and shade are in its colors), the wires and the fence's rails, the arrows, the cover with the driver's desk, and the gauge.
+   - Under reduced motion it never rides. The picture is still, and arrows show how far each part of it would move in a second (arrows()); the covers, the question and the lines are the same.
+   - Drawn in eight meshes, unlit and not tone mapped: the sky with the hills (they are too far off to move), the ground, everything that stands on it
+     (its light and shade are in its colors), the wires and the fence's rails, the arrows, the cover with the driver's desk, the gauge and its lid.
    - The small model in the hall is a steam engine on a bit of track, one mesh.
    Colours: --art-ride-* (style.css). Where to change what: the speed, MPH; how wide the view is, LENS; what stands where, plan(); how it
-   looks, paintGround(), paintSky() and solids(); how soon the haze hides things, HAZE; the words, words(). */
+   looks, paintGround(), paintSky() and solids(); how soon the haze hides things, HAZE; the first ride's times, PART and TOLD; the words, STEP and words(). */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -26,11 +29,11 @@
   var LENS = { side: 0.84, tall: 0.62 };              // the most the picture shows to each side, and up and down, as tangents
   var WINDOW = { x: 0.2, y: 0.125, round: 0.022 };    // half the window, in the same measure
   var DARK = [0.15, 0.35], COVER = 0.35;              // seconds: the picture going dark at Start and coming back; a cover coming or going
+  var PART = 8, TOLD = { clear: 0.8, lid: 2, end: 6.5 };   // seconds: the first ride with each part covered; then, from the answer: until the gauge's lid begins to fade, how long it takes, and until the explanation
+  var STEP = { name: 'Quick question', ask: 'When did the train go faster?', choices: ['With the sides covered', 'With the middle covered', 'The same both times'] };   // (guide.js)
   var TIES = { every: 0.7, wide: 0.27, half: 1.3, sum: 3 }, RAIL = 0.72;   // the sleepers (LAP is a whole number of them), and how many of them are summed while it rides; how far each rail is from the middle
   var HAZE = { soft: 430, from: 560, to: 830 };       // m: how fast it thickens; where it begins to hide everything, and has
   var OUT = 10;                                       // how far in front of the camera the flat pieces hang
-
-  var STILL = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // (for the hint; the ride itself asks each time)
 
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
   function ease(k) { return k * k * (3 - 2 * k); }
@@ -62,12 +65,12 @@
     slot: { bay: 1, side: 'left' },
     terms: ['linear-perspective'],
     ced: ['2.1.B.2'],
-    placard: {
-      saw: 'With the sides covered, the train probably seemed slow. With the middle covered, it seemed to race. The gauge read ' + MPH + ' miles an hour the whole time, and the train never sped up or slowed down.',
-      why: 'As you ride forward, everything you see streams outward from the point you’re heading for. This pattern is called optic flow, and your brain uses it to judge how fast you’re going.\n\nIt isn’t the same everywhere. What’s straight ahead is far away and you’re going right at it, so it hardly moves. The rails help you see how far: they stay the same distance apart, yet seem to meet there (linear perspective). What’s beside the track is close, and it sweeps past.\n\nCover the sides, and only the slow part is left. Cover the middle, and only the fast part is. The ride feels like whatever part of it you can see.\n\nAkiyoshi Kitaoka, a psychologist who collects and makes illusions, showed this with a film of a train ride (2020). More about it: “The zooming-speed illusion: A meta illusion?” (i-Perception, 2023).',
-      tryThis: 'Cover the sides and wait until the ride feels slow. Then press Show all, and keep looking at the place where the rails meet. Does the train seem to jump ahead? Check the gauge.'
+    card: {
+      start: { text: 'Ride the train and notice how fast it feels.', keys: 'If riding makes you queasy, press Back to stop.', touch: 'If riding makes you queasy, press Back to stop.' },
+      why: 'The train never changed speed. As you ride, what’s straight ahead hardly moves and what’s beside you rushes past, and your brain judges your speed from both. Cover the sides and only the slow part is left. Cover the middle and only the fast part is.',
+      more: 'This streaming pattern is called optic flow. The rails show how far ahead you’re looking: they stay the same distance apart but seem to meet (**linear perspective**). The psychologist Akiyoshi Kitaoka showed this illusion with a film of a train ride in 2020. Read more in “The zooming-speed illusion: A meta illusion?” (i-Perception, 2023).',
+      then: { title: 'Make it jump', text: 'Cover the sides, wait until the ride feels slow, then press Show all. Does the train seem to leap ahead? Check the gauge.' }
     },
-    hint: { keys: (STILL ? '' : 'Space starts and stops the train. ') + 'The keys 1 to 3 choose what’s covered.' },
     views: [{ id: 'see', label: 'See it', eye: [0, EYE, 0], look: [0, EYE, -500], fov: 45, deep: 497 }],   // (deep: from 3 m to 997 m)
 
     // the small model: a steam engine
@@ -240,6 +243,9 @@
         a = turn(v); g.strokeStyle = css(pal.rideNeedle); g.lineCap = 'round'; g.lineWidth = 11; g.beginPath(); g.moveTo(-Math.cos(a) * 24, -Math.sin(a) * 24); g.lineTo(Math.cos(a) * 104, Math.sin(a) * 104); g.stroke(); g.fillStyle = css(pal.rideInk); g.beginPath(); g.arc(0, 0, 15, 0, 7); g.fill();
         dialT.needsUpdate = true;
       }
+      var lid = add(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial(Object.assign({ map: texture(canvas(320, 320, function (g) {
+        g.translate(160, 160); [[157, pal.rideWood], [141, pal.rideDesk.clone().lerp(pal.rideWood, 0.5)], [20, pal.rideWood]].forEach(function (c) { g.fillStyle = css(c[1]); g.beginPath(); g.arc(0, 0, c[0], 0, 7); g.fill(); });
+      })), toneMapped: false, fog: false }, FLAT)), 'lid', 8);
       // each from where a point is now to where it would be a second later: x and height of the point, and how far off it is
       var RAYS = [[-5.2, 0.1], [4.6, 0], [6.4, 6.6], [-11, 7.6], [-14, 2.9], [15, 2.9]], AT = [25, 52, 110, 240], shown = [];
       var arrow = add(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(Object.assign({ vertexColors: true, toneMapped: false, fog: false }, FLAT)), 'arrows', 5); arrow.visible = false;
@@ -265,30 +271,52 @@
       function start() { if (riding || going || still()) return; going = 1; read(); }
       function press() { if (riding || going) stop(); else start(); }
       function choose(id) { cover = id; read(); }
+      var asking = false, begun = false, asked = false, told = null, t = 0, last = '';   // asking: the first ride is on; begun: its card has been read; told: seconds since the answer; t: seconds ridden with something covered; last: the line at the top
       function words() {
         if (still()) return 'The arrows show how far each part would move in a second.';
-        if (!riding && !going) return 'Riding forward can make some people queasy. You can stop at any time.';
-        return cover === 'sides' ? 'Does the train seem slower now? Check the gauge.' : cover === 'middle' ? 'Does the train seem faster now? Check the gauge.' : 'Now cover part of the view.';
+        return riding || going || asking ? '' : 'Riding forward can make some people queasy. You can stop at any time.';
       }
+      function say(text) { if (text !== last) { last = text; sctx.line(text); } }
       function read() {
-        gauge(riding || still() ? MPH : 0); arrow.visible = still(); uni.blur.value = riding ? TIES.sum * TIES.every : 0;
-        if (!ui.read) return;
-        var t = words(); if (ui.read.textContent !== t) ui.read.textContent = t;
-        ui.go.hidden = still(); t = riding || going ? 'Stop' : 'Start'; if (ui.go.textContent !== t) ui.go.textContent = t;
+        gauge(riding || still() || asking ? MPH : 0); arrow.visible = still(); uni.blur.value = riding ? TIES.sum * TIES.every : 0;
+        if (!ui.go) return;
+        if (begun && told == null) say(asked ? '' : words());
+        ui.go.disabled = still(); var w = riding || going ? 'Stop' : 'Start'; if (ui.go.textContent !== w) ui.go.textContent = w;
         ui.set.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cover === cover ? 'true' : 'false'); });
       }
+      var guide = M.guide({
+        steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
+        done: function () { told = 0; sctx.rest(true); cover = 'all'; say(''); },
+        say: sctx.announce
+      });
+      function mode(on) { asking = on; kL = on ? 1 : 0; ui.guide.hidden = !on; ui.free.hidden = on; sctx.guide(on); if (on) guide.start(); read(); }
+      function run(dt) {
+        if (!riding && !going && !still()) { if (!asked) { t = 0; cover = 'sides'; } start(); }   // (also after something has stopped it)
+        if (told != null) {
+          var was = told; told += dt;
+          if (told > TOLD.clear) kL = Math.max(0, 1 - (told - TOLD.clear) / TOLD.lid);
+          if (was < TOLD.clear + TOLD.lid / 2 && told >= TOLD.clear + TOLD.lid / 2) say('The gauge read ' + MPH + ' miles an hour the whole time.');
+          if (told >= TOLD.end) { told = null; asked = false; mode(false); sctx.finish(); }
+        } else if (!asked) {
+          if (still()) { if (cover === 'all') cover = 'sides'; t += dt; } else if (riding) t += dt;
+          if (t >= PART) cover = 'middle';
+          if (t >= 2 * PART) { asked = true; read(); sctx.rest(false); guide.next(); }
+        }
+      }
       function toward(v, to, by) { return v < to ? Math.min(to, v + by) : Math.max(to, v - by); }
-      var kS = 0, kM = 0;
-      function show() { veil.sides.value = ease(kS); veil.mid.value = ease(kM); veil.dim.value = ease(dim); uni.gone.value = gone; }
+      var kS = 0, kM = 0, kL = 0;   // how much is covered: the sides, the middle, the gauge
+      function show() { veil.sides.value = ease(kS); veil.mid.value = ease(kM); veil.dim.value = ease(dim); uni.gone.value = gone; lid.material.opacity = ease(kL); lid.visible = kL > 0; }
       if (UI && UI.pause) UI.pause.onChange(function (on) { if (on) stop(); });
       read(); show();
 
       return {
         update: function (dt) {
+          if (!begun) { begun = true; if (asking) sctx.rest(true); read(); }
+          if (asking) run(dt);
           if (still() && (riding || going)) stop();
           if (still() !== arrow.visible) read();
           var s = cover === 'sides' ? 1 : 0, m = cover === 'middle' ? 1 : 0, by = still() ? 1 : dt / COVER; kS = toward(kS, s, by); kM = toward(kM, m, by);
-          if (going) { dim = Math.min(1, dim + dt / DARK[0]); if (dim === 1) { going = 0; riding = true; read(); } }
+          if (going) { dim = Math.min(1, dim + dt / DARK[0]); if (dim === 1) { going = 0; riding = true; if (asking && !asked) { kS = 1; kM = 0; } read(); } }
           else { dim = Math.max(0, dim - dt / DARK[1]); if (riding) { gone = (gone + SPEED * dt) % LAP; far += SPEED * dt; } }
           show();
         },
@@ -297,16 +325,18 @@
           var a = out.aspect / out.share, side = Math.min(LENS.side, LENS.tall * a), tall = side / a; out.fov = 2 * Math.atan(tall / out.share) * 180 / Math.PI;
           var key = [side.toFixed(4), tall.toFixed(4), sctx.quality].join(), E = document.getElementById('view'), h = E ? E.clientHeight : 600; if (key === view) return; view = key;
           uni.px.value = 2 * tall / out.share / h; veil.foot.value = tall;
-          var r = clamp(46 * uni.px.value, 0.17 * tall, 0.24 * tall); dial.scale.set(r * OUT, r * OUT, 1); dial.position.set(0, EYE + (r * 1.12 - tall) * OUT, -OUT);
+          var r = clamp(46 * uni.px.value, 0.17 * tall, 0.24 * tall); dial.scale.set(r * OUT, r * OUT, 1); dial.position.set(0, EYE + (r * 1.12 - tall) * OUT, -OUT); lid.scale.copy(dial.scale); lid.position.copy(dial.position);
           arrows(2.6 * uni.px.value);
         },
         controls: function (el) {
           ui = { set: [] };
-          ui.go = document.createElement('button'); ui.go.type = 'button'; ui.go.className = 'btn ride-go'; ui.go.addEventListener('click', press); el.appendChild(ui.go);
+          ui.free = document.createElement('div'); ui.free.className = 'view-free heard'; ui.guide = guide.el;
           var seg = document.createElement('div'); seg.className = 'segmented ride-cover'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What’s covered');
-          [['all', 'Show all'], ['sides', 'Cover the sides'], ['middle', 'Cover the middle']].forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.dataset.cover = c[0]; b.textContent = c[1]; b.addEventListener('click', function () { choose(c[0]); }); ui.set.push(b); seg.appendChild(b); }); el.appendChild(seg);
-          ui.read = document.createElement('span'); ui.read.className = 'view-read steady ride-line'; ui.read.setAttribute('role', 'status'); el.appendChild(ui.read);
-          read();
+          [['all', 'Show all'], ['sides', 'Cover the sides'], ['middle', 'Cover the middle']].forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.dataset.cover = c[0]; b.textContent = c[1]; b.addEventListener('click', function () { choose(c[0]); }); ui.set.push(b); seg.appendChild(b); });
+          ui.go = document.createElement('button'); ui.go.type = 'button'; ui.go.className = 'btn'; ui.go.addEventListener('click', press);
+          ui.free.appendChild(seg); ui.free.appendChild(ui.go); el.appendChild(ui.guide); el.appendChild(ui.free);
+          begun = asked = false; told = null; t = 0; last = '';
+          mode(!sctx.guided()); show();
         },
         key: function (code) {
           var m = /^(?:Digit|Numpad)([1-3])$/.exec(code);
@@ -314,10 +344,10 @@
           if (code === 'Space') { press(); return true; }
           return false;
         },
-        leave: function () { riding = false; going = 0; ui = {}; cover = 'all'; dim = kS = kM = 0; far = 0; read(); show(); },
+        leave: function () { asking = begun = asked = false; told = null; t = kL = 0; last = ''; riding = false; going = 0; ui = {}; cover = 'all'; dim = kS = kM = 0; far = 0; read(); show(); },
         // for scripted checks: its state; to(m) puts the train m metres into the lap
         to: function (m) { gone = m % LAP; show(); },
-        debug: function () { return { riding: riding, going: going, dim: dim, gone: gone, far: far, cover: cover, sides: kS, middle: kM, gauge: reads, arrows: arrow.visible, shown: shown, blur: uni.blur.value, SPEED: SPEED, MPH: MPH, LAP: LAP, EYE: EYE, window: WINDOW, tall: veil.foot.value, ties: TIES, dial: dial.position.toArray(), said: ui.read ? ui.read.textContent : null }; }
+        debug: function () { return { riding: riding, going: going, dim: dim, gone: gone, far: far, cover: cover, sides: kS, middle: kM, gauge: reads, arrows: arrow.visible, shown: shown, blur: uni.blur.value, SPEED: SPEED, MPH: MPH, LAP: LAP, EYE: EYE, window: WINDOW, tall: veil.foot.value, ties: TIES, dial: dial.position.toArray(), lid: kL, asking: asking, asked: asked, told: told, t: t, PART: PART, TOLD: TOLD }; }
       };
     }
   });
