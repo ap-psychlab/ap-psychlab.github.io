@@ -166,7 +166,6 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
     var place = E.place.here != null && M.places()[0];
     if (place && place.fox) return place.fox;
     var at = E.place.at(), here = roomAt(at, true), id = here && here.id, first = here && here.fox && here.fox.here ? (typeof here.fox.here === 'function' ? here.fox.here() : here.fox.here) + ' ' : '';
-    if (here && here.deep && !E.basement.lit) return first.trim();   // (in the dark there's one thing to do)
     var known = E.shows.filter(function (s) { var r = M.getRoom(s.def.room); return s.def.fox && r && !r._bad && !unlisted(r); });
     function left(s) { return !E.seen.has(s.def.id) && !E.solved.has(s.def.id); }
     function unsolved(s) { return s.def.puzzle && !E.solved.has(s.def.id); }

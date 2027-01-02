@@ -13,7 +13,7 @@
    ground (ROOM soft, and the second place's soft()); the dial's stone turning, while day and night change and she is near it; and sfx(name),
    which other parts and exhibits (ctx.sfx) call: "fox" (it starts to speak), "ring" (a bell struck twice, off to one side; n, from −1, the left, to 1: the
    shell game), "shard" (one is taken, or a puzzle's token is found), "notch" (one lands in the
-   moon circle, or a token is put in its place; n, how many are in), "beacon", "clunk" and "lamp" (the basement's sound in the dark, its lever, a lamp coming on: engine/basement.js), "bump" (she walks into something solid that didn't look it).
+   moon circle, or a token is put in its place; n, how many are in), "lamp" (one of the basement's coming on; n, which: engine/basement.js), "bump" (she walks into something solid that didn't look it).
    FOR EXHIBITS (sctx.sound, E.ear): an exhibit's own sounds go straight out, past the museum's echo and its limiter, so what is
    heard is what the exhibit made. They fade and stop with everything else. While an exhibit you listen to is open (EXHIBIT
    listen) the hall is silent.
@@ -37,7 +37,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
   E.stepSound = stepSound; E.sfx = sfx;
 
   var ALL = 1.9;
-  var MIX = { hush: 0.06, wind: 0.085, crickets: 0.015, bird: 0.055, owl: 0.04, stone: 0.067, soft: 0.045, grind: 0.16, bell: 0.065, beacon: 0.17, clunk: 0.2, lamp: 0.16 };
+  var MIX = { hush: 0.06, wind: 0.085, crickets: 0.015, bird: 0.055, owl: 0.04, stone: 0.067, soft: 0.045, grind: 0.16, bell: 0.065, lamp: 0.16 };
   var NIGHT_WIND = 0.37;                                     // the wind at night, as a share of the day's
   var NOW_AND_THEN = { bird: [2.5, 8], owl: [14, 34] };      // seconds from one to the next
   // each cricket: its pitch (Hz), its side (−1, the left, to 1), how loud it is for how far off it is, the highest pitch the distance
@@ -178,17 +178,6 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
       shard: function (t) { [659.3, 987.8, 1318.5, 1661.2, 1975.5].forEach(function (f, i) { K.bell(t + i * 0.085, f, 1.1 + i * 0.12, 1 - i * 0.1, (i - 2) * 0.2); }); },
       ring: function (t, side) { [0, 0.42].forEach(function (s) { K.bell(t + s, 880, 0.8, 1, side); K.bell(t + s, 1108.7, 0.6, 0.5, side); }); },
       notch: function (t, n) { K.bell(t, 523.3 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.max(0, Math.min(8, (n || 1) - 1))] / 12), 0.9, 0.8); },
-      beacon: function (t, o) {   // a low double note with a breath of air in it; o: { v, side, front }: how loud, where from (−1, the left, to 1), and how far in front (1) or behind (−1)
-        var to = filter('lowpass', o.front < 0 ? 330 + 2070 * (1 + o.front) : 2400, 0.5, pan(o.side, K.dry)), v = MIX.beacon * o.v * (o.front < 0 ? 1 + 0.4 * o.front : 1);   // from behind: duller and a little quieter, as two speakers can't place it there
-        [[0, 220, 1], [0.34, 293.7, 0.85]].forEach(function (n) {
-          [[1, 1], [2, 0.42], [3.01, 0.24], [4.02, 0.1]].forEach(function (p) { tone(t + n[0], n[1] * p[0], 1.3, shape(t + n[0], 0.05, 0.08, 1.05 / Math.sqrt(p[0]), v * n[2] * p[1], to)); });
-        });
-        puff(t, 0.5, filter('bandpass', 880, 2, shape(t, 0.08, 0.05, 0.35, v * 0.5, to)));
-      },
-      clunk: function (t) {   // the lever: iron on stone
-        puff(t, 0.05, filter('bandpass', 1150, 1.2, shape(t, 0.002, 0, 0.05, MIX.clunk * 1.6, K.dry))); tone(t, 150, 0.2, shape(t, 0.003, 0.01, 0.17, MIX.clunk, K.dry)).frequency.exponentialRampToValueAtTime(70, t + 0.15);
-        puff(t + 0.36, 0.08, filter('lowpass', 420, 0.8, shape(t + 0.36, 0.003, 0.01, 0.11, MIX.clunk * 1.8, K.dry)));
-      },
       lamp: function (t, i) {   // a flame catching: a soft rush, and a low note that climbs from lamp to lamp
         puff(t, 0.5, filter('bandpass', 520, 0.6, shape(t, 0.07, 0.04, 0.38, MIX.lamp, K.dry)));
         K.bell(t + 0.05, 261.6 * Math.pow(2, [0, 4, 7, 12][(i || 0) % 4] / 12), 1.1, 0.7);

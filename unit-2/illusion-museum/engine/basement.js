@@ -6,37 +6,28 @@
    dark, and comes to rest at the other end as it clears; under reduced motion a fade alone). The cage goes back into the rotunda's floor
    by itself once she is AWAY m from it, so nothing stands in the middle of the hall. Its prompts are two levers (engine/exhibits.js) whose words and
    reach are set here every frame.
-   The dark (here and not lit). No sky light and no sun, and the fog black (E.setMurk(), engine/scene.js); the only light is at her back, from her cape's
-   motif (cape: a lamp of its own among the lamps, which follows her, so it is always one of the four with a real light). From the lever comes a
-   low double note every BEAT.every s, from its own side and louder as she nears it (E.sfx 'beacon'), and the glow swells with it, more the nearer she is
-   (near()): the same news for someone with no sound. Under reduced motion the glow holds still and only its strength says how near.
-   On arriving in the dark with sound off she is asked once a visit whether to turn it on.
-   The lever (pulled()): the lamps come on one after another (LIGHTING), the light at her back goes out, and the room stays lit for good: saved
-   (engine/save.js), and found in the directory from then on (ROOM hidden).
+   The dark (here and not lit): the first time anyone comes down, hardly any light and black fog (E.setMurk(), engine/scene.js). LIGHTING.wait s after
+   she has arrived the lamps come on one after another by themselves, while she goes where she likes (under reduced motion together), and the room
+   stays lit for good: saved (engine/save.js), and found in the directory from then on (ROOM hidden). Going up before the last is on counts too.
    Owns E.basement: { lit, isOpen(), under(), state() for scripted checks, set(lit) } E.liftMoving and E.rideY (how far she is from
    her own feet's place, going up or down with the cage: script.js, step()).
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
    they share (APPSYCH_MUSEUM.engine). It comes before "save", which fills in lit.
-   Where to change what: how the cage moves, RISE, SINK and RIDE; the glow at her back, CAPE; the sound's pace and reach, BEAT; how the lamps come on,
-   LIGHTING; how far one sees, MURK; the words, here. */
+   Where to change what: how the cage moves, RISE, SINK and RIDE; when and how the lamps come on, LIGHTING; how far and how well one sees, MURK;
+   the words, here. */
 window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('basement', function (E, M) {
   'use strict';
-  var V3 = E.V3, UI = E.UI, ctl = E.ctl, cam = E.cam, pal = E.pal, ease = E.ease, reducedMotion = E.reducedMotion, traveler = E.traveler;
+  var V3 = E.V3, UI = E.UI, ctl = E.ctl, cam = E.cam, pal = E.pal, ease = E.ease, reducedMotion = E.reducedMotion;
   E.buildBasement = build; E.stepBasement = step;
 
   var RISE = { back: 0.8, first: 3.2, again: 1.7, clear: 1.75, near: 1.9 };   // s she takes to step back, s the cage takes to rise the first time and later; how far off she ends, and how near E works (m)
   var SINK = 1.6, AWAY = 5;                                    // s to go back down by itself, once she is this far off (m)
   var RIDE = { secs: 1.1, by: 1.1, in: 0.72 };                 // half a ride: seconds, how far it's seen to move (m), and how near the middle she must stand
-  var CAPE = { power: 7, range: 8.5, back: 0.75, up: 1.35 };   // the light at her back
-  var BEAT = { every: 3, up: 0.28, down: 1.05, near: 1.6, far: 25 };   // s from one to the next; how the glow swells and dies away (s); m from the lever where it's at its strongest and its weakest
-  var LIGHTING = { pull: 0.7, each: 0.75, secs: 0.55 };        // s before the first lamp, between two, and for one to come up
-  var MURK = { dark: [7, 17], lit: [22, 75] };                 // the fog's near and far (m)
-  var LEVER_R = 1.35;                                          // m: how near the lever E works
-  var SKYLESS = new V3(1e5, 0, 1e5), beyond = [SKYLESS, SKYLESS, SKYLESS, SKYLESS, SKYLESS];   // (outside the sun's shadow map: nothing there shades the motif)
+  var LIGHTING = { wait: 1.5, each: 0.75, secs: 0.55 };        // s in the dark before the first lamp, between two, and for one to come up
+  var MURK = { dark: [7, 24], lit: [22, 75], sky: 0.05 };      // the fog's near and far (m), and the light from all round before the lamps are on
 
-  var room = null, deep = null, cage = null, goUp = null, call = null, lever = null, cape = null, posts = [];
-  var k = 0, going = 0, placedWas = null, wasHere = false, arrive = false, asked = false, last = null;
-  var clock = 0, glow = 0, lightK = 0, lighting = false, mid = new V3(), _f = new V3(), _r = new V3(), _d = new V3();
+  var room = null, deep = null, cage = null, goUp = null, call = null, posts = [];
+  var k = 0, going = 0, placedWas = null, lightK = 0, since = -1, on = [], mid = new V3(), _f = new V3(), _r = new V3(), _d = new V3();   // since: s since she came down into the dark, or -1
   E.liftMoving = false; E.rideY = 0;
   E.basement = { lit: false, isOpen: isOpen, under: under, state: state, set: set };
 
@@ -62,16 +53,13 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('basement', function 
     });
     call = E.addLever({ at: mid.toArray(), label: 'Raise the elevator', pull: function () { return k >= 1 ? ride(true) : raise(false); } });
     goUp = E.addLever({ at: deep.lift, label: 'Ride up', within: RIDE.in, pull: function () { return ride(false); } });
-    lever = E.addLever({ at: deep.lever, label: 'Pull the lever', within: LEVER_R, pull: pulled });
-    cape = { at: [0, 0, 0], color: pal.nightMotif.clone(), power: 0, range: CAPE.range, far: 0, d: 0, room: 'cape', slot: null };
-    E.lamps.push(cape);
     show(); set(E.basement.lit);
   }
   function set(lit) {   // lit or dark, at once (a saved visit; scripted checks)
-    E.basement.lit = !!lit; lightK = lit ? 1 : 0;
+    E.basement.lit = !!lit; lightK = lit ? 1 : 0; since = -1;
     if (!deep) return;
     for (var i = 0; i < deep.lamps; i++) deep.lamp(i, lightK);
-    deep.pull(lightK); deep.cage.glow(lit); deep.stone.visible = !!lit;
+    deep.cage.glow(lit); deep.stone.visible = !!lit;
   }
 
   /* ---------- The elevator in the rotunda ---------- */
@@ -131,84 +119,46 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('basement', function 
     return true;
   }
 
-  /* ---------- The lever, and the lamps ---------- */
-  function pulled() {
-    if (E.basement.lit || lighting) return false;
-    var n = deep.lamps, total = LIGHTING.pull + LIGHTING.each * (n - 1) + LIGHTING.secs + 0.3, on = [], clunk = false;
-    return E.hold(total, function (t) {
-      var s = t * total, sum = 0;
-      if (!clunk) { clunk = true; E.sfx('clunk'); }
-      lighting = true;
-      deep.pull(ease(Math.min(1, s / 0.45)));
-      for (var i = 0; i < n; i++) {
-        var v = Math.max(0, Math.min(1, (s - LIGHTING.pull - LIGHTING.each * i) / LIGHTING.secs));
-        if (v > 0 && !on[i]) { on[i] = true; if (!reducedMotion() || i === n - 1) E.sfx('lamp', i); }
-        deep.lamp(i, ease(v)); sum += ease(v);
-      }
-      lightK = sum / n;
-    }, function () { lighting = false; set(true); E.note('The lights are on. You can warp to the basement from now on.'); });
+  /* ---------- The lamps, by themselves ---------- */
+  function lightUp(dt) {
+    var n = deep.lamps, each = reducedMotion() ? 0 : LIGHTING.each, sum = 0;
+    if (since < 0) { since = 0; on = []; }
+    since += dt;
+    for (var i = 0; i < n; i++) {
+      var v = Math.max(0, Math.min(1, (since - LIGHTING.wait - each * i) / LIGHTING.secs));
+      if (v > 0 && !on[i]) { on[i] = true; if (each || i === n - 1) E.sfx('lamp', i); }
+      deep.lamp(i, ease(v)); sum += ease(v);
+    }
+    lightK = sum / n;
+    if (lightK >= 1) done();
   }
+  function done() { set(true); E.note('You can warp to the basement from now on.'); }
 
   /* ---------- Every frame ---------- */
-  function near() { var d = Math.hypot(ctl.pos.x - deep.lever[0], ctl.pos.z - deep.lever[2]); return 1 - Math.max(0, Math.min(1, (d - BEAT.near) / (BEAT.far - BEAT.near))); }
-  function swell(t) { return t < BEAT.up ? ease(t / BEAT.up) : Math.exp(-(t - BEAT.up) / BEAT.down * 2.2); }
-  // the note, from the side of her the lever is on as the camera looks; dulled when it's behind
-  function beat(n) {
-    _d.set(deep.lever[0] - ctl.pos.x, 0, deep.lever[2] - ctl.pos.z); var d = _d.length();
-    if (d > 1e-3) _d.divideScalar(d);
-    _f.set(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw)); _r.set(Math.cos(cam.yaw), 0, -Math.sin(cam.yaw));
-    var wide = Math.min(1, d / 1.5);
-    last = { v: 0.1 + 0.9 * n * n, side: _d.dot(_r) * wide * 0.9, front: _d.dot(_f) };
-    E.sfx('beacon', last);
-  }
   function step(dt) {
     if (!room) return;
-    var here = under(), open = isOpen(), dark = here && !E.basement.lit, still = reducedMotion();
+    var here = under(), open = isOpen(), still = reducedMotion();
     // the way down: its words, and how near they count
     var d = E.place.here == null ? mid.distanceTo(ctl.pos) : 99;
     call.r = !open || (k > 0 && k < 1) ? 0 : k >= 1 ? RIDE.in : RISE.near;
     call.label = k >= 1 ? 'Ride down' : 'Raise the elevator';
     goUp.r = here ? RIDE.in : 0;
-    lever.r = dark && !lighting ? LEVER_R : 0;
     if (placedWas !== null && placedWas < E.SHARDS_NEEDED && open && !E.filling && d < RISE.near && E.walking() && E.ready) { if (raise(true)) placedWas = E.shardsPlaced; }
     else if (placedWas === null || !open || d >= RISE.near) placedWas = E.shardsPlaced;
     if (k >= 1 && going && !here && !E.seq && (d > AWAY || !open)) going = 0;
     if (!going && k > 0 && !E.seq) { k = still ? 0 : Math.max(0, k - dt / SINK); E.liftMoving = k > 0; show(); }
+    // the first time: dark, then the lamps
+    if (!E.basement.lit) {
+      if (here && E.ready && !E.seq) lightUp(dt);
+      else if (!here && since >= 0) { if (since > LIGHTING.wait) done(); else set(false); }
+    }
     // what one sees by: nothing of the sky's, and the lamps' share as they come on
     var eye = E.free ? E.underAt(E.camera.position) === room : here;
-    E.setMurk(eye ? { sky: deep.sky * lightK, near: MURK.dark[0] + (MURK.lit[0] - MURK.dark[0]) * lightK, far: MURK.dark[1] + (MURK.lit[1] - MURK.dark[1]) * lightK } : null);
-    // the glow at her back, and the sound it goes with
-    var was = glow;
-    if (dark) {
-      var n = near(), quiet = lighting || E.mode !== 'walk' || (E.seq && E.fadeA > 0.5);
-      if (!quiet) { clock += dt; if (clock >= BEAT.every) { clock -= BEAT.every; beat(n); } }
-      glow = still ? 0.15 + 0.85 * n : 0.1 + 0.1 * n + (0.2 + 0.7 * n) * (quiet && !lighting ? 0 : swell(clock));
-      glow *= 1 - Math.min(1, lightK * 1.4);
-      E.frameAxes(ctl.heading, _f, _r);
-      _d.copy(ctl.vis).addScaledVector(ctl.upS, CAPE.up).addScaledVector(_f, -CAPE.back).toArray(cape.at); cape.at[1] += E.rideY;
-      cape.power = CAPE.power * (0.32 + 1.3 * glow) * (1 - Math.min(1, lightK * 1.4)); cape.far = cape.power > 0.001 ? CAPE.range + 8 : 0;
-    } else { glow = 0; clock = BEAT.every - 1.2; cape.power = 0; cape.far = 0; }
-    if (glow > 0 || was > 0) traveler.moonlight(glow, beyond);
-    // arriving, by whatever way
-    if (here && !wasHere) arrive = true;
-    wasHere = here;
-    if (!here) arrive = false;
-    else if (arrive && E.ready && !E.seq && E.mode === 'walk') { arrive = false; arrived(); }
-  }
-  function arrived() {
-    if (E.basement.lit) return;
-    var S = UI && UI.sound, words = 'It’s dark down here, and something is calling.';
-    if (!S || S.on || asked) { E.note(words); return; }
-    asked = true;
-    var open = UI.confirm && UI.confirm({
-      title: 'It’s dark down here', text: 'Something is calling from the dark, and it’s easier to find with sound on. Without sound, watch your cape: it glows brighter as you get closer.',
-      ok: 'Turn sound on', cancel: 'Continue without sound',
-      onAnswer: function (yes) { if (yes) S.set(true); E.canvas.focus({ preventScroll: true }); }
-    });
-    if (!open) E.note(words);
+    function part(a, b) { return a + (b - a) * lightK; }
+    E.setMurk(eye ? { sky: part(MURK.sky, deep.sky), near: part(MURK.dark[0], MURK.lit[0]), far: part(MURK.dark[1], MURK.lit[1]) } : null);
   }
 
   function state() {
-    return { open: isOpen(), lit: E.basement.lit, here: under(), k: +k.toFixed(3), circle: E.moonCircle ? +E.moonCircle.root.position.y.toFixed(3) : null, glow: +glow.toFixed(3), light: +lightK.toFixed(3), lighting: lighting, lever: deep && deep.lever.slice(), cape: cape && { at: cape.at.slice(), power: +cape.power.toFixed(3) }, beat: last, near: deep ? +near().toFixed(3) : 0 };
+    return { open: isOpen(), lit: E.basement.lit, here: under(), k: +k.toFixed(3), circle: E.moonCircle ? +E.moonCircle.root.position.y.toFixed(3) : null, light: +lightK.toFixed(3), since: +since.toFixed(3) };
   }
 });

@@ -43,7 +43,7 @@
      engine/time.js        day and night: the switch (saved), the change-over, the dial in the
                            rotunda, the button's words, the moonlight on the Traveler's cape
      engine/basement.js    the way down under the moon circle once nine shards are placed (the elevator), and the basement's dark:
-                           the glow on her cape, the sound that leads to the lever, the lamps coming on
+                           its lamps coming on by themselves the first time
      engine/save.js        progress saved on the device and brought back, links to an exhibit, starting over
      engine/sound.js       every sound (made with Web Audio), and what is heard where
      engine/listen.js      the listening stand: a list of a room's sounds, opened from one spot, and going on
@@ -93,7 +93,7 @@
             "day", instant) (as the dial does; instant: true skips the change-over; no argument:
             what it is) and state().time, .night (0 by day to 1 at night) and .moonlight ({ glow,
             ray }: the cape's glow before the shadow map's share, and what the ray to the moon said)
-            the basement: state().basement (open, lit, here; k, how far up the cage is; glow and near; the last note's side and loudness: engine/basement.js,
+            the basement: state().basement (open, lit, here; k, how far up the cage is; light and since, how far the lamps have come on: engine/basement.js,
             state()), .basement(lit) (lit or dark at once)
             sound: state().sound ({ made: there is an audio context, live: it's playing, state, levels })
             lamps and the sky light: state().lampsLit (lamps with a real light), .lampsNear (lamps in reach of

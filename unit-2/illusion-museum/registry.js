@@ -75,9 +75,9 @@
  *             visited) is then the room whose floor is nearest under you
  *   top       optional, with floor: a room under the ground (the basement): the height nothing of it reaches over. A point over its outline and under
  *             that height is in it and in no other room, whatever lies above; and with the camera there only it is drawn, and never from anywhere else
- *   deep      the basement only: what engine/basement.js works: { lift: [x, y, z] (the middle of the cage's floor), facing (the bearing she faces as she arrives), turn (the cage's own, degrees), lever: [x, y, z], sky (how
- *             strong the light from all round is once the lamps are on, of the usual sky light), lamps (how many), lamp(i, k) and pull(k) (a lamp, and the lever's arm, from
- *             0 to 1), cage (lift.js's) and stone (its warp stone, a THREE.Object3D), both set by build() }
+ *   deep      the basement only: what engine/basement.js works: { lift: [x, y, z] (the middle of the cage's floor), facing (the bearing she faces as she arrives), turn (the cage's own, degrees), sky (how
+ *             strong the light from all round is once the lamps are on, of the usual sky light), lamps (how many), lamp(i, k) (a lamp, from 0 to 1), hall ({ at, r, depth, w }: the
+ *             hall off it, by bearing, metres from the middle to its mouth, and its size, for what stands in it), cage (lift.js's) and stone (its warp stone, a THREE.Object3D), both set by build() }
  *   warps     [{ id, name, at: [x, y, z], facing, stone }], facing in compass degrees; stone: where
  *             its glowing marker stands, [x, y, z] (default: 1.1 m to the left of at; false: the room builds its own). The engine
  *             builds the stones. Every room but a passage has at least one. Warp ids are unique
@@ -684,7 +684,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (r.inverted != null && (typeof r.inverted !== 'number' || !r.mirrored)) p('error', w, 'inverted must be the floor\'s height, with mirrored: true', r);
       if (r.floor != null && typeof r.floor !== 'number') p('error', w, 'floor must be a height in metres', r);
       if (r.top != null && !(typeof r.top === 'number' && r.floor < r.top && r.top < 0)) p('error', w, 'top must be a height under the ground, over its floor', r);
-      if (r.deep != null && (r.top == null || !isPoint(r.deep.lift, 3) || !isPoint(r.deep.lever, 3) || typeof r.deep.lamp !== 'function' || typeof r.deep.pull !== 'function')) p('error', w, 'deep needs top, lift, lever, lamp() and pull()', r);
+      if (r.deep != null && (r.top == null || !isPoint(r.deep.lift, 3) || typeof r.deep.lamp !== 'function')) p('error', w, 'deep needs top, lift and lamp()', r);
       if (r.sunless != null && r.sunless !== true) p('warn', w, 'sunless must be true or left out');
       if (r.sky != null && !(r.sky > 0 && r.sky <= 3) && !(Array.isArray(r.sky) && r.sky.length === 2 && r.sky.every(function (v) { return v > 0 && v <= 3; }))) p('error', w, 'sky must be a number, or [by day, at night], each over 0 and at most 3', r);
       if (r.hall != null && !(r.hall && r.hall.length > 0 && r.hall.width > 0 && (r.hall.height == null || r.hall.height > 0) && (r.hall.gap == null || (r.hall.floors && isPoint(r.hall.gap, 2) && r.hall.gap[0] >= 0 && r.hall.gap[1] > r.hall.gap[0])))) p('error', w, 'hall must be { length, width } in metres (height, floors: true and, with floors, gap: [a, b] optional)', r);

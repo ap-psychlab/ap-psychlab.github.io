@@ -1,49 +1,50 @@
 /* Room: the basement (under the rotunda, reached by the elevator under the moon circle). Registers with APPSYCH_MUSEUM (format:
-   registry.js). A round, low undercroft 26 m across, FLOOR m down, where the museum keeps what isn't on show. It is dark until its lever is
-   pulled; the dark, the sound that leads to the lever, the elevator and the lamps coming on are engine/basement.js's, through this room's
-   deep (registry.js, ROOM deep).
+   registry.js). A round undercroft 2 R across, FLOOR m down, where the museum keeps what isn't on show. It is dark until someone first
+   comes down; the dark, the elevator and the lamps coming on by themselves are engine/basement.js's, through this room's deep
+   (registry.js, ROOM deep).
    What stands where, by compass bearing and metres from the middle:
    - the middle: the elevator's cage (lift.js) under its shaft;
    - four columns, COL.r out on the compass axes, joined by beams;
+   - at 45, between two columns, open floor: what she faces as she steps out of the elevator;
    - the wall, with eight piers halfway between the eighths, and a blind doorway to the north and to the south (DOORS: nothing behind them);
-   - six places along the wall between the piers, at 45, 90, 135, 225, 270 and 315, each about 8 m wide and 5 m deep. What is stored in them
+   - five places along the wall between the piers, at 45, 90, 225, 270 and 315, each about 10 m wide and 5 m deep. What is stored in them
      (STORE) is scenery;
-   - the lever (LEVER), by the wall to the west, behind a column and a stack of crates;
+   - at 135 a hall off the room, as wide as a wing's nook, HALL.depth m from its mouth to its back wall;
    - four hanging lamps, LAMP.r out at 45, 135, 225 and 315.
    All of it is below the ground and no room can be seen from it, nor it from any: nothing casts a shadow here, and the sun never comes in.
-   The stored things are one mesh, colored by vertex; the lever's arm is a mesh of its own, and so are each lamp's flame and glow.
-   Where to change what: how deep it lies, FLOOR; the room's size, R and H; what is stored and where, STORE (kinds: crate, cloth, drum, frame, ladder,
-   table); where the lever stands, LEVER (the sound comes from there by itself); how bright it is once lit, LAMP and deep's sky. */
+   The stored things are one mesh, colored by vertex; each lamp's flame and glow are meshes of their own.
+   Where to change what: how deep it lies, FLOOR; the room's size, R and H; the hall, HALL; what is stored and where, STORE (kinds: crate, cloth,
+   drum, frame, ladder, table); how bright it is once lit, LAMP and deep's sky; where a warp lands, ARRIVE. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
   if (!M || !M.kit || !M.lift) return;
-  var FLOOR = -36, R = 13, H = 5.6, T = 0.8, D2R = Math.PI / 180;
-  var COL = { r: 6.4, shaft: 0.56, base: 0.82 }, DOORS = [0, 180];
-  var LAMP = { r: 7, y: H - 1.55, power: 25, range: 15, far: 30 };
-  var LEVER = { at: 279, r: 11.9, arm: 0.95, lean: 30 };
-  var ARRIVE = { at: 225, r: 4.4, facing: 45 };   // the warp point: the elevator ahead, and a clear way behind
+  var FLOOR = -36, R = 16, H = 6.6, T = 0.8, D2R = Math.PI / 180;
+  var COL = { r: 8, shaft: 0.56, base: 0.82 }, DOORS = [0, 180];
+  var LAMP = { r: 10, y: H - 1.55, power: 23, range: 20, far: 30 };
+  var HALL = { at: 135, r: R - 0.95, depth: 10, w: 4, spring: 2.5, wallH: 5 };   // r: its mouth, the flat face of the stone round its arch
+  var ARRIVE = { at: 339.4, r: 4.27, facing: 77 };   // the warp point: the open floor ahead, the elevator to one side, and a clear way behind
   // what is stored: kind, bearing and metres out from the middle, its own turn (degrees from facing the middle), and its size
   var STORE = [
-    ['crate', 268, 10.1, 8, 1.15], ['crate', 274.5, 10.0, -14, 0.95], ['crate', 269, 10.15, 20, 0.8, 1.15], ['crate', 262, 10.6, 30, 0.7], ['crate', 286.5, 11.7, 5, 0.9],
-    ['cloth', 36, 11.2, 0, 1.75], ['cloth', 43, 11.5, 0, 1.25], ['frame', 52, 12.35, 0, 1.5], ['frame', 56, 12.25, 6, 1.05],
-    ['table', 90, 10.9, 0, 2.6], ['cloth', 105, 11.3, 0, 1.5],
-    ['drum', 128, 11.0, 25, 0.62], ['drum', 135, 11.6, 80, 0.62], ['drum', 130.5, 9.9, 130, 0.5], ['ladder', 143, 12.45, 0, 3.4],
-    ['crate', 218, 11.4, 12, 1.0], ['crate', 224, 11.6, -20, 0.75], ['cloth', 234, 11.2, 0, 1.9],
-    ['cloth', 308, 11.1, 0, 1.4], ['cloth', 316, 11.4, 0, 2.0], ['frame', 325, 12.3, -4, 1.7], ['drum', 301, 11.4, 60, 0.55]
+    ['crate', 268, 13.1, 8, 1.15], ['crate', 273.5, 13.0, -14, 0.95], ['crate', 269, 13.15, 20, 0.8, 1.15], ['crate', 262, 13.6, 30, 0.7], ['crate', 282, 14.6, 5, 0.9],
+    ['cloth', 36, 14.2, 0, 1.75], ['cloth', 43, 14.5, 0, 1.25], ['frame', 52, 15.35, 0, 1.5], ['frame', 56, 15.25, 6, 1.05],
+    ['table', 90, 13.9, 0, 2.6], ['cloth', 103, 14.3, 0, 1.5],
+    ['drum', 209, 13.9, 25, 0.62], ['drum', 214, 14.7, 80, 0.62], ['drum', 211, 12.6, 130, 0.5], ['ladder', 240, 15.45, 0, 3.4],
+    ['crate', 223, 14.3, 12, 1.0], ['crate', 228, 14.6, -20, 0.75], ['cloth', 234, 14.2, 0, 1.9],
+    ['cloth', 308, 14.1, 0, 1.4], ['cloth', 316, 14.4, 0, 2.0], ['frame', 325, 15.3, -4, 1.7], ['drum', 301, 14.4, 60, 0.55]
   ];
   function on(b, r, v) { var a = b * D2R; return [Math.sin(a) * r + Math.cos(a) * (v || 0), -Math.cos(a) * r + Math.sin(a) * (v || 0)]; }
   function world(b, r, v, y) { var p = on(b, r, v); return [p[0], FLOOR + (y || 0), p[1]]; }
   var circle = [];
   for (var i = 0; i < 48; i++) circle.push(on(i * 7.5, R));
+  var BACK = HALL.r + HALL.depth, strip = [on(HALL.at, R - 1, -HALL.w / 2), on(HALL.at, BACK, -HALL.w / 2), on(HALL.at, BACK, HALL.w / 2), on(HALL.at, R - 1, HALL.w / 2)];
 
-  var lamps = [], arm = null;
+  var lamps = [];
   var deep = {
     lift: [0, FLOOR, 0], facing: ARRIVE.facing, turn: 45,   // (turn: so that no post stands right behind her as she arrives)
-    lever: world(LEVER.at, LEVER.r), sky: 0.22,
+    sky: 0.22, hall: HALL,
     lamps: 4,
     lamp: function (i, k) { if (lamps[i]) lamps[i](k); },   // lamp i, from 0 (out) to 1
-    pull: function (k) { if (arm) arm.rotation.x = (LEVER.lean - 2 * LEVER.lean * k) * D2R; },   // the lever's arm, from 0 (as it's found) to 1
     cage: null                                              // the elevator's cage (lift.js), once it's built
   };
 
@@ -51,9 +52,7 @@
     id: 'basement',
     name: 'Basement',
     sub: 'under the rotunda',
-    fox: { here: function () {
-      return M.engine.basement && M.engine.basement.lit ? 'Everything down here is waiting for something.' : 'I can’t see much either. Watch your cape: the closer you get to that sound, the brighter it glows.';
-    }, to: 'in the basement' },
+    fox: { here: 'Everything down here is waiting for something.', to: 'in the basement' },
     order: 90,
     kind: 'space',
     roofed: true,
@@ -63,7 +62,7 @@
     sunless: true,
     hidden: function () { return !(M.engine.basement && M.engine.basement.lit); },
     portals: [],
-    outline: [circle],
+    outline: [circle, strip],
     warps: [{ id: 'basement', name: 'Basement', at: world(ARRIVE.at, ARRIVE.r), facing: ARRIVE.facing, stone: false }],
     deep: deep,
 
@@ -77,17 +76,18 @@
       var roof = new THREE.CircleGeometry(R + 0.1, 96); roof.rotateX(Math.PI / 2); roof.translate(0, H, 0); k.add(roof, mat.stone, NO);
       k.box(0, -0.2, 0, 2 * R + 2, 0.4, 2 * R + 2, null);
       k.box(0, H + 0.3, 0, 2 * R + 2, 0.6, 2 * R + 2, null);
+      var GAP = Math.asin((HALL.w / 2 + 0.3) / R), ROUND = Math.PI * 2 - 2 * GAP, FROM = (180 - HALL.at) * D2R + GAP;   // the round wall stops behind the stone round the hall's arch
       function inward(r, y0, y1, matl) {   // the inside of a round wall, its texture in metres
-        var g = new THREE.CylinderGeometry(r, r, y1 - y0, 96, 1, true), uv = g.attributes.uv, n = g.attributes.normal, j;
+        var g = new THREE.CylinderGeometry(r, r, y1 - y0, 96, 1, true, FROM, ROUND), uv = g.attributes.uv, n = g.attributes.normal, j;
         g.translate(0, (y0 + y1) / 2, 0);
         g.setIndex(Array.prototype.slice.call(g.index.array).reverse());
-        for (j = 0; j < n.count; j++) { n.setXYZ(j, -n.getX(j), -n.getY(j), -n.getZ(j)); uv.setXY(j, uv.getX(j) * Math.round(2 * Math.PI * r / 4) * 4, y0 + uv.getY(j) * (y1 - y0)); }
+        for (j = 0; j < n.count; j++) { n.setXYZ(j, -n.getX(j), -n.getY(j), -n.getZ(j)); uv.setXY(j, uv.getX(j) * ROUND * r, y0 + uv.getY(j) * (y1 - y0)); }
         k.add(g, matl, NO);
       }
       inward(R, 0, H, mat.wall);
       inward(R - 0.1, 0, 0.42, mat.stoneDark);
-      var lip = new THREE.RingGeometry(R - 0.1, R + 0.02, 96); lip.rotateX(-Math.PI / 2); lip.translate(0, 0.42, 0); k.add(lip, mat.stoneDark, NO);
-      ctx.collide(new C.Ring(0, 0, R - 0.1, T, FLOOR - 0.1, FLOOR + H, []));
+      var lip = new THREE.RingGeometry(R - 0.1, R + 0.02, 96, 1, (90 - HALL.at) * D2R + GAP, ROUND); lip.rotateX(-Math.PI / 2); lip.translate(0, 0.42, 0); k.add(lip, mat.stoneDark, NO);
+      ctx.collide(new C.Ring(0, 0, R - 0.1, T, FLOOR - 0.1, FLOOR + H, [{ b: HALL.at, half: Math.asin((HALL.w / 2 + 0.05) / (R - 0.1)) / D2R, y0: FLOOR, y1: FLOOR + HALL.spring + HALL.w / 2 }]));
       [[R - 4.1, R - 3.95], [1.3, 1.45]].forEach(function (q) { var g = new THREE.RingGeometry(q[0], q[1], 96); g.rotateX(-Math.PI / 2); g.translate(0, 0.01, 0); k.add(g, mat.stoneDark, NO); });
 
       for (var i = 0; i < 8; i++) {
@@ -103,6 +103,21 @@
         f.panel({ across: 'v', at: R - 0.5, depth: 0.3, outline: k.archOutline(3.04, 2.5), mat: mat.stoneDark, shadow: false });
         f.wbox(R - 0.95, R + 0.1, -2.4, 2.4, 0, H, null);
       });
+
+      /* ---------- The hall: an arch in a flat block, as the doorways' are, and a plain passage behind it ---------- */
+      (function () {
+        var f = k.frame(HALL.at), hw = HALL.w / 2, top = HALL.spring + hw, t = 0.5;
+        f.panel({ across: 'v', at: HALL.r, depth: R - HALL.r, outline: k.rectOutline(HALL.w + 1.8, -0.05, H), holes: [k.archOutline(HALL.w, HALL.spring)], shadow: false });
+        [-1, 1].forEach(function (s) {
+          f.wbox(HALL.r, R + 0.1, s * hw, s * (hw + 0.9), 0, H, null);
+          f.wbox(R, BACK, s * hw, s * (hw + t), -0.05, HALL.wallH, mat.wall, NO);
+        });
+        f.wbox(HALL.r, R + 0.1, -hw, hw, top, H, null);
+        f.wbox(BACK, BACK + t, -hw - t, hw + t, -0.05, HALL.wallH, mat.wall, NO);
+        f.wbox(R, BACK, -hw, hw, top, HALL.wallH, mat.stone, NO);
+        var g = new THREE.PlaneGeometry(HALL.w, BACK - R + 0.5); g.rotateX(-Math.PI / 2); g.translate(0, -0.004, -(BACK + R - 0.5) / 2); k.metreUVs(g); f.add(g, mat.floor, NO);   // (4 mm under the room's own floor, where they meet)
+        f.wbox(R - 0.5, BACK + t, -hw, hw, -0.4, 0, null);
+      })();
 
       /* ---------- Columns and beams ---------- */
       for (i = 0; i < 4; i++) {
@@ -190,20 +205,9 @@
       };
       STORE.forEach(function (s) { MAKE[s[0]](s[1], s[2], s[3], s[4], s[5]); });
 
-      /* ---------- The lever: a stone foot, and an arm that goes over ---------- */
-      var lv = new THREE.Matrix4().makeRotationY(-LEVER.at * D2R).setPosition(deep.lever[0], FLOOR, deep.lever[2]);
-      bar(lv, 0, 0.13, 0, 0.44, 0.26, 0.62, pal.stoneDark); bar(lv, 0, 0.3, 0, 0.3, 0.1, 0.42, pal.column);
-      var a1 = new THREE.CylinderGeometry(0.026, 0.034, LEVER.arm, 10); a1.translate(0, LEVER.arm / 2, 0);
-      var a2 = new THREE.SphereGeometry(0.075, 16, 12); a2.translate(0, LEVER.arm + 0.03, 0);
-      var stored = parts; parts = [];
-      var I = new THREE.Matrix4(); put(a1, I, pal.deepIron); put(a2, I, pal.trackKnobRed);
       var painted = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
       painted.name = 'basement-store';
-      arm = new THREE.Mesh(THREE.mergeGeometries(parts, false), painted); arm.name = 'basement-lever';
-      var hinge = new THREE.Group(); hinge.applyMatrix4(lv); hinge.translateY(0.3); hinge.add(arm); k.object(hinge);
-      deep.pull(0);
-      var mesh = new THREE.Mesh(THREE.mergeGeometries(stored, false), painted); mesh.name = 'basement-store'; k.object(mesh);
-      ctx.collide(new C.Cyl(deep.lever[0], deep.lever[2], 0.3, FLOOR, FLOOR + 1.1));
+      var mesh = new THREE.Mesh(THREE.mergeGeometries(parts, false), painted); mesh.name = 'basement-store'; k.object(mesh);
 
       /* ---------- The lamps: each comes on by itself ---------- */
       for (i = 0; i < 4; i++) (function (b) {
