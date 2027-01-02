@@ -263,6 +263,9 @@
  *                          turns the camera round look (drag, ← → ↑ ↓) and the wheel moves it in
  *                          and out; it opens at eye
  *               later      optional: true keeps its button away until the puzzle is solved, or while an exhibit with a card asks its questions (never on See it)
+ *               way        optional, function (from): the camera goes to this view slowly, past the places it gives, instead of
+ *                          gliding straight there (a tour, below): { stops: [a tour's stops before the view itself], secs: seconds
+ *                          from the last of them to the view }, or null for the usual glide. from: the id of the view it was on
  *               half       optional, true: it's only one half of a split, with no button of its own (never on See it)
  *               split      optional, [idA, idB]: two other views (neither a split) drawn side by
  *                          side, or stacked on a tall stage, each with its own camera; no eye or look
@@ -291,6 +294,7 @@
  *             { start: { text, keys, touch }, why, more, then: { title, text }, tip }, plain text, with **a term** in bold. start: what to do, in a sentence or two, never what will be found;
  *             keys and touch (optional): how, for a keyboard and mouse, and for a touch screen; it holds the exhibit the first time, until
  *             it's read. why: what's going on, in about 40 words (a puzzle's only once it's solved); more: a little more, shown with the terms;
+ *             (or a function that returns it). A puzzle solved while she walks (a spot, a reach, tokens) says why the first time it is opened after that.
  *             then (optional): what to try next with its controls, once why has been read for the first time;
  *             tip (optional): a few words at the top of the picture once start has been read, until the exhibit takes them away (ctx.line(''))
  *   terms     term ids from terms.js (the placard's terms); ced: CED codes
@@ -355,7 +359,6 @@
  *                        the engine); not called again on later visits
  *     reached(i, n)      a reach puzzle with several places: place i was just reached, the n-th of
  *                        them (the last one solves the puzzle, and solved() follows)
- *   The test exhibit (exhibits/test.js) registers only with ?dev: a pedestal puzzle.
  *
  * PUZZLES — optional, each gives one moon shard when solved. Fields, beside an exhibit's:
  *   puzzle    true
@@ -377,6 +380,8 @@
  *   more      optional: other goals, a list of ids: each solves the puzzle once more and gives a moon shard of its own, in the same place
  *             (a pedestal's; the later waits there until the first is taken). The exhibit says when (sctx.solve(id)). The puzzle itself counts as
  *             solved from its first goal, its own id
+ *   set       optional: a name that several puzzles share: they give one moon shard together, once the last of them is solved (it
+ *             rises where that one's would). Until then each says which others are left
  *   shard     full size: { at: [x, y, z], from: [x, y, z] }: the floor point the shard hovers
  *             over (1.25 m up, along "up" there) and where it rises from (default: at, just above
  *             the floor). A reach puzzle with several places may leave it out: the shard then rises
@@ -390,7 +395,7 @@
  *             asks for them (BUILD CONTEXT, ctx.token()) and puts them in place (ctx.placeToken()). They are saved, unlike the
  *             rest of a puzzle part way (engine/save.js)
  *   The exhibit calls ctx.solve() (sctx.solve() in a pedestal's space) when the player solves it;
- *   the shard rises (a pedestal's once the player is back in the hall; at once under reduced
+ *   the shard rises (once the player is back in the hall, if it's a pedestal's or has a card; at once under reduced
  *   motion), the view bar says so, the placard shows the rest and the directory marks it with a
  *   crescent. Puzzles are mouse and touch first: pieces are picked with a ray from the pointer;
  *   the keyboard's Tab steps through them from the 3D view and the arrow keys move the one that
@@ -524,9 +529,8 @@
  *               when it has one)
  *   ctx.built(id)    a room's group (a THREE.Group, world coordinates) once it's built, or null; without an
  *               id, this build's own room. Every room is built before any exhibit, so an exhibit can
- *               work a piece out from the stone itself: the painted rings send rays at their room's
- *               meshes (exhibits/anamorphic-painting.js). To read, never to change; another exhibit's
- *               pieces aren't in it
+ *               work a piece out from the stone itself (rays sent at its meshes: paint.js). To read, never to
+ *               change; another exhibit's pieces aren't in it
  *   ctx.aimSun(dir, target)   the hub only: the sun shines along −dir (a THREE.Vector3 pointing
  *               toward the sun) and lands on target, through the hole in the dome
  *   ctx.sampler      the colour sampler (engine/sampler.js documents it): a loupe showing the real
@@ -541,6 +545,13 @@
  *               stands). A second call does nothing
  *   ctx.line(text, quiet)   an exhibit with a card: a line at the top of the picture, said to a screen reader too (not with quiet: seconds counting
  *               down), until line('') or its card comes
+ *   ctx.tour(stops, done)   an exhibit with a card (sctx's too): the camera goes by itself, from where it is, past each stop: { eye, look, up, fov (the
+ *               one it has now), secs (to get there), hold (seconds it stays; 0: it doesn't slow down), on (a function, as it arrives) }, in the
+ *               same terms as a view's. Only Skip is there meanwhile. Then, or at Skip, done() and the open view again, so let the last
+ *               stop be that view's own place, or have done() leave. Turning right round takes a stop that looks to the side, half way. Under reduced motion it's a
+ *               short fade to each stop with a hold. false if it can't begin
+ *   ctx.skip(fn)     an exhibit with a card (sctx's too): Skip in place of its controls while it shows something by itself, and what it does; null takes it away
+ *   ctx.enter()      full size: opens the exhibit from wherever she stands, if she's walking (false if not); ctx.leave() (sctx's too) leaves it, as Back does
  *   ctx.rest(on)     an exhibit with a card: it shows something by itself: its controls are away and its keys and drags wait
  *   ctx.guide(on, again), ctx.guided(), ctx.finish()   an exhibit with a card that asks questions (guide.js): they have begun, or are over (again: only for this visit);
  *               whether they have been done before; and the card that says what's going on
@@ -749,6 +760,7 @@ window.APPSYCH_MUSEUM = (function () {
         if (!v || !v.id || ids[v.id]) { p('error', vw, 'every view needs a unique id', e); return; }
         ids[v.id] = v;
         if (!v.label) p('warn', vw, 'missing label');
+        if (v.way != null && typeof v.way !== 'function') p('error', vw, 'way must be a function', e);
         if (v.split) return;
         if (!isPoint(v.eye, 3) || !isPoint(v.look, 3)) p('error', vw, 'eye and look must be [x, y, z]', e);
         if (v.up != null && !(isPoint(v.up, 3) && (v.up[0] || v.up[1] || v.up[2]))) p('error', vw, 'up must be [x, y, z], not all zero', e);
@@ -798,7 +810,7 @@ window.APPSYCH_MUSEUM = (function () {
         p('warn', w, 'without must list other exhibits\' ids, on a full-size exhibit with away');
       var pl = e.placard || {};
       var cd = e.card;
-      if (cd != null) { if (!cd.start || [cd.start.text, cd.why, cd.more].some(function (t) { return typeof t !== 'string' || !t; })) p('error', w, 'card must be { start: { text }, why, more } (text)', e); }
+      if (cd != null) { if (!cd.start || [cd.start.text, cd.why, typeof cd.more === 'function' ? 'x' : cd.more].some(function (t) { return typeof t !== 'string' || !t; })) p('error', w, 'card must be { start: { text }, why, more } (text; more may be a function that returns it)', e); }
       else if (typeof pl.saw !== 'string' || (typeof pl.why !== 'string' && typeof pl.why !== 'function')) p('warn', w, 'placard needs saw and why (text)');
       if (!Array.isArray(e.terms)) p('warn', w, 'missing terms');
       else if (T) e.terms.forEach(function (t) { if (!T.getTerm(t)) p('warn', w, 'unknown term ' + t); });
@@ -815,6 +827,7 @@ window.APPSYCH_MUSEUM = (function () {
       if (e.on != null && !(e.kind === 'full' && typeof e.on === 'function')) p('error', w, 'on must be a function (a full-size exhibit\'s)', e);
       if (e.puzzle != null && e.puzzle !== true) p('error', w, 'puzzle must be true or left out', e);
       if (e.keeps != null && (typeof e.keeps !== 'string' || !e.keeps || e.kind !== 'pedestal')) p('error', w, 'keeps must be text (a pedestal\'s)', e);
+      if (e.set != null && !(e.puzzle && ID.test(e.set) && !e.more && !(e.shard && e.shard.given))) p('error', w, 'set must be an id, on a puzzle with one goal and a shard that isn\'t given', e);
       if (e.more != null && !(e.puzzle && e.kind === 'pedestal' && Array.isArray(e.more) && e.more.every(function (g) { return ID.test(g) && !getExhibit(g); }))) p('error', w, 'more must list ids of its own, no exhibit\'s (a pedestal puzzle\'s)', e);
       if (e.puzzle) {
         if (!cd && (typeof pl.goal !== 'string' || !pl.goal)) {

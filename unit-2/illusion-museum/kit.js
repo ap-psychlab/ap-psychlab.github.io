@@ -979,7 +979,7 @@
         });
       }
       // light: { power, range, far, size, bare }: its real light (ctx.lamp), how big the lamp is, and bare: true for the
-      // light alone, with no lamp to see (Expectations' nave, where a lamp would hang in the painted rings)
+      // light alone, with no lamp to see (Expectations' nave)
       function hangingLamp(u, top, y, light) {
         var z = light.size || 1;
         ctx.lamp({ at: k.toWorld(0, y - 0.3 * z, -u).toArray(), power: light.power, range: light.range, far: light.far });

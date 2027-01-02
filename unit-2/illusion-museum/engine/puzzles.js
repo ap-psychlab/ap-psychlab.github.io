@@ -98,17 +98,21 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   function byId(id) { return shows.filter(function (x) { return x.def.id === id; })[0] || null; }
   // whose goal an id is: a puzzle's own, or one of its others (registry.js, PUZZLES more)
   function goalShow(id) { return shows.filter(function (x) { return x.def.puzzle && (x.def.id === id || (x.def.more || []).indexOf(id) >= 0); })[0] || null; }
+  // the puzzles that give one moon shard together with s and aren't solved yet (registry.js, PUZZLES set)
+  function leftIn(s) { return s.def.set ? shows.filter(function (x) { return x.def.puzzle && x.def.set === s.def.set && !solved.has(x.def.id); }) : []; }
   function solvePuzzle(s, goal) {   // goal: one of its others, by its id
     var again = !!s && !goal && E.fresh === s.def.id;   // (started again: solved as before, but with no second shard)
     if (again) { E.fresh = null; callHook(s, 'solved'); E.card.solved(s, ''); explainLabel(); E.laterViews(s); return true; }
     if (!s || !s.def.puzzle || (goal && (s.def.more || []).indexOf(goal) < 0) || solved.has(goal || s.def.id)) return false;
     solved.add(goal || s.def.id);
     if (s.ringMesh) s.ringMesh.visible = true;
-    spawnShard(s, goal);
+    var left = leftIn(s), given = s.def.shard && s.def.shard.given;
+    if (!left.length) spawnShard(s, goal);
     callHook(s, 'solved', goal);
     if (E.open === s) {
-      var said = E.card.solved(s, 'A moon shard is waiting for you by the pedestal.');   // (its card says so: engine/card.js)
-      $('viewNote').textContent = s.def.shard && s.def.shard.given ? 'Solved!' : s.kind === 'pedestal' ? 'Solved! ' + (goal ? 'Another' : 'A') + ' moon shard is waiting for you by the pedestal.' : 'Solved! A moon shard is waiting for you.';
+      var where = given ? '' : left.length ? 'For a moon shard, solve these too: ' + left.map(function (x) { return x.def.title; }).join(', ') + '.' : (goal ? 'Another' : 'A') + ' moon shard is waiting for you' + (s.kind === 'pedestal' ? ' by the pedestal.' : '.');
+      var said = E.card.solved(s, where);   // (its card says so: engine/card.js)
+      $('viewNote').textContent = 'Solved!' + (where ? ' ' + where : '');
       $('viewNote').hidden = said;
       explainLabel(); E.laterViews(s);
     }
@@ -229,9 +233,10 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   }
   // two shards of one puzzle have one place: the later waits until the first is taken
   function waits(sh) { return shardList.some(function (x, i) { return x.show === sh.show && i < shardList.indexOf(sh); }); }
-  // a pedestal's shard waits until the player is back in the hall; under reduced motion it's simply there
+  // a pedestal's shard waits until the player is back in the hall, and so does a full-size exhibit's with a card (its solved
+  // picture is left alone); under reduced motion it's simply there
   function startShard(sh) {
-    if ((E.inside && E.open === sh.show) || waits(sh)) return;
+    if ((E.open === sh.show && (E.inside || (E.viewing && E.card.has(sh.show)))) || waits(sh)) return;
     sh.t = 0;
     if (reducedMotion()) { sh.state = 'hover'; sh.pos.copy(sh.at); sh.model.alpha(1); }
     else sh.state = 'rise';

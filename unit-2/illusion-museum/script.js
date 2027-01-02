@@ -96,7 +96,6 @@
             the basement: state().basement (open, lit, here; k, how far up the cage is; glow and near; the last note's side and loudness: engine/basement.js,
             state()), .basement(lit) (lit or dark at once)
             sound: state().sound ({ made: there is an audio context, live: it's playing, state, levels })
-            The test exhibits (exhibits/test.js) register only with ?dev.
             lamps and the sky light: state().lampsLit (lamps with a real light), .lampsNear (lamps in reach of
             the Traveler: at most four, or they trade lights by fading), .lampSlots ([{ i, at, room, full, k, power }]: each
             light's lamp, how far its fade has got and its strength now) and .sky (the sky light's strength
@@ -498,9 +497,13 @@
       built: function (id) { return scene.getObjectByName('room:' + (id || room.id)) || null; },
       aimSun: function (dir, target) { if (room.kind === 'hub') aimSun(dir, target); },
       solve: function () { solvePuzzle(byId(job.def.id)); },
-      isSolved: function () { return solved.has(job.def.id); },
+      isSolved: function () { return solved.has(job.def.id) && E.fresh !== job.def.id; },   // (started again: not solved)
       takeShard: function (to) { return E.giveShard(byId(job.def.id), to); },
       line: function (text, quiet) { E.card.line(text, quiet); },
+      skip: function (fn) { if (E.open && E.open.def === job.def) E.setSkip(fn); },
+      enter: function () { return E.enterExhibit(byId(job.def.id)); },
+      leave: function () { return !!E.open && E.open.def === job.def && E.leaveExhibit(); },
+      tour: function (stops, done) { return !!E.open && E.open.def === job.def && E.tour(stops, done); },
       rest: function (on) { E.card.rest(byId(job.def.id), on); },
       guided: function () { return E.told.has(job.def.id + ':guide'); },
       guide: function (on, again) { E.card.guide(job.def.id, on, again); },

@@ -54,7 +54,7 @@
   /* The Ames room (exhibits/ames-room.js): an evenly lit painted room with a checkered floor */
   --art-ames-wall: #E6D8BD; --art-ames-trim: #7E5E45; --art-ames-ceil: #F1E9DA;
   --art-ames-tile-a: #EFE5D0; --art-ames-tile-b: #6F4034; --art-ames-window: #A7C6DE; --art-ames-statue: #D8CDB9;
-  /* The painted rings (exhibits/anamorphic-painting.js): one flat paint, drawn unlit, the same on every face */
+  /* The Ponzo painting's outline round a traveler (exhibits/ponzo-corridor.js) */
   --art-paint: #C4472F;
   /* The impossible track (exhibits/impossible-track.js): its sandstone, the blue towers, the gold arrows, the ghost, and its lantern (cold until
      the ghost is home) */
@@ -714,6 +714,8 @@ main > .hint { margin-bottom: 0; }
   transition: opacity var(--t-medium) var(--ease-arrive), translate var(--t-medium) var(--ease-arrive);
 }
 .floats:is(.holds, .rests) .view-bar { visibility: hidden; opacity: 0; translate: -50% 16px; }
+.tours :is(.view-btns, .view-controls, .view-stand, #explainBtn) { display: none; }   /* the camera goes round by itself: only Skip */
+.tours #skipBtn { margin: 0 auto; }
 .floats .view-main { justify-content: center; gap: 8px; }
 .floats .view-controls { flex: 0 1 auto; }
 .floats .view-acts { margin: 0; }

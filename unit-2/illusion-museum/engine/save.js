@@ -75,7 +75,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('save', function (E, 
     M.exhibits().forEach(function (x) { known[x.id] = x; if (x.puzzle) (x.more || []).forEach(function (g) { goals[g] = true; }); });
     M.rooms().forEach(function (r) { rooms[r.id] = true; });
     ids(d.seen).forEach(function (id) { if (known[id]) E.seen.add(id); });
-    ids(d.told).forEach(function (t) { if (known[t.replace(/:guide$/, '')]) E.told.add(t); });
+    ids(d.told).forEach(function (t) { if (known[t.replace(/:(guide|why)$/, '')]) E.told.add(t); });
     ids(d.visited).forEach(function (id) { if (rooms[id]) E.visited.add(id); });
     ids(d.solved).forEach(function (id) { if (goals[id] || (known[id] && known[id].puzzle)) E.solved.add(id); });
     M.exhibits().forEach(function (x) { var v = x.keeps && d.kept && d.kept[x.id]; if (v && typeof v === 'object') E.kept[x.id] = v; });

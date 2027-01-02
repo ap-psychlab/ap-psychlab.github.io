@@ -8,12 +8,13 @@
      laid down at two angles, is the picture of a rectangle both times: a point (u, v) of the picture is (u, −v / sin TILT) on the
      floor, and the two sides meet at a right angle there only if the sum of their two angles is ± one number.
    - The lids are flat cutouts in the picture's plane (the group sheet, facing See it's camera), never foreshortened: LIDS has their
-     sides; a lid fits if its sides are TOP's. They aren't shown in Move the camera, where they'd lie on nothing.
+     sides; a lid fits if its sides are TOP's. They would fit from nowhere else, so See it is the only view.
    - Moving a lid: drag it. Near a table (REACH) it turns to line up with the top, whichever lid it is; let go there, it lies down on
      it. One that fits lies flush; one that doesn't stays raised, rocks for a moment (ROCK) and leaves part of the top bare, and the line
      says so. Let go anywhere else, or when another lid takes its table, it goes back to its place. Keyboard: Tab picks a lid (a bright
      edge), ← and → put it on the left and the right table, ↓ takes it back.
-   - Solved when both tops are covered by lids that fit. Then the lids stay, and Slide a lid across moves the left table's lid to the right one
+   - Solved when both tops are covered by lids that fit. Then the lids stay, each top's sides get their lengths in pixels, as they
+     are on the player's screen (sizeMarks(); MARK), and Slide a lid across moves the left table's lid to the right one
      and turns it by T on the way (SLIDE): it lands on the other exactly.
    - Two layouts (LAYOUTS): the lids to both sides of the tables, or under them on a narrow stage; the lens is worked out to fit
      (the camera hook).
@@ -29,6 +30,8 @@
   var TILT = 30 * D2R, FAR = 3000, DEEP = 40;
   var TOP = { l: 2.5, w: 1.35, angle: 76 * D2R };    // the one shape both tops have in the picture: its sides and the angle between them
   var H = 1, SLAB = 0.13, LEG = 0.15;                // the tables: how high the top is, how thick, and a leg's width
+  // the lengths: which sides of each table have one (from corner to corner, as corners() gives them), how far out, the line's and its ends' size, seconds to come
+  var MARK = { sides: [[2, 1], [0, 1]], out: 0.24, line: 0.035, tick: 0.2, fade: 0.5 };
   var REACH = 1.1, MOVE = 0.28, ROCK = 0.8, SLIDE = 1.8;   // how near a top a lid counts as over it; seconds: a lid's glide, its rocking, the slide across
   var SPOTS = [{ x: -1.75, y: 0.35 }, { x: 1.62, y: -0.1 }];   // the middles of the two tops, in the picture (units; y up)
   var FLOOR = { z: 1.25, r: 3.75 };
@@ -49,7 +52,7 @@
   // the lids' places, and the picture's size and middle with them: beside the tables, or under them
   var LAYOUTS = [
     { homes: [[-5.1, 0.95], [-5.1, -1.65], [5.15, 0.75], [5.15, -1.6]], w: 13.8, h: 5, y: -0.4 },
-    { homes: [[-1.7, -3.6], [1.75, -3.6], [-1.7, -5.6], [1.75, -5.6]], w: 6.8, h: 8.5, y: -2.5 }
+    { homes: [[-1.7, -3.35], [1.75, -3.35], [-1.7, -5.25], [1.75, -5.25]], w: 7, h: 8.4, y: -2.2 }
   ];
   var RIGHT = [1, 0, 0], UP = [0, Math.cos(TILT), -Math.sin(TILT)], TOWARD = [0, Math.sin(TILT), Math.cos(TILT)];
   function onSheet(x, y, off) { return [0, 1, 2].map(function (i) { return RIGHT[i] * x + UP[i] * y + TOWARD[i] * (off || 0); }); }   // a place in the picture, in the space
@@ -60,10 +63,10 @@
     return [[-L - W * c, W * s], [L - W * c, W * s], [L + W * c, -W * s], [-L + W * c, -W * s]];
   }
   var SAY = {
-    start: 'Drag a lid onto each table.', back: function (n) { return 'The ' + n + ' lid is back in its place.'; },
+    back: function (n) { return 'The ' + n + ' lid is back in its place.'; },
     yes: function (n) { return 'The ' + n + ' lid fits. Now the other table.'; },
-    no: function (n) { return 'The ' + n + ' lid doesn’t fit: it sticks out one way and falls short the other.'; },
-    solved: 'Both tables are covered.', across: 'The same lid covers both. It only slid and turned.', focus: function (n) { return 'The ' + n + ' lid.'; }
+    no: function (n) { return 'The ' + n + ' lid doesn’t fit: too long one way, too short the other.'; },
+    across: 'One lid covers both tables.', focus: function (n) { return 'The ' + n + ' lid.'; }
   };
 
   /* A table's middle on the floor, its real length and width, and which way its long side runs (radians round y), from its place in the picture */
@@ -103,17 +106,15 @@
     puzzle: true,
     terms: ['top-down-processing', 'perceptual-constancy', 'monocular-depth-cues'],
     ced: ['2.1.A.1', '2.1.B.2', '2.1.B.3'],
-    hint: { keys: 'Lids: with the keyboard, Tab picks one, ← → put it on the left or the right table, ↓ takes it back.' },
-    placard: {
-      goal: 'Cover both tabletops exactly, from edge to edge.\n\nDrag a lid onto a table and it turns to line up with the top. There are four lids, so two of them are spares.',
-      goalOnly: true,
-      saw: 'A long, narrow table and a wide one that’s nearly square. They look as if they need very different lids, but the two lids that fit are exactly alike. In the picture, the two tabletops are the same shape and the same size. One is only turned.',
-      why: 'You weren’t comparing two flat shapes. The legs and the slanting edges tell your brain that these are solid tables standing on a floor, and what you see is its best guess at the real tables.\n\nThe long edges of the left table run away from you. Anything that runs away from you takes up less room in a picture than its real length, so your brain allows for that and sees the table as longer than it’s drawn. The long edges of the right table run across, where nothing needs allowing for. Its short edges are the ones that run away, so those get stretched, and the table looks wide.\n\nThis is what perceptual constancy usually does for you: you see a door as a rectangle even when it’s half open and its picture in your eye isn’t one. It’s also top-down processing, since what you know about tables and floors shapes what you see. It happens before you can do anything about it, so knowing the answer doesn’t make the tops look alike.\n\nThe psychologist Roger Shepard published this illusion in 1990.',
-      tryThis: 'Press Slide a lid across and watch one lid cover both tables. Then choose Move the camera: the tables are models of what your brain sees, one of them three and a half times as long as it’s wide and the other nearly square. Only from See it do their tops make the same shape. Return to See it and try to see the two tops as equal, now that you know they are.'
+    card: {
+      start: { text: 'Find the lid that covers each tabletop exactly, edge to edge. Two of the four are spares.', keys: 'Drag a lid onto a table. With the keyboard, Tab picks a lid, the left and right arrow keys put it on a table, and the down arrow key takes it back.', touch: 'Drag a lid onto a table.' },
+      why: 'The two tabletops are the same shape and the same size. One is only turned. But your brain sees solid tables, not flat shapes. Edges that run away from you take up less room in a picture, so it stretches them back: the left table looks longer, the right one wider.',
+      more: 'This is usually a help. It’s how a half-open door still looks like a rectangle, which is **perceptual constancy**. Your brain uses what it knows about tables and floors before you can do anything about it, which is **top-down processing**, so knowing the answer doesn’t make the tops look alike. The psychologist Roger Shepard published this illusion in 1990.',
+      tip: 'Drag a lid onto each table',
+      then: { title: 'Check for yourself', text: 'The numbers are each side’s length on your screen, in pixels. Slide a lid across: one lid covers both tables.' }
     },
     views: [
-      { id: 'see', label: 'See it', eye: onSheet(0, LAYOUTS[0].y, FAR), look: onSheet(0, LAYOUTS[0].y), deep: DEEP, fov: lensOf(LAYOUTS[0], 9, 0.85) },
-      { id: 'around', label: 'Move the camera', eye: [5.4, 6.2, 9.4], look: [0, 0.4, 1.4], fov: 38, hfov: 40, orbit: { pitch: [4, 85] } }
+      { id: 'see', label: 'See it', eye: onSheet(0, LAYOUTS[0].y, FAR), look: onSheet(0, LAYOUTS[0].y), deep: DEEP, fov: lensOf(LAYOUTS[0], 9, 0.85) }
     ],
 
     // the small model: the two tables (one mesh, lit by the hall; its tones made lighter, since a nook is dim)
@@ -153,7 +154,7 @@
         g.add(shade, edge, fill, inlay); sheet.add(g);
         return { i: i, L: L, g: g, shade: shade, parts: [shade, edge, fill, inlay], edge: edge, x: 0, y: 0, a: L.turn * D2R, lift: 0, on: -1, held: false, go: null, rock: 0 };
       });
-      var stack = [], layout = 0, view = 'see', ui = {}, said = SAY.start, slide = null, across = false, shift = null;
+      var stack = [], layout = 0, ui = {}, said = '', slide = null, across = false, shift = null;
       function restack(l) {   // l on top of the others
         stack = stack.filter(function (q) { return q !== l; }); stack.push(l);
         stack.forEach(function (q, n) { q.g.position.z = n * 0.01; q.parts.forEach(function (m, k) { m.renderOrder = 10 + n * 5 + k; }); });
@@ -175,7 +176,7 @@
         if (sctx.reduced()) finish(l);
       }
       function finish(l) { var g = l.go; l.go = null; l.x = g.to.x; l.y = g.to.y; l.a = g.to.a; l.lift = g.to.lift; put(l); if (g.then) g.then(); }
-      function tell(t) { said = t; read(); }
+      function tell(t) { said = t; sctx.line(t); }
       function takeOff(l, quiet) { l.on = -1; l.rock = 0; send(l, home(l)); if (!quiet) tell(SAY.back(l.L.name)); }
       function layDown(l, t) {
         lids.forEach(function (q) { if (q !== l && q.on === t) takeOff(q, true); });
@@ -183,7 +184,7 @@
         send(l, lieOn(l, t), function () {
           if (l.on !== t) return;
           if (!fits(l.L)) { if (!sctx.reduced()) l.rock = ROCK; tell(SAY.no(l.L.name)); return; }
-          if (lids.filter(function (q) { return q.on >= 0 && fits(q.L); }).length === 2) { solved = true; tell(SAY.solved); focus(null); sctx.solve(); }
+          if (lids.filter(function (q) { return q.on >= 0 && fits(q.L); }).length === 2) { solved = true; said = ''; focus(null); sctx.solve(); read(); }
           else tell(SAY.yes(l.L.name));
         });
       }
@@ -205,22 +206,60 @@
         across = !across; restack(slider());
         if (slide == null) slide = across ? 0 : 1;
         if (sctx.reduced()) { slide = across ? 1 : 0; setSlide(slide); slide = null; }
-        if (across) tell(SAY.across); else tell(SAY.solved);
+        tell(across ? SAY.across : ''); read();
       }
 
       var plane = new THREE.Plane(), _p = new THREE.Vector3(), _n = new THREE.Vector3().fromArray(TOWARD);
       function onRay(ray) { plane.setFromNormalAndCoplanarPoint(_n, sheet.position); return ray && ray.intersectPlane(plane, _p) ? sheet.worldToLocal(_p) : null; }
       function read() {
-        if (!ui.line) return;
-        if (ui.line.textContent !== said) ui.line.textContent = said;
-        ui.go.hidden = !solved || view !== 'see'; ui.line.hidden = view !== 'see';
-        ui.go.textContent = across ? 'Slide it back' : 'Slide a lid across';
+        if (!ui.go) return;
+        ui.go.hidden = !solved; ui.go.textContent = across ? 'Slide it back' : 'Slide a lid across';
       }
-      if (solved) said = SAY.solved;
       lay(solved);
 
+      /* ---------- Solved: how long each top's sides are on the player's screen, in pixels ---------- */
+      var inkMat = over({ color: pal.shepFocus }), marks = { k: solved ? 1 : 0, px: 0, labels: [] };
+      SPOTS.forEach(function (s, i) {
+        var g = new THREE.Group(), c = corners(TOP.l, TOP.w), cosA = Math.cos(ANGLE[i]), sinA = Math.sin(ANGLE[i]);
+        g.position.set(s.x, s.y, 0.2); sheet.add(g);
+        c = c.map(function (p) { return [p[0] * cosA - p[1] * sinA, p[0] * sinA + p[1] * cosA]; });
+        MARK.sides[i].forEach(function (n) {   // n: the side from corner n to the next
+          var p = c[n], q = c[(n + 1) % 4], l = Math.hypot(q[0] - p[0], q[1] - p[1]), d = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], o = [d[1], -d[0]];
+          if (o[0] * (p[0] + q[0]) + o[1] * (p[1] + q[1]) < 0) o = [-o[0], -o[1]];   // (away from the middle)
+          function bar(x, y, along, len, w) { var b = new THREE.PlaneGeometry(len, w); b.rotateZ(Math.atan2(along[1], along[0])); b.translate(x, y, 0); return b; }
+          function at(k, out) { return [p[0] + d[0] * l * k + o[0] * out, p[1] + d[1] * l * k + o[1] * out]; }
+          var e0 = at(0, MARK.out), e1 = at(1, MARK.out), m = at(0.5, MARK.out), line = new THREE.Mesh(THREE.mergeGeometries([bar(m[0], m[1], d, l, MARK.line), bar(e0[0], e0[1], o, MARK.tick, MARK.line), bar(e1[0], e1[1], o, MARK.tick, MARK.line)], false), inkMat);
+          line.renderOrder = 60; g.add(line);
+          var cv = document.createElement('canvas'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+          var tag = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), over({ map: tex })); tag.name = 'shepard-length'; tag.renderOrder = 61; tag.position.set(at(0.5, MARK.out)[0], at(0.5, MARK.out)[1], 0); g.add(tag);
+          marks.labels.push({ tag: tag, cv: cv, tex: tex, len: l, out: o, mid: tag.position.clone(), text: '' });
+        });
+      });
+      function css(c) { return '#' + c.getHexString(); }
+      // the numbers, drawn for the size the picture has now: px is how many of the screen's pixels a unit of the picture takes
+      function sizeMarks(px) {
+        if (Math.abs(px - marks.px) < 0.02) return;
+        marks.px = px;
+        var size = Math.max(13, Math.min(20, px * 0.24)), R = Math.min(3, (window.devicePixelRatio || 1) * 1.5);
+        marks.labels.forEach(function (b) {
+          var g = b.cv.getContext('2d'), font = '700 ' + size * R + 'px Lato, sans-serif';
+          b.text = Math.round(b.len * px) + ' px'; g.font = font;
+          var w = Math.ceil(g.measureText(b.text).width + 12 * R), h = Math.ceil(size * 1.5 * R);
+          b.cv.width = w; b.cv.height = h; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillStyle = css(pal.gallery); g.beginPath(); g.roundRect(0, 0, w, h, h / 2); g.fill();
+          g.fillStyle = css(pal.shepFocus); g.fillText(b.text, w / 2, h * 0.53);
+          b.tex.dispose(); b.tex.needsUpdate = true;
+          b.tag.scale.set(w / R / px, h / R / px, 1);
+        });
+      }
+      function showMarks() {
+        inkMat.opacity = marks.k; inkMat.visible = marks.k > 0;
+        marks.labels.forEach(function (b) { b.tag.material.opacity = marks.k; b.tag.visible = marks.k > 0; });
+      }
+      showMarks();
+
       return {
-        pieces: function () { return solved || view !== 'see' ? [] : lids.map(function (l) { return l.g; }); },
+        pieces: function () { return solved ? [] : lids.map(function (l) { return l.g; }); },
         grab: function (piece, point) {
           var l = byPiece(piece);
           if (!l || solved) return false;
@@ -241,7 +280,6 @@
         },
         focus: focus,
         key: function (code, id, piece) {
-          if (view !== 'see') return false;
           if (code === 'Space' && solved) { goAcross(); return true; }
           var l = byPiece(piece); if (!l || solved) return false;
           if (code === 'ArrowLeft' || code === 'ArrowRight') { var t = code === 'ArrowRight' ? 1 : 0; if (l.on !== t) layDown(l, t); return true; }
@@ -260,6 +298,7 @@
               l.x = g.from.x + (g.to.x - g.from.x) * e; l.y = g.from.y + (g.to.y - g.from.y) * e; l.a = g.from.a + (g.to.a - g.from.a) * e; l.lift = g.from.lift + (g.to.lift - g.from.lift) * e; put(l);
             } else if (l.rock > 0) { l.rock = Math.max(0, l.rock - dt); put(l); }
           });
+          if (solved && marks.k < 1) { marks.k = sctx.reduced() ? 1 : Math.min(1, marks.k + dt / MARK.fade); showMarks(); }
           if (slide != null) {
             slide = Math.max(0, Math.min(1, slide + (across ? dt : -dt) / SLIDE)); setSlide(slide);
             if (slide === (across ? 1 : 0)) slide = null;
@@ -268,18 +307,22 @@
         camera: function (id, out) {
           var n = layoutFor(out.aspect, out.share), o = LAYOUTS[n];
           if (n !== layout) { layout = n; lids.forEach(function (l) { if (l.on < 0 && !l.held) { var h = home(l); l.go = null; l.x = h.x; l.y = h.y; put(l); } }); }
-          out.eye.fromArray(onSheet(0, o.y, FAR)); out.look.fromArray(onSheet(0, o.y)); out.fov = lensOf(o, out.aspect, out.share);
+          if (!marks.h) marks.h = document.getElementById('view');
+          // (the picture fits between the line along the top and the controls, in the middle of what's left)
+          var high = Math.max(1, marks.h.clientHeight), top = marks.h.clientWidth < 760 ? 112 : 56;
+          out.fov = lensOf(o, out.aspect, Math.max(0.3, out.share - top / high));
+          var px = high / (2 * FAR * Math.tan(out.fov * D2R / 2)), y = o.y + top / 2 / px;
+          out.eye.fromArray(onSheet(0, y, FAR)); out.look.fromArray(onSheet(0, y)); sizeMarks(px);
         },
-        view: function (id) { view = id; sheet.visible = id === 'see'; read(); },
         controls: function (el) {
           ui.go = document.createElement('button'); ui.go.type = 'button'; ui.go.className = 'btn alt'; ui.go.addEventListener('click', goAcross);
-          ui.line = document.createElement('span'); ui.line.className = 'view-read steady'; ui.line.setAttribute('role', 'status');
-          el.appendChild(ui.go); el.appendChild(ui.line); read();
+          el.appendChild(ui.go); read();
         },
-        leave: function () { ui = {}; view = 'see'; sheet.visible = true; slide = null; across = false; lids.forEach(function (l) { l.edge.visible = false; }); lay(false); if (solved) said = SAY.solved; },
+        leave: function () { ui = {}; said = ''; slide = null; across = false; lids.forEach(function (l) { l.edge.visible = false; }); lay(false); marks.k = solved ? 1 : 0; showMarks(); },
+        again: function () { solved = false; lids.forEach(function (l) { l.on = -1; }); lay(false); marks.k = 0; showMarks(); },
         // for scripted checks: what lies where, in the picture's units and as places in the space, and the tables as they really are
         debug: function () {
-          return { solved: solved, across: across, layout: layout, spots: SPOTS, angle: ANGLE, turn: T, top: TOP, said: said, moving: slide != null || lids.some(function (l) { return !!l.go || l.rock > 0; }),
+          return { solved: solved, across: across, marks: { k: marks.k, px: marks.px, text: marks.labels.map(function (b) { return b.text; }) }, layout: layout, spots: SPOTS, angle: ANGLE, turn: T, top: TOP, said: said, moving: slide != null || lids.some(function (l) { return !!l.go || l.rock > 0; }),
             real: [0, 1].map(realTable), homes: LAYOUTS[layout].homes, size: [LAYOUTS[layout].w, LAYOUTS[layout].h, LAYOUTS[layout].y],
             at: SPOTS.map(function (s) { return onSheet(s.x, s.y, 8); }), topColor: '#' + pal.shepTop.getHexString(),
             lids: lids.map(function (l) { return { id: l.L.id, l: l.L.l, w: l.L.w, fits: fits(l.L), on: l.on, x: l.x, y: l.y, a: l.a, lift: l.lift, edge: l.edge.visible, at: onSheet(l.x, l.y, 8), color: '#' + pal['shep' + l.L.id[0].toUpperCase() + l.L.id.slice(1)].getHexString() }; }) };

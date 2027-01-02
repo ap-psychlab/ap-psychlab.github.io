@@ -9,12 +9,14 @@
      shows something by itself (rest()), as a puzzle does from the moment its pieces settle, its controls are away and nothing in it can be moved. From then on the button opens it. More opens the placard, with the rest and the terms.
    - Then, if the exhibit has one (then), a last card, just above the controls, says what to try with them. It holds nothing, and goes
      at Got it or as soon as one of them is used.
+   - A puzzle's shard waits until the player has left the picture (engine/puzzles.js).
    - Start again, on the same card, makes the exhibit as it was before its first visit, for the next player on the same device (E.restart(), engine/exhibits.js):
      a puzzle can be solved again, but gives no second shard.
    - A line at the top of the picture (line(); engine/puzzles.js, note()) says what to do until it's been done (an exhibit's tip), or what is being shown.
    - Its controls float over the picture (the stage's class floats: style.css), with Back and the title at the top left (float() moves
      the view bar's own pieces there and back). The picture stays centered above them, and eases when their height changes (barNow()).
-   - told: the exhibits whose card has been read, and "<id>:guide" for those whose questions are done or skipped; saved (engine/save.js).
+   - told: the exhibits whose card has been read, "<id>:guide" for those whose questions are done or skipped, and "<id>:why" for a puzzle solved
+     while she walks that has explained itself since (begin()); saved (engine/save.js).
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state they share (APPSYCH_MUSEUM.engine).
    Under reduced motion the card comes and goes at once.
    Where to change what: the words, the exhibit's card; how long a solved picture is left alone, END; how fast the card comes and goes, IN and OUT; the card's place and look, style.css (The card). */
@@ -30,7 +32,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
   E.guiding = false;                 // the open exhibit's questions are being asked
 
   function has(s) { return !!(s && s.def.card); }
-  function holds() { return stage.classList.contains('holds') || stage.classList.contains('rests'); }
+  function holds() { return ['holds', 'rests', 'tours'].some(function (c) { return stage.classList.contains(c); }); }
   function waits() { return kind === 'start' && holds(); }   // nothing in the exhibit moves before it has begun
   function unread(s) { return !E.told.has(s.def.id) && !E.solvedHere(s) && E.explained !== s.def.id; }
 
@@ -103,12 +105,14 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
     var was = kind, s = E.open, first = holds();
     kind = null;
     if (was === 'start' && s) { E.told.add(s.def.id); if (first) tip(s); }
+    if (was === 'end' && s && s.def.puzzle && afoot(s)) E.told.add(s.def.id + ':why');
     if (was === 'end' && s && s.def.card.then) wait = { t: THEN, kind: 'then' };
     stage.classList.remove('holds');
     $('explainBtn').setAttribute('aria-expanded', 'false');
     box.classList.add('going');
     fly(true, function () { if (!kind) { box.hidden = true; box.classList.remove('going'); } });
-    if (refocus === false) canvas.focus({ preventScroll: true });
+    // (a puzzle with pieces: to the picture, where Tab goes through them)
+    if (refocus === false || (refocus && was === 'start' && first && E.piecesOf(E.open).length)) canvas.focus({ preventScroll: true });
     else if (refocus) { var b = first ? Array.prototype.filter.call($('viewBar').querySelectorAll('button'), function (x) { return x.offsetParent && getComputedStyle(x).visibility !== 'hidden'; })[0] : null; (b || $('explainBtn')).focus({ preventScroll: true }); }
     return true;
   }
@@ -125,22 +129,33 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
   }
 
   /* ---------- From the rest of the engine ---------- */
-  function begin(s) { room = null; if (!has(s)) return; if (unread(s)) open('start'); else tip(s); }
+  // a puzzle that is solved while she walks (a spot, a reach, tokens) explains itself the first time it's opened after that
+  function afoot(s) { return !!(s.spot || s.reach || s.def.tokens); }
+  function begin(s) {
+    room = null; if (!has(s)) return;
+    if (unread(s)) open('start');
+    else if (s.def.puzzle && afoot(s) && E.solvedHere(s) && !E.told.has(s.def.id + ':why') && E.explained !== s.def.id) { wait = { t: END, kind: 'end' }; rest(s, true); }
+    else tip(s);
+  }
   // the line at the top ('' takes it away); quiet: not said to a screen reader
   function line(text, quiet) { if (text) E.note(text, true, quiet); else E.noteOff(); }
   function tip(s) { if (s.def.card.tip && !E.solvedHere(s)) line(s.def.card.tip); }
   function rest(s, on) { if (has(s) && E.open === s) { if (on) close(null); stage.classList.toggle('rests', !!on); } }
+  // only Skip is left of the controls (engine/exhibits.js, setSkip())
+  function skip(on) { if (on) close(null); stage.classList.toggle('tours', on); }
   function gone() {
     kind = null; shard = ''; wait = null; E.guiding = false;
     if (anim) { anim.cancel(); anim = null; }
-    box.hidden = true; box.classList.remove('going'); stage.classList.remove('holds', 'rests');
+    box.hidden = true; box.classList.remove('going'); stage.classList.remove('holds', 'rests', 'tours');
     E.noteOff();
     $('explainBtn').removeAttribute('aria-expanded');
     float(false);
   }
   function solved(s, text) {
     if (!has(s) || E.open !== s) return false;
-    wait = { t: END, kind: 'end' }; shard = text;
+    wait = s.def.shard && s.def.shard.given ? null : { t: END, kind: 'end' };   // (one that shows something first, and gives its shard there, asks for the card itself: finish())
+    shard = text;
+    if (E.pieceI >= 0) E.setPieceFocus(-1);
     rest(s, true);
     line('Solved!');
     return true;
@@ -154,11 +169,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
   function step(dt) {
     if (!E.viewing || !has(E.open)) return;
     var to = roomNow();
-    if (stage.classList.contains('rests') || (kind === 'end' && room != null)) to = room == null ? to : room;   // (the picture keeps still until the card has gone)
+    if (stage.classList.contains('rests') || stage.classList.contains('tours') || (kind === 'end' && room != null)) to = room == null ? to : room;   // (the picture keeps still until the card has gone)
     if (room == null || reducedMotion() || E.seq || Math.abs(to - room) < 0.5) room = to; else room += (to - room) * Math.min(1, dt * EASE);
     if (wait && !E.seq && (wait.t -= dt) <= 0) open(wait.kind);
   }
   new ResizeObserver(function () { if (kind) place(); }).observe($('viewBar'));
 
-  E.card = { has: has, holds: holds, waits: waits, float: float, barNow: barNow, open: open, close: close, press: press, begin: begin, gone: gone, solved: solved, guide: guide, line: line, rest: rest, step: step, kind: function () { return kind; } };
+  E.card = { has: has, holds: holds, waits: waits, float: float, barNow: barNow, open: open, close: close, press: press, begin: begin, gone: gone, solved: solved, guide: guide, line: line, rest: rest, skip: skip, afoot: afoot, step: step, kind: function () { return kind; } };
 });

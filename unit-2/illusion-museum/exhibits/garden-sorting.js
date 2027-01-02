@@ -1,5 +1,6 @@
-/* Exhibits: the Gestalt Garden's three sorting puzzles, full size, one moon shard each. Register
-   with APPSYCH_MUSEUM (format: registry.js, EXHIBIT and PUZZLES). Each is about a Gestalt grouping
+/* Exhibits: the Gestalt Garden's three sorting puzzles, full size. Register
+   with APPSYCH_MUSEUM (format: registry.js, EXHIBIT and PUZZLES). The two with stones give one moon shard together with the
+   Kanizsa stones (set); the moonflower bed gives its own. Each is about a Gestalt grouping
    rule, and solving it is what shows the rule at work:
    - stone-circles (similarity, with proximity): fifteen stones of three sizes in three circles on
      the lawn inside the ring path. Swap two stones at a time until every circle is one size.
@@ -56,6 +57,7 @@
       room: ROOM,
       kind: 'full',
       puzzle: true,
+      set: 'garden-stones',
       ring: { at: P(RING[0], RING[1]), facing: 135 },
       shard: { at: P(MID[0], MID[1]) },
       keep: keepOf([[MID[0], MID[1], 2.65], [RING[0], RING[1], 0.95]]),
@@ -468,6 +470,7 @@
       room: ROOM,
       kind: 'full',
       puzzle: true,
+      set: 'garden-stones',
       ring: { at: P(RING[0], RING[1]), facing: 135 },
       shard: { at: P(22.6, -3.6), from: P(MIDU, V0, WATER) },
       keep: keepOf([[MIDU - 1.8, V0, 1.5], [MIDU, V0, 1.5], [MIDU + 1.8, V0, 1.5], [RING[0], RING[1], 0.95], [22.6, -3.6, 0.5]]),

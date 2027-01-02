@@ -4,10 +4,10 @@
    turns a sixth of a turn at a time (tap or click it; drag it round; ← → with the keyboard on
    it). With all three notches pointing at the middle, the notches' edges line up as the corners
    of a triangle and a bright triangle that isn't there appears on the paving (an illusory contour: Kanizsa's triangle).
-   Solving it is the discovery, so the placard shows only the goal until then.
+   Solving it is the discovery: its card says what's going on only then. It gives one moon shard with the garden's two sorting
+   puzzles of stones (set: 'garden-stones').
    How it behaves:
-   - Nothing is ever drawn where the triangle is. When it's solved, a faint line runs round the
-     three sides once and fades (not under reduced motion), and Trace the triangle shows it on request.
+   - Nothing is ever drawn where the triangle is, but for the line that Trace the triangle shows on request, once it's solved.
    - The stones can still be turned once it's solved, to watch the triangle fall apart and come back.
    - The terrace is one even colour with no joints, and the stones are thin and cast no shadow:
      a shadow inside a notch, or a paving joint crossing the triangle, weakens the illusion.
@@ -40,22 +40,17 @@
     keep: [[C, TERRACE + 0.15], [RING, 0.95]].map(function (c) { var p = F.at(c[0][0], c[0][1]); return [p[0], p[1], c[1]]; }),
     terms: ['closure', 'gestalt-psychology', 'figure-and-ground'],
     ced: ['2.1.A.4'],
-    hint: { keys: 'Stones: click one to turn it a notch, or drag it round.', touch: 'Stones: tap one to turn it a notch.' },
-    placard: {
-      goal: 'Turn the three stones: tap one to turn it a notch, or drag it round. Something is hiding between them.',
-      goalOnly: true,
-      saw: 'Three dark stones, each with a wedge cut out. When all three notches point inward, a pale triangle appears, lying on top of the stones. It has sharp edges, and it can even look a little brighter than the paving around it.',
-      why: 'There is no triangle. The paving is one even color all the way across, and nothing is drawn between the stones. (Trace the triangle shows where you’ve been filling it in.)\n\nYour brain prefers the simple story, one pale triangle lying on top of three whole discs, to the odd one, three notched stones that just happen to line up. So it fills in the missing edges. That’s closure: completing a whole figure from pieces. Gestalt psychologists used pictures like this to show that you perceive organized wholes, not separate parts.',
-      tryThis: 'Turn one stone a notch away and watch the triangle fall apart, then bring it back. Look From above, where it’s strongest, and try covering one stone with your thumb.'
+    card: {
+      start: { text: 'Turn the stones until a shape appears between them.', keys: 'Click a stone to turn it, or drag it round. With the keyboard, Tab picks a stone and the left and right arrow keys turn it.', touch: 'Tap a stone to turn it.' },
+      why: 'There’s no triangle. Nothing is drawn between the stones, and the ground is one even color. Your brain would rather see one whole triangle than three stones that happen to line up, so it fills in the missing edges. That’s **closure**.',
+      more: 'Closure is one of the **Gestalt** principles: you see organized wholes, not separate parts. Your brain also decides what lies in front. The triangle becomes the **figure**, and the stones and the ground go behind it, so it can even look a little brighter than the ground around it.',
+      tip: 'Turn the stones until a shape appears',
+      then: { title: 'Look at the edges', text: 'Trace the triangle shows where you’ve been filling it in. Turn one stone away and the triangle is gone.' }
     },
-    views: (function () {
-      var e = [RING[0] + DIR[0] * 0.9, RING[1] + DIR[1] * 0.9];
-      return [
-        { id: 'see', label: 'See it', eye: P(e[0], e[1], 5), look: P(C[0], C[1], 0.1), fov: 50, hfov: 56 },
-        { id: 'above', label: 'From above', eye: P(C[0] - DIR[0] * 0.4, C[1] - DIR[1] * 0.4, 8), look: P(C[0], C[1], 0), fov: 40, hfov: 40 },
-        { id: 'level', label: 'Eye level', eye: P(RING[0], RING[1], 1.55), look: P(C[0], C[1], 0.1), fov: 55, hfov: 60 }
-      ];
-    })(),
+    set: 'garden-stones',
+    views: [
+      { id: 'see', label: 'See it', eye: P(C[0] - DIR[0] * 2.6, C[1] - DIR[1] * 2.6, 6.4), look: P(C[0], C[1], 0), fov: 42, hfov: 46 }
+    ],
 
     build: function (ctx) {
       var THREE = ctx.THREE, pal = ctx.pal, k = ctx.kit, V3 = THREE.Vector3;
@@ -76,6 +71,7 @@
       /* ---------- The stones: discs with a wedge cut out, the wedge's middle along +x before turning ---------- */
       var shape = new THREE.Shape();
       shape.moveTo(0, 0);
+      shape.lineTo(STONE_R * Math.cos(30 * D2R), STONE_R * Math.sin(30 * D2R));   // (an arc alone would start the outline over, without the middle)
       shape.absarc(0, 0, STONE_R, 30 * D2R, 330 * D2R, false);
       shape.closePath();
       var geo = new THREE.ExtrudeGeometry(shape, { depth: TH, bevelEnabled: false, curveSegments: 40 });
@@ -122,11 +118,10 @@
       outline.visible = false; outline.renderOrder = 2;
       k.object(outline);
 
-      var traced = false, pulse = -1, ui = {}, drag = null, aligned = ctx.isSolved();
+      var traced = false, ui = {}, drag = null, aligned = ctx.isSolved();
       function pointing() { return list.every(function (s) { return s.to == null && ((s.k % STEPS) + STEPS) % STEPS === 0; }); }
       function showOutline() {
-        var a = traced ? 0.9 : pulse >= 0 ? 0.9 * Math.sin(Math.min(1, pulse / 2.6) * Math.PI) : 0;
-        lineMat.opacity = a; outline.visible = a > 0.01;
+        lineMat.opacity = traced ? 0.9 : 0; outline.visible = traced;
       }
       function setTraced(on) {
         traced = on;
@@ -136,16 +131,14 @@
       function settle(s) {   // a stone has stopped on a notch
         s.to = null; s.a = s.k * Math.PI * 2 / STEPS; place(s);
         var now = pointing();
-        if (now && !aligned) {   // the triangle has just appeared: the line runs round it once
-          ctx.solve();
-          if (!ctx.reduced() && !traced) { pulse = 0; showOutline(); }
-        }
+        if (now && !aligned) ctx.solve();
         aligned = now;
       }
       function step(s, n) {
-        s.k += n;
+        s.k += n; turned();
         if (ctx.reduced()) settle(s); else s.to = s.k * Math.PI * 2 / STEPS;
       }
+      function turned() { if (!ctx.isSolved()) ctx.line(''); }   // (the line that says how has done its work)
       function sync() { if (ui.trace) ui.trace.hidden = !ctx.isSolved(); }
 
       return {
@@ -167,7 +160,7 @@
           if (Math.hypot(x - s.pos.x, z - s.pos.z) < 0.12) return;   // too near the middle to say which way
           var a = Math.atan2(-(z - s.pos.z), x - s.pos.x), d = a - drag.last;
           d = Math.atan2(Math.sin(d), Math.cos(d));
-          drag.last = a; s.a += d; place(s);
+          drag.last = a; s.a += d; place(s); turned();
         },
         drop: function (piece) {
           var s = byHit(piece), d = drag;
@@ -195,7 +188,6 @@
             var d = s.to - s.a, m = dt * 5.5;
             if (Math.abs(d) <= m) settle(s); else { s.a += Math.sign(d) * m; place(s); }
           });
-          if (pulse >= 0) { pulse += dt; if (pulse > 2.6) pulse = -1; showOutline(); }
         },
         controls: function (el) {
           ui.trace = document.createElement('button');
@@ -208,10 +200,11 @@
         debug: function () { return { turns: list.map(function (s) { return ((s.k % STEPS) + STEPS) % STEPS; }), steps: STEPS, aligned: aligned, traced: traced, outline: outline.visible }; },
         leave: function () {
           list.forEach(function (s) { if (s.to != null) { s.to = null; s.a = s.k * Math.PI * 2 / STEPS; place(s); } });
-          drag = null; pulse = -1; ui = {}; setTraced(false);
+          drag = null; ui = {}; setTraced(false);
           aligned = pointing();
           if (aligned) ctx.solve();
-        }
+        },
+        again: function () { list.forEach(function (s, i) { s.k = START[i]; s.a = s.k * Math.PI * 2 / STEPS; place(s); }); aligned = false; }
       };
     }
   });

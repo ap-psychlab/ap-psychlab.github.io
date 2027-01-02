@@ -301,7 +301,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('dev', function (E, M
       },
       placard: function () { openPlacard(); return !!E.open; },
       // every exhibit's card read and its questions done (only: the cards alone), as on a later visit
-      told: function (only) { shows.forEach(function (s) { if (!s.def.card) return; E.told.add(s.def.id); if (!only) E.told.add(s.def.id + ':guide'); }); return Array.from(E.told); },
+      told: function (only) { shows.forEach(function (s) { if (!s.def.card) return; E.told.add(s.def.id); if (!only) { E.told.add(s.def.id + ':guide'); if (E.card.afoot(s)) E.told.add(s.def.id + ':why'); } }); return Array.from(E.told); },
       fox: function () { return openBubble(); },
       directory: function () { return openDirectory(); },
       go: function (id) { return warpTo(id); },

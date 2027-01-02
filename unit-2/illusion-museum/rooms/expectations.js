@@ -11,9 +11,7 @@
    the Ames room (exhibits/ames-room.js), behind a wall that runs the length of both, with its peephole and a low door in bay
    3 (its openings). Then an open hall 12 × 12 m (the impossible triangle, exhibits/impossible-triangle.js: its ring in the
    near left-hand corner, its beams from there to the far right, with a clear way past on the left), the apse and the sealed
-   doorway, 80.5 m out. The painted rings (exhibits/anamorphic-painting.js) are painted on the nave itself, from the end of
-   bay 1's floor to bay 3's vault, worked out from this room's built meshes: after a change to the nave, look at them again
-   from their ring, just inside the wing.
+   doorway, 80.5 m out.
    The wing hangs below its floor, so most of it is under the ground: the hub leaves a hole
    there (below). The Ames room's outline here (AMES) must match its numbers in ames-room.js
    (EYE, HW, D, A: the front wall runs from EYE.u − 1.5·HW to EYE.u + 0.75·HW, its back wall
@@ -64,7 +62,7 @@
     },
 
     build: function (ctx) {
-      ctx.kit.wing({ start: 47, entryW: 4, entryH: 4, nave: { lamp: 'bare', far: 20 } });   // (bare: a lamp in the middle of the nave would hang in the painted rings; far: let go inside the wing's own hall)
+      ctx.kit.wing({ start: 47, entryW: 4, entryH: 4, nave: { lamp: 'bare', far: 20 } });   // (bare: no lamp to see; far: let go inside the wing's own hall)
     }
   });
 })();

@@ -2,7 +2,7 @@
    Reveal it, Explain it). Owns mode ("walk", or "view" while an exhibit is open), open (the open
    exhibit, one of shows), its view, transitions (seq: runSeq(), fades(), once()), the fade, the
    fox's fade during a full-size view, and bubbleOpen. For an exhibit that shows something from beginning to end: holdBar() (the
-   bar's buttons off) and cut() (a change in the dark, for reduced motion). Entering (enterExhibit(): a pedestal's lean
+   bar's buttons off) and cut() (a change in the dark, for reduced motion). The camera going round by itself: startTour() (ctx.tour, EXHIBIT views way), stepTour(), endTour(); Skip: setSkip(). Entering (enterExhibit(): a pedestal's lean
    and its own space, buildSpace(); a full-size exhibit's glide), views (openView(), stepView(),
    viewPose(): orbit, split, glides, the camera hook; setCam(): a view's far lens, deep), leaving (leaveExhibit()), the view bar (fillViewBar();
    its rows: layoutBar(); its icons and shared buttons: controls.js) and the placard (term help), what E does now and its prompt (findTarget(), setPrompt(), act(): an exhibit's ring, a
@@ -205,7 +205,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     if (!s || !E.viewing || E.seq) return false;
     runSeq([fades(TIME.cut, 0, 1), once(function () {
       callHook(s, 'leave'); hideViewBar(); E.sampler.show(false);
-      E.told.delete(s.def.id); E.told.delete(s.def.id + ':guide');
+      E.told.delete(s.def.id); E.told.delete(s.def.id + ':guide'); E.told.delete(s.def.id + ':why');
       E.fresh = s.def.id; viewI = 0; E.glide = null;
       callHook(s, 'again');
       beginView();
@@ -230,7 +230,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     var vs = E.open.def.views;
     if (i < 0 || i >= vs.length) return;
     var v = vs[i];
-    if (!instant && !reducedMotion() && !v.split && !vs[viewI].split) E.glide = { from: copyPose(newPose(), pose), t: 0, dur: TIME.view };
+    var way = !instant && !reducedMotion() && v.way && E.viewing ? v.way(vs[viewI].id) : null;   // (registry.js, EXHIBIT views way)
+    if (!way && !instant && !reducedMotion() && !v.split && !vs[viewI].split) E.glide = { from: copyPose(newPose(), pose), t: 0, dur: TIME.view };
     else E.glide = null;
     viewI = i;
     if (v.orbit) {
@@ -247,9 +248,81 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     callHook(E.open, 'view', v.id);
     resetBar();
     if (!E.viewing) return;
+    if (way) startTour((way.stops || []).concat([{ view: v, secs: way.secs }]));
     stepView(0);
   }
+
+  /* A tour: the camera goes by itself, slowly, past a few places (ctx.tour; a view's way). Between two it follows one smooth
+     curve, its eye and its direction both, easing to a stand only where it's to stay (hold) and at the end. Skip, in place of the
+     controls, ends it. Under reduced motion it's a short fade to each place it stays at, and no more */
+  var skip = $('skipBtn'), skipTo = null;
+  // Skip in place of the controls, for whatever an exhibit shows by itself: fn is what it does (null: take it away)
+  function setSkip(fn) {
+    var was = skipTo, a = document.activeElement;
+    skipTo = fn || null; if (!!was === !!fn) return;
+    E.card.skip(!!fn); skip.hidden = !fn;
+    if (fn && (!a || a === document.body || $('viewBar').contains(a))) skip.focus({ preventScroll: true });
+    else if (!fn && a === skip) E.canvas.focus({ preventScroll: true });
+  }
+  skip.addEventListener('click', function () { if (skipTo && !E.seq) skipTo(); });
+  E.setSkip = setSkip;
+  var tour = null;   // { stops: [{ eye, dir, far, up, fov, secs, hold, on }], i (the one it's going to), t, done, cut }
+  function tourStop(o) {
+    var p = newPose();
+    if (o.view) viewPose(o.view, p);
+    else {
+      p.eye.fromArray(o.eye); p.look.fromArray(o.look); p.fov = o.fov || pose.fov;
+      if (E.open.kind !== 'full') p.up.set(0, 1, 0); else if (o.up) p.up.fromArray(o.up).normalize(); else if (E.open.roomUp) p.up.copy(E.open.roomUp); else upAt(p.eye, p.up);
+    }
+    return asStop(p, o);
+  }
+  function asStop(p, o) { var d = new V3().subVectors(p.look, p.eye), far = d.length() || 1; return { eye: p.eye, dir: d.divideScalar(far), far: far, up: p.up, fov: p.fov, secs: Math.max(0.01, o.secs || 1), hold: o.hold || 0, on: o.on || null }; }
+  function startTour(stops, done) {
+    if (!E.viewing || !E.open || !stops.length) return false;
+    E.glide = null;
+    var list = [asStop(copyPose(newPose(), pose), {})].concat(stops.map(tourStop));
+    if (reducedMotion()) list = list.filter(function (s, i) { return i === 0 || s.hold || i === list.length - 1; });
+    tour = { stops: list, i: 1, t: 0, done: done || null, cut: false };
+    setSkip(function () { endTour(); if (E.viewing && !E.seq) stepView(0); });
+    return true;
+  }
+  // (quiet: the exhibit is closing: nothing comes after it)
+  function endTour(quiet) {
+    if (!tour) return;
+    var done = tour.done;
+    tour = null; setSkip(null);
+    if (done && !quiet) done();
+  }
+  function mixStops(a, b, c, d, h, k) {   // from b to c in h seconds, a and d the ones before and after (none: it stands at that end)
+    var k2 = k * k, k3 = k2 * k, h00 = 2 * k3 - 3 * k2 + 1, h10 = k3 - 2 * k2 + k, h01 = 3 * k2 - 2 * k3, h11 = k3 - k2;
+    function at(x0, x1, v0, v1) { return h00 * x0 + h10 * h * v0 + h01 * x1 + h11 * h * v1; }
+    function vec(out, n) { ['x', 'y', 'z'].forEach(function (q) { out[q] = at(b[n][q], c[n][q], a ? (c[n][q] - a[n][q]) / (b.secs + h) : 0, d ? (d[n][q] - b[n][q]) / (h + d.secs) : 0); }); return out; }
+    vec(pose.eye, 'eye'); vec(_t, 'dir'); if (_t.lengthSq() < 1e-6) _t.copy(c.dir);
+    pose.look.copy(pose.eye).addScaledVector(_t.normalize(), b.far + (c.far - b.far) * k);
+    vec(pose.up, 'up'); if (pose.up.lengthSq() < 0.05) pose.up.copy(c.up); pose.up.normalize();
+    pose.fov = b.fov + (c.fov - b.fov) * h01; pose.deep = 0;
+  }
+  function stepTour(dt) {
+    var L = tour.stops, c = L[tour.i], arrived = false;
+    tour.t += dt;
+    if (reducedMotion() || tour.cut) {
+      if (!tour.cut) { if (E.cut(function () { if (tour) { mixStops(null, c, c, null, 1, 1); setCam(camera, pose); if (c.on) c.on(); } })) { tour.cut = true; tour.t = 0; } return; }
+      if (E.seq || tour.t < c.hold) { setCam(camera, pose); return; }
+      tour.cut = false; arrived = true;
+    } else {
+      var b = L[tour.i - 1], k = Math.min(1, tour.t / c.secs);
+      mixStops(tour.i > 1 && !b.hold ? L[tour.i - 2] : null, b, c, !c.hold && tour.i < L.length - 1 ? L[tour.i + 1] : null, c.secs, k);
+      setCam(camera, pose);
+      if (k >= 1 && !c.told) { c.told = true; if (c.on) c.on(); }
+      arrived = tour && tour.t >= c.secs + c.hold;
+    }
+    if (!arrived || !tour) return;
+    tour.t = 0; tour.i++;
+    if (tour.i >= L.length) endTour();
+  }
+  E.tour = startTour; E.touring = function () { return !!tour; };
   function stepView(dt) {
+    if (tour) { stepTour(dt); return; }
     var v = curView();
     if (v.split) {
       setCam(camera, viewPose(viewOf(v.split[0]), pose));
@@ -319,7 +392,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       rng: M.rng(SCENERY_SEED + 1000 + M.seedFor(s.def.id)), frame: M.frame(0), collide: function () {},
       solve: function (goal) { E.solvePuzzle(s, goal); }, isSolved: function (goal) { return goal ? E.solved.has(goal) : solvedHere(s); },
       kept: function () { return E.kept[s.def.id] || null; }, keep: function (v) { E.kept[s.def.id] = v; },
-      sampler: E.sampler, sound: E.ear, line: function (text, quiet) { E.card.line(text, quiet); }, rest: function (on) { E.card.rest(s, on); },
+      sampler: E.sampler, sound: E.ear, tour: function (stops, done) { return E.open === s && E.tour(stops, done); }, skip: function (fn) { if (E.open === s) setSkip(fn); }, leave: function () { return E.open === s && leaveExhibit(); }, line: function (text, quiet) { E.card.line(text, quiet); }, rest: function (on) { E.card.rest(s, on); },
       announce: function (text) { if (UI && UI.announce) UI.announce(text); },
       guided: function () { return E.told.has(s.def.id + ':guide'); }, guide: function (on, again) { E.card.guide(s.def.id, on, again); }, finish: function () { if (E.open === s) E.card.open('end'); }
     };
@@ -380,7 +453,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     btns.hidden = n < 2;
   }
   E.laterViews = laterViews;
-  function hideViewBar() { M.controls.close(false); holdBar(false); E.card.gone(); $('viewBar').hidden = true; }
+  function hideViewBar() { endTour(true); setSkip(null); M.controls.close(false); holdBar(false); E.card.gone(); $('viewBar').hidden = true; }
   // the views' buttons and the placard's, off while an exhibit shows something from beginning to end (ctx.holdBar)
   function holdBar(on) { [].concat(Array.prototype.slice.call($('viewBtns').children), $('explainBtn')).forEach(function (b) { b.disabled = !!on; }); }
   // a change of an open exhibit's picture in the dark, for reduced motion (ctx.cut); false if something else is going on
