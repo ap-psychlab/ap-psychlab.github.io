@@ -508,6 +508,7 @@
       guided: function () { return E.told.has(job.def.id + ':guide'); },
       guide: function (on, again) { E.card.guide(job.def.id, on, again); },
       finish: function () { if (E.open && E.open.def === job.def) E.card.open('end'); },
+      show: function (id) { return !!E.open && E.open.def === job.def && E.showView(id); },
       holdBar: function (on) { if (E.open && E.open.def === job.def) E.holdBar(on); },
       cut: function (fn) { return E.cut(fn); },
       sfx: function (name, n) { E.sfx(name, n); },

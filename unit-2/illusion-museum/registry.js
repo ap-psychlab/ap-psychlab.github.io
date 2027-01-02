@@ -550,6 +550,7 @@
  *               same terms as a view's. Only Skip is there meanwhile. Then, or at Skip, done() and the open view again, so let the last
  *               stop be that view's own place, or have done() leave. Turning right round takes a stop that looks to the side, half way. Under reduced motion it's a
  *               short fade to each stop with a hold. false if it can't begin
+ *   ctx.show(id)     while the exhibit is open: one of its views opens, as from its button (sctx's too). false if it's open already or a change is under way
  *   ctx.skip(fn)     an exhibit with a card (sctx's too): Skip in place of its controls while it shows something by itself, and what it does; null takes it away
  *   ctx.enter()      full size: opens the exhibit from wherever she stands, if she's walking (false if not); ctx.leave() (sctx's too) leaves it, as Back does
  *   ctx.rest(on)     an exhibit with a card: it shows something by itself: its controls are away and its keys and drags wait

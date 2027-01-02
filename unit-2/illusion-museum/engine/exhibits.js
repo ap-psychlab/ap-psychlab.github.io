@@ -252,6 +252,13 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     stepView(0);
   }
 
+  // one of the open exhibit's views, by its id, as its button opens it (one with no button too); false if it's open already or something else is going on
+  E.showView = function (id) {
+    var i = E.open && E.viewing && !E.seq ? E.open.def.views.findIndex(function (v) { return v.id === id; }) : -1;
+    if (i < 0 || i === viewI) return false;
+    openView(i); return true;
+  };
+
   /* A tour: the camera goes by itself, slowly, past a few places (ctx.tour; a view's way). Between two it follows one smooth
      curve, its eye and its direction both, easing to a stand only where it's to stay (hold) and at the end. Skip, in place of the
      controls, ends it. Under reduced motion it's a short fade to each place it stays at, and no more */
@@ -394,7 +401,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       kept: function () { return E.kept[s.def.id] || null; }, keep: function (v) { E.kept[s.def.id] = v; },
       sampler: E.sampler, sound: E.ear, tour: function (stops, done) { return E.open === s && E.tour(stops, done); }, skip: function (fn) { if (E.open === s) setSkip(fn); }, leave: function () { return E.open === s && leaveExhibit(); }, line: function (text, quiet) { E.card.line(text, quiet); }, rest: function (on) { E.card.rest(s, on); },
       announce: function (text) { if (UI && UI.announce) UI.announce(text); },
-      guided: function () { return E.told.has(s.def.id + ':guide'); }, guide: function (on, again) { E.card.guide(s.def.id, on, again); }, finish: function () { if (E.open === s) E.card.open('end'); }
+      guided: function () { return E.told.has(s.def.id + ':guide'); }, guide: function (on, again) { E.card.guide(s.def.id, on, again); }, finish: function () { if (E.open === s) E.card.open('end'); }, show: function (id) { return E.open === s && E.showView(id); }
     };
     sctx.kit = kit.builder(sctx);
     try {
