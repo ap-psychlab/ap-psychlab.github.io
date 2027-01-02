@@ -3,6 +3,11 @@
    - The sound (notes(), pair()): a note is six pure tones an octave apart, their loudness set by a fixed curve over pitch (curve():
      a raised cosine six octaves wide, nothing at its ends). The second note is the first moved half an octave (six steps, a
      tritone) under the same curve, so each of its tones is as far from the first note's tone above it as from the one below.
+   - The first time: its card, then Play. Four of the pairs (the ones from FROM on), each played once, after which it asks which way it went (ASK; guide.js); an answer goes on
+     to the next pair, which waits REST seconds. Then, by itself (stepShow(), SHOW), the two ways round the circle from the last pair's first note to its
+     second, drawn at one speed: six steps up and six steps down. That pair goes from the top of the circle to the foot. None of these answers goes on the
+     circle. Then the explanation, and its controls. With sound off there is nothing to ask: it goes straight to its controls,
+     and asks on another visit.
    - There are twelve pairs, one for each note to begin on, in a fixed order (ORDER) in which no pair begins next to, or
      straight across from, the one before it. Play plays the pair again as often as you like; Next pair rests a moment, then plays the next.
    - Up and Down (the up and down arrow keys too) answer once the pair has been heard, and change the answer after that. No answer is right or
@@ -15,7 +20,7 @@
      With sound off both move the same. Under reduced motion they change at once, with no glide.
    - Nothing sounds until Play or Next pair. player.js keeps the time.
    - The small model in the hall: the circle and its triangles on a post, one mesh.
-   Colours: --art-ear-* (style.css). Where to change what: the timing, NOTE, FADE, LEAD, REST; the sound, LOW, OCTAVES, LOUD and curve(); the
+   Colours: --art-ear-* (style.css). Where to change what: the timing, NOTE, FADE, LEAD, REST; the first time, FROM, TIMES, ASK, WAY and SHOW; the sound, LOW, OCTAVES, LOUD and curve(); the
    circle and the bars, RING and BARS; the words, words(). */
 (function () {
   'use strict';
@@ -28,6 +33,13 @@
   var ORDER = [2, 5, 10, 6, 3, 7, 0, 8, 11, 4, 1, 9];    // the note each pair begins on, in steps above C
   var RING = { r: 2, up: 2.62, down: 1.36, size: 0.2 };   // the circle of names; where an up and a down stand; half a triangle's width
   var BARS = { x: 40, tall: 0.8, thick: 0.17, long: 1.75, gap: 0.62 };   // where they stand in the space, metres an octave, a bar's thickness, the longest bar, half the gap between the two notes
+  var FROM = 3, TIMES = 4, UP = 'Up', DOWN = 'Down', ASK = { name: 'What you heard', ask: 'Up or down?', choices: [UP, DOWN] };   // where in ORDER the first visit's pairs begin, and how many there are; the question after each (guide.js)
+  var WAY = { r: 2.5, thick: 0.07, gap: 7, head: 0.17, n: 120, word: 0.3, at: 0.98 };   // the two ways round: their radius and width; degrees left free at either end; an arrowhead's size; the pieces of each; the size of the words, and how far from the middle they stand
+  var SHOW = { wait: 0.8, draw: 3, rest: 2.4 };          // seconds: before the two ways are drawn, while they are, and after
+  var LOWER = { hear: 0.7, inside: 0.9 }, BACK = 1.12;   // on an upright screen: how much lower each view stands, clear of the line at the top, and how much farther off the circle is
+  // what starts it, and the line over the two ways
+  var FIRST = { name: 'Listen first', ask: 'Press Play to hear the first pair.', button: 'Play' };
+  var EVEN = 'Both ways are equally far.';
 
   function curve(p) { return p <= 0 || p >= OCTAVES ? 0 : 0.5 - 0.5 * Math.cos(2 * Math.PI * p / OCTAVES); }
   function turn(x) { return x - Math.floor(x); }
@@ -57,16 +69,15 @@
     slot: { nook: 216 },
     terms: ['pitch', 'pitch-perception'],
     ced: ['1.6.C.1', '1.6.C.2'],
-    placard: {
-      saw: 'You heard two notes go up, or go down, and it may have seemed obvious. Someone next to you may have heard the very same notes go the other way. And after a few pairs you may have found that some went up for you and others went down.',
-      why: 'Each note is really several tones played at once, an octave apart (an octave is the distance from one C to the next), with the middle ones loudest. So you can tell which note it is, a C or an F sharp, but not how high it is. It’s a C from no octave in particular.\n\nPitch is how high or low a sound seems, and your brain judges it by comparing. It takes the shortest way from one note to the next. But these two are exactly half an octave apart, which musicians call a tritone. It’s like going from 12 to 6 on a clock: just as far either way. There’s no right answer, so your brain has to settle it some other way.\n\nThe psychologist Diana Deutsch described this in 1986. She found that a person tends to hear the notes from one half of the circle as higher and those from the other half as lower, but it isn’t the same half for everyone. In one of her studies, people from California and people from the south of England tended to give opposite answers. The answers seem to be linked to the pitch of the speech you grew up hearing, though not every study has found that.',
-      tryThis: 'With a class, press Play, then ask for a show of hands: who heard it go up, and who heard it go down? By yourself, answer Up or Down, press Next pair, and go on through all twelve. Then look at the circle: many people find their ups together on one side and their downs on the other. In Look inside you can see that both ways are equally far. Your answers are forgotten when you leave.'
+    card: {
+      start: { text: 'You’ll hear two notes. Do they go up or down?' },
+      why: 'There’s no right answer. The two notes are exactly half an octave apart, like going from 12 to 6 on a clock: just as far either way. Each is several tones at once, so nothing says which is higher. Your brain settles the **pitch** its own way.',
+      more: 'Someone beside you may hear the same pair go the other way. The psychologist Diana Deutsch described this in 1986. In one of her studies, people from California and people from the south of England tended to give opposite answers. It may be linked to the pitch of the speech you grew up hearing, though not every study has found that.',
+      then: { title: 'Go round the circle', text: 'Answer for all twelve pairs, then look at the circle. With a class, ask for a show of hands.' }
     },
-    hint: { keys: 'Space plays the pair. The up and down arrow keys answer.' },
     views: [
-      { id: 'hear', label: 'Hear it', eye: [0, 0.2, 26], look: [0, 0.2, 0], fov: 15, hfov: 16 },
-      { id: 'inside', label: 'Look inside', eye: [BARS.x, -0.05, 26], look: [BARS.x, -0.05, 0], fov: 16.2, hfov: 15.5 },
-      { id: 'both', label: 'Side by side', split: ['hear', 'inside'] }
+      { id: 'hear', label: 'Hear it', eye: [0, 0.4, 26], look: [0, 0.4, 0], fov: 16.8, hfov: 16 },
+      { id: 'inside', label: 'Look inside', later: true, eye: [BARS.x, 0.1, 26], look: [BARS.x, 0.1, 0], fov: 16.8, hfov: 15.5 }
     ],
 
     // the small model: the circle on a post, ups round one half of it and downs round the other
@@ -91,7 +102,8 @@
       function soft(k) { return 1 - Math.pow(1 - k, 3); }
 
       /* ---------- What is played, and what was answered ---------- */
-      var i = 0, lead = LEAD, heard = false, ans = {}, ui = {};   // the pair's place in ORDER; seconds before its first note; whether it has been heard; the answers: { note it begins on: 1 up, -1 down }
+      var i = 0, lead = LEAD, heard = false, ans = {}, ui = {}, view = 'hear', last = '';   // the pair's place in ORDER; seconds before its first note; whether it has been heard; the answers: { note it begins on: 1 up, -1 down }; last: the line at the top
+      var stage = '', showing = 0, gone = 0, ways = 0, say = '';   // stage: where the first time is: ready, play, ask, show ('': over, or done before); showing: seconds since the last answer; gone: how far round the two ways are drawn; ways: how far in they are; say: what a question says, kept for when it's asked
       function first() { return ORDER[i]; }
       var P = M.player(sctx.sound, {
         play: function (way, from, to, when) { if (lead >= from && lead < to) pair(way.ac, way.out, when(lead), first()); },
@@ -99,9 +111,40 @@
       });
       function play() { if (P.on) P.stop(); else sctx.sound.ask(function () { lead = LEAD; P.start(); }); }
       function next() { sctx.sound.ask(function () { P.stop(); i = (i + 1) % 12; heard = false; lead = REST; P.start(); }); }
-      function answer(way) { if (!heard) return; ans[first()] = way; read(); }
+      function answer(way) { if (!heard || stage) return; ans[first()] = way; read(); }
       function count(way) { return ORDER.filter(function (n) { return ans[n] === way; }).length; }
       function sounding() { var t = P.on ? P.t - lead : -1; return t >= 0 && t < NOTE ? 1 : t >= NOTE && t < 2 * NOTE ? 2 : 0; }
+
+      /* ---------- The first time ---------- */
+      var guide = M.guide({
+        first: { name: FIRST.name, ask: FIRST.ask, button: FIRST.button, go: go },
+        steps: ORDER.slice(0, TIMES).map(function (n, k) { return { name: ASK.name, ask: ASK.ask, choices: ASK.choices, enter: function () { if (k) run(k, REST); } }; }),
+        done: function () { stage = 'show'; showing = gone = 0; sctx.rest(true); read(); },
+        say: function (text) { say = text; if (stage === 'ask') sctx.announce(text); }   // (after the first, each is said once its pair is over)
+      });
+      function go() {
+        if (stage !== 'ready') return;
+        sctx.sound.ask(function () {
+          if (stage !== 'ready') return;
+          if (sctx.sound.on()) run(0, LEAD); else { lead = LEAD; free(true); P.start(); }
+        });
+      }
+      function run(k, rest) { stage = 'play'; i = FROM + k; lead = rest; heard = false; sctx.rest(true); P.start(); }
+      // on to its controls; again: nothing was asked, so it asks on the next visit
+      function free(again) { stage = ''; i = 0; heard = false; ui.guide.hidden = true; ui.free.hidden = false; sctx.rest(false); sctx.guide(false, again); read(); }
+      function stepShow(dt) {
+        if (stage === 'play') {
+          if (!sctx.sound.on()) { P.stop(); free(true); lead = LEAD; P.start(); return; }
+          if (P.on) return;
+          var a = document.activeElement; stage = 'ask'; sctx.rest(false);
+          if (i === FROM) { guide.next(); return; }
+          sctx.announce(say);
+          if (!a || a === document.body || guide.el.contains(a)) guide.el.querySelector('.guide-pane.on button').focus({ preventScroll: true });
+        } else if (stage === 'show') {
+          showing += dt; gone = Math.max(0, Math.min(1, (showing - SHOW.wait) / SHOW.draw)); if (sctx.reduced() && gone) gone = 1;
+          if (showing >= SHOW.wait + SHOW.draw + SHOW.rest) { free(false); sctx.finish(); }
+        }
+      }
 
       /* ---------- Hear it: the ball, and the circle of answers ---------- */
       function at(n, r) { var a = n / 12 * Math.PI * 2; return [r * Math.sin(a), r * Math.cos(a)]; }
@@ -132,6 +175,18 @@
         return { way: way, r: way > 0 ? RING.up : RING.down, go: new Float32Array(12), size: new Float32Array(12), mesh: many(wedge(way), flat({ color: way > 0 ? pal.earUp : pal.earDown, side: THREE.DoubleSide }), 12, way > 0 ? 'tritone-ups' : 'tritone-downs') };
       });
       var lit = new Float32Array(12);
+      // the two ways round, from the last of the first visit's pairs: up clockwise, down the other way; an arrowhead at the end of each, and what it is in words
+      var LAST = ORDER[FROM + TIMES - 1], round = new THREE.Group(); round.visible = false; sc.add(round);
+      var routes = [1, -1].map(function (way) {
+        var a0 = Math.PI / 2 - LAST * Math.PI / 6 - way * WAY.gap * Math.PI / 180, long = -way * (180 - 2 * WAY.gap) * Math.PI / 180, color = way > 0 ? pal.earUp : pal.earDown, s = new THREE.Shape(), h = WAY.head;
+        s.moveTo(-h, -h); s.lineTo(h, -h); s.lineTo(0, h); s.closePath();
+        var o = { way: way, arc: mesh(new THREE.RingGeometry(WAY.r - WAY.thick / 2, WAY.r + WAY.thick / 2, WAY.n, 1, a0, long), flat({ color: color, side: THREE.DoubleSide, transparent: true }), 'tritone-way', round), head: mesh(new THREE.ShapeGeometry(s), flat({ color: color, transparent: true }), 'tritone-head', round) };
+        o.at = function (k) { var a = a0 + long * k; o.arc.geometry.setDrawRange(0, 6 * Math.round(WAY.n * k)); o.head.visible = o.arc.visible = k > 0; o.head.position.set(WAY.r * Math.cos(a), WAY.r * Math.sin(a), 0.1); o.head.rotation.z = a + (way > 0 ? Math.PI : 0); };
+        var t = print(512, 320, function (g) { g.font = '700 ' + WAY.word * 400 + 'px Lato, Arial, sans-serif'; g.fillText('6 steps', 256, 96); g.fillText(way > 0 ? 'up' : 'down', 256, 226); });
+        o.word = mesh(new THREE.PlaneGeometry(1.28, 0.8), flat({ color: color, map: t.map, transparent: true, depthWrite: false }), 'tritone-steps', round);
+        var b = a0 + long / 2; o.word.position.set(WAY.at * Math.cos(b), WAY.at * Math.sin(b), 0.05);
+        return o;
+      });
 
       /* ---------- Look inside: the tones of both notes ---------- */
       var B = BARS, inside = new THREE.Group(); inside.position.x = B.x; sc.add(inside);
@@ -156,6 +211,9 @@
         var swell = !s ? 0 : still ? (u < NOTE - 0.08 ? 1 : 0) : Math.min(1, soft(Math.min(1, u / 0.12)), soft(Math.min(1, (NOTE - u) / 0.16)));
         ball.scale.setScalar(1 + 0.25 * swell);
         wave.visible = swell > 0; k = still ? 0.6 : u / NOTE; wave.scale.setScalar(0.42 + 0.5 * soft(k)); wave.material.opacity = still ? 0.5 : 0.8 * (1 - k) * swell;
+        // the two ways round
+        ways = toward(ways, stage === 'show' ? 1 : 0, dt, 0.4); round.visible = ways > 0;
+        if (ways) routes.forEach(function (o) { o.at(gone); [o.arc, o.head].forEach(function (m) { m.material.opacity = ways; }); o.word.material.opacity = ways * Math.max(0, Math.min(1, gone * 3 - 2)); });
         // the answers, from the ball out to their places
         marks.forEach(function (m) {
           for (j = 0; j < 12; j++) {
@@ -167,7 +225,7 @@
           m.mesh.instanceMatrix.needsUpdate = true;
         });
         var tint = names.geometry.attributes.color;
-        for (j = 0; j < 12; j++) { lit[j] = toward(lit[j], ans[j] ? 1 : 0, dt, 0.6); col.copy(pal.gallery).lerp(pal.earMark, 0.62 + 0.38 * lit[j]); for (k = 0; k < 6; k++) tint.setXYZ(j * 6 + k, col.r, col.g, col.b); }
+        for (j = 0; j < 12; j++) { k = (j - LAST + 12) % 12; lit[j] = toward(lit[j], ans[j] || stage === 'show' && Math.min(k, 12 - k) <= 6 * gone + 1e-6 ? 1 : 0, dt, stage ? 0.2 : 0.6); col.copy(pal.gallery).lerp(pal.earMark, 0.62 + 0.38 * lit[j]); for (k = 0; k < 6; k++) tint.setXYZ(j * 6 + k, col.r, col.g, col.b); }
         tint.needsUpdate = true;
         // the bars: where this pair's tones are
         if (tagged !== first()) { if (tagged >= 0) { from = now; slid = 0; } tagged = first(); tags.forEach(function (x) { x.again(); }); }
@@ -192,20 +250,19 @@
 
       /* ---------- The line, and the buttons ---------- */
       function list(way) { return Object.keys(ans).filter(function (n) { return ans[n] === way; }).map(function (n) { return said(+n); }).join(', ') || 'none'; }
-      // what the line says, and what follows it for those who hear it and don't see the circle
-      function words() {
-        var a = heard && ans[first()], u = count(1), d = count(-1), way = a > 0 ? 'up' : 'down';
-        if (P.on && !(a && P.t > lead + NOTE)) return ['Pair ' + (i + 1) + ' of 12. Listen.'];
-        if (!heard) return ['Press Play. Do the two notes go up or down?'];
-        if (!a) return ['Did it go up or down?'];
-        if (u + d === 12) return ['All 12 pairs: ' + u + ' up, ' + d + ' down. Are the ups together on the circle?', ' It went up from: ' + list(1) + '. It went down from: ' + list(-1) + '.'];
-        return ['You heard it go ' + way + '. Really it’s neither: up and down are equally far. So far: ' + u + ' up, ' + d + ' down.', ' This pair began on ' + said(first()) + '.'];
+      function words() { return stage === 'show' ? EVEN : stage ? '' : view === 'inside' ? 'Bars: the tones of each note. Lines: just as far up as down.' : P.silent(); }
+      // what has been answered, for those who hear it and don't see the circle
+      function told() {
+        var a = heard && ans[first()], u = count(1), d = count(-1);
+        if (stage || !a || P.on && P.t <= lead + NOTE) return '';
+        if (u + d === 12) return 'All 12 pairs: ' + u + ' up, ' + d + ' down. It went up from: ' + list(1) + '. It went down from: ' + list(-1) + '.';
+        return 'Pair ' + (i + 1) + ' of 12. You heard it go ' + (a > 0 ? 'up' : 'down') + '. So far: ' + u + ' up, ' + d + ' down. This pair began on ' + said(first()) + '.';
       }
       function read() {
-        if (!ui.read) return;
-        var w = words(), a = ans[first()] || 0;
-        if (ui.say.textContent !== w[0]) ui.say.textContent = w[0];
-        if (ui.more.textContent !== (w[1] || '')) ui.more.textContent = w[1] || '';
+        if (!ui.free) return;
+        var t = words(), w = told(), a = ans[first()] || 0;
+        if (t !== last) { last = t; sctx.line(t); }
+        if (ui.told.textContent !== w) ui.told.textContent = w;
         ui.up.disabled = ui.down.disabled = !heard;
         ui.up.setAttribute('aria-pressed', a > 0 ? 'true' : 'false'); ui.down.setAttribute('aria-pressed', a < 0 ? 'true' : 'false');
       }
@@ -218,26 +275,34 @@
           P.step(dt);
           if (P.on && !heard && P.t >= lead + NOTE + 0.1) { heard = true; read(); }
           if (P.on && P.t >= lead + 2 * NOTE + TAIL) P.stop();
+          if (stage) stepShow(dt);
           draw(dt);
         },
+        view: function (id) { view = id; read(); },
+        camera: function (id, out) { if (out.aspect < 0.9) { var d = LOWER[id]; out.eye.y += d; out.look.y += d; if (id === 'hear') out.eye.z *= BACK; } },
         controls: function (el) {
-          P.controls(el, play);
-          var pick = span('segmented', el); pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'What you heard');
-          pick.appendChild(ui.up = button('Up', '', function () { answer(1); })); pick.appendChild(ui.down = button('Down', '', function () { answer(-1); }));
-          el.appendChild(button('Next pair', 'btn alt', next));
-          ui.read = span('view-read', el); ui.read.setAttribute('role', 'status'); ui.say = span('', ui.read); ui.more = span('sr-only', ui.read);
-          P.offLine(el);
+          ui.free = document.createElement('div'); ui.free.className = 'view-free heard'; ui.guide = guide.el;
+          P.controls(ui.free, play);
+          var pick = span('segmented', ui.free); pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'What you heard');
+          pick.appendChild(ui.up = button(UP, '', function () { answer(1); })); pick.appendChild(ui.down = button(DOWN, '', function () { answer(-1); }));
+          ui.free.appendChild(button('Next pair', 'btn alt', next)).style.minWidth = '0';   // (on a phone it shares its row with Play and the stand's two buttons)
+          ui.told = span('sr-only', ui.free); ui.told.setAttribute('role', 'status');
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          last = '';
+          var fresh = !sctx.guided();
+          ui.guide.hidden = !fresh; ui.free.hidden = fresh;
+          if (fresh) { stage = 'ready'; sctx.guide(true); guide.start(); }
           read();
         },
         key: function (code) {
-          if (code === 'Space') { play(); return true; }
+          if (code === 'Space') { if (stage) go(); else play(); return true; }
           if (code === 'ArrowUp' || code === 'ArrowDown') { answer(code === 'ArrowUp' ? 1 : -1); return true; }
           return false;
         },
-        leave: function () { P.gone(); ui = {}; i = 0; heard = false; ans = {}; lead = LEAD; now = from = first(); slid = 1; tagged = -1; draw(9); },
+        leave: function () { P.gone(); ui = {}; stage = last = say = ''; view = 'hear'; showing = gone = ways = 0; i = 0; heard = false; ans = {}; lead = LEAD; now = from = first(); slid = 1; tagged = -1; draw(9); },
         // for scripted checks: its state, what a note is made of, and the sound itself on any audio context
         notes: notes, voice: voice, pair: pair,
-        debug: function () { return { on: P.on, t: P.t, lead: lead, pair: i, first: first(), heard: heard, answers: ORDER.map(function (n) { return ans[n] || 0; }), sounding: sounding(), swell: ball.scale.x, bars: now, ORDER: ORDER, NOTE: NOTE, REST: REST, LEAD: LEAD, TAIL: TAIL, RING: RING, BARS: BARS }; }
+        debug: function () { return { on: P.on, t: P.t, lead: lead, pair: i, first: first(), heard: heard, answers: ORDER.map(function (n) { return ans[n] || 0; }), sounding: sounding(), swell: ball.scale.x, bars: now, stage: stage, gone: gone, FROM: FROM, SHOW: SHOW, WAY: WAY, ORDER: ORDER, NOTE: NOTE, REST: REST, LEAD: LEAD, TAIL: TAIL, RING: RING, BARS: BARS }; }
       };
     }
   });

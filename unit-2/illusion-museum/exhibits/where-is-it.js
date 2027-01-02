@@ -6,6 +6,10 @@
      wherever it is. Clues: both, time only (equally loud in both ears) or loudness only (at the same moment).
      A place behind has the differences of the one it mirrors in front. Places are degrees from straight ahead, + to the right.
    - SOUNDS: a double knock (many pitches at once), a low tone and a high tone. The tones come in and go out slowly, so that nothing but the wave itself says when.
+   - The first time: its card, then Play. The knock comes TIMES times from ASIDE, on the right, and it asks where that was (ASK; guide.js), with nothing in the
+     picture but the head. Then, by itself and with no sound (SHOW, stepShow()), the ball is there and the beads go to both ears, slower than they
+     usually do. Anyone who answered Left is told that the headphones may be on backward. Then the explanation, and its
+     controls. With sound off there is nothing to ask: it goes straight to its controls, and asks on another visit.
    - Three ways: Circle (once round you every TURN seconds, clockwise from above), Stay (it stays put; drag it, or ← →) and Guess: three times from a hidden
      place in front (ORDER, the same order every visit), then you point, and Answer shows where it was. Nothing is saved.
    - Check sides plays two knocks in the left ear alone, then two in the right.
@@ -13,10 +17,10 @@
      to each ear, over the head's curve to the one it hides; each is as big as the sound is loud there. They land as
      the sound is heard, the later one late by the true gap times SLOW. Look inside: the wave at each ear, over 4.4 ms, with a line where the same part of it reaches each and the time
      between them shaded. Before an answer neither view shows anything of the place. Under reduced motion the ball steps from place to place, and the beads don't travel: the ears light up.
-   - Nothing sounds until Play or Check sides. player.js keeps the time. All of it can be done by ear and keyboard: the line says each place in words.
+   - Nothing sounds until Play or Check sides. player.js keeps the time. All of it can be done by ear and keyboard: a screen reader hears each place in words.
    - The small model in the hall: a head with headphones and a ball beside it, one mesh.
-   Colours: --art-ear-* (style.css): the left ear is --art-ear-step's blue everywhere, the right --art-ear-one's orange. Where to change what: the timing, GAP, TURN, REST; the sounds, SOUNDS; the differences,
-   HEAD and shade(); the drawing, MAP and WAVE; the words, words() and place(). */
+   Colours: --art-ear-* (style.css): the left ear is --art-ear-step's blue everywhere, the right --art-ear-one's orange. Where to change what: the timing, GAP, TURN, REST; the first time, ASIDE, ASK and SHOW; the sounds, SOUNDS; the differences,
+   HEAD and shade(); the drawing, MAP and WAVE; the words, words(), aloud() and place(). */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -32,10 +36,16 @@
     { id: 'low', name: 'Low tone', loud: 0.24, long: 0.3, tones: [[350, 1], [700, 0.2]], ease: 0.05 },
     { id: 'high', name: 'High tone', loud: 0.075, long: 0.3, tones: [[4200, 1]], ease: 0.05 }
   ];
-  var CLUES = [{ id: 'both', name: 'Both' }, { id: 'time', name: 'Time only' }, { id: 'loud', name: 'Loudness only' }];
+  var CLUES = [{ id: 'both', name: 'Both' }, { id: 'time', name: 'Time only', short: 'time' }, { id: 'loud', name: 'Loudness only', short: 'loudness' }];
   var CHECK = [[0.35, -1], [0.85, -1], [1.75, 1], [2.25, 1]], CHECKED = 2.75;   // when its knocks come, and in which ear; when it's over (s)
   var MAP = { r: 2.25, head: 0.86, ball: 0.24, bead: 0.12, way: 0.32 };   // the ring's radius, the head's; the ball's and a bead's size; seconds a bead takes to the nearer ear
   var WAVE = { x: 40, w: 6, from: -0.0011, to: 0.0033, y: 1.12, tall: 0.62, n: 420, thick: 0.05 };   // where it stands; its width and the time it shows (s); each ear's line above and below the middle; the height of a wave; the points of a line
+  var ASIDE = 75, SHOW = { first: 2.4, gap: 2.1, times: 3, rest: 1.6, tell: 4, slow: 3 };   // the first visit's sound, degrees to the right; seconds: before it reaches the nearer ear in the picture, from one to the next, how many times, after the last, and for the line about the headphones; how many times slower than usual the beads go
+  var LOWER = { hear: 1.05, inside: 1.1 }, BACK = 1.2;    // on an upright screen: how much lower each view stands, clear of the line at the top, and how much farther off
+  // what starts it, the question (guide.js), and the lines over what follows
+  var FIRST = { name: 'Listen first', ask: 'Headphones on? Press Play.', button: 'Play' };
+  var ASK = { name: 'Quick question', ask: 'Where was the sound?', choices: ['Left', 'In the middle', 'Right'] };
+  var SOONER = 'It reaches one ear a little sooner, and it’s louder there.', BACKWARD = 'You may have your headphones on backward.', THERE = 'The sound was on your right. ';   // (THERE: to a screen reader)
 
   function wrap(d) { return ((d + 180) % 360 + 360) % 360 - 180; }
   function side(d) { return Math.asin(Math.sin(d * Math.PI / 180)); }   // how far to the side, in radians, + right: behind counts as its mirror in front
@@ -80,22 +90,21 @@
     id: 'where-is-it',
     title: 'Where is it?',
     fox: 'A sound can be on your left with nothing there at all. You’ll want headphones.',
-    listen: 'You need headphones. A sound moves round you, then you guess where one comes from.',
+    listen: 'You need headphones. Say where a sound comes from, then move it round you.',
     room: 'auditory',
     kind: 'pedestal',
     slot: { nook: 144 },
     terms: ['sound-localization'],
     ced: ['1.6.C.3'],
-    placard: {
-      saw: 'A sound seemed to come from one side, or to travel round you, though the headphones never moved. Only two things changed: when the sound reached each ear, and how loud it was there.',
-      why: 'A sound on your right reaches your right ear first. The left ear hears it later, by two thirds of a thousandth of a second at most. It’s also quieter there, because your head is in the way. Your brain compares the two ears and turns those tiny differences into a place. That’s sound localization.\n\nThe two clues suit different sounds. Low sounds have long waves that bend round your head, so they’re nearly as loud in both ears, and your brain goes mostly by time. Your head blocks high sounds, so there it goes mostly by loudness. A high sound’s waves come so fast that your brain can’t match up the same one in each ear. Most everyday sounds, like a knock, have both.\n\nA place in front and its mirror behind you make the same two differences, so here they can sound alike. The sound may even seem to be inside your head. With real sounds, the folds of your outer ears and small turns of your head settle it.',
-      tryThis: 'Put headphones on and press Check sides first. Speakers won’t do, because each ear hears both of them. Choose Circle and close your eyes. Now take the clues apart. With Low tone, Time only still moves it, but Loudness only hardly does. With High tone it’s mostly the other way round. Then choose Guess and point to where each sound was. In Look inside you can see the time between the ears, and why it’s no help for the high tone: too many waves fit in the gap. Your guesses are forgotten when you leave.'
+    card: {
+      start: { text: 'Put on headphones. Where does the sound come from?' },
+      why: 'The sound played in both ears the whole time. A sound on your right reaches your right ear a little sooner, by less than a thousandth of a second, and it’s louder there. Your brain turns those two tiny differences into a place. That’s **sound localization**.',
+      more: 'The two clues suit different sounds. Low sounds bend round your head, so your brain goes mostly by time. Your head blocks high sounds, so there it goes mostly by loudness. In front of you and behind you the differences are the same, so those are easy to mix up.',
+      then: { title: 'Take the clues apart', text: 'Open Clues and compare Time only with Loudness only, first for the low tone, then for the high one. Guess hides the sound so that you can point to it.' }
     },
-    hint: { keys: 'Space plays and pauses. The left and right arrow keys move the sound in Stay, and your pointer in Guess, where Enter answers.' },
     views: [
-      { id: 'hear', label: 'Hear it', eye: [0, 0, 26], look: [0, 0, 0], fov: 17.4, hfov: 19.2 },
-      { id: 'inside', label: 'Look inside', eye: [WAVE.x, 0.08, 26], look: [WAVE.x, 0.08, 0], fov: 15.6, hfov: 17.4 },
-      { id: 'both', label: 'Side by side', split: ['hear', 'inside'] }
+      { id: 'hear', label: 'Hear it', eye: [0, 0.35, 26], look: [0, 0.35, 0], fov: 18.6, hfov: 19.2 },
+      { id: 'inside', label: 'Look inside', later: true, eye: [WAVE.x, 0.08, 26], look: [WAVE.x, 0.08, 0], fov: 15.6, hfov: 17.4 }
     ],
 
     // the small model: a head with headphones on, and a ball beside it
@@ -132,41 +141,71 @@
 
       /* ---------- What is played, where it is, and the guesses ---------- */
       var how = 'circle', clue = 0, snd = 0, from0 = 0, still = 45, checking = false, begun = false;   // Circle, Stay or Guess; the choices (CLUES, SOUNDS); where a circle began; where it stays
-      var g = 0, aim = 0, heard = false, told = false, tries = [], lead = LEAD, ui = {}, sent = [];   // the guess: its place in ORDER, where you point, whether it's been heard and answered; [degrees off, …]
+      var g = 0, aim = 0, heard = false, told = false, tries = [], lead = LEAD, ui = {}, sent = [], checked = false, view = 'hear', last = '';   // the guess: its place in ORDER, where you point, whether it's been heard and answered; [degrees off, …]; checked: the words about Check sides stand; last: the line at the top
+      var stage = '', showing = 0, left = false;   // stage: where the first time is: ready, listen, ask, show ('': over, or done before); showing: seconds since the answer; left: it was Left
       function angle(t) { return how === 'circle' ? from0 + 360 * (t - lead) / TURN : how === 'stay' ? still : ORDER[g]; }
-      function hidden() { return how === 'guess' && !told; }
+      function hidden() { return stage ? stage !== 'show' : how === 'guess' && !told; }
       function when_(n) { return lead + n * GAP; }
       var P = M.player(sctx.sound, {
         play: function (way, from, to, when) {
           function out(t, buf) { var s = way.ac.createBufferSource(); s.buffer = buf; s.connect(way.out); s.start(when(t)); }
           if (checking) { CHECK.forEach(function (c) { if (c[0] >= from && c[0] < to) out(c[0], sample(way.ac, SOUNDS[0], 0, 'both', c[1])); }); return; }
           for (var n = Math.max(0, Math.ceil((from - lead) / GAP - 1e-9)); when_(n) < to; n++) {
-            if (how === 'guess' && n >= TIMES) return;
+            if ((how === 'guess' || stage) && n >= TIMES) return;
             var d = angle(when_(n)); sent.push([when_(n), d]); if (sent.length > 40) sent.shift();
             out(when_(n), sample(way.ac, SOUNDS[snd], d, CLUES[clue].id));
           }
         },
         change: function () { read(); }
       });
-      function go(rest) { checking = false; begun = true; lead = rest || LEAD; P.start(); }
+      function go(rest) { checking = checked = false; begun = true; lead = rest || LEAD; P.start(); }
       function halt() { if (P.on && how === 'circle' && !checking) from0 = Math.round(wrap(angle(Math.max(lead, P.t))) / STEP) * STEP; P.stop(); }
       function play() { if (P.on && !checking) halt(); else { P.stop(); sctx.sound.ask(function () { go(); }); } }
-      function check() { halt(); sctx.sound.ask(function () { checking = true; begun = true; P.start(); read(); }); }
+      function check() { halt(); sctx.sound.ask(function () { checking = checked = begun = true; P.start(); read(); }); }
       function pick(h) {
         if (h === how) return;
-        var was = P.on && !checking && h !== 'guess', d = where(); P.stop(); checking = false;
+        var was = P.on && !checking && h !== 'guess', d = where(); P.stop(); checking = checked = false;
         if (h === 'circle') from0 = Math.round(d / STEP) * STEP; else if (h === 'stay') still = Math.round(d / STEP) * STEP;
         if (how === 'guess' && hidden()) { from0 = h === 'circle' ? 0 : from0; still = h === 'stay' ? 45 : still; }
         how = h; if (h === 'guess') { heard = told = false; aim = 0; }
         if (was) go(); read();
       }
       function where() { return wrap(how === 'circle' && !(P.on && !checking) ? from0 : angle(P.on ? Math.max(lead, P.t) : lead)); }
-      function move(d) { d = wrap(d); if (how === 'stay') still = d; else if (how === 'guess' && !told) aim = Math.max(-90, Math.min(90, d)); else return; read(); }
+      function move(d) { if (stage) return; checked = false; d = wrap(d); if (how === 'stay') still = d; else if (how === 'guess' && !told) aim = Math.max(-90, Math.min(90, d)); else return; read(); }
       function answer() {
         if (how !== 'guess') return;
         if (told) { sctx.sound.ask(function () { P.stop(); g = (g + 1) % ORDER.length; heard = told = false; aim = 0; go(REST); }); return; }
         if (!heard) return;
         halt(); told = true; tries.push(Math.abs(aim - ORDER[g])); read();
+      }
+
+      /* ---------- The first time ---------- */
+      var guide = M.guide({
+        first: { name: FIRST.name, ask: FIRST.ask, button: FIRST.button, go: first },
+        steps: [{ name: ASK.name, ask: ASK.ask, choices: ASK.choices, enter: function () {} }],
+        done: function (answers) { stage = 'show'; showing = 0; left = answers[0] === 'Left'; sctx.rest(true); read(); },
+        say: sctx.announce
+      });
+      function first() {
+        if (stage !== 'ready') return;
+        sctx.sound.ask(function () {
+          if (stage !== 'ready') return;
+          if (sctx.sound.on()) { stage = 'listen'; sctx.rest(true); go(); } else { free(true); go(); }
+        });
+      }
+      function begin() { stage = 'ready'; how = 'stay'; still = ASIDE; snd = clue = 0; }
+      // on to its controls; again: nothing was asked, so it asks on the next visit
+      function free(again) { stage = ''; how = 'circle'; still = 45; left = begun = false; ui.guide.hidden = true; ui.free.hidden = false; sctx.rest(false); sctx.guide(false, again); read(); }
+      function stepShow(dt) {
+        if (stage === 'listen') {
+          if (!sctx.sound.on()) { P.stop(); free(true); go(); return; }
+          if (P.t >= when_(TIMES - 1) + 0.6) { stage = 'ask'; P.stop(); sctx.rest(false); guide.next(); }
+        } else if (stage === 'show') {
+          showing += dt;
+          var end = SHOW.first + (SHOW.times - 1) * SHOW.gap + SHOW.rest;
+          if (left && showing >= end) read();
+          if (showing >= end + (left ? SHOW.tell : 0)) { free(false); sctx.finish(); }
+        }
       }
 
       /* ---------- Hear it: the head from above ---------- */
@@ -186,8 +225,8 @@
         var r = 0.11, hw = 0.13, hh = 0.36, p = new THREE.Shape(); p.moveTo(-hw + r, -hh); p.lineTo(hw - r, -hh); p.quadraticCurveTo(hw, -hh, hw, -hh + r); p.lineTo(hw, hh - r); p.quadraticCurveTo(hw, hh, hw - r, hh); p.lineTo(-hw + r, hh); p.quadraticCurveTo(-hw, hh, -hw, hh - r); p.lineTo(-hw, -hh + r); p.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
         var m = mesh(new THREE.ShapeGeometry(p, 8), flat({ color: s < 0 ? L : R }), s < 0 ? 'where-left' : 'where-right'); m.position.set(s * (Q.head + 0.05), 0, 0.3); return m;
       });
-      print('Left ear', 0.26, L, -Q.head - 0.12, -1.42, 0); print('Right ear', 0.26, R, Q.head + 0.12, -1.42, 0);
-      print('In front', 0.26, dim, 0, Q.r + 0.39, 0); var back = print('Behind', 0.26, dim, 0, -Q.r - 0.39, 0);
+      print('Left ear', 0.3, L, -Q.head, -1.38, 0); print('Right ear', 0.3, R, Q.head, -1.38, 0);
+      print('In front', 0.3, dim, 0, Q.r + 0.39, 0); var back = print('Behind', 0.3, dim, 0, -Q.r - 0.39, 0);
       // the ear a sound has just reached
       var glows = [L, R].map(function (c, e) { var m = mesh(new THREE.CircleGeometry(1, 40), flat({ color: c, transparent: true, depthWrite: false }), e ? 'where-glow-right' : 'where-glow-left'); m.position.set((e ? 1 : -1) * (Q.head + 0.05), 0, 0.15); m.visible = false; return m; });
       var ball = mesh(new THREE.CircleGeometry(Q.ball, 40), flat({ color: pal.earBall }), 'where-ball');
@@ -215,7 +254,7 @@
       });
       var marks = [L, R].map(function (c) { return mesh(new THREE.PlaneGeometry(0.035, 2 * W.y + 1.6), flat({ color: c, transparent: true, opacity: 0.9 }), 'where-mark', inside); });
       var band = mesh(new THREE.PlaneGeometry(1, 2 * W.y + 1.6), flat({ color: pal.earBall, transparent: true, opacity: 0.2, depthWrite: false }), 'where-gap', inside);
-      var notes = [print('Left ear', 0.25, L, -W.w / 2, W.y + 1.0, -1, inside, 5.2), print('Right ear', 0.25, R, -W.w / 2, -W.y - 1.0, -1, inside, 5.2)];
+      var notes = [print('Left ear', 0.29, L, -W.w / 2, W.y + 1.0, -1, inside, 6.2), print('Right ear', 0.29, R, -W.w / 2, -W.y - 1.0, -1, inside, 6.2)];
       var shownT = 0, shownD = 0, veil = 1;   // the time gap and the lean to the side as drawn, and how far the waves are hidden
       function wave(s, t, ear, lean) {   // the sound's own shape t seconds after it reaches this ear
         var v = 0, whole = 0;
@@ -242,7 +281,7 @@
       function near(v, to, dt, k) { return sctx.reduced() ? to : v + (to - v) * (1 - Math.exp(-dt * k)); }
 
       function draw(dt) {
-        var s = SOUNDS[snd], cl = CLUES[clue].id, run = P.on && !checking, guess = how === 'guess', hide = hidden(), d = where(), k, e;
+        var s = SOUNDS[snd], cl = CLUES[clue].id, own = stage === 'show', run = own || P.on && !checking, guess = how === 'guess', hide = hidden(), d = where(), k, e;
         // the ball, and in a guess the pointer
         if (run && how === 'circle') show = sctx.reduced() ? wrap(angle(when_(Math.max(0, Math.floor((P.t - lead) / GAP + 1e-6))))) : near(show, show + wrap(d - show), dt, 30);
         else if (!hide) show = seen < 0.02 ? d : near(show, show + wrap(d - show), dt, 14);
@@ -253,13 +292,13 @@
         b = at(aimed, Q.r - 0.32); aimer.position.set(b[0], b[1], 0.05); aimer.rotation.z = -aimed * D2R; aimer.visible = arc.visible = point > 0; aimer.scale.setScalar(Math.max(1e-4, soft(point))); arc.material.opacity = 0.55 * point;
         back.visible = ring.visible = true; back.material.opacity = 1 - 0.65 * point;
         // the beads, and the ears they reach: this sound's and the next one's
-        var lit = [0, 0], loud = [1, 1], n0 = Math.floor((P.t - lead) / GAP), last = guess ? TIMES - 1 : 1e9;
+        var lit = [0, 0], loud = [1, 1], t0 = own ? SHOW.first : lead, gap = own ? SHOW.gap : GAP, time = own ? showing : P.t, slow = own ? SHOW.slow : 1, n0 = Math.floor((time - t0) / gap), most = own ? SHOW.times - 1 : guess ? TIMES - 1 : 1e9, way = Q.way * slow;
         for (k = 0; k < 2; k++) for (e = 0; e < 2; e++) {
           var n = n0 + k, size = 0, xy = [0, 0];
-          if (run && !hide && n >= 0 && n <= last) {
-            var a = angle(when_(n)), q = gaps(a, cl), lean = cl === 'time' ? 0 : Math.sin(side(a)), big = level(s, lean, e), mine = (e ? -1 : 1) * q.time / 2 + Math.abs(q.time) / 2, u = P.t - when_(n) - mine * SLOW;
-            if (u >= 0 && u < 0.4) { lit[e] = Math.max(lit[e], 1 - u / 0.4); loud[e] = big; }
-            else if (u < 0 && u > -Q.way - mine * SLOW && !sctx.reduced()) { var w = 1 + u / (Q.way + mine * SLOW); xy = along(a, e ? 1 : -1, w); size = Q.bead * Math.pow(big, 0.8) * Math.min(1, w * 5); }
+          if (run && !hide && n >= 0 && n <= most) {
+            var a = own ? still : angle(when_(n)), q = gaps(a, cl), lean = cl === 'time' ? 0 : Math.sin(side(a)), big = level(s, lean, e), mine = (e ? -1 : 1) * q.time / 2 + Math.abs(q.time) / 2, late = mine * SLOW * slow, u = time - t0 - n * gap - late;
+            if (u >= 0 && u < 0.4 * slow) { lit[e] = Math.max(lit[e], 1 - u / 0.4 / slow); loud[e] = big; }
+            else if (u < 0 && u > -way - late && !sctx.reduced()) { var w = 1 + u / (way + late); xy = along(a, e ? 1 : -1, w); size = Q.bead * Math.pow(big, 0.8) * Math.min(1, w * 5); }
           }
           put(beads, k * 2 + e, xy[0], xy[1], 0.38, size);
         }
@@ -284,24 +323,26 @@
 
       /* ---------- The line, and the buttons ---------- */
       function words() {
-        if (checking && P.on) return 'Two knocks on your left, then two on your right. If they’re swapped, turn the headphones round.';
-        if (how === 'circle') return !begun ? 'Put on headphones, then press Play.' : 'It circles you, to your right first.';
-        if (how === 'stay') return 'It’s ' + place(still) + '.';
-        if (told) {
-          var off = tries[tries.length - 1], close = tries.filter(function (x) { return x <= AWAY; }).length;
-          return 'It was ' + place(ORDER[g]) + (off <= 5 ? ', right where you pointed.' : ', ' + off + '° from your arrow.') + ' Within ' + AWAY + '°: ' + close + ' of ' + tries.length + '.';
-        }
-        if (P.on) return 'Listen.' + (heard ? ' You’re pointing ' + place(aim) + '.' : '');
-        return heard ? 'Where was it? You’re pointing ' + place(aim) + '.' : 'Press Play and listen. Then point to where it was.';
+        if (stage) return stage !== 'show' ? '' : left && showing >= SHOW.first + (SHOW.times - 1) * SHOW.gap + SHOW.rest ? BACKWARD : SOONER;
+        if (how !== 'guess' || !told || checked) return P.silent() || (checked ? 'Two left, then two right. If they’re swapped, turn the headphones round.' : how === 'guess' ? 'Listen, then point to where it was.' : '');
+        var off = tries[tries.length - 1];
+        return 'It was ' + place(ORDER[g]) + (off <= 5 ? ', right where you pointed.' : ', ' + off + '° from your arrow.');
+      }
+      // where it is, or where you point, for those who don't see the picture
+      function aloud() {
+        if (stage || !begun && how === 'circle' || checking) return '';
+        return how === 'circle' ? 'It circles you, to your right first.' : how === 'stay' ? 'It’s ' + place(still) + '.' : told ? '' : heard ? 'You’re pointing ' + place(aim) + '.' : '';
       }
       function read() {
-        if (!ui.say) return;
-        var w = words(); if (ui.say.textContent !== w) ui.say.textContent = w;
+        if (!ui.free) return;
+        var t = words(), w = aloud();
+        if (t !== last) { last = t; sctx.line(t, t === SOONER); if (t === SOONER) sctx.announce(THERE + t); }
+        if (ui.say.textContent !== w) ui.say.textContent = w;
         ui.ways.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.way === how ? 'true' : 'false'); });
         ui.clues.forEach(function (b, i) { b.setAttribute('aria-pressed', i === clue ? 'true' : 'false'); });
         ui.sounds.forEach(function (b, i) { b.setAttribute('aria-pressed', i === snd ? 'true' : 'false'); });
-        C.say(ui.clue, 'Clues: ' + CLUES[clue].name.toLowerCase()); C.say(ui.sound, 'Sound: ' + SOUNDS[snd].name.toLowerCase());
-        ui.answer.hidden = how !== 'guess'; ui.answer.textContent = told ? 'Next one' : 'Answer'; ui.answer.disabled = !heard && !told;
+        C.say(ui.clue, 'Clues: ' + (CLUES[clue].short || 'both')); C.say(ui.sound, 'Sound: ' + SOUNDS[snd].name.toLowerCase());
+        ui.answer.textContent = told ? 'Next one' : 'Answer'; ui.answer.disabled = how !== 'guess' || !heard && !told;
       }
       function button(words_, cls, fn) { var b = document.createElement('button'); b.type = 'button'; if (cls) b.className = cls; b.textContent = words_; b.addEventListener('click', fn); return b; }
       function row(label, list, fn) { var s = document.createElement('span'); s.className = 'segmented'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', label); var bs = list.map(function (x, i) { var b = button(x.name, '', function () { fn(i); }); s.appendChild(b); return b; }); return { el: s, buttons: bs }; }
@@ -317,35 +358,44 @@
         update: function (dt) {
           P.step(dt);
           if (P.on && checking && P.t >= CHECKED) { P.stop(); checking = false; read(); }
-          if (P.on && how === 'guess' && !checking) {
+          if (stage) stepShow(dt);
+          else if (P.on && how === 'guess' && !checking) {
             if (!heard && P.t >= when_(0) + 0.3) { heard = true; read(); }
             if (P.t >= when_(TIMES - 1) + 0.6) P.stop();
           }
           draw(dt);
         },
+        view: function (id) { view = id; read(); },
+        camera: function (id, out) { if (out.aspect < 0.9) { var d = LOWER[id]; out.eye.y += d; out.look.y += d; out.eye.z *= BACK; } },
         controls: function (el) {
-          P.controls(el, play);
-          var w = row('How it moves', [{ name: 'Circle', id: 'circle' }, { name: 'Stay', id: 'stay' }, { name: 'Guess', id: 'guess' }], function (i) { pick(['circle', 'stay', 'guess'][i]); }); ui.ways = w.buttons; ui.ways.forEach(function (b, i) { b.dataset.way = ['circle', 'stay', 'guess'][i]; }); el.appendChild(w.el);
-          el.appendChild(ui.answer = button('Answer', 'btn alt', answer));
+          ui.free = document.createElement('div'); ui.free.className = 'view-free heard'; ui.guide = guide.el;
+          P.controls(ui.free, play);
+          var w = row('How it moves', [{ name: 'Circle', id: 'circle' }, { name: 'Stay', id: 'stay' }, { name: 'Guess', id: 'guess' }], function (i) { pick(['circle', 'stay', 'guess'][i]); }); ui.ways = w.buttons; ui.ways.forEach(function (b, i) { b.dataset.way = ['circle', 'stay', 'guess'][i]; }); ui.free.appendChild(w.el);
+          ui.free.appendChild(ui.answer = button('Answer', 'btn alt', answer));
           var c = row('Clues', CLUES, function (i) { clue = i; read(); }), s = row('Sound', SOUNDS, function (i) { snd = i; read(); }); ui.clues = c.buttons; ui.sounds = s.buttons;
-          el.appendChild(ui.clue = C.opens('Clues', c.el)); el.appendChild(ui.sound = C.opens('Sound', s.el));
-          el.appendChild(button('Check sides', 'btn alt', check));
-          ui.say = document.createElement('span'); ui.say.className = 'view-read'; ui.say.setAttribute('role', 'status'); el.appendChild(ui.say);
-          P.offLine(el);
+          ui.free.appendChild(ui.clue = C.opens('Clues', c.el)); ui.free.appendChild(ui.sound = C.opens('Sound', s.el));
+          ui.free.appendChild(button('Check sides', 'btn alt', check));
+          ui.say = document.createElement('span'); ui.say.className = 'sr-only'; ui.say.setAttribute('role', 'status'); ui.free.appendChild(ui.say);
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          last = '';
+          var fresh = !sctx.guided();
+          ui.guide.hidden = !fresh; ui.free.hidden = fresh;
+          if (fresh) { begin(); draw(9); sctx.guide(true); guide.start(); }
           read();
         },
         drag: function (dx, dy, view, piece, ray) { var d = aimAt(ray); if (d != null) move(d); },
         released: function (view, ray) { var d = aimAt(ray); if (d != null) move(d); },
         key: function (code) {
-          if (code === 'Space') { play(); return true; }
+          if (code === 'Space') { if (stage) first(); else play(); return true; }
+          if (stage) return false;
           if ((code === 'Enter' || code === 'NumpadEnter') && how === 'guess') { answer(); return true; }
           if ((code === 'ArrowLeft' || code === 'ArrowRight') && how !== 'circle') { var by = code === 'ArrowLeft' ? -STEP : STEP; move(how === 'stay' ? still + by : aim + by); return true; }
           return false;
         },
-        leave: function () { P.gone(); ui = {}; how = 'circle'; clue = snd = 0; from0 = 0; still = 45; checking = begun = heard = told = false; g = 0; aim = 0; tries = []; sent = []; lead = LEAD; show = 0; draw(9); draw(9); },
+        leave: function () { P.gone(); ui = {}; stage = last = ''; view = 'hear'; showing = 0; left = checked = false; how = 'circle'; clue = snd = 0; from0 = 0; still = 45; checking = begun = heard = told = false; g = 0; aim = 0; tries = []; sent = []; lead = LEAD; show = 0; draw(9); draw(9); },
         // for scripted checks: its state, and one sound on any audio context
         sample: function (ac, s, deg, c, only) { return sample(ac, SOUNDS[s], deg, c, only); }, gaps: function (deg, c) { var q = gaps(deg, c); return { time: q.time, low: q.loud(350), high: q.loud(4200) }; }, place: place,
-        debug: function () { return { on: P.on, t: P.t, how: how, clue: CLUES[clue].id, sound: SOUNDS[snd].id, where: where(), show: show, still: still, checking: checking, guess: g, aim: aim, heard: heard, told: told, tries: tries.slice(), hidden: hidden(), sent: sent.slice(), veil: veil, seen: seen, notes: notes.map(function (m) { return m.said(); }), ORDER: ORDER, GAP: GAP, TURN: TURN, LEAD: LEAD, REST: REST, MAP: MAP, WAVE: WAVE }; }
+        debug: function () { return { on: P.on, t: P.t, how: how, clue: CLUES[clue].id, sound: SOUNDS[snd].id, where: where(), show: show, still: still, checking: checking, guess: g, aim: aim, heard: heard, told: told, tries: tries.slice(), hidden: hidden(), sent: sent.slice(), veil: veil, seen: seen, stage: stage, showing: showing, SHOW: SHOW, ASIDE: ASIDE, notes: notes.map(function (m) { return m.said(); }), ORDER: ORDER, GAP: GAP, TURN: TURN, LEAD: LEAD, REST: REST, MAP: MAP, WAVE: WAVE }; }
       };
     }
   });

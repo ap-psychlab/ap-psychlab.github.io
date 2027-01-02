@@ -670,8 +670,6 @@ main > .hint { margin-bottom: 0; }
 /* a choice that is a row of buttons on a wide screen (when-wide) and one button that steps through it on a narrow one
    (when-narrow; below), where the row would leave no room for the picture: the spinning silhouette's edges */
 .view-controls .when-narrow { display: none; }
-.view-off { display: inline-flex; align-items: center; gap: 8px; }   /* an exhibit you listen to, while sound is off (player.js) */
-.view-off[hidden] { display: none; }
 .view-stand { display: inline-flex; gap: 8px; }   /* Previous sound and Next sound (engine/listen.js) */
 .view-stand[hidden] { display: none; }
 .stack .view-stand { order: 1; }   /* in the title's row, beside Back */

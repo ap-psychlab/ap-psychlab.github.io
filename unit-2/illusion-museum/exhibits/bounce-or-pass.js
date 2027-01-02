@@ -6,7 +6,11 @@
    - The click (click()): two short, fast-fading tones, once a pass at most: No click, On time (as they meet), Early or Late (OFF seconds
      away). A choice counts from the next pass; the one under way keeps its own (LOCK). player.js keeps the time. Where the device says how long its sound takes
      to come out (lag()), the click is sent out that much sooner.
-   - See it never draws the click: anything that appears where the balls meet could make them seem to bounce by itself.
+   - The first time: its card, then Play. One pass with no click, and it asks what they did; one with the click as they meet, and it asks
+     again (ASKS; guide.js). Then, by itself (stepShow()), both passes one above the other, twice and with no sound: a second pair of balls, moved by the same
+     where() at the same moment, and a line in its middle for the click, which swells when it would sound. Then the explanation, and its
+     controls. With sound off there is nothing to ask: it goes straight to its controls, and asks on another visit.
+   - Until both questions are answered, and after that with its controls, See it never draws the click: anything that appears where the balls meet could make them seem to bounce by itself.
      Look inside does: the balls' places drawn against time, top to bottom, twice, as the two stories the same
      picture fits, and the click as a line across both at its moment.
    - Bounced and Passed (the up and down arrow keys too) say what you saw in the last pass, and can be changed until the next time
@@ -15,7 +19,7 @@
    - Nothing moves until Play. Under reduced motion the balls still move after it (their motion is the exhibit), and all else changes at once.
    - The small model in the hall: two balls on a rail, one mesh.
    Colours: --art-ear-* (style.css). Where to change what: the timing, PASS, WAIT, OFF, LEAD; the balls, BALL; the click, TONES;
-   the answers' dots, DOTS; the drawing in Look inside, MAP; the words, words() and seen(). */
+   the answers' dots, DOTS; the drawing in Look inside, MAP; the questions, ASKS; the two passes one above the other, PAIR and SHOW; the words, words() and seen(). */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -28,6 +32,16 @@
   var TONES = [[1650, 0.4, 0.012], [3300, 0.24, 0.006]];   // the click: each tone's pitch (Hz), how loud it starts, and how fast it fades (s, to about a third)
   var DOTS = { x: [-1.1, 0.15, 1.4, 2.65], y: -1.45, step: 0.21, tall: 0.88, r: 0.078 };   // the four choices' places, the line's height, from one dot to the next, the most a pile takes, a dot's radius
   var MAP = { x: 40, mid: 1.95, w: 1.3, h: 3.5, top: 1.55, n: 44 };   // where it stands in the space; each drawing's middle and half its width; how tall, its top; the pieces a line is made of
+
+  var PAIR = { down: 2.25, name: 0.78, word: 0.27, tall: 1.16 };   // the two passes together: how far under the first the second is, how high over each its name stands, the size of the words, and the height of the click's line
+  var SHOW = { read: 2.4, wait: 1, rest: 1.2, times: 2, grow: 0.6 };   // seconds: the line and the second pair before they move, between the two times, after the last; how many times; the second pair coming in
+  var LOWER = { see: 1, inside: 0.75 }, LIFT = 0.85;     // how much lower each view stands on an upright screen, clear of the line at the top; and how much lower See it is the first time, with no dots under the balls yet
+  // what starts it, the questions (guide.js), and the line over the two passes together
+  var FIRST = { name: 'Watch first', ask: 'Press Play to send them off.', button: 'Play' };
+  var ASKS = [{ name: 'First time', ask: 'What did they do?' }, { name: 'Second time', ask: 'And this time?' }], WAYS = ['Bounced', 'Passed'];
+  var SAME = 'The balls moved the same way both times. Only the click was new.';
+  // (said to a screen reader)
+  var THERE = 'Two balls just alike slide toward each other, meet in the middle and move apart.', SAID = 'The two times together, one above the other. ';
 
   function start(k) { return LEAD + k * (PASS + WAIT); }
   // the balls' distance from the middle, u seconds into a pass: one is there, the other as far to the other side
@@ -54,16 +68,15 @@
     slot: { nook: 108 },
     terms: ['sensory-interaction', 'top-down-processing'],
     ced: ['1.6.A.3', '2.1.A.1'],
-    placard: {
-      saw: 'Two balls slid toward each other, met and moved apart. With no click, you probably saw them pass through each other most of the time. With a click as they met, they may have seemed to bounce off each other instead. Not everyone sees the bounce, and it often varies from one pass to the next.',
-      why: 'The balls move in exactly the same way every time. They look alike, so once they’ve met, nothing in the picture tells you which is which. Passing through and bouncing off would look the same, and your brain has to choose.\n\nWithout a sound it mostly chooses passing through, since moving things tend to keep going the way they were going. But things that hit each other make a noise. A click just as the balls meet is a clue that they collided, so your brain often changes its mind. What you hear changes what you see. That’s sensory interaction, and top-down processing too: what you know about the world fills in what the picture leaves out.\n\nThe moment matters. A click well before or well after they meet is a poor clue, so the bounce usually fades. Robert Sekuler, Allison Sekuler and Renee Lau described the effect in 1997.',
-      tryThis: 'Watch a few passes with No click and answer Bounced or Passed after each one. Then choose On time and watch a few more. Compare the dots: is there more bouncing with the click? Early and Late play the same click half a second too soon or too late. With a class, ask for a show of hands after each pass. Look inside draws both stories over the same paths. If On time sounds late to you, it may be the speaker: wireless ones can lag. Your answers are forgotten when you leave.'
+    card: {
+      start: { text: 'Watch what the two balls do when they meet.' },
+      why: 'Passing and bouncing look exactly alike here, so your brain has to choose. A click just as the balls meet is a clue that they hit each other, so more people see a bounce. One sense changing what you get from another is **sensory interaction**.',
+      more: 'You know that things that hit each other make a noise, and your brain uses that (**top-down processing**). A click too early or too late is a poor clue, so the bounce usually fades. Not everyone sees it. Robert Sekuler, Allison Sekuler and Renee Lau described the effect in 1997.',
+      then: { title: 'Move the click', text: 'Early and Late are half a second off. If On time sounds late to you, it may be a wireless speaker.' }
     },
-    hint: { keys: 'Space plays and pauses. The up arrow key answers Bounced, the down arrow key Passed.' },
     views: [
       { id: 'see', label: 'See it', eye: [0, -0.5, 26], look: [0, -0.5, 0], fov: 13.4, hfov: 15.6 },
-      { id: 'inside', label: 'Look inside', eye: [MAP.x, 0.14, 26], look: [MAP.x, 0.14, 0], fov: 15.3, hfov: 16.4 },
-      { id: 'both', label: 'Side by side', split: ['see', 'inside'] }
+      { id: 'inside', label: 'Look inside', later: true, eye: [MAP.x, 0.14, 26], look: [MAP.x, 0.14, 0], fov: 15.3, hfov: 16.4 }
     ],
 
     // the small model: two balls on a rail, about to meet
@@ -98,7 +111,7 @@
       }
 
       /* ---------- What is played, and what was answered ---------- */
-      var kind = 0, pass = -1, mine = 0, held = 0, met = -1, ans = [], ui = {}, sent = [];   // the choice (CLICKS); the pass settled last, and its choice; seconds stopped at; the last pass they met in; [{ pass, kind, way: 1 bounced, -1 passed }]
+      var kind = 0, pass = -1, mine = 0, held = 0, met = -1, ans = [], ui = {}, sent = [], view = 'see';   // the choice (CLICKS); the pass settled last, and its choice; seconds stopped at; the last pass they met in; [{ pass, kind, way: 1 bounced, -1 passed }]
       var P = M.player(sctx.sound, {
         play: function (way, from, to, when) {
           var c = CLICKS[mine]; if (c.at == null || pass < 0) return;
@@ -107,6 +120,7 @@
         },
         change: function () { read(); }
       });
+      var stage = '', showing = -1, last = '', both = 0, lift = 0, say = '';   // stage: where the first time is: ready, one, ask, two, ask again, show ('': over, or done before); showing: seconds since the last answer (-1: not yet); last: the line at the top; both: how far in the second pair is; lift: how far See it is lowered (LIFT); say: what a question says, kept for when it's asked
       function now() { return Math.max(0, Math.floor((P.t - LEAD) / (PASS + WAIT))); }   // the pass under way, or just over
       function into() { return P.t - start(now()); }
       function play() { if (P.on) P.stop(); else sctx.sound.ask(function () { fresh(); P.start(); }); }
@@ -119,6 +133,37 @@
         if (a) a.way = way; else ans.push({ turn: turned, pass: met, kind: metKind, way: way, size: 0 });
         read();
       }
+      /* ---------- The first time ---------- */
+      var guide = M.guide({
+        first: { name: FIRST.name, ask: FIRST.ask, button: FIRST.button, go: go },
+        steps: ASKS.map(function (q, i) { return { name: q.name, ask: q.ask, choices: WAYS, enter: function () { if (i) run('two', 1); } }; }),
+        done: function () { stage = 'show'; showing = 0; kind = mine = 0; sctx.rest(true); read(); },
+        say: function (text) { say = text; if (stage === 'ask') sctx.announce(text); }   // (the second is said once its pass is over)
+      });
+      function go() {
+        if (stage !== 'ready') return;
+        sctx.sound.ask(function () {
+          if (stage !== 'ready') return;
+          if (sctx.sound.on()) { sctx.announce(THERE); run('one', 0); } else { fresh(); P.start(); free(true); }
+        });
+      }
+      function run(name, k) { stage = name; kind = k; sctx.rest(true); fresh(); P.start(); }
+      // on to its controls; again: nothing was asked, so it asks on the next visit
+      function free(again) { stage = ''; showing = met = -1; kind = mine = 0; ui.guide.hidden = true; ui.free.hidden = false; sctx.rest(false); sctx.guide(false, again); read(); }
+      function stepShow(dt) {
+        if (stage === 'one' || stage === 'two') {
+          if (!sctx.sound.on()) { free(true); return; }
+          if (P.t < LEAD + PASS + 0.3) return;
+          var second = stage === 'two', a = document.activeElement;
+          P.stop(); held = 0; stage = 'ask'; sctx.rest(false);
+          if (!second) { guide.next(); return; }
+          sctx.announce(say);
+          if (!a || a === document.body || guide.el.contains(a)) guide.el.querySelector('.guide-pane.on button').focus({ preventScroll: true });
+        } else if (stage === 'show' && (showing += dt) >= SHOW.read + SHOW.times * PASS + (SHOW.times - 1) * SHOW.wait + SHOW.rest) { free(false); sctx.finish(); }
+      }
+      // where the two passes together are: seconds into one
+      function shownAt() { var t = showing - SHOW.read, k = Math.max(0, Math.min(SHOW.times - 1, Math.floor(t / (PASS + SHOW.wait)))); return t - k * (PASS + SHOW.wait); }
+
       var metKind = 0;   // the choice the last pass they met in had
       function choose(i) { kind = i; read(); }
       function count(k, way) { return ans.filter(function (a) { return a.kind === k && (!way || a.way === way); }).length; }
@@ -131,6 +176,20 @@
       var names = CLICKS.map(function (c, i) { return print(c.name, 0.27, faint, D.x[i], D.y - D.tall - 0.34, 0, board); });
       var MOST = 160, dots = many(new THREE.CircleGeometry(D.r, 24), flat({}), MOST, 'bounce-dots', board); dots.count = 0;
       var shown = 0, lit = [1, 0, 0, 0];
+
+      // the two passes together: the second pair, the names, and the click's line
+      var W = PAIR, low = BALL.y - W.down, pair = new THREE.Group(); sc.add(pair); pair.visible = false;
+      var twins = many(new THREE.CircleGeometry(BALL.r, 64), flat({ color: pal.earBall }), 2, 'bounce-twins', pair);
+      var tags = [print('First time', W.word, faint, -BALL.x - BALL.r, BALL.y + W.name, -1, pair), print('Second time', W.word, faint, -BALL.x - BALL.r, low + W.name, -1, pair), print('Click', W.word, pal.earNoteLit, 0, low + W.name, 0, pair)];
+      var beat = mesh(new THREE.PlaneGeometry(1, 1), flat({ color: pal.earNoteLit, transparent: true, depthWrite: false }), 'bounce-moment', pair);
+      function drawPair(dt) {
+        both = toward(both, stage === 'show' ? 1 : 0, dt, both < 1 && stage === 'show' ? SHOW.grow : 0.3);
+        if (!(pair.visible = both > 0)) return;
+        var u = showing < 0 ? 0 : shownAt(), x = where(u) * BALL.x, since = showing < 0 ? -1 : u - PASS / 2, swell = since >= 0 && since < 0.6 ? 1 - since / 0.6 : 0;
+        put(twins, 0, -x, low, 0, soft(both)); put(twins, 1, x, low, 0, soft(both)); twins.instanceMatrix.needsUpdate = true;
+        tags.forEach(function (t) { t.material.opacity = both; });
+        beat.position.set(0, low, -0.02); beat.scale.set(0.035 + (sctx.reduced() ? 0 : 0.07 * swell * swell), W.tall, 1); beat.material.opacity = both * (0.6 + 0.4 * swell);
+      }
 
       /* ---------- Look inside: place against time, twice ---------- */
       var C = MAP, inside = new THREE.Group(); inside.position.x = C.x; sc.add(inside);
@@ -157,7 +216,8 @@
       var clickAt = 0, clickOn = 0, ring = 0, spot = 0, trail = 0;   // where the click's line is (seconds from the meeting); how far it's in; how brightly it rings; how far the discs are in; how bright the way covered is
 
       function draw(dt) {
-        var u = P.on ? into() : held, j, k, x = where(u) * BALL.x;
+        var u = stage === 'show' ? shownAt() : P.on ? into() : held, j, k, x = where(u) * BALL.x;
+        drawPair(dt);
         if (P.on && P.t < LEAD) x = (left + (1 - left) * soft(P.t / LEAD)) * BALL.x;
         // the balls: exact mirror images, at one depth
         put(balls, 0, -x, BALL.y, 0, 1); put(balls, 1, x, BALL.y, 0, 1); balls.instanceMatrix.needsUpdate = true;
@@ -193,12 +253,11 @@
       }
 
       /* ---------- The line, and the buttons ---------- */
-      function words() {
+      function words() { return stage === 'show' ? SAME : stage || view === 'inside' ? '' : P.silent(); }
+      // how the answers stand, for those who don't see the dots
+      function tally() {
         var some = CLICKS.map(function (c, i) { return { c: c, all: count(i), up: count(i, 1) }; }).filter(function (s) { return s.all; });
-        if (!some.length) return P.on || met >= 0 ? 'Do they bounce, or pass through?' : 'Press Play. Do the balls bounce, or pass through?';
-        var say = 'Bounced: ' + some.map(function (s) { return s.c.name.toLowerCase() + ' ' + s.up + ' of ' + s.all; }).join(', ') + '.';
-        if (some.length === 1 && some[0].all >= 3) say += some[0].c.id === 'none' ? ' Now try On time.' : ' Now try No click.';
-        return say;
+        return some.length ? 'Bounced: ' + some.map(function (s) { return s.c.name.toLowerCase() + ' ' + s.up + ' of ' + s.all; }).join(', ') + '.' : '';
       }
       // for those who don't see the balls: what there is to see, and what people make of it
       function seen() {
@@ -207,8 +266,9 @@
       }
       function press(way) { ui.b.setAttribute('aria-pressed', way > 0 ? 'true' : 'false'); ui.p.setAttribute('aria-pressed', way < 0 ? 'true' : 'false'); }
       function read() {
-        if (!ui.say) return;
-        var w = words(), d = P.on || met >= 0 ? seen() : '', a = answered();
+        if (!ui.free) return;
+        var t = words(), w = tally(), d = !stage && (P.on || met >= 0) ? seen() : '', a = answered();
+        if (t !== last) { last = t; sctx.line(t, t === SAME); if (t === SAME) sctx.announce(SAID + t); }
         if (ui.say.textContent !== w) ui.say.textContent = w;
         if (ui.seen.textContent !== d) ui.seen.textContent = d;
         ui.b.disabled = ui.p.disabled = met < 0; press(a ? a.way : 0);
@@ -223,29 +283,37 @@
         update: function (dt) {
           if (P.on && now() !== pass && into() + dt >= LOCK - 0.02) { pass = now(); mine = kind; }
           P.step(dt);
+          if (stage) stepShow(dt); else if (lift) lift = toward(lift, 0, dt, 0.8);
           if (P.on) {
             held = Math.max(0, Math.min(PASS + WAIT, into()));
             if (met < now() && into() >= PASS / 2 + ASK) { met = now(); metKind = mine; read(); }
           }
           draw(dt);
         },
+        view: function (id) { view = id; read(); },
+        camera: function (id, out) { var d = (out.aspect < 0.9 ? LOWER[id] : 0) + (id === 'see' ? LIFT * lift * lift * (3 - 2 * lift) : 0); out.eye.y += d; out.look.y += d; },
         controls: function (el) {
-          P.controls(el, play);
-          var k = group('The click', el); ui.kinds = CLICKS.map(function (c, i) { var b = button(c.name, function () { choose(i); }); k.appendChild(b); return b; });
-          var w = group('What you saw', el); w.appendChild(ui.b = button('Bounced', function () { answer(1); })); w.appendChild(ui.p = button('Passed', function () { answer(-1); }));
-          ui.say = status('view-read', el); ui.seen = status('sr-only', el);
-          P.offLine(el);
+          ui.free = document.createElement('div'); ui.free.className = 'view-free heard'; ui.guide = guide.el;
+          P.controls(ui.free, play);
+          var k = group('The click', ui.free); ui.kinds = CLICKS.map(function (c, i) { var b = button(c.name, function () { choose(i); }); k.appendChild(b); return b; });
+          var w = group('What you saw', ui.free); w.appendChild(ui.b = button('Bounced', function () { answer(1); })); w.appendChild(ui.p = button('Passed', function () { answer(-1); }));
+          ui.say = status('sr-only', ui.free); ui.seen = status('sr-only', ui.free);
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          last = '';
+          var first = !sctx.guided();
+          ui.guide.hidden = !first; ui.free.hidden = first;
+          if (first) { stage = 'ready'; lift = 1; sctx.guide(true); guide.start(); }
           read();
         },
         key: function (code) {
-          if (code === 'Space') { play(); return true; }
-          if (code === 'ArrowUp' || code === 'ArrowDown') { answer(code === 'ArrowUp' ? 1 : -1); return true; }
+          if (code === 'Space') { if (stage) go(); else play(); return true; }
+          if (code === 'ArrowUp' || code === 'ArrowDown') { if (!stage) answer(code === 'ArrowUp' ? 1 : -1); return true; }
           return false;
         },
-        leave: function () { P.gone(); ui = {}; kind = mine = metKind = 0; pass = met = -1; held = 0; ans = []; sent.length = 0; shown = 0; clickOn = spot = trail = 0; dots.count = 0; draw(9); },
+        leave: function () { P.gone(); ui = {}; stage = last = say = ''; view = 'see'; showing = -1; both = lift = 0; kind = mine = metKind = 0; pass = met = -1; held = 0; ans = []; sent.length = 0; shown = 0; clickOn = spot = trail = 0; dots.count = 0; draw(9); },
         // for scripted checks: its state, and the click itself on any audio context
         click: click, sent: sent, where: where,
-        debug: function () { return { on: P.on, t: P.t, kind: CLICKS[kind].id, mine: CLICKS[mine].id, pass: pass, met: met, into: P.on ? into() : held, sent: sent.slice(), answers: ans.map(function (a) { return [CLICKS[a.kind].id, a.way]; }), PASS: PASS, WAIT: WAIT, LEAD: LEAD, OFF: OFF, BALL: BALL, MAP: MAP, DOTS: DOTS }; }
+        debug: function () { return { on: P.on, t: P.t, kind: CLICKS[kind].id, mine: CLICKS[mine].id, pass: pass, met: met, into: P.on ? into() : held, sent: sent.slice(), answers: ans.map(function (a) { return [CLICKS[a.kind].id, a.way]; }), stage: stage, showing: showing, both: both, into2: showing < 0 ? null : shownAt(), SHOW: SHOW, PAIR: PAIR, PASS: PASS, WAIT: WAIT, LEAD: LEAD, OFF: OFF, BALL: BALL, MAP: MAP, DOTS: DOTS }; }
       };
     }
   });

@@ -10,9 +10,13 @@
      goes on from there. After a late frame the sound has carried on, and the picture moves up to it.
    - Where it is at any time is at(t), in steps from where it began (whole ones in Steps): the notes, the slide and the picture
      all read it. It's made of stretches, segs, each one way and one kind.
+   - The first time: its card, then Play. Thirteen notes climb RUN.steps steps and stop, and it asks how much higher the last was than the
+     first (ASK; guide.js). The stair says nothing about that. Then, by itself (stepShow()), the first and the last are played again, the ball hopping where it
+     is for each. Then the explanation, and its controls. With sound off there is nothing to ask: it goes straight to its
+     controls, and asks on another visit.
    - One layer plays a single one of the tones by itself: you hear it climb and fade away, and then the next, from below. It stays
      where small speakers can play it (ALONE), under the same curve but for a fade at either end (alone()). 12 steps
-     apart plays a note, then the one twelve steps on, in either kind.
+     apart plays a note, then the one twelve steps on, in either kind. Both open Look inside, which shows what they do.
    - The picture. Hear it: what it seems to do, a ball climbing a stair that never ends, or, in Smooth, rolling up a ramp
      (the stair's own steps, leaned over until they meet). Look inside: what is played, each tone
      a bar as high as its pitch and as wide as it is loud (the curve is the pale outline), with a thin line where each bar
@@ -20,7 +24,7 @@
      same. Under reduced motion they change a step at a time, with no glide (the sound of Smooth still slides).
    - Nothing sounds until Play (Space does the same). player.js keeps the time.
    - The small model in the hall: the bars on a post, one mesh.
-   Colours: --art-ear-* (style.css). Where to change what: the speed, STEP and SLIDE; the sound, BASE, OCTAVES, HILL and voice(); the stair and
+   Colours: --art-ear-* (style.css). Where to change what: the speed, STEP and SLIDE; how long the first climb is and when its two notes come again, RUN; the question, ASK; the sound, BASE, OCTAVES, HILL and voice(); the stair and
    the bars, STAIR and BARS; the views, below. */
 (function () {
   'use strict';
@@ -36,6 +40,15 @@
   var STAIR = { w: 1, h: 0.42, deep: 1.7, side: 10 };    // a step's width, rise and depth; how many show to either side
   var BARS = { x: 40, tall: 0.62, thick: 0.2, wide: 3.6, line: 4.6 };   // where they stand in the space, metres an octave, a bar's thickness, the widest bar, a start line's length
   var ALONE = { low: 2.5, life: 48, rim: 0.5, up: 36, down: 60 };   // one layer: the lowest it goes (octaves above BASE), how many steps it lasts, how far from either end it fades (octaves), and the step it's first heard at, rising and falling
+
+  var RUN = { steps: 12, tail: 0.3, read: 3, rest: 2.2 };   // the first climb: its steps; seconds: after its last note, the line before the two notes, and after them
+  var LOWER = { hear: 0.9, inside: 1.2 }, BACK = 1.13;     // on an upright screen: how much lower each view stands, clear of the line at the top, and how much farther off the bars are
+  // what starts it, the question (guide.js), and the line while the first note and the last are played again
+  var FIRST = { name: 'Listen first', ask: 'Press Play to hear the climb.', button: 'Play' };
+  var ASK = { name: 'Quick question', ask: 'How much higher was the last note than the first?', choices: ['A lot', 'A little', 'Not at all'] };
+  var SAME = 'Here are the first note and the last. They’re the same sound.';
+  // (said to a screen reader)
+  var NOW = { all: 'All layers.', one: 'One layer alone. It fades away at one end and begins again at the other.', pair: 'That was the same sound, played twice.' };
 
   function hill(p) { var x = (p - HILL.mid) / HILL.wide; return Math.exp(-x * x / 2); }
   function place(n) { return wrap(n, 12) / 12; }   // a step's place in the octave, 0 up to 1
@@ -68,16 +81,15 @@
     slot: { nook: 288 },
     terms: ['pitch', 'pitch-perception'],
     ced: ['1.6.C.1', '1.6.C.2'],
-    placard: {
-      saw: 'Every note sounded one step higher than the note before it, and the climb never ended. But it never got anywhere. After twelve steps you were hearing exactly the same sound as at the start. In Smooth the steps are gone, and it still never gets anywhere.',
-      why: 'Each note is really several tones played at once, an octave apart (an octave is the distance from one C to the next). The ones in the middle are loud. The highest and the lowest are so soft that you can hardly hear them. With each step all of them move up a little: the top one fades away while a new one fades in at the bottom. You never notice either. In Smooth they slide up together without a stop.\n\nPitch is how high or low a sound seems, and your brain judges it by comparing. It takes the shortest way from each note to the next, which is always one small step up. It never adds up how far you’ve come, so the climb seems to go on forever.\n\nThe psychologist Roger Shepard made this sound in 1964. A few years later the composer Jean-Claude Risset made the smooth one. The stripes on a turning barber pole do the same to your eyes: they always seem to move up, and never leave the pole.',
-      tryThis: 'Open Look inside and press 12 steps apart. The two notes should be a whole octave apart, but they’re the same sound played twice. Then choose One layer and press Play: with a single tone by itself, you can hear it climb, fade away and start again from below. In Hear it, choose Falling and it sinks forever instead. Choose Smooth for a climb with no steps at all.'
+    card: {
+      start: { text: 'Listen to the notes climb.' },
+      why: 'Each note is several tones at once. With every step up, the top one fades out and a new one fades in at the bottom, so after twelve steps you’re back at the same sound. Your brain judges **pitch**, how high or low a sound seems, only from one note to the next.',
+      more: 'So it never adds up how far you’ve come, and the climb seems to go on forever. The psychologist Roger Shepard made this sound in 1964. A few years later the composer Jean-Claude Risset made the smooth one. The stripes on a turning barber pole do the same to your eyes.',
+      then: { title: 'Take it apart', text: 'One layer plays a single tone: you can hear it climb, fade away and start again. Or choose Falling, or Smooth for a climb with no steps.' }
     },
-    hint: { keys: 'Space plays and pauses.' },
     views: [
       { id: 'hear', label: 'Hear it', eye: [0, 2.2, 26], look: [0, 0.35, 0], fov: 17, hfov: 19 },
-      { id: 'inside', label: 'Look inside', eye: [BARS.x, 0, 26], look: [BARS.x, 0.1, 0], fov: 19, hfov: 19 },
-      { id: 'both', label: 'Side by side', split: ['hear', 'inside'] }
+      { id: 'inside', label: 'Look inside', later: true, eye: [BARS.x, 0.15, 26], look: [BARS.x, 0.25, 0], fov: 19, hfov: 19 }
     ],
 
     // the small model: the bars on a post
@@ -97,11 +109,12 @@
       /* ---------- What is played ---------- */
       // stretches of the climb, one after another: each begins at the time t0 at n0, and goes one step dir every STEP seconds, or slides
       // there smoothly. A new one begins where the notes made so far end (player.js, ahead), or where the slide is cut
-      var segs = [], dir = 1, smooth = false, only = false, lift = 0, mode = 'scale', since = 0, count = 0, done = '', began = 0, view = 'hear', ui = {};
+      var segs = [], dir = 1, smooth = false, only = false, lift = 0, mode = 'scale', began = 0, view = 'hear', last = '', ui = {};   // last: the line at the top
+      var stage = '', till = null, lead = 0;   // stage: where the first time is: ready, listen, ask, show ('': over, or done before); till: the step the first climb ends on; lead: seconds before the two notes of a pair
       function which(t) { for (var i = segs.length - 1; i > 0 && t < segs[i].t0 - 1e-6; i--); return i; }
       function on(s, t) { var gone = Math.max(0, t - s.t0); return s.n0 + s.dir * (s.smooth ? gone / SLIDE : Math.floor(gone / STEP + 1e-6)); }
-      function pairAt(t) { return began + (t >= GAP - 1e-6 ? 12 : 0); }
-      function at(t) { return mode === 'pair' ? pairAt(t) : on(segs[which(t)], t); }
+      function pairAt(t) { return began + (t >= lead + GAP - 1e-6 ? 12 : 0); }
+      function at(t) { var n = mode === 'pair' ? pairAt(t) : on(segs[which(t)], t); return till == null ? n : Math.min(n, till); }
       // the one layer that plays alone: how high it is at step n, always on one of the tones. Once it has faded away the next begins at
       // the other end. lift: whole octaves, for where on its way it's first heard
       function aloneAt(n) { return ALONE.low + wrap(n + lift - 12 * ALONE.low, ALONE.life) / 12; }
@@ -161,7 +174,7 @@
             by = Math.max(0, now - G.b[G.b.length - 1]);   // how long it has stood still, with nothing more written
             if (d > 2e-3 || by) {
               G.skew += d;
-              segs.forEach(function (q) { q.t0 += by - d; }); since += by - d; ends += by - d;
+              segs.forEach(function (q) { q.t0 += by - d; }); ends += by - d;
               if (by) put(now);
             }
           }
@@ -179,47 +192,38 @@
 
       var P = M.player(sctx.sound, {
         play: function (way, from, to, when) {
-          if (mode === 'pair') { [0, GAP].forEach(function (t) { if (t >= from && t < to) voice(way.ac, way.out, when(t), pairAt(t)); }); return; }
+          if (mode === 'pair') { [lead, lead + GAP].forEach(function (t) { if (t >= from && t < to) voice(way.ac, way.out, when(t), pairAt(t)); }); return; }
           slide(way, when(P.t));
           var s = segs[segs.length - 1];
           function due(t) { return Math.max(0, Math.ceil((t - s.t0) / STEP - 1e-6)); }   // the first note from t on
-          if (!s.smooth) for (var i = due(from); i < due(to); i++) { var t = s.t0 + i * STEP, n = on(s, t); voice(way.ac, way.out, when(t), n, only ? aloneAt(n) : null); }
+          if (!s.smooth) for (var i = due(from); i < due(to) && (till == null || i <= till); i++) { var t = s.t0 + i * STEP, n = on(s, t); voice(way.ac, way.out, when(t), n, only ? aloneAt(n) : null); }
         },
         change: function () { drop(); read(); }
       });
-      function begin(m, n) { mode = m; began = n; since = count = 0; done = ''; lift = 0; shown.x = n; segs = [{ t0: 0, n0: n, dir: dir, smooth: smooth }]; marks(); }
+      function begin(m, n) { mode = m; began = n; lift = lead = 0; till = null; shown.x = n; segs = [{ t0: 0, n0: n, dir: dir, smooth: smooth }]; marks(); }
       function play() {
-        if (P.on) {
-          var up = dir > 0, secs = Math.round(P.t - since);
-          if (mode === 'scale' && view === 'hear') {
-            if (smooth && secs >= 12 * SLIDE) done = 'That was ' + secs + (up ? ' seconds of climbing. Did it get any higher?' : ' seconds of sinking. Did it get any lower?');
-            else if (!smooth && count >= 12) done = 'That was ' + count + (up ? ' steps up. Did it get any higher?' : ' steps down. Did it get any lower?');
-          }
-          P.stop();
-          return;
-        }
+        if (P.on) { P.stop(); return; }
         // Smooth goes on from where it stopped, or that many whole octaves off
         sctx.sound.ask(function () { begin('scale', (only ? first() : 0) + (smooth ? wrap(rest, 12) : 0)); P.start(); });
       }
-      function pair() { sctx.sound.ask(function () { P.stop(); begin('pair', 0); P.start(); }); }
+      function pair() { sctx.show('inside'); if (only) layers(false); sctx.sound.ask(function () { P.stop(); begin('pair', 0); P.start(); }); }
       // the other way, or the other kind, from where it is
       function change(d, sm) {
         if (d === dir && sm === smooth) return;
-        var turned = d !== dir, last = segs[segs.length - 1], made = Math.max(P.ahead, P.t), t, n;
-        dir = d; smooth = sm; done = '';
+        var end = segs[segs.length - 1], made = Math.max(P.ahead, P.t), t, n;
+        dir = d; smooth = sm;
         if (P.on && mode === 'scale') {
-          if (segs.length > 1 && last.t0 >= (last.smooth ? P.t + 0.05 : made) - 1e-6) { segs.pop(); last = segs[segs.length - 1]; if (G && !last.smooth) drop(); }   // one that hasn't begun
-          if (last.smooth) {
-            t = Math.max(last.t0, cut());
-            if (!sm) { t = Math.max(t + GRAIN, made); n = on(last, t); n = last.dir > 0 ? Math.ceil(n - 1e-6) : Math.floor(n + 1e-6); t = last.t0 + (n - last.n0) * last.dir * SLIDE; }   // it slides on to the next whole step
-            else n = on(last, t);
+          if (segs.length > 1 && end.t0 >= (end.smooth ? P.t + 0.05 : made) - 1e-6) { segs.pop(); end = segs[segs.length - 1]; if (G && !end.smooth) drop(); }   // one that hasn't begun
+          if (end.smooth) {
+            t = Math.max(end.t0, cut());
+            if (!sm) { t = Math.max(t + GRAIN, made); n = on(end, t); n = end.dir > 0 ? Math.ceil(n - 1e-6) : Math.floor(n + 1e-6); t = end.t0 + (n - end.n0) * end.dir * SLIDE; }   // it slides on to the next whole step
+            else n = on(end, t);
           } else {
-            n = Math.max(1, Math.ceil((made - last.t0) / STEP - 1e-6)); t = last.t0 + n * STEP;
-            n = last.n0 + last.dir * (n - 1) + d;
+            n = Math.max(1, Math.ceil((made - end.t0) / STEP - 1e-6)); t = end.t0 + n * STEP;
+            n = end.n0 + end.dir * (n - 1) + d;
           }
           segs.push({ t0: t, n0: n, dir: d, smooth: sm });
           while (segs.length > 2 && segs[1].t0 < P.t - 1) segs.shift();
-          if (turned || !sm) { since = t; count = 0; }
         }
         read();
       }
@@ -227,7 +231,33 @@
         if (one === only) return;
         if (P.on && smooth) cut();
         lift = one ? wrap(first() - (P.on ? at(P.t) : rest) + 11, ALONE.life) : 0; lift -= lift % 12;
-        only = one; done = ''; read();
+        only = one; read();
+        sctx.announce(NOW[one ? 'one' : 'all']);
+        if (one) sctx.show('inside');
+      }
+
+      /* ---------- The first time ---------- */
+      var guide = M.guide({
+        first: { name: FIRST.name, ask: FIRST.ask, button: FIRST.button, go: go },
+        steps: [{ name: ASK.name, ask: ASK.ask, choices: ASK.choices, enter: function () {} }],
+        done: function () { stage = 'show'; sctx.rest(true); begin('pair', 0); lead = RUN.read; P.start(); },
+        say: sctx.announce
+      });
+      function go() {
+        if (stage !== 'ready') return;
+        sctx.sound.ask(function () {
+          if (stage !== 'ready') return;
+          begin('scale', 0);
+          if (sctx.sound.on()) { stage = 'listen'; till = RUN.steps; sctx.rest(true); P.start(); } else { P.start(); free(true); }
+        });
+      }
+      // on to its controls; again: nothing was asked, so it asks on the next visit
+      function free(again) { stage = ''; till = null; ui.guide.hidden = true; ui.free.hidden = false; sctx.rest(false); sctx.guide(false, again); read(); }
+      function stepShow() {
+        if (stage === 'listen') {
+          if (!sctx.sound.on()) { free(true); return; }
+          if (P.t >= RUN.steps * STEP + NOTE + RUN.tail) { stage = 'ask'; P.stop(); sctx.rest(false); guide.next(); }
+        } else if (stage === 'show' && P.t >= lead + GAP + NOTE + RUN.rest) { P.stop(); begin('scale', 0); free(false); sctx.finish(); }
       }
 
       /* ---------- The stair ---------- */
@@ -265,6 +295,8 @@
       // where the picture is: a step, with the glide from the one before it over the last part of its time; or, in Smooth, where the sound is
       function shownAt() {
         var n = at(P.t), seg = segs[which(P.t)], gone, k;
+        if (stage === 'show') { gone = P.t - lead; if (gone >= GAP) gone -= GAP; return { x: began, hop: 0, note: gone >= 0 && gone < NOTE ? Math.sin(Math.PI * gone / NOTE) : 0 }; }
+        if (till != null && n >= till) return { x: till, hop: 0 };
         if (mode === 'pair') { k = ease((P.t - (GAP - 0.6)) / 0.6); if (sctx.reduced()) k = P.t >= GAP ? 1 : 0; return { x: began + 12 * k, hop: 0 }; }
         if (seg.smooth) return { x: sctx.reduced() ? Math.floor(n + 1e-6) : n, hop: 0 };
         gone = wrap(P.t - seg.t0, STEP); k = sctx.reduced() ? 0 : Math.max(0, (gone / STEP - 0.6) / 0.4);
@@ -284,7 +316,8 @@
           stair.setColorAt(i, col.setScalar((whole + i) % 2 ? 1 - 0.16 * ramp : 1));
         }
         stair.instanceMatrix.needsUpdate = stair.instanceColor.needsUpdate = true;
-        ball.position.set(0, shown.hop * 0.42 + ramp * 0.3 * (slope - 1), 0.2);
+        var beat = shown.note || 0; ball.scale.setScalar(sctx.reduced() && beat > 0 ? 1.25 : 1);   // (the first note and the last: a hop on the spot, or a larger ball)
+        ball.position.set(0, (sctx.reduced() ? 0 : Math.max(shown.hop, beat)) * 0.42 + ramp * 0.3 * (slope - 1), 0.2);
         if (P.on) ball.rotation.z -= ramp * (x - was) * S.w * slope / 0.3;
         patches.material.opacity = ramp; patches.visible = ramp > 0;
         var c = x / 12 - Math.floor(x / 12), one = only ? aloneAt(x) : 0;
@@ -300,47 +333,47 @@
       }
 
       /* ---------- The line, and the buttons ---------- */
-      function words() {
-        if (P.on) return mode === 'pair' ? 'A note, then the note 12 steps up.' : only ? 'One layer alone: it ' + (dir > 0 ? 'climbs' : 'sinks') + ', fades away, and the next begins.' : smooth ? (dir > 0 ? 'It slides up and up, with no steps.' : 'It slides down and down, with no steps.') : dir > 0 ? 'Every note is a step higher than the last.' : 'Every note is a step lower than the last.';
-        return done || (view === 'hear' ? 'Press Play and listen for how ' + (dir > 0 ? 'high' : 'low') + ' it gets.' : 'Wider bar: louder. Thin lines: where the bars began.');
-      }
+      function words() { return stage === 'show' ? SAME : stage ? '' : view === 'inside' ? 'Wider bar: louder. Thin lines: where the bars began.' : P.silent(); }
       function read() {
-        if (!ui.read) return;
-        var t = words();
-        if (ui.read.textContent !== t) ui.read.textContent = t;
-        ui.dirs.hidden = view !== 'hear'; ui.layers.hidden = ui.pair.hidden = view === 'hear';
+        if (!ui.free) return;
+        var t = words(); if (t !== last) { last = t; sctx.line(t); }
         ui.steps.setAttribute('aria-pressed', smooth ? 'false' : 'true'); ui.smooth.setAttribute('aria-pressed', smooth ? 'true' : 'false');
         ui.up.setAttribute('aria-pressed', dir > 0 ? 'true' : 'false'); ui.down.setAttribute('aria-pressed', dir < 0 ? 'true' : 'false');
         ui.all.setAttribute('aria-pressed', only ? 'false' : 'true'); ui.one.setAttribute('aria-pressed', only ? 'true' : 'false');
       }
       function button(words_, cls, fn) { var b = document.createElement('button'); b.type = 'button'; if (cls) b.className = cls; b.textContent = words_; b.addEventListener('click', fn); return b; }
-      function pick(name, a, b) { var s = document.createElement('span'); s.className = 'segmented'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', name); s.appendChild(a); s.appendChild(b); return s; }
+      function pick(el, name, a, b) { var s = document.createElement('span'); s.className = 'segmented'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', name); s.appendChild(a); s.appendChild(b); el.appendChild(s); }
       begin('scale', 0); draw();
 
       return {
         update: function (dt) {
           P.step(dt);
-          if (P.on && mode === 'scale') count = Math.max(count, Math.floor((P.t - since) / STEP + 1e-6) + 1);
-          if (P.on && mode === 'pair' && P.t > GAP + NOTE + 0.35) { P.stop(); done = 'Not higher at all. That was the same sound, played twice.'; rest = began + 12; read(); }
+          if (stage) stepShow();
+          else if (P.on && mode === 'pair' && P.t > GAP + NOTE + 0.35) { P.stop(); rest = began + 12; sctx.announce(NOW.pair); }
           draw(dt);
         },
-        view: function (id) { if (id !== view) done = ''; view = id; read(); },
+        view: function (id) { view = id; read(); },
+        camera: function (id, out) { if (out.aspect < 0.9) { var d = LOWER[id]; out.eye.y += d; out.look.y += d; if (id === 'inside') out.eye.z *= BACK; } },
         controls: function (el) {
-          P.controls(el, play);
-          ui.kinds = pick('How it moves', ui.steps = button('Steps', '', function () { change(dir, false); }), ui.smooth = button('Smooth', '', function () { change(dir, true); }));
-          ui.dirs = pick('Direction', ui.up = button('Rising', '', function () { change(1, smooth); }), ui.down = button('Falling', '', function () { change(-1, smooth); }));
-          ui.layers = pick('Layers', ui.all = button('All layers', '', function () { layers(false); }), ui.one = button('One layer', '', function () { layers(true); }));
-          el.appendChild(ui.kinds); el.appendChild(ui.dirs); el.appendChild(ui.layers);
-          ui.pair = button('12 steps apart', 'btn alt', pair); el.appendChild(ui.pair);
-          ui.read = document.createElement('span'); ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status'); el.appendChild(ui.read);
-          P.offLine(el);
+          ui.free = document.createElement('div'); ui.free.className = 'view-free heard'; ui.guide = guide.el;
+          P.controls(ui.free, play);
+          var two = document.createElement('span'); two.className = 'view-free'; ui.free.appendChild(two);   // (two choices side by side on a phone too)
+          pick(two, 'How it moves', ui.steps = button('Steps', '', function () { change(dir, false); }), ui.smooth = button('Smooth', '', function () { change(dir, true); }));
+          pick(two, 'Direction', ui.up = button('Rising', '', function () { change(1, smooth); }), ui.down = button('Falling', '', function () { change(-1, smooth); }));
+          pick(ui.free, 'Layers', ui.all = button('All layers', '', function () { layers(false); }), ui.one = button('One layer', '', function () { layers(true); }));
+          ui.free.appendChild(button('12 steps apart', 'btn alt', pair)).style.minWidth = '0';   // (on a phone it shares its row with Play and the stand's two buttons)
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          last = '';
+          var fresh = !sctx.guided();
+          ui.guide.hidden = !fresh; ui.free.hidden = fresh;
+          if (fresh) { stage = 'ready'; sctx.guide(true); guide.start(); }
           read();
         },
-        key: function (code) { if (code === 'Space') { play(); return true; } return false; },
-        leave: function () { P.gone(); ui = {}; only = smooth = false; dir = 1; rest = ball.rotation.z = 0; begin('scale', 0); view = 'hear'; draw(); },
+        key: function (code) { if (code === 'Space') { if (stage) go(); else play(); return true; } return false; },
+        leave: function () { P.gone(); ui = {}; last = stage = ''; only = smooth = false; dir = 1; rest = ball.rotation.z = 0; begin('scale', 0); view = 'hear'; draw(); },
         // for scripted checks: its state, what a step is made of, and a step's sound on any audio context
         notes: notes, voice: voice,
-        debug: function () { return { on: P.on, t: P.t, ahead: P.ahead, mode: mode, dir: dir, smooth: smooth, only: only, step: P.on ? at(P.t) : smooth ? rest : Math.round(rest), alone: only ? aloneAt(P.on ? at(P.t) : rest) : null, share: only ? alone(aloneAt(shown.x)) : null, x: shown.x, hop: shown.hop, ramp: ramp, roll: ball.rotation.z, count: count, done: done, STEP: STEP, NOTE: NOTE, SLIDE: SLIDE, OCTAVES: OCTAVES, x0: BARS.x }; }
+        debug: function () { return { on: P.on, t: P.t, ahead: P.ahead, mode: mode, dir: dir, smooth: smooth, only: only, step: P.on ? at(P.t) : smooth ? rest : Math.round(rest), alone: only ? aloneAt(P.on ? at(P.t) : rest) : null, share: only ? alone(aloneAt(shown.x)) : null, x: shown.x, hop: shown.hop, ramp: ramp, roll: ball.rotation.z, stage: stage, lead: lead, RUN: RUN, GAP: GAP, STEP: STEP, NOTE: NOTE, SLIDE: SLIDE, OCTAVES: OCTAVES, x0: BARS.x }; }
       };
     }
   });

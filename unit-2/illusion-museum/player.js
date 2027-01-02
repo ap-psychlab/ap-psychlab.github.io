@@ -1,7 +1,7 @@
 /* Hall of Illusions — what an exhibit you listen to plays its sound with: APPSYCH_MUSEUM.player(sound, o)
  *
  * Load after registry.js. An exhibit's space() makes one with sctx.sound (engine/sound.js, FOR EXHIBITS). It keeps the time,
- * has the notes made a moment before they're due, and has the Play button and the line that says sound is off. Nothing
+ * has the notes made a moment before they're due, and has the Play button and the words that say sound is off. Nothing
  * plays until Play is pressed, and the first press asks about sound if the player hasn't chosen (the site's own dialog). With
  * sound off it still runs, so that the picture of the sound moves as it would.
  *   o.play(way, from, to, when)   make the sounds that begin from `from` up to `to` (seconds of the player's own time); when(t) is
@@ -13,7 +13,7 @@
  *   .ahead           how far its sounds have been made: a change to what's played begins there
  *   .step(dt)        each frame, from the exhibit's update hook
  *   .start()         from the beginning, whatever was playing; .stop(); .press() one or the other
- *   .controls(el, press)   adds the Play button to the exhibit's controls (press: what it does, if not .press()); .offLine(el) the line and its button, shown while sound is off
+ *   .controls(el, press)   adds the Play button to the exhibit's controls (press: what it does, if not .press())
  *   .silent()        for an exhibit with a card: the words for the line at the top, once it has been started with sound off; '' otherwise
  *   .gone()          for the exhibit's leave hook: stops it and lets the buttons go
  * While sound can be heard, time follows the audio context's own clock, so the picture stays with the notes.
@@ -27,10 +27,9 @@
 
   M.player = function (sound, o) {
     var way = null, last = null, ui = {}, tried = false, was = null;
-    var P = { on: false, t: 0, ahead: 0, step: step, start: start, stop: stop, press: press, controls: controls, offLine: offLine, silent: silent, gone: gone };
+    var P = { on: false, t: 0, ahead: 0, step: step, start: start, stop: stop, press: press, controls: controls, silent: silent, gone: gone };
 
     function step(dt) {
-      show();
       if (was !== sound.on()) { var first = was == null; was = sound.on(); if (!first && o.change) o.change(); }
       if (!P.on) return;
       var live = sound.live(), d = dt;
@@ -60,20 +59,9 @@
       changed();
     }
     function press() { if (P.on) stop(); else sound.ask(start); }
-    function changed() { M.controls.playing(ui.play, P.on); if (o.change) o.change(); show(); }
+    function changed() { M.controls.playing(ui.play, P.on); if (o.change) o.change(); }
 
     function controls(el, fn) { ui.play = M.controls.play(P.on, 'Play', fn || press); el.appendChild(ui.play); }
-    function offLine(el) {
-      ui.off = document.createElement('span'); ui.off.className = 'view-off';
-      var w = document.createElement('span'), b = document.createElement('button');
-      w.className = 'view-read'; w.textContent = 'Sound is off.';
-      b.type = 'button'; b.className = 'btn alt'; b.textContent = 'Turn sound on';
-      b.addEventListener('click', function () { sound.turnOn(); show(); if (ui.play) ui.play.focus({ preventScroll: true }); });
-      ui.off.appendChild(w); ui.off.appendChild(b);
-      ui.off.hidden = sound.on();
-      el.appendChild(ui.off);
-    }
-    function show() { if (ui.off && ui.off.hidden !== sound.on()) ui.off.hidden = sound.on(); }
     function silent() { return tried && !sound.on() ? OFF : ''; }
     function gone() { stop(); ui = {}; tried = false; was = null; }
     return P;

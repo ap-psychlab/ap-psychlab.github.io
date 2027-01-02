@@ -21,7 +21,7 @@
      .open()      a new way out, { ac, out } (its audio context, and a gain to connect to), or null while not live
      .close(way)  fades it out and lets it go
      .ask(fn)     fn() once the player has had the chance to turn sound on: at once if sound is on or they've chosen before
-     .turnOn()    turns the site's sound on    .onChange(fn)   fn(on) when it's turned on or off
+     .onChange(fn)   fn(on) when it's turned on or off
    Footsteps, birds and bells also go through an echo (a long one indoors, hardly any outside).
    Day to night, the mix follows E.night, so the birds give way to the crickets as the light goes.
    Part of the engine: script.js runs each engine/<part>.js once, in PARTS order, with E, the state
@@ -247,7 +247,6 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('sound', function (E,
       if (!S || !S.ask || S.on) { fn(); return; }
       S.ask({ title: 'This one is for your ears', text: 'It works best with sound. You can turn sound on or off at any time with the Sound button at the top of the picture.', onAnswer: function (on) { if (on !== null) fn(); } });
     },
-    turnOn: function () { if (S) S.set(true); },
     onChange: function (fn) { if (S) S.onChange(fn); }
   };
   E.earsOff = function () { ways.slice().forEach(E.ear.close); };
