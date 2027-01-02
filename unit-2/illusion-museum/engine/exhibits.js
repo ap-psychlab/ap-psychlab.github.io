@@ -197,9 +197,9 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     return true;
   }
   /* The open exhibit as it was before its first visit, in the dark (its card: engine/card.js). A puzzle stays solved for everything else;
-     here it can be solved again until it's left (E.fresh; solvedHere()) */
-  E.fresh = null;
-  function solvedHere(s) { return E.solved.has(s.def.id) && E.fresh !== s.def.id; }
+     here it can be solved again until it's left (E.fresh; solvedHere()); one solved on foot (a spot, a reach), after it's left (E.afresh) */
+  E.fresh = null; E.afresh = null;
+  function solvedHere(s) { return E.solved.has(s.def.id) && E.fresh !== s.def.id && E.afresh !== s.def.id; }
   function restart() {
     var s = E.open;
     if (!s || !E.viewing || E.seq) return false;
@@ -207,6 +207,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       callHook(s, 'leave'); hideViewBar(); E.sampler.show(false);
       E.told.delete(s.def.id); E.told.delete(s.def.id + ':guide'); E.told.delete(s.def.id + ':why');
       E.fresh = s.def.id; viewI = 0; E.glide = null;
+      if (s.def.puzzle && (s.spot || s.reach) && E.solved.has(s.def.id)) { E.afresh = s.def.id; if (s.reach) s.reach.got.length = 0; if (s.spot) s.spot.still = true; }   // (still: she's on the spot, and has to leave it first)
       callHook(s, 'again');
       beginView();
     }), fades(TIME.cut, 1, 0)]);

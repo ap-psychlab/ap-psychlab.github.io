@@ -497,7 +497,7 @@
       built: function (id) { return scene.getObjectByName('room:' + (id || room.id)) || null; },
       aimSun: function (dir, target) { if (room.kind === 'hub') aimSun(dir, target); },
       solve: function () { solvePuzzle(byId(job.def.id)); },
-      isSolved: function () { return solved.has(job.def.id) && E.fresh !== job.def.id; },   // (started again: not solved)
+      isSolved: function () { return solved.has(job.def.id) && E.fresh !== job.def.id && E.afresh !== job.def.id; },   // (started again: not solved)
       takeShard: function (to) { return E.giveShard(byId(job.def.id), to); },
       line: function (text, quiet) { E.card.line(text, quiet); },
       skip: function (fn) { if (E.open && E.open.def === job.def) E.setSkip(fn); },

@@ -101,8 +101,8 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   // the puzzles that give one moon shard together with s and aren't solved yet (registry.js, PUZZLES set)
   function leftIn(s) { return s.def.set ? shows.filter(function (x) { return x.def.puzzle && x.def.set === s.def.set && !solved.has(x.def.id); }) : []; }
   function solvePuzzle(s, goal) {   // goal: one of its others, by its id
-    var again = !!s && !goal && E.fresh === s.def.id;   // (started again: solved as before, but with no second shard)
-    if (again) { E.fresh = null; callHook(s, 'solved'); E.card.solved(s, ''); explainLabel(); E.laterViews(s); return true; }
+    var again = !!s && !goal && (E.fresh === s.def.id || E.afresh === s.def.id);   // (started again: solved as before, but with no second shard)
+    if (again) { E.fresh = null; E.afresh = null; callHook(s, 'solved'); E.card.solved(s, ''); explainLabel(); E.laterViews(s); return true; }
     if (!s || !s.def.puzzle || (goal && (s.def.more || []).indexOf(goal) < 0) || solved.has(goal || s.def.id)) return false;
     solved.add(goal || s.def.id);
     if (s.ringMesh) s.ringMesh.visible = true;
@@ -135,9 +135,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   function checkSpots() {
     for (var i = 0; i < shows.length; i++) {
       var s = shows[i];
-      if (s.reach && !solved.has(s.def.id) && ctl.grounded) reachPlaces(s);
-      if (!s.spot || solved.has(s.def.id)) continue;
-      if (!onSpot(s)) { s.spot.since = null; continue; }
+      var open = !solved.has(s.def.id) || E.afresh === s.def.id;
+      if (s.reach && open && ctl.grounded) reachPlaces(s);
+      if (!s.spot || !open) continue;
+      if (!onSpot(s)) { s.spot.since = null; s.spot.still = false; continue; }
+      if (s.spot.still) continue;
       if (s.spot.since == null) s.spot.since = E.clock;
       if (E.clock - s.spot.since < s.spot.hold) continue;
       solvePuzzle(s);
