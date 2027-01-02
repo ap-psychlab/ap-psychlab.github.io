@@ -3,11 +3,13 @@
    seems to bulge out as a second face turning the wrong way.
    - See it: straight on through a narrow lens (fov 8 from 33 units away), so there's almost no
      perspective: a hollow face turning one way then makes nearly the same picture as a solid face
-     turning the other. From above and Side by side show what's really there.
-   - Controls: Pause / Turn, Speed, Face front, Face away, and Light: Above / Below
+     turning the other. Side by side adds the view from above, which shows what's really there.
+   - The first time (run()), the mask turns once all the way round from face on and then it asks what they saw (STEP; guide.js). Then it shows Side by side for
+     a turn more; then the explanation, and its controls. Under reduced motion both turns go by in
+     still pictures, STILL degrees apart, in the same time.
+   - Controls: Pause / Turn, Speed, and Light: Above / Below
      (lights fixed in the gallery, not on the turntable). Drag turns it by hand; ← → turn it 15°;
-     Space starts and stops it. Under reduced motion it turns only when asked, and Face front /
-     Face away jump instead of turning.
+     Space starts and stops it. Under reduced motion it turns only when asked.
    - The model: MASK below (a height field; eye holes cut in the shader). Units: one is about
      9 cm; the space is in those units, the small model on the pedestal is scaled to 0.16 m a unit.
    How it works:
@@ -23,15 +25,15 @@
      reads as hair.
    - The key light low and in front (about 25° above the line of sight): the closer the light is
      to the viewer, the more alike a hollow face and a solid one are shaded. The light is fixed, which shades the hollow side
-     as a solid face lit from the mirrored side. Light starts Above; Below (stronger on the hollow side) is the placard's Try
-     this.
+     as a solid face lit from the mirrored side. Light starts Above; Below is stronger on the hollow side.
    - Light strengths (LIGHT) are for the museum's ACES tone mapping (exposure 1.15).
    - The nose: a profile rising from a slight dip at the root to a rounded tip on a cross-section widening toward the base,
      nostril wings merged in, small dents for nostrils; the lips fade smoothly to the corners (a kink draws bright lines).
      The grid is mapped square to disk to egg outline, 200 × 200 in its space (160k triangles) for the thin features, 64 × 64
      for the small model.
-   - Speed 15°/s by default; the small model is nearly twice life size. Leaving keeps its angle, light and speed; it turns
-     again next time.
+   - Speed 15°/s by default; the small model is nearly twice life size. Leaving keeps its angle, light and speed (but for a first time
+     that isn't over, which starts again); it turns again next time. Start again puts all three back.
+   Where to change what: the question, STEP; what is said after it, ABOVE; how long each stands, SHOW.
    Colours: --art-plaster, --art-mask-stand and the gallery's lights --art-mask-key, --art-mask-fill,
    --art-mask-ground (style.css). */
 (function () {
@@ -218,7 +220,15 @@
 
   var SPEED = { min: 6, max: 60, start: 15 };   // degrees a second
   var LIGHT = { above: [0.7, 1.6, 3.2], fill: [-3, 0.3, 2], key: 1.7, fillPower: 0.3, sky: 0.45 };   // the key light (y flips for Below), the fill and their strengths
-  var EYE_Y = -0.12;                             // the height the cameras look at (the middle of the face)
+  var EYE_Y = 0.14;                              // the height See it looks at, level: over the middle of the face (at −0.12), so that the line at the top is clear of it
+  // on a stage taller than it's wide (a phone): See it's height and field of view, and each half's in Side by side, where the line covers the top of the upper one
+  var TALL = { y: 0.36, fov: 9.8, half: { see: { y: 0.93, fov: 7.7 }, above: { fov: 20 } } };
+
+  // the question (guide.js); then the line at the top of the picture over Side by side
+  var STEP = { name: 'Quick question', ask: 'When the mask faced away from you, what did you see?', choices: ['A face', 'A hollow', 'I’m not sure'] };
+  var ABOVE = 'The back of the mask is hollow, like a bowl.';
+  var SHOW = { wait: 0.8, turn: 360, rest: 1 };   // seconds from the answer to Side by side; degrees turned before the question, and again in Side by side; seconds in See it before the explanation
+  var STILL = 45;                               // under reduced motion, degrees from one still picture of the first time's turns to the next
 
   function stand(THREE, matl) {
     var g = new THREE.Group();
@@ -239,19 +249,16 @@
     slot: { bay: 1, side: 'left' },
     terms: ['top-down-processing', 'bottom-up-processing', 'binocular-depth-cues', 'retinal-disparity', 'monocular-depth-cues'],
     ced: ['2.1.A.1', '2.1.B.1', '2.1.B.2'],
-    hint: {
-      keys: 'Mask: drag it, or use the left and right arrow keys, to turn it by hand; Space starts or stops it.',
-      touch: 'Mask: drag to turn it by hand.'
-    },
-    placard: {
-      saw: 'When the mask turned away from you, its back should have looked like a second face pushing out toward you, even though the back is hollow. That face also seemed to turn the wrong way.',
-      why: 'Every face you’ve ever seen bulges outward. That knowledge (top-down processing) beats the shading and motion actually reaching your eyes (bottom-up processing), so you see a normal face. A face that bulges out would turn the opposite way, so you see that too.\n\nWith a real mask, each of your eyes sees it from a slightly different angle (retinal disparity, a binocular depth cue), which works against the illusion when you’re close. A screen shows both eyes the same picture, so only monocular depth cues such as shading are left, and the illusion is even stronger.',
-      tryThis: 'Set the light to Below and face the mask away. A hollow face lit from below is shaded like a normal face lit from above, the way you usually see faces, so it looks even more solid.\n\nThen look From above to see what’s really there. Side by side shows the mask from above while you watch: the face that seems to bulge toward you is really a bowl, turning the other way.'
+    card: {
+      start: { text: 'Watch the mask turn all the way round.' },
+      why: 'Every face you’ve ever seen bulges outward. Your brain trusts that more than what’s in front of you, so it turns the hollow back into a normal face, which then seems to turn the wrong way. Using what you know to make sense of what you see is **top-down processing**.',
+      more: 'The shading and movement that reach your eyes are **bottom-up processing**, and here they lose. A real mask is harder to be fooled by up close, because your two eyes see it from slightly different places (**retinal disparity**, a **binocular depth cue**). A screen shows both eyes the same picture, so only **monocular depth cues** such as shading are left.',
+      then: { title: 'Light it from below', text: 'A hollow face lit from below is shaded like a normal face lit from above. Pause it with its back to you and switch the light: it looks even more solid.' }
     },
     views: [
       { id: 'see', label: 'See it', eye: [0, EYE_Y, 33], look: [0, EYE_Y, 0], fov: 8 },
-      { id: 'above', label: 'From above', eye: [0, 7.9, 2.6], look: [0, EYE_Y, 0], fov: 26 },
-      { id: 'both', label: 'Side by side', split: ['see', 'above'] }
+      { id: 'above', label: 'From above', eye: [0, 7.9, 2.6], look: [0, -0.12, 0], fov: 26, half: true },
+      { id: 'both', label: 'Side by side', split: ['see', 'above'], later: true }
     ],
 
     // the small model: the mask about 36 cm tall (nearly twice life size, so it reads from the nave) on a rod, turning slowly
@@ -279,8 +286,8 @@
       fill.position.fromArray(LIGHT.fill);
       sc.add(hemi, key, fill);
 
-      var angle = 0, speed = SPEED.start, turning = !sctx.reduced(), tween = null, light = 'above';
-      var ui = {};
+      var angle = 0, speed = SPEED.start, turning = !sctx.reduced(), light = 'above';
+      var stage = null, turned = 0, since = 0, viewId = 'see', ui = {};   // stage: where the first time has got to (run()): new, turn, ask, wait, both or rest; null when it's over; turned: degrees since it began; since: seconds
       function setLight(which) {
         light = which;
         var p = LIGHT.above;
@@ -289,14 +296,25 @@
         if (ui.light) ui.light.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-light') === which ? 'true' : 'false'); });
       }
       function setTurning(on) {
-        turning = on; tween = null;
+        turning = on;
         M.controls.playing(ui.turn, on);
       }
-      function turnTo(deg) {
-        setTurning(false);
-        var diff = ((deg - angle) % 360 + 540) % 360 - 180;   // the shortest way round
-        if (sctx.reduced()) { angle += diff; return; }
-        tween = { from: angle, to: angle + diff, t: 0, dur: Math.max(0.3, Math.abs(diff) / 90) };
+      var guide = M.guide({
+        steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
+        done: function () { stage = 'wait'; since = 0; sctx.rest(true); },
+        say: sctx.announce
+      });
+      function mode(asking) { stage = asking ? 'new' : null; ui.guide.hidden = !asking; ui.free.hidden = asking; sctx.guide(asking); if (asking) guide.start(); }
+      function fresh() { angle = turned = since = 0; speed = SPEED.start; setLight('above'); }
+      // the first time, by itself: a turn, the question, a turn in Side by side, and See it again
+      function run(dt) {
+        if (stage === 'new') { fresh(); setTurning(true); sctx.rest(true); stage = 'turn'; }
+        since += dt;
+        if (stage === 'turn' || stage === 'both') turned += speed * dt;
+        if (stage === 'turn' && turned >= SHOW.turn) { stage = 'ask'; if (sctx.reduced()) setTurning(false); sctx.rest(false); guide.next(); }
+        else if (stage === 'wait' && since >= SHOW.wait) { stage = 'both'; turned = 0; setTurning(true); sctx.show('both'); sctx.line(ABOVE); }
+        else if (stage === 'both' && turned >= SHOW.turn) { stage = 'rest'; since = 0; sctx.show('see'); sctx.line(''); }
+        else if (stage === 'rest' && since >= SHOW.rest) { mode(false); setTurning(!sctx.reduced()); sctx.finish(); }
       }
       function button(label, cls, fn) {
         var b = document.createElement('button');
@@ -308,14 +326,16 @@
 
       return {
         update: function (dt) {
+          if (stage) run(dt);
           if (turning) angle -= speed * dt;   // counter-clockwise seen from above
-          if (tween) {
-            tween.t += dt;
-            var p = Math.min(1, tween.t / tween.dur), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-            angle = tween.from + (tween.to - tween.from) * e;
-            if (p >= 1) tween = null;
-          }
-          mask.rotation.y = angle * D2R;
+          mask.rotation.y = (stage && sctx.reduced() ? Math.ceil(angle / STILL - 1e-6) * STILL : angle) * D2R;
+        },
+        view: function (id) { viewId = id; },
+        camera: function (id, out) {
+          if (out.aspect >= 1) return;
+          var q = viewId === 'both' ? TALL.half[id] : TALL;
+          if (id === 'see') out.eye.y = out.look.y = q.y;
+          out.fov = q.fov;
         },
         controls: function (el) {
           ui.turn = M.controls.play(turning, 'Turn', function () { setTurning(!turning); });
@@ -326,8 +346,6 @@
           r.type = 'range'; r.min = SPEED.min; r.max = SPEED.max; r.step = 1; r.value = speed;
           r.addEventListener('input', function () { speed = +r.value; });
           lab.appendChild(r);
-          var front = button('Face front', 'btn alt', function () { turnTo(0); });
-          var away = button('Face away', 'btn alt', function () { turnTo(180); });
           var lit = document.createElement('div'), litName = document.createElement('span');
           lit.className = 'view-range';
           litName.id = 'maskLightLabel'; litName.textContent = 'Light';
@@ -342,15 +360,23 @@
           });
           lit.appendChild(seg);
           setLight(light);
-          [ui.turn, M.controls.speed(lab), front, away, lit].forEach(function (n) { el.appendChild(n); });
+          ui.free = document.createElement('div'); ui.free.className = 'view-free few';
+          [ui.turn, M.controls.speed(lab), lit].forEach(function (n) { ui.free.appendChild(n); });
+          ui.guide = guide.el;
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          mode(!sctx.guided());
         },
-        drag: function (dx) { setTurning(false); angle += dx * 0.45; },
+        drag: function (dx) { if (stage) return; setTurning(false); angle += dx * 0.45; },
         key: function (code) {
+          if (stage) return false;
           if (code === 'Space') { setTurning(!turning); return true; }
           if (code === 'ArrowLeft' || code === 'ArrowRight') { setTurning(false); angle += code === 'ArrowLeft' ? -15 : 15; return true; }
           return false;
         },
-        leave: function () { ui = {}; setTurning(!sctx.reduced()); }
+        leave: function () { ui = {}; if (stage) { stage = null; fresh(); } setTurning(!sctx.reduced()); },
+        again: fresh,
+        // for scripted checks
+        debug: function () { return { angle: angle, drawn: mask.rotation.y / D2R, turning: turning, speed: speed, light: light, stage: stage, turned: turned, SHOW: SHOW, STEP: STEP, ABOVE: ABOVE }; }
       };
     }
   });

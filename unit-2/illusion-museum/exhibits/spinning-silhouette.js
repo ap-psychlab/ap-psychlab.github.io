@@ -1,38 +1,28 @@
 /* Exhibit: the spinning silhouette (Depth bay 1 east, a pedestal). Format: registry.js, EXHIBIT. A
    black figure of the Traveler, caught mid-stride, turns on a plinth in front of a pale screen. A
    silhouette has no depth cues, so nothing says whether she turns one way or the other: you see
-   one, and sometimes it flips. Add light and she turns one way only.
-   - See it: level with her middle, through a far lens (FAR, the view's deep: registry.js, EXHIBIT
+   one, and sometimes it flips.
+   - One view, See it: level, through a far lens (FAR, the view's deep: registry.js, EXHIBIT
      views), so there is no perspective at all. Then a figure turning one way and its mirror image
      (front to back) turning the other make the same outline exactly: a point (x, y, z) turned by
      a lands at x cos a + z sin a across the picture, and (x, y, −z) turned by −a lands there too.
      Through a nearer lens the nearer limb would be a little bigger and give the turn away.
-   - The silhouette is real: the figure and her plinth are lit materials with the lights off
-     (black), in front of a screen and a floor that are unlit (their own colour whatever the
-     light). Add light fades the lights up (FADE; at once under reduced motion), and the same
-     figure is plainly a solid turning one way: her sleeves pass in front of her (interposition)
-     and one side of her is lit.
-   - Swap figure puts her mirror twin there, turning the other way (the mesh's z scale and its
-     angle both change sign). With the light off no pixel changes, which is the point; with it on you see the two turn
-     opposite ways.
-   - Edges draws a few pale lines on the black figure, where one part of her passes in front of another (interposition):
+   - The figure and her plinth are lit materials in a space with no lights, so they're black; the screen and the floor behind
+     them are unlit (their own color).
+   - The first time (run()), she turns for WATCH seconds and then it asks which way (STEP; guide.js). Then, by itself (SHOW), it draws the edges for
+     the way they said, and after them the edges for the other way. Then the explanation, and its controls. Under reduced motion she
+     turns meanwhile in still pictures, STILL degrees apart.
+   - Edges are a few pale lines on the black figure, where one part of her passes in front of another (interposition):
      either hers, or those of her mirror twin turning the other way. Both fit the same outline, so she can be made to
-     turn whichever way is chosen. The choice is the way the edges say she turns (Clockwise, Counterclockwise), whatever
-     figure stands there, so Swap figure still changes no pixel. How they're drawn: edges(), below. They fade in (EDGE.out,
-     EDGE.back; at once under reduced motion), and only See it has them: from anywhere nearer the two outlines aren't
-     the same. Edges and light take turns: choosing an edge puts the light out, and Add light takes the edges off.
-   - From above looks down from the front through an ordinary lens: a mark on the plinth's top
-     (unlit, so it shows with the light off) turns with her, and the turn is plain. Side by side
-     puts the two together.
+     turn whichever way is chosen. How they're drawn: edges(), below. They fade in (EDGE.out, EDGE.back; at once under reduced motion).
    - The pose: statue()'s stride (traveler.js), at a run and a quarter of the way through the
      stride (POSE), so her legs and sleeves are apart and the cape streams behind her. (Standing still she is nearly the same
      from front and back, and the turn is hard to see.)
-   - Controls: Pause / Turn, Speed, Edges (not in From above; on a phone one button that steps through them),
-     Add light / Remove light, Swap figure, and a line that says what's there. A drag or ← → turns her by hand; Space starts and stops her. Under reduced
-     motion she turns only when asked. Leaving puts the light out, takes the edges off and
-     puts the first figure back; the speed stays.
+   - Controls: Edges (off, clockwise, counterclockwise: seen from above), Pause / Turn and Speed. A drag or ← → turns her by hand; Space
+     starts and stops her. Under reduced motion she turns only when asked. Leaving takes the edges off; the speed stays. Start again puts it back.
    - The small model in the hall is the same figure in dark stone, one mesh, turning slowly.
-   Colours: --art-spin-screen, --art-spin-floor, --art-spin-stone, --art-spin-mark, --art-spin-edge (style.css). */
+   Colours: --art-spin-screen, --art-spin-floor, --art-spin-stone, --art-spin-edge (style.css). Where to change what: the question, STEP; the lines
+   after it, SAY; how long each thing is shown, WATCH and SHOW; where she stands in the picture, FIT. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -41,13 +31,15 @@
   var POSE = { speed: 5.2, phase: 1.15 };            // statue()'s stride: at a run, legs and sleeves apart
   var SPEED = { min: 15, max: 120, start: 50 };      // degrees a second
   var FAR = 2000, DEEP = 8;                          // See it's camera: how far off, and how much depth it keeps
-  // See it: the height it looks at (the middle of the figure on her plinth) and half of what it shows up and down and,
-  // at least, across. The picture is centred above the view bar but its lens spans the whole stage (script.js), so only
-  // about four fifths of HALF shows on a laptop. Where the bar leaves less than TALL (a phone held upright), the
-  // camera stands farther off until TALL fits (the camera hook)
-  var MID = 0.76, HALF = 1.36, WIDE = 1.3, TALL = 1.9;
-  var FADE = 0.45;                                   // seconds for the light to come up or go out
-  var LIGHT = { key: [-2.6, 3.4, 4.2], keyPower: 2.3, sky: 0.7 };
+  // See it: what it shows at FAR, half of it up and down and, at least, across; the camera hook then stands nearer or farther off, so that she and her plinth (foot
+  // to top, metres, with a little room round them) fill the picture between the controls and the line at the top (line: how far down it reaches, px; tall: on a stage taller than it's wide)
+  var HALF = 1.36, WIDE = 1.02, MID = 0.76, FIT = { foot: -0.2, top: 1.74, line: 64, tall: 118 };
+  // the question (guide.js); then the line at the top of the picture over each way's edges: the way they said, the other, and, if it changed, each by name
+  var STEP = { name: 'Quick question', ask: 'Seen from above, which way is she turning?', choices: ['Clockwise', 'Counterclockwise', 'It changed'] };
+  var SAY = { agree: 'These lines agree with you.', other: 'These lines say the other way. Did she flip?', cw: 'These lines say clockwise.', ccw: 'These lines say counterclockwise. Did she flip?' };
+  var WATCH = 8;                                                // seconds she turns before the question
+  var SHOW = { wait: 0.8, one: 8, other: 9, rest: 2, fade: 2 };   // seconds: none yet, one way's edges, the other's, none; and how long the edges take to come in meanwhile (half of it to go)
+  var STILL = 45;                                               // under reduced motion, degrees from one still picture to the next before the controls come
   var PLINTH = { r: 0.62, h: 0.14 };
 
   function figure(THREE, pal) {
@@ -132,19 +124,14 @@
     slot: { bay: 1, side: 'right' },
     terms: ['monocular-depth-cues', 'interposition', 'top-down-processing'],
     ced: ['2.1.A.1', '2.1.B.2'],
-    hint: {
-      keys: 'Figure: drag it, or use the left and right arrow keys, to turn it by hand; Space starts or stops it.',
-      touch: 'Figure: drag to turn it by hand.'
-    },
-    placard: {
-      saw: 'A black figure of the Traveler, caught mid-stride, turning on the spot. Which way? Keep watching and she may suddenly seem to turn the other way. Some people see one direction first and some the other, and neither is wrong.',
-      why: 'A silhouette is flat. It has an outline and nothing else: no shading, no part passing in front of another, nothing looking bigger because it’s nearer. Those are monocular depth cues, and without them nothing says whether her front foot is swinging toward you or away from you. A figure turning one way and its mirror image turning the other way make exactly the same moving outline.\n\nYour brain doesn’t leave it undecided. It settles on one answer and shows you that (top-down processing), and it can switch to the other with nothing on the screen changing.\n\nAdd light and the question goes away. Now you can see her sleeve pass in front of her body (interposition) and which side of her is lit, and she turns one way only.',
-      tryThis: 'With the light off, press Swap figure. Her mirror twin is now there, turning the other way, and nothing you see changes. Add light and press it again to watch the two turn opposite ways.\n\nSet Edges to Clockwise or Counterclockwise. A few lines now show which parts of her pass in front of others (interposition), and you’ll probably see her turn the way you chose. Switch to the other and she should flip. Both sets of lines fit the same black outline, which is why the plain silhouette can be seen either way.\n\nTo make the plain silhouette flip, look at her feet, or glance away and back. Then look From above, where the mark on the plinth shows the real turn.'
+    card: {
+      start: { text: 'Watch the figure turn for a while.' },
+      why: 'Both ways are right. A silhouette has no **monocular depth cues**, the clues to depth that work with one eye: no shading, and nothing in front of anything else. So nothing says whether her front foot swings toward you or away, and your brain picks one.',
+      more: 'When your brain changes its mind she flips, though nothing on the screen changes. The lines in Edges show which parts of her pass in front of others, a cue called **interposition**, and that’s enough to settle it. Both sets of lines fit the same black outline. Settling on one answer and seeing only that is **top-down processing**.',
+      then: { title: 'Make her flip', text: 'Switch Edges between the two ways. Then turn it off and look at her feet, or glance away and back.' }
     },
     views: [
-      { id: 'see', label: 'See it', eye: [0, MID, FAR], look: [0, MID, 0], fov: fovFor(HALF), hfov: fovFor(WIDE), deep: DEEP },
-      { id: 'above', label: 'From above', eye: [2.1, 3.0, 4.0], look: [0, 0.72, 0], fov: 34, hfov: 36 },
-      { id: 'both', label: 'Side by side', split: ['see', 'above'] }
+      { id: 'see', label: 'See it', eye: [0, MID, FAR], look: [0, MID, 0], fov: fovFor(HALF), hfov: fovFor(WIDE), deep: DEEP }
     ],
 
     // the small model: the same figure in dark stone, about 1 m tall (so it reads from the nave), turning slowly
@@ -166,62 +153,55 @@
       var floor = new THREE.Mesh(new THREE.BoxGeometry(40, 3, 6.4), flat(pal.spinFloor));
       floor.position.set(0, -PLINTH.h - 1.5, 0);
       sc.add(screen, floor);
-      // lit, so black until the light comes up: the plinth (it stays put) and the figure
-      var stone = new THREE.MeshLambertMaterial({ color: pal.spinStone, vertexColors: true });
+      // black, with no lights here: the plinth (it stays put) and the figure
+      var stone = new THREE.MeshLambertMaterial({ color: pal.spinStone });
       var plinth = new THREE.Mesh(new THREE.CylinderGeometry(PLINTH.r, PLINTH.r, PLINTH.h, 48), new THREE.MeshLambertMaterial({ color: pal.spinStone }));
       plinth.position.y = -PLINTH.h / 2;
       var turner = new THREE.Group();
       var geo = figure(THREE, pal), fig = new THREE.Mesh(geo, stone), lines = edges(THREE, geo, pal.spinEdge);
       lines.onto(stone);
       fig.name = 'spinning-silhouette-figure';
-      // the mark on the plinth's top: an arrowhead toward her front, unlit; edge on in See it, so it never shows there
-      var ms = new THREE.Shape();
-      ms.moveTo(0, PLINTH.r - 0.05); ms.lineTo(0.13, PLINTH.r - 0.27); ms.lineTo(-0.13, PLINTH.r - 0.27); ms.closePath();
-      var mark = new THREE.Mesh(new THREE.ShapeGeometry(ms), new THREE.MeshBasicMaterial({ color: pal.spinMark, fog: false, toneMapped: false, side: THREE.DoubleSide }));
-      mark.rotation.x = Math.PI / 2; mark.position.y = 0.002;   // flat on the top, pointing +z
-      turner.add(fig, mark);
+      turner.add(fig);
       sc.add(plinth, turner);
-      var sky = new THREE.HemisphereLight(pal.maskKey, pal.maskGround, 0);
-      var key = new THREE.DirectionalLight(pal.maskKey, 0);
-      key.position.fromArray(LIGHT.key);
-      sc.add(sky, key);
-      // the edges belong to See it's far lens: from anywhere else the two ways' outlines aren't the same
-      sc.onBeforeRender = function (renderer, s, camera) {
-        var on = shown && camera.position.z > FAR / 2 ? level : 0;
-        lines.uniforms.eLevel.value = on;
-        if (!on) return;
+      sc.onBeforeRender = function (renderer) {
+        lines.uniforms.eLevel.value = shown ? level : 0;
+        if (!shown || !level) return;
         lines.uniforms.eLine.value = EDGE.line * renderer.getPixelRatio();
-        lines.draw(renderer, angle, shown === 'cw');
+        lines.draw(renderer, drawn(), shown === 'cw');
       };
 
-      var angle = 35, speed = SPEED.start, turning = !sctx.reduced(), light = false, lit = 0, twin = false, ui = {};
-      var way = '', shown = '', level = 0, viewId = 'see';   // the edges: the way chosen ('', 'cw', 'ccw': WAYS), the way drawn, how far they've faded in
-      function place() {
-        // her twin: mirrored front to back, and turned the other way by as much
-        fig.scale.z = twin ? -1 : 1; mark.scale.y = twin ? -1 : 1;
-        turner.rotation.y = (twin ? -angle : angle) * D2R;
-        sky.intensity = LIGHT.sky * lit; key.intensity = LIGHT.keyPower * lit;
-      }
-      function read() {
-        if (!ui.read) return;
-        var t = way && viewId !== 'above' ? 'These edges say she turns ' + (way === 'cw' ? 'clockwise' : 'counterclockwise') + ', seen from above.'
-          : !light ? 'A silhouette: nothing in it says which way she turns.'
-          : 'Lit: she turns ' + (twin ? 'clockwise' : 'counterclockwise') + ', seen from above.';
-        if (t !== ui.said) { ui.said = t; ui.read.textContent = t; }
-      }
+      var START = 35, angle = START, speed = SPEED.start, turning = !sctx.reduced(), ui = {};
+      var way = '', shown = '', level = 0;   // the edges: the way chosen ('', 'cw', 'ccw': WAYS), the way drawn, how far they've faded in
+      var stage = null, since = 0, said = '';   // stage: where the first time has got to (run()): new, watch, ask, wait, one, other or rest; null when it's over; since: seconds in it; said: the way they said, '' if it changed
+      function drawn() { return stage && sctx.reduced() ? START + Math.floor((angle - START) / STILL + 1e-6) * STILL : angle; }   // the angle she's drawn at
+      function place() { turner.rotation.y = drawn() * D2R; }
       function setTurning(on) { turning = on; M.controls.playing(ui.turn, on); }
-      function apply() {   // the light and the edges, as chosen
-        if (sctx.reduced()) { lit = light ? 1 : 0; shown = way; level = way ? 1 : 0; }
-        if (ui.light) ui.light.textContent = light ? 'Remove light' : 'Add light';
-        if (ui.next) ui.next.textContent = 'Edges: ' + WAYS.filter(function (w) { return w[0] === way; })[0][1].toLowerCase();
+      function setWay(w) {
+        way = w;
+        if (sctx.reduced()) { shown = way; level = way ? 1 : 0; }
         if (ui.ways) ui.ways.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-way') === way)); });
-        place(); read();
       }
-      function setLight(on) { light = on; if (on) way = ''; apply(); }
-      function setWay(w) { way = w; if (w) light = false; apply(); }
       function fadeEdges(dt) {   // one way's lines go out before the other's come in
-        if (shown !== way) { level = Math.max(0, level - dt / EDGE.out); if (!level) shown = way; }
-        else if (shown && level < 1) level = Math.min(1, level + dt / EDGE.back);
+        if (shown !== way) { level = Math.max(0, level - dt / (stage ? SHOW.fade / 2 : EDGE.out)); if (!level) shown = way; }
+        else if (shown && level < 1) level = Math.min(1, level + dt / (stage ? SHOW.fade : EDGE.back));
+      }
+      var guide = M.guide({
+        steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
+        done: function (answers) { said = ['cw', 'ccw', ''][STEP.choices.indexOf(answers[0])]; to('wait'); setTurning(true); sctx.rest(true); },
+        say: sctx.announce
+      });
+      function to(s) { stage = s; since = 0; }
+      function mode(asking) { to(asking ? 'new' : null); ui.guide.hidden = !asking; ui.free.hidden = asking; sctx.guide(asking); if (asking) guide.start(); }
+      function fresh() { angle = START; speed = SPEED.start; }
+      // the first time, by itself: she turns, the question, the edges for the way they said, the edges for the other
+      function run(dt) {
+        if (stage === 'new') { fresh(); setTurning(true); sctx.rest(true); to('watch'); }
+        since += dt;
+        if (stage === 'watch' && since >= WATCH) { to('ask'); if (sctx.reduced()) setTurning(false); sctx.rest(false); guide.next(); }
+        else if (stage === 'wait' && since >= SHOW.wait) { to('one'); setWay(said || 'cw'); sctx.line(said ? SAY.agree : SAY.cw); }
+        else if (stage === 'one' && since >= SHOW.one) { to('other'); setWay(said === 'ccw' ? 'cw' : 'ccw'); sctx.line(said ? SAY.other : SAY.ccw); }
+        else if (stage === 'other' && since >= SHOW.other) { to('rest'); setWay(''); sctx.line(''); }
+        else if (stage === 'rest' && since >= SHOW.rest) { angle = drawn(); mode(false); setTurning(!sctx.reduced()); sctx.finish(); }
       }
       function button(label, cls, fn) {
         var b = document.createElement('button');
@@ -233,18 +213,18 @@
 
       return {
         update: function (dt) {
-          if (turning) angle = (angle + speed * dt) % 360;
-          var to = light ? 1 : 0;
-          if (lit !== to) lit = sctx.reduced() ? to : Math.max(0, Math.min(1, lit + (to > lit ? dt : -dt) / FADE));
-          if (sctx.reduced()) { shown = way; level = way ? 1 : 0; } else fadeEdges(dt);
+          if (stage) run(dt);
+          if (turning) angle += speed * dt;
+          if (!sctx.reduced()) fadeEdges(dt);
           place();
         },
-        view: function (id) { viewId = id; if (ui.edges) ui.edges.hidden = ui.next.hidden = id === 'above'; read(); },
         camera: function (id, out) {
-          var st = document.getElementById('stage'), bar = document.getElementById('viewBar');
-          if (id !== 'see' || viewId !== 'see' || !st || !st.clientWidth) return;   // (a half of Side by side has no bar over it)
-          var perPixel = Math.max(2 * HALF / st.clientHeight, 2 * WIDE / st.clientWidth), above = st.clientHeight - (bar && !bar.hidden ? bar.offsetHeight : 0);
-          out.eye.z = FAR * Math.max(1, TALL / (Math.max(1, above) * perPixel));
+          var st = document.getElementById('stage');
+          if (!st || !st.clientWidth) return;
+          var base = Math.max(2 * HALF / st.clientHeight, 2 * WIDE / st.clientWidth), line = out.aspect < 1 ? FIT.tall : FIT.line, free = Math.max(80, st.clientHeight * out.share - line);   // metres to a pixel at FAR; the room there is for her, px
+          var k = Math.max((FIT.top - FIT.foot) / free, 2 * WIDE / st.clientWidth);
+          out.eye.z = FAR * k / base;
+          out.eye.y = out.look.y = (FIT.top + FIT.foot) / 2 + line / 2 * k;
         },
         controls: function (el) {
           if (sctx.reduced()) setTurning(false);
@@ -256,39 +236,34 @@
           r.type = 'range'; r.min = SPEED.min; r.max = SPEED.max; r.step = 1; r.value = speed;
           r.addEventListener('input', function () { speed = +r.value; });
           lab.appendChild(r);
-          ui.edges = document.createElement('div'); ui.edges.className = 'view-range when-wide'; ui.edges.hidden = viewId === 'above';
-          var name = document.createElement('span'), seg = document.createElement('div');
-          name.id = 'spinEdgesLabel'; name.textContent = 'Edges';
+          var edge = document.createElement('div'), name = document.createElement('span'), seg = document.createElement('div');
+          edge.className = 'view-range'; name.id = 'spinEdgesLabel'; name.textContent = 'Edges';
           seg.className = 'segmented'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-labelledby', name.id);
           ui.ways = WAYS.map(function (w) {
             var b = button(w[1], '', function () { setWay(w[0]); });
+            b.style.padding = '0 8px';   // (so that the row fits a phone)
             b.setAttribute('data-way', w[0]); seg.appendChild(b);
             return b;
           });
-          ui.edges.appendChild(name); ui.edges.appendChild(seg);
-          ui.next = button('', 'btn alt when-narrow', function () {   // the same choice on a phone: a press is the next one
-            var i = WAYS.map(function (w) { return w[0]; }).indexOf(way);
-            setWay(WAYS[(i + 1) % WAYS.length][0]);
-          });
-          ui.next.hidden = ui.edges.hidden;
-          ui.light = button('', 'btn alt', function () { setLight(!light); });
-          ui.swap = button('Swap figure', 'btn alt', function () { twin = !twin; place(); read(); });
-          ui.read = document.createElement('span');
-          ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
-          ui.said = null;
-          [ui.turn, M.controls.speed(lab), ui.edges, ui.next, ui.light, ui.swap, ui.read].forEach(function (n) { el.appendChild(n); });
-          apply();
+          edge.appendChild(name); edge.appendChild(seg);
+          ui.free = document.createElement('div'); ui.free.className = 'view-free';
+          [edge, ui.turn, M.controls.speed(lab)].forEach(function (n) { ui.free.appendChild(n); });
+          ui.guide = guide.el;
+          el.appendChild(ui.guide); el.appendChild(ui.free);
+          setWay(way); mode(!sctx.guided());
         },
-        drag: function (dx) { setTurning(false); angle = (angle + dx * 0.45 + 360) % 360; place(); },
+        drag: function (dx) { if (stage) return; setTurning(false); angle += dx * 0.45; place(); },
         key: function (code) {
+          if (stage) return false;
           if (code === 'Space') { setTurning(!turning); return true; }
-          if (code === 'ArrowLeft' || code === 'ArrowRight') { setTurning(false); angle = (angle + (code === 'ArrowLeft' ? -15 : 15) + 360) % 360; place(); return true; }
+          if (code === 'ArrowLeft' || code === 'ArrowRight') { setTurning(false); angle += code === 'ArrowLeft' ? -15 : 15; place(); return true; }
           return false;
         },
-        leave: function () { ui = {}; light = false; lit = 0; twin = false; way = shown = ''; level = 0; setTurning(!sctx.reduced()); place(); },
+        leave: function () { ui = {}; if (stage) fresh(); to(null); way = shown = ''; level = 0; setTurning(!sctx.reduced()); place(); },
+        again: fresh,
         // for scripted checks: its state, and set() to put it at an angle
         set: function (a) { angle = a; place(); },
-        debug: function () { return { angle: angle, turning: turning, light: light, lit: lit, twin: twin, way: way, shown: shown, level: level, speed: speed, screen: '#' + pal.spinScreen.getHexString(), floor: '#' + pal.spinFloor.getHexString() }; }
+        debug: function () { return { angle: angle, drawn: drawn(), turning: turning, way: way, shown: shown, level: level, speed: speed, stage: stage, since: since, WATCH: WATCH, SHOW: SHOW, SAY: SAY, screen: '#' + pal.spinScreen.getHexString(), floor: '#' + pal.spinFloor.getHexString() }; }
       };
     }
   });

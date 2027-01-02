@@ -4,10 +4,13 @@
    and one far up the hall, who looks like a giant. It's the Ponzo illusion (two equal lines drawn over converging rails; the
    upper one looks longer) with a hall for rails and people for lines.
    - The two travelers are the same drawing, so they are equal in every way, and stay equal however near you walk.
-   - One view, See it, square to the canvas. The rest is done to the painting: drag either traveler anywhere on it
-     (or Tab to one and use the arrow keys) and he seems to grow up the hall and shrink back down it; Slide the far one over / Put them back
+   - One view, See it, square to the canvas.
+   - The first time, it asks which traveler looks bigger (STEP; guide.js). Then, by itself (SHOW, stepShow()), the hall fades to bare canvas, the far
+     traveler slides down beside the near one, and both go back, the traveler first. Then the explanation, and its controls.
+   - The rest is done to the painting: drag either traveler anywhere on it
+     (or Tab to one and use the arrow keys) and he seems to grow up the hall and shrink back down it; Slide one over / Put them back
      moves the far one onto the near one, inside a thin red frame, and covers him exactly; Take the hall out / Put the hall
-     back fades the painted hall to bare canvas. Under reduced motion the slide is at once (the fade stays). Leaving puts everything back.
+     back fades the painted hall to bare canvas. Neither can be moved before the explanation. Under reduced motion a slide is at once (the fades stay). Leaving puts everything back.
    - The travelers are one mesh of two equal quads with one texture, and moving one only moves its quad, so nothing here can
      change a size.
    - The hall is drawn in paintHall(), through a camera of its own (CAM, metres): every edge runs to one point at eye level,
@@ -18,6 +21,7 @@
    - Drawn unlit, warmed toward the lamplight and toned at night as the stone round it is (ctx.time), and the nook has no
      lamp of its own.
    Four draw calls (frame, hall, shadows, travelers), and two more pieces only while they're in use (the bare canvas, the red frame).
+   Where to change what: the question, STEP; what is said after it, SAME; what is shown and for how long, SHOW.
    Coordinates in here: the painting's own, metres from its middle, x to your right, y up, z out of the wall. */
 (function () {
   'use strict';
@@ -36,6 +40,13 @@
   function foot(p) { return [(p.x - TEX.w / 2) * PX, (TEX.h / 2 - (CAM.y + CAM.f * CAM.eye / p.z)) * PX]; }   // where a figure's feet are on the canvas
   var HOME = [foot(FIG.near), foot(FIG.far)];   // 0 the near one, 1 the far one
 
+  // the question (guide.js); then the line at the top of the picture once the two stand side by side
+  var STEP = { name: 'Quick question', ask: 'Which traveler looks bigger?', choices: ['The far one', 'The near one', 'They look the same'] };
+  var SAME = 'They’re exactly the same size.';
+  // then, by itself, one after another, seconds: a wait, the hall fades out, another wait, the far one slides down, they stand side by side, he slides back, the hall comes back, and it's there again
+  var SHOW = [['wait', 0.8], ['out', 2.2], ['bare', 0.6], ['down', 2], ['same', 3.6], ['up', 2], ['in', 2.2], ['rest', 1]];
+  var BESIDE = 1.15;   // how far to the near one's left the far one comes to stand, in their own widths
+
   M.exhibit({
     id: 'ponzo-corridor',
     title: 'Ponzo painting',
@@ -46,13 +57,13 @@
     indoors: true,
     terms: ['linear-perspective', 'texture-gradient', 'relative-size', 'perceptual-constancy'],
     ced: ['2.1.B.2', '2.1.B.3'],
-    hint: { keys: 'Both travelers can be moved.', touch: 'Both travelers can be moved.' },   // the engine's own hint says how pieces move
-    placard: {
-      saw: 'A painting of a long hall with two travelers in it. The far one looked like a giant and the near one like a child. They’re the same figure, painted twice at exactly the same size.',
-      why: 'The canvas is flat, so nothing in it is really nearer or farther. But the painted hall is full of depth cues. Its walls and the lines of its floor draw together (linear perspective), and its slabs look smaller and closer together (texture gradient). Your mind reads them as it would in a real hall, so one traveler seems to stand much farther away.\n\nThe farther away something is, the smaller the image it makes on your retina. Your mind allows for that, which is why people don’t seem to shrink as they walk away from you (perceptual constancy). Here it allows for a distance that isn’t there: if the two images are the same size and one traveler is farther off, that one must be bigger.\n\nTake the hall out and those cues go with it. What’s left is relative size: two figures you take to be alike, with images the same size, look about equally big and equally far away.\n\nThe best-known version has two equal lines across a pair of rails that meet in the distance. The upper line looks longer. It’s called the Ponzo illusion, after the psychologist Mario Ponzo.',
-      tryThis: 'Drag a traveler up the hall and back down again. It seems to grow and shrink, but its size never changes.\n\nThen go Back and walk right up to the painting. Does knowing the answer, or being close, make the illusion go away?'
+    card: {
+      start: { text: 'Look at the two travelers in the painting.' },
+      why: 'The two travelers are exactly the same size. The hall’s lines draw together, so one of them looks far away. That clue is **linear perspective**. Your brain knows that things look smaller from far off and makes up for it, so the far one seems like a giant.',
+      more: 'The floor’s slabs get smaller and closer together too (**texture gradient**). Making up for distance is usually a help: it’s why people don’t seem to shrink as they walk away from you (**perceptual constancy**). With the hall gone only **relative size** is left, and the two look equally big and equally far away. It’s called the Ponzo illusion, after the psychologist Mario Ponzo.',
+      then: { title: 'Move them', text: 'Drag a traveler up the hall and back down. It seems to grow and shrink, but its size never changes.' }
     },
-    views: [{ id: 'see', label: 'See it', eye: RF.point(AT.u, RING_V, AT.y), look: RF.point(AT.u, AT.v, AT.y), fov: 50, hfov: 68 }],
+    views: [{ id: 'see', label: 'See it', eye: RF.point(AT.u, RING_V, AT.y), look: RF.point(AT.u, AT.v, AT.y), fov: 56, hfov: 68 }],
 
     build: function (ctx) {
       var THREE = ctx.THREE, pal = ctx.pal, V3 = THREE.Vector3;
@@ -101,6 +112,7 @@
       var red = outline(pal.paint, 0.006, 0.007, 0.013), focus = outline(pal.ring, 0.02, 0.008, 0.014); focus.material.opacity = 1;
       red.position.set(HOME[0][0], HOME[0][1], 0.013); red.name = 'ponzo-frame';
 
+      var show = -1, since = 0, asking = false;   // show: which part of SHOW it's at (-1: none), and for how many seconds; asking: the first time isn't over
       var hallOn = true, hallIn = 1, redOn = false, redIn = 0, slide = null, held = -1, off = null, ui = {}, plane = new THREE.Plane(), _v = new V3();
       function away() { return [0, 1].some(function (i) { return Math.hypot(at[i][0] - HOME[i][0], at[i][1] - HOME[i][1]) > 1e-4; }); }
       function over() { return Math.hypot(at[0][0] - at[1][0], at[0][1] - at[1][1]) < 1e-4; }
@@ -114,10 +126,8 @@
       }
       function words() {
         if (!ui.slide) return;
-        ui.slide.textContent = (slide ? slide.out : away()) ? 'Put them back' : 'Slide the far one over';
+        ui.slide.textContent = (slide ? slide.out : away()) ? 'Put them back' : 'Slide one over';
         ui.hall.textContent = hallOn ? 'Take the hall out' : 'Put the hall back';
-        var t = !slide && over() ? 'An exact fit.' : '';
-        if (ui.read.textContent !== t) ui.read.textContent = t;
       }
       function moveTo(near, far, out) {   // out: away from their places (so the button offers to put them back)
         redOn = out;
@@ -125,6 +135,28 @@
         else slide = { t: 0, from: [at[0].slice(), at[1].slice()], to: [near.slice(), far.slice()], out: out };
         words(); draw();
       }
+      var guide = M.guide({
+        steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
+        done: function () { show = 0; since = 0; ctx.rest(true); },
+        say: ctx.announce
+      });
+      function mode(on) { asking = on; ui.guide.hidden = !on; ui.free.hidden = on; ctx.guide(on); if (on) guide.start(); }
+      // what the question comes to: the hall out, the far one down beside the near one and back again, and the hall back
+      function stepShow(dt) {
+        var part = SHOW[show], k, beside = [HOME[0][0] - BESIDE * FW, HOME[0][1]];
+        since += dt; k = Math.min(1, since / part[1]); k = k * k * (3 - 2 * k);
+        if (part[0] === 'out') hallIn = 1 - k; else if (part[0] === 'in') hallIn = k;
+        else if (part[0] === 'down' || part[0] === 'up') {
+          if (ctx.reduced()) k = 1;
+          if (part[0] === 'up') k = 1 - k;
+          at[1] = [HOME[1][0] + (beside[0] - HOME[1][0]) * k, HOME[1][1] + (beside[1] - HOME[1][1]) * k];
+        }
+        if (since < part[1]) return;
+        since = 0; show++;
+        if (show === SHOW.length) { show = -1; put0(); mode(false); ctx.finish(); return; }
+        if (SHOW[show][0] === 'same') ctx.line(SAME); else if (SHOW[show][0] === 'up') ctx.line('');
+      }
+      function put0() { at = [HOME[0].slice(), HOME[1].slice()]; hallOn = true; hallIn = 1; }
       function put(i, x, y) {   // by hand, kept on the canvas
         slide = null;
         at[i][0] = Math.max(-W / 2 + FW / 2, Math.min(W / 2 - FW / 2, x));
@@ -140,7 +172,7 @@
       draw();
 
       return {
-        pieces: pieces,
+        pieces: function () { return asking ? [] : pieces; },
         grab: function (piece, point) {
           var i = piece.userData.i, p = root.worldToLocal(point.clone());
           if (over()) i = 1;   // the far one is on top
@@ -159,6 +191,7 @@
           return true;
         },
         update: function (dt) {
+          if (show >= 0) { stepShow(dt); draw(); return; }
           if (slide) {
             // the frame first, on its own; then the traveler
             if (!redOn || redIn === 1) slide.t = Math.min(1, slide.t + dt / MOVE.slide);
@@ -171,19 +204,21 @@
           draw();
         },
         controls: function (host) {
-          ui.slide = button('btn', function () { if (slide ? slide.out : away()) moveTo(HOME[0], HOME[1], false); else moveTo(HOME[0], HOME[0], true); });
+          ui.slide = button('btn alt', function () { if (slide ? slide.out : away()) moveTo(HOME[0], HOME[1], false); else moveTo(HOME[0], HOME[0], true); });
           ui.hall = button('btn alt', function () { hallOn = !hallOn; words(); });
-          ui.read = document.createElement('span'); ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
-          [ui.slide, ui.hall, ui.read].forEach(function (n) { host.appendChild(n); });
-          words();
+          ui.free = document.createElement('div'); ui.free.className = 'view-free few';
+          ui.free.appendChild(ui.slide); ui.free.appendChild(ui.hall);
+          ui.guide = guide.el;
+          host.appendChild(ui.guide); host.appendChild(ui.free);
+          words(); mode(!ctx.guided());
         },
-        leave: function () { ui = {}; at = [HOME[0].slice(), HOME[1].slice()]; slide = off = null; held = -1; hallOn = true; hallIn = 1; redOn = false; redIn = 0; draw(); },
+        leave: function () { ui = {}; put0(); asking = false; show = -1; since = 0; slide = off = null; held = -1; redOn = false; redIn = 0; draw(); },
         // for scripted checks: each traveler's box and the canvas's corners in the world, and what's on
         debug: function () {
           root.updateWorldMatrix(true, false);
           function w(x, y) { return new V3(x, y, 0.01).applyMatrix4(root.matrixWorld).toArray(); }
           return { at: at.map(function (p) { return p.slice(); }), home: HOME, boxes: at.map(function (p) { return [w(p[0] - FW / 2, p[1] + FIG.h), w(p[0] + FW / 2, p[1])]; }),
-            canvas: [w(-W / 2 - RIM, H / 2 + RIM), w(W / 2 + RIM, -H / 2 - RIM)], hall: hallIn, frame: redIn, sliding: !!slide, focus: held, w: FW, h: FIG.h };
+            canvas: [w(-W / 2 - RIM, H / 2 + RIM), w(W / 2 + RIM, -H / 2 - RIM)], hall: hallIn, frame: redIn, sliding: !!slide, part: show < 0 ? null : SHOW[show][0], SHOW: SHOW, SAME: SAME, focus: held, w: FW, h: FIG.h };
         }
       };
     }

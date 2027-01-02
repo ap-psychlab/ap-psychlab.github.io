@@ -16,10 +16,12 @@
    - A switch eases its cue over (a spring that never runs past its end, PACE); All off, or All on once all are off, goes one cue after another
      (STAGGER). Under reduced motion every change is at once.
    - The picture is one canvas (PIC), painted again only while something changes, on a framed board; unlit and not tone
-     mapped. From the side shows the board from near its edge: it is flat whatever the switches say.
+     mapped. The Traveler in it is drawn from her 3D model (herPicture()).
+   - The switches are there as soon as the first card is read. The explanation comes by itself once all five cues have been off for NONE seconds,
+     the first time only; the light bulb has it at any time.
    - Controls: on a wide stage the five switches stand in the bar; on a narrow one a button (Cues: 3 of 5) opens them over
      the picture. Each is a real switch (role="switch"). The number keys 1 to 5 press them; 0 is the button All off (All on). A
-     line says what the last switch did.
+     screen reader hears what each did (CUES, SAY).
    - The small model in the hall is the picture with every cue on, as a framed card on the pedestal (one mesh).
    Colours: --art-cue-* (style.css), and the Traveler's. Where to change what: where things stand, THINGS and TREES (then covers());
    what each thing looks like, draw's functions; the ground, ground(); the words, CUES. */
@@ -31,7 +33,8 @@
   var HZ = 5.2;                                      // the horizon's height; every parallel line meets there at x = 0
   var PACE = 7, STAGGER = 0.4;                       // the spring's rate (about 0.8 s to settle); seconds between cues in All on and All off
   var ROAD = { off: 1.15, on: 2.75, cols: 6 };       // half the road's width at the picture's foot, without perspective and with it; stones across
-  var CUES = [   // what the line says when each is switched on, and off
+  var NONE = 3;                                      // seconds with all five off before the explanation comes
+  var CUES = [   // what a screen reader hears when each is switched on, and off
     { id: 'clarity', label: 'Relative clarity', on: 'Far things turn hazy.', off: 'Near and far are equally sharp.' },
     { id: 'size', label: 'Relative size', on: 'The far trees look smaller.', off: 'Every tree is the same height.' },
     { id: 'texture', label: 'Texture gradient', on: 'Grass and paving get finer far away.', off: 'Grass and paving are the same all over.' },
@@ -79,7 +82,7 @@
     var C = {};
     ['cueSky', 'cueHaze', 'cueField', 'cueFieldB', 'cueTuft', 'cueFlower', 'cueRoad', 'cueRoadLine', 'cueTree', 'cueTreeLight', 'cueTrunk', 'cuePeak', 'cuePeakLight', 'cueSnow', 'cueStone', 'cueStoneDark', 'cueStoneDeep', 'cueRoof', 'cueInk',
       'robe', 'robeCape', 'robeGold', 'robeMotif', 'legs'].forEach(function (n) { C[n] = pal[n]; });
-    var rnd = M.rng(41), tufts = [];
+    var her = herPicture(pal), rnd = M.rng(41), tufts = [];
     // the grass: each tuft's place across and up the field, its size and whether it has a flower. The same tufts with the cue and without it
     var ROWS = 17;
     for (var r = 0; r < ROWS; r++) for (var c = 0; c < 34; c++) tufts.push({ x: (c + 0.5 + (r % 2) * 0.5 + (rnd() - 0.5) * 0.5) / 34 * 17 - 8.5, v: (r + 0.5 + (rnd() - 0.5) * 0.4) / ROWS, s: 0.85 + rnd() * 0.3, f: rnd() < 0.16 });
@@ -198,17 +201,10 @@
         poly(p, null, L);
         box(-h - 0.02, s - 0.03, h - r + 0.03, 0.04, 'cueStoneDark', L); box(r - 0.01, s - 0.03, h - r + 0.03, 0.04, 'cueStoneDark', L);
       },
-      traveler: function () {   // from behind, looking out over the valley: legs, robe, the cape with its diamonds, the hood
-        var L = 0.013;
-        box(-0.095, 0, 0.075, 0.27, 'legs', L); box(0.02, 0, 0.075, 0.27, 'legs', L);
-        poly([[-0.15, 0.62], [-0.2, 0.22], [0.2, 0.22], [0.15, 0.62]], 'robe', L);
-        poly([[-0.2, 0.22], [-0.194, 0.255], [0.194, 0.255], [0.2, 0.22]], 'robeGold');
-        poly([[-0.11, 0.76], [-0.19, 0.68], [-0.235, 0.4], [-0.17, 0.375], [-0.08, 0.31], [0.05, 0.27], [0.17, 0.3], [0.235, 0.42], [0.19, 0.68], [0.11, 0.76]], 'robeCape', L);
-        g.strokeStyle = tint('robeGold'); g.lineWidth = 0.016; g.beginPath(); g.moveTo(-0.226, 0.412); g.lineTo(-0.166, 0.39); g.lineTo(-0.076, 0.326); g.lineTo(0.05, 0.286); g.lineTo(0.163, 0.315); g.lineTo(0.227, 0.43); g.stroke();
-        [0.64, 0.55, 0.46, 0.375].forEach(function (y, i) { var s = 0.036 - i * 0.004; poly([[0, y + s * 1.25], [s, y], [0, y - s * 1.25], [-s, y]], 'robeMotif'); });
-        g.beginPath(); g.moveTo(-0.13, 0.745); g.bezierCurveTo(-0.17, 0.9, -0.1, 0.99, 0, 1); g.bezierCurveTo(0.1, 0.99, 0.17, 0.9, 0.13, 0.745); g.quadraticCurveTo(0, 0.69, -0.13, 0.745); g.closePath();
-        g.fillStyle = tint('robe'); g.fill(); g.strokeStyle = tint('cueInk'); g.lineWidth = L; g.stroke();
-        g.strokeStyle = tint('robeGold'); g.lineWidth = 0.014; g.beginPath(); g.moveTo(-0.127, 0.757); g.quadraticCurveTo(0, 0.703, 0.127, 0.757); g.stroke();
+      traveler: function () {   // from behind, looking out over the valley (herPicture()); over her, as much haze as lies on her
+        g.scale(1, -1); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+        [[her.painted, 1], [her.hazed, haze]].forEach(function (p) { if (!p[1]) return; g.globalAlpha = p[1]; g.drawImage(p[0], -her.w / 2, -1 - her.edge, her.w, 1 + 2 * her.edge); });
+        g.globalAlpha = 1;
       },
       tree: function () {   // a cypress: trunk, body, its lit side
         var L = 0.013;
@@ -245,6 +241,63 @@
       return cv;
     };
   }
+  /* The Traveler for the painting, drawn once from her statue (traveler.js) as seen from behind, with no perspective: the nearest surface at
+     each pixel, in three flat tones of its color by the painting's light (from the upper right, as on the trees and the peaks), gold where
+     a piece of the cloth ends, ink where one piece passes in front of another and round her, and the diamonds down her cape.
+     Returns { painted, hazed (the same shape in the haze's color), w (the width of both), edge (the margin round her) }, in units of her height */
+  var HER = { px: 690, edge: 0.012, light: [0.66, 0.5, 0.56], tones: [0.74, 1, 1.34], step: 0.02, hem: 0.03, line: 0.006, legs: [0.5, 0.1], hood: 1.4, diamonds: [1.08, 0.62, 6] };   // metres, but px (her height in pixels), edge and line (shares of it); legs: below this height and nearer the front than this; hood: above this; diamonds: the top one's height, the lowest's, how many
+  var herDrawn = null;
+  function herPicture(pal) {
+    if (herDrawn) return herDrawn;
+    var THREE = window.THREE, geo = M.traveler.statue(THREE, pal), P = geo.attributes.position.array, N = geo.attributes.normal.array;
+    geo.computeBoundingBox();
+    var box = geo.boundingBox, k = HER.px / (box.max.y - box.min.y), m = Math.ceil(HER.edge * HER.px), W = Math.ceil((box.max.x - box.min.x) * k) + 2 * m, H = HER.px + 2 * m;
+    var far = new Float32Array(W * H).fill(-9), lit = new Float32Array(W * H), L = HER.light, i, x, y, q;
+    function X(v) { return (v - box.min.x) * k + m; }
+    function Y(v) { return (box.max.y - v) * k + m; }
+    function high(row) { return box.max.y - (row + 0.5 - m) / k; }   // a row's height, metres
+    for (i = 0; i < P.length; i += 9) {
+      var ax = X(P[i]), ay = Y(P[i + 1]), bx = X(P[i + 3]), by = Y(P[i + 4]), cx = X(P[i + 6]), cy = Y(P[i + 7]), d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+      if (Math.abs(d) < 1e-9 || N[i + 2] + N[i + 5] + N[i + 8] < -0.3) continue;   // (she faces -z: what faces the front is out of sight)
+      for (y = Math.max(0, Math.floor(Math.min(ay, by, cy))); y <= Math.min(H - 1, Math.max(ay, by, cy)); y++) for (x = Math.max(0, Math.floor(Math.min(ax, bx, cx))); x <= Math.min(W - 1, Math.max(ax, bx, cx)); x++) {
+        var u = ((by - cy) * (x + 0.5 - cx) + (cx - bx) * (y + 0.5 - cy)) / d, v = ((cy - ay) * (x + 0.5 - cx) + (ax - cx) * (y + 0.5 - cy)) / d, w = 1 - u - v;
+        if (u < -1e-4 || v < -1e-4 || w < -1e-4) continue;
+        var z = u * P[i + 2] + v * P[i + 5] + w * P[i + 8]; q = y * W + x;
+        if (z <= far[q]) continue;
+        far[q] = z; lit[q] = [0, 1, 2].reduce(function (s, c) { return s + L[c] * (u * N[i + c] + v * N[i + 3 + c] + w * N[i + 6 + c]); }, 0);
+      }
+    }
+    geo.dispose();
+    function rgb(name) { var c = pal[name].clone().convertLinearToSRGB(); return [c.r * 255, c.g * 255, c.b * 255]; }
+    var C = { robe: rgb('robe'), cape: rgb('robeCape'), gold: rgb('robeGold'), legs: rgb('legs'), ink: rgb('cueInk') };
+    function sheet() { var cv = document.createElement('canvas'); cv.width = W; cv.height = H; return cv; }
+    var flat = sheet(), g = flat.getContext('2d'), img = g.createImageData(W, H), reach = Math.max(1, Math.round(HER.line * HER.px / 2)), hem = Math.round(HER.hem * k);
+    for (x = 0; x < W; x++) {
+      var ends = 1e9, piece = 'robe';   // up this column: the row where the piece of cloth it's on ends, and what it is
+      for (y = H - 1; y >= 0; y--) {
+        q = y * W + x; if (far[q] < -8) { ends = 1e9; continue; }
+        var h = high(y), leg = h < HER.legs[0] && far[q] < HER.legs[1], under = y + 1 < H ? far[q + W] : -9;
+        if (!leg && h < HER.hood && far[q] - under > HER.step) { ends = y; piece = far[q] > 0.17 ? 'cape' : 'robe'; }
+        var c = leg ? C.legs : h < 1 && ends - y < hem ? C.gold : h > HER.hood ? C.robe : h > 1.15 ? C.cape : C[piece], t = HER.tones[lit[q] > 0.74 ? 2 : lit[q] > 0.3 ? 1 : 0];
+        for (i = -reach; i <= reach; i++) {   // ink on the farther of two surfaces, beside where the nearer one ends
+          var s0 = far[q + i], s1 = y + i >= 0 && y + i < H ? far[q + i * W] : -9;
+          if (Math.max(s0, s1) - far[q] > 2 * HER.step && h < HER.hood + 0.05) { c = C.ink; t = 1; break; }
+        }
+        for (i = 0; i < 3; i++) img.data[q * 4 + i] = Math.min(255, c[i] * t);
+        img.data[q * 4 + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    g.fillStyle = '#' + pal.robeMotif.getHexString();
+    for (i = 0; i < HER.diamonds[2]; i++) { var r = 0.021 * k, dy = Y(HER.diamonds[0] + (HER.diamonds[1] - HER.diamonds[0]) * i / (HER.diamonds[2] - 1)), dx = X(0); g.beginPath(); g.moveTo(dx, dy - 1.5 * r); g.lineTo(dx + r, dy); g.lineTo(dx, dy + 1.5 * r); g.lineTo(dx - r, dy); g.closePath(); g.fill(); }
+    // the same shape in one color, and the ink round her: her shape in ink, a little way out every way, with her on top
+    function shape(of, name) { var cv = sheet(), q = cv.getContext('2d'); q.drawImage(of, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#' + pal[name].getHexString(); q.fillRect(0, 0, W, H); return cv; }
+    var painted = sheet(), o = painted.getContext('2d'), ink = shape(flat, 'cueInk');
+    for (i = 0; i < 24; i++) o.drawImage(ink, Math.cos(i / 12 * Math.PI) * m * 0.75, Math.sin(i / 12 * Math.PI) * m * 0.75);
+    o.drawImage(flat, 0, 0);
+    herDrawn = { painted: painted, hazed: shape(painted, 'cueHaze'), w: W / HER.px, edge: m / HER.px };
+    return herDrawn;
+  }
   function every(v) { var k = {}; CUES.forEach(function (c) { k[c.id] = v; }); return k; }
   function canvas(px) { var cv = document.createElement('canvas'); cv.width = PIC.w * px; cv.height = PIC.h * px; return cv; }
 
@@ -270,10 +323,10 @@
   }
   function texture(THREE, cv) { var t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 
-  // See it: the frame whole above the view bar, with a little wall round it. From the side: from beyond the right end, looking along the board
-  // (left: on a wide stage the picture stands that far to the left of the middle, clear of the buttons along the top; down: on a tall one
-  // the eye is that far below its middle, so that the open switches leave the picture in sight)
-  var VIEW = { z: 25, fov: 29, hfov: 40, left: 1.7, down: 3, side: [19, 1.6, 8.6], sideLook: [4, 0, 0], sideFov: 47 };
+  // See it: the frame whole between the buttons along the top and the controls, with a little wall round it
+  // (up: how far over its middle the eye is, so that it stands under those buttons; down: on a stage taller than it's wide the eye is that far
+  // below its middle, so that the open switches leave the picture in sight)
+  var VIEW = { z: 26, fov: 29, hfov: 40, up: 0.72, down: 3 };
 
   M.exhibit({
     id: 'depth-cues',
@@ -285,15 +338,14 @@
     terms: ['monocular-depth-cues', 'relative-clarity', 'relative-size', 'texture-gradient', 'linear-perspective', 'interposition'],
     ced: ['2.1.B.2'],
     cues: { list: CUES, trees: TREES, same: SAME, things: THINGS, horizon: HZ, pic: PIC, covers: covers, boxes: boxes },   // for scripted checks
-    hint: { keys: 'Cues: 1 to 5 switch them on and off; 0 switches them all.' },
-    placard: {
-      saw: 'A painting of a wide valley: a paved road runs past trees and a broken arch toward a temple and mountains far away. Switch all five cues off and the same road, trees, arch, temple and mountains turn into a flat pattern, like a design on cloth. From the side, you can see that the board is flat either way.',
-      why: 'A picture has no real depth, so your brain works out what is near and what is far from clues in the picture. The clues here are monocular depth cues. They work with just one eye, which is why they work on a flat canvas. Each switch controls one of them.\n\nRelative clarity: hazy things seem farther away than sharp ones, so a veil of haze makes the mountains look farther off.\n\nRelative size: you take the trees to be about equally tall, so the ones that look smaller seem farther away.\n\nTexture gradient: grass and paving that get finer and smoother seem to stretch into the distance.\n\nLinear perspective: the edges of a road are parallel, so when they come together you see a road running away from you.\n\nInterposition: when one thing covers part of another, the one doing the covering seems closer.\n\nReal scenes have all of these at once, and your brain combines them without your noticing.',
-      tryThis: 'Press All off, then switch on one cue at a time. Which one adds the most depth by itself? Then turn them all on and take away one: with four still working, you may hardly miss it. Even with all five off, a little depth may be left, because things that stand higher up on the ground tend to look farther away. Then close one eye with every cue on. The painting looks just as deep, because these cues never needed two.'
+    card: {
+      start: { text: 'Five clues give this painting its depth. Switch them off one at a time and see what’s left.' },
+      why: 'A painting is flat. Your brain works out the depth from clues like these, called **monocular depth cues** because they work with just one eye. Take all five away and only a pattern is left.',
+      more: '**Relative clarity:** hazy things look farther away than sharp ones.\n\n**Relative size:** of things you take to be equally big, the smaller one looks farther away.\n\n**Texture gradient:** grass and paving look farther away as they get finer.\n\n**Linear perspective:** a road’s edges seem to come together as it runs away from you.\n\n**Interposition:** what covers part of something else looks closer.',
+      then: { title: 'One at a time', text: 'Switch on just one cue. Which adds the most depth by itself? Then close one eye: the painting looks just as deep.' }
     },
     views: [
-      { id: 'see', label: 'See it', eye: [0, 0, VIEW.z], look: [0, 0, 0], fov: VIEW.fov, hfov: VIEW.hfov },
-      { id: 'side', label: 'From the side', eye: VIEW.side, look: VIEW.sideLook, fov: VIEW.sideFov, hfov: 48 }
+      { id: 'see', label: 'See it', eye: [0, 0, VIEW.z], look: [0, 0, 0], fov: VIEW.fov, hfov: VIEW.hfov }
     ],
 
     // the small model: the framed picture as a card on the pedestal, leaning back a little (one mesh, lit by the hall)
@@ -327,14 +379,13 @@
       sc.add(wall, board, frame);
       sc.background = pal.cueWall;   // (the wall goes on past the camera's far plane)
 
-      var ui = null, said = '';
+      var ui = null, off = 0;   // off: for how many seconds all five have been off
       function count() { return CUES.filter(function (c) { return want[c.id]; }).length; }
       function read() {
         if (!ui) return;
         ui.switches.forEach(function (s) { s.el.setAttribute('aria-checked', want[s.id] ? 'true' : 'false'); });
         C.say(ui.opener, 'Cues: ' + count() + ' of ' + CUES.length);
         ui.all.textContent = count() ? 'All off' : 'All on';
-        if (ui.line.textContent !== said) ui.line.textContent = said;
       }
       function set(id, on, delay) {
         want[id] = on ? 1 : 0; wait[id] = delay || 0;
@@ -343,13 +394,13 @@
       function press(id) {
         set(id, !want[id]);
         var c = CUES.filter(function (q) { return q.id === id; })[0];
-        said = want[id] ? c.on : c.off;
+        sctx.announce(want[id] ? c.on : c.off);
         read();
       }
       function all(on) {
         var n = 0;
         CUES.forEach(function (c) { if (!!want[c.id] !== on) set(c.id, on, STAGGER * n++); });
-        said = on ? SAY.all : SAY.none;
+        sctx.announce(on ? SAY.all : SAY.none);
         read();
       }
       function draw() { if (!dirty) return; dirty = false; paint(cv, k); tex.needsUpdate = true; }
@@ -365,11 +416,15 @@
           dirty = true;
         });
       }
-      function reset() { CUES.forEach(function (c) { k[c.id] = want[c.id] = 1; speed[c.id] = wait[c.id] = 0; }); said = SAY.all; dirty = true; draw(); }
+      function reset() { CUES.forEach(function (c) { k[c.id] = want[c.id] = 1; speed[c.id] = wait[c.id] = 0; }); off = 0; dirty = true; draw(); }
 
       return {
-        update: function (dt) { step(dt); draw(); },
-        camera: function (id, out) { if (id !== 'see') return; if (out.aspect > 1.7) out.eye.x = out.look.x = VIEW.left; else if (out.aspect < 1) out.eye.y = out.look.y = -VIEW.down; },
+        update: function (dt) {
+          step(dt); draw();
+          off = CUES.some(function (c) { return want[c.id] || k[c.id]; }) ? 0 : off + dt;
+          if (off >= NONE && !sctx.guided()) { sctx.guide(false); sctx.finish(); }
+        },
+        camera: function (id, out) { out.eye.y = out.look.y = out.aspect < 1 ? -VIEW.down : VIEW.up; },
         controls: function (el) {
           ui = { switches: [] };
           function row(box) {   // the five switches
@@ -388,13 +443,10 @@
           wide.setAttribute('role', 'group'); wide.setAttribute('aria-label', 'Depth cues');
           ui.opener = C.opens('Depth cues', row(group('cue-row')));
           ui.opener.classList.add('when-narrow');
-          ui.line = document.createElement('span');
           ui.all = document.createElement('button');
           ui.all.type = 'button'; ui.all.className = 'btn alt cue-all';
           ui.all.addEventListener('click', function () { all(!count()); });
-          ui.line.className = 'view-read steady cue-line'; ui.line.setAttribute('role', 'status');
-          [wide, ui.opener, ui.all, ui.line].forEach(function (x) { el.appendChild(x); });
-          if (!said) said = SAY.all;
+          [wide, ui.opener, ui.all].forEach(function (x) { el.appendChild(x); });
           read();
         },
         key: function (code) {
@@ -407,7 +459,7 @@
         // for scripted checks: how far on each cue is, which are switched on, and what the picture shows
         set: function (o) { CUES.forEach(function (c) { if (c.id in o) { k[c.id] = o[c.id]; want[c.id] = o[c.id] ? 1 : 0; speed[c.id] = wait[c.id] = 0; } }); dirty = true; draw(); read(); },
         picture: function () { return cv; },
-        debug: function () { return { k: Object.assign({}, k), want: Object.assign({}, want), covers: covers(k), size: [PIC.w, PIC.h], frame: FRAME.w }; }
+        debug: function () { return { k: Object.assign({}, k), want: Object.assign({}, want), covers: covers(k), off: off, size: [PIC.w, PIC.h], frame: FRAME.w }; }
       };
     }
   });

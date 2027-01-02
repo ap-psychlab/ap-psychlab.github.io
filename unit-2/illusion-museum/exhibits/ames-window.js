@@ -8,13 +8,16 @@
      middle at eye level. From there real perspective makes whichever side is nearer at most 1.4
      times the other, less than the 1.75 to 1 painted into the board, so the tall side is the taller on
      screen at every angle, which is what keeps it looking like the near one (a ring nearer than about
-     6 m would lose that at some angles). From above and Side by side show what's really there; From above leaves the
+     6 m would lose that at some angles). Side by side adds the view from above, which shows what's really there; that half leaves the
      dome out (its hanging lamp and ceiling would be in the way) and has its floor.
+   - The first time (run()), it asks how the window is moving (STEP; guide.js) after two full turns from when its card was read. Then it shows
+     Side by side for a turn more; then the explanation, and its controls. Under reduced motion the turns go by in
+     still pictures, STILL degrees apart, in the same time.
    - Controls: Pause / Turn, Speed, Add the rod / Remove the rod (it slides in through the pane
      and lands softly, and leaves quicker, gathering speed; at once under reduced motion), and a line that counts the full turns made, so the proof is
      there without leaving See it. Drag turns it by hand; ← → turn it 15°; Space starts and stops
-     it. Under reduced motion it turns only when asked, in the hall too. Leaving keeps its angle and speed, takes
-     the rod out, sets it turning again and starts the count again.
+     it. Under reduced motion it turns only when asked, in the hall too. Leaving keeps its angle and speed (but for a first time
+     that isn't over), takes the rod out, sets it turning again and starts the count again. Start again puts the speed back too.
    - You can't reach the board as it turns: a round shape a little wider than its sweep stands
      round it, taller than the board, which keeps the camera out as well. The rod is only ever in while
      the exhibit is open.
@@ -43,7 +46,8 @@
      side of every pane as it turns, a true cue to which way it faces.
    - bounds: it turns in the hall by itself, so where it is can't be measured from where it was built; a
      sphere round its whole sweep, the rod's too, says when Depth's doorway doesn't show it (engine/sight.js).
-   Colours: --art-trap-* (style.css); the stand's is the hollow mask's. */
+   Colours: --art-trap-* (style.css); the stand's is the hollow mask's. Where to change what: the question, STEP; what is said after it, ABOVE;
+   how long each stands, SHOW. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -152,17 +156,26 @@
   /* Its size and place: metres to a unit, the height of its middle (metres), its axis (u out from the rotunda, v to the
      east) and its ring's v, straight across the dome: clear of the dome's warp point, its stone and the way in */
   var BIG = { S: 1.6 / BOARD.half, y: 1.75, u: 44, v: -5.4, ring: 4.2, eye: 1.65, clear: 0.2, foot: 0.24, floor: 5 };
+  // how far over the window's middle See it looks (metres), so that the line at the top is clear of it: on a wide stage, on one taller than it's
+  // wide (a phone), and there in Side by side, where the line covers the top of its half (fov: that half's field of view)
+  var AIM = { wide: 0.2, tall: 0.5, half: 1.3, fov: 34 };
   // a point of the window's (x to the right and z toward you, seen from its ring), in the hall
   function hall(x, y, z) { return [BIG.v + z * BIG.S, BIG.y + y * BIG.S, -BIG.u - x * BIG.S]; }
+
+  // the question (guide.js); then the line at the top of the picture over Side by side
+  var STEP = { name: 'Quick question', ask: 'How is the window moving?', choices: ['Swinging back and forth', 'Turning all the way round', 'I’m not sure'] };
+  var ABOVE = 'From above, it turns all the way round, always the same way.';
+  var SHOW = { first: 720, wait: 0.8, turn: 360, rest: 1 };   // degrees turned before the question; seconds from the answer to Side by side; degrees turned there; seconds in See it before the explanation
+  var STILL = 45;                                           // under reduced motion, degrees from one still picture of the first time's turns to the next
 
   function tonesOf(pal) { return { face: pal.trapFace, side: pal.trapSide, sill: pal.trapSill, under: pal.trapUnder, edge: pal.trapEdge }; }
 
   /* The window and what you can do with it. root: the group everything that turns goes in, in the board's units (its
-     middle at the origin). o: THREE, pal, root, reduced(), board (its material), rod (the rod's), stand
+     middle at the origin). o: ctx (build()'s), THREE, pal, root, reduced(), board (its material), rod (the rod's), stand
      (BOARD.geometry's: the rod it turns on, in the same mesh). Returns the exhibit's hooks, and spin(dt), which
      ctx.animate calls (it doesn't run under reduced motion: update() turns it then) */
   function perform(o) {
-    var THREE = o.THREE, pal = o.pal, turner = o.root;
+    var THREE = o.THREE, pal = o.pal, turner = o.root, ctx = o.ctx;
     var board = new THREE.Mesh(BOARD.geometry(THREE, tonesOf(pal), o.stand), o.board);
     board.name = 'ames-window-board';
     turner.add(board);
@@ -178,6 +191,7 @@
     turner.add(rodAim);
 
     var base = turner.rotation.y, angle = 0, speed = SPEED.start, turning = !o.reduced(), turned = 0, hasRod = false, rodIn = 0, ui = {};
+    var stage = null, went = 0, since = 0, viewId = 'see';   // stage: where the first time has got to (run()): new, turn, ask, wait, both or rest; null when it's over; went: degrees turned in it; since: seconds
     function setTurning(on) {
       turning = on;
       M.controls.playing(ui.turn, on);
@@ -198,12 +212,27 @@
       var e = 1 - Math.pow(1 - rodIn, 3);
       rod.position.z = -(1 - e) * (ROD.length / 2 + ROD.ball + 0.3);
       rodAim.visible = rodIn > 0;
-      turner.rotation.y = base + angle * D2R;
+      turner.rotation.y = base + (stage && o.reduced() ? Math.ceil(angle / STILL - 1e-6) * STILL : angle) * D2R;
     }
     function spin(dt) {
       if (!turning) return;
-      angle -= speed * dt; turned += speed * dt;   // counter-clockwise seen from above, always
+      angle -= speed * dt; turned += speed * dt; went += speed * dt;   // counter-clockwise seen from above, always
       place();
+    }
+    var guide = M.guide({
+      steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }],
+      done: function () { stage = 'wait'; since = 0; ctx.rest(true); },
+      say: ctx.announce
+    });
+    function mode(asking) { stage = asking ? 'new' : null; ui.guide.hidden = !asking; ui.free.hidden = asking; ctx.guide(asking); if (asking) guide.start(); }
+    // the first time, by itself: two turns, the question, a turn in Side by side, and See it again
+    function run(dt) {
+      if (stage === 'new') { went = since = 0; speed = SPEED.start; setTurning(true); ctx.rest(true); stage = 'turn'; }
+      since += dt;
+      if (stage === 'turn' && went >= SHOW.first) { stage = 'ask'; if (o.reduced()) setTurning(false); ctx.rest(false); guide.next(); }
+      else if (stage === 'wait' && since >= SHOW.wait) { stage = 'both'; went = 0; setTurning(true); ctx.show('both'); ctx.line(ABOVE); }
+      else if (stage === 'both' && went >= SHOW.turn) { stage = 'rest'; since = 0; ctx.show('see'); ctx.line(''); }
+      else if (stage === 'rest' && since >= SHOW.rest) { mode(false); turned = 0; setTurning(!o.reduced()); ctx.finish(); }
     }
     function button(label, cls, fn) {
       var b = document.createElement('button');
@@ -216,6 +245,7 @@
     return {
       spin: spin,
       update: function (dt) {
+        if (stage) run(dt);
         if (o.reduced()) spin(dt);
         var to = hasRod ? 1 : 0;
         if (rodIn !== to) rodIn = o.reduced() ? to : Math.max(0, Math.min(1, rodIn + (to > rodIn ? dt / ROD.slide : -dt / ROD.out)));
@@ -235,23 +265,36 @@
         ui.rod = button('', 'btn alt', function () { setRod(!hasRod); });
         ui.read = document.createElement('span');
         ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
+        ui.read.style.minWidth = '7.5em';   // (two figures fit, so the bar keeps its size)
         ui.shown = -1;
-        [ui.turn, M.controls.speed(lab), ui.rod, ui.read].forEach(function (n) { el.appendChild(n); });
-        setRod(hasRod); read();
+        ui.free = document.createElement('div'); ui.free.className = 'view-free few';
+        [ui.turn, M.controls.speed(lab), ui.rod, ui.read].forEach(function (n) { ui.free.appendChild(n); });
+        ui.guide = guide.el;
+        el.appendChild(ui.guide); el.appendChild(ui.free);
+        setRod(hasRod); read(); mode(!ctx.guided());
       },
-      drag: function (dx) { setTurning(false); angle += dx * 0.45; place(); },
+      view: function (id) { viewId = id; },
+      camera: function (id, out) {
+        if (id !== 'see') return;
+        var half = out.aspect < 1 && viewId === 'both';
+        out.look.y += half ? AIM.half : out.aspect < 1 ? AIM.tall : AIM.wide;
+        if (half) out.fov = AIM.fov;
+      },
+      drag: function (dx) { if (stage) return; setTurning(false); angle += dx * 0.45; place(); },
       key: function (code) {
+        if (stage) return false;
         if (code === 'Space') { setTurning(!turning); return true; }
         if (code === 'ArrowLeft' || code === 'ArrowRight') { setTurning(false); angle += code === 'ArrowLeft' ? -15 : 15; place(); return true; }
         return false;
       },
-      leave: function () { ui = {}; hasRod = false; rodIn = 0; turned = 0; setTurning(!o.reduced()); place(); },
+      again: function () { speed = SPEED.start; },
+      leave: function () { ui = {}; if (stage) speed = SPEED.start; stage = null; hasRod = false; rodIn = 0; turned = 0; setTurning(!o.reduced()); place(); },
       // for scripted checks: where it is, and the board's two top corners (tall side, short side) and the rod's two ends in
       // the scene; axis: the point it turns about, front: how far the tall side is on your side of it
       debug: function () {
         turner.updateWorldMatrix(true, true);
         function w(ob, x, y, z) { return new THREE.Vector3(x, y, z).applyMatrix4(ob.matrixWorld).toArray(); }
-        return { angle: angle, turning: turning, speed: speed, turns: turns(), rod: hasRod, rodIn: +rodIn.toFixed(3), axis: w(turner, 0, 0, 0),
+        return { stage: stage, went: went, drawn: (turner.rotation.y - base) / D2R, SHOW: SHOW, STEP: STEP, ABOVE: ABOVE, angle: angle, turning: turning, speed: speed, turns: turns(), rod: hasRod, rodIn: +rodIn.toFixed(3), axis: w(turner, 0, 0, 0),
           front: -BOARD.tall[0] * Math.sin(angle * D2R),
           tall: w(turner, BOARD.tall[0], BOARD.tall[1], 0), short: w(turner, BOARD.short[0], BOARD.short[1], 0),
           tallFoot: w(turner, BOARD.tall[0], -BOARD.tall[1], 0), shortFoot: w(turner, BOARD.short[0], -BOARD.short[1], 0),
@@ -271,19 +314,16 @@
     bounds: [BIG.v, 1.5, -BIG.u, 3.4],   // the board all the way round, the rod pushed through it or drawn back, and the stone under them
     terms: ['top-down-processing', 'linear-perspective', 'perceptual-constancy'],
     ced: ['2.1.A.1', '2.1.B.2', '2.1.B.3'],
-    hint: {
-      keys: 'Window: drag it, or use the left and right arrow keys, to turn it by hand; Space starts or stops it.',
-      touch: 'Window: drag to turn it by hand.'
-    },
-    placard: {
-      saw: 'The window turned all the way round, again and again, always the same way. But it probably looked as if it swung back and forth like a door, with its tall side always the nearer one.\n\nWith the rod added, the rod seemed to turn by itself and pass straight through the frame.',
-      why: 'The window isn’t a rectangle. It’s a flat board with one side taller than the other, painted with shadows so that it looks like an ordinary window seen from one side.\n\nWhenever a real window is turned away from you, its nearer side looks taller and its top and bottom edges seem to come together toward the far side (linear perspective). You know windows are rectangles, and you see them as keeping that shape however they’re turned (perceptual constancy). So what you know (top-down processing) tells you the tall side must be the near one, even when it’s really at the back, and a turn that carries it away from you looks like a swing back toward you.\n\nThe rod has no painted perspective, so you see it turn the way it really does. For half of every turn the rod and the window seem to go opposite ways, and then the rod seems to cut through the frame.',
-      tryThis: 'Look From above: the window turns all the way round and never swings back. Side by side shows both at once.\n\nAdd the rod and watch where it meets the frame. Pause the window and turn it by hand, slowly, until its short side is the one nearest you. Can you see it that way?\n\nThen go Back and walk right up to the window. The closer you are, the harder it is to miss that it really goes round.'
+    card: {
+      start: { text: 'Watch the window move.' },
+      why: 'The window isn’t a rectangle. One side is taller, and it’s painted to look like an ordinary window seen from an angle. You know windows are rectangles, so the tall side always looks like the near one, even at the back. That’s **top-down processing**, and it makes a full turn look like a swing.',
+      more: 'When a real window is turned away from you, its edges draw together toward the far side (**linear perspective**), and you still see it as a rectangle (**perceptual constancy**). This window uses both against you. The rod has no painted perspective, so you see it turn the way it really does. For half of every turn it seems to cut through the frame.',
+      then: { title: 'Add the rod', text: 'Watch where the rod meets the frame. Then go Back and walk up close: the nearer you are, the harder it is to be fooled.' }
     },
     views: [
       { id: 'see', label: 'See it', eye: [BIG.ring, BIG.eye, -BIG.u], look: [BIG.v, BIG.eye - 0.02, -BIG.u], fov: 30, hfov: 27 },
-      { id: 'above', label: 'From above', eye: hall(0, 11, 4.4), look: hall(0, -0.2, 0), fov: 28, hfov: 22, alone: true },   // the whole sweep of the board and the rod, in half a split too
-      { id: 'both', label: 'Side by side', split: ['see', 'above'] }
+      { id: 'above', label: 'From above', eye: hall(0, 11, 4.4), look: hall(0, -0.2, 0), fov: 28, hfov: 22, alone: true, half: true },   // the whole sweep of the board and the rod
+      { id: 'both', label: 'Side by side', split: ['see', 'above'], later: true }
     ],
 
     // it turns all the time (still under reduced motion)
@@ -293,14 +333,14 @@
       ctx.group.add(root);
       var paint = new THREE.MeshBasicMaterial({ vertexColors: true });
       paint.color.lerp(ctx.pal.lamp, 0.35);   // it hangs in lamplight: plain white paint looks cold against the stone
-      var hooks = perform({ THREE: THREE, pal: ctx.pal, root: root, reduced: ctx.reduced, board: paint,
+      var hooks = perform({ ctx: ctx, THREE: THREE, pal: ctx.pal, root: root, reduced: ctx.reduced, board: paint,
         rod: new THREE.MeshLambertMaterial({ color: ctx.pal.trapRod }), stand: { to: (BIG.foot - BIG.y) / BIG.S, r: 0.05, color: ctx.pal.maskStand } });
       // the stone it stands on: a low round step (nothing casts: the dome's lamps cast no shadows)
       [[1.05, 0.12, 0], [0.72, BIG.foot - 0.12, 0.12]].forEach(function (c) {
         var g = new THREE.CylinderGeometry(c[0], c[0] + 0.04, c[1], 48); g.translate(BIG.v, c[2] + c[1] / 2, -BIG.u);
         k.add(g, k.mat.stoneDark, { shadow: false });
       });
-      // From above leaves the dome out (alone), so it has a piece of floor of its own, on the layer only such a view draws
+      // the view from above leaves the dome out (alone), so it has a piece of floor of its own, on the layer only such a view draws
       var floor = new THREE.Mesh(k.metreUVs(new THREE.CircleGeometry(BIG.floor, 64).rotateX(-Math.PI / 2).translate(BIG.v, 0, -BIG.u)),
         new THREE.MeshBasicMaterial({ map: k.mat.floor.map, color: ctx.pal.dragonTable.clone().multiplyScalar(0.8), fog: false }));
       floor.layers.set(1); ctx.group.add(floor);

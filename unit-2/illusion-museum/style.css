@@ -106,7 +106,7 @@
   --art-stairs-top: #F1E6CF; --art-stairs-side: #BFA378; --art-stairs-shade: #86694A; --art-stairs-ball: #C8443A;
   /* The spinning silhouette (exhibits/spinning-silhouette.js): the screen behind the figure and the floor (unlit), the
      figure's stone once the light is on, the mark on her plinth, and the lines of the edges */
-  --art-spin-screen: #F0E8D6; --art-spin-floor: #A8977B; --art-spin-stone: #9DB5A8; --art-spin-mark: #C8553A; --art-spin-edge: #FFF6E0;
+  --art-spin-screen: #F0E8D6; --art-spin-floor: #A8977B; --art-spin-stone: #9DB5A8; --art-spin-edge: #FFF6E0;
   /* The checker shadow (exhibits/checker-shadow.js): a light square in the light, the one gray that a dark square in
      the light and a light square in the shadow both come to (everything else is worked out from these two), the
      letters' ink, the board's frame, the drum and the table it all stands on */
@@ -656,7 +656,6 @@ main > .hint { margin-bottom: 0; }
 .cue-switch::before { content: ""; box-sizing: border-box; flex: none; width: 34px; height: 20px; border: 2px solid var(--btn); border-radius: 10px; background: radial-gradient(circle at center, var(--btn) 5px, transparent 5.5px) no-repeat -7px 0 / 28px 100%; transition: background-position var(--t-quick) var(--ease-arrive), background-color var(--t-quick) linear; }
 .cue-switch[aria-checked="true"]::before { background-color: var(--btn); background-image: radial-gradient(circle at center, var(--bg) 5px, transparent 5.5px); background-position: 7px 0; }
 /* its words keep to the switches' row, on two lines if they must; the button is as wide with either word */
-.two .view-controls > .cue-line { flex: 1 1 160px; text-wrap: balance; }
 .cue-all { min-width: 88px; }
 .view-pop.cue-row { display: grid; grid-template-columns: auto auto; padding: 8px; }
 .view-pop.cue-row[hidden] { display: none; }

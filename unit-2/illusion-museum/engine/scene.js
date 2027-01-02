@@ -123,7 +123,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('scene', function (E,
     'night-sky-top', 'night-sky-horizon', 'night-sky-light', 'night-bounce', 'night-moon', 'night-haze', 'night-shaft',
     'night-disc', 'night-star', 'night-motif', 'dial-day', 'dial-night', 'deep-dark', 'deep-wood', 'deep-wood-dark', 'deep-cloth', 'deep-paper', 'deep-gilt', 'deep-iron',
     'woods-white', 'woods-black', 'woods-soft-white', 'woods-soft-black', 'woods-day', 'woods-night', 'woods-day-ground', 'woods-day-wall', 'woods-night-ground', 'woods-night-wall', 'woods-moon', 'portrait-ground', 'portrait-line',
-    'spin-screen', 'spin-floor', 'spin-stone', 'spin-mark', 'spin-edge', 'stairs-top', 'stairs-side', 'stairs-shade', 'stairs-ball', 'after-wall', 'after-dot', 'drift-wall', 'drift-box',
+    'spin-screen', 'spin-floor', 'spin-stone', 'spin-edge', 'stairs-top', 'stairs-side', 'stairs-shade', 'stairs-ball', 'after-wall', 'after-dot', 'drift-wall', 'drift-box',
     'ear-note', 'ear-note-lit', 'ear-horn', 'ear-step', 'ear-side', 'ear-ball', 'ear-bar', 'ear-one', 'ear-mark',
     'ear-up', 'ear-down', 'walk-stage', 'walk-light', 'walk-path',
     'fall-rock', 'fall-rock-dark', 'fall-rock-pale', 'fall-moss', 'fall-deep', 'fall-water', 'fall-foam', 'fall-pool', 'fall-dot'];
