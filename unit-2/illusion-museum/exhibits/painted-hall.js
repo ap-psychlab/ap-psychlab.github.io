@@ -72,7 +72,7 @@
     fox: 'Somebody has painted this hall from end to end. What do you think it’s a picture of?',
     room: ID,
     kind: 'full',
-    away: true,
+    away: true, closes: true,
     indoors: true,
     ring: { at: RING, facing: 0 },
     terms: ['linear-perspective', 'top-down-processing', 'monocular-depth-cues'],

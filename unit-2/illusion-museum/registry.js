@@ -233,6 +233,8 @@
  *   away      full size, optional: true if See it isn't seen from the ring but from farther off: opening and
  *             leaving are then a short fade, not a glide past the Traveler, and she isn't drawn meanwhile
  *             (she'd stand in the way)
+ *   closes    full size, optional: true if its picture closes from where the follow camera is when the Traveler stands on its
+ *             ring, 5 m back (engine/controller.js, SPOT_DIST): the camera eases to that distance near it
  *   glide     full size, optional: how many seconds the camera takes from the ring to See it and back (0.9 without it), for a view
  *             far from the ring
  *   without   full size, optional: ids of exhibits in the same room that aren't drawn while it's open, because they'd
@@ -303,7 +305,6 @@
  *             exhibit is open, for its own controls ("Mask: drag it, or ← →, to turn it by
  *             hand."); keys for a keyboard and mouse, touch for touch screens. pieces: false leaves out
  *             the engine's own line about dragging pieces, for an exhibit whose pieces are only tapped
- *             (Spot the change: its hint says how)
  *   keep      full size, optional: [[x, z, r], …]: circles on the floor (world coordinates) that
  *             its room's scenery leaves clear (the Gestalt Garden's grass and wild flowers stay
  *             off its exhibits' terraces and beds: rooms/gestalt-garden.js reads them; the rotunda's fallen stones: rooms/hub.js)
@@ -554,8 +555,6 @@
  *   ctx.rest(on)     an exhibit with a card: it shows something by itself: its controls are away and its keys and drags wait
  *   ctx.guide(on, again), ctx.guided(), ctx.finish()   an exhibit with a card that asks questions (guide.js): they have begun, or are over (again: only for this visit);
  *               whether they have been done before; and the card that says what's going on
- *   ctx.holdBar(on)  while the exhibit is open: the views' and the placard's buttons are off while on, for something it shows
- *               from beginning to end. Back still leaves
  *   ctx.cut(fn)      while the exhibit is open: a short fade to dark, fn(), and back, for a change of view under reduced motion
  *   ctx.listen()     opens the listening stand's list of this room's sounds (engine/listen.js)
  *   ctx.sfx(name, n)   one of the museum's own sounds, if sound is on (engine/sound.js, sfx())

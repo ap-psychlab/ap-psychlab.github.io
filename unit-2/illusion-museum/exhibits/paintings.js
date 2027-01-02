@@ -312,7 +312,7 @@
       function numbers(fn) {   // the six numbers
         var g = document.createElement('span'); g.className = 'segmented paint-pick'; g.setAttribute('role', 'group');
         AT.forEach(function (b, i) {
-          var n = document.createElement('button'); n.type = 'button'; n.textContent = String(i + 1); n.style.minWidth = '40px'; n.setAttribute('aria-label', 'Painting ' + (i + 1));
+          var n = document.createElement('button'); n.type = 'button'; n.textContent = String(i + 1); n.setAttribute('aria-label', 'Painting ' + (i + 1));
           n.addEventListener('click', function () { fn(i); }); g.appendChild(n);
         });
         // its name, which is pressed (-1: none), and whether they're off

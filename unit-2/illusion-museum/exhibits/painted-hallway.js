@@ -212,7 +212,7 @@
     fox: 'There’s something odd about the long hallway in the rotunda. Walk right up to it and see.',
     room: 'hub',
     kind: 'full',
-    away: true,
+    away: true, closes: true,
     ring: { at: P(RING_U, 0, 0), facing: BEARING },
     terms: ['linear-perspective', 'relative-size', 'monocular-depth-cues'],
     ced: ['2.1.B.2'],

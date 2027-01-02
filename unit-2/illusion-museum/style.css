@@ -622,7 +622,7 @@ main > .hint { margin-bottom: 0; }
 .view-range input { width: 120px; height: 40px; accent-color: var(--btn); }
 .view-range .segmented, .view-pop .segmented, .view-controls > .segmented { margin-bottom: 0; }
 .view-controls > .segmented button { flex: 0 0 auto; padding: 0 12px; white-space: nowrap; }
-.view-controls > .segmented.paint-pick button { min-width: 40px; }   /* the paintings' numbers: each as wide as a finger */
+.view-free .paint-pick button { min-width: 40px; }   /* the paintings' numbers: each as wide as a finger */
 .view-controls > .segmented button:disabled { opacity: .5; cursor: default; }
 .view-range .segmented button { flex: 1 0 auto; min-width: 40px; }   /* as wide as its word, and never less than a finger (the impossible track's levels) */
 /* What a button in the bar opens over the picture (controls.js, opens()): a slider, or a row of choices */

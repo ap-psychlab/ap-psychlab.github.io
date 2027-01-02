@@ -1,8 +1,8 @@
 /* Hall of Illusions — engine part "exhibits": rings, the prompt and viewing an exhibit (See it,
    Reveal it, Explain it). Owns mode ("walk", or "view" while an exhibit is open), open (the open
    exhibit, one of shows), its view, transitions (seq: runSeq(), fades(), once()), the fade, the
-   fox's fade during a full-size view, and bubbleOpen. For an exhibit that shows something from beginning to end: holdBar() (the
-   bar's buttons off) and cut() (a change in the dark, for reduced motion). The camera going round by itself: startTour() (ctx.tour, EXHIBIT views way), stepTour(), endTour(); Skip: setSkip(). Entering (enterExhibit(): a pedestal's lean
+   fox's fade during a full-size view, and bubbleOpen. For an exhibit that shows something from beginning to end: cut() (a
+   change in the dark, for reduced motion). The camera going round by itself: startTour() (ctx.tour, EXHIBIT views way), stepTour(), endTour(); Skip: setSkip(). Entering (enterExhibit(): a pedestal's lean
    and its own space, buildSpace(); a full-size exhibit's glide), views (openView(), stepView(),
    viewPose(): orbit, split, glides, the camera hook; setCam(): a view's far lens, deep), leaving (leaveExhibit()), the view bar (fillViewBar();
    its rows: layoutBar(); its icons and shared buttons: controls.js) and the placard (term help), what E does now and its prompt (findTarget(), setPrompt(), act(): an exhibit's ring, a
@@ -37,7 +37,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
   E.act = act; E.addLever = addLever; E.buildRings = buildRings; E.buildSkips = buildSkips; E.callHook = callHook; E.hold = hold; E.showRings = showRings; E.showSkips = showSkips;
   E.curView = curView; E.ease = ease; E.enterExhibit = enterExhibit; E.explainLabel = explainLabel;
   E.fades = fades; E.findTarget = findTarget; E.flat = flat; E.hooksOf = hooksOf;
-  E.leaveExhibit = leaveExhibit; E.holdBar = holdBar; E.cut = cut; E.once = once; E.openPlacard = openPlacard; E.openView = openView;
+  E.leaveExhibit = leaveExhibit; E.cut = cut; E.once = once; E.openPlacard = openPlacard; E.openView = openView;
   E.runSeq = runSeq; E.setHint = setHint; E.setPrompt = setPrompt; E.showFor = showFor;
   E.openFrom = openFrom; E.stepSeq = stepSeq; E.stepView = stepView; E.viewOf = viewOf; E.walking = walking;
 
@@ -197,7 +197,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     return true;
   }
   /* The open exhibit as it was before its first visit, in the dark (its card: engine/card.js). A puzzle stays solved for everything else;
-     here it can be solved again until it's left (E.fresh; solvedHere()); one solved on foot (a spot, a reach), after it's left (E.afresh) */
+     here it can be solved again until it's left (E.fresh; solvedHere()); one solved on foot (a spot, a reach) or walked round (several rings), after it's left (E.afresh) */
   E.fresh = null; E.afresh = null;
   function solvedHere(s) { return E.solved.has(s.def.id) && E.fresh !== s.def.id && E.afresh !== s.def.id; }
   function restart() {
@@ -207,7 +207,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
       callHook(s, 'leave'); hideViewBar(); E.sampler.show(false);
       E.told.delete(s.def.id); E.told.delete(s.def.id + ':guide'); E.told.delete(s.def.id + ':why');
       E.fresh = s.def.id; viewI = 0; E.glide = null;
-      if (s.def.puzzle && (s.spot || s.reach) && E.solved.has(s.def.id)) { E.afresh = s.def.id; if (s.reach) s.reach.got.length = 0; if (s.spot) s.spot.still = true; }   // (still: she's on the spot, and has to leave it first)
+      if (s.def.puzzle && (s.spot || s.reach || s.def.rings) && E.solved.has(s.def.id)) { E.afresh = s.def.id; if (s.reach) s.reach.got.length = 0; if (s.spot) s.spot.still = true; }   // (still: she's on the spot, and has to leave it first)
       callHook(s, 'again');
       beginView();
     }), fades(TIME.cut, 1, 0)]);
@@ -461,9 +461,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('exhibits', function 
     btns.hidden = n < 2;
   }
   E.laterViews = laterViews;
-  function hideViewBar() { endTour(true); setSkip(null); M.controls.close(false); holdBar(false); E.card.gone(); $('viewBar').hidden = true; }
-  // the views' buttons and the placard's, off while an exhibit shows something from beginning to end (ctx.holdBar)
-  function holdBar(on) { [].concat(Array.prototype.slice.call($('viewBtns').children), $('explainBtn')).forEach(function (b) { b.disabled = !!on; }); }
+  function hideViewBar() { endTour(true); setSkip(null); M.controls.close(false); E.card.gone(); $('viewBar').hidden = true; }
   // a change of an open exhibit's picture in the dark, for reduced motion (ctx.cut); false if something else is going on
   function cut(fn) { if (E.seq || !E.viewing) return false; runSeq([fades(TIME.cut, 0, 1), once(fn), fades(TIME.cut, 1, 0)]); return true; }
 

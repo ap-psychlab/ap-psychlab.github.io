@@ -140,7 +140,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('companion', function
   var NARROW = 760;
   function placeBubble() {
     var b = $('bubble'), w = stage.clientWidth, h = stage.clientHeight, bw = b.offsetWidth, bh = b.offsetHeight, l = lines[lineI] || {}, own = !l.fox;
-    if (E.mode === 'view' && !$('viewBar').hidden) h -= $('viewBar').offsetHeight;
+    if (E.mode === 'view') h -= E.card.barNow();
     var f0 = camera.fov, f = E.mode === 'view' && E.fovDrawn ? E.fovDrawn : f0;   // (as the picture was drawn: an hfov view is wider on a narrow stage)
     if (f !== f0) { camera.fov = f; camera.updateProjectionMatrix(); }
     if (own) _bp.fromArray(l.at || [0, 0, 0]); else _bp.copy(fox.pos).addScaledVector(fox.up, 0.8);

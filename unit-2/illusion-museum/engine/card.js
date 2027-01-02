@@ -82,7 +82,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
   function open(k) {
     var s = E.open;
     if (!has(s) || !E.viewing) return false;
-    M.controls.close(false);
+    M.controls.close(false); E.closeBubble(false);
     var first = k === 'start' && unread(s) || k === 'end';
     kind = k; wait = null;
     stage.classList.toggle('holds', first); stage.classList.remove('rests');

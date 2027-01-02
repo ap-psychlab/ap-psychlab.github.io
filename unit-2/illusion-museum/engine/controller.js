@@ -36,7 +36,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     lag: 0.2, buffer: 0.3,               // how it trails her: seconds behind, and the m she can move before it follows
     wallTurn: 60,                        // degrees a second at most that it turns aside by itself where a wall would bring it in (0: it doesn't)
     stickFollow: true };                 // with the touch stick it comes round behind her by itself, followAfter seconds after the player last turned it
-  var SPOT_DIST = 5;                                  // a find-the-spot puzzle's camera distance: its picture closes there, whatever CAM.dist is
+  var SPOT_DIST = 5;                                  // the camera's distance near a find-the-spot puzzle or a picture that closes (EXHIBIT closes), whatever CAM.dist is
   var BODY = { radius: 0.3, spheres: [0.65, 1.35], stepUp: 0.45, snap: 0.4, gravity: 20 };
 
   var camera = new THREE.PerspectiveCamera(CAM.fov, 1, 0.05, 600);
@@ -442,10 +442,10 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('controller', functio
     else if (aside.v[0]) { aside.v[0] *= Math.exp(-dt * 6); if (Math.abs(aside.v[0]) < 1e-3) aside.v[0] = 0; cam.yaw += aside.v[0] * dt; }
     way.cam = cam.yaw;
   }
-  // the distance asked for: near the place a find-the-spot puzzle is solved from it eases to SPOT_DIST
+  // the distance asked for: near a place a picture closes from it eases to SPOT_DIST
   function distNow() {
     var k = 1, s = E.shows || [];
-    if (CAM.dist !== SPOT_DIST && E.place.here == null) for (var i = 0; i < s.length; i++) if (s[i].spot) k = Math.min(k, (ctl.vis.distanceTo(s[i].ring) - 1.5) / 3);
+    if (CAM.dist !== SPOT_DIST && E.place.here == null) for (var i = 0; i < s.length; i++) if (s[i].spot || s[i].def.closes) k = Math.min(k, (ctl.vis.distanceTo(s[i].ring) - 1.5) / 3);
     k = Math.max(0, k); k = k * k * (3 - 2 * k);
     return (SPOT_DIST + (CAM.dist - SPOT_DIST) * k) * cam.zoom;
   }
