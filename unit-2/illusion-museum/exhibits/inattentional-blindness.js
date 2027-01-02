@@ -41,7 +41,7 @@
   var STAY = [1.3, 4.6];                           // seconds a bird stays where it landed
   var DOVES = 11, CROWS = 10;                      // landings: doves (the answer) and crows
   var PASSES = 8, CROW_PASSES = 4;                 // birds that only swoop past
-  var PENGUIN = { at: 6.8, speed: 1.5, from: 11.2, z: -1.45, size: 0.44, step: 14 };   // when it comes on (s), m/s, how far out it starts and ends, how far behind the statue; its scale (0.6 m tall), and how fast it waddles
+  var PENGUIN = { at: 6.8, speed: 1.5, from: 11.2, z: -1.45, size: 0.58, step: 14 };   // when it comes on (s), m/s, how far out it starts and ends, how far behind the statue; its scale (0.8 m tall), and how fast it waddles
   var POST = { x: 2.4, z: 0.3, h: 1.42, from: [1.06, 1.78] };   // the pillars: how far out, how near you, the height both end at, and the two they begin at (left, right; m, without their caps)
   var CHANGE = { from: 1, to: 27 };                // when the wall and the pillars begin to change and when they have changed (s)
   // afterward (s): the count stands there; the scene again, this many times as fast, and once the penguin has gone; then the wall and the pillars going back, as they were, changing again, and staying
@@ -324,7 +324,7 @@
         // t it sets out, down it lands, up it leaves; null where it doesn't)
         debug: function () {
           return { state: state, t: +t.toFixed(2), run: RUN * slow, changed: +changed.toFixed(4), pillars: posts.map(function (o) { return +o.h.toFixed(4); }), pillarAt: posts.map(function (o) { return [o.cap.position.x, o.h + 0.08, POST.z]; }), change: CHANGE, show: SHOW, doves: DOVES, landed: count.landed, perched: count.perched, air: count.air, offs: count.offs,
-            guess: guess, answers: answers, slow: slow, penguin: penguin.visible ? [+penguin.position.x.toFixed(2), 0.26, PENGUIN.z] : null, penguinTall: 1.37 * PENGUIN.size, birdLong: 0.71, penguinTurn: +penguin.rotation.y.toFixed(3),
+            guess: guess, answers: answers, slow: slow, penguin: penguin.visible ? [+penguin.position.x.toFixed(2), 0.35, PENGUIN.z] : null, penguinTall: 1.37 * PENGUIN.size, birdLong: 0.71, penguinTurn: +penguin.rotation.y.toFixed(3),
             penguinWalk: { at: PENGUIN.at, speed: PENGUIN.speed, from: PENGUIN.from }, halo: halo.visible, plinth: 1.15,
             showing: events.filter(function (e) { return e.bird.g.visible; }).length, birds: events.length,
             script: events.map(function (e) { return { kind: e.kind, land: e.land, perch: e.land ? e.perch : null, t: +e.t.toFixed(2), down: e.land ? +(e.t + LAND).toFixed(2) : null, up: e.up == null ? null : +e.up.toFixed(2), off: OFF }; }) };
