@@ -169,6 +169,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
   function step(dt) {
     if (!E.viewing || !has(E.open)) return;
     var to = roomNow();
+    if (stage.classList.contains('rests') && E.curView().split) room = 0;   // (two pictures take the whole stage while there are no controls: stacked on a phone, they'd be too small)
     if (stage.classList.contains('rests') || stage.classList.contains('tours') || (kind === 'end' && room != null)) to = room == null ? to : room;   // (the picture keeps still until the card has gone)
     if (room == null || reducedMotion() || E.seq || Math.abs(to - room) < 0.5) room = to; else room += (to - room) * Math.min(1, dt * EASE);
     if (wait && !E.seq && (wait.t -= dt) <= 0) open(wait.kind);
