@@ -3,8 +3,10 @@
    A little ghost, its lantern, and a stone track between them in pieces at different heights. The whole diorama turns about its
    upright axis and rests at four corners; pieces meet only from the right corner. Nine tracks, one after another
    (LEVELS): the second has one blue tower that turns by itself, the third two, and it ends at the foot of the tower it
-   starts on top of; from the fourth on, levers raise and lower platforms. One moon shard after the third, when the placard explains, and
+   starts on top of; from the fourth on, levers raise and lower platforms. One moon shard after the third, when its card explains, and
    another after the ninth (SHARDS; registry.js, PUZZLES more).
+   - A card (engine/card.js) holds it until it's read. The line at the top of the picture says what to do on a level with something new
+     (LEVELS, say; tell()) until the first move, and then what the ghost found (say()). The controls below it are Go, the two turns and the level.
    - The view: 3 km away through a lens a fifth of a degree wide (FAR; the view's deep: registry.js, EXHIBIT views),
      looking down the cube's diagonal (SEE = 1, 1, 1). The camera never moves; the diorama turns in front of it. From there a point
      looks the same wherever it is along that line, so a tile whose top is at height y over (x, z) is
@@ -51,10 +53,10 @@
      While it walks, and at rest at a corner with its tile in plain sight, it's moved toward the eye along the line of sight, in front of the whole track (front(), KEEP):
      the same picture, but on the far side of a join the nearer tile would cut its head off. During a turn it takes its place in depth. The lantern does the same.
    - Pressed while the ghost walks or a track changes, a turn of the diorama waits its turn (later); Go waits for whatever is turning (queued).
-   - Level 3's real join: beside its first arm stands a short track at the arm's own height, a dead end (the placard's Try this).
+   - Level 3's real join: beside its first arm stands a short track at the arm's own height, a dead end.
    - Levels: they open in order. The next one comes by itself, through a short fade to the gallery's dark (a sphere round
-     everything, drawn last), but not after a shard is won or when a level is played again: there Go turns into Keep playing or Next level. The Level button opens
-     the choice of any level that's open. Leaving keeps the level, the corner and the pieces where they are; how many levels are done, and which one she was on, is saved (sctx.keep()).
+     everything, drawn last), but not after a shard is won or when a level is played again: there Go turns into Keep playing or Next level, and after the last it's off. The Level button opens
+     the choice of any level that's open. Leaving keeps the level, the corner and the pieces where they are; how many levels are done, and which one she was on, is saved (sctx.keep()). Start again goes back to the first with none done.
    - The hall's small model is level 3 as it starts, in the stone's plain colours, as one lit mesh, the ghost and the lantern included (Buf.gather()), tipped
      up 30° toward the ring on a round plate, turning slowly (still under reduced motion).
    Each level turns about the middle of its own slab, its height set by its pictures from the four corners, the gold ring and the levers included, and the
@@ -78,7 +80,7 @@
      (seen from above: east, south, west, north); its first tile is its pivot. A platform a lever moves has lift, its other height, and by, which lever (0, left
      out, or 1); neither height is 0. floor: the slab, [x0, z0, x1, z1].
      start, goal: [piece, tile]. view: the corner it starts at, 0 to 3: how many quarter turns clockwise (seen from above) the diorama has made.
-     stone: its material (track-stone.js). say: a line as it opens. */
+     stone: its material (track-stone.js). say: the line at the top until the first move. */
   var E_ = 0, S_ = 1, W_ = 2, N_ = 3, DX = [1, 0, -1, 0], DZ = [0, 1, 0, -1];
   function arm(n) { var t = [[0, 0, [E_]]]; for (var i = 1; i <= n; i++) t.push([i, 0, [E_, W_]]); return t; }
   var LEVELS = [
@@ -156,6 +158,8 @@
     ] }
   ];
   ['Sandstone', 'Sandstone', 'Sandstone', 'Overgrown sandstone', 'Mossy ruins', 'Marble ruins', 'Marble on sandstone', 'Marble', 'Marble'].forEach(function (name, i) { LEVELS[i].stone = name; });
+  LEVELS[0].say = 'Turn the track until its pieces line up, then press Go';
+  LEVELS[1].say = 'Press or drag the blue tower to turn just that';
   LEVELS[3].say = 'Pull the lever to move the red platform';
   LEVELS[6].say = 'Two levers: each moves its own color';
   var SHARDS = [3, 9], NINTH = 'impossible-track-ninth';   // finishing this many levels gives a moon shard; the second one's own id
@@ -356,10 +360,11 @@
     o.fit.forEach(function (f) { o.w = Math.max(o.w, f.w * f.k); });   // (a wide stage has width to spare)
     return o;
   });
-  // the lens (degrees) for a stage aspect times as wide as it's tall, with this share of its height above the view bar
+  var HEAD = [0.1, 0.17];                   // the share of the stage's height kept for the line at the top, in each layout: the track is under it
+  // the lens (degrees) for a stage aspect times as wide as it's tall, with this share of its height for the track
   function lensOf(o, aspect, share) { return 2 * Math.atan(Math.max(o.h / share, o.w / aspect) * 1.05 / FAR) / D2R; }
   function narrowAt(aspect, share) { return aspect < LAYOUTS[0].w * share / LAYOUTS[0].h ? 1 : 0; }   // too narrow for the wide one at its full size
-  var VIEW = { id: 'see', label: 'See it', eye: SEE.map(function (c) { return c * FAR; }), look: [0, 0, 0], deep: DEEP, fov: lensOf(LAYOUTS[0], 9, 0.85) };
+  var VIEW = { id: 'see', label: 'See it', eye: SEE.map(function (c) { return c * FAR; }), look: [0, 0, 0], deep: DEEP, fov: lensOf(LAYOUTS[0], 9, 0.85 - HEAD[0]) };
 
   /* ---------- Drawing: flat-toned boxes and discs, gathered into one geometry ---------- */
   var uvOf = null;   // where a surface is in the stone's picture (track-stone.js), once the space is built
@@ -593,11 +598,6 @@
     return onCircle(THREE, pal, R, [[A + to * a, 0], [A + to * a, 0.3], [A + to * (a + HEAD), 0]], 0.045);
   }
 
-  // the placard's why, and what it adds once a level with a lever is done
-  var seenLift = false;
-  var WHY = 'The pieces never touched. They stand at different heights, with open air between them, and each join works from only one of the four corners.\n\nFrom that corner, nothing tells you that the two ends are at different heights. Two depth cues usually would. Farther things look smaller, and parallel edges seem to draw together in the distance (linear perspective), but this view is drawn from so far away that a far piece is as big as a near one. And a nearer thing covers part of whatever is behind it (interposition), but nothing covers any part of a join.\n\nSo your brain goes by what it knows about tracks: edges that meet belong to one path (top-down processing). The towers tell you the pieces are at different heights. The track tells you it’s flat. You can see both, and they can’t both be true.';
-  var LIFTS = '\n\nFrom the fourth track on, platforms rise and sink as well. In a picture like this one, higher up and farther back can look exactly the same. So a platform that rises seems to slide back across the floor, and it meets new neighbors without coming any nearer to them.';
-
   /* ---------- The levers, and what they move ---------- */
   function flatPaint(THREE, color, side) { return paint(THREE, { color: color, side: side || THREE.DoubleSide }); }
   // an arrow on a pillar, facing the viewer and pointing up, h long, its middle at 0. mark: with two levers, which one's knob it carries at its tail (0 a ball, 1 a diamond)
@@ -654,17 +654,11 @@
     terms: ['top-down-processing', 'interposition', 'linear-perspective'],
     ced: ['2.1.A.1', '2.1.B.2'],
     track: { levels: LEVELS, prove: prove, board: board, next: next, isGoal: isGoal, walk: walk, start: startOf },   // the layout and its rules, for scripted checks
-    hint: {
-      keys: 'Track: click or drag to turn it, or press the left or right arrow key. Click or drag a blue tower to turn just that tower. Click a lever to move the platforms of its color. Space sets the ghost walking.',
-      touch: 'Track: tap or drag to turn it. Tap or drag a blue tower to turn just that tower. Tap a lever to move the platforms of its color.',
-      pieces: false
-    },
-    placard: {
-      goal: 'Get the little ghost home to its lantern. The third track wins a moon shard, and the ninth and last wins another.\n\nTurn the whole track to see it from another corner: click or drag beside it, press Turn left or Turn right, or use the left and right arrow keys. Go sends the ghost along the track as far as it can walk.\n\nThe second and third tracks have blue towers that also turn by themselves: click or drag one, or Tab to it and press the left or right arrow key.',
-      goalOnly: true,
-      saw: 'A ghost walking home along a stone track. Pieces that stood well apart joined into one track when you turned it to the right corner, and came apart again as you turned on. The ghost crossed every join without a jump.\n\nOn the third track it started on top of a tower and finished at that tower’s foot, though every stretch it walked looked flat.',
-      why: function () { return WHY + (seenLift ? LIFTS : ''); },
-      tryThis: 'Line up a join, then drag the track slowly and watch the join open.\n\nOn the third track, one join holds from every corner. To find it, turn the second blue tower the ghost comes to so that its platform points at the short track beside it. Those two really do touch. Where does that way lead?\n\nSix more tracks follow the third, with levers that raise and lower platforms. The ninth wins a second moon shard.'
+    card: {
+      start: { text: 'Turn the track until its pieces line up, and get the ghost home to its lantern.', keys: 'Drag beside the track to turn it, or press the left and right arrow keys. Go sends the ghost.', touch: 'Drag beside the track to turn it. Go sends the ghost.' },
+      why: 'The pieces never touched. They stand at different heights, and each join works from only one corner. From there, nothing in the picture says that the two ends are far apart. You know that edges that meet belong to one path, so you see one. That’s **top-down processing**.',
+      more: 'Two depth cues would usually give it away. Farther things look smaller, and edges draw together in the distance (**linear perspective**), but this is drawn so that near and far pieces are the same size. And nearer things cover what’s behind them (**interposition**), but nothing covers any part of a join.',
+      then: { title: 'Six more tracks', text: 'They have levers that raise and lower platforms. The ninth and last wins another moon shard.' }
     },
     views: [VIEW],
 
@@ -942,7 +936,7 @@
       function load(i) {
         var s0 = startOf(LEVELS[i]);
         st.level = i; st.v = s0.v; st.rs = s0.rs; st.walker = s0.walker;
-        run = settling = bump = null; queued = false; later = 0; held = null; msg = LEVELS[i].say || '';
+        run = settling = bump = null; queued = false; later = 0; held = null; say(tell());
         ups.forEach(function (u) { u.k = u.from = u.to = 0; u.t = 1; });
         flat.map = stone.picture(LEVELS[i].stone);
         spin.ang = spin.from = spin.to = s0.v; spin.t = 1;
@@ -958,19 +952,19 @@
         st.done = Math.max(n, sctx.isSolved(NINTH) ? SHARDS[1] : sctx.isSolved() ? SHARDS[0] : 0);
         st.begin = Math.min(st.done, LEVELS.length - 1);
         if (was && was.level >= 0 && was.level <= st.begin) st.begin = Math.floor(was.level);
-        seenLift = st.done > 3;
       })();
       function keep() { if (st.done) sctx.keep({ done: st.done, level: st.level }); }
       function nextOpen() { return won(lv().L, st.walker) && !locked() && st.level + 1 < LEVELS.length && st.level < st.done; }   // home, with another level to go on to
       function refresh() {
         if (!ui.go) return;
-        ui.read.textContent = msg;
         ui.go.textContent = !nextOpen() ? 'Go' : st.level + 1 === SHARDS[0] && st.done === SHARDS[0] ? 'Keep playing' : 'Next level';
         M.controls.say(ui.pick, 'Level ' + (st.level + 1));
         var of = document.createElement('span'); of.className = 'when-wide'; of.textContent = ' / ' + LEVELS.length; ui.pick.button.appendChild(of);
+        ui.go.disabled = st.level + 1 === LEVELS.length && won(lv().L, st.walker) && !locked();   // (home on the last: nowhere on)
         ui.levels.forEach(function (b, j) { b.disabled = j > st.done; b.setAttribute('aria-pressed', j === st.level ? 'true' : 'false'); });
       }
-      function say(text) { msg = text; refresh(); }
+      function say(text) { msg = text; if (ui.go) sctx.line(text); refresh(); }   // at the top of the picture ('' takes it away)
+      function tell() { return won(lv().L, st.walker) ? '' : lv().L.say || ''; }
       function dark(act, wait) { swap = { act: act, t: 0, phase: wait ? 'wait' : 'out' }; }
 
       // the diorama on to the corner n quarter turns clockwise from the nearest one (0: settling there after a drag)
@@ -1006,8 +1000,8 @@
           return;
         }
         var end = path[path.length - 1];
-        st.walker = { p: end.p, t: end.t, from: end.from };
         say('');
+        st.walker = { p: end.p, t: end.t, from: end.from };
         if (sctx.reduced()) { arrive(); return; }
         run = { path: path, t: 0, s: 0, dur: (path.length - 1) / STRIDE };
       }
@@ -1028,7 +1022,7 @@
       function finish() {
         settling = null;
         var first = st.level >= st.done;
-        if (first) { st.done = st.level + 1; seenLift = st.done > 3; }
+        if (first) { st.done = st.level + 1; }
         keep(); say('Home safe!');
         if (!first) return;
         if (st.done === SHARDS[0]) sctx.solve();
@@ -1051,10 +1045,11 @@
       function showControls() {
         var el = ui.el;
         if (!el) return;
-        el.textContent = '';
-        el.appendChild(ui.go = button('Go', onGo));
-        el.appendChild(button('Turn left', function () { spinBy(1); }));
-        el.appendChild(button('Turn right', function () { spinBy(-1); }));
+        var row = document.createElement('div');
+        el.textContent = ''; row.className = 'view-free few four'; el.appendChild(row);
+        row.appendChild(ui.go = button('Go', onGo));
+        row.appendChild(button('Turn left', function () { spinBy(1); }));
+        row.appendChild(button('Turn right', function () { spinBy(-1); }));
         var seg = document.createElement('div');
         seg.className = 'segmented';
         ui.levels = LEVELS.map(function (L, j) {
@@ -1064,11 +1059,7 @@
           seg.appendChild(b);
           return b;
         });
-        el.appendChild(ui.pick = M.controls.opens('Level', seg));
-        ui.read = document.createElement('span');
-        ui.read.className = 'view-read steady'; ui.read.setAttribute('role', 'status');
-        el.appendChild(ui.read);
-        el.hidden = false;
+        row.appendChild(ui.pick = M.controls.opens('Level', seg));
         refresh();
       }
 
@@ -1120,6 +1111,7 @@
       return {
         pieces: function () { return lv().turners.concat(lv().levers); },
         update: function (dt) {
+          if (ui.open) { ui.open = false; say(msg); }   // (once the card has been read)
           lv().turners.forEach(function (g) {
             var u = g.userData;
             if (u.t >= 1) return;
@@ -1151,14 +1143,18 @@
           lamps[st.level].ring.rotation.y = Math.PI / 4 + spin.ang * Math.PI / 2;
           signs(dt); look(sctx.reduced() ? null : dt); placeAll();
         },
-        controls: function (el) { ui = { el: el }; snap = SNAP; showControls(); },
+        controls: function (el) {
+          if (sctx.isSolved()) st.done = Math.max(st.done, sctx.isSolved(NINTH) ? SHARDS[1] : SHARDS[0]);   // (after Start again)
+          ui = { el: el, open: true }; msg = tell(); snap = SNAP; showControls();
+        },
         solved: function () { refresh(); },
         // the lens follows the stage's shape at once, and eases when only the view bar grows or shrinks
         camera: function (id, out) {
-          var n = narrowAt(out.aspect, out.share), to = lensOf(LAYOUTS[n], out.aspect, out.share);
+          var n = narrowAt(out.aspect, out.share - HEAD[0]), to = lensOf(LAYOUTS[n], out.aspect, out.share - HEAD[n]);
           if (n !== layout) { arrange(n); placeAll(); snap = SNAP; }
           if (lens.aspect !== out.aspect || snap > 0 || sctx.reduced()) lens.now = to;
           lens.aspect = out.aspect; lens.to = to; out.fov = lens.now;
+          _p.fromArray(UP).multiplyScalar(HEAD[n] * FAR * Math.tan(lens.now * D2R / 2)); out.eye.add(_p); out.look.add(_p);   // down by half of HEAD
         },
         grab: function (g, point) {
           if (locked()) return false;
@@ -1204,6 +1200,7 @@
           placeAll();
           ui = {};
         },
+        again: function () { st.done = 0; load(0); sctx.keep({ done: 0, level: 0 }); },
         // for scripted checks: the state, where things are in the space, and each level's proof
         debug: function () {
           var L = lv().L, v = new THREE.Vector3();

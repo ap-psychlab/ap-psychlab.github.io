@@ -271,11 +271,10 @@
  *                          side, or stacked on a tall stage, each with its own camera; no eye or look
  *               alone      full size, optional: true draws only the exhibit's own pieces (its
  *                          build's group) against the dark gallery, the rest of the museum left
- *                          out (a cutaway, such as the Ames room From above); a piece of its
+ *                          out (a cutaway, such as the Ames room's Move the camera); a piece of its
  *                          group marked userData.notAlone = true stays out too (a frame on the
  *                          hall's wall)
- *               up         full size, optional, [x, y, z]: this view's own "up" (the wall-walking
- *                          room seen from each of its floors); without it, as below
+ *               up         full size, optional, [x, y, z]: this view's own "up"; without it, as below
  *             Moving between views glides the camera (a cut under reduced motion). A full-size
  *             exhibit's camera takes "up" from the room at its eye (ROOM, up); in an inverted
  *             room it's that room's up, and orbit views turn in the room's own terms (a
@@ -363,12 +362,11 @@
  * PUZZLES — optional, each gives one moon shard when solved. Fields, beside an exhibit's:
  *   puzzle    true
  *   spot      full size, optional (a find-the-spot puzzle): { eye: [x, y, z], look: [x, y, z],
- *             within, angle, hold, ready, settle }. Solved by the engine when the walking camera comes within `within`
+ *             within, angle, hold, settle }. Solved by the engine when the walking camera comes within `within`
  *             metres of eye (default 0.6) with look within `angle` degrees of the middle of the
  *             view (default 25). The camera is what lines up, so eye is where the camera must be,
  *             not the character. Its ring stays hidden until it's solved. Optional: hold, how many seconds the
- *             camera must stay there (0 if left out), so running past solves nothing; ready(), whether it can be
- *             solved just now; settle: true, once it's solved the character takes the last step onto the ring,
+ *             camera must stay there (0 if left out), so running past solves nothing; settle: true, once it's solved the character takes the last step onto the ring,
  *             with the camera behind her at its usual distance and tilt, so that the camera ends exactly at eye
  *             (eye must be where that puts it; a short fade under reduced motion)
  *   reach     full size, optional (a reach-the-place puzzle): { at: [x, y, z], within }. Solved by
@@ -849,7 +847,7 @@ window.APPSYCH_MUSEUM = (function () {
         if (e.spot != null) {
           if (e.kind !== 'full') p('error', w, 'only a full-size puzzle can have a spot', e);
           else if (!isPoint(e.spot.eye, 3) || !isPoint(e.spot.look, 3)) p('error', w, 'spot needs eye and look [x, y, z]', e);
-          else if ((e.spot.hold != null && !(e.spot.hold >= 0)) || (e.spot.ready != null && typeof e.spot.ready !== 'function')) p('error', w, 'spot: hold must be seconds, ready a function', e);
+          else if (e.spot.hold != null && !(e.spot.hold >= 0)) p('error', w, 'spot: hold must be seconds', e);
         }
         if (e.reach != null) {
           if (e.kind !== 'full') p('error', w, 'only a full-size puzzle can have a reach', e);

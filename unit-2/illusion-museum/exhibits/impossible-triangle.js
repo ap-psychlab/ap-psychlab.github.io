@@ -3,10 +3,11 @@
    Three square beams stand in the hall, each on its own stones and none touching another: the nearest about 2 m long
    and 4 m from the ring, the farthest about 5 m long and up to 11 m away. From the ring they close into one solid
    triangle that can't exist, each beam passing in front of the next, all the way round.
-   - Views: See it, from the ring, with Step aside: a slider (or ← →, or a drag) that moves you up to 1.6 m to either side
-     while you keep looking at it, so it comes apart as you go and closes as you come back;
-     From above (alone), with you on the ring and the line of sight through each corner; Side by side (See it and From above:
-     you move in both). And you can walk among the beams.
+   - Views: See it, from the ring; Move the camera, which turns freely round the beams from there, with the hall left out (alone) and a piece of its
+     floor kept. And you can walk among the beams.
+   - The first time, once its card is read, it asks whether you could build it (STEP; guide.js). Then the camera goes slowly to one side
+     (ASIDE), where the three beams stand apart, stays while a line says so, and comes back to the spot, where they close (show()). Then the
+     explanation, and Move the camera. Nothing can be dragged in See it.
    How it works:
    - The picture comes first: PIC, three beams in a space with no perspective, seen down the diagonal of a cube, in the picture's own
      units (1 = as wide as it's far). The first beam runs along that space's x, the second on from its end along y, the third
@@ -25,7 +26,7 @@
      walls any closer it looks down on you from overhead, with the beams out of the picture, as you stand on the ring.
    - The bottom of the picture is only a little below eye level (PIC.foot): a point below eye level sinks as it's sent
      farther off, and the far beam's foot must stay above the floor.
-   Where to change what: the picture's size and height, PIC; how far the beams are, AWAY; how deep each is for its width, DEEP (more is flatter);
+   Where to change what: the question, STEP; where the camera goes after it and for how long, ASIDE and SHOW; the picture's size and height, PIC; how far the beams are, AWAY; how deep each is for its width, DEEP (more is flatter);
    where it stands, SPOT.
    Colours: --art-tri-* (style.css). Coordinates here are the wing's frame before its roll (kit.js, FRAME-LOCAL: x = v, y up from the
    floor, z = −u); ctx.kit and roomFrame() roll them. */
@@ -37,7 +38,12 @@
   if (!RF) return;
   var D2R = Math.PI / 180;
   var SPOT = { u: 68, v: -3.1, y: 1.6, aim: 54 };     // the eye, over the ring, and which way it looks (degrees from straight down the wing, to your right)
-  var ASIDE = 1.6;                                      // how far Step aside goes, either way (m)
+  // after the question: where the camera goes, along the hall's left wall, and looks (frame-local: v, y, −u), the only side from which there's air between
+  // every two beams; its field of view (degrees), and half the width the beams take up there, 1 m ahead, which a narrow stage needs too
+  var ASIDE = { eye: [-4.2, 4, -75], look: [1.9, 2.75, -72.2], fov: 46, half: 0.66 };
+  var SHOW = { go: 7, stay: 4, back: 6, rest: 1.2 };    // seconds: to there; there; back to the spot; and there, before the explanation
+  // the question (guide.js), and what the picture then shows
+  var STEP = { name: 'Quick question', ask: 'Could you build this triangle?', choices: ['Yes', 'No', 'I’m not sure'] }, TOLD = 'It’s three separate beams.';
 
   /* ---------- The picture: three beams seen down a cube's diagonal ---------- */
   var PIC = (function () {
@@ -130,6 +136,8 @@
   }
 
   var EYE = world([SPOT.v, SPOT.y, -SPOT.u]), LOOK = world(along(0, PIC.mid, 7));
+  var SIDE = world(ASIDE.eye), THERE = world(ASIDE.look);
+  var LOW = -Math.atan(PIC.mid) / D2R - 0.5;            // degrees: how far down Move the camera turns, to the spot's own height
 
   M.exhibit({
     id: 'impossible-triangle',
@@ -141,19 +149,15 @@
     indoors: true,
     terms: ['top-down-processing', 'interposition', 'closure'],
     ced: ['2.1.A.1', '2.1.A.4', '2.1.B.2'],
-    hint: {
-      keys: 'See it: the slider, a drag, or the left and right arrow keys move you aside.',
-      touch: 'See it: the slider, or a drag, moves you aside.'
-    },
-    placard: {
-      saw: 'From the ring: one solid triangle made of three square beams. Follow it round and each beam passes in front of the next, all the way back to the first. No solid triangle could do that.',
-      why: 'There is no triangle. There are three separate beams, each on its own stones. The nearest is about 4 m from you, and the far end of the farthest is about 11 m away and much thicker. They were made and placed so that, from this one spot, the ends of the beams line up exactly.\n\nEdges that meet in the picture on your retina nearly always meet in the world too, so your mind joins them and fills in one closed figure (closure).\n\nIt also uses what covers what. Whatever hides part of something else must be nearer (interposition). Here the first beam covers the second and the second covers the third. Then the third seems to cover the first, though it’s really the farthest of all: a notch is cut in the near beam, and you see the far one through it.\n\nYou’ve seen thousands of frames and corners, and you expect this to be one more (top-down processing). That’s why it still looks solid when you know it can’t be.',
-      tryThis: 'Step aside, slowly. Which corner opens first? Come back until it closes again.\n\nLook From above to see where the beams really stand. Then go Back, walk among them, and find the notch in the near one.'
+    card: {
+      start: { text: 'Follow the triangle’s edges all the way round.' },
+      why: 'There’s no triangle, only three beams at different distances. From this one spot their ends line up exactly. Edges that meet in a picture nearly always meet in the world, so your brain joins them into one closed shape. That’s **closure**.',
+      more: 'The nearest beam is about 4 m from you. The end of the farthest is about 11 m away and much thicker. What covers something else looks nearer (**interposition**), and here the farthest beam seems to cover the nearest. That’s because a notch is cut in the near one, and you see the far one through it. You expect one solid frame, so you see one (**top-down processing**).',
+      then: { title: 'Find the notch', text: 'Move the camera and watch which corner opens first. Then go Back, walk among the beams and find the notch.' }
     },
     views: [
-      { id: 'see', label: 'See it', eye: EYE, look: LOOK, fov: 42, hfov: 34 },
-      { id: 'above', label: 'From above', eye: world([SPOT.v + 2.4 * AHEAD[0], 24, -SPOT.u + 2.4 * AHEAD[2]]), look: world(along(0, -SPOT.y / 6.3, 6.3)), fov: 40, hfov: 38, alone: true },
-      { id: 'both', label: 'Side by side', split: ['see', 'above'] }
+      { id: 'see', label: 'See it', eye: EYE, look: LOOK, fov: 42, hfov: 40 },
+      { id: 'around', label: 'Move the camera', eye: EYE, look: LOOK, fov: 42, hfov: 44, orbit: { pitch: [LOW, 80] }, alone: true, later: true }
     ],
 
     build: function (ctx) {
@@ -216,68 +220,32 @@
         stone([p[0], 0, p[2]], f[2], SPOT.y + z * (PIC.foot + 0.3 * w));   // its top is behind the near beam, seen from the spot
       });
 
-      /* From above and in its half of Side by side: a piece of floor, you, and the line of sight through each corner of the picture */
-      var plan = new THREE.Group(); plan.name = 'triangle-plan'; k.place(plan);
+      // Move the camera: a piece of the hall's floor under the beams, dark
       var ground = new THREE.CircleGeometry(9, 72).rotateX(-Math.PI / 2); ground.translate(SPOT.v + 6.6 * AHEAD[0], -0.003, -SPOT.u + 6.6 * AHEAD[2]);
-      var floor = new THREE.Mesh(k.metreUVs(ground), new THREE.MeshBasicMaterial({ map: k.mat.floor.map, color: pal.dragonTable.clone().multiplyScalar(0.8), fog: false }));   // dark, so the gold lines show on it
-      k.place(floor);
-      var gold = new THREE.MeshBasicMaterial({ color: pal.ring, transparent: true, opacity: 0.9, toneMapped: false, fog: false });
-      var eye = new V3(SPOT.v, SPOT.y, -SPOT.u), rays = [];
-      [[0.5 * w, 0.5 * w, 0.5 * w, 0], [L + 0.5 * w, 0.5 * w, 0.5 * w, 1], [L + 0.5 * w, L + 0.5 * w, 0.5 * w, 2]].forEach(function (c) {
-        var q = PIC.at(c), z = c[3] ? AWAY[c[3]] / (1 - (q[2] - HERE) / DEEP) + 1 : AWAY[2] / (1 - (PIC.at([L, L, L])[2] - HERE) / DEEP) + 1;   // a little past the farther of the two beams that meet there
-        var e = new V3().fromArray(along(q[0], q[1], z)), d = e.clone().sub(eye), g = new THREE.CylinderGeometry(0.022, 0.022, d.length(), 6, 1, true);
-        g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.clone().normalize())).translate((e.x + eye.x) / 2, (e.y + eye.y) / 2, (e.z + eye.z) / 2);
-        rays.push(g);
-      });
-      var spot = new THREE.RingGeometry(0.5, 0.58, 48).rotateX(-Math.PI / 2).translate(SPOT.v, 0.02, -SPOT.u);
-      plan.add(new THREE.Mesh(THREE.mergeGeometries(rays, false), gold), new THREE.Mesh(spot, gold));
-      var you = M.traveler.statue(THREE, pal), N = you.attributes.normal, Sh = you.attributes.shade, yc = [], lit = new V3(-0.3, 0.9, 0.3).normalize(), n = new V3();
-      for (var i = 0; i < N.count; i++) { var f = (0.45 + 0.55 * Math.max(0, n.fromBufferAttribute(N, i).dot(lit))) * Sh.getX(i); yc.push(pal.ring.r * f, pal.ring.g * f, pal.ring.b * f); }
-      you.setAttribute('color', new THREE.Float32BufferAttribute(yc, 3));
-      var figure = new THREE.Mesh(you, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false }));
-      figure.rotation.y = -SPOT.aim * D2R; plan.add(figure);
-      plan.traverse(function (o) { o.layers.set(1); }); floor.layers.set(1);
-      plan.visible = false;
+      var floor = new THREE.Mesh(k.metreUVs(ground), new THREE.MeshBasicMaterial({ map: k.mat.floor.map, color: pal.dragonTable.clone().multiplyScalar(0.8), fog: false }));
+      k.place(floor); floor.layers.set(1);
 
-      var aside = 0, ui = {}, step = new V3().fromArray(RF.point(-RIGHT[2], RIGHT[0], 0)).sub(new V3().fromArray(RF.point(0, 0, 0)));   // one metre to your right, in the world
-      function place2() {
-        figure.position.set(SPOT.v + aside * RIGHT[0], 0, -SPOT.u + aside * RIGHT[2]);
-        if (ui.range) { ui.range.value = aside; ui.range.setAttribute('aria-valuetext', words()); ui.read.textContent = words(); }
+      // the question, and what it's answered with: to one side, where the beams stand apart, and back
+      var ui = {}, guide = M.guide({ steps: [{ name: STEP.name, ask: STEP.ask, choices: STEP.choices, enter: function () {} }], done: show, say: ctx.announce });
+      function asking(on) { if (on) ui.host.appendChild(guide.el); else guide.el.remove(); ui.host.hidden = !on; ctx.guide(on); if (on) guide.start(); }
+      function show() {
+        var view = document.getElementById('view');
+        ctx.tour([
+          { eye: SIDE, look: THERE, fov: Math.max(ASIDE.fov, 2 * Math.atan(ASIDE.half * view.clientHeight / Math.max(1, view.clientWidth)) / D2R), secs: SHOW.go, hold: SHOW.stay, on: function () { ctx.line(TOLD); } },
+          { eye: EYE, look: LOOK, fov: 42, secs: SHOW.back, hold: SHOW.rest }
+        ], function () { asking(false); ctx.finish(); });
       }
-      function words() { return aside ? Math.abs(aside).toFixed(1) + ' m to the ' + (aside > 0 ? 'right' : 'left') : 'On the spot'; }
-      function go(x) { aside = Math.max(-ASIDE, Math.min(ASIDE, Math.abs(x) < 0.05 ? 0 : x)); place2(); }
-      place2();
 
       return {
-        camera: function (id, out) { if (id === 'see') out.eye.addScaledVector(step, aside); },
-        view: function (id) {
-          plan.visible = id === 'above' || id === 'both';
-        },
-        controls: function (host) {
-          var lab = document.createElement('label'), r = document.createElement('input'), read = document.createElement('span');
-          lab.className = 'view-range'; lab.appendChild(document.createTextNode('Step aside'));
-          r.type = 'range'; r.min = -ASIDE; r.max = ASIDE; r.step = 0.1; r.style.width = '180px';
-          r.addEventListener('input', function () { go(+r.value); });
-          lab.appendChild(r);
-          read.className = 'view-read';
-          ui.wrap = lab; ui.range = r; ui.read = read;
-          host.appendChild(lab); host.appendChild(read);
-          go(0);
-        },
-        drag: function (dx) { go(aside - dx * 0.006); },   // the triangle goes with the pointer
-        key: function (code) {
-          if (code !== 'ArrowLeft' && code !== 'ArrowRight') return false;
-          go(Math.round((aside + (code === 'ArrowRight' ? 0.1 : -0.1)) * 10) / 10);
-          return true;
-        },
-        leave: function () { ui = {}; aside = 0; plan.visible = false; place2(); },
+        controls: function (host) { ui.host = host; asking(!ctx.guided()); },
+        leave: function () { ui = {}; },
         /* for scripted checks: the eye; the picture as flat pieces, near to far, each with its corners in the world and its tone (a later one is
            hidden by an earlier one); every beam's corners in the wing's frame; the stones */
         debug: function () {
           var seen = [];
           // what the picture should show: for each beam, its three near faces; the first beam's end without what carve() took
           PIC.beams.forEach(function (b, i) { box(b).forEach(function (f, j) { if (j % 2 === 0) seen.push({ beam: i, tone: f.tone, pts: f.pts.map(function (p) { return world(place(i, p)); }) }); }); });
-          return { aside: aside, plan: plan.visible, eye: EYE.slice(), seen: seen, show: box(PIC.show).filter(function (f, j) { return j % 2 === 0; }).map(function (f) { return f.pts.map(function (p) { return world(place(2, p)); }); }),
+          return { eye: EYE.slice(), side: SIDE.slice(), seen: seen, show: box(PIC.show).filter(function (f, j) { return j % 2 === 0; }).map(function (f) { return f.pts.map(function (p) { return world(place(2, p)); }); }),
             tones: tones.map(function (t) { return t.getHexString(); }), parts: solids.map(function (s) { return s.length; }),
             corners: PIC.beams.map(function (b, i) { var c = []; box(b).forEach(function (f) { f.pts.forEach(function (p) { c.push(place(i, p)); }); }); return c; }), stones: stones };
         }

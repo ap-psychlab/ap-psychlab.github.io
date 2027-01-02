@@ -1,14 +1,16 @@
-/* Exhibit: the painted hall (a puzzle, Find the spot; full size), in the side room of the same name off Expectations.
-   Registers with APPSYCH_MUSEUM (format: registry.js, EXHIBIT and PUZZLES). One round picture is painted down the whole
+/* Exhibit: the painted hall (full size), in the side room of the same name off Expectations.
+   Registers with APPSYCH_MUSEUM (format: registry.js, EXHIBIT). One round picture is painted down the whole
    hall: on its floor, both side walls, its ceiling, its end wall and the door in it. On the way in it is only streaks;
-   from one spot near the far end, looking back, it is whole. There is no ring to start with: the puzzle is solved when the
-   walking camera has stayed at the spot for HOLD seconds, with the door shut and the picture there (spot, ready), and the
-   Traveler then takes the last step, so that the picture closes exactly (settle).
+   from one spot near the far end, looking back, it is whole.
 
-   The spot (EYE) is where the follow camera sits (5 m back, 16° down: engine/controller.js CAM) when the Traveler stands on
-   the ring facing back up the hall with the camera's default tilt and zoom. The picture's circle (RHO from its middle to its
-   rim, its middle AIM from level) then lies between the top of the view and just under the top of her head, so it is seen
-   whole without touching the camera. Its views are from there too, without her (away).
+   Its views: See it (the spot) and From the door (the streaks, as you walk in). Between the two the camera travels down the hall and turns round at
+   its end (trip(); each view's way), at about 3.8 m/s. The first time, the card stands over the streaks (the camera hook has See it at the door until it's read), and
+   then the trip starts by itself, once the picture is there; ALONE seconds with the picture, and the explanation. Under reduced motion the trip is a cut.
+
+   The spot (EYE) is 5 m behind the ring and above it, where a camera following 5 m back at the usual tilt is (engine/controller.js CAM) when the Traveler stands on
+   the ring facing back up the hall. The picture's circle (RHO from its middle to its
+   rim, its middle AIM from level) then lies between the top of the view and just under the top of her head. The views are
+   without her (away).
 
    The paint is worked out from the hall as built (ctx.built). Every triangle of the room's meshes that faces the spot is cut
    to a square pyramid round the picture's circle and lifted LIFT toward the spot along its own lines of sight; the hall is
@@ -22,10 +24,8 @@
    The picture is data in a file of its own (PICTURE: painted-hall-picture.js, a square cut to the picture's circle), since a
    picture file can't be read into a 3D scene from a local folder. It's added to the page the first time the Traveler comes
    near (NEARBY), decoded and sent to the graphics card, and only then does the door open (the room's door.wait). If it can't
-   be had the door opens on a bare hall, and the puzzle can't be solved. Any round picture works: only that file knows which.
-
-   Views: See it (the spot), A step aside (1 m to the right: the picture shears where the hall's faces meet), From the door
-   (the streaks, on the way in), Side by side. debug() gives what scripted checks need. */
+   be had the door opens on a bare hall, and nothing is shown by itself. Any round picture works: only that file knows which.
+   Where to change what: the trip, WAYS; how long the picture is left alone, ALONE. debug() gives what scripted checks need. */
 (function () {
   'use strict';
   var M = window.APPSYCH_MUSEUM;
@@ -36,7 +36,7 @@
   var CAM_BACK = 5 * Math.cos(16 * D2R), CAM_UP = 1.55 + 5 * Math.sin(16 * D2R);   // engine/controller.js CAM: dist, pitch, height
   var S = 30;                                  // the spot's distance from the end wall (m)
   var RHO = 13, AIM = -4.7;                    // degrees: the picture's radius, and its middle above level
-  var WITHIN = 0.75, HOLD = 0.45;
+  var ALONE = 3;                               // seconds with the picture before the explanation, the first time
   var LIFT = 0.004, OVER = 1e-4;               // the paint's height off the stone (m); how far a piece overlaps its neighbours (in the picture's units)
   var GAIN = { day: 2.9, night: 2.6 }, TINT = 0.35, FADE = 0.5;   // how strongly the paint takes the light, and how much of its colour; the picture's fade in (s)
   var NEARBY = { x0: 44, x1: 81, z0: -16, z1: 42 };   // Expectations and the hall, on the ground plan
@@ -49,6 +49,21 @@
   var AHEAD = sub(P(S - 1, 0, CAM_UP), EYE), UP = sub(P(S, 0, CAM_UP + 1), EYE), R = sub(P(S, -1, CAM_UP), EYE);
   var F = mix(AHEAD, Math.cos(AIM * D2R), UP, Math.sin(AIM * D2R)), U = mix(UP, Math.cos(AIM * D2R), AHEAD, -Math.sin(AIM * D2R));
   var LOOK = mix(EYE, 1, F, 10), T = Math.tan(RHO * D2R);
+  var DOOR = { eye: P(1.6, 0.4, 1.7), look: P(12, 0, 1.5), fov: 62 }, FOV = 34;
+  /* The way between the two, as a tour's stops (registry.js, BUILD CONTEXT, tour): down the hall at one pace, and round at its end a part of the turn
+     at a time, past the side wall; back the same way, facing the door, so the picture comes apart on the way. Each: how far in, which way it looks (degrees round from
+     down the hall), the seconds from the one before; and last the seconds to the view itself */
+  var WAYS = {
+    down: [[4.2, 0, 1.3], [9, 0, 1.3], [14, 0, 1.3], [19, 0, 1.3], [23.2, 0, 1.15], [26.4, 35, 1.15], [28.5, 85, 1.25], [29.6, 135, 1.25], 1.8],
+    back: [[27.5, 180, 1.4], [22.5, 180, 1.35], [17.5, 180, 1.3], [12.5, 180, 1.3], [8, 180, 1.2], [5, 145, 1.15], [3.1, 95, 1.25], [2, 45, 1.25], 1.8]
+  };
+  function trip(down) {
+    var list = WAYS[down ? 'down' : 'back'].slice(), secs = list.pop();
+    return { secs: secs, stops: list.map(function (q) {
+      var k = (q[0] - 1.6) / (S - 1.6), a = q[1] * D2R, y = 1.7 + (CAM_UP - 1.7) * k;
+      return { eye: P(q[0], 0.2, y), look: P(q[0] + 10 * Math.cos(a), 0.2 + 10 * Math.sin(a), y - 0.2 - 0.6 * q[1] / 180), fov: DOOR.fov + (FOV - DOOR.fov) * k, secs: q[2] };
+    }) };
+  }
   var pic = { state: 'none', size: 0 };        // none, loading, ready or failed
 
   M.exhibit({
@@ -57,24 +72,21 @@
     fox: 'Somebody has painted this hall from end to end. What do you think it’s a picture of?',
     room: ID,
     kind: 'full',
-    puzzle: true,
     away: true,
     indoors: true,
     ring: { at: RING, facing: 0 },
-    spot: { eye: EYE, look: LOOK, within: WITHIN, angle: 25, hold: HOLD, settle: true, ready: function () { return pic.state === 'ready' && door.shut(); } },
-    shard: { at: P(S - CAM_BACK - 2, 1.7, 0) },
     terms: ['linear-perspective', 'top-down-processing', 'monocular-depth-cues'],
     ced: ['2.1.B.2', '2.1.A.1'],
-    placard: {
-      saw: 'On the way in, the hall is covered in streaks of paint that don’t look like anything. From one spot near the far end, looking back, they become a glowing fox with a fan of tails, leaping through the stars. It seems to hang in front of you as one flat, round picture, but it’s spread over the floor, both walls, the ceiling, the end wall and even the door.',
-      why: 'Your eye only gets a flat picture, and a flat picture doesn’t say how far away anything is. The paint was worked out from this one spot: a straight line from your eye through each point of the fox was followed until it met stone, and that point was painted there. So paint 10 m away and paint 30 m away land in your view side by side, exactly where one flat picture would put them.\n\nUsually monocular depth cues tell you that a hall is deep. Here the hall’s own lines do draw together as they run away from you (linear perspective), but the picture is drawn without any regard for them, and your brain goes with the fox. It knows what a fox looks like, so once enough of the pieces fit, it sees a whole animal and not five painted surfaces. That is top-down processing: what you know shapes what you see.\n\nA painting made to line up from a single spot is called anamorphic. Artists have made them for about 500 years.',
-      tryThis: 'Take A step aside and watch where the fox bends: at the corners, where the paint passes from one surface to another. Then walk back to the door. Now that you know what’s there, can you pick out a paw or a tail in the streaks?'
+    card: {
+      start: { text: 'Look at the streaks of paint. They make a picture from only one spot.' },
+      why: 'The fox is spread over the floor, the walls, the ceiling and the door. From this one spot every streak lands where a flat picture would put it. You know what a fox looks like, so you see a whole animal and not painted stone. That’s **top-down processing**.',
+      more: 'The hall’s own lines draw together as they run away from you (**linear perspective**, a **monocular depth cue**), but the paint ignores them, and the fox wins. A painting that lines up from only one spot is called anamorphic. Artists have made them for about 500 years.',
+      then: { title: 'Watch it come apart', text: 'From the door takes you back to the streaks. Now that you know what’s there, can you pick out a paw or a tail?' }
     },
+    // (one hfov for both, so that a narrow stage's lens doesn't jump as the way from one to the other begins)
     views: [
-      { id: 'see', label: 'See it', eye: EYE, look: LOOK, fov: 34, hfov: 30 },
-      { id: 'aside', label: 'A step aside', eye: P(S, -1, CAM_UP), look: mix(P(S, -1, CAM_UP), 1, F, 10), fov: 34, hfov: 30 },
-      { id: 'door', label: 'From the door', eye: P(1.6, 0.4, 1.7), look: P(12, 0, 1.5), fov: 62, hfov: 50 },
-      { id: 'both', label: 'Side by side', split: ['see', 'door'] }
+      { id: 'see', label: 'See it', eye: EYE, look: LOOK, fov: FOV, hfov: 30, way: function () { return trip(true); } },
+      { id: 'door', label: 'From the door', eye: DOOR.eye, look: DOOR.look, fov: DOOR.fov, hfov: 30, later: true, way: function () { return trip(false); } }
     ],
     build: function (ctx) {
       var THREE = ctx.THREE, stone = ctx.built(ID);
@@ -158,9 +170,9 @@
 
       /* ---- the picture: fetched when it's needed ---- */
       door.wait(true);
-      var shown = 0, glow = -1, dark = 0;
+      var shown = 0, dark = 0;
       function setGain() {
-        uni.uGain.value = (GAIN.day + (GAIN.night - GAIN.day) * dark) * (1 + (glow >= 0 ? 0.3 * Math.sin(Math.min(1, glow) * Math.PI) : 0));
+        uni.uGain.value = GAIN.day + (GAIN.night - GAIN.day) * dark;
       }
       ctx.time(function (night) { dark = night; setGain(); });
       setGain();
@@ -190,15 +202,28 @@
       ctx.watch(function (dt, at) {
         if (pic.state === 'none' && at.x > NEARBY.x0 && at.x < NEARBY.x1 && at.z > NEARBY.z0 && at.z < NEARBY.z1) fetchPicture();
         if (pic.state === 'ready' && shown < 1) { shown = Math.min(1, shown + dt / FADE); uni.uShow.value = shown; }
-        // once solved: the paint brightens and settles (not under reduced motion)
-        if (glow >= 0) { glow += dt / 1.8; if (glow >= 1) glow = -1; setGain(); }
       });
 
+      // the first time: part: 'door' (the card, over the streaks), 'way', 'alone' (t: seconds of it)
+      var first = false, part = null, t = 0;
       return {
-        solved: function () { if (!ctx.reduced()) glow = 0; },
+        controls: function () { first = !ctx.guided(); part = first ? 'door' : null; if (first) ctx.guide(true); },
+        camera: function (id, out) { if (part === 'door' && id === 'see') { out.eye.fromArray(DOOR.eye); out.look.fromArray(DOOR.look); out.fov = DOOR.fov; } },
+        update: function (dt) {
+          if (!first) return;
+          t += dt;
+          if (part === 'door') {   // (the card has been read)
+            if (pic.state === 'failed') { first = false; part = null; ctx.guide(false, true); ctx.rest(false); return; }
+            if (pic.state !== 'ready' || shown < 1) { ctx.rest(true); return; }
+            ctx.rest(false);
+            var w = trip(true);
+            if (ctx.tour(w.stops.concat([{ eye: EYE, look: LOOK, fov: FOV, secs: w.secs }]), function () { part = 'alone'; t = 0; ctx.rest(true); })) part = 'way';
+          } else if (part === 'alone' && t >= ALONE) { first = false; part = null; ctx.guide(false); ctx.finish(); }
+        },
+        leave: function () { first = false; part = null; },
         debug: function () {
-          return { eye: EYE, look: LOOK, ring: RING, right: R, up: U, rho: RHO, aim: AIM, within: WITHIN, hold: HOLD, triangles: pos.length / 9,
-            picture: pic.state, size: pic.size, shown: shown, glow: glow, door: door.state() };
+          return { eye: EYE, look: LOOK, ring: RING, right: R, up: U, rho: RHO, aim: AIM, triangles: pos.length / 9,
+            picture: pic.state, size: pic.size, shown: shown, part: part, door: door.state() };
         }
       };
     }

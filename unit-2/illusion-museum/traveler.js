@@ -29,7 +29,7 @@
  * APPSYCH_MUSEUM.traveler.statue(THREE, pal, stride) → a THREE.BufferGeometry (non-indexed; position,
  *   normal and shade): the Traveler standing still, every piece merged in place (feet at the
  *   origin, facing −z), without the eyes or the cape's motif, for a statue that bakes its own
- *   shading (the Ames room's: exhibits/ames-room.js). With stride, { speed, phase }, she is caught
+ *   shading (the hollow dragon's: exhibits/hollow-dragon.js). With stride, { speed, phase }, she is caught
  *   mid-stride instead: at that speed (m/s), that far through a stride (radians; the legs are
  *   widest apart at π/2), her cape streaming as it does at that speed (the spinning silhouette's). shade is 1 outside, 0.6 on the cloth's
  *   insides (darker on the live character, but stone shows its inside less) and 0.35 in the

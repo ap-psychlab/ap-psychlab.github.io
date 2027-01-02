@@ -149,9 +149,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
   function onSpot(s) {
     if (camera.position.distanceTo(s.spot.eye) > s.spot.within) return false;
     _sd.subVectors(s.spot.look, camera.position).normalize();
-    if (camera.getWorldDirection(_t).dot(_sd) < s.spot.cos) return false;
-    if (!s.def.spot.ready) return true;
-    try { return !!s.def.spot.ready(); } catch (err) { return false; }
+    return camera.getWorldDirection(_t).dot(_sd) >= s.spot.cos;
   }
   // the character's last step onto the ring, the camera easing to its usual place behind her: it ends exactly at the spot
   var SETTLE = 0.9;

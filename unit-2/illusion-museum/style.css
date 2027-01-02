@@ -53,7 +53,7 @@
   --art-hall-sun: #E9B44C; --art-hall-moon: #E3E9F4; --art-hall-banner-day: #B5563B; --art-hall-banner-night: #2E4877;
   /* The Ames room (exhibits/ames-room.js): an evenly lit painted room with a checkered floor */
   --art-ames-wall: #E6D8BD; --art-ames-trim: #7E5E45; --art-ames-ceil: #F1E9DA;
-  --art-ames-tile-a: #EFE5D0; --art-ames-tile-b: #6F4034; --art-ames-window: #A7C6DE; --art-ames-statue: #D8CDB9;
+  --art-ames-tile-a: #EFE5D0; --art-ames-tile-b: #6F4034; --art-ames-window: #A7C6DE; --art-ames-statue: #D8CDB9; --art-ames-traveler: #8A8F8C;
   /* The Ponzo painting's outline round a traveler (exhibits/ponzo-corridor.js) */
   --art-paint: #C4472F;
   /* The impossible track (exhibits/impossible-track.js): its sandstone, the blue towers, the gold arrows, the ghost, and its lantern (cold until

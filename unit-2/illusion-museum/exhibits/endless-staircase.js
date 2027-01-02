@@ -23,20 +23,23 @@
      shaded gradient would say how far away a step is. Where the stairs come toward you (the first
      two flights) the risers face away: the stairs' open sides show the climb, and a darker strip
      along each tread's edge (NOSE) parts it from the next.
+   - The first time, once its card is read, the ball goes round twice from the first landing and stands there while a line says so; then
+     Side by side, with its own line, while it goes round once more (SHOW, run()); then the explanation, and the controls and the other views.
    - The ball hops a step at a time (HOP), by itself until you press Pause; Next step takes one hop.
      From the top step it hops to where a fifth landing would be, in the air, and is put on the first
      landing as it lands: nothing to see in See it, a leap down the whole height in every other view.
      The line counts its steps and its times round. Only the ball is lit.
-   - Views: From the side (the same far lens, low and from one side: the spiral, the gap under the
-     top flight); Move the camera (an ordinary lens you can turn: with perspective back, the top step is
-     plainly nearer and bigger than the landing); Side by side (See it and From the side).
-   - Reduced motion: the ball waits for you, and a step is a move, not a hop.
+   - Views: Move the camera (an ordinary lens you can turn: with perspective back, the top step is
+     plainly nearer and bigger than the landing); Side by side (See it, and the same far lens low and from one side, which has no
+     button of its own: the spiral, the gap under the top flight).
+   - Reduced motion: a step is a move, not a hop, and but for the first time the ball waits for you.
    - The hall's small model is the same staircase as one lit mesh, a corner toward the ring and
      tipped up on a prop, so the ring sees it much as See it does.
    The views' fields of view are worked out from the staircase's own corners (viewFrom()), so a change
    to FLIGHTS still fits. Colours: --art-stairs-* (style.css).
    Where to change what: the flights, FLIGHTS (they must differ by the same number each way: Q);
-   the lens, M, FAR and DEEP; sizes, W, THICK, BALL; the ball's pace, HOP and REST. */
+   the lens, M, FAR and DEEP; sizes, W, THICK, BALL; the ball's pace, HOP and REST;
+   what is shown the first time, SHOW. */
 (function () {
   'use strict';
   var M_ = window.APPSYCH_MUSEUM;
@@ -52,6 +55,8 @@
   var H = M * Q / RISES;                   // a riser's height: what makes the top step meet the first landing in See it
   var THICK = 2 * H, BALL = 0.3, NOSE = 0.09;   // a slab's thickness, the ball's radius, the width of the strip along a tread's edge
   var HOP = 0.42, REST = 0.16;             // seconds: a hop, and the pause on each step
+  // the first time: how many times round, and seconds the ball stands on the first landing with the first line; then once round beside the view from the side, and there
+  var SHOW = { rounds: 2, stand: 4.6, after: 1.4, round: 'Every hop goes up, and it’s back where it started.', side: 'From the side, the stairs are a spiral.' };
   var FAR = 12000, DEEP = 40;
   if (FLIGHTS[1] - FLIGHTS[3] !== Q) return;   // (the flights must differ by the same number each way)
 
@@ -107,6 +112,9 @@
     return { id: id, label: label, eye: [c[0] + dir[0] * FAR, c[1] + dir[1] * FAR, c[2] + dir[2] * FAR], look: c, deep: DEEP,
       fov: 2 * Math.atan(s.h * 1.04 / BAR / FAR) / D2R, hfov: 2 * Math.atan(Math.max(s.w, s.h * NARROW) * 1.04 / FAR) / D2R };
   }
+  // on a narrow stage the line at the top takes two rows: See it is drawn this much lower there (a share of the picture's height), and its half of
+  // Side by side, above the other, lower and smaller
+  var LOWER = { see: [0.075, 1], both: [0.13, 1.22] }, SEE_UP = unit([-M, 2, -M]);
   var REACH = sizeFrom(SEE).far, AROUND = dirOf(20, 30);
 
   /* ---------- Drawing: flat-toned boxes gathered into one geometry ---------- */
@@ -154,17 +162,17 @@
     terms: ['top-down-processing', 'linear-perspective'],
     ced: ['2.1.A.1', '2.1.B.2'],
     stairs: { steps: STEPS, lift: LIFT, rises: RISES, h: H, see: SEE, ball: BALL },   // for scripted checks
-    hint: { keys: 'Ball: Space starts or stops it; the right arrow key takes one step.' },
-    placard: {
-      saw: 'A square staircase with a ball hopping up it. Every hop is a step up, flight after flight, and yet the ball keeps coming back to the landing it started from. A staircase that only goes up can’t do that.',
-      why: 'This one doesn’t. It’s a spiral: four flights that climb to a top step hanging in the air, high above the first landing and nowhere near it. You’re looking down at it from the one direction where that top step lines up with the first landing.\n\nNormally you’d see the difference at once, because things farther away look smaller and parallel edges draw together as they run away from you (linear perspective). This picture is drawn with none of that: every step is the same size on screen however far away it is, and nothing shades or covers anything to say which is nearer. So two steps that are many meters apart can sit side by side in the picture.\n\nYour brain then does what it always does. Steps that meet in the picture nearly always meet in the world, so it joins them (top-down processing) and builds a staircase that can’t exist, rather than a spiral seen from one lucky spot.',
-      tryThis: 'Look From the side to see the spiral and the gap under the top step, and watch the ball drop back to the start. Then Move the camera: with an ordinary view, perspective is back, and the top step is plainly nearer and bigger than the landing it seemed to reach.'
+    card: {
+      start: { text: 'Follow the ball up the stairs, all the way round.' },
+      why: 'It’s a spiral. The top step hangs high above the first landing, but from this one direction the two line up. Steps that meet in a picture nearly always meet in the world, so your brain joins them into a staircase that can’t exist. That’s **top-down processing**.',
+      more: 'Normally **linear perspective** would give it away, since steps farther off would look smaller. This picture is drawn with none of that. Every step is the same size however far away it is, and nothing covers or shades anything to say which is nearer.',
+      then: { title: 'Look round it', text: 'Move the camera: the top step is far above the landing it seemed to reach. Next step moves the ball one step at a time.' }
     },
     views: [
       viewFrom('see', 'See it', SEE),
-      viewFrom('side', 'From the side', SIDE),
-      { id: 'around', label: 'Move the camera', eye: [MID[0] + AROUND[0] * REACH * 2.7, MID[1] + AROUND[1] * REACH * 2.7, MID[2] + AROUND[2] * REACH * 2.7], look: MID, fov: 36, hfov: 34, orbit: { pitch: [4, 84] } },
-      { id: 'both', label: 'Side by side', split: ['see', 'side'] }
+      Object.assign(viewFrom('side', 'From the side', SIDE), { half: true }),
+      { id: 'around', label: 'Move the camera', eye: [MID[0] + AROUND[0] * REACH * 2.7, MID[1] + AROUND[1] * REACH * 2.7, MID[2] + AROUND[2] * REACH * 2.7], look: MID, fov: 36, hfov: 34, orbit: { pitch: [4, 84] }, later: true },
+      { id: 'both', label: 'Side by side', split: ['see', 'side'], later: true }
     ],
 
     // the small model: the whole staircase as one lit mesh, a corner toward the ring and tipped up on a prop
@@ -196,6 +204,8 @@
 
       var n = STEPS.length;
       var at = 0, t = 0, hopping = false, climbing = !sctx.reduced(), steps = 0, ui = {};
+      var split = false, _up = new THREE.Vector3();
+      var run = null;   // the first time: { part: 'round', 'stand', 'side' or 'after', t: seconds into it }
       var a = [0, 0, 0], b = [0, 0, 0];
       function place() {
         restAt(at, a);
@@ -223,14 +233,32 @@
         el.addEventListener('click', fn);
         return el;
       }
+      function first() { at = steps = 0; t = 0; hopping = false; read(); }   // to the first landing, the count at nothing
+      function stepRun(dt) {
+        run.t += dt;
+        function on(part, climb) { run.part = part; run.t = 0; climbing = climb; }
+        if (run.part === 'round' && steps >= SHOW.rounds * n) { on('stand', false); sctx.line(SHOW.round); }
+        else if (run.part === 'stand' && run.t >= SHOW.stand) { on('side', true); t = 0; sctx.show('both'); sctx.line(SHOW.side); }
+        else if (run.part === 'side' && steps >= (SHOW.rounds + 1) * n) on('after', false);
+        else if (run.part === 'after' && run.t >= SHOW.after) { run = null; setClimbing(!sctx.reduced()); sctx.guide(false); sctx.finish(); }
+      }
       place();
 
       return {
         update: function (dt) {
+          if (ui.ask) { ui.ask = false; first(); climbing = true; run = { part: 'round', t: 0 }; sctx.rest(true); }   // (once the card has been read)
+          if (run) stepRun(dt);
           t += dt;
           if (hopping) { if (t >= HOP) land(); }
           else if (climbing && t >= (sctx.reduced() ? 0.7 : REST)) hop();
           place();
+        },
+        view: function (id) { split = id === 'both'; },
+        camera: function (id, out) {
+          var c = document.getElementById('view');
+          if (id !== 'see' || c.clientWidth >= c.clientHeight) return;
+          var o = LOWER[split ? 'both' : 'see'], up = o[0] * 2 * FAR * Math.tan(out.fov * D2R / 2);
+          out.fov *= o[1]; _up.fromArray(SEE_UP).multiplyScalar(up); out.eye.add(_up); out.look.add(_up);
         },
         controls: function (el) {
           if (sctx.reduced()) setClimbing(false);
@@ -239,7 +267,9 @@
           ui.read = document.createElement('span');
           ui.read.className = 'view-read'; ui.read.setAttribute('role', 'status');
           ui.said = null;
+          ui.read.style.minWidth = '14.5em';   // (so the bar keeps its size as the numbers grow)
           [ui.go, ui.next, ui.read].forEach(function (x) { el.appendChild(x); });
+          ui.ask = !sctx.guided(); if (ui.ask) sctx.guide(true);
           read();
         },
         key: function (code) {
@@ -247,12 +277,12 @@
           if (code === 'ArrowRight') { setClimbing(false); hop(); return true; }
           return false;
         },
-        leave: function () { ui = {}; hopping = false; t = 0; at = 0; steps = 0; setClimbing(!sctx.reduced()); place(); },
+        leave: function () { ui = {}; run = null; hopping = false; t = 0; at = 0; steps = 0; setClimbing(!sctx.reduced()); place(); },
         // for scripted checks: attach(true) pushes the top flight back along the line of sight until it really meets the
         // first landing (the same picture from See it, or the join isn't seamless); put(i) stands the ball on step i
         attach: function (on) { upper.position.set(on ? -LIFT[0] : 0, on ? -LIFT[1] : 0, on ? -LIFT[2] : 0); },
         put: function (i) { hopping = false; t = 0; at = i % n; place(); },
-        debug: function () { return { at: at, hopping: hopping, climbing: climbing, steps: steps, laps: Math.floor(steps / n), ball: ball.position.toArray(), n: n }; }
+        debug: function () { return { run: run && run.part, at: at, hopping: hopping, climbing: climbing, steps: steps, laps: Math.floor(steps / n), ball: ball.position.toArray(), n: n }; }
       };
     }
   });
