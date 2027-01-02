@@ -111,7 +111,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('puzzles', function (
     callHook(s, 'solved', goal);
     if (E.open === s) {
       var where = given ? '' : left.length ? 'For a moon shard, solve these too: ' + left.map(function (x) { return x.def.title; }).join(', ') + '.' : (goal ? 'Another' : 'A') + ' moon shard is waiting for you' + (s.kind === 'pedestal' ? ' by the pedestal.' : '.');
-      var said = E.card.solved(s, where);   // (its card says so: engine/card.js)
+      var said = E.card.solved(s, where, goal);   // (its card says so: engine/card.js)
       $('viewNote').textContent = 'Solved!' + (where ? ' ' + where : '');
       $('viewNote').hidden = said;
       explainLabel(); E.laterViews(s);

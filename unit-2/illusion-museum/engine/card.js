@@ -27,7 +27,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
   var IN = 260, OUT = 170;              // ms: the card growing from its button, and shrinking back into it
   var EASE = 9;                      // how fast the picture settles when the controls' height changes (per second)
   var stage = $('stage'), box = $('viewCard'), ok = $('viewCardOk'), more = $('viewCardMore'), anew = $('viewCardAnew');
-  var kind = null, shard = '', wait = null, room = null, anim = null;   // kind: "start", "end" (what's going on, by itself), "then" or "why" (from the button); shard: where a puzzle's shard is; wait: { t, kind }, the card to come; room: the controls' height as the picture has it
+  var kind = null, brief = false, shard = '', wait = null, room = null, anim = null;   // kind: "start", "end" (what's going on, by itself), "then" or "why" (from the button); shard: where a puzzle's shard is; wait: { t, kind }, the card to come; brief: it only says that another goal is solved, and where its shard is; room: the controls' height as the picture has it
   E.told = new Set();
   E.guiding = false;                 // the open exhibit's questions are being asked
 
@@ -63,11 +63,11 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
     } else if (kind === 'then') { title = c.then.title; para(c.then.text); }
     else {
       title = kind === 'end' && s.def.puzzle ? 'Solved!' : 'What’s going on?';
-      para(c.why);
+      if (!(kind === 'end' && brief)) para(c.why);
       if (kind === 'end' && shard) para(shard, 'strong');
     }
     $('viewCardTitle').textContent = title;
-    more.hidden = kind === 'start' || kind === 'then'; anew.hidden = kind !== 'why';
+    more.hidden = kind === 'start' || kind === 'then' || (kind === 'end' && brief); anew.hidden = kind !== 'why';
   }
   // from the button (into: back into it)
   function fly(into, done) {
@@ -106,7 +106,7 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
     kind = null;
     if (was === 'start' && s) { E.told.add(s.def.id); if (first) tip(s); }
     if (was === 'end' && s && s.def.puzzle && afoot(s)) E.told.add(s.def.id + ':why');
-    if (was === 'end' && s && s.def.card.then) wait = { t: THEN, kind: 'then' };
+    if (was === 'end' && s && s.def.card.then && !brief) wait = { t: THEN, kind: 'then' };
     stage.classList.remove('holds');
     $('explainBtn').setAttribute('aria-expanded', 'false');
     box.classList.add('going');
@@ -144,17 +144,17 @@ window.APPSYCH_MUSEUM && window.APPSYCH_MUSEUM.engine.part('card', function (E, 
   // only Skip is left of the controls (engine/exhibits.js, setSkip())
   function skip(on) { if (on) close(null); stage.classList.toggle('tours', on); }
   function gone() {
-    kind = null; shard = ''; wait = null; E.guiding = false;
+    kind = null; brief = false; shard = ''; wait = null; E.guiding = false;
     if (anim) { anim.cancel(); anim = null; }
     box.hidden = true; box.classList.remove('going'); stage.classList.remove('holds', 'rests', 'tours');
     E.noteOff();
     $('explainBtn').removeAttribute('aria-expanded');
     float(false);
   }
-  function solved(s, text) {
+  function solved(s, text, goal) {
     if (!has(s) || E.open !== s) return false;
     wait = s.def.shard && s.def.shard.given ? null : { t: END, kind: 'end' };   // (one that shows something first, and gives its shard there, asks for the card itself: finish())
-    shard = text;
+    shard = text; brief = !!goal;
     if (E.pieceI >= 0) E.setPieceFocus(-1);
     rest(s, true);
     line('Solved!');

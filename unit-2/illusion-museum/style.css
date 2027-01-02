@@ -885,6 +885,7 @@ main > .hint { margin-bottom: 0; }
   .view-free { justify-content: flex-start; }
   .view-free.few { padding-right: 48px; }   /* (the button at the end stands there) */
   .view-free.few .btn { flex: 0 0 136px; min-width: 0; padding: 0 4px; }
+  .view-free.four { max-width: 280px; padding-right: 0; }   /* (two and two, with the button at the end beside them) */
   .view-free.heard > .segmented { flex: 1 0 100%; }
   .view-free.heard > .segmented button { flex: 1 1 auto; min-width: 0; padding: 0 4px; white-space: normal; line-height: 1.15; }
   .view-free.heard > .icon-btn { order: 1; }   /* (Play goes below the choices, in the row of the buttons at the end) */
